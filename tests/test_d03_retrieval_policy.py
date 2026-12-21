@@ -68,7 +68,7 @@ class D03RetrievalPolicyTests(unittest.TestCase):
             {"request_url": "https://registry.example/public/catalog/%2f..%2fprivate"},
             {"request_url": "https://registry.example/public/catalog/%5c..%5cprivate"},
             {"request_url": "https://registry.example/public/catalog/%252e%252e/private"},
-            {"request_url": "https://registry.example/public/catalog\\\\..\\\\private"},
+            {"request_url": "https://registry.example/public/catalog\\..\\private"},
             {"request_url": "https://user@registry.example/public/catalog/item"},
             {"request_url": "https://registry.example/public/catalog/item?token=x"},
         ):

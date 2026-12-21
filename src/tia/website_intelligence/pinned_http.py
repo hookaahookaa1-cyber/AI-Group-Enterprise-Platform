@@ -15,7 +15,6 @@ import ssl
 import threading
 import time
 from queue import Empty, Queue
-from collections import deque
 from typing import Callable, Iterable, Mapping
 from urllib.parse import urljoin, urlsplit
 

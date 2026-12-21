@@ -21916,3 +21916,14 @@
 - `80467db6c14c` docs(tia): record PR 1872 RLS all-table evidence
 
 <!-- activity-event:push:80467db6c14cbcd500b5b4127bca751c558dd595 -->
+
+## 2026-12-21T15:29:50.064Z — PR #1873 opened: docs(tia): checkpoint PR 1872 all-table RLS characterization
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 80467db6c14cbcd500b5b4127bca751c558dd595
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5955123975:80467db6c14cbcd500b5b4127bca751c558dd595 -->

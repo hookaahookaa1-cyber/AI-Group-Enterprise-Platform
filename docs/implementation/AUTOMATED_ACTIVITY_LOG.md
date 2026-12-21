@@ -25146,3 +25146,14 @@
 - `03f95e7bd99b` docs(tia): document fail-closed automated retrieval activation default
 
 <!-- activity-event:push:03f95e7bd99b09bab4c0a85a6c03103595206ff2 -->
+
+## 2026-12-21T19:45:07.280Z — PR #1899 opened: fix(tia): gate D03 automated HTTP behind explicit source activation
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 03f95e7bd99b09bab4c0a85a6c03103595206ff2
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5959542734:03f95e7bd99b09bab4c0a85a6c03103595206ff2 -->

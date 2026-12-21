@@ -231,10 +231,12 @@ class TIAEndToEndCommercialFlowTests(unittest.TestCase):
         )
         self.app.create_counterparty_as(self.context, unsafe_counterparty)
         unsafe_parser = FakeWebsiteAdapter()
-        with self.assertRaises(UnsafeWebsiteURLError):
+        with self.assertRaisesRegex(WebsiteInspectionError, "origin/path"):
             self.app.website_inspection.inspect(
                 unsafe_counterparty, unsafe_parser, authorization_context=self.context,
-                retrieval_authorizer=lambda target, _context: authorized_retrieval(target),
+                retrieval_authorizer=lambda target, _context: authorized_retrieval(
+                    replace(target, website_url=target.website_url.replace("http://", "https://", 1))
+                ),
             )
         self.assertFalse(hasattr(unsafe_parser, "document"))
 

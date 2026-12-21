@@ -25894,3 +25894,14 @@
 - `9b16b20df7fe` test(d03): prove caller policy enums cannot override trusted receipt
 
 <!-- activity-event:push:9b16b20df7fe4cc9b3ea66835394b9c04f602a63 -->
+
+## 2026-12-21T20:56:44.584Z — PR #1903 synchronize: feat(d03): require typed source policy attestation for retrieval grants
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 9b16b20df7fe4cc9b3ea66835394b9c04f602a63
+- Base: main
+- Merged: false
+- Merge commit: 85256bd7068cf73ab1bb90c4c3665a3eefcbb8c9
+
+<!-- activity-event:pull_request:synchronize:5960720235:9b16b20df7fe4cc9b3ea66835394b9c04f602a63 -->

@@ -59,7 +59,7 @@ class WebsiteInspectionService:
             authorization = selected_authorizer(counterparty, authorization_context)
         except Exception as exc:
             raise WebsiteInspectionError(
-                "D03 source-specific retrieval authorization could not be verified"
+                f"D03 source-specific retrieval authorization could not be verified: {exc}"
             ) from exc
         if not isinstance(authorization, AuthorizedHTTPRetrieval):
             raise WebsiteInspectionError(

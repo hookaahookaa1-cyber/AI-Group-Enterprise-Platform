@@ -65,6 +65,19 @@ class D03ResearchReadPort(Protocol):
     ) -> ResearchReadPage:
         ...
 
+    def read_approved_source(
+        self,
+        trusted_context: object,
+        *,
+        scope: Scope,
+        source_id: str,
+        expected_source_version: int,
+        purpose: str,
+        correlation_id: str,
+    ) -> ResearchReadPage:
+        """Read exact D03-approved source policy metadata; never grants permission."""
+        ...
+
     def read_source_retrieval_grant(
         self,
         trusted_context: object,

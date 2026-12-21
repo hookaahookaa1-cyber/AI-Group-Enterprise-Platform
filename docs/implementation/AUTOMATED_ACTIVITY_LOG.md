@@ -21389,3 +21389,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5954343541:5b5f36df9d764eeaf0b1c0a59fbc66f79d359caf -->
+
+## 2026-12-21T14:49:53.700Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `e34e0e4610e5` docs(tia): record PostgreSQL RLS runtime-role acceptance gap (#1867)
+
+<!-- activity-event:push:e34e0e4610e53007cd4ec871c20ad8854b328603 -->

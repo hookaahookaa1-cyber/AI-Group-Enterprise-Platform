@@ -132,9 +132,12 @@ def build_postgres_tia_incident_projection_components(
         raise ValueError("incident severity must be explicitly configured on the projector")
     recipient_role = getattr(projector, "recipient_role", None)
     membership = getattr(notification_service, "role_membership_verifier", None)
-    if not isinstance(recipient_role, str) or not recipient_role.strip() or not callable(
-        getattr(membership, "is_configured_queue", None)
-    ) or not membership.is_configured_queue(recipient_role):
+    if (
+        not isinstance(recipient_role, str) or not recipient_role.strip()
+        or not callable(getattr(membership, "is_configured_queue", None))
+        or not callable(getattr(membership, "is_member", None))
+        or not membership.is_configured_queue(recipient_role)
+    ):
         raise ValueError("projector recipient role must have an explicit configured Foundation queue mapping")
     if getattr(membership, "assignment_verifier", None) is not foundation_workforce_port:
         raise ValueError("notification queue membership must use the exact Foundation workforce port")
@@ -334,6 +337,7 @@ def build_postgres_tia_agent_runtime(
         if (
             membership is None or getattr(membership, "assignment_verifier", None) is not workforce_port
             or not callable(getattr(membership, "is_configured_queue", None))
+            or not callable(getattr(membership, "is_member", None))
         ):
             raise ValueError("notification queue membership must use the exact Foundation workforce port")
         if not membership.is_configured_queue(components.projector.recipient_role):

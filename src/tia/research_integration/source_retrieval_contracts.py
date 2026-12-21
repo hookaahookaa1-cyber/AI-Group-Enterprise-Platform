@@ -134,8 +134,18 @@ class AuthorizedHTTPRetrieval:
             raise ValueError("authorized retrieval identity and scope are required")
         if not isinstance(self.scope, Scope):
             raise TypeError("authorized retrieval requires exact Foundation scope")
+        if isinstance(self.source_version, bool) or not isinstance(self.source_version, int) or self.source_version < 1:
+            raise ValueError("authorized retrieval source version must be positive")
         parsed_origin = _origin(self.origin)
-        if parsed_origin is None or self.origin.rstrip("/") != self.origin:
+        parsed_origin_url = urlsplit(self.origin)
+        if (
+            parsed_origin is None or parsed_origin_url.scheme != "https"
+            or parsed_origin_url.hostname is None or parsed_origin_url.username is not None
+            or parsed_origin_url.password is not None or parsed_origin_url.path
+            or parsed_origin_url.query or parsed_origin_url.fragment
+            or self.origin.rstrip("/") != self.origin
+            or self.origin != f"https://{parsed_origin_url.netloc.lower()}"
+        ):
             raise ValueError("authorized retrieval origin must be a canonical HTTPS origin")
         if (
             not self.path_prefix.startswith("/") or "?" in self.path_prefix or "#" in self.path_prefix
@@ -151,7 +161,11 @@ class AuthorizedHTTPRetrieval:
             or self.max_response_bytes != AutomatedHTTPRetrievalProfileV1.MAX_RESPONSE_BYTES
             or self.max_redirects != AutomatedHTTPRetrievalProfileV1.MAX_REDIRECTS
             or self.max_url_length != AutomatedHTTPRetrievalProfileV1.MAX_URL_LENGTH
+            or isinstance(self.max_concurrency_per_source, bool)
+            or not isinstance(self.max_concurrency_per_source, int)
             or self.max_concurrency_per_source != AutomatedHTTPRetrievalProfileV1.MAX_CONCURRENCY_PER_SOURCE
+            or isinstance(self.max_requests_per_minute, bool)
+            or not isinstance(self.max_requests_per_minute, int)
             or not 1 <= self.max_requests_per_minute <= AutomatedHTTPRetrievalProfileV1.MAX_REQUESTS_PER_MINUTE
             or not self.allowed_content_types
             or any(item not in AutomatedHTTPRetrievalProfileV1.ALLOWED_CONTENT_TYPES for item in self.allowed_content_types)

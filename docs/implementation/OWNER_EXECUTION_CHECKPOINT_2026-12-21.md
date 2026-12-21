@@ -1,9 +1,9 @@
 # TIA Owner Execution Checkpoint — 21 December 2026
 
-**Snapshot:** 21 December 2026, refreshed after PR #1855 production-gates checkpoint merge  
+**Snapshot:** 21 December 2026, refreshed after PR #1857 relay recovery checkpoint merge  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
 **Default branch:** `main`  
-**Verified main HEAD:** `77a5453b28e46ea785edd9615099a976a8858db3`  
+**Verified main HEAD:** `bffa999dce788199013f43d777e037ee0b790b66`  
 **Authority:** TIA-DEC-2026-12-20-02; TIA-DEC-2026-12-10-01; TIA-DEC-2026-12-20-04; DEC-AUTH-001..004 and other applicable Owner decisions.
 
 ## 1. Resume here first
@@ -396,3 +396,19 @@ Use separate labels: Designed / Implemented / Tested / Merged / Operationally Ac
 - Exact corrected-head checks all succeeded: TIA PostgreSQL Persistence Conformance `50819754597`; Final Enterprise Batch Acceptance `50819754554`; TIA DB2-L AST Census `50819754537`; Project Activity Ledger pull-request run `50819754485` and push run `50819741049`.
 - No live provider/model, real credentials, external network/effect, ToolBroker, scheduler or production worker process is used. This does not change FND-079 D01/D02 operational acceptance or authorize production activation.
 - **Current next strategic step remains:** reconcile the verified PostgreSQL runtime and relay engineering baseline against W1/DB2-L and AI Group production-readiness gates (#1358/#455/#521), then prepare an Owner-reviewed activation proposal only after remaining operational and domain-owner decisions are accepted.
+
+
+## 36. PR #1857 merged — relay source-ACK loss recovery checkpoint — 21 December 2026
+
+- **PR #1857 merged** as `bffa999dce788199013f43d777e037ee0b790b66`.
+- It records the corrected PR #1854 composed FND-079 recovery test: Foundation append commits, the TIA source ACK transaction fails, both source rows remain PENDING, then a reconstructed runtime/relay recovers both ACKs by exact event-ID read-back without duplicate Foundation events, second model invocation or actor re-resolution.
+- Exact corrected-head PostgreSQL Persistence Conformance, Enterprise Acceptance, DB2-L AST Census and Activity Ledger checks succeeded as recorded in PR #1857.
+- No FND-079 D01/D02 operational acceptance or production activation is inferred.
+
+## 37. W1 / DB2-L / Production Gate Reconciliation — 21 December 2026
+
+- Added `docs/implementation/TIA_POSTGRES_RUNTIME_W1_DB2L_PRODUCTION_GATE_RECONCILIATION_2026-12-21.md`.
+- The matrix maps bounded current engineering evidence against #1358, #521, #455, #417, #510 and EC-08 ToolBroker gates.
+- It distinguishes Implemented/Tested from Designed/Conditional, Operationally Accepted and Production Ready; explicitly states FND-079 model-usage audit relay is not the EC-08 ToolBroker typed-audit contract.
+- Recommended order: complete DB2-L inventory; close Foundation/EC-08 domain contracts; close workload identity; define operational recovery; close model-provider trust; run end-to-end acceptance; then prepare a bounded Owner review proposal.
+- No live provider, paid usage, real credentials, external transfer/effects, scheduler, deployment, production release or production acceptance is authorized. Runtime remains `NON_ACTIVATABLE`.

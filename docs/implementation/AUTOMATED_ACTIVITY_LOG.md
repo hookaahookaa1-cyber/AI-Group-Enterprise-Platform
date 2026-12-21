@@ -25832,3 +25832,14 @@
 - `6754666817eb` docs(d03): document typed source policy attestation contract v2
 
 <!-- activity-event:push:6754666817eb46bb550154583d801afbe969cd67 -->
+
+## 2026-12-21T20:55:20.732Z — PR #1903 opened: feat(d03): require typed source policy attestation for retrieval grants
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 6754666817eb46bb550154583d801afbe969cd67
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5960720235:6754666817eb46bb550154583d801afbe969cd67 -->

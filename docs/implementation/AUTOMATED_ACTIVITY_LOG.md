@@ -789,3 +789,11 @@
 - `a67534833638` refactor(platform): make notification inbox storage pluggable
 
 <!-- activity-event:push:a6753483363822ff3fb767a0a564e9d29584ebbf -->
+
+## 2026-12-21T22:49:34.353Z — Push to refs/heads/feat/platform-postgres-incident-notification-stores: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `d52bfc8670a3` fix(platform): correct PostgreSQL inbox query strings
+
+<!-- activity-event:push:d52bfc8670a326f5f65574a6313e57457ca573a0 -->

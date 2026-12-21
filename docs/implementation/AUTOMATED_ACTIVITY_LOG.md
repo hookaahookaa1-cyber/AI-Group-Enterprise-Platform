@@ -773,3 +773,11 @@
 - `bada37065244` feat(platform): add PostgreSQL incident registry
 
 <!-- activity-event:push:bada37065244c0ac7a141fb2e88cf1d052b43c69 -->
+
+## 2026-12-21T22:48:40.127Z — Push to refs/heads/feat/platform-postgres-incident-notification-stores: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `70ad29d12528` refactor(platform): define incident registry port
+
+<!-- activity-event:push:70ad29d125282c9b65482f645e5ae18e7e31e212 -->

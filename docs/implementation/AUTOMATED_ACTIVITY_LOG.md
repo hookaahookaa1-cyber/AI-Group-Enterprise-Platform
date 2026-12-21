@@ -26036,3 +26036,14 @@
 - `8d82f652e8c8` test(d03): use ResearchSource owner approval field in PostgreSQL journey
 
 <!-- activity-event:push:8d82f652e8c8276d3da598f2f28bbfcb86c366ab -->
+
+## 2026-12-21T21:03:33.555Z — PR #1903 synchronize: feat(d03): require typed source policy attestation for retrieval grants
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 8d82f652e8c8276d3da598f2f28bbfcb86c366ab
+- Base: main
+- Merged: false
+- Merge commit: d01319368e55e8caa2d3e50fda780a4d5a3cf771
+
+<!-- activity-event:pull_request:synchronize:5960720235:8d82f652e8c8276d3da598f2f28bbfcb86c366ab -->

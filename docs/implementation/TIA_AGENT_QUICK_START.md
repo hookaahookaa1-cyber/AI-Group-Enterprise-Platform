@@ -332,3 +332,13 @@ Record exact branch, commit, changed paths, PR/issue, exact-head workflow run ID
 - The failure was partial in-memory mutation, not an opened connection leak. The helper uses caller-owned connections and injected adapters; it does not acquire/close them. A future outer factory must clean up resources it acquires if it fails before returning the managed runtime. The runner cannot close an object it never receives.
 - No production worker factory or runtime activation was added. W0 ACTIVE; W1 OPEN/BLOCKING W2; #1358/#455 OPEN/GATED; full PostgreSQL Agent Runtime NON_ACTIVATABLE.
 - Next: document and test the future factory's explicit acquisition/rollback owner contract without introducing unapproved production wiring.
+
+
+## Latest continuation — outer worker-factory acquisition audit (21 December 2026)
+
+- Rechecked the worker runner, factory loader, PostgreSQL model-only composition and source call sites.
+- No concrete non-test `AI_GROUP_TIA_WORKER_FACTORY` caller or source-owned PostgreSQL pool/acquisition layer was established; test-only disposable connection creation is not production wiring. External deployment configuration remains UNKNOWN.
+- The runner can clean up only a returned runtime. A factory that fails before returning must unwind the resources it acquired. The model-only PostgreSQL composition continues to accept caller-owned connections and must not gain a `close()` that closes them.
+- Future contract: register cleanup immediately per acquisition; reverse-order unwind on construction failure; distinguish pool close from connection check-in; preserve primary error/cancellation; transfer ownership once to a managed wrapper whose close releases only its own resources.
+- No speculative factory/helper or runtime/security change was added. W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; #1358/#455 OPEN / GATED; full PostgreSQL Agent Runtime NON-ACTIVATABLE.
+- Resume from Owner checkpoint Section 60 and the DB2-L transaction ownership review addendum. Do not implement the concrete factory until the required Foundation and Architecture/Security contracts are accepted.

@@ -1192,3 +1192,12 @@ PR #1889 merged as `8b98902e26bcfa26a4c383238b449eb03045d594`. It fixes a partia
 Exact-head TIA Agent Runtime, PostgreSQL Persistence, Final Enterprise Batch, DB2-L AST Census, W1 D05 Census and Project Activity Ledger all succeeded (runs `50859033850`, `50859034056`, `50859033780`, `50859033791`, `50859033745`, `50859033872` respectively).
 
 Resume from Owner checkpoint Section 59 and DB2-L review addendum. Next: define/test only the outer factory acquisition/rollback contract; resources acquired before runtime return belong to that factory, while the worker runner owns cleanup only after a managed runtime is returned. Do not add a close method that closes injected shared connections or activate a production factory. W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; #1358/#455 OPEN / GATED; full PostgreSQL Agent Runtime NON_ACTIVATABLE.
+
+
+## Latest TIA continuation — outer worker-factory acquisition audit (21 December 2026)
+
+The source-grounded audit is recorded in Owner checkpoint Section 60 and the DB2-L transaction ownership review addendum. The worker runner calls a synchronous configured factory before it receives a runtime; if construction raises, cleanup of resources acquired inside that factory belongs to the factory. The current PostgreSQL model-only composition accepts caller-owned connections and does not acquire pools/connections or own their lifecycle.
+
+No concrete non-test `AI_GROUP_TIA_WORKER_FACTORY` caller, source-side psycopg pool, or existing ExitStack acquisition owner was established in the bounded repository scan. External deployment wiring remains UNKNOWN. The future factory contract is explicit immediate cleanup registration, reverse-order unwind on failure, precise pool/check-in ownership, primary-error preservation, and one-time transfer to a managed wrapper that closes only resources it owns. No speculative factory/helper was added.
+
+Resume from Owner checkpoint Section 60. W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; #1358/#455 OPEN / GATED; full PostgreSQL Agent Runtime NON-ACTIVATABLE. Foundation identity/audit and Architecture/Security RLS gates remain prerequisites; no production activation.

@@ -216,6 +216,22 @@ class PostgreSQLRuntimeCompositionTests(unittest.TestCase):
         self.assertIs(components.scope_provider.workforce_port, workforce)
         self.assertEqual(runtime.activation_status, "NON_ACTIVATABLE")
 
+    def test_rejects_unmapped_human_recipient_queue(self):
+        connection, store, ledger, guard, profiles, workforce, executor = build_dependencies()
+        incident_registry = PostgreSQLIncidentRegistry(connection)
+        notification_inbox = PostgreSQLInternalNotificationInbox(connection)
+        projector = FakeProjector(incident_registry, notification_inbox, workforce)
+        projector.recipient_role = "D01_UNMAPPED_REVIEW"
+        with self.assertRaisesRegex(ValueError, "explicit configured Foundation queue mapping"):
+            build_postgres_tia_incident_projection_components(
+                connection, task_store=store, model_invocation_ledger=ledger,
+                model_usage_guard=guard, foundation_workforce_port=workforce,
+                foundation_authorization=FakeFoundationAuthorization(),
+                credential_provider=FakeCredentials(), incident_registry=incident_registry,
+                notification_inbox=notification_inbox, projector=projector,
+                worker_role_id="tia.agent.orchestrator",
+            )
+
     def test_rejects_projection_store_on_a_split_postgres_connection(self):
         connection, store, ledger, guard, profiles, workforce, executor = build_dependencies()
         other = FakeConnection()

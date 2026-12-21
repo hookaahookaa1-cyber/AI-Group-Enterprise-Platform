@@ -2007,6 +2007,8 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
 
         fetcher = PinnedWebsiteHTTPFetcher(
             resolver=lambda _: ("93.184.216.34",),
+            automated_retrieval_enabled=True,
+            activated_source_ids={"SRC-POSTGRES-TEST"},
         )
         fetcher._request_once = lambda url, ip, *, deadline: (
             200, {"content-type": "text/html"},

@@ -131,11 +131,14 @@ class TIAReconciliationCaseExecutionContextResolverTests(unittest.IsolatedAsynci
         from datetime import datetime, timedelta, timezone
         from types import SimpleNamespace
 
+        now = datetime.now(timezone.utc)
         task = AgentTaskEnvelope(
-            task_id="TASK-case-1", role_id="tia.agent.discovery",
-            scope=SCOPE, idempotency_key="task-key", requested_capabilities=("approved_source.search",),
-            input_contract="TIA.DiscoveryRequest.v1", payload={},
-            deadline_at=datetime.now(timezone.utc) + timedelta(minutes=5),
+            task_id="TASK-case-1", role_id="tia.agent.discovery", scope=SCOPE,
+            correlation_id="corr-case-1", request_id="request-case-1",
+            input_contract="TIA.DiscoveryRequest.v1", input_payload={"search_terms": "synthetic", "target_countries": []},
+            expected_output_contract="TIA.CandidateSeedSet.v1", idempotency_key="task-key",
+            created_at=now, deadline_at=now + timedelta(minutes=5),
+            requested_capabilities=("approved_source.search",),
             execution_policy=AgentExecutionPolicy(
                 policy_version="1", primary_worker_id="worker-1",
                 allowed_alternate_worker_ids=("worker-2",),
@@ -165,11 +168,13 @@ class TIAReconciliationCaseExecutionContextResolverTests(unittest.IsolatedAsynci
         from datetime import datetime, timedelta, timezone
         from types import SimpleNamespace
 
+        now = datetime.now(timezone.utc)
         task = AgentTaskEnvelope(
             task_id="TASK-case-1", role_id="tia.agent.discovery", scope=SCOPE,
-            idempotency_key="task-key", requested_capabilities=("approved_source.search",),
-            input_contract="TIA.DiscoveryRequest.v1", payload={},
-            deadline_at=datetime.now(timezone.utc) + timedelta(minutes=5),
+            correlation_id="corr-case-1", request_id="request-case-1",
+            input_contract="TIA.DiscoveryRequest.v1", input_payload={"search_terms": "synthetic", "target_countries": []},
+            expected_output_contract="TIA.CandidateSeedSet.v1", idempotency_key="task-key",
+            created_at=now, deadline_at=now + timedelta(minutes=5),
             execution_policy=AgentExecutionPolicy(
                 policy_version="1", primary_worker_id="worker-1",
                 allowed_alternate_worker_ids=(), allowed_role_ids=("tia.agent.discovery",),

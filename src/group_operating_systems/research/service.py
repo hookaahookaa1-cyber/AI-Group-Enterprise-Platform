@@ -16,7 +16,10 @@ from .models import (
     ResearchReadOutcome,ResearchReadPage,
 )
 from .repository import SQLiteResearchRepository,ResearchRecordNotFound
-from .retrieval_policy import PolicyVerification,SourceRetrievalAuthorizationGrant
+from .retrieval_policy import (
+    PolicyVerification, SourceRetrievalAuthorizationGrant,
+    SourcePolicyVerificationReceipt,
+)
 from group_operating_systems.jurisdiction import ActivityJurisdictionContext, JurisdictionContextError, validate_context_transition
 
 
@@ -89,15 +92,57 @@ class ResearchIntelligenceApplicationService:
             record_id=record_id,status=status,version=record.version,action=action,
             correlation_id=correlation_id)
 
+    def _verify_source_policy_receipt(self, source, *, purpose):
+        verifier = getattr(self.source_policy_verifier, "verify_source_policy", None)
+        if not callable(verifier):
+            raise ResearchServiceError("D03 source policy verifier is required")
+        try:
+            receipt = verifier(
+                source.source_locator,
+                source_id=source.source_id,
+                source_version=source.version,
+                scope=source.scope,
+                permitted_use=source.permitted_use,
+                retrieval_mode=source.retrieval_mode,
+                purpose=purpose,
+                terms_ref=source.terms_ref,
+                license_ref=source.license_ref,
+                access_policy_ref=source.access_policy_ref,
+                robots_policy_ref=source.robots_policy_ref,
+                now=self.clock(),
+            )
+        except Exception as exc:
+            raise ResearchServiceError(
+                "D03 source terms, license, access and robots policy verification failed"
+            ) from exc
+        if not isinstance(receipt, SourcePolicyVerificationReceipt):
+            raise ResearchServiceError(
+                "D03 source policy verifier must return a typed verification receipt"
+            )
+        if not receipt.matches(
+            source_id=source.source_id,
+            source_version=source.version,
+            scope=source.scope,
+            source_locator=source.source_locator,
+            permitted_use=source.permitted_use,
+            retrieval_mode=source.retrieval_mode,
+            purpose=purpose,
+            terms_ref=source.terms_ref,
+            license_ref=source.license_ref,
+            access_policy_ref=source.access_policy_ref,
+            robots_policy_ref=source.robots_policy_ref,
+            now=self.clock(),
+        ):
+            raise ResearchServiceError(
+                "D03 source policy receipt is unverified, stale, incomplete or mismatched"
+            )
+        return receipt
+
     def create_source_draft(self,context,source:ResearchSource,*,correlation_id):
         trusted=self._trusted(context); self._authorize(trusted,"source.create",source.scope)
         if source.created_by!=trusted.principal.employee_id or source.status!=ResearchStatus.DRAFT:
             raise ResearchServiceError("Only the authenticated source owner may create Draft source")
-        if not self.source_policy_verifier.verify_source_policy(
-            source.source_locator,terms_ref=source.terms_ref,license_ref=source.license_ref,
-            access_policy_ref=source.access_policy_ref,robots_policy_ref=source.robots_policy_ref,
-            permitted_use=source.permitted_use,retrieval_mode=source.retrieval_mode):
-            raise ResearchServiceError("Source terms, license, access and robots policy are not verified")
+        self._verify_source_policy_receipt(source, purpose=source.permitted_use)
         with self.transaction_context():
             saved=self.repository.create("source",source)
             self._audit(trusted,saved,"source","source.draft_created",correlation_id)
@@ -397,12 +442,6 @@ class ResearchIntelligenceApplicationService:
             grant.approval_ref, task_id=grant.grant_id, scope=grant.scope,
         ):
             raise ResearchServiceError("Owner approval evidence is not verified for this retrieval grant")
-        checks = (
-            grant.terms_verification, grant.license_verification,
-            grant.access_verification, grant.robots_verification,
-        )
-        if any(check is not PolicyVerification.VERIFIED for check in checks):
-            raise ResearchServiceError("All retrieval policy checks must be VERIFIED before grant persistence")
         try:
             source = self.repository.get("source", grant.source_id)
         except ResearchRecordNotFound as exc:
@@ -443,29 +482,17 @@ class ResearchIntelligenceApplicationService:
             grant_prefix == source_prefix or grant_prefix.startswith(source_prefix + "/")
         ):
             raise ResearchServiceError("Grant path boundary must remain within the approved D03 source locator path")
-        policy_verifier = getattr(self.source_policy_verifier, "verify_source_policy", None)
-        if not callable(policy_verifier):
-            raise ResearchServiceError(
-                "D03 source policy verifier is required to revalidate retrieval policy at grant creation"
-            )
-        try:
-            policy_verified = policy_verifier(
-                source.source_locator,
-                terms_ref=source.terms_ref,
-                license_ref=source.license_ref,
-                access_policy_ref=source.access_policy_ref,
-                robots_policy_ref=source.robots_policy_ref,
-                permitted_use=source.permitted_use,
-                retrieval_mode=source.retrieval_mode,
-            )
-        except Exception as exc:
-            raise ResearchServiceError(
-                "D03 source terms, license, access and robots policy revalidation failed"
-            ) from exc
-        if policy_verified is not True:
-            raise ResearchServiceError(
-                "D03 source terms, license, access and robots policy are not currently verified"
-            )
+        policy_receipt = self._verify_source_policy_receipt(
+            source, purpose=grant.purpose,
+        )
+        grant = replace(
+            grant,
+            terms_verification=policy_receipt.terms_verification,
+            license_verification=policy_receipt.license_verification,
+            access_verification=policy_receipt.access_verification,
+            robots_verification=policy_receipt.robots_verification,
+            policy_verification_ref=policy_receipt.verification_ref,
+        )
         with self.transaction_context():
             saved = self.repository.create_retrieval_grant(grant)
             self.audit_sink.record_research_event(

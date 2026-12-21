@@ -193,3 +193,11 @@ Record exact branch, commit, changed paths, PR/issue, exact-head workflow run ID
 - Verified main after PR #1862: `8c3fed02c5c29c4897842d576df6f3e9c4c25fd6` (refresh live main before acting).
 - Complete direct-SQLite census: 21 modules under `src/tia/` (12 domain repositories + nine Agent/Runtime/tool execution). See `TIA_DB2L_COMPLETE_DIRECT_SQLITE_CONSUMER_INVENTORY_2026-12-21.md`.
 - Next: PostgreSQL conformance suite for the twelve existing domain repositories. Do not create duplicate adapters. #1358 remains open; full Agent Runtime and production readiness remain unaccepted.
+
+
+## Latest merged continuation — PR #1864 (21 December 2026)
+
+- Verified main after PR #1864: 9b1eb2547539fa157995df9a0475c9fbfb235f1b (refresh live main before acting).
+- PR #1864 isolates both PostgreSQL Trade Request test suites in unique schemas and binds the concurrent second connection to the same schema. PostgreSQL Persistence Conformance, Enterprise Batch Acceptance and DB2-L AST Census passed on the exact PR head.
+- Corrected DB2-L business repository evidence: eleven shared SQLite/PostgreSQL conformance files cover all twelve direct-SQLite business-domain modules; the central TIA migration test verifies the ordered plan and idempotency. See TIA_DB2L_COMPLETE_DIRECT_SQLITE_CONSUMER_INVENTORY_2026-12-21.md for the precise map and caveats.
+- Next: use the existing suite's results to identify concrete behavioral gaps and verify complete transaction/composition reachability. Do not create duplicate adapters or a duplicate conformance package. #1358 remains open; full Agent Runtime and production readiness remain unaccepted.

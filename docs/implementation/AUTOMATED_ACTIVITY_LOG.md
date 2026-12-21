@@ -20491,3 +20491,11 @@
 - `77a5453b28e4` docs(tia): checkpoint relay recovery integration and production gates (#1855)
 
 <!-- activity-event:push:77a5453b28e46ea785edd9615099a976a8858db3 -->
+
+## 2026-12-21T14:14:59.036Z — Push to refs/heads/tia/postgres-runtime-fnd079-ack-loss-recovery: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `1874a9517b1f` test(tia): close Foundation read unit of work before relay recovery
+
+<!-- activity-event:push:1874a9517b1f3186dd75dfc06edfd60fac8ac4f4 -->

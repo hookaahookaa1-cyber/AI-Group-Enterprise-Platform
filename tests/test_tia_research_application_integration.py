@@ -83,7 +83,6 @@ class FakeD03ReadPort:
             trust_tier="tier_1",
             reviewed_by="EMP-1",
             reviewed_at="2026-12-11T10:00:00Z",
-            owner_policy_verification_ref="policy-verification://synthetic",
 approval_ref="approval-1",
         ),))
 
@@ -103,6 +102,7 @@ approval_ref="approval-1",
             license_verification=PolicyVerification.VERIFIED,
             access_verification=PolicyVerification.VERIFIED,
             robots_verification=PolicyVerification.VERIFIED,
+            policy_verification_ref="policy-verification://synthetic",
             terms_ref="terms://v1", license_ref="license://v1",
             access_policy_ref="access://v1", robots_policy_ref="robots://v1",
             approval_ref="approval-1", approved_by="EMP-1",

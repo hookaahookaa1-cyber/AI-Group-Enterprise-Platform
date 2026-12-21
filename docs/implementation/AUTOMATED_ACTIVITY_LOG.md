@@ -23563,3 +23563,13 @@
 - `855c0c1aa4d4` docs(tia): record PostgreSQL usage-overrun settlement evidence
 
 <!-- activity-event:push:855c0c1aa4d475fe426e2c8a10db17ec97a6e130 -->
+
+## 2026-12-21T18:11:26.785Z — Issue #1358 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/1358#issuecomment-7921944989
+- First line: PR #1892 merged as `946fdcea04a3bfd91f35866a597c93ba1b300e1b`. Added test-only PostgreSQL conformance for usage-overrun settlement: atomic reservation/invocation/case transition, exactly one terminal TIA reconciliation outbox event, same-ap
+
+<!-- activity-event:comment:7921944989 -->

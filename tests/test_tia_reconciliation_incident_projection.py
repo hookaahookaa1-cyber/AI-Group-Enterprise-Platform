@@ -55,6 +55,9 @@ class FailOnceInbox:
         self.db = delegate.db
         self.failed = False
 
+    def transaction(self):
+        return self.delegate.transaction()
+
     def create_incident_notification(self, **kwargs):
         if not self.failed:
             self.failed = True

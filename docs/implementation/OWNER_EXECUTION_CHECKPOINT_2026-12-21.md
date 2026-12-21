@@ -705,3 +705,33 @@ Use separate labels: Designed / Implemented / Tested / Merged / Operationally Ac
 - D03 currently remains SQLite-backed while TIA's shared retrieval limiter is PostgreSQL; do not claim cross-domain atomicity. Runtime-role RLS, PostgreSQL authoritative D03 persistence, production worker composition and source-specific activation remain separate gates.
 - Main was verified at PR #1902 merge commit `d4f18d8dda85a98cea376ef88c9210a7d3cdb7e6`; the handover documentation was subsequently updated. No post-merge push workflows were returned at verification time.
 - Status unchanged: W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 and TIA Production #455 OPEN / GATED; Full PostgreSQL Agent Runtime NON-ACTIVATABLE.
+
+
+## 66. D03 policy attestation v2 and fixture cleanup — 21 December 2026
+
+### Merged
+
+- PR #1903: `b15bf0bc75088f84728b7b4ffbd985e6f7a4df63` — typed source-policy attestation contract v2.
+- PR #1904: `7b2db0f632b14de13fa38e0eac786d8fdb6fc1a3` — correct source approval metadata fixture field names and test cleanup.
+- Main was verified at `7b2db0f632b14de13fa38e0eac786d8fdb6fc1a3`. No post-merge push workflows were returned at verification time.
+
+### D03 contract v2 behavior
+
+- New `SourcePolicyVerifier` protocol returns immutable `SourcePolicyVerificationReceipt`; boolean results are rejected.
+- Receipt binds exact source ID/version, Foundation scope, source locator, permitted use, retrieval mode, exact purpose, terms/license/access/robots policy references, four individual outcomes, four distinct evidence refs, verifier identity, immutable verification ref, verification time and expiry.
+- D03 validates exact binding, freshness, all-VERIFIED outcomes and evidence references at source draft and automated grant creation.
+- Grant policy outcomes are derived from the trusted receipt; caller-supplied status enums cannot override it. Grant persists `policy_verification_ref`.
+- D03 retrieval authorization contract is version 2. Legacy v1 grants and missing policy receipt references cannot authorize automated retrieval.
+- Tests explicitly cover missing verifier, legacy Boolean result, negative result, wrong source version, missing receipt reference and caller-supplied status not being authoritative.
+
+### Validation
+
+PR #1903 and PR #1904 applicable checks passed: D03 Research Integration Contract Tests (206 tests), TIA Operational Acceptance, PostgreSQL Persistence Conformance, Final Enterprise Batch Acceptance, Governed Provider Integration, DB2-L AST Census, W1 D05 AST Census and Project Activity Ledger.
+
+### Remaining gate — do not mark production-ready
+
+- There is still no concrete production `SourcePolicyVerifier` implementation in the repository. The typed port and synthetic fixtures close the ambiguous boolean contract only; they do not validate real terms, licenses, access restrictions or robots policy.
+- A trusted production verifier must resolve the exact evidence references, evaluate them for the intended purpose, and issue source/version/scope-bound receipts with freshness and provenance. Do not add legal judgments or live external policy fetches without the appropriate qualified review and separate source-specific authorization.
+- No source activation, external HTTP, paid provider, production migration, deployment or credential change occurred.
+- D03 remains SQLite-backed; TIA PostgreSQL shared retrieval budgets are separate and do not provide cross-domain atomicity. Runtime-role RLS, PostgreSQL authoritative D03 persistence, production worker composition and pilot activation remain separate gates.
+- Status unchanged: W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 and TIA Production #455 OPEN / GATED; Full PostgreSQL Agent Runtime NON-ACTIVATABLE.

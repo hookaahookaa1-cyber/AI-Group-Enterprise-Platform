@@ -13,6 +13,7 @@ from group_operating_systems.research.repository import (
 )
 from group_operating_systems.research.retrieval_policy import (
     PolicyVerification, SourceRetrievalAuthorizationGrant,
+    SourcePolicyVerificationReceipt,
 )
 from group_operating_systems.research.service import (
     ResearchIntelligenceApplicationService, ResearchServiceError,
@@ -54,24 +55,35 @@ class SourcePolicyVerifier:
         self.calls = []
 
     def verify_source_policy(
-        self, locator, *, terms_ref, license_ref, access_policy_ref,
-        robots_policy_ref, permitted_use, retrieval_mode,
+        self, locator, *, source_id, source_version, scope, permitted_use,
+        retrieval_mode, purpose, terms_ref, license_ref, access_policy_ref,
+        robots_policy_ref, now,
     ):
         self.calls.append({
-            "locator": locator, "terms_ref": terms_ref,
-            "license_ref": license_ref, "access_policy_ref": access_policy_ref,
+            "locator": locator, "source_id": source_id,
+            "source_version": source_version, "scope": scope,
+            "terms_ref": terms_ref, "license_ref": license_ref,
+            "access_policy_ref": access_policy_ref,
             "robots_policy_ref": robots_policy_ref, "permitted_use": permitted_use,
-            "retrieval_mode": retrieval_mode,
+            "retrieval_mode": retrieval_mode, "purpose": purpose, "now": now,
         })
-        return (
-            self.accepted
-            and locator == "https://registry.example.invalid/companies"
-            and terms_ref == "terms://registry-v1"
-            and license_ref == "license://public-v1"
-            and access_policy_ref == "access://public"
-            and robots_policy_ref == "robots://allow"
-            and permitted_use == "Public company research"
-            and retrieval_mode == "automated_http_v1"
+        verified = self.accepted
+        status = PolicyVerification.VERIFIED if verified else PolicyVerification.UNKNOWN
+        return SourcePolicyVerificationReceipt(
+            verification_ref="policy-verification:" + source_id,
+            verifier_id="synthetic-d03-policy-verifier",
+            source_id=source_id, source_version=source_version, scope=scope,
+            source_locator=locator, permitted_use=permitted_use,
+            retrieval_mode=retrieval_mode, purpose=purpose,
+            terms_ref=terms_ref, license_ref=license_ref,
+            access_policy_ref=access_policy_ref, robots_policy_ref=robots_policy_ref,
+            terms_verification=status, license_verification=status,
+            access_verification=status, robots_verification=status,
+            terms_evidence_ref="evidence://terms" if verified else None,
+            license_evidence_ref="evidence://license" if verified else None,
+            access_evidence_ref="evidence://access" if verified else None,
+            robots_evidence_ref="evidence://robots" if verified else None,
+            verified_at=now, expires_at="2027-01-20T09:00:00Z",
         )
 
 
@@ -183,12 +195,17 @@ class RetrievalGrantLifecycleTests(unittest.TestCase):
         self.assertEqual(len(verifier.calls), 1)
         self.assertEqual(verifier.calls[0], {
             "locator": "https://registry.example.invalid/companies",
+            "source_id": "SRC-1",
+            "source_version": 3,
+            "scope": self.scope,
             "terms_ref": "terms://registry-v1",
             "license_ref": "license://public-v1",
             "access_policy_ref": "access://public",
             "robots_policy_ref": "robots://allow",
             "permitted_use": "Public company research",
             "retrieval_mode": "automated_http_v1",
+            "purpose": "TIA supplier verification",
+            "now": "2026-12-20T10:00:00Z",
         })
 
     def test_grant_creation_rejects_policy_verifier_negative_result(self):

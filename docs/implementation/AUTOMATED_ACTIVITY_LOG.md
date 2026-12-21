@@ -24810,3 +24810,11 @@
 - Merge commit: 385c9d72610306647eb00481d78608698ff544ee
 
 <!-- activity-event:pull_request:synchronize:5959293351:4f8e9f8dffbce53f2fa106a34f7e0a4f2c3854cb -->
+
+## 2026-12-21T19:37:18.867Z — Push to refs/heads/feat/tia-d03-authorized-fetch-context-v1: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `efa8209348ff` test(tia): provide approved-source policy metadata to website API flow
+
+<!-- activity-event:push:efa8209348ff64b7f1091a018aea5339874d20a7 -->

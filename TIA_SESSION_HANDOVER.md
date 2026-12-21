@@ -3,17 +3,20 @@
 **Last updated:** 2026-12-22
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
 **Default branch:** `main`  
-**Main commit at latest handover update:** `d16346843c091f88c8444c659d2e7cb77a121b79`
+**Latest verified code baseline:** `861fb48d7fbc3c0afe6fc8cde6ea04997223c3fb`
 
-> **CURRENT HANDOFF — 22 December 2026:** Read the canonical [Owner Execution Checkpoint](docs/implementation/OWNER_EXECUTION_CHECKPOINT_2026-12-21.md) first. Latest verified baseline is `d16346843c091f88c8444c659d2e7cb77a121b79`; PRs #1914, #1915 and #1916 are merged. PR #1914 supplies the restart-safe recovery component; PR #1916 persists exact originating worker/attempt provenance and adds its fail-closed resolver. The remaining immediate dependency is a Foundation-authorized exact Business-scope enumerator. Reuse the existing portable worker loop; do not add a parallel scheduler. Historical sections below are retained for lineage and do not override this latest handoff or live GitHub evidence.
+> **CURRENT HANDOFF — 22 December 2026:** Read the canonical [Owner Execution Checkpoint](docs/implementation/OWNER_EXECUTION_CHECKPOINT_2026-12-21.md) first. PRs #1914–#1919 are merged. PR #1918 adds Foundation-authorized exact Business-scope enumeration and runs the recovery component inside the existing worker polling loop; PR #1919 adds tested PostgreSQL incident and notification stores. The remaining integration step is to compose these stores and the recovery runner into the non-activatable PostgreSQL TIA runtime with explicit operational configuration, then prove crash/restart and per-case authorization. The durable reconciliation case remains the retry source; no second queue/outbox or processed marker was added. Historical sections below are retained for lineage and do not override this latest handoff or live GitHub evidence.
 
 ## Current continuation snapshot — 22 December 2026
 
-- PR #1914 merged: `e8d3cbf8607b215255f879c6a598d8ce149e1be1`.
-- PR #1915 merged: `1f2701027b4a4cc7e9d609dd975b33f95c331f54`; documentation handover refreshed.
-- PR #1916 merged: `d16346843c091f88c8444c659d2e7cb77a121b79`; immutable reconciliation execution provenance, PostgreSQL migration 0019, SQLite upgrade and exact context resolver. All eight exact-head checks succeeded.
-- Remaining blocker to automatic recovery composition: no concrete Foundation-authorized Business-scope enumerator or production runtime factory. Legacy cases with NULL worker/attempt identity fail closed for policy-bound replay.
-- Next: establish exact authorized scope enumeration, then compose recovery into the existing portable worker loop and prove crash/restart behavior. Keep PostgreSQL incident/inbox persistence and cross-store outbox as separate acceptance gates.
+- PR #1914 merged: `e8d3cbf8607b215255f879c6a598d8ce149e1be1` — restart-safe reconciliation incident-projection recovery component.
+- PR #1915 merged: `1f2701027b4a4cc7e9d609dd975b33f95c331f54` — documentation handover refresh.
+- PR #1916 merged: `d16346843c091f88c8444c659d2e7cb77a121b79` — immutable reconciliation executor worker/attempt provenance, PostgreSQL migration 0019 and fail-closed context resolver; all eight exact-head checks succeeded.
+- PR #1917 merged: `2e9af321cc01280dcfc5af53b6cf4796a5da3678` — documentation handover refresh after provenance work.
+- PR #1918 merged: `8f5c999442133d1713bca9a017be5f66d8bdcc48` — exact Foundation workforce Business-scope enumeration, revalidation, recovery runner and existing worker-loop integration; all eight exact-head checks succeeded. Post-merge Project Activity Ledger, W1 D05 Census and TIA Portable Runtime succeeded.
+- PR #1919 merged: `861fb48d7fbc3c0afe6fc8cde6ea04997223c3fb` — PostgreSQL incident registry and internal notification inbox adapters, migration 0002, generic service repository contracts and replay/idempotency tests; all five exact-head checks and both post-merge checks succeeded.
+- SQLite remains the reference adapter. PostgreSQL incident/inbox adapters are implemented and conformance-tested, but the PostgreSQL TIA runtime still does not compose them or the recovery runner and remains `NON_ACTIVATABLE`.
+- W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 and TIA Production #455 OPEN / GATED. No live source activation, external HTTP, paid provider usage, credential change, deployment or production release occurred.
 
 ## 1. Purpose
 
@@ -1422,3 +1425,33 @@ No source activation, live external HTTP, paid provider, credential change, depl
 4. Add restart/cancellation/repeated-scan tests with Foundation reauthentication per case. Keep PostgreSQL incident/inbox authoritative persistence and cross-store outbox as a separate end-to-end acceptance gate.
 
 Main HEAD verified at `d16346843c091f88c8444c659d2e7cb77a121b79`. No live source activation, external HTTP, paid provider usage, credential change, deployment or production release occurred. W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 and TIA Production #455 OPEN / GATED; Full PostgreSQL Agent Runtime NON-ACTIVATABLE.
+
+
+## 71. PRs #1918–#1919 merged — recovery loop and PostgreSQL incident/inbox stores — 22 December 2026
+
+### PR #1918 — exact scope enumeration and worker-loop recovery
+
+- Merge commit: `8f5c999442133d1713bca9a017be5f66d8bdcc48`; exact tested head: `0a8c9834b29346bd75138643ed7850735dd05c31`.
+- All eight exact-head checks succeeded: TIA Agent Runtime, TIA Reconciliation, Final Enterprise Batch Acceptance, W1 D05 Census, TIA Governed Provider Integration, DB2-L Census, Project Activity Ledger and TIA PostgreSQL Persistence Conformance.
+- Foundation workforce adapters now expose `list_active_business_scopes(employee_id, role_id)`, returning only exact Group/Company/Business scopes with one active assignment for that worker and role. The TIA scope provider requires one active virtual-agent identity and revalidates the assignment immediately before each scope scan.
+- `TIAIncidentProjectionRecoveryRunner` invokes the existing recovery worker for each currently authorized scope. `TIAAgentTaskWorker` invokes it after each bounded task batch, including empty batches; the existing portable worker loop logs scope/examined/projected/failed/skipped metrics. No parallel scheduler, daemon or queue was introduced.
+- The SQLite/reference runtime can accept an injected recovery runner. The PostgreSQL runtime factory is not yet wired to it. The scope provider is a read boundary only; every case still passes through the existing context resolver and Foundation invoker for fresh originating-worker authentication and fixed incident/notification permissions.
+- Post-merge runs: Project Activity Ledger `50917625951` SUCCESS; W1 D05 Census `50917626012` SUCCESS; TIA Portable Runtime `50917625965` SUCCESS; additional Project Activity Ledger `50918133902` SUCCESS.
+
+### PR #1919 — PostgreSQL incident and notification persistence
+
+- Merge commit: `861fb48d7fbc3c0afe6fc8cde6ea04997223c3fb`; exact tested head: `be857df90fbc248da9f9af646c5d7b6f154a8e07`.
+- All five exact-head checks succeeded: TIA PostgreSQL Persistence Conformance, Final Enterprise Batch Acceptance, Project Activity Ledger, DB2-L AST Census and W1 D05 AST Audit Producer Census. Post-merge Project Activity Ledger run `50919883261` and W1 D05 Census run `50919883405` also succeeded.
+- Added `PostgreSQLIncidentRegistry` for active-fingerprint deduplication, exact Business reads, lifecycle transitions and incident event history; added `PostgreSQLInternalNotificationInbox` for stable source/recipient identity, exact Business reads, versioned transitions and idempotent actions.
+- Added `db/migrations/platform/0002_create_incident_notification_stores.sql`. `IncidentApplicationService` now consumes the `IncidentRegistryPort`; `InternalNotificationService` consumes the inbox repository contract. SQLite remains the reference adapter.
+- Disposable-PostgreSQL tests cover active-fingerprint replay, event history, exact Business scope, notification source replay, idempotent actions and recovery after incident creation succeeds but the notification transaction fails. The durable TIA reconciliation case remains the retry source; no second queue/outbox or mutable processed marker was introduced.
+- The PostgreSQL adapters are not yet composed into `build_postgres_tia_agent_runtime`. No production activation or cutover is claimed.
+
+### Next execution order
+
+1. Add an explicit PostgreSQL TIA incident-projection composition path that constructs the PostgreSQL reconciliation case store, incident registry, notification inbox, context resolver, Foundation invoker, scope provider and recovery runner on the exact caller-owned connection; inject the runner into the existing worker loop without activating the runtime.
+2. Require explicit configuration for recovery worker role, recipient role/queue mapping, incident severity, context verifier and scoped authorizer. Do not silently choose a human queue or production role assignment.
+3. Prove PostgreSQL crash/restart, partial incident→notification failure, repeated scans, cancellation, revoked worker/assignment and per-case Foundation reauthentication. Keep the TIA case as the only durable retry source.
+4. Keep cross-store delivery acknowledgement/outbox, W1/DB2-L gates and production activation as separate acceptance decisions. Do not enable live sources or external HTTP.
+
+Latest verified code baseline: `861fb48d7fbc3c0afe6fc8cde6ea04997223c3fb`. W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 and TIA Production #455 OPEN / GATED; Full PostgreSQL Agent Runtime NON-ACTIVATABLE.

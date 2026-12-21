@@ -470,3 +470,12 @@ Use separate labels: Designed / Implemented / Tested / Merged / Operationally Ac
 - A targeted RLS/runtime-role source review found that the TIA business migration enables RLS on thirteen TIA business tables plus the migration ledger, while source search found no CREATE POLICY or FORCE ROW LEVEL SECURITY declarations. Existing migration tests verify relrowsecurity flags only and do not exercise a non-owner application role.
 - Added TIA_DB2L_POSTGRES_RLS_RUNTIME_ROLE_ACCEPTANCE_GAP_2026-12-21.md to record the bounded evidence, PostgreSQL role semantics, missing runtime-role/tenant-context acceptance and safe next steps. This is not a claim of a live deployment defect; production role and policy state were not inspected.
 - No database policy, role, grant, runtime setting, schema or production behavior changed. Next: Architecture/Security disposition of the intended app database role and tenant policy boundary, followed by disposable non-owner role characterization. Full Agent Runtime remains NON_ACTIVATABLE; #1358 and production gates remain OPEN / GATED.
+
+
+## 45. PR #1867 merged — PostgreSQL RLS/runtime-role acceptance gap recorded — 21 December 2026
+
+- **PR #1867 merged** as e34e0e4610e53007cd4ec871c20ad8854b328603; current main baseline is the same SHA.
+- Added TIA_DB2L_POSTGRES_RLS_RUNTIME_ROLE_ACCEPTANCE_GAP_2026-12-21.md and linked it from the DB2-L inventory. The bounded source review records RLS enabled on thirteen TIA business tables plus the migration ledger, with no CREATE POLICY/FORCE RLS declarations found in the reviewed repository; tests verify RLS flags but do not exercise a non-owner application role.
+- Exact-head Final Enterprise Batch Acceptance run 50826182883: SUCCESS; Project Activity Ledger append-event runs 50826182620 and 50826158445: SUCCESS.
+- Issue #1358 received the source-bound RLS/runtime-role acceptance finding and remains OPEN. This is not a live deployment defect claim; no production DB, app role, credential or tenant data was inspected.
+- Next: Architecture/Security acceptance of exact application DB role, owner/BYPASSRLS posture, tenant-context source/lifecycle and table policy matrix. Only then characterize an approved non-owner role on disposable PostgreSQL. No policy, grant, role or runtime behavior changed. Agent Runtime remains NON_ACTIVATABLE.

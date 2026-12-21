@@ -136,3 +136,14 @@ Use separate labels: Designed / Implemented / Tested / Merged / Operationally Ac
 - The detailed source-row proposal and 18-Dec dependency ledger already enumerate the EC-08 branches and blockers. Do not create a duplicate proposal or treat these observations as D02 decisions.
 - **Next action:** cross-functional D02 decision work on the existing EC-08 matrix, starting with exact in-scope ToolBroker source rows and event-vs-state-update disposition. Keep unresolved rows explicitly deferred with fail-closed stop rules; no identity algorithm or schema mapping is to be invented by implementation.
 - #521, #1358 and #455 remain OPEN / gated. No production activation, live provider use, paid usage, external transfer or deployment authorized.
+
+
+## 13. PR #1823 merge and EC-08 Owner decision brief — 21 December 2026
+
+- PR #1823 merged successfully as `086ad5a1ddbee0ef29dd082b7c2b9eedd6eb2344`; exact-head Final Enterprise Batch Acceptance and Project Activity Ledger both succeeded.
+- Current `main` at this checkpoint: `086ad5a1ddbee0ef29dd082b7c2b9eedd6eb2344`.
+- Added candidate-only decision brief: `docs/implementation/W1_D02_EC08_OWNER_DECISION_BRIEF_CANDIDATES_2026-12-21.md`. It maps existing EC08-D02-01..09 to bounded recommendations for Owner review. It does not replace the 14-Dec source-row proposal or 18-Dec dependency ledger, and makes no decision.
+- Recommended bounded scope is limited to currently emitted `tia.tool.invoke` transitions; pre-entry validation and claim-conflict branches are deferred unless selected. Append retry/read-back are operations on the same event, never new events.
+- Key safe gate recommendation: adapter entry requires authoritative start-event COMMITTED; REJECTED or UNKNOWN blocks entry. Once the adapter has been entered, terminal append ambiguity never authorizes replay.
+- D04/D05/D01 and Foundation / Architecture-Security acceptance remain separate prerequisites. No identity preimage, schema, API, runtime behavior or production activation is selected.
+- #521, #1358 and #455 remain OPEN / gated.

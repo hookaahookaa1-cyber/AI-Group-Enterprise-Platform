@@ -288,6 +288,19 @@ class TIAFoundationIncidentProjectionScopeProviderTests(unittest.TestCase):
         self.assertEqual(result.incident_projection_failed, 1)
         self.assertEqual(result.incident_projection_skipped, 1)
 
+    def test_task_worker_requires_identity_before_claim_when_recovery_is_configured(self):
+        from tia.agents.worker import TIAAgentTaskWorker
+        class Store:
+            def claim(self, **kwargs): raise AssertionError("must not claim without recovery identity")
+        class RecoveryRunner:
+            async def run_once(self, *, worker_id): return SimpleNamespace()
+        worker = TIAAgentTaskWorker(
+            Store(), authorizer=object(), executor=object(),
+            incident_projection_recovery_runner=RecoveryRunner(),
+        )
+        with self.assertRaisesRegex(RuntimeError, "exact worker_id"):
+            asyncio.run(worker.run_once())
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -18690,3 +18690,11 @@
 - `a84f3556b8f5` docs(tia): reconcile EC-08 dependency ledger with Owner D02 decision
 
 <!-- activity-event:push:a84f3556b8f54ea0301af158d8c262f4b4c13363 -->
+
+## 2026-12-21T05:07:59.158Z — Push to refs/heads/tia/ec08-d02-source-mapping-owner-selected: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `271be6bcfa01` docs(tia): checkpoint PR 1829 and EC-08 source mapping
+
+<!-- activity-event:push:271be6bcfa01473117e1c28656cdd9d4d0800607 -->

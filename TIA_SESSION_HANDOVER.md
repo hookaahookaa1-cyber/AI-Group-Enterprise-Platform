@@ -1201,3 +1201,12 @@ The source-grounded audit is recorded in Owner checkpoint Section 60 and the DB2
 No concrete non-test `AI_GROUP_TIA_WORKER_FACTORY` caller, source-side psycopg pool, or existing ExitStack acquisition owner was established in the bounded repository scan. External deployment wiring remains UNKNOWN. The future factory contract is explicit immediate cleanup registration, reverse-order unwind on failure, precise pool/check-in ownership, primary-error preservation, and one-time transfer to a managed wrapper that closes only resources it owns. No speculative factory/helper was added.
 
 Resume from Owner checkpoint Section 60. W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; #1358/#455 OPEN / GATED; full PostgreSQL Agent Runtime NON-ACTIVATABLE. Foundation identity/audit and Architecture/Security RLS gates remain prerequisites; no production activation.
+
+
+## Latest TIA continuation — PR #1892 merged (21 December 2026)
+
+PR #1892 merged as `946fdcea04a3bfd91f35866a597c93ba1b300e1b`. PostgreSQL test coverage now exercises the usage-overrun settlement boundary: atomic transition of reservation/invocation/overrun case, exactly one terminal TIA reconciliation outbox event, idempotent same-approval/actor retry, and fail-closed rejection when live approval revalidation returns false. Exact-head Final Enterprise Batch Acceptance, Project Activity Ledger, TIA DB2-L AST Census and TIA PostgreSQL Persistence Conformance all succeeded.
+
+The revalidator used by these tests is synthetic and bound to the exact test connection; it is not the authoritative Foundation approval registry/verifier or production identity proof. No EC-08 typed audit acceptance, independent failure domains or production settlement readiness is established. No source runtime behavior, schema, migration, role, RLS, policy, credentials, provider, scheduler, deployment or activation changed.
+
+Resume from Owner checkpoint Section 61 and the DB2-L transaction ownership review addendum. Next: continue source-grounded transaction-boundary tests without representing synthetic approval verification as Foundation integration. W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; #1358/#455 OPEN / GATED; full PostgreSQL Agent Runtime NON_ACTIVATABLE.

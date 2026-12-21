@@ -20341,3 +20341,14 @@
 - `9486c6d24c43` test(tia): recover composed FND-079 relay after source ack loss
 
 <!-- activity-event:push:9486c6d24c434d4a09df1950aadff60c17f0592b -->
+
+## 2026-12-21T14:12:12.994Z — PR #1853 opened: docs(tia): checkpoint composed relay recovery and quarantine
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 3cee4b830b751cfa9ea43f8ec773fc27039a377d
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5953675509:3cee4b830b751cfa9ea43f8ec773fc27039a377d -->

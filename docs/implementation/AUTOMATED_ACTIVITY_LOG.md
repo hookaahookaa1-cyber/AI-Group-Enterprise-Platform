@@ -25122,3 +25122,11 @@
 - `ee7c87b17d7e` test(tia): explicitly activate synthetic retrieval sources in fixtures
 
 <!-- activity-event:push:ee7c87b17d7eba7b211bf70f8794c7e41944c0c1 -->
+
+## 2026-12-21T19:44:44.311Z — Push to refs/heads/feat/tia-d03-explicit-source-activation-gate: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ac595d38887d` test(tia): explicitly activate synthetic retrieval sources in fixtures
+
+<!-- activity-event:push:ac595d38887d4e91dca28a90f43b450f0b4b0a2c -->

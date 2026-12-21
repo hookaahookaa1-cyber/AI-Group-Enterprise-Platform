@@ -263,3 +263,12 @@ Record exact branch, commit, changed paths, PR/issue, exact-head workflow run ID
 - Latest Owner checkpoint: `docs/implementation/OWNER_EXECUTION_CHECKPOINT_2026-12-21.md`, Sections 51–52. DB2-L inventory: Sections 12–13.
 - Next safe increment: continue bounded DB2-L transaction/recovery and operational-acceptance gap review. Do not alter EC-08 typed audit or the RLS runtime-role contract before their explicit gates.
 - W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; #1358 and #455 remain OPEN / GATED. Full PostgreSQL Agent Runtime remains NON_ACTIVATABLE. These test results do not authorize production activation.
+
+
+## Latest continuation — PR #1879 merged (21 December 2026)
+
+- PR #1879 merged as `5262eac0d587bd0d073bddbcb48a44d10f191bfe`: test-only PostgreSQL reconciliation audit outbox source-ACK COMMIT-loss characterization.
+- Exact-head PostgreSQL Persistence Conformance: **590 passed**; Final Enterprise Batch Acceptance, DB2-L AST Census and Project Activity Ledger succeeded.
+- The test proves that a committed `delivered_at` source acknowledgement is confirmed by pending/health read-back after lost caller ACK; repeating it is a no-op. It does not prove Foundation destination delivery or independent witness acceptance.
+- Owner checkpoint Section 53 and DB2-L inventory Section 14 record the result. Refresh live `main` before acting.
+- Continue bounded DB2-L transaction/recovery and operational-acceptance review. Keep EC-08 typed audit and RLS runtime-role changes behind explicit gates. W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; #1358 and #455 OPEN / GATED; full PostgreSQL Agent Runtime NON_ACTIVATABLE.

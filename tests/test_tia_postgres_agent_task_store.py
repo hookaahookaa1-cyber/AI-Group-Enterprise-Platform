@@ -132,7 +132,10 @@ class PostgreSQLAgentTaskStoreTests(unittest.TestCase):
         ))
 
         self.assertEqual(result.claimed, 1)
-        self.assertEqual(result.succeeded + result.completed_other, 1)
+        self.assertEqual(
+            result.succeeded + result.completed_other, 1,
+            msg=f"worker result={result!r}; stored task={self.store.get(task.task_id)!r}",
+        )
         self.assertEqual(result.needs_review, 0)
         self.assertEqual(self.store.get(task.task_id).state, StoredTaskState.SUCCEEDED)
         events = self.store.list_attempt_events(task.task_id)

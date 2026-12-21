@@ -104,3 +104,15 @@ Before DB2-L can be considered operationally accepted, evidence is still require
 PR #1881 merged as `e54211de6bb9b0dd4f91afacd5db61e95d6d8e23`. The generic `run_worker_loop` now best-effort closes a runtime when direct-loop managed-contract validation fails; asynchronous close is awaited, and cleanup exceptions are logged without replacing the original configuration error. Tests also cover awaited async close on normal shutdown.
 
 Exact-head Portable Runtime lifecycle/OCI build, TIA Agent Runtime, Enterprise Batch Acceptance, Census and Project Activity Ledger checks all succeeded. This is runner-shell hardening only. It does not create a PostgreSQL worker factory or alter ownership of PostgreSQL/Foundation connections. The managed production factory and connection-owner gap in Section 4.1 remains OPEN; DB2-L #1358 remains OPEN/GATED and runtime remains NON_ACTIVATABLE.
+
+
+
+## Addendum — PR #1883 worker cancellation cleanup characterization (21 December 2026)
+
+PR #1883 merged as `7dffa1ae7f4363ddc003e55478d53b1b5710d59a`. A test-only failure-injection case cancels the worker-loop task while a batch is awaiting completion, verifies that `asyncio.CancelledError` is propagated, and verifies that the managed runtime's asynchronous `close()` completes. Exact-head TIA Portable Runtime (including lifecycle tests and OCI build), TIA DB2-L AST Census, Project Activity Ledger and Final Enterprise Batch Acceptance all succeeded.
+
+This closes a narrow test-coverage gap in the generic runner's cancellation/finally cleanup boundary only. It does not establish cancellation behavior of concrete database/provider implementations, cross-store rollback, deployed signal handling, or production connection ownership.
+
+The factory-construction boundary remains distinct: if resource acquisition or composition fails before a runtime is returned, the factory must clean up the resources it acquired. The runner cannot close an object it never received. Once returned, the managed runtime's `close()` contract must release only resources owned by that runtime. The current `PostgreSQLTIAAgentRuntime` remains caller-composed and caller-owned; do not add a misleading close method or silently close injected shared connections.
+
+Section 4.1's managed production factory/connection-owner acceptance gap remains OPEN. No production source, schema, migration, credential, role, policy, scheduler, provider or activation behavior changed. DB2-L #1358 remains OPEN/GATED; full PostgreSQL Agent Runtime remains NON_ACTIVATABLE.

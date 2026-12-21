@@ -288,3 +288,15 @@ Record exact branch, commit, changed paths, PR/issue, exact-head workflow run ID
 - Worker runner now best-effort cleans up invalid direct-loop runtime compositions, awaits asynchronous close, and logs cleanup failure without masking the original contract error.
 - Exact-head Portable Runtime (including OCI build), TIA Agent Runtime, Enterprise Batch Acceptance, Census and Project Activity Ledger checks succeeded.
 - No PostgreSQL managed factory, connection ownership, schema, role, credential or activation behavior was introduced. Runtime remains NON_ACTIVATABLE; #1358/#455 remain OPEN/GATED.
+
+
+
+## Latest worker lifecycle continuation — PR #1883 (21 December 2026)
+
+- PR #1883 merged as `7dffa1ae7f4363ddc003e55478d53b1b5710d59a`.
+- Added test-only cancellation failure injection: cancel `run_worker_loop` while a batch is suspended; assert `CancelledError` propagates and asynchronous managed-runtime `close()` is awaited.
+- Exact-head TIA Portable Runtime (including lifecycle tests and OCI build), TIA DB2-L AST Census, Project Activity Ledger and Final Enterprise Batch Acceptance all succeeded.
+- This covers the generic runner's cancellation/finally boundary only. It does not prove provider/driver cancellation semantics, cross-store rollback, deployed process-signal behavior, or PostgreSQL/Foundation connection ownership.
+- If factory construction fails before returning a runtime, cleanup of partially acquired resources belongs to that factory. The runner cannot close an object it never received. A returned managed runtime must close only resources it owns; do not add a fake `close()` to the caller-owned `PostgreSQLTIAAgentRuntime`.
+- No production factory, schema, migration, role, credential, policy, scheduler or activation was added. W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; #1358/#455 OPEN / GATED; full PostgreSQL Agent Runtime NON_ACTIVATABLE.
+- Next: continue bounded, non-activating lifecycle/failure evidence. Do not proceed to concrete production factory wiring before trusted Foundation identity, complete participant graph, accepted EC-08/RLS contracts, and explicit connection/pool ownership are proven and gated approvals exist.

@@ -26819,3 +26819,11 @@
 - `7d9f553bde2e` test(tia): assert exact operational permissions during projection
 
 <!-- activity-event:push:7d9f553bde2e1aea9da47243617d2833a810c0cd -->
+
+## 2026-12-21T21:54:58.546Z — Push to refs/heads/feat/tia-reconciliation-incident-projection: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `501203ded88b` test(tia): include incident projection in enterprise acceptance
+
+<!-- activity-event:push:501203ded88b82cbf7d4432790c257a2f6578e1c -->

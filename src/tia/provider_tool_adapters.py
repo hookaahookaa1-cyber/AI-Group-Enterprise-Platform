@@ -78,6 +78,7 @@ def build_provider_tool_bindings(
     usage_bindings: Mapping[str, ProviderUsageBinding],
     usage_audit_sink,
     reconciliation_case_store=None,
+    incident_projection_invoker=None,
     website_fetcher=None,
 ) -> tuple[tuple[ToolSpec, ...], Mapping[str, ToolAdapter]]:
     """Create immutable ToolBroker declarations for all registered providers.
@@ -111,6 +112,7 @@ def build_provider_tool_bindings(
             adapters[tool_id] = _DiscoveryToolAdapter(
                 registration, spec, usage_executor, binding, usage_audit_sink,
                 reconciliation_case_store=reconciliation_case_store,
+                incident_projection_invoker=incident_projection_invoker,
             )
         elif registration.contract.kind == ProviderKind.WEBSITE_INSPECTION:
             if (
@@ -134,6 +136,7 @@ def build_provider_tool_bindings(
             adapters[tool_id] = _WebsiteInspectionToolAdapter(
                 registration, spec, usage_executor, binding, usage_audit_sink,
                 reconciliation_case_store=reconciliation_case_store,
+                incident_projection_invoker=incident_projection_invoker,
                 website_fetcher=website_fetcher,
             )
         else:
@@ -211,7 +214,7 @@ def _assert_provider_eligible(registration: ProviderRegistration, required_capab
 class _ProviderUsageAdapter:
     def __init__(
         self, registration, spec, usage_executor, usage_binding, usage_audit_sink,
-        *, reconciliation_case_store=None,
+        *, reconciliation_case_store=None, incident_projection_invoker=None,
     ):
         self.registration = registration
         self.spec = spec
@@ -219,6 +222,7 @@ class _ProviderUsageAdapter:
         self.usage_binding = usage_binding
         self.usage_audit_sink = usage_audit_sink
         self.reconciliation_case_store = reconciliation_case_store
+        self.incident_projection_invoker = incident_projection_invoker
 
     def _usage_identity(self, scope, idempotency_key):
         if not scope.business_id:
@@ -330,6 +334,8 @@ class _ProviderUsageAdapter:
             currency=self.usage_binding.currency,
         )
         self.reconciliation_case_store.create_open(case)
+        if self.incident_projection_invoker is not None:
+            self.incident_projection_invoker.project(context, case)
 
     async def _execute(self, operation, *, scope, actor_id, task_id, correlation_id, idempotency_key):
         binding = self.usage_binding

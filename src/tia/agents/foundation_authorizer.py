@@ -8,7 +8,7 @@ from __future__ import annotations
 from typing import Mapping, Protocol
 
 from group_foundation.errors import AccessDeniedError, RecordNotFoundError
-from group_foundation.trusted_identity import AuthenticationError
+from group_foundation.trusted_identity import AuthenticationError, TrustedRequestContext
 from .catalog import AgentRoleSpec
 from .contracts import AgentTaskEnvelope
 from .execution import AgentExecutionContext, AgentExecutionDenied, AgentWorkerIdentityDenied
@@ -310,4 +310,97 @@ class FoundationProviderUsageOverrunAuthorizer:
                 except Exception as exc:
                     raise AgentExecutionDenied(
                         "Foundation could not close the temporary overrun authorization session"
+                    ) from exc
+
+
+class FoundationTIAIncidentProjectionInvoker:
+    """Run the trusted TIA incident projection inside a short-lived Foundation session.
+
+    The same authenticated workload identity is kept alive only for the exact
+    read/create/notification projection call, then its temporary session is
+    revoked. The caller cannot choose permissions or broaden the task scope.
+    """
+
+    PERMISSIONS = (
+        "operations.incident.read",
+        "operations.incident.create",
+        "operations.notification.create",
+    )
+
+    def __init__(
+        self, foundation: FoundationWorkloadAuthorizationPort, *,
+        credential_provider: AgentWorkloadCredentialProvider, projector,
+    ) -> None:
+        if foundation is None or credential_provider is None:
+            raise ValueError("Foundation and workload credential provider are required")
+        if not callable(getattr(projector, "project", None)):
+            raise TypeError("A TIA reconciliation incident projector is required")
+        self.foundation = foundation
+        self.foundation_authorization = _require_foundation_workload_authorization_port(foundation)
+        self.credential_provider = credential_provider
+        self.projector = projector
+
+    def project(self, execution_context: AgentExecutionContext, case):
+        from .reconciliation import ReconciliationCase, ReconciliationStatus
+
+        if not isinstance(execution_context, AgentExecutionContext):
+            raise AgentExecutionDenied("A Foundation-authorized TIA execution context is required")
+        task = execution_context.task
+        if (
+            not isinstance(case, ReconciliationCase)
+            or case.status != ReconciliationStatus.OPEN
+            or case.task_id != task.task_id
+            or case.scope != task.scope
+            or case.executor_role_id != execution_context.role.role_id
+            or task.role_id != execution_context.role.role_id
+        ):
+            raise AgentExecutionDenied("Reconciliation case does not match the exact task, role and scope")
+        worker_id = execution_context.worker_id if task.execution_policy is not None else None
+        if task.execution_policy is not None and (
+            not execution_context.worker_identity_verified
+            or not isinstance(worker_id, str) or not worker_id.strip()
+        ):
+            raise AgentWorkerIdentityDenied("Incident projection requires the exact authenticated task worker")
+        if task.execution_policy is None and execution_context.worker_id is not None:
+            raise AgentExecutionDenied("Ungoverned task cannot use a worker-bound projection identity")
+
+        trusted = None
+        try:
+            try:
+                if worker_id is None:
+                    credential = self.credential_provider.get_credential(execution_context.role.role_id)
+                else:
+                    get_worker_credential = getattr(self.credential_provider, "get_credential_for_worker", None)
+                    if not callable(get_worker_credential):
+                        raise AgentWorkerIdentityDenied("Worker-specific workload credentials are not configured")
+                    credential = get_worker_credential(worker_id, execution_context.role.role_id)
+                if not isinstance(credential, str) or not credential.strip():
+                    raise AgentExecutionDenied("Foundation workload credential is unavailable")
+                trusted = self.foundation_authorization.authenticate_virtual_agent(
+                    credential, role_id=execution_context.role.role_id, scope=task.scope,
+                )
+                if not isinstance(trusted, TrustedRequestContext):
+                    raise AgentExecutionDenied("Foundation returned an invalid trusted request context")
+                if worker_id is not None and trusted.principal.employee_id != worker_id:
+                    raise AgentWorkerIdentityDenied("Authenticated workload identity does not match the task worker")
+                for permission in self.PERMISSIONS:
+                    self.foundation_authorization.check_scope_access_as(
+                        trusted, permission=permission, scope=task.scope,
+                    )
+            except AgentExecutionDenied:
+                raise
+            except (AuthenticationError, AccessDeniedError, RecordNotFoundError, ValueError, KeyError) as exc:
+                raise AgentExecutionDenied(
+                    "Foundation denied the exact-scope TIA incident projection"
+                ) from exc
+            return self.projector.project(trusted, case, scope=task.scope)
+        finally:
+            if trusted is not None and trusted.session_id is not None:
+                try:
+                    self.foundation_authorization.revoke_current_session_as(
+                        trusted, reason="tia_incident_projection_complete",
+                    )
+                except Exception as exc:
+                    raise AgentExecutionDenied(
+                        "Foundation could not close the TIA incident projection session"
                     ) from exc

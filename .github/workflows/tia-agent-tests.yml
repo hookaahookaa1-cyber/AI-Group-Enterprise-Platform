@@ -8,6 +8,7 @@ on:
       - "src/tia/agents/**"
       - "tests/test_tia_agent_*.py"
       - "tests/test_tia_foundation_authorizer.py"
+      - "tests/test_tia_foundation_incident_projection_invoker.py"
       - "tests/test_tia_foundation_secret_gateway.py"
       - "tests/test_tia_foundation_workforce_port.py"
       - "tests/test_tia_usage_overrun.py"
@@ -59,6 +60,7 @@ jobs:
             tests.test_tia_agent_workforce_candidates \
             tests.test_tia_agent_task_store \
             tests.test_tia_foundation_authorizer \
+            tests.test_tia_foundation_incident_projection_invoker \
             tests.test_tia_foundation_workforce_port \
             tests.test_tia_usage_overrun \
             tests.test_tia_overrun_foundation_authorizer \

@@ -44,7 +44,8 @@ from .invocation_ledger import (
 )
 from .operational_incidents import (
     TIAIncidentProjection, TIAIncidentProjectionError,
-    TIAReconciliationIncidentProjector,
+    TIAReconciliationIncidentProjector, TIAIncidentProjectionRecoveryReport,
+    TIAIncidentProjectionRecoveryWorker,
 )
 from .reconciliation import (
     CoordinatedResolution, NoExecutionEvidence, ProviderResultEvidence,
@@ -87,6 +88,7 @@ __all__ = [
     "ToolBroker", "ToolBrokerError", "ToolCallResult", "ToolEffect", "ToolRegistry", "ToolSpec",
     "FoundationRegistryToolAuditSink",
     "TIAIncidentProjection", "TIAIncidentProjectionError", "TIAReconciliationIncidentProjector",
+    "TIAIncidentProjectionRecoveryReport", "TIAIncidentProjectionRecoveryWorker",
     "ReconciliationStoreConflict", "SQLiteTIAReconciliationStore",
     "CoordinatedResolution", "NoExecutionEvidence", "ProviderResultEvidence",
     "ReconciliationAction", "ReconciliationCase", "ReconciliationDenied",

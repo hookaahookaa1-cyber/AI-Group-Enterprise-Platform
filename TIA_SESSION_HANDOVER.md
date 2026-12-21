@@ -1229,3 +1229,18 @@ Do not implement a speculative adapter or parallel audit table. First close D02 
 ## Delegated execution posture — 21 December 2026
 
 Apply the owner-approved TIA delegation directly: do not wait for inactive internal department Agents for routine technical/programming decisions. Make and record technical decisions as `Approved under Delegation`, execute integrated work packages and continue independent MVP work. Do not misrepresent specialist/Owner approval or cross reserved boundaries (group policy/architecture, professional Finance/Legal/Compliance judgment, external spend/providers/credentials, required security/repository review, production activation). For gated packages, stop only the affected portion; continue safe independent work. See Owner checkpoint Section 64 and `TIA-DEC-2026-12-10-01_Integrated_Execution_and_Programming_Delegation.md`.
+
+
+## Latest TIA continuation — PR #1901 merged: shared D03 retrieval limiter (21 December 2026)
+
+PR #1901 merged by squash as `6692aa2de7f6e7aa1d6124e0280a7bb9ecc554c2`; main was verified at that commit. The PR-head checks all succeeded, including TIA Discovery/Website Provider Tests, Governed Provider Integration, Operational Acceptance, Reconciliation, Final Enterprise Batch Acceptance, W1 D05 AST Census, DB2-L AST Census, Project Activity Ledger and PostgreSQL Persistence Conformance. The PostgreSQL suite reported 616 passed; the new independent-connection limiter migration and shared rate/concurrency tests passed.
+
+The in-process source semaphore/deque has been replaced by an injected reservation-limiter contract. Automated retrieval now requires a shared limiter when enabled. The PostgreSQL implementation serializes reservations by source with transaction-scoped advisory locks, database time, a rolling 60-second request window and expiring concurrency leases. Each reservation/release uses a short independent connection transaction; no transaction is held open during HTTP.
+
+The isolated `tia.website-retrieval-runtime` migration is intentionally outside the TIA business migration plan and Agent Runtime migrations. It is not applied by this PR. It enables RLS on the internal reservation table without a user-facing policy; runtime-role access remains a DB2-L/security acceptance item.
+
+D03 remains the source-policy/grant authority through its application service. Its current SQLite repository is not transactionally atomic with the TIA PostgreSQL limiter; no cross-domain atomicity is claimed. The limiter enforces transport budgets only and does not grant permission or activate sources.
+
+Automated retrieval remains disabled by default; the PostgreSQL composition requires an explicitly supplied PostgreSQL shared limiter, global enablement and a source-ID allowlist. No source was activated, no external HTTP was used, and no production migration, credential, deployment or activation was performed.
+
+Next: continue the end-to-end D03-to-TIA authorization/policy evidence review and close only demonstrated gaps. Runtime-role RLS, production composition, source-specific approval/security review and explicit activation remain separate gates. W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 and TIA Production #455 OPEN / GATED; Full PostgreSQL Agent Runtime NON-ACTIVATABLE.

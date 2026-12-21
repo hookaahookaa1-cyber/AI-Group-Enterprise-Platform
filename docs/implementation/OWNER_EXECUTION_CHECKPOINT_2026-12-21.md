@@ -583,3 +583,15 @@ Use separate labels: Designed / Implemented / Tested / Merged / Operationally Ac
 - This hardens only the generic worker lifecycle shell. It does **not** create a concrete `AI_GROUP_TIA_WORKER_FACTORY`, add ownership of caller-owned PostgreSQL/Foundation connections to `PostgreSQLTIAAgentRuntime`, or close the DB2-L managed-resource acceptance gap.
 - No schema, migration, credential, role, policy, provider, scheduler, runtime activation or production behavior changed. W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; #1358 and #455 OPEN / GATED; full PostgreSQL Agent Runtime NON_ACTIVATABLE.
 - Next: do not add a nominal production factory until trusted Foundation identity/credential composition, EC-08, full participant graph, connection acquisition/ownership and applicable gates are accepted. Continue with non-activating lifecycle/failure evidence only.
+
+
+
+## 56. PR #1883 merged — worker cancellation cleanup characterization — 21 December 2026
+
+- **PR #1883 merged** as `7dffa1ae7f4363ddc003e55478d53b1b5710d59a`.
+- Added test-only failure injection to `tests/test_portable_runtime.py`: cancel the worker-loop task while `worker.run_once` is suspended in an active batch; assert `asyncio.CancelledError` propagates and the managed runtime's asynchronous `close()` is awaited.
+- Exact-head PR commit `bffd6e8af5355d24eb03aff632425e6ab59655a0`: TIA Portable Runtime SUCCESS (including lifecycle tests and OCI build); TIA DB2-L AST Census SUCCESS; Project Activity Ledger SUCCESS; Final Enterprise Batch Acceptance SUCCESS.
+- The test characterizes the runner's existing `finally` cleanup boundary under task cancellation. It does not prove cancellation safety of every concrete worker/provider/driver, transaction rollback semantics across external systems, process-signal delivery in a deployed supervisor, or PostgreSQL/Foundation resource ownership.
+- Test-only; no runtime source, schema, migration, credentials, roles, policies, scheduler, provider, deployment or activation behavior changed.
+- W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 and TIA Production #455 OPEN / GATED; full PostgreSQL Agent Runtime NON_ACTIVATABLE.
+- Next: continue non-activating failure-boundary review. Keep factory construction cleanup owned by the factory until it successfully returns a managed runtime; do not add a nominal `close()` to the caller-owned PostgreSQL composition or infer production factory readiness.

@@ -36,6 +36,11 @@ class AgentTaskWorkerRun:
     lease_lost: int = 0
     needs_review: int = 0
     failed_over: int = 0
+    incident_projection_scopes: int = 0
+    incident_projection_examined: int = 0
+    incident_projection_projected: int = 0
+    incident_projection_failed: int = 0
+    incident_projection_skipped: int = 0
 
 
 class TIAAgentTaskWorker:
@@ -45,14 +50,20 @@ class TIAAgentTaskWorker:
         self, store: AgentTaskStore, *, authorizer: AgentCapabilityAuthorizer,
         executor: AgentExecutor, execution_service: AgentExecutionService | None = None,
         clock: Callable[[], datetime] | None = None,
+        incident_projection_recovery_runner=None,
     ) -> None:
         if store is None or authorizer is None or executor is None:
             raise ValueError("task store, Foundation-backed authorizer and executor are required")
+        if incident_projection_recovery_runner is not None and not callable(
+            getattr(incident_projection_recovery_runner, "run_once", None)
+        ):
+            raise TypeError("incident projection recovery runner must expose async run_once(worker_id=...)")
         self.store = store
         self.authorizer = authorizer
         self.executor = executor
         self.execution_service = execution_service or AgentExecutionService()
         self.clock = clock or (lambda: datetime.now(timezone.utc))
+        self.incident_projection_recovery_runner = incident_projection_recovery_runner
 
     async def run_once(
         self, *, limit: int = 1, now: datetime | None = None,
@@ -182,11 +193,21 @@ class TIAAgentTaskWorker:
                     succeeded += 1
                 else:
                     completed_other += 1
+        recovery = None
+        if self.incident_projection_recovery_runner is not None:
+            if worker_id is None:
+                raise RuntimeError("incident recovery requires the exact worker_id supplied by the managed worker loop")
+            recovery = await self.incident_projection_recovery_runner.run_once(worker_id=worker_id)
         return AgentTaskWorkerRun(
             claimed=len(leases), succeeded=succeeded,
             completed_other=completed_other, retried=retried,
             dead_lettered=dead_lettered, lease_lost=lease_lost,
             needs_review=needs_review, failed_over=failed_over,
+            incident_projection_scopes=getattr(recovery, "scope_count", 0),
+            incident_projection_examined=getattr(recovery, "examined", 0),
+            incident_projection_projected=getattr(recovery, "projected", 0),
+            incident_projection_failed=getattr(recovery, "failed", 0),
+            incident_projection_skipped=getattr(recovery, "skipped", 0),
         )
 
     async def _execute_with_lease(self, lease: AgentTaskLease):

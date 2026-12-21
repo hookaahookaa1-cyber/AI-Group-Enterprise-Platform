@@ -23851,3 +23851,11 @@
 - `3924c75a8b0f` feat(tia): add versioned automated HTTP retrieval contract
 
 <!-- activity-event:push:3924c75a8b0f61b2a996ba434430063a3186d917 -->
+
+## 2026-12-21T18:58:03.737Z — Push to refs/heads/feat/tia-d03-retrieval-contract-v1: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `435cf1e373f1` test(d03): enforce retrieval mode and source path grant boundaries
+
+<!-- activity-event:push:435cf1e373f11ca5aa8c79c7f6bb8777a9423e24 -->

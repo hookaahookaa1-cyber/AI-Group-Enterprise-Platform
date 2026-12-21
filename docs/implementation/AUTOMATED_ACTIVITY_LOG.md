@@ -68,3 +68,11 @@
 - `fa49dc304769` test(tia): include incident recovery in enterprise acceptance
 
 <!-- activity-event:push:fa49dc304769b4b75bafff13a68deeb92e24e7e1 -->
+
+## 2026-12-21T22:19:18.509Z — Push to refs/heads/feat/tia-reconciliation-incident-projection-recovery: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `5d6d6507990a` feat(tia): export incident projection recovery worker
+
+<!-- activity-event:push:5d6d6507990a28dc7316dc5c671193dbb15494bc -->

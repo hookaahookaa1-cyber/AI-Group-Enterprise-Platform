@@ -53,6 +53,9 @@ from tia.reporting.models import TIAReport
 from tia.reporting.service import TIAReportService
 from group_foundation.models import ApprovalRequestStatus
 from tia.research_integration.source_retrieval_contracts import build_authorized_http_retrieval
+from group_operating_systems.research.retrieval_policy import (
+    RetrievalAuthorizationDisposition, evaluate_source_retrieval_authorization,
+)
 
 
 TIA_WEBSITE_INSPECTION_PURPOSE = "tia.website.inspect"

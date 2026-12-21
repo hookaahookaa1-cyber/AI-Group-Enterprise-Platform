@@ -24065,3 +24065,11 @@
 - `e28547d8d103` feat(tia): enforce D03 origin path and HTTPS in pinned fetcher
 
 <!-- activity-event:push:e28547d8d103a443a652b9eff768c9000362fceb -->
+
+## 2026-12-21T19:26:30.618Z — Push to refs/heads/feat/tia-d03-authorized-fetch-context-v1: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `bcd4a1189b11` feat(tia): pass typed D03 authorization through website inspection
+
+<!-- activity-event:push:bcd4a1189b11c20e4dc40a5d4a7be98074e814bc -->

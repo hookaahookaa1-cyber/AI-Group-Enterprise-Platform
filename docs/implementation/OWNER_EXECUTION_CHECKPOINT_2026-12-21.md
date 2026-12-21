@@ -174,3 +174,21 @@ Use separate labels: Designed / Implemented / Tested / Merged / Operationally Ac
 - **Immediate continuation:** do not create another EC-08 proposal. Resume the existing EC08-D02-01..09 matrix. The candidate brief remains recommendations only; Owner selection of producer source rows/event-vs-state-update and identity semantics is outstanding. D04 field/provenance, D05 actor/effect/scope, D01 UNKNOWN/quarantine/release, and Foundation + Architecture/Security acceptance remain separate gates.
 - Do not implement a speculative PostgreSQL Foundation typed-audit adapter or PostgreSQL Agent Runtime composition root before those contracts are accepted. Continue only dependency-free source verification and bounded conformance work; preserve #521, #1358 and #455 as OPEN / gated.
 - No production activation, live retrieval/provider use, paid usage, external transfer, credentials, deployment or production-readiness claim is authorized.
+
+
+## 16. Owner approval of EC-08 D02 dispositions — 21 December 2026
+
+- **Owner decision:** all nine recommendations in `W1_D02_EC08_OWNER_DECISION_BRIEF_CANDIDATES_2026-12-21.md` are approved as the selected D02 baseline. The brief now records the nine selections and their bounded scope.
+- **PR #1828 merged** as `426980695a7295fc31e04c8ad2d592914109b192`, recording the PR #1827 merge in this canonical checkpoint.
+- D02-01 selects the currently emitted `tia.tool.invoke` source rows only; generic pre-entry validation and claim-conflict/reconciliation branches remain deferred.
+- D02-02 selects immutable events for selected semantic transitions; append retry/read-back are operations on the same event.
+- D02-03 selects the producer- and contract-version-namespaced hybrid identity abstraction only. No concrete key/preimage, encoding, digest, event-ID algorithm or immutable field list is approved.
+- D02-04 selects typed append receipt and exact lookup outcome semantics; the actual PostgreSQL API, primary lookup and completeness proof remain Foundation / Architecture-Security gates.
+- D02-05 selects the authoritative start-event COMMITTED adapter-entry gate; REJECTED/UNKNOWN block entry, and terminal audit ambiguity after adapter entry never authorizes repeating the tool effect.
+- D02-06 selects caller-owned shared UoW only where genuinely shared; otherwise a separately approved Foundation-owned append transaction. No cross-store atomicity is presumed.
+- D02-07 approves D04 minimization direction, not final fields, bounds, retention or schema. D04 approval remains required.
+- D02-08 preserves the D05 actor/effect/scope/witness requirements; D05 / Architecture-Security approval remains required.
+- D02-09 selects fail-closed UNKNOWN/quarantine/reconciliation semantics; D01 still must accept operational queue, ownership, alerts, escalation and release controls.
+- Cached READ_ONLY replay is included as a distinct source row/observation only with distinguishable identity. It does not resolve an earlier terminal append ambiguity. The policy interaction when that earlier append remains UNKNOWN must be settled within D01/D02 operational controls before activation.
+- **Next safe work:** update the D02 decision ledger and implementation traceability, then perform dependency-safe source mapping and prepare the Foundation / Architecture-Security API acceptance package. Do not implement an adapter, schema, concrete identity or runtime gate until its independent contract prerequisites are accepted.
+- #521, #1358 and #455 remain OPEN / gated. No production activation, live retrieval/provider use, paid usage, external transfer, credentials, deployment or production-readiness claim is authorized.

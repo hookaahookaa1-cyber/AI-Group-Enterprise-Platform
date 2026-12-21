@@ -129,11 +129,6 @@ def build_postgres_tia_agent_runtime(
         profile_repository=capability_repository,
         matching_engine=AgentCapabilityMatchingEngine(),
     )
-    store.configure_workforce_candidate_resolution(
-        resolver,
-        required=True,
-        allow_initial_alternate_claims=allow_initial_alternate_claims,
-    )
     authorizer = FoundationAgentCapabilityAuthorizer(
         foundation_authorization,
         credential_provider=credential_provider,
@@ -159,6 +154,15 @@ def build_postgres_tia_agent_runtime(
                 credential_provider=credential_provider,
             ),
         )
+
+    # Defer the only mutation of an injected participant until every other
+    # composition step has validated and completed. A failed factory call must
+    # not leave the caller-owned task store partially configured.
+    store.configure_workforce_candidate_resolution(
+        resolver,
+        required=True,
+        allow_initial_alternate_claims=allow_initial_alternate_claims,
+    )
     return PostgreSQLTIAAgentRuntime(
         worker=worker,
         store=store,

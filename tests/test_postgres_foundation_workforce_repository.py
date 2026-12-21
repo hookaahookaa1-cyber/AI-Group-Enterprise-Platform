@@ -2067,7 +2067,7 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
             context, counterparty_id=counterparty.counterparty_id,
             business_id="BUS-001", adapter=FakeWebsiteAdapter(),
             grant_id="GRANT-POSTGRES-TEST", source_id="SRC-POSTGRES-TEST",
-            source_version=1,
+            source_version=3,
         )
         self.assertTrue(evidence)
         self.assertIn(

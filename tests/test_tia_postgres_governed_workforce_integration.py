@@ -305,6 +305,8 @@ class PostgreSQLGovernedWorkforceTaskClaimIntegrationTests(unittest.TestCase):
         self.assertIs(runtime.model_usage_guard.connection, self.connection)
         self.assertEqual(runtime.activation_status, "NON_ACTIVATABLE")
         self.assertFalse(hasattr(runtime, "tool_broker"))
+        # The caller owns the shared connection and explicitly closes the read UoW.
+        self.connection.commit()
         self.assertEqual(self.connection.info.transaction_status.name, "IDLE")
 
     def test_wrong_business_assignment_fails_closed_without_capacity_reservation(self):

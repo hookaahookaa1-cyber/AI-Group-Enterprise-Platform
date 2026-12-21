@@ -899,3 +899,11 @@
 - `2279dabbf59a` test(platform): exercise PostgreSQL stores without W1 constructor expansion
 
 <!-- activity-event:push:2279dabbf59a13003450639a74979ac089cac300 -->
+
+## 2026-12-21T22:56:14.354Z — Push to refs/heads/feat/platform-postgres-incident-notification-stores: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `be857df90fbc` test(tia): delegate inbox transaction in replay fixture
+
+<!-- activity-event:push:be857df90fbc248da9f9af646c5d7b6f154a8e07 -->

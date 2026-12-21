@@ -621,3 +621,16 @@ Use separate labels: Designed / Implemented / Tested / Merged / Operationally Ac
 - Test-only; no production runtime, schema, migration, credentials, roles, policies, scheduler, provider or activation behavior changed.
 - W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 and TIA Production #455 OPEN / GATED; full PostgreSQL Agent Runtime NON_ACTIVATABLE.
 - Next: continue non-activating review of worker factory construction failure and resource acquisition boundaries; keep factory-owned partial cleanup separate from runner-owned returned-runtime cleanup.
+
+
+## 59. PR #1889 merged — PostgreSQL runtime composition failure leaves injected store unchanged — 21 December 2026
+
+- **PR #1889 merged** as `8b98902e26bcfa26a4c383238b449eb03045d594` (head `90928f5c685f8e2ff79e99555b46809b112998c0`).
+- In `src/tia/agents/postgres_runtime.py::build_postgres_tia_agent_runtime`, deferred the only mutation of the caller-injected `PostgreSQLAgentTaskStore` — `configure_workforce_candidate_resolution()` — until after the optional FND-079 Foundation audit relay has completed its validation/construction and the remaining composition objects are ready.
+- Added two failure-injection tests in `tests/test_tia_postgres_runtime_composition.py`: (1) reject a Foundation audit repository sharing the source connection; (2) reject a repository missing exact event-ID lookup. Both assert the injected task store retains its original resolver and policy flags after factory failure.
+- Exact-head checks all SUCCESS: TIA Agent Runtime Tests run `50859033850`; TIA PostgreSQL Persistence Conformance `50859034056`; Final Enterprise Batch Acceptance `50859033780`; TIA DB2-L AST Census `50859033791`; W1 D05 AST Audit Producer Census `50859033745`; Project Activity Ledger `50859033872`.
+- The discovered failure was partial in-memory mutation of an injected store, not a leaked socket/connection. This composition helper receives caller-owned connections and injected participants; it does not open, close, pool, migrate or own them. A deployment/factory that acquires connections before calling it remains responsible for closing its own partially acquired resources if construction fails before returning a managed runtime.
+- The runner cannot clean resources from a factory call that raises before returning a runtime. Keep factory acquisition/rollback distinct from runner cleanup of a successfully returned runtime. Do not add a nominal `close()` to `PostgreSQLTIAAgentRuntime` that closes caller-owned shared connections.
+- Scope is bounded model-only composition/test hardening. No ToolBroker/EC-08, complete reconciliation runtime, production worker factory, schema, migration, credential, role, policy, scheduler, provider, deployment or activation change.
+- W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 OPEN / GATED; TIA Production #455 OPEN / GATED; full PostgreSQL Agent Runtime NON-ACTIVATABLE.
+- Next: continue reviewing the future factory contract for explicit acquisition order and rollback ownership without implementing or activating an unapproved production factory. Preserve caller-owned connection semantics and W1/DB2-L gates.

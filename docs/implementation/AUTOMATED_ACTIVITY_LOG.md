@@ -21542,3 +21542,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5954775343:53069c84005ce1e8326d7d5805e56c730ade8dbe -->
+
+## 2026-12-21T15:11:28.362Z — Push to refs/heads/test/tia-postgres-rls-nonowner-default-deny-20261221: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `53069c84005c` docs(tia): checkpoint RLS default-deny characterization
+
+<!-- activity-event:push:53069c84005ce1e8326d7d5805e56c730ade8dbe -->

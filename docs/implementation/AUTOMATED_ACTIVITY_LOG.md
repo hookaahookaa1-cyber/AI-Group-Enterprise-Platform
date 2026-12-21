@@ -25784,3 +25784,11 @@
 - `bf3174aecc33` test(d03): wire typed synthetic policy receipt in PostgreSQL journey
 
 <!-- activity-event:push:bf3174aecc33febfbefd82be2764db33e74171bd -->
+
+## 2026-12-21T20:54:01.000Z — Push to refs/heads/feat/d03-typed-source-policy-attestation-v1: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `3eb2127e3dd9` feat(d03): version policy-attested retrieval grants as contract v2
+
+<!-- activity-event:push:3eb2127e3dd9a80a15ead7aade5ccb202525db93 -->

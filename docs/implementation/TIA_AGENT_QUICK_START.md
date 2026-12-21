@@ -209,3 +209,11 @@ Record exact branch, commit, changed paths, PR/issue, exact-head workflow run ID
 - Corrected DB2-L business repository conformance map: eleven shared SQLite/PostgreSQL conformance files cover all twelve direct-SQLite business-domain modules; tests/test_tia_postgres_migrations.py covers ordered migration apply/verify/idempotency.
 - PR #1864 also isolated both PostgreSQL Trade Request test suites in unique schemas. Exact-head PostgreSQL Persistence Conformance and Enterprise Acceptance passed on PR #1864; PR #1865's Enterprise Acceptance and Activity Ledger checks passed.
 - Next: targeted gap analysis from actual conformance behavior and current composition/transaction reachability. Do not create duplicate adapters or conformance suites. #1358 remains open; full Agent Runtime and production readiness remain unaccepted.
+
+
+## Latest merged continuation — PR #1866 (21 December 2026)
+
+- Verified main after PR #1866: f30686b5d7afb76aa2667ad4f6a66e0fb6568973 (refresh live main before acting).
+- Current repository conformance map: eleven shared SQLite/PostgreSQL conformance files cover all twelve direct-SQLite business-domain modules; see TIA_DB2L_COMPLETE_DIRECT_SQLITE_CONSUMER_INVENTORY_2026-12-21.md.
+- New bounded security finding: TIA business migrations enable RLS but the reviewed repository contains no CREATE POLICY/FORCE RLS declarations, and current migration tests do not exercise a non-owner app role. Effective RLS/runtime-role behavior remains UNKNOWN, not production accepted. See TIA_DB2L_POSTGRES_RLS_RUNTIME_ROLE_ACCEPTANCE_GAP_2026-12-21.md.
+- Next: obtain Architecture/Security acceptance for the exact database role, tenant-context source and policy matrix; then characterize the approved non-owner role against disposable PostgreSQL. Do not create RLS policies or alter runtime role behavior without that acceptance. #1358 remains open; full Agent Runtime remains non-activatable.

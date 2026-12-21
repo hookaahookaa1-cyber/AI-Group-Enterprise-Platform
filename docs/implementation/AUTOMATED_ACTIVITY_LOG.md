@@ -23168,3 +23168,14 @@
 - `66b5cb5ed87a` docs(tia): update quick start with cleanup-only test
 
 <!-- activity-event:push:66b5cb5ed87a1f14b18cfd02cd433c8eb5b70eb2 -->
+
+## 2026-12-21T17:29:27.955Z — PR #1888 opened: docs(tia): record cleanup-only failure evidence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 927bf85dc0947e97d1d243a205b624e6b1f510f3
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5957298649:927bf85dc0947e97d1d243a205b624e6b1f510f3 -->

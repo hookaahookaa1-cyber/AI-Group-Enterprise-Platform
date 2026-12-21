@@ -4335,3 +4335,11 @@ Canonical session handoff: [Owner Execution Checkpoint 2026-12-21](OWNER_EXECUTI
 - The disposable test creates a unique NOLOGIN non-owner role in an isolated schema, grants explicit schema/table privileges, and confirms RLS default-deny with no policy: zero visible rows, no UPDATE/DELETE effects, INSERT rejected; owner can see its row. Temporary role/grants are cleaned up.
 - This confirms PostgreSQL default-deny semantics only. It does not decide the production application role, tenant-context lifecycle or positive tenant policies. Architecture/Security acceptance remains required before those tests or any runtime/policy change.
 - Issue #1358 remains OPEN; full Agent Runtime remains NON_ACTIVATABLE.
+
+
+## 24.9 Architecture/Security RLS runtime-role decision brief — 21 December 2026
+
+- Added `TIA_DB2L_RLS_RUNTIME_ROLE_ARCHSEC_DECISION_BRIEF_2026-12-21.md`, consolidating the verified TIA authorization path, caller-managed transaction/composition model, thirteen-table scope-column matrix and the passing disposable default-deny test.
+- The brief lays out two non-selected models: trusted owner/BYPASSRLS plus application authorization, or non-owner least-privilege role plus transaction-local Business context and RLS policies. It records tradeoffs, hierarchy-integrity implications from nonuniform company_id columns, migration-ledger role boundary and the exact Architecture/Security decisions required.
+- No role, grant, policy, GUC, schema or runtime change is made or approved. This is a design-review artifact only.
+- Next: obtain Architecture/Security disposition before implementing positive tenant policies or changing runtime role/context. Issue #1358 remains OPEN; full Agent Runtime remains NON_ACTIVATABLE.

@@ -242,3 +242,11 @@ Record exact branch, commit, changed paths, PR/issue, exact-head workflow run ID
 - Disposable PostgreSQL test now characterizes RLS default-deny for a unique NOLOGIN non-owner role with explicit schema/table privileges: SELECT sees zero rows; UPDATE/DELETE affect zero rows; INSERT is rejected; table owner sees its row. Temporary role/grants are cleaned up.
 - Exact-head PostgreSQL Persistence Conformance, Final Enterprise Batch Acceptance, DB2-L AST Census and Project Activity Ledger checks passed. See `TIA_DB2L_POSTGRES_RLS_RUNTIME_ROLE_ACCEPTANCE_GAP_2026-12-21.md`.
 - Next: Architecture/Security acceptance of application DB role, owner/BYPASSRLS posture, tenant-context lifecycle and policy matrix. No production role/policy/runtime changes before that decision. #1358 remains open; Agent Runtime remains NON_ACTIVATABLE.
+
+
+## Latest continuation — Architecture/Security RLS decision brief (21 December 2026)
+
+- Main baseline at brief creation: `a25f31cef0409e8286347268689da534a5f04143`; refresh live main before acting.
+- Read `TIA_DB2L_RLS_RUNTIME_ROLE_ARCHSEC_DECISION_BRIEF_2026-12-21.md` together with `TIA_DB2L_POSTGRES_RLS_RUNTIME_ROLE_ACCEPTANCE_GAP_2026-12-21.md`.
+- The brief records two non-selected role models and the outstanding decisions around runtime DB role, tenant context, Company/Group hierarchy integrity, transaction ownership, pooling, policies and migration-ledger access.
+- No policy/role/grant/runtime change is approved. Next: Architecture/Security review; then only implement tests/behavior covered by an accepted decision. #1358 remains open; Agent Runtime remains NON_ACTIVATABLE.

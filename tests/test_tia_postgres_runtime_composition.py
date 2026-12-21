@@ -101,25 +101,43 @@ class FakeCredentials:
         raise AssertionError("credentials must not be requested during composition")
 
 
+class FakeContextVerifier:
+    def verify(self, context): return context
+
+
+class FakeScopedAuthorizer:
+    def require_scope(self, employee_id, permission, scope): return None
+
+
 class FakeQueueMembership:
+    def __init__(self, workforce): self.assignment_verifier = workforce
     def is_configured_queue(self, queue):
         return queue == "D01_OPERATIONS_REVIEW"
 
 
 class FakeIncidentService:
-    def __init__(self, registry): self.registry = registry
+    def __init__(self, registry, context_verifier, authorizer):
+        self.registry = registry
+        self.context_verifier = context_verifier
+        self.authorizer = authorizer
 
 
 class FakeNotificationService:
-    def __init__(self, inbox):
+    def __init__(self, inbox, workforce, context_verifier, authorizer):
         self.inbox = inbox
-        self.role_membership_verifier = FakeQueueMembership()
+        self.context_verifier = context_verifier
+        self.authorizer = authorizer
+        self.role_membership_verifier = FakeQueueMembership(workforce)
 
 
 class FakeProjector:
-    def __init__(self, incident_registry, notification_inbox):
-        self.incident_service = FakeIncidentService(incident_registry)
-        self.notification_service = FakeNotificationService(notification_inbox)
+    def __init__(self, incident_registry, notification_inbox, workforce):
+        context_verifier = FakeContextVerifier()
+        authorizer = FakeScopedAuthorizer()
+        self.incident_service = FakeIncidentService(incident_registry, context_verifier, authorizer)
+        self.notification_service = FakeNotificationService(
+            notification_inbox, workforce, context_verifier, authorizer,
+        )
         self.severity = IncidentSeverity.HIGH
         self.recipient_role = "D01_OPERATIONS_REVIEW"
         self.clock = lambda: None
@@ -175,7 +193,7 @@ class PostgreSQLRuntimeCompositionTests(unittest.TestCase):
         credentials = FakeCredentials()
         incident_registry = PostgreSQLIncidentRegistry(connection)
         notification_inbox = PostgreSQLInternalNotificationInbox(connection)
-        projector = FakeProjector(incident_registry, notification_inbox)
+        projector = FakeProjector(incident_registry, notification_inbox, workforce)
         components = build_postgres_tia_incident_projection_components(
             connection, task_store=store, model_invocation_ledger=ledger,
             model_usage_guard=guard, foundation_workforce_port=workforce,
@@ -209,7 +227,7 @@ class PostgreSQLRuntimeCompositionTests(unittest.TestCase):
                 credential_provider=FakeCredentials(),
                 incident_registry=PostgreSQLIncidentRegistry(connection),
                 notification_inbox=PostgreSQLInternalNotificationInbox(other),
-                projector=FakeProjector(PostgreSQLIncidentRegistry(connection), PostgreSQLInternalNotificationInbox(other)),
+                projector=FakeProjector(PostgreSQLIncidentRegistry(connection), PostgreSQLInternalNotificationInbox(other), workforce),
                 worker_role_id="tia.agent.orchestrator",
             )
 

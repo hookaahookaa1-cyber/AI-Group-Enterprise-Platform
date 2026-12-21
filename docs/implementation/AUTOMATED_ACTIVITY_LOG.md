@@ -18682,3 +18682,11 @@
 - `e84864db3257` docs(tia): map Owner-selected EC-08 source transitions
 
 <!-- activity-event:push:e84864db3257d7d5a05cd45db85ea4ce42b50070 -->
+
+## 2026-12-21T05:07:56.714Z — Push to refs/heads/tia/ec08-d02-source-mapping-owner-selected: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a84f3556b8f5` docs(tia): reconcile EC-08 dependency ledger with Owner D02 decision
+
+<!-- activity-event:push:a84f3556b8f54ea0301af158d8c262f4b4c13363 -->

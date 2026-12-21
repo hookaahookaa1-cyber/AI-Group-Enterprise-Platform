@@ -1307,3 +1307,7 @@ The Owner clarified the operating model for this project: TIA is currently being
 - D01 trusted creation is now implemented at the service boundary, but runtime wiring from TIA UNKNOWN/quarantine events into these services, durable PostgreSQL persistence, and end-to-end restart/recovery evidence remain future implementation work.
 
 Statuses remain unchanged: W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 and TIA Production #455 OPEN / GATED; Full PostgreSQL Agent Runtime NON-ACTIVATABLE. Continue the TIA MVP/backend and AI Group integration path; do not divert to dashboard work.
+
+### Free production tooling authority
+
+The Owner also explicitly authorized progressive adoption of free production-grade tooling when it closes a real TIA operational gap. The execution lead may choose and integrate free/open-source/local/self-hosted tools for tests, CI/CD, security analysis, observability, backup/restore, failure injection, recovery and automation under delegation. A "free" hosted service that requires new external accounts/credentials, protected-data transfer, legal terms, paid upgrades or material external production exposure is still an Owner decision. Do not postpone useful production controls merely because this is an MVP.

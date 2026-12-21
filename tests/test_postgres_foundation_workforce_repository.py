@@ -1914,7 +1914,7 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
             license_ref="license-v1",
             access_policy_ref="access-v1",
             robots_policy_ref="robots-v1",
-            retrieval_mode="manual",
+            retrieval_mode="automated_http_v1",
             rate_limit_per_minute=10,
             created_by=EMPLOYEE,
             created_at=NOW,

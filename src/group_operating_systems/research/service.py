@@ -407,6 +407,8 @@ class ResearchIntelligenceApplicationService:
             source = self.repository.get("source", grant.source_id)
         except ResearchRecordNotFound as exc:
             raise ResearchServiceError("Exact approved D03 source does not exist") from exc
+        if source.retrieval_mode != "automated_http_v1":
+            raise ResearchServiceError("Automated retrieval grant requires the exact D03 automated_http_v1 source mode")
         if (
             source.status is not ResearchStatus.APPROVED
             or source.version != grant.source_version
@@ -425,13 +427,22 @@ class ResearchIntelligenceApplicationService:
             grant_host = grant_url.hostname.encode("idna").decode("ascii").lower()
         except (AttributeError, UnicodeError, ValueError) as exc:
             raise ResearchServiceError("D03 source locator cannot be bound to the grant origin") from exc
+        source_path = source_url.path or "/"
         if (
             source_url.scheme != "https" or source_url.username is not None
             or source_url.password is not None or source_url.query or source_url.fragment
             or (source_url.scheme, source_host, source_url.port or 443)
                != (grant_url.scheme, grant_host, grant_url.port or 443)
+            or "%" in source_path or "\\" in source_path
+            or any(segment in {".", ".."} for segment in source_path.split("/"))
         ):
             raise ResearchServiceError("Grant origin must exactly match the approved D03 source locator")
+        source_prefix = source_path.rstrip("/") or "/"
+        grant_prefix = grant.path_prefix.rstrip("/") or "/"
+        if source_prefix != "/" and not (
+            grant_prefix == source_prefix or grant_prefix.startswith(source_prefix + "/")
+        ):
+            raise ResearchServiceError("Grant path boundary must remain within the approved D03 source locator path")
         with self.transaction_context():
             saved = self.repository.create_retrieval_grant(grant)
             self.audit_sink.record_research_event(
@@ -468,6 +479,7 @@ class ResearchIntelligenceApplicationService:
                 valid = (
                     source is not None and source.status is ResearchStatus.APPROVED
                     and source.version == source_version and source.scope == scope
+                    and source.retrieval_mode == "automated_http_v1"
                 )
             self.audit_sink.record_research_event(
                 principal_id=trusted.principal.principal_id,

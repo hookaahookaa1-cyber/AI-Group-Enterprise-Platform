@@ -100,13 +100,13 @@ class RetrievalGrantLifecycleTests(unittest.TestCase):
             source_id="SRC-1", scope=self.scope, name="Official Registry",
             source_type=ResearchSourceType.OFFICIAL_REGISTRY,
             trust_tier=ResearchTrustTier.TIER_1,
-            source_locator="https://registry.example.invalid",
+            source_locator="https://registry.example.invalid/companies",
             permitted_use="Public company research",
             terms_ref="terms://registry-v1",
             license_ref="license://public-v1",
             access_policy_ref="access://public",
             robots_policy_ref="robots://allow",
-            retrieval_mode="manual", rate_limit_per_minute=10,
+            retrieval_mode="automated_http_v1", rate_limit_per_minute=10,
             created_by="EMP-CREATOR", created_at="2026-12-01T00:00:00Z",
         )
         self.repository.create("source", draft)
@@ -210,6 +210,68 @@ class RetrievalGrantLifecycleTests(unittest.TestCase):
             correlation_id="adapter-read-revoked",
         )
         self.assertTrue(read_after_revoke.revoked)
+
+    def test_manual_source_cannot_receive_an_automated_retrieval_grant(self):
+        from dataclasses import replace
+
+        draft = ResearchSource(
+            source_id="SRC-MANUAL", scope=self.scope, name="Manual Registry",
+            source_type=ResearchSourceType.OFFICIAL_REGISTRY,
+            trust_tier=ResearchTrustTier.TIER_1,
+            source_locator="https://registry.example.invalid/companies",
+            permitted_use="Public company research",
+            terms_ref="terms://registry-v1",
+            license_ref="license://public-v1",
+            access_policy_ref="access://public",
+            robots_policy_ref="robots://allow",
+            retrieval_mode="manual", rate_limit_per_minute=10,
+            created_by="EMP-CREATOR", created_at="2026-12-01T00:00:00Z",
+        )
+        self.repository.create("source", draft)
+        reviewed = replace(
+            draft, status=ResearchStatus.REVIEWED,
+            reviewed_by="EMP-REVIEWER", reviewed_at="2026-12-02T00:00:00Z",
+            version=2,
+        )
+        self.repository.save("source", reviewed, expected_version=1)
+        approved = replace(
+            reviewed, status=ResearchStatus.APPROVED,
+            owner_approval_ref="APR-SRC-MANUAL", version=3,
+        )
+        self.repository.save("source", approved, expected_version=2)
+
+        with self.assertRaisesRegex(ResearchServiceError, "automated_http_v1"):
+            self.service.create_source_retrieval_grant(
+                actor(),
+                self.grant(
+                    grant_id="GRANT-MANUAL", source_id="SRC-MANUAL",
+                    approval_ref="APR-GRANT-MANUAL",
+                ),
+                correlation_id="manual-source-grant",
+            )
+
+    def test_grant_path_cannot_escape_approved_source_locator_path(self):
+        with self.assertRaisesRegex(ResearchServiceError, "path boundary"):
+            self.service.create_source_retrieval_grant(
+                actor(), self.grant(path_prefix="/other"),
+                correlation_id="grant-path-escape",
+            )
+
+    def test_unknown_retrieval_mode_is_rejected_by_d03_source_model(self):
+        with self.assertRaises(ValueError):
+            ResearchSource(
+                source_id="SRC-UNKNOWN", scope=self.scope, name="Unknown Mode",
+                source_type=ResearchSourceType.OFFICIAL_REGISTRY,
+                trust_tier=ResearchTrustTier.TIER_1,
+                source_locator="https://registry.example.invalid",
+                permitted_use="Public company research",
+                terms_ref="terms://registry-v1",
+                license_ref="license://public-v1",
+                access_policy_ref="access://public",
+                robots_policy_ref="robots://allow",
+                retrieval_mode="automatic", rate_limit_per_minute=10,
+                created_by="EMP-CREATOR", created_at="2026-12-01T00:00:00Z",
+            )
 
     def test_duplicate_grant_id_is_rejected(self):
         grant = self.grant()

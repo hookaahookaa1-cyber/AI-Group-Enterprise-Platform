@@ -20678,3 +20678,14 @@
 - `bffa999dce78` docs(tia): record composed relay source ACK-loss recovery (#1857)
 
 <!-- activity-event:push:bffa999dce788199013f43d777e037ee0b790b66 -->
+
+## 2026-12-21T14:18:24.510Z — PR #1857 closed: docs(tia): record composed relay source ACK-loss recovery
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 846922e7ceef32579c6e87c692364bbe696271c2
+- Base: main
+- Merged: true
+- Merge commit: bffa999dce788199013f43d777e037ee0b790b66
+
+<!-- activity-event:pull_request:closed:5953772018:846922e7ceef32579c6e87c692364bbe696271c2 -->

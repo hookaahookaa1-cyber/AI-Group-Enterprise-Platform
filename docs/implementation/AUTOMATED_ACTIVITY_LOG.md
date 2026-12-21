@@ -18327,3 +18327,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:50731349959:1:success -->
+
+## 2026-12-21T04:56:29.172Z — PR #1824 closed: docs(tia): prepare EC-08 Owner decision brief
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: c6ed682018cd00a74ce4a4508b38d30d767262ba
+- Base: main
+- Merged: true
+- Merge commit: 38d983c86aae435650282062199bfa89fe7343d8
+
+<!-- activity-event:pull_request:closed:5945391620:c6ed682018cd00a74ce4a4508b38d30d767262ba -->

@@ -24442,3 +24442,11 @@
 - Merge commit: a6c636ec5fd9ad53614c4ffba555c85b16c3fd17
 
 <!-- activity-event:pull_request:synchronize:5959293351:fafadd7864780a1cc39a301557ce36f709f33e25 -->
+
+## 2026-12-21T19:33:24.712Z — Push to refs/heads/feat/tia-d03-authorized-fetch-context-v1: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `fafadd786478` fix(tia): correct backslash rejection in normalized path policy
+
+<!-- activity-event:push:fafadd7864780a1cc39a301557ce36f709f33e25 -->

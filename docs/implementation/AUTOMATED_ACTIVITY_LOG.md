@@ -18763,3 +18763,11 @@
 - `a17d6f87bd51` docs(tia): reconcile Foundation audit gap review after D02 selection
 
 <!-- activity-event:push:a17d6f87bd511cf99dafabbf29c5e547b40a6eb2 -->
+
+## 2026-12-21T05:10:50.697Z — Push to refs/heads/tia/ec08-cross-domain-acceptance-package: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f408e922c71d` docs(tia): prepare EC-08 cross-domain acceptance package
+
+<!-- activity-event:push:f408e922c71dd79e34f57c98f30cf1ee924d8baf -->

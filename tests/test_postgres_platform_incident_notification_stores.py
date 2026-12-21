@@ -10,46 +10,16 @@ try:
 except ImportError:  # pragma: no cover
     psycopg = None
 
-from ai_group_platform.incidents import (
-    IncidentNotFound, IncidentSeverity, IncidentStatus,
-)
-from ai_group_platform.incident_workflow import IncidentApplicationService
-from ai_group_platform.internal_notifications import (
-    FoundationRoleQueueMembershipAdapter, InternalNotificationService,
-    NotificationError, NotificationStatus,
-)
+from ai_group_platform.incidents import IncidentNotFound, IncidentSeverity, IncidentStatus
+from ai_group_platform.internal_notifications import NotificationError, NotificationStatus
 from ai_group_platform.postgres_incidents import PostgreSQLIncidentRegistry
 from ai_group_platform.postgres_internal_notifications import PostgreSQLInternalNotificationInbox
-from group_foundation.models import Scope
-from group_foundation.trusted_identity import TrustedPrincipal, TrustedRequestContext
 
 DSN=os.environ.get("TIA_POSTGRES_DSN")
 NOW=datetime(2026,12,22,10,0,tzinfo=timezone.utc)
-SCOPE=Scope("GROUP-001",company_id="COMP-001",business_id="BUS-001")
-
-
-def actor():
-    return TrustedRequestContext(
-        TrustedPrincipal("principal:EMP-OPS","EMP-OPS","https://id.example","subject:EMP-OPS"),
-        "2026-12-22T10:00:00+00:00","synthetic_test_fixture",
-    )
-
-
-class Verifier:
-    def verify(self, context): return context
-
-
-class Authorizer:
-    def __init__(self): self.calls=[]
-    def require_scope(self, employee_id, permission, scope):
-        self.calls.append((employee_id,permission,scope))
-
-
-class AssignmentVerifier:
-    def has_active_assignment(self, employee_id, *, scope, allowed_role_ids):
-        return employee_id=="EMP-OPS" and scope==SCOPE and allowed_role_ids==("ROLE-OPS",)
-
-
+GROUP_ID="GROUP-001"
+COMPANY_ID="COMP-001"
+BUSINESS_ID="BUS-001"
 @unittest.skipUnless(DSN and psycopg,"requires psycopg and disposable TIA_POSTGRES_DSN")
 class PostgreSQLPlatformIncidentNotificationTests(unittest.TestCase):
     def setUp(self):
@@ -63,19 +33,6 @@ class PostgreSQLPlatformIncidentNotificationTests(unittest.TestCase):
         self.connection.commit()
         self.incidents=PostgreSQLIncidentRegistry(self.connection)
         self.inbox=PostgreSQLInternalNotificationInbox(self.connection)
-        self.authorizer=Authorizer()
-        self.membership=FoundationRoleQueueMembershipAdapter(
-            assignment_verifier=AssignmentVerifier(),
-            queue_role_ids={"D01_OPERATIONS_REVIEW":"ROLE-OPS"},
-        )
-        self.incident_service=IncidentApplicationService(
-            registry=self.incidents,context_verifier=Verifier(),
-            authorizer=self.authorizer,clock=lambda:NOW.isoformat(),
-        )
-        self.notification_service=InternalNotificationService(
-            inbox=self.inbox,context_verifier=Verifier(),authorizer=self.authorizer,
-            role_membership_verifier=self.membership,clock=lambda:NOW.isoformat(),
-        )
 
     def tearDown(self):
         self.connection.rollback()
@@ -86,103 +43,95 @@ class PostgreSQLPlatformIncidentNotificationTests(unittest.TestCase):
 
     def test_incident_registry_active_fingerprint_idempotency_and_history(self):
         first,created=self.incidents.open_or_get(
-            business_id=SCOPE.business_id,service_id="TIA-OPERATIONAL",
+            business_id=BUSINESS_ID,service_id="TIA-OPERATIONAL",
             fingerprint="tia-source:stable-1",severity=IncidentSeverity.HIGH,
             reason_code="TIA_RECONCILIATION_OPEN",incident_id="INC-ONE",
             occurred_at=NOW,actor_id="EMP-OPS",
         )
         self.assertTrue(created)
         replay,created=self.incidents.open_or_get(
-            business_id=SCOPE.business_id,service_id="TIA-OPERATIONAL",
+            business_id=BUSINESS_ID,service_id="TIA-OPERATIONAL",
             fingerprint="tia-source:stable-1",severity=IncidentSeverity.HIGH,
             reason_code="TIA_RECONCILIATION_OPEN",incident_id="INC-TWO",
             occurred_at=NOW,actor_id="EMP-OPS",
         )
         self.assertFalse(created)
         self.assertEqual(replay.incident_id,first.incident_id)
-        self.assertEqual(len(self.incidents.history(first.incident_id,business_id=SCOPE.business_id)),1)
+        self.assertEqual(len(self.incidents.history(first.incident_id,business_id=BUSINESS_ID)),1)
         acknowledged=self.incidents.transition(
-            first.incident_id,business_id=SCOPE.business_id,
+            first.incident_id,business_id=BUSINESS_ID,
             target=IncidentStatus.ACKNOWLEDGED,actor_id="EMP-OPS",
             reason_code="INCIDENT_ACKNOWLEDGED",occurred_at=NOW,
         )
         self.assertEqual(acknowledged.status,IncidentStatus.ACKNOWLEDGED)
-        self.assertEqual(len(self.incidents.history(first.incident_id,business_id=SCOPE.business_id)),2)
+        self.assertEqual(len(self.incidents.history(first.incident_id,business_id=BUSINESS_ID)),2)
         with self.assertRaises(IncidentNotFound):
             self.incidents.get(first.incident_id,business_id="BUS-OTHER")
         self.assertEqual(self.connection.info.transaction_status,0)
 
-    def test_incident_and_notification_services_replay_after_partial_projection_failure(self):
-        context=actor()
-        incident,created=self.incident_service.open_from_source(
-            context,scope=SCOPE,source_type="TIA_RECONCILIATION",
-            source_event_id="CASE-001",severity=IncidentSeverity.HIGH,
-            reason_code="TIA_RECONCILIATION_OPEN",occurred_at=NOW,
+    def test_notification_store_replay_after_partial_projection_failure_and_idempotent_actions(self):
+        incident,created=self.incidents.open_or_get(
+            business_id=BUSINESS_ID,service_id="TIA-OPERATIONAL",
+            fingerprint="tia-source:case-001",severity=IncidentSeverity.HIGH,
+            reason_code="TIA_RECONCILIATION_OPEN",incident_id="INC-CASE-001",
+            occurred_at=NOW,actor_id="EMP-OPS",
         )
         self.assertTrue(created)
-
+        source_event_id="TIA-CASE-001"
+        kwargs=dict(
+            source_event_id=source_event_id,business_id=BUSINESS_ID,
+            group_id=GROUP_ID,company_id=COMPANY_ID,incident_id=incident.incident_id,
+            created_at=NOW.isoformat(),recipient_role="D01_OPERATIONS_REVIEW",
+            notification_type="TIA_OPERATIONAL_INCIDENT_OPENED",
+        )
         class FailOnceInbox:
-            def __init__(self, inbox): self.inbox=inbox; self.db=inbox.db; self.failed=False
-            def __getattr__(self,name): return getattr(self.inbox,name)
-            def transaction(self): return self.inbox.transaction()
-            def create_incident_notification(self, **kwargs):
+            def __init__(self,delegate): self.delegate=delegate; self.failed=False
+            def transaction(self): return self.delegate.transaction()
+            def create_incident_notification(self,**values):
                 if not self.failed:
                     self.failed=True
-                    raise RuntimeError("synthetic notification destination failure")
-                return self.inbox.create_incident_notification(**kwargs)
-
-        failing_service=InternalNotificationService(
-            inbox=FailOnceInbox(self.inbox),context_verifier=Verifier(),
-            authorizer=self.authorizer,role_membership_verifier=self.membership,
-            clock=lambda:NOW.isoformat(),
-        )
+                    raise RuntimeError("synthetic destination failure")
+                return self.delegate.create_incident_notification(**values)
+        failing=FailOnceInbox(self.inbox)
         with self.assertRaisesRegex(RuntimeError,"destination failure"):
-            failing_service.create_incident_notification(
-                context,scope=SCOPE,source_type="TIA_RECONCILIATION",
-                source_event_id="CASE-001",incident_id=incident.incident_id,
-                recipient_role="D01_OPERATIONS_REVIEW",occurred_at=NOW,
-            )
-        # The incident transaction remains committed; the failed inbox transaction rolled back.
-        self.assertEqual(self.incidents.get(incident.incident_id,business_id=SCOPE.business_id),incident)
-        self.assertEqual(self.notification_service.list_inbox(
-            context,scope=SCOPE,recipient_kind="ROLE_QUEUE",
-            recipient_ref="D01_OPERATIONS_REVIEW"),())
-
-        notification=self.notification_service.create_incident_notification(
-            context,scope=SCOPE,source_type="TIA_RECONCILIATION",
-            source_event_id="CASE-001",incident_id=incident.incident_id,
-            recipient_role="D01_OPERATIONS_REVIEW",occurred_at=NOW,
-        )
-        replay=self.notification_service.create_incident_notification(
-            context,scope=SCOPE,source_type="TIA_RECONCILIATION",
-            source_event_id="CASE-001",incident_id=incident.incident_id,
-            recipient_role="D01_OPERATIONS_REVIEW",occurred_at=NOW,
-        )
+            with failing.transaction():
+                failing.create_incident_notification(**kwargs)
+        self.assertEqual(self.incidents.get(incident.incident_id,business_id=BUSINESS_ID),incident)
+        self.assertEqual(self.inbox.list_inbox(
+            business_id=BUSINESS_ID,group_id=GROUP_ID,company_id=COMPANY_ID,
+            recipient_kind="ROLE_QUEUE",recipient_ref="D01_OPERATIONS_REVIEW"),())
+        with self.inbox.transaction():
+            notification=self.inbox.create_incident_notification(**kwargs)
+        with self.inbox.transaction():
+            replay=self.inbox.create_incident_notification(**kwargs)
         self.assertEqual(replay.notification_id,notification.notification_id)
-        rows=self.notification_service.list_inbox(
-            context,scope=SCOPE,recipient_kind="ROLE_QUEUE",
-            recipient_ref="D01_OPERATIONS_REVIEW",
+        self.assertEqual(len(self.inbox.list_inbox(
+            business_id=BUSINESS_ID,group_id=GROUP_ID,company_id=COMPANY_ID,
+            recipient_kind="ROLE_QUEUE",recipient_ref="D01_OPERATIONS_REVIEW")),1)
+        digest="a"*64
+        acknowledged=self.inbox.transition(
+            notification.notification_id,business_id=BUSINESS_ID,group_id=GROUP_ID,
+            company_id=COMPANY_ID,target=NotificationStatus.ACKNOWLEDGED,expected_version=1,
+            actor_employee_id="EMP-OPS",reason_code="REVIEW_ACCEPTED",
+            idempotency_key="ack-001",request_digest=digest,occurred_at=NOW,
         )
-        self.assertEqual(len(rows),1)
-        acknowledged=self.notification_service.transition(
-            context,notification.notification_id,scope=SCOPE,
-            target=NotificationStatus.ACKNOWLEDGED,expected_version=1,
-            reason_code="REVIEW_ACCEPTED",idempotency_key="ack-001",
-        )
-        replay_ack=self.notification_service.transition(
-            context,notification.notification_id,scope=SCOPE,
-            target=NotificationStatus.ACKNOWLEDGED,expected_version=1,
-            reason_code="REVIEW_ACCEPTED",idempotency_key="ack-001",
+        replay_ack=self.inbox.transition(
+            notification.notification_id,business_id=BUSINESS_ID,group_id=GROUP_ID,
+            company_id=COMPANY_ID,target=NotificationStatus.ACKNOWLEDGED,expected_version=1,
+            actor_employee_id="EMP-OPS",reason_code="REVIEW_ACCEPTED",
+            idempotency_key="ack-001",request_digest=digest,occurred_at=NOW,
         )
         self.assertEqual(acknowledged.version,2)
         self.assertEqual(replay_ack.version,2)
         with self.assertRaisesRegex(NotificationError,"reused with a different request"):
-            self.notification_service.transition(
-                context,notification.notification_id,scope=SCOPE,
-                target=NotificationStatus.RESOLVED,expected_version=1,
-                reason_code="DIFFERENT_ACTION",idempotency_key="ack-001",
+            self.inbox.transition(
+                notification.notification_id,business_id=BUSINESS_ID,group_id=GROUP_ID,
+                company_id=COMPANY_ID,target=NotificationStatus.RESOLVED,expected_version=1,
+                actor_employee_id="EMP-OPS",reason_code="DIFFERENT_ACTION",
+                idempotency_key="ack-001",request_digest="b"*64,occurred_at=NOW,
             )
         self.assertEqual(self.connection.info.transaction_status,0)
+
 
 
 if __name__=="__main__":

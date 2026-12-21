@@ -24057,3 +24057,11 @@
 - `f30718d3ac37` feat(tia): return typed D03 authorized HTTP retrieval context
 
 <!-- activity-event:push:f30718d3ac374b3789b8a6768d828110ea79f24f -->
+
+## 2026-12-21T19:26:08.160Z — Push to refs/heads/feat/tia-d03-authorized-fetch-context-v1: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `e28547d8d103` feat(tia): enforce D03 origin path and HTTPS in pinned fetcher
+
+<!-- activity-event:push:e28547d8d103a443a652b9eff768c9000362fceb -->

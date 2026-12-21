@@ -18422,3 +18422,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:50731781964:1:success -->
+
+## 2026-12-21T05:00:17.554Z — PR #1826 closed: docs(tia): clarify cached read-only replay audit boundary
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: d1bf3c3223a14a34178906a2a94628ee0891dd93
+- Base: main
+- Merged: true
+- Merge commit: 99fd5551aa395f87a1e5b0de68369e955fc784e7
+
+<!-- activity-event:pull_request:closed:5945431257:d1bf3c3223a14a34178906a2a94628ee0891dd93 -->

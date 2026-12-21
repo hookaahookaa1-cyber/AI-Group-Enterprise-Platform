@@ -652,3 +652,11 @@
 - `f5b6048a3376` test(tia): require recovery identity before task claim
 
 <!-- activity-event:push:f5b6048a33767910b5b3ca476226b4482e4099a9 -->
+
+## 2026-12-21T22:42:42.810Z — Push to refs/heads/feat/tia-authorized-recovery-scope-runner: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `1c821d065677` fix(tia): validate recovery scope worker identity
+
+<!-- activity-event:push:1c821d065677502d0e62fd4e9cd78e0280771a38 -->

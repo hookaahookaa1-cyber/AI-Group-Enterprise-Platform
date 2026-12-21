@@ -24180,3 +24180,14 @@
 - `2c0f23390c30` fix(tia): bind typed retrieval context to requested source version and scope
 
 <!-- activity-event:push:2c0f23390c30690e0855e1ba5ca068e771277bb0 -->
+
+## 2026-12-21T19:30:16.802Z — PR #1896 synchronize: feat(tia): bind D03 grants to bounded website transport
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 2c0f23390c30690e0855e1ba5ca068e771277bb0
+- Base: main
+- Merged: false
+- Merge commit: c2e9da3319a560eedd3af5d6059076071a1a0951
+
+<!-- activity-event:pull_request:synchronize:5959293351:2c0f23390c30690e0855e1ba5ca068e771277bb0 -->

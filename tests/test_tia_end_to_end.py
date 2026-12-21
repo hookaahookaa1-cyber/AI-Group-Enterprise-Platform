@@ -250,7 +250,7 @@ class TIAEndToEndCommercialFlowTests(unittest.TestCase):
         with self.assertRaisesRegex(WebsiteInspectionError, "URL-fetching adapters are unsupported"):
             self.app.website_inspection.inspect(
                 counterparty, browser, authorization_context=self.context,
-                retrieval_authorizer=lambda _counterparty, _context: RetrievalAuthorizationDisposition.AUTHORIZED,
+                retrieval_authorizer=lambda target, _context: authorized_retrieval(target),
             )
         self.assertEqual(browser.calls, [])
 

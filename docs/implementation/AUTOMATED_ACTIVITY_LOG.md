@@ -17954,3 +17954,11 @@
 - `2cc1e862e321` test(tia): exercise supervisor claim with governed worker assignment
 
 <!-- activity-event:push:2cc1e862e321c886d251e70768fb1e00b1939b10 -->
+
+## 2026-12-21T03:25:51.349Z — Push to refs/heads/test/tia-postgres-worker-supervisor-claim-integration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `7f20e1cf414e` test(tia): fix worker authorization fixture
+
+<!-- activity-event:push:7f20e1cf414e99cd591709e914902f12dd0ecda5 -->

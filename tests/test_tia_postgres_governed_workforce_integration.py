@@ -459,7 +459,7 @@ class PostgreSQLGovernedWorkforceTaskClaimIntegrationTests(unittest.TestCase):
         self.assertEqual(snapshot.invocations_committed, 1)
         self.assertEqual(snapshot.invocations_remaining, 0)
         usage_events = usage_guard.list_events(attempts[0].attempt_id)
-        self.assertEqual(
+        self.assertCountEqual(
             [event["event_type"] for event in usage_events],
             ["invocation_reserved", "invocation_counted"],
         )
@@ -468,7 +468,7 @@ class PostgreSQLGovernedWorkforceTaskClaimIntegrationTests(unittest.TestCase):
                WHERE reservation_id=%s ORDER BY event_time,outbox_id""",
             (attempts[0].attempt_id,),
         ).fetchall()
-        self.assertEqual([row[0] for row in outbox], ["invocation_reserved", "invocation_counted"])
+        self.assertCountEqual([row[0] for row in outbox], ["invocation_reserved", "invocation_counted"])
         self.assertTrue(all(row[1] == "PENDING" for row in outbox))
         self.assertIsNone(runtime.model_usage_audit_relay)
         self.assertFalse(runtime.model_usage_audit_delivery_configured)

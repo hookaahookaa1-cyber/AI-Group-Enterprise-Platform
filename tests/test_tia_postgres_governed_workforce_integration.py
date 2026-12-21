@@ -512,11 +512,9 @@ class PostgreSQLGovernedWorkforceTaskClaimIntegrationTests(unittest.TestCase):
         # after the relay/runtime is reconstructed, without a second model call.
         self.connection.execute(
             """CREATE OR REPLACE FUNCTION fail_composed_fnd079_source_ack()
-               RETURNS trigger LANGUAGE plpgsql AS $
-               BEGIN
-                   RAISE EXCEPTION 'injected composed relay source ACK loss';
-               END;
-               $"""
+               RETURNS trigger LANGUAGE plpgsql AS 'BEGIN
+                   RAISE EXCEPTION ''injected composed relay source ACK loss'';
+               END;'"""
         )
         self.connection.execute(
             """CREATE TRIGGER fail_composed_fnd079_source_ack

@@ -21,6 +21,9 @@ class PolicyVerification(StrEnum):
     REJECTED = "rejected"
 
 
+SOURCE_RETRIEVAL_AUTHORIZATION_CONTRACT_VERSION = 2
+
+
 class RetrievalAuthorizationDisposition(StrEnum):
     AUTHORIZED = "authorized"
     DENIED = "denied"
@@ -173,7 +176,7 @@ class SourceRetrievalAuthorizationGrant:
     effective_at: str
     expires_at: str
     revoked: bool = False
-    contract_version: int = 1
+    contract_version: int = SOURCE_RETRIEVAL_AUTHORIZATION_CONTRACT_VERSION
     policy_verification_ref: str | None = None
 
     def __post_init__(self) -> None:
@@ -187,7 +190,7 @@ class SourceRetrievalAuthorizationGrant:
                 raise ValueError(f"{field_name} is required")
         if isinstance(self.source_version, bool) or not isinstance(self.source_version, int) or self.source_version < 1:
             raise ValueError("source_version must be a positive integer")
-        if isinstance(self.contract_version, bool) or not isinstance(self.contract_version, int) or self.contract_version != 1:
+        if isinstance(self.contract_version, bool) or not isinstance(self.contract_version, int) or self.contract_version != SOURCE_RETRIEVAL_AUTHORIZATION_CONTRACT_VERSION:
             raise ValueError("unsupported retrieval authorization contract version")
         if not isinstance(self.scope, Scope):
             raise ValueError("exact Foundation scope is required")

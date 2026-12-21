@@ -4,7 +4,7 @@ from decimal import Decimal
 from types import SimpleNamespace
 
 from group_foundation.models import Scope
-from tia.agents.operational_incidents import TIAIncidentProjectionRecoveryWorker
+from tia.agents.incident_projection_recovery import TIAIncidentProjectionRecoveryWorker
 from tia.agents.reconciliation import ReconciliationCase
 
 

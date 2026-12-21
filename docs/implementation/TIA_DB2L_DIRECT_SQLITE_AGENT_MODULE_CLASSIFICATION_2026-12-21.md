@@ -46,3 +46,19 @@ Do not create a parallel runtime, duplicate worker launcher, new repository for 
 - **Implemented/Tested:** individual PostgreSQL task, tool invocation, model invocation, model usage, model usage audit, reconciliation and overrun adapters; PostgreSQL worker supervisor-claim integration seam.
 - **Not Implemented/Not Tested:** a single full PostgreSQL Agent Runtime composition root with all required Foundation/TIA participants.
 - **Not Operationally Accepted/Not Production Ready:** no verified production factory, worker deployment, production credential/permission binding, live provider or external retrieval activation.
+
+
+
+## Current-main correction — PostgreSQL model-only runtime, 21 December 2026
+
+The classification table above is retained as the direct-SQLite inventory snapshot. Its `runtime.py` row is now partially superseded: PR #1834 added the separate model-only composition root `src/tia/agents/postgres_runtime.py::build_postgres_tia_agent_runtime`, with subsequent PRs #1840/#1842/#1844/#1846/#1849/#1851/#1854 adding disposable PostgreSQL worker, routed-model, quota, relay and recovery evidence.
+
+This does **not** replace `build_tia_agent_runtime` or make it PostgreSQL-backed. The original SQLite builder remains the SQLite reference composition. The new PostgreSQL factory is model-only and explicitly excludes ToolBroker/tool invocation, secret gateway, ToolAuditSink/EC-08, reconciliation/overrun and production worker lifecycle.
+
+**Corrected disposition of the runtime row:**
+- PostgreSQL model-only worker composition: IMPLEMENTED / TESTED.
+- Complete PostgreSQL Agent Runtime with every #1358 participant: NOT IMPLEMENTED / NOT ACCEPTED.
+- Concrete `AI_GROUP_TIA_WORKER_FACTORY` and managed `close()` lifecycle binding: NOT ESTABLISHED.
+- Production credentials, live provider, independent Foundation/TIA failure domains, hosted DB3 backup/restore/RPO/RTO and production activation: NOT ESTABLISHED / NOT AUTHORIZED.
+
+The exact current-main evidence and remaining gates are recorded in `TIA_DB2L_AGENT_RUNTIME_COMPOSITION_MATRIX_2026-12-18.md` and `TIA_DB2L_CURRENT_MAIN_DELTA_RECONCILIATION_2026-12-18.md` current-main addenda. Do not infer full DB2-L acceptance from the model-only integration tests.

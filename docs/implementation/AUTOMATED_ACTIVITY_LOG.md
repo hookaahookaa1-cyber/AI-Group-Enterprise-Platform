@@ -21719,3 +21719,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:docs/tia-rls-runtime-role-architecture-decision-brief-20261221:a25f31cef0409e8286347268689da534a5f04143 -->
+
+## 2026-12-21T15:17:53.121Z — Push to refs/heads/docs/tia-rls-runtime-role-architecture-decision-brief-20261221: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ac993439b8d0` docs(tia): prepare RLS runtime-role architecture decision brief
+
+<!-- activity-event:push:ac993439b8d0748a47453f097b0ba1ba778e97c8 -->

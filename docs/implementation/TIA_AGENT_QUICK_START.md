@@ -234,3 +234,11 @@ Record exact branch, commit, changed paths, PR/issue, exact-head workflow run ID
 - The test uses a unique isolated schema and temporary NOLOGIN role with cleanup; it runs in the existing PostgreSQL persistence workflow through `tests/test_tia_postgres_migrations.py`.
 - This is not an application-role selection or production isolation acceptance. Architecture/Security must still decide the exact app role, tenant context and table policy matrix before positive tenant-policy tests or runtime changes.
 - Full Agent Runtime remains NON_ACTIVATABLE; #1358 remains OPEN.
+
+
+## Latest merged continuation — PR #1869 (21 December 2026)
+
+- Verified main after PR #1869: `7c1180d0468cc2279bc87386cdf265ed8048f175` (refresh live main before acting).
+- Disposable PostgreSQL test now characterizes RLS default-deny for a unique NOLOGIN non-owner role with explicit schema/table privileges: SELECT sees zero rows; UPDATE/DELETE affect zero rows; INSERT is rejected; table owner sees its row. Temporary role/grants are cleaned up.
+- Exact-head PostgreSQL Persistence Conformance, Final Enterprise Batch Acceptance, DB2-L AST Census and Project Activity Ledger checks passed. See `TIA_DB2L_POSTGRES_RLS_RUNTIME_ROLE_ACCEPTANCE_GAP_2026-12-21.md`.
+- Next: Architecture/Security acceptance of application DB role, owner/BYPASSRLS posture, tenant-context lifecycle and policy matrix. No production role/policy/runtime changes before that decision. #1358 remains open; Agent Runtime remains NON_ACTIVATABLE.

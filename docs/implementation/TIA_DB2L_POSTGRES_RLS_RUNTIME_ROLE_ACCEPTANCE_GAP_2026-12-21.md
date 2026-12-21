@@ -1,7 +1,7 @@
 # TIA DB2-L — PostgreSQL RLS and Runtime Database-Role Acceptance Gap
 
 **Snapshot:** 21 December 2026  
-**Verified main baseline:** f30686b5d7afb76aa2667ad4f6a66e0fb6568973  
+**Verified main after PR #1869:** 7c1180d0468cc2279bc87386cdf265ed8048f175  
 **Scope:** Static source and test review only. No database connection or production role inspection was performed.
 
 ## 1. Executive finding
@@ -32,6 +32,19 @@ tests/test_tia_postgres_migrations.py::test_ordered_plan_applies_verifies_and_is
 - checks that Agent Runtime tables are absent.
 
 The test does not create a non-owner application role, grant it schema/table privileges, issue SELECT/INSERT under that role, verify default-deny behavior, or verify tenant-specific row policies. The disposable workflow's PostgreSQL service is not evidence of the production runtime role.
+
+### 2.4 Disposable non-owner characterization — PR #1869
+
+The exact-head disposable PostgreSQL test `test_rls_default_denies_non_owner_role_without_policy` passed in workflow run `50831085802`. It creates a UUID-isolated schema and a unique NOLOGIN role, grants schema USAGE and table SELECT/INSERT/UPDATE/DELETE, and confirms:
+- no row policy exists on the tested TIA business table;
+- the non-owner role sees zero rows;
+- UPDATE and DELETE affect zero rows;
+- INSERT is rejected with `InsufficientPrivilege`;
+- the table owner still sees its own seeded row.
+
+The test cleans up the temporary role and grants. This proves the expected PostgreSQL default-deny behavior in disposable CI only. It does not identify the production application role, establish tenant-context handling, or approve a positive tenant policy.
+
+**Exact-head checks:** PostgreSQL Persistence Conformance `50831085802`, Final Enterprise Batch Acceptance `50831085804`, DB2-L AST Census `50831085797`, Project Activity Ledger append-event runs `50831085754` and `50831077903`: all SUCCESS. PR #1869 merged as `7c1180d0468cc2279bc87386cdf265ed8048f175`.
 
 ### 2.3 Runtime composition behavior
 

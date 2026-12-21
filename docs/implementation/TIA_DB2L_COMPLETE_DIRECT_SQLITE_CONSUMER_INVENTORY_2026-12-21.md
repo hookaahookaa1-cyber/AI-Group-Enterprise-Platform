@@ -122,3 +122,8 @@ The exact-head PR #1864 PostgreSQL Persistence Conformance run `50824628830` pas
 A separate security/operational gap now takes priority over further repository test duplication: obtain Architecture/Security disposition for the PostgreSQL app role and RLS trust boundary, as detailed in TIA_DB2L_POSTGRES_RLS_RUNTIME_ROLE_ACCEPTANCE_GAP_2026-12-21.md. Do not add policies, grants or runtime tenant-context behavior before the role and policy contract is accepted.
 
 **Conclusion:** the prior eight-module direct-SQLite Agent inventory was a useful subset, not the complete TIA direct-SQLite inventory. The expanded bounded census finds 21 modules, including nine Agent/Runtime/tool execution consumers. PostgreSQL counterparts exist for all rows, but the remaining issue is parity/conformance, complete composition, transaction ownership and operational acceptance—not simply the absence of adapter files.
+
+
+## 9. RLS/runtime-role characterization update — PR #1869
+
+A disposable PostgreSQL test now confirms default-deny behavior for a temporary NOLOGIN non-owner role with explicit table privileges when RLS is enabled and no policy exists. It confirms zero row visibility, zero UPDATE/DELETE effects, rejected INSERT and owner visibility. Exact-head PostgreSQL Persistence Conformance 50831085802 passed. This is not application-role or tenant-policy acceptance; see TIA_DB2L_POSTGRES_RLS_RUNTIME_ROLE_ACCEPTANCE_GAP_2026-12-21.md.

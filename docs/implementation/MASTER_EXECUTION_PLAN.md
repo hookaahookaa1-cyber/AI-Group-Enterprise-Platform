@@ -4279,3 +4279,10 @@ Canonical session handoff: [Owner Execution Checkpoint 2026-12-21](OWNER_EXECUTI
 - **Revised DB2-L inventory disposition:** direct imports boundedly inventoried; dynamic/reflection/external-factory/deployment reachability remains unproven. PostgreSQL repository parity coverage is uneven, particularly across the twelve business-domain repositories. The complete Agent Runtime remains NOT IMPLEMENTED / NOT ACCEPTED; the model-only runtime is IMPLEMENTED / TESTED and NON_ACTIVATABLE.
 - **Next dependency-safe increment:** implement a consolidated disposable-PostgreSQL conformance package for the twelve business-domain repositories, reusing existing ports/codecs/migrations; cover round-trip fidelity, exact scope isolation, uniqueness, CAS/versioning, caller-owned transaction rollback/commit and migration idempotency. Do not create duplicate adapters where a PostgreSQL counterpart already exists.
 - EC-08 ToolBroker typed-audit implementation remains blocked on D01/D04/D05 and Foundation/Architecture-Security acceptance. W1/#521, DB2-L/#1358, production/#455, model routing/#417 and AI Group engine/#510 remain open/gated. No provider activation, credentials, paid usage, production worker, scheduler, deployment or cutover is authorized.
+
+
+## 24.2 PR #1862 closeout — 21 December 2026
+
+- PR #1862 merged as `8c3fed02c5c29c4897842d576df6f3e9c4c25fd6`; exact-head Final Enterprise Batch Acceptance `50822972302` and Project Activity Ledger PR/push runs `50822972157` / `50822947412` succeeded.
+- The 21-module direct-SQLite inventory and nine-module Agent/Runtime correction are merged. Issue #1358 received the factual update and remains OPEN.
+- Next bounded work package: PostgreSQL conformance coverage for all twelve business-domain repositories, without creating duplicate adapters. Preserve the model-only runtime as NON_ACTIVATABLE and EC-08 as blocked on domain acceptance.

@@ -107,6 +107,107 @@ def require_automated_fetch_authorization(
 
 
 @dataclass(frozen=True, slots=True)
+class AuthorizedHTTPRetrieval:
+    """Immutable, point-of-use D03 authority passed to the HTTP transport."""
+
+    source_id: str
+    source_version: int
+    scope: Scope
+    grant_id: str
+    purpose: str
+    origin: str
+    path_prefix: str
+    expires_at: str
+    timeout_seconds: float
+    max_response_bytes: int
+    max_redirects: int
+    max_url_length: int
+    max_concurrency_per_source: int
+    max_requests_per_minute: int
+    allowed_content_types: tuple[str, ...]
+
+    def __post_init__(self) -> None:
+        if not all(isinstance(value, str) and value.strip() for value in (
+            self.source_id, self.grant_id, self.purpose, self.origin,
+            self.path_prefix, self.expires_at,
+        )):
+            raise ValueError("authorized retrieval identity and scope are required")
+        if not isinstance(self.scope, Scope):
+            raise TypeError("authorized retrieval requires exact Foundation scope")
+        parsed_origin = _origin(self.origin)
+        if parsed_origin is None or self.origin.rstrip("/") != self.origin:
+            raise ValueError("authorized retrieval origin must be a canonical HTTPS origin")
+        if not self.path_prefix.startswith("/") or "?" in self.path_prefix or "#" in self.path_prefix:
+            raise ValueError("authorized retrieval path boundary must be an absolute path")
+        if any(part in {".", ".."} for part in self.path_prefix.split("/")):
+            raise ValueError("authorized retrieval path boundary cannot contain dot segments")
+        if (
+            self.timeout_seconds != AutomatedHTTPRetrievalProfileV1.TIMEOUT_SECONDS
+            or self.max_response_bytes != AutomatedHTTPRetrievalProfileV1.MAX_RESPONSE_BYTES
+            or self.max_redirects != AutomatedHTTPRetrievalProfileV1.MAX_REDIRECTS
+            or self.max_url_length != AutomatedHTTPRetrievalProfileV1.MAX_URL_LENGTH
+            or self.max_concurrency_per_source != AutomatedHTTPRetrievalProfileV1.MAX_CONCURRENCY_PER_SOURCE
+            or not 1 <= self.max_requests_per_minute <= AutomatedHTTPRetrievalProfileV1.MAX_REQUESTS_PER_MINUTE
+            or not self.allowed_content_types
+            or any(item not in AutomatedHTTPRetrievalProfileV1.ALLOWED_CONTENT_TYPES for item in self.allowed_content_types)
+        ):
+            raise ValueError("authorized retrieval limits do not match profile v1")
+
+    def allows_url(self, url: str) -> bool:
+        if not isinstance(url, str) or len(url) > self.max_url_length:
+            return False
+        try:
+            parsed = urlsplit(url)
+            candidate_origin = _origin(url)
+            path = parsed.path or "/"
+        except (TypeError, ValueError):
+            return False
+        prefix = self.path_prefix.rstrip("/") or "/"
+        return (
+            candidate_origin == _origin(self.origin)
+            and (path == prefix or path.startswith(prefix.rstrip("/") + "/"))
+            and parsed.scheme == "https"
+            and parsed.query == ""
+            and parsed.fragment == ""
+            and parsed.username is None
+            and parsed.password is None
+        )
+
+
+def build_authorized_http_retrieval(
+    metadata: "ApprovedSourceRetrievalMetadata",
+    *,
+    grant: SourceRetrievalAuthorizationGrant,
+    purpose: str,
+    request_url: str,
+    now: str,
+) -> AuthorizedHTTPRetrieval:
+    """Evaluate the authoritative D03 grant and return transport-enforceable authority."""
+    require_automated_fetch_authorization(
+        metadata, grant=grant, purpose=purpose, request_url=request_url, now=now,
+    )
+    profile = AutomatedHTTPRetrievalProfileV1
+    origin = f"https://{urlsplit(grant.origin).hostname}"
+    return AuthorizedHTTPRetrieval(
+        source_id=metadata.source_id,
+        source_version=metadata.source_version,
+        scope=metadata.scope,
+        grant_id=grant.grant_id,
+        purpose=purpose,
+        origin=origin,
+        path_prefix=grant.path_prefix,
+        expires_at=grant.expires_at,
+        timeout_seconds=profile.TIMEOUT_SECONDS,
+        max_response_bytes=profile.MAX_RESPONSE_BYTES,
+        max_redirects=profile.MAX_REDIRECTS,
+        max_url_length=profile.MAX_URL_LENGTH,
+        max_concurrency_per_source=profile.MAX_CONCURRENCY_PER_SOURCE,
+        max_requests_per_minute=min(metadata.rate_limit_per_minute, profile.MAX_REQUESTS_PER_MINUTE),
+        allowed_content_types=profile.ALLOWED_CONTENT_TYPES,
+    )
+
+
+@dataclass(frozen=True, slots=True)
 class ApprovedSourceRetrievalMetadata:
     """Immutable exact-version metadata; never treat APPROVED as fetch permission."""
 

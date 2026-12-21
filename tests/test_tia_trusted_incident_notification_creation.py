@@ -148,9 +148,15 @@ class TrustedOperationalCreationTests(unittest.TestCase):
             self.notification_service.create_incident_notification(
                 self.context, **{**kwargs, "incident_id": "INC-TAMPERED"},
             )
+        other_incident, _ = self.incident_service.open_from_source(
+            self.context, scope=self.scope, source_type="tia.reconciliation.unknown",
+            source_event_id="event-006", severity=IncidentSeverity.HIGH,
+            reason_code="OUTCOME_UNKNOWN", occurred_at=self.now,
+        )
         with self.assertRaisesRegex(NotificationError, "not explicitly configured"):
             self.notification_service.create_incident_notification(
                 self.context, **{**kwargs, "source_event_id": "event-006",
+                                  "incident_id": other_incident.incident_id,
                                   "recipient_role": "UNCONFIGURED_QUEUE"},
             )
         self.authorizer.denied.add("operations.notification.create")

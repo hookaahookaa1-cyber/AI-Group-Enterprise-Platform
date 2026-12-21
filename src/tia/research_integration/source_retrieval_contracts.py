@@ -139,7 +139,7 @@ class AuthorizedHTTPRetrieval:
             raise ValueError("authorized retrieval origin must be a canonical HTTPS origin")
         if (
             not self.path_prefix.startswith("/") or "?" in self.path_prefix or "#" in self.path_prefix
-            or "\\\\" in self.path_prefix
+            or "\\" in self.path_prefix
             or any(ord(char) < 32 or ord(char) == 127 for char in self.path_prefix)
             or any(token in self.path_prefix.lower() for token in ("%2f", "%5c", "%2e"))
         ):

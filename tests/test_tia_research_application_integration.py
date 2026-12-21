@@ -24,6 +24,7 @@ from tia.research_integration.link_repository import (
     ResearchProjectLink, SQLiteResearchProjectLinkRepository,
 )
 from group_operating_systems.research.retrieval_policy import RetrievalAuthorizationDisposition
+from tia.research_integration.source_retrieval_contracts import ApprovedSourceRetrievalMetadata
 from tia.research_integration.d03_adapter import (
     D03ResearchAdapterError, D03ResearchApplicationServiceAdapter,
 )

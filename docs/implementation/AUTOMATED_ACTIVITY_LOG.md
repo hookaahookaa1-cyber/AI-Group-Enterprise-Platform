@@ -25927,3 +25927,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:50897214978:1:cancelled -->
+
+## 2026-12-21T20:57:33.317Z — Workflow completed: Final Enterprise Batch Acceptance Tests — failure
+
+- Actor: hookaahookaa1-cyber
+- Event: workflow_run
+- Run: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/50897235395
+- Head SHA: 9b16b20df7fe4cc9b3ea66835394b9c04f602a63
+- Branch: feat/d03-typed-source-policy-attestation-v1
+- Event: pull_request
+
+<!-- activity-event:workflow_run:50897235395:1:failure -->

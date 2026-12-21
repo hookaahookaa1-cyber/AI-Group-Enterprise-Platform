@@ -2,11 +2,13 @@
 
 import sqlite3
 import unittest
+from urllib.parse import urlsplit
 
 from group_foundation.models import Scope
 from tia.companies import CounterpartyProfile, CounterpartyRole
 from tia.evidence import EvidencePolarity, SQLiteTIAEvidenceRepository
 from group_operating_systems.research.retrieval_policy import RetrievalAuthorizationDisposition
+from tia.research_integration.source_retrieval_contracts import AuthorizedHTTPRetrieval, AutomatedHTTPRetrievalProfileV1
 from tia.website_intelligence.inspection import WebsiteInspectionError
 from tia.website_intelligence import (
     ExtractedWebsiteFact,
@@ -55,6 +57,25 @@ def counterparty(**overrides):
     return CounterpartyProfile(**values)
 
 
+
+def authorized_retrieval(target):
+    parsed = urlsplit(target.website_url)
+    profile = AutomatedHTTPRetrievalProfileV1
+    return AuthorizedHTTPRetrieval(
+        source_id="SRC-TEST", source_version=1, scope=target.scope,
+        grant_id="GRANT-TEST", purpose="tia.website.inspect",
+        origin=f"{parsed.scheme}://{parsed.netloc}", path_prefix="/",
+        expires_at="2030-01-01T00:00:00Z",
+        timeout_seconds=profile.TIMEOUT_SECONDS,
+        max_response_bytes=profile.MAX_RESPONSE_BYTES,
+        max_redirects=profile.MAX_REDIRECTS,
+        max_url_length=profile.MAX_URL_LENGTH,
+        max_concurrency_per_source=profile.MAX_CONCURRENCY_PER_SOURCE,
+        max_requests_per_minute=profile.MAX_REQUESTS_PER_MINUTE,
+        allowed_content_types=profile.ALLOWED_CONTENT_TYPES,
+    )
+
+
 def inspection_result(**overrides):
     values = dict(
         requested_url="https://example.org",
@@ -90,7 +111,7 @@ class WebsiteInspectionTests(unittest.TestCase):
         )
         self.service = WebsiteInspectionService(
             self.repository, fetcher=self.fetcher,
-            retrieval_authorizer=lambda _counterparty, _context: RetrievalAuthorizationDisposition.AUTHORIZED,
+            retrieval_authorizer=lambda target, _context: authorized_retrieval(target),
         )
 
     def tearDown(self):
@@ -112,7 +133,7 @@ class WebsiteInspectionTests(unittest.TestCase):
             self.repository, fetcher=self.fetcher,
             retrieval_authorizer=lambda _counterparty, _context: RetrievalAuthorizationDisposition.UNKNOWN,
         )
-        with self.assertRaisesRegex(WebsiteInspectionError, "unknown"):
+        with self.assertRaisesRegex(WebsiteInspectionError, "typed, transport-enforceable"):
             denied.inspect(counterparty(), authorization_context=object())
 
     def test_inspection_results_are_persisted_as_source_evidence(self):

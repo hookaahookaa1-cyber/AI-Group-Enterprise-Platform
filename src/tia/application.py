@@ -52,9 +52,11 @@ from tia.analysis.risk import RiskDisposition, RiskFlag, RiskReview, RiskReviewS
 from tia.reporting.models import TIAReport
 from tia.reporting.service import TIAReportService
 from group_foundation.models import ApprovalRequestStatus
+from tia.research_integration.source_retrieval_contracts import build_authorized_http_retrieval
 from group_operating_systems.research.retrieval_policy import (
     RetrievalAuthorizationDisposition, evaluate_source_retrieval_authorization,
 )
+
 
 TIA_WEBSITE_INSPECTION_PURPOSE = "tia.website.inspect"
 from tia.research_integration.contracts import ResearchReadOutcome
@@ -702,10 +704,29 @@ class TIAApplication:
 
             def authorize_exact_d03_grant(counterparty, trusted_context):
                 if self.research_read_port is None:
-                    return RetrievalAuthorizationDisposition.UNKNOWN
+                    raise TIAResearchIntegrationError("D03 Research read port is not configured")
+                source_reader = getattr(self.research_read_port, "read_approved_source", None)
+                if not callable(source_reader):
+                    raise TIAResearchIntegrationError("D03 exact approved-source policy read is not supported")
+                source_page = source_reader(
+                    trusted_context,
+                    scope=counterparty.scope,
+                    source_id=source_id,
+                    expected_source_version=source_version,
+                    purpose=TIA_WEBSITE_INSPECTION_PURPOSE,
+                    correlation_id=f"tia-website-source-policy:{uuid4().hex}",
+                )
+                if (
+                    getattr(getattr(source_page, "outcome", None), "value", None) != "complete"
+                    or len(getattr(source_page, "items", ())) != 1
+                ):
+                    raise TIAResearchIntegrationError(
+                        "Exact D03 approved-source policy metadata is incomplete or unavailable"
+                    )
+                metadata = source_page.items[0]
                 reader = getattr(self.research_read_port, "read_source_retrieval_grant", None)
                 if not callable(reader):
-                    return RetrievalAuthorizationDisposition.UNKNOWN
+                    raise TIAResearchIntegrationError("D03 retrieval grant read is not supported")
                 grant = reader(
                     trusted_context,
                     grant_id=grant_id,
@@ -716,8 +737,9 @@ class TIAApplication:
                     correlation_id=f"tia-website-grant:{uuid4().hex}",
                 )
                 if grant is None:
-                    return RetrievalAuthorizationDisposition.DENIED
-                return evaluate_source_retrieval_authorization(
+                    raise TIAResearchIntegrationError("Exact D03 retrieval grant was not found")
+                return build_authorized_http_retrieval(
+                    metadata,
                     grant,
                     source_id=source_id,
                     source_version=source_version,

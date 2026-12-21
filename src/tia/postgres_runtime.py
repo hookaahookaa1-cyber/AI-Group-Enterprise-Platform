@@ -88,6 +88,10 @@ def build_postgres_tia_composition(
             raise TypeError(
                 "D03 application service must expose the authorized retrieval-grant read operation"
             )
+        if not callable(getattr(d03_research_application_service, "read_approved_source", None)):
+            raise TypeError(
+                "D03 application service must expose the exact approved-source policy read operation"
+            )
         research_read_port = D03ResearchApplicationServiceAdapter(
             d03_research_application_service,
         )

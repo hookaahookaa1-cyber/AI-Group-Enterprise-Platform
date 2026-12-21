@@ -2,6 +2,8 @@
 import unittest
 import time
 from unittest.mock import Mock, patch
+from group_foundation.models import Scope
+from tia.research_integration.source_retrieval_contracts import AuthorizedHTTPRetrieval, AutomatedHTTPRetrievalProfileV1
 
 from tia.website_intelligence.pinned_http import (
     PinnedWebsiteHTTPFetcher, WebsiteFetchError, _PinnedHTTPConnection,
@@ -15,7 +17,86 @@ from tia.website_intelligence.url_policy import (
 PUBLIC_IP = "93.184.216.34"
 
 
+
+def authorization(*, source_id="SRC-PINNED-TEST", path_prefix="/public", expires_at="2030-01-01T00:00:00Z"):
+    profile = AutomatedHTTPRetrievalProfileV1
+    return AuthorizedHTTPRetrieval(
+        source_id=source_id, source_version=1,
+        scope=Scope("GRP-TEST", business_id="BUS-TEST"),
+        grant_id=f"GRANT-{source_id}", purpose="tia.website.inspect",
+        origin="https://example.com", path_prefix=path_prefix,
+        expires_at=expires_at,
+        timeout_seconds=profile.TIMEOUT_SECONDS,
+        max_response_bytes=profile.MAX_RESPONSE_BYTES,
+        max_redirects=profile.MAX_REDIRECTS,
+        max_url_length=profile.MAX_URL_LENGTH,
+        max_concurrency_per_source=profile.MAX_CONCURRENCY_PER_SOURCE,
+        max_requests_per_minute=profile.MAX_REQUESTS_PER_MINUTE,
+        allowed_content_types=profile.ALLOWED_CONTENT_TYPES,
+    )
+
+
 class PinnedWebsiteHTTPTests(unittest.TestCase):
+
+    def test_d03_authorization_round_trips_through_json_compatible_payload(self):
+        policy = authorization(source_id="SRC-PAYLOAD-TEST")
+        restored = AuthorizedHTTPRetrieval.from_payload(policy.to_payload())
+        self.assertEqual(restored, policy)
+        tampered = policy.to_payload()
+        tampered["unexpected"] = "field"
+        with self.assertRaisesRegex(ValueError, "invalid shape"):
+            AuthorizedHTTPRetrieval.from_payload(tampered)
+
+    def test_d03_authorization_rejects_http_and_urls_outside_exact_path_boundary(self):
+        policy = authorization()
+        self.assertFalse(policy.allows_url("http://example.com/public/item"))
+        self.assertFalse(policy.allows_url("https://example.com/private/item"))
+        self.assertFalse(policy.allows_url("https://example.com/publicity/item"))
+        self.assertFalse(policy.allows_url("https://example.com/public/%2e%2e/private"))
+        self.assertFalse(policy.allows_url("https://example.com/public/../private"))
+        self.assertTrue(policy.allows_url("https://example.com/public/item"))
+
+    def test_d03_redirect_cannot_escape_approved_path_boundary(self):
+        fetcher = PinnedWebsiteHTTPFetcher(resolver=lambda _host: (PUBLIC_IP,))
+        calls = []
+        fetcher._request_once = lambda url, ip, *, deadline: (
+            calls.append(url) or (302, {"location": "/private/item"}, b"")
+        )
+        with self.assertRaises(UnsafeWebsiteURLError):
+            fetcher.fetch(
+                "https://example.com/public/start",
+                authorization=authorization(source_id="SRC-REDIRECT-TEST"),
+            )
+        self.assertEqual(calls, ["https://example.com/public/start"])
+
+    def test_d03_authorization_expiry_is_rechecked_at_transport_entry(self):
+        fetcher = PinnedWebsiteHTTPFetcher(resolver=lambda _host: (PUBLIC_IP,))
+        calls = []
+        fetcher._request_once = lambda url, ip, *, deadline: (
+            calls.append(url) or (200, {"content-type": "text/html"}, b"ok")
+        )
+        with self.assertRaisesRegex(WebsiteFetchError, "has expired"):
+            fetcher.fetch(
+                "https://example.com/public/item",
+                authorization=authorization(
+                    source_id="SRC-EXPIRED-TEST", expires_at="2020-01-01T00:00:00Z",
+                ),
+            )
+        self.assertEqual(calls, [])
+
+    def test_d03_per_source_rate_limit_is_enforced_before_network_call(self):
+        fetcher = PinnedWebsiteHTTPFetcher(resolver=lambda _host: (PUBLIC_IP,))
+        calls = []
+        fetcher._request_once = lambda url, ip, *, deadline: (
+            calls.append(url) or (200, {"content-type": "text/html"}, b"ok")
+        )
+        policy = authorization(source_id="SRC-RATE-TEST")
+        for _ in range(AutomatedHTTPRetrievalProfileV1.MAX_REQUESTS_PER_MINUTE):
+            fetcher.fetch("https://example.com/public/item", authorization=policy)
+        with self.assertRaisesRegex(WebsiteFetchError, "rate limit"):
+            fetcher.fetch("https://example.com/public/item", authorization=policy)
+        self.assertEqual(len(calls), AutomatedHTTPRetrievalProfileV1.MAX_REQUESTS_PER_MINUTE)
+
     def test_each_redirect_is_resolved_and_connected_to_that_validated_ip(self):
         resolver = Mock(return_value=(PUBLIC_IP,))
         fetcher = PinnedWebsiteHTTPFetcher(resolver=resolver)

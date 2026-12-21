@@ -16,6 +16,7 @@ from group_foundation.models import (
 from group_foundation.repository import InMemoryRegistryRepository, ScopedPermissionGrant
 from group_foundation.trusted_identity import ExternalIdentityBinding, VerifiedIdentityClaims
 from tia.application import TIAApplication
+from tia.research_integration.source_retrieval_contracts import ApprovedSourceRetrievalMetadata
 from tia.companies import CounterpartyProfile, CounterpartyRole, SQLiteCounterpartyRepository
 from tia.discovery import CandidateSeed, DiscoveryIngestionService, SQLiteDiscoveryRepository
 from tia.evidence import EvidencePolarity, SQLiteTIAEvidenceRepository
@@ -29,6 +30,7 @@ from tia.verification import (
 from group_operating_systems.research.retrieval_policy import (
     PolicyVerification, RetrievalAuthorizationDisposition, SourceRetrievalAuthorizationGrant,
 )
+from tests.test_tia_website_intelligence import authorized_retrieval
 from tia.website_intelligence import (
     ExtractedWebsiteFact, PinnedWebsiteHTTPFetcher, WebsiteInspectionContent,
     UnsafeWebsiteURLError, WebsiteInspectionError, WebsiteInspectionService,
@@ -152,7 +154,27 @@ class TIAEndToEndCommercialFlowTests(unittest.TestCase):
             approved_at="2026-11-01T00:00:00Z", effective_at="2026-11-01T00:00:00Z",
             expires_at="2027-01-01T00:00:00Z",
         )
+        def read_approved_source(_context, **kwargs):
+            return SimpleNamespace(
+                outcome=SimpleNamespace(value="complete"),
+                items=(ApprovedSourceRetrievalMetadata(
+                    source_id=kwargs["source_id"],
+                    source_version=kwargs["expected_source_version"],
+                    scope=kwargs["scope"],
+                    source_locator="https://supplier.example/",
+                    retrieval_mode="automated_http_v1",
+                    rate_limit_per_minute=10,
+                    permitted_use="public research",
+                    terms_ref="terms-v1", license_ref="license-v1",
+                    access_policy_ref="access-v1", robots_policy_ref="robots-v1",
+                    trust_tier="tier_1", reviewed_by="EMP-001",
+                    reviewed_at="2026-11-01T00:00:00Z",
+                    owner_approval_ref="approval-grant-e2e",
+                ),),
+            )
+
         self.d03_read_port = SimpleNamespace(
+            read_approved_source=read_approved_source,
             read_source_retrieval_grant=lambda _context, **_kwargs: grant,
         )
         self.app = TIAApplication(
@@ -230,10 +252,12 @@ class TIAEndToEndCommercialFlowTests(unittest.TestCase):
         )
         self.app.create_counterparty_as(self.context, unsafe_counterparty)
         unsafe_parser = FakeWebsiteAdapter()
-        with self.assertRaises(UnsafeWebsiteURLError):
+        with self.assertRaisesRegex(WebsiteInspectionError, "origin/path"):
             self.app.website_inspection.inspect(
                 unsafe_counterparty, unsafe_parser, authorization_context=self.context,
-                retrieval_authorizer=lambda _counterparty, _context: RetrievalAuthorizationDisposition.AUTHORIZED,
+                retrieval_authorizer=lambda target, _context: authorized_retrieval(
+                    replace(target, website_url=target.website_url.replace("http://", "https://", 1))
+                ),
             )
         self.assertFalse(hasattr(unsafe_parser, "document"))
 
@@ -249,7 +273,7 @@ class TIAEndToEndCommercialFlowTests(unittest.TestCase):
         with self.assertRaisesRegex(WebsiteInspectionError, "URL-fetching adapters are unsupported"):
             self.app.website_inspection.inspect(
                 counterparty, browser, authorization_context=self.context,
-                retrieval_authorizer=lambda _counterparty, _context: RetrievalAuthorizationDisposition.AUTHORIZED,
+                retrieval_authorizer=lambda target, _context: authorized_retrieval(target),
             )
         self.assertEqual(browser.calls, [])
 

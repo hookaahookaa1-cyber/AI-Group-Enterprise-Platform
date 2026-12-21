@@ -27,7 +27,7 @@ from tia.website_intelligence.pinned_http import PinnedWebsiteHTTPFetcher
 from tia.website_intelligence.models import WebsiteInspectionContent
 from tia.evidence.sqlite_repository import SQLiteTIAEvidenceRepository
 from tests.test_tia_discovery import ready_request, seed
-from tests.test_tia_website_intelligence import counterparty, inspection_result
+from tests.test_tia_website_intelligence import authorized_retrieval, counterparty, inspection_result
 from ai_group_platform.provider_execution import GovernedProviderExecutor, ProviderOperationFailed, ProviderUsageReceipt
 from ai_group_platform.usage import SQLiteProviderUsageGuard, ProviderUsagePolicy
 from tia.provider_tool_adapters import ProviderAdapterResponse, ProviderUsageBinding
@@ -451,12 +451,12 @@ class GovernedProviderIntegrationTests(unittest.TestCase):
         records = asyncio.run(service.inspect_with_provider(
             target, registry, provider_id="fake-parser", contract_version="1.0",
             broker=broker, context=ctx,
-            retrieval_authorizer=lambda _counterparty, _context: RetrievalAuthorizationDisposition.AUTHORIZED,
+            retrieval_authorizer=lambda target, _context: authorized_retrieval(target),
         ))
         replayed = asyncio.run(service.inspect_with_provider(
             target, registry, provider_id="fake-parser", contract_version="1.0",
             broker=broker, context=ctx,
-            retrieval_authorizer=lambda _counterparty, _context: RetrievalAuthorizationDisposition.AUTHORIZED,
+            retrieval_authorizer=lambda target, _context: authorized_retrieval(target),
         ))
         self.assertEqual(len(records), 2)
         self.assertEqual(tuple(item.evidence_id for item in records), tuple(item.evidence_id for item in replayed))
@@ -540,7 +540,7 @@ class GovernedProviderIntegrationTests(unittest.TestCase):
             asyncio.run(service.inspect_with_provider(
                 target, registry, provider_id="fake-parser", contract_version="1.0",
                 broker=broker, context=ctx,
-                retrieval_authorizer=lambda _counterparty, _context: RetrievalAuthorizationDisposition.AUTHORIZED,
+                retrieval_authorizer=lambda target, _context: authorized_retrieval(target),
             ))
         self.assertEqual(provider.calls, [])
 

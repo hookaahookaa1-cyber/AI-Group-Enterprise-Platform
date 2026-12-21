@@ -1853,7 +1853,8 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
             def require_scope(inner_self, employee_id, permission_ref, requested_scope):
                 if (
                     employee_id != EMPLOYEE
-                    or not permission_ref.startswith("permission:retrieval_grant.")
+                    or permission_ref != "permission:research.read"
+                    and not permission_ref.startswith("permission:retrieval_grant.")
                     or requested_scope != scope
                 ):
                     raise PermissionError("D03 retrieval-grant scope authorization denied")

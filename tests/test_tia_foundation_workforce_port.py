@@ -73,6 +73,24 @@ class RepositoryFoundationWorkforceAdapterTests(unittest.TestCase):
         )
         self.assertFalse(wrong_role)
 
+    def test_list_active_business_scopes_returns_only_unique_exact_assignment(self):
+        self.assertEqual(
+            self.port.list_active_business_scopes("EMP-1", role_id="ROLE-1"),
+            (SCOPE,),
+        )
+        self.assertEqual(
+            self.port.list_active_business_scopes("EMP-1", role_id="ROLE-OTHER"),
+            (),
+        )
+        self.repository.assignments["ASG-2"] = Assignment(
+            "ASG-2", "EMP-1", "ROLE-1", SCOPE,
+            status=AssignmentStatus.IN_PROGRESS,
+        )
+        self.assertEqual(
+            self.port.list_active_business_scopes("EMP-1", role_id="ROLE-1"),
+            (),
+        )
+
     def test_assignment_rejects_duplicate_active_matches(self):
         self.repository.assignments["ASG-2"] = Assignment(
             "ASG-2", "EMP-1", "ROLE-1", SCOPE,

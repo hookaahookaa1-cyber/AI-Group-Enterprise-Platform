@@ -21569,3 +21569,14 @@
 - `e2703114a436` test(tia): prepare isolated schema for RLS probe
 
 <!-- activity-event:push:e2703114a436395b5c0680855bf89c70d92e34f9 -->
+
+## 2026-12-21T15:12:56.354Z — PR #1869 synchronize: test(tia): characterize PostgreSQL RLS default-deny for non-owner
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: e2703114a436395b5c0680855bf89c70d92e34f9
+- Base: main
+- Merged: false
+- Merge commit: 825e0ead579b3b41ed988707d5a61767503cdec8
+
+<!-- activity-event:pull_request:synchronize:5954775343:e2703114a436395b5c0680855bf89c70d92e34f9 -->

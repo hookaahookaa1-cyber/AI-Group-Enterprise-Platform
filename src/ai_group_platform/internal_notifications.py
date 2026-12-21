@@ -226,6 +226,8 @@ class InternalNotificationService:
         source_material = "\\0".join((scope.group_id, scope.company_id, scope.business_id, source_type, source_event_id))
         source_digest = hashlib.sha256(source_material.encode("utf-8")).hexdigest()
         stable_source_id="TIA-"+source_digest
+        if incident_id != "INC-TIA-" + source_digest:
+            raise NotificationError("Incident identity does not match the exact source identity and scope")
         created_at=instant.isoformat()
         if self.db.in_transaction:
             raise RuntimeError("Notification creation owns its transaction")

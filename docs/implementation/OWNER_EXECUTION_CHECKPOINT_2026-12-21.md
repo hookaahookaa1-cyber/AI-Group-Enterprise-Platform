@@ -147,3 +147,19 @@ Use separate labels: Designed / Implemented / Tested / Merged / Operationally Ac
 - Key safe gate recommendation: adapter entry requires authoritative start-event COMMITTED; REJECTED or UNKNOWN blocks entry. Once the adapter has been entered, terminal append ambiguity never authorizes replay.
 - D04/D05/D01 and Foundation / Architecture-Security acceptance remain separate prerequisites. No identity preimage, schema, API, runtime behavior or production activation is selected.
 - #521, #1358 and #455 remain OPEN / gated.
+
+
+## 14. PR #1824/#1826 — EC-08 source clarification and current execution position — 21 December 2026
+
+- **PR #1824 merged** as `38d983c86aae435650282062199bfa89fe7343d8`. It added the candidate-only EC-08 D02 Owner decision brief covering the nine existing decision items. It did not select or accept any D02 disposition.
+- **PR #1826 merged** as `99fd5551aa395f87a1e5b0de68369e955fc784e7`. Exact-head Enterprise Batch Acceptance succeeded, including the one-shot D01-D09 enterprise acceptance suite and the focused W1/EC-12/Foundation/TIA migration and integration probes. Project Activity Ledger succeeded.
+- PR #1826 adds a source-grounded clarification to the existing decision brief; no runtime, schema, API, permission or production behavior changed.
+- The source and EC-12 probe distinguish three states:
+  1. **Start append ambiguity before adapter entry:** invocation claim remains retained; adapter/secret gateway are not entered; same-identity retry remains blocked pending reconciliation.
+  2. **Terminal append ambiguity after successful execution:** invocation ledger can be completed while terminal audit acknowledgement is unresolved; execution result remains completed and adapter is not called again. The unresolved audit event requires its own stable identity and authoritative exact lookup/recovery.
+  3. **Later cached READ_ONLY result reuse:** current ToolBroker may return the already-completed cached result without another adapter call and attempts a separate `idempotent_replay` audit record. This does not resolve the earlier `completed` append ambiguity; the existing probe uses a fake sink and does not prove durable typed append for either event.
+- A successful return from the current legacy `ToolAuditSink.record_attempt` is not COMMITTED proof because it returns `None`. The typed start-event gate in the candidate brief is a future contract requirement, not a current runtime guarantee.
+- D02/D01 must explicitly decide whether cached READ_ONLY result reuse is permitted while the previous terminal append remains unresolved, and how the replay observation is identified and recovered. No runtime semantics were changed pending that decision.
+- **Current main:** `99fd5551aa395f87a1e5b0de68369e955fc784e7`.
+- **Next action:** resume the existing EC-08 decision matrix, not create another duplicate proposal. Owner selection of D02 dispositions remains outstanding; D04 field minimization, D05 actor/effect/scope, D01 UNKNOWN/quarantine/release, and Foundation + Architecture/Security acceptance of the authoritative PostgreSQL typed-audit API/receipt/read-back/transaction owner remain independent gates. Once accepted, implement one PostgreSQL adapter and exact conformance/recovery tests.
+- #521, #1358 and #455 remain OPEN / gated. No production activation, live provider use, paid usage, external transfer, deployment or production readiness is authorized.

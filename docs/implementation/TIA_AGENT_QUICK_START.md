@@ -272,3 +272,11 @@ Record exact branch, commit, changed paths, PR/issue, exact-head workflow run ID
 - The test proves that a committed `delivered_at` source acknowledgement is confirmed by pending/health read-back after lost caller ACK; repeating it is a no-op. It does not prove Foundation destination delivery or independent witness acceptance.
 - Owner checkpoint Section 53 and DB2-L inventory Section 14 record the result. Refresh live `main` before acting.
 - Continue bounded DB2-L transaction/recovery and operational-acceptance review. Keep EC-08 typed audit and RLS runtime-role changes behind explicit gates. W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; #1358 and #455 OPEN / GATED; full PostgreSQL Agent Runtime NON_ACTIVATABLE.
+
+
+## Latest continuation — DB2-L transaction ownership and operational recovery review (21 December 2026)
+
+- Added `docs/implementation/TIA_DB2L_TRANSACTION_OWNERSHIP_AND_OPERATIONAL_RECOVERY_REVIEW_2026-12-21.md` and synchronized the Owner checkpoint Section 54 and DB2-L inventory Section 15.
+- Review confirms bounded TIA transaction ownership and the specific #1877–#1879 COMMIT-loss evidence while separating those tests from cross-store Foundation delivery and independent failure-domain acceptance.
+- Newly explicit operational gaps: managed worker `close()` lifecycle is missing from the model-only composition; FND-079 delivery scheduling/alert/escalation is not established; terminal quarantine has no authorized resolution workflow; backup/restore and RPO/RTO are not evidenced.
+- No code/runtime/schema/security/production behavior changed. W0 remains ACTIVE; W1 OPEN/BLOCKING W2; #1358/#455 OPEN/GATED; full PostgreSQL Agent Runtime NON_ACTIVATABLE.

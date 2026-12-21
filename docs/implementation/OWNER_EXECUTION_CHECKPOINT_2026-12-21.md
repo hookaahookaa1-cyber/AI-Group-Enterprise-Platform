@@ -562,3 +562,13 @@ Use separate labels: Designed / Implemented / Tested / Merged / Operationally Ac
 - No production source, schema, migration, runtime, Foundation contract, role, provider or activation behavior changed.
 
 **Current continuation:** continue the bounded DB2-L transaction/recovery and operational-acceptance gap review. Preserve the existing EC-08 and RLS Architecture/Security gates. W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; #1358 and #455 OPEN / GATED; full PostgreSQL Agent Runtime NON_ACTIVATABLE.
+
+
+## 54. DB2-L transaction ownership and operational recovery review — 21 December 2026
+
+- Added `docs/implementation/TIA_DB2L_TRANSACTION_OWNERSHIP_AND_OPERATIONAL_RECOVERY_REVIEW_2026-12-21.md` after inspecting the PostgreSQL business/API composition, model-only worker composition, worker runner lifecycle, FND-079 model-usage relay, reconciliation store and fenced Discovery destination adapter.
+- The review distinguishes caller-owned connection boundaries from transaction owners and from separate Foundation/TIA commits. It records the tested atomic TIA reconciliation slice, FND-079 append-or-confirm/source-ACK protocol, and the exact limits of PRs #1877–#1879.
+- New bounded operational findings: the model-only runtime has no `close()` contract while `worker_runner.py` requires one; FND-079 relay delivery is opt-in with no production scheduler/alert/escalation evidence; quarantined records are intentionally terminal absent separately authorized same-identity resolution; two connections in one disposable database do not prove independent failure domains; Agent/Runtime migration and backup/restore ownership remain unaccepted.
+- No source, schema, migration, role, policy, runtime, scheduler, provider or production behavior changed. The review does not authorize quarantine release, EC-08 changes or RLS changes.
+- W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; #1358 and #455 OPEN / GATED; full PostgreSQL Agent Runtime NON_ACTIVATABLE.
+- Next: use the review as the acceptance-gap baseline; do not implement managed runtime activation, quarantine release, scheduler or database-role behavior until their applicable Foundation/Architecture-Security/Owner gates are satisfied.

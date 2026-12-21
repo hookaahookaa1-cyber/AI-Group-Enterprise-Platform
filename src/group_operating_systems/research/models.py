@@ -10,6 +10,11 @@ from group_foundation.models import Scope
 from group_operating_systems.jurisdiction import ActivityJurisdictionContext
 
 
+class ResearchRetrievalMode(StrEnum):
+    MANUAL = "manual"
+    AUTOMATED_HTTP_V1 = "automated_http_v1"
+
+
 class ResearchStatus(StrEnum):
     DRAFT="draft"
     ACTIVE="active"
@@ -167,6 +172,7 @@ class ResearchSource:
         if not isinstance(self.scope,Scope): raise ValueError("Foundation scope required")
         object.__setattr__(self,"source_type",ResearchSourceType(self.source_type))
         object.__setattr__(self,"trust_tier",ResearchTrustTier(self.trust_tier))
+        object.__setattr__(self,"retrieval_mode",ResearchRetrievalMode(self.retrieval_mode).value)
         object.__setattr__(self,"status",ResearchStatus(self.status))
         if isinstance(self.rate_limit_per_minute,bool) or not isinstance(self.rate_limit_per_minute,int) or self.rate_limit_per_minute<1:
             raise ValueError("Source rate limit must be a positive integer")

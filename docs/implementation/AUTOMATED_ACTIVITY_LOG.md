@@ -24137,3 +24137,11 @@
 - `e64e8512e1b8` fix(tia): canonicalize grant origin in transport authority
 
 <!-- activity-event:push:e64e8512e1b81dacb2aa439511f45d4a4ebebc3d -->
+
+## 2026-12-21T19:28:54.531Z — Push to refs/heads/feat/tia-d03-authorized-fetch-context-v1: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ebc85d9726b9` fix(tia): recheck D03 grant expiry at transport invocation
+
+<!-- activity-event:push:ebc85d9726b923d15fa77a0b849218c1edc1eca2 -->

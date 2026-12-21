@@ -1143,3 +1143,10 @@ Current source has portable `ai-group-api` and `ai-group-tia-worker` launchers, 
 - Lost source-ACK response is recovered through exact pending/health read-back; repeating the same source acknowledgement is a no-op. This is not proof of Foundation destination delivery or independent witness durability.
 - Resume from `docs/implementation/TIA_AGENT_QUICK_START.md`, Owner checkpoint Section 53 and DB2-L inventory Section 14.
 - Continue bounded DB2-L transaction/recovery and operational-acceptance review. Keep EC-08 typed audit and RLS runtime-role changes behind explicit gates. W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; #1358/#455 OPEN / GATED; full PostgreSQL Agent Runtime NON_ACTIVATABLE.
+
+
+## DB2-L transaction ownership and operational recovery review — 21 December 2026
+
+The bounded review is recorded in `docs/implementation/TIA_DB2L_TRANSACTION_OWNERSHIP_AND_OPERATIONAL_RECOVERY_REVIEW_2026-12-21.md`. It maps transaction owners across the TIA business API composition, model-only worker, task claim, fenced Discovery write, model invocation, LOCAL/FREE usage reservation, FND-079 relay, reconciliation and usage-overrun settlement. It also separates source-side acknowledgement tests from Foundation delivery proof.
+
+The key operational gaps are the missing managed `close()` contract on the model-only runtime relative to `worker_runner.py`, the absence of an established production relay scheduler/alert/escalation path, intentionally terminal quarantine without a separately approved same-identity resolution path, and the lack of independent failure-domain/backup/restore/RPO/RTO evidence. RLS role/tenant context and EC-08 remain behind their existing gates. No runtime or security behavior is changed; #1358 and #455 remain open/gated.

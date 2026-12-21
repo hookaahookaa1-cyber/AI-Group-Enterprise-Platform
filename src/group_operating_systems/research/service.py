@@ -17,7 +17,7 @@ from .models import (
 )
 from .repository import SQLiteResearchRepository,ResearchRecordNotFound
 from .retrieval_policy import (
-    PolicyVerification, SourceRetrievalAuthorizationGrant,
+    SourceRetrievalAuthorizationGrant,
     SourcePolicyVerificationReceipt,
 )
 from group_operating_systems.jurisdiction import ActivityJurisdictionContext, JurisdictionContextError, validate_context_transition

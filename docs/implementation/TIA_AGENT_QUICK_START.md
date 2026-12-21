@@ -13,15 +13,17 @@
 
 **Do not restart a full project audit by default.** Do not read every architecture, department, source register, historical checkpoint or the full activity log unless the task depends on it, a conflict is found, or live evidence shows the checkpoint is stale/incomplete. Expand the review only to the smallest set of sources needed to resolve the actual dependency.
 
-## Current continuation delta — after PR #1872 (21 December 2026)
+## Current continuation delta — after PR #1874 (21 December 2026)
 
-- Verified main at resume: `371f9e897f0cd9e5e750b53b69e56a76a5e3e935` (refresh live main before acting).
-- The bounded direct-SQLite census identifies 21 TIA modules: 12 business-domain repositories and nine Agent/Runtime/tool-execution consumers. PostgreSQL counterparts exist for all 21, but the PostgreSQL Agent Runtime counterpart is only partial/model-only and remains non-activatable.
-- Eleven existing shared SQLite/PostgreSQL conformance suites cover all twelve business-domain modules; the central migration test covers ordered apply/verify/idempotency. Do not duplicate this coverage.
-- PR #1872 expands disposable PostgreSQL default-deny characterization to all thirteen RLS-enabled TIA business tables. Exact-head PostgreSQL Persistence Conformance passed **584 tests**; Final Enterprise Batch Acceptance, DB2-L AST Census and Project Activity Ledger checks also passed.
-- Architecture/Security disposition remains required for the PostgreSQL runtime-role/trust-boundary brief before positive tenant policies or runtime tenant context. No policy/role/grant/runtime change is authorized by the characterization.
-- Open gates: W1/#521, DB2-L/#1358, production/#455, model routing/#417 and AI Group engine/#510. EC-08 typed audit and full Agent Runtime remain gated.
-- No paid usage, provider credentials, live external retrieval/transfer, external correspondence, production worker/scheduler, deployment or release is authorized. Continue backend/AI Group integration; do not prioritize dashboard polish.
+- Verified main at resume: `b1d4e75bb046dbf8542a8705d33cf8f93f711054` (refresh live main before acting).
+- PR #1872 expanded disposable PostgreSQL RLS default-deny characterization to all thirteen TIA business tables. Exact-head PostgreSQL Persistence Conformance passed **584 tests**; Final Enterprise Batch Acceptance, DB2-L AST Census and Project Activity Ledger checks succeeded. This is not app-role or tenant-policy acceptance.
+- PR #1874 added two PostgreSQL model-invocation COMMIT-acknowledgement-loss tests. The test commits on the real database then simulates losing the caller-visible acknowledgement. Exact task/idempotency read-back finds the durable attempt; a retry cannot create a second attempt. A committed `execution_started` transition and its event history also survive acknowledgement loss, while repeat transition/replacement attempt are rejected.
+- PR #1874 exact-head PostgreSQL Persistence Conformance `50839041257`: **586 passed**; Final Enterprise Batch Acceptance `50839041279`, DB2-L AST Census `50839041287`, and Project Activity Ledger PR/push runs `50839041197` / `50839014042`: SUCCESS.
+- PR #1874 merged as `b1d4e75bb046dbf8542a8705d33cf8f93f711054`. The change is test-only; no production ledger behavior, schema, migration, runtime, provider call or activation changed.
+- Eleven existing shared SQLite/PostgreSQL conformance suites cover all twelve business-domain direct-SQLite modules; do not duplicate them.
+- Outstanding gates: Architecture/Security RLS runtime-role/trust decision; EC-08 typed ToolAuditSink; Foundation/W1 and DB2-L reachability/transaction acceptance. Issue #1358 remains OPEN / GATED; full PostgreSQL Agent Runtime remains NON_ACTIVATABLE.
+- Continue backend and AI Group Foundation integration; do not prioritize dashboard polish. No paid usage, provider credentials, live external retrieval/transfer, external correspondence, worker/scheduler production activation, deployment or release is authorized.
+
 
 
 ## 2. Mission and outcome

@@ -135,3 +135,13 @@ A disposable PostgreSQL test now confirms default-deny behavior for a temporary 
 - Exact-head PostgreSQL Persistence Conformance `50833929423`: **584 passed**. Final Enterprise Batch Acceptance `50833929653`, DB2-L AST Census `50833929827`, and Project Activity Ledger `50833929594` / `50833884033`: SUCCESS.
 - PR #1872 merged as `371f9e897f0cd9e5e750b53b69e56a76a5e3e935`. This remains default-deny semantic characterization only; no app-role/tenant policy was selected and no production behavior changed.
 - Existing repository-level conformance coverage remains eleven shared SQLite/PostgreSQL suites across twelve business-domain modules. RLS runtime-role acceptance is a separate Architecture/Security gate.
+
+
+## 11. PR #1874 — PostgreSQL model-invocation COMMIT-acknowledgement loss characterization — 21 December 2026
+
+- Added deterministic test-only fault injection in `tests/test_tia_postgres_model_invocation_ledger.py`: PostgreSQL COMMIT completes, then the caller-visible acknowledgement is dropped.
+- First-attempt creation read-back finds exactly one durable attempt and `attempt_created` event; retry is blocked by the existing reconciliation-required guard.
+- The `execution_started` transition read-back confirms durable state and event history; replaying the transition or creating a replacement attempt is rejected.
+- Exact-head PostgreSQL Persistence Conformance `50839041257`: **586 passed**; Final Enterprise Batch Acceptance `50839041279`, DB2-L AST Census `50839041287`, and Project Activity Ledger PR/push runs `50839041197` / `50839014042`: SUCCESS.
+- PR #1874 merged as `b1d4e75bb046dbf8542a8705d33cf8f93f711054`. Test-only: no production ledger behavior, schema, migration, runtime or provider behavior changed.
+- This supplements the existing model-usage audit outbox and task-store commit-ack recovery tests; it does not close the full DB2-L runtime recovery gate or authorize activation.

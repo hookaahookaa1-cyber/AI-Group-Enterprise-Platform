@@ -1,5 +1,6 @@
-from tia.website_intelligence.postgres_retrieval_limiter import InMemoryRetrievalReservationLimiter
 """Tests for website inspection result provenance and evidence persistence."""
+from tia.website_intelligence.postgres_retrieval_limiter import InMemoryRetrievalReservationLimiter
+
 
 import sqlite3
 import unittest

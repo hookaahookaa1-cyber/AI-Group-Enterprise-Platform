@@ -25354,3 +25354,11 @@
 - `341e718ed8b0` test(tia): cover shared limiter requirement and reservation budgets
 
 <!-- activity-event:push:341e718ed8b070ec3ed30c6b7d3cc387751570f0 -->
+
+## 2026-12-21T20:38:14.748Z — Push to refs/heads/feat/tia-shared-retrieval-limiter-v1: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `8c2287a1d89e` test(tia): remove duplicate limiter fixture argument
+
+<!-- activity-event:push:8c2287a1d89e64e558a187a867ea4aa2ce061678 -->

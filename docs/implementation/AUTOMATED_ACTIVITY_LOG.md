@@ -23308,3 +23308,11 @@
 - `063ee7f07a76` docs(tia): record atomic runtime composition hardening
 
 <!-- activity-event:push:063ee7f07a7630b11387d7cc8b8965958815a26c -->
+
+## 2026-12-21T17:35:13.784Z — Push to refs/heads/docs/tia-runtime-factory-atomic-compose-handover-2026-12-21: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `811fb1d818af` docs(tia): clarify factory rollback ownership boundary
+
+<!-- activity-event:push:811fb1d818af21facad2152261407c480f23e2d5 -->

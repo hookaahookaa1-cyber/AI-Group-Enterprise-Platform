@@ -83,7 +83,7 @@ class _PinnedHTTPSConnection(http.client.HTTPSConnection):
 
 
 class PinnedWebsiteHTTPFetcher:
-    """Fetch HTML without proxy use, unpinned DNS, automatic redirects or unbounded reads."""
+    """Fetch HTML safely; D03 live retrieval is disabled until explicitly source-activated."""
 
     REDIRECT_STATUSES = frozenset({301, 302, 303, 307, 308})
     _resolver_slots = threading.BoundedSemaphore(8)

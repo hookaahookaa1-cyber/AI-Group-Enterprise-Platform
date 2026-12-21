@@ -96,7 +96,7 @@ class PostgreSQLInternalNotificationInbox:
     def get(self, notification_id: str, *, business_id: str) -> InternalNotification:
         with self._read_transaction():
             row=self.connection.execute(
-                f"SELECT {self._columns} FROM platform_internal_notifications WHERE notification_id=%s AND business_id=%s",
+                f"""SELECT {self._columns} FROM platform_internal_notifications WHERE notification_id=%s AND business_id=%s""",
                 (notification_id,business_id),
             ).fetchone()
         if row is None:

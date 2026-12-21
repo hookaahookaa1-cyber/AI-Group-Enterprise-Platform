@@ -24033,3 +24033,11 @@
 - `8904258ea6d3` feat(tia): require typed D03 authorization before website fetch
 
 <!-- activity-event:push:8904258ea6d35f63e9efaebfade570cfd5c700b7 -->
+
+## 2026-12-21T19:11:07.102Z — Push to refs/heads/feat/tia-d03-authorized-http-fetch-v1: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `708835803dbb` feat(tia): pass exact D03 grant context into website inspection
+
+<!-- activity-event:push:708835803dbbc58e288ff89cbd05b771a7df4871 -->

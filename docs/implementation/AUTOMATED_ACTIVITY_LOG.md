@@ -24281,3 +24281,14 @@
 - `7e9920cd21ee` feat(tia): serialize typed retrieval authority for governed broker payloads
 
 <!-- activity-event:push:7e9920cd21ee53255fdee589011a72b9dde6a6e2 -->
+
+## 2026-12-21T19:32:22.559Z — PR #1896 synchronize: feat(tia): bind D03 grants to bounded website transport
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 7e9920cd21ee53255fdee589011a72b9dde6a6e2
+- Base: main
+- Merged: false
+- Merge commit: c30226941a27f9d628b5b1a6fce5d0863894ae67
+
+<!-- activity-event:pull_request:synchronize:5959293351:7e9920cd21ee53255fdee589011a72b9dde6a6e2 -->

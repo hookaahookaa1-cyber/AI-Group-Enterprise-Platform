@@ -16997,3 +16997,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:50714334904:1:success -->
+
+## 2026-12-21T02:28:11.959Z — PR #1810 closed: TIA: expose saved commercial analysis details and provenance
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: a9e8da3d913a0f94845b32e6356bca8e358f6eb7
+- Base: main
+- Merged: true
+- Merge commit: 6e4d0f377b7a304b4c31637f15df8da5ee35cac4
+
+<!-- activity-event:pull_request:closed:5943885224:a9e8da3d913a0f94845b32e6356bca8e358f6eb7 -->

@@ -31,6 +31,7 @@ class D03RetrievalPolicyTests(unittest.TestCase):
             license_ref="license://registry/v1",
             access_policy_ref="access://registry/v1",
             robots_policy_ref="robots://registry/v1",
+            policy_verification_ref="policy-verification://RAG-1",
             approval_ref="approval://RAG-1",
             approved_by="reviewer-1",
             approved_at="2026-12-20T10:00:00Z",

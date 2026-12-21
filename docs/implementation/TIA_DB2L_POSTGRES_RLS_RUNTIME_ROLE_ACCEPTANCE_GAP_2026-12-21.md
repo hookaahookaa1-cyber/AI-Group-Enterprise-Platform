@@ -68,6 +68,8 @@ The current source does not identify which outcome is intended or used in a real
 
 ## 4. Required Architecture/Security acceptance inputs
 
+The consolidated decision artifact is `TIA_DB2L_RLS_RUNTIME_ROLE_ARCHSEC_DECISION_BRIEF_2026-12-21.md`. It records the verified authorization/composition facts, thirteen-table scope-column map, two principal runtime-role models and the full decision checklist. No model is selected by that brief.
+
 Before changing database policy or runtime role behavior, accept and record:
 - exact production application database role(s), ownership and BYPASSRLS attributes;
 - whether the application intentionally uses an owner/service role or a least-privilege non-owner role;

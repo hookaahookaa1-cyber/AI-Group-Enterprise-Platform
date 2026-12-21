@@ -260,6 +260,37 @@ class WorkerLifecycleTests(unittest.IsolatedAsyncioTestCase):
                     worker_runner.main()
         factory_loader.assert_not_called()
 
+    async def test_worker_resources_close_when_batch_is_cancelled(self):
+        entered = asyncio.Event()
+        never_finish = asyncio.Event()
+
+        class FakeWorker:
+            async def run_once(self, **_):
+                entered.set()
+                await never_finish.wait()
+
+        class Managed:
+            def __init__(self):
+                self.worker = FakeWorker()
+                self.closed = False
+
+            async def close(self):
+                await asyncio.sleep(0)
+                self.closed = True
+
+        runtime = Managed()
+        task = asyncio.create_task(
+            run_worker_loop(
+                runtime, asyncio.Event(), worker_id="worker-test",
+                batch_size=1, poll_seconds=0.1,
+            )
+        )
+        await entered.wait()
+        task.cancel()
+        with self.assertRaises(asyncio.CancelledError):
+            await task
+        self.assertTrue(runtime.closed)
+
     async def test_worker_resources_close_when_batch_fails(self):
         class FakeWorker:
             async def run_once(self, **_):

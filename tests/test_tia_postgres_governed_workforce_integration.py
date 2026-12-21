@@ -781,7 +781,7 @@ class PostgreSQLGovernedWorkforceTaskClaimIntegrationTests(unittest.TestCase):
         self.assertEqual(stored.state.value, "NEEDS_REVIEW")
         self.assertEqual(adapter.calls, 0)
         self.assertEqual(len(attempts), 1)
-        self.assertEqual(attempts[0].status, "pre_execution_failure")
+        self.assertEqual(attempts[0].status, "failed_before_execution")
         self.assertIsNone(usage_guard.get_reservation(attempts[0].attempt_id, business_id=BUSINESS))
         snapshot = usage_guard.snapshot(policy.policy_id, business_id=BUSINESS)
         self.assertEqual(snapshot.invocations_committed, 1)

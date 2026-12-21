@@ -6,6 +6,7 @@ suite at a shared or production database.
 import os
 from pathlib import Path
 import unittest
+from uuid import uuid4
 
 try:
     import psycopg
@@ -30,20 +31,23 @@ DSN = os.environ.get("TIA_POSTGRES_DSN")
 class PostgreSQLTradeRequestRepositoryTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
+        cls.schema = "tia_postgres_request_repository_" + uuid4().hex
+        with psycopg.connect(DSN) as admin:
+            admin.execute(f'CREATE SCHEMA "{cls.schema}"')
         cls.connection = psycopg.connect(DSN)
+        cls.connection.execute(f'SET search_path TO "{cls.schema}"')
+        cls.connection.commit()
         migration = Path("db/migrations/tia/0001_create_trade_requests.sql").read_text()
         with cls.connection.cursor() as cur:
-            cur.execute("DROP TABLE IF EXISTS tia_trade_requests")
             cur.execute(migration)
         cls.connection.commit()
         cls.repository = PostgreSQLTradeRequestRepository(cls.connection)
 
     @classmethod
     def tearDownClass(cls):
-        with cls.connection.cursor() as cur:
-            cur.execute("DROP TABLE IF EXISTS tia_trade_requests")
-        cls.connection.commit()
         cls.connection.close()
+        with psycopg.connect(DSN) as admin:
+            admin.execute(f'DROP SCHEMA IF EXISTS "{cls.schema}" CASCADE')
 
     def setUp(self):
         with self.connection.cursor() as cur:
@@ -109,6 +113,8 @@ class PostgreSQLTradeRequestRepositoryTests(unittest.TestCase):
 
     def test_two_independent_connections_allow_only_one_stale_version_writer(self):
         second = psycopg.connect(DSN)
+        second.execute(f'SET search_path TO "{self.schema}"')
+        second.commit()
         try:
             first_repo = PostgreSQLTradeRequestRepository(self.connection)
             second_repo = PostgreSQLTradeRequestRepository(second)

@@ -362,3 +362,10 @@ Record exact branch, commit, changed paths, PR/issue, exact-head workflow run ID
 - Evidence is limited to a synthetic exact-connection revalidator; no Foundation destination delivery, independent witness durability, EC-08 typed audit acceptance or production identity/relay proof.
 - No production behavior or activation changed. W0 ACTIVE; W1 OPEN/BLOCKING W2; #1358/#455 OPEN/GATED; full PostgreSQL Agent Runtime NON_ACTIVATABLE.
 - **Next execution direction:** move effort toward end-to-end MVP integration/operational blockers (Foundation identity + audit + destination delivery, Architecture/Security RLS/runtime-role gate, and externally owned worker-factory/resource lifecycle). Avoid adding isolated tests unless they close a named acceptance gap on that path.
+
+
+## Latest integration focus — EC-08 ToolBroker typed Foundation audit (21 December 2026)
+
+Current-main review identifies the next concrete TIA/AI Group integration package as replacing the legacy `FoundationRegistryToolAuditSink` only after producer-specific decisions and Foundation/Architecture-Security acceptance. The sink still creates a fresh UUID per call, uses legacy `append_audit`, collapses scope, and exposes no typed receipt/exact read-back. The provider-neutral `FoundationAuditAppendPort` exists, but the current PostgreSQL Foundation store does not implement it; the SQLite contract adapter is not the authoritative PostgreSQL store.
+
+The required order is D02 (event identity + immutable projection + API mapping), D04 (minimization/provenance/retention), D01 (UNKNOWN/CONFLICT hold/quarantine), D05 (actor/scope attribution), Foundation + Architecture/Security (authoritative PostgreSQL adapter, exact lookup and transaction owner), then a single integrated adapter/sink migration and PostgreSQL failure/recovery conformance. Do not add a speculative adapter, parallel audit table or another isolated test. B0 claim-intent work (#1770/#1774/#1820) is already implemented/tested and must not be reopened. See W1/#521 comment `7922422037` and Owner checkpoint Section 63.

@@ -93,6 +93,10 @@ class TIABusinessPostgresMigrationTests(unittest.TestCase):
 
     def test_rls_default_denies_non_owner_role_without_policy(self):
         """Characterize PostgreSQL's default-deny behavior; do not create a policy."""
+        # Each test receives a fresh schema; prepare the TIA tables explicitly.
+        apply_tia_business_postgres_migrations(self.connection)
+        self.connection.commit()
+
         role = "tia_rls_probe_" + uuid4().hex
         probe = None
         self.connection.execute(f'CREATE ROLE "{role}" NOLOGIN')

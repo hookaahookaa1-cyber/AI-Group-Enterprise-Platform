@@ -4301,3 +4301,12 @@ Canonical session handoff: [Owner Execution Checkpoint 2026-12-21](OWNER_EXECUTI
 - PR #1865 merged as 66af67ebd54582401ae6546d8497bd1b94d5135c. Exact-head Enterprise Batch Acceptance 50825249375 and Project Activity Ledger append-event runs 50825249092 / 50825229583 succeeded.
 - Corrected the prior DB2-L test coverage gap: eleven shared SQLite/PostgreSQL conformance modules cover all twelve business-domain direct-SQLite modules; the ordered migration plan has its own apply/verify/idempotency test. The precise suite mapping is in TIA_DB2L_COMPLETE_DIRECT_SQLITE_CONSUMER_INVENTORY_2026-12-21.md.
 - No duplicate conformance package is needed. Next work is targeted gap analysis and complete composition/transaction reachability. This does not imply exhaustive parity, operational acceptance or production readiness. Issue #1358 remains OPEN; Agent Runtime remains NON_ACTIVATABLE.
+
+
+## 24.5 PostgreSQL RLS/runtime-role acceptance gap — 21 December 2026
+
+- PR #1866 merged as f30686b5d7afb76aa2667ad4f6a66e0fb6568973. Exact-head Final Enterprise Batch Acceptance 50825595238 and Project Activity Ledger append-event runs 50825595571 / 50825574361 succeeded.
+- Static source review of src/tia/postgres_migrations.py found ENABLE ROW LEVEL SECURITY on thirteen TIA business tables and ai_group_schema_migrations, but no CREATE POLICY or FORCE ROW LEVEL SECURITY declarations in the bounded repository search. The migration verifies relrowsecurity only.
+- tests/test_tia_postgres_migrations.py does not test access under a non-owner application role; src/tia/postgres_runtime.py validates shared connection identity but does not establish a database role or tenant GUC. Effective RLS behavior and database-enforced tenant isolation are therefore NOT ACCEPTED / UNKNOWN.
+- Added TIA_DB2L_POSTGRES_RLS_RUNTIME_ROLE_ACCEPTANCE_GAP_2026-12-21.md. Do not add policies, grants, role switching or runtime context until Architecture/Security accepts the exact role, tenant-context source, policy matrix and connection-reuse lifecycle. Next safe task: disposable non-owner role characterization under the approved design.
+- This is a source/test gap, not a production defect claim; no live DB or role was inspected and no runtime/schema behavior changed. Agent Runtime remains NON_ACTIVATABLE; #1358 and production gates remain open.

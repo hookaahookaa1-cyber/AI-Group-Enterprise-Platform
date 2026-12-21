@@ -25968,3 +25968,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:50897659788:1:failure -->
+
+## 2026-12-21T21:00:39.010Z — Push to refs/heads/feat/d03-typed-source-policy-attestation-v1: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `509dc1483e24` test(tia): expose website inspection failure boundary in API acceptance
+
+<!-- activity-event:push:509dc1483e24eec06a153aee0b3e168710af8cc8 -->

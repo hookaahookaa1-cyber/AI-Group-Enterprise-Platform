@@ -217,3 +217,11 @@ Record exact branch, commit, changed paths, PR/issue, exact-head workflow run ID
 - Current repository conformance map: eleven shared SQLite/PostgreSQL conformance files cover all twelve direct-SQLite business-domain modules; see TIA_DB2L_COMPLETE_DIRECT_SQLITE_CONSUMER_INVENTORY_2026-12-21.md.
 - New bounded security finding: TIA business migrations enable RLS but the reviewed repository contains no CREATE POLICY/FORCE RLS declarations, and current migration tests do not exercise a non-owner app role. Effective RLS/runtime-role behavior remains UNKNOWN, not production accepted. See TIA_DB2L_POSTGRES_RLS_RUNTIME_ROLE_ACCEPTANCE_GAP_2026-12-21.md.
 - Next: obtain Architecture/Security acceptance for the exact database role, tenant-context source and policy matrix; then characterize the approved non-owner role against disposable PostgreSQL. Do not create RLS policies or alter runtime role behavior without that acceptance. #1358 remains open; full Agent Runtime remains non-activatable.
+
+
+## Latest merged continuation — PR #1867 (21 December 2026)
+
+- Verified main after PR #1867: e34e0e4610e53007cd4ec871c20ad8854b328603 (refresh live main before acting).
+- New DB2-L security acceptance gap: RLS is enabled on TIA business tables, but no CREATE POLICY/FORCE RLS declarations were found in the reviewed repository and no test exercises a non-owner application role. Effective tenant isolation at the database layer remains UNKNOWN / NOT ACCEPTED. See TIA_DB2L_POSTGRES_RLS_RUNTIME_ROLE_ACCEPTANCE_GAP_2026-12-21.md.
+- Next: Architecture/Security decision on the exact DB role, owner/BYPASSRLS posture, tenant-context lifecycle and policy matrix; then disposable non-owner-role characterization. Do not alter policies, grants or runtime behavior before acceptance.
+- Business repository conformance coverage remains eleven shared suites across twelve modules; full Agent Runtime and production readiness remain unaccepted. #1358 remains open.

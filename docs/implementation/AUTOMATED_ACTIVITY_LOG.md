@@ -24562,3 +24562,11 @@
 - `01655724c361` fix(tia): require exact D03 source mode and rate metadata for transport authority
 
 <!-- activity-event:push:01655724c361fd65797e809f40e2752afa2f663c -->
+
+## 2026-12-21T19:34:54.397Z — Push to refs/heads/feat/tia-d03-authorized-fetch-context-v1: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `e34cf8247030` feat(tia): require exact approved D03 source metadata before grant use
+
+<!-- activity-event:push:e34cf824703032da2f67504a9bad534d72ee2a27 -->

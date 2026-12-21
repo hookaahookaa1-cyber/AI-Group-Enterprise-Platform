@@ -22625,3 +22625,14 @@
 - `9ee86d8f881e` test(tia): cover async and rejected worker cleanup
 
 <!-- activity-event:push:9ee86d8f881e5d694623e3e6a24f4efb8eb63e7f -->
+
+## 2026-12-21T17:06:35.687Z — PR #1881 opened: fix(tia): close invalid worker runtimes safely
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 9ee86d8f881e5d694623e3e6a24f4efb8eb63e7f
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5956901504:9ee86d8f881e5d694623e3e6a24f4efb8eb63e7f -->

@@ -29,6 +29,23 @@ def validate_managed_runtime(runtime: Any) -> tuple[Any, Any]:
     return worker, close
 
 
+async def _close_invalid_runtime(runtime: Any) -> None:
+    """Best-effort cleanup without replacing the original contract error."""
+    close = getattr(runtime, "close", None)
+    if not callable(close):
+        return
+    try:
+        result = close()
+        if inspect.isawaitable(result):
+            await result
+    except Exception:
+        logger.error(
+            "worker runtime cleanup failed after contract rejection",
+            extra={"event": "tia.worker.runtime.cleanup_failed", "outcome": "error"},
+            exc_info=True,
+        )
+
+
 async def run_worker_loop(
     runtime: Any,
     stop_event: asyncio.Event,
@@ -38,7 +55,11 @@ async def run_worker_loop(
     poll_seconds: float,
     supervisor_id: str | None = None,
 ) -> None:
-    worker, close = validate_managed_runtime(runtime)
+    try:
+        worker, close = validate_managed_runtime(runtime)
+    except Exception:
+        await _close_invalid_runtime(runtime)
+        raise
     try:
         if supervisor_id is not None and batch_size != 1:
             raise RuntimeConfigurationError("durable supervisor claim intents require AI_GROUP_WORKER_BATCH_SIZE=1")

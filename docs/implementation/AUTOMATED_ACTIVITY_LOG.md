@@ -20819,3 +20819,14 @@
 - Merge commit: 7987a72b1d010bf8b4398fab1f4d9fd67dd6761e
 
 <!-- activity-event:pull_request:closed:5953829937:b7162c533a4c3bd52bb7feb5ca343a4c2e3a8f4a -->
+
+## 2026-12-21T14:21:27.058Z — PR #1859 closed: docs(tia): reconcile PostgreSQL runtime with production gates
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: a78b02b7db91631aceb0b5f49b91a632a0eb3d7e
+- Base: main
+- Merged: true
+- Merge commit: 87688321aafe1360764e14b07a758f3aa78f5b57
+
+<!-- activity-event:pull_request:closed:5953829255:a78b02b7db91631aceb0b5f49b91a632a0eb3d7e -->

@@ -182,8 +182,15 @@ def _website_url_from_payload(payload: Mapping[str, object]) -> str:
     return value
 
 
-def serialize_website_url(url: str) -> dict[str, object]:
-    return {"website_url": url}
+def serialize_website_url(url: str, authorization=None) -> dict[str, object]:
+    from tia.research_integration.source_retrieval_contracts import AuthorizedHTTPRetrieval
+    if not isinstance(authorization, AuthorizedHTTPRetrieval):
+        raise GovernedProviderAdapterError(
+            "Website inspection requires typed D03 transport authorization"
+        )
+    if not authorization.allows_url(url):
+        raise GovernedProviderAdapterError("Website URL is outside the exact D03 grant")
+    return {"website_url": url, "retrieval_authorization": authorization}
 
 
 def _assert_provider_eligible(registration: ProviderRegistration, required_capability: str) -> None:
@@ -449,8 +456,20 @@ class _WebsiteInspectionToolAdapter(_ProviderUsageAdapter):
         from tia.agents.tool_broker import ToolCallResult
         _assert_provider_eligible(self.registration, "public_website_inspection")
         website_url = _website_url_from_payload(payload)
+        from tia.research_integration.source_retrieval_contracts import AuthorizedHTTPRetrieval
+        retrieval_authorization = payload.get("retrieval_authorization")
+        if not isinstance(retrieval_authorization, AuthorizedHTTPRetrieval):
+            raise GovernedProviderAdapterError("ToolBroker payload lacks typed D03 transport authorization")
+        if (
+            retrieval_authorization.scope.group_id != scope.group_id
+            or retrieval_authorization.scope.company_id != scope.company_id
+            or retrieval_authorization.scope.business_id != scope.business_id
+        ):
+            raise GovernedProviderAdapterError("D03 authorization scope does not match the provider task scope")
 
-        fetched = await asyncio.to_thread(self.website_fetcher.fetch, website_url)
+        fetched = await asyncio.to_thread(
+            self.website_fetcher.fetch, website_url, authorization=retrieval_authorization,
+        )
         document = WebsitePageDocument(fetched.content_type, fetched.body)
         execution = await self._execute(
             lambda attempt_key: asyncio.to_thread(

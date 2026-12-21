@@ -24097,3 +24097,11 @@
 - `438cbac2dbea` refactor(tia): derive fetch authority from D03-issued grant
 
 <!-- activity-event:push:438cbac2dbea81987a2697cbe424c1fad9ff1bae -->
+
+## 2026-12-21T19:27:38.824Z — Push to refs/heads/feat/tia-d03-authorized-fetch-context-v1: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `1a67919dc99a` feat(tia): require typed D03 grant authority for counterparty inspection
+
+<!-- activity-event:push:1a67919dc99ac3d87c7ea3c85d3f9b822d498f56 -->

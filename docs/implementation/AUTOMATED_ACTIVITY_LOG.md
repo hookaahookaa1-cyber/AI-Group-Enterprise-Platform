@@ -26827,3 +26827,11 @@
 - `501203ded88b` test(tia): include incident projection in enterprise acceptance
 
 <!-- activity-event:push:501203ded88b82cbf7d4432790c257a2f6578e1c -->
+
+## 2026-12-21T21:55:11.061Z — Push to refs/heads/feat/tia-reconciliation-incident-projection: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `4910b445a8b4` feat(tia): export reconciliation incident projector
+
+<!-- activity-event:push:4910b445a8b4c4463bcd3d92f8dbaae33bac32c1 -->

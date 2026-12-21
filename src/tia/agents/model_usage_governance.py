@@ -11,7 +11,7 @@ from datetime import datetime, timezone
 from enum import StrEnum
 import json
 import sqlite3
-from typing import Mapping
+from typing import Mapping, Protocol
 from uuid import uuid4
 
 
@@ -112,6 +112,43 @@ class ModelUsageSnapshot:
     invocation_limit: int
     invocations_committed: int
     invocations_remaining: int
+
+
+
+class ModelUsageGuard(Protocol):
+    """Provider-neutral lifecycle port shared by SQLite and PostgreSQL guards.
+
+    Implementations must preserve the exact caller-owned connection boundary
+    with the corresponding model invocation ledger. This protocol does not
+    imply a production runtime composition or cross-store atomicity.
+    """
+
+    @property
+    def connection(self) -> object: ...
+
+    def reserve(
+        self, *, policy_id: str, group_id: str, company_id: str, business_id: str,
+        provider_id: str, model_id: str, target_tier: str, task_id: str,
+        correlation_id: str, idempotency_key: str, reservation_id: str,
+        occurred_at: datetime, actor_role_id: str, target_id: str, contract_version: str,
+        worker_id: str | None = None, task_attempt_id: str | None = None,
+    ) -> ModelUsageReservation: ...
+
+    def release_before_invocation(
+        self, reservation_id: str, *, group_id: str, company_id: str,
+        business_id: str, provider_id: str, model_id: str, task_id: str,
+        correlation_id: str, idempotency_key: str, reason_code: str,
+    ) -> ModelUsageReservation: ...
+
+    def count_invocation(
+        self, reservation_id: str, *, business_id: str,
+        provider_request_id: str | None = None,
+    ) -> ModelUsageReservation: ...
+
+    def mark_outcome_uncertain(
+        self, reservation_id: str, *, business_id: str, failure_code: str,
+        provider_request_id: str | None = None,
+    ) -> ModelUsageReservation: ...
 
 
 class SQLiteModelUsageGuard:

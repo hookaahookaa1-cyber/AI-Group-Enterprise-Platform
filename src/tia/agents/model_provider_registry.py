@@ -26,7 +26,7 @@ from .model_runtime import (
     StructuredOutputValidator, TaskClassificationResolver,
     resolve_effective_data_classification,
 )
-from .model_usage_governance import ModelUsageControlError, SQLiteModelUsageGuard
+from .model_usage_governance import ModelUsageControlError, ModelUsageGuard
 
 
 MODEL_ADAPTER_CLEANUP_TIMEOUT_SECONDS = 1.0
@@ -198,7 +198,7 @@ class _TargetBoundAdapter:
         self, registration: ModelAdapterRegistration, binding: ModelExecutionTargetBinding,
         *, ledger: ModelInvocationLedger, attempt_id: str, task_idempotency_key: str,
         pending_tasks: set[asyncio.Task],
-        model_usage_guard: SQLiteModelUsageGuard | None = None,
+        model_usage_guard: ModelUsageGuard | None = None,
         model_usage_identity: Mapping[str, str] | None = None,
     ):
         self._registration, self._binding = registration, binding
@@ -515,7 +515,7 @@ class RoutedLLMRoleExecutor(AgentExecutor):
     def __init__(self, *, router: ConfiguredModelRouter, registry: ModelProviderAdapterRegistry,
                  validator: StructuredOutputValidator, prompts: PromptRegistry,
                  invocation_ledger: ModelInvocationLedger,
-                 model_usage_guard: SQLiteModelUsageGuard | None = None,
+                 model_usage_guard: ModelUsageGuard | None = None,
                  model_usage_policy_ids: Mapping[tuple[str, str, str], str] | None = None,
                  classification_resolver: TaskClassificationResolver | None = None):
         if invocation_ledger is None:
@@ -523,7 +523,7 @@ class RoutedLLMRoleExecutor(AgentExecutor):
         if (model_usage_guard is None) != (model_usage_policy_ids is None):
             raise ValueError("model usage guard and policy map must be configured together")
         if model_usage_guard is not None and getattr(invocation_ledger, "connection", None) is not model_usage_guard.connection:
-            raise ValueError("model usage guard and invocation ledger must share the exact SQLite connection")
+            raise ValueError("model usage guard and invocation ledger must share the exact database connection")
         self.router, self.registry = router, registry
         self.validator, self.prompts = validator, prompts
         self.invocation_ledger = invocation_ledger

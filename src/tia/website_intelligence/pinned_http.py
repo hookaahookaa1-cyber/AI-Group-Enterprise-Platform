@@ -20,6 +20,7 @@ from typing import Callable, Iterable, Mapping
 from urllib.parse import urljoin, urlsplit
 
 from tia.research_integration.source_retrieval_contracts import AuthorizedHTTPRetrieval
+from .postgres_retrieval_limiter import RetrievalLimitExceeded, RetrievalReservationLimiter
 
 from .url_policy import (
     UnsafeWebsiteURLError,
@@ -87,9 +88,6 @@ class PinnedWebsiteHTTPFetcher:
 
     REDIRECT_STATUSES = frozenset({301, 302, 303, 307, 308})
     _resolver_slots = threading.BoundedSemaphore(8)
-    _source_state_lock = threading.Lock()
-    _source_slots: dict[str, threading.BoundedSemaphore] = {}
-    _source_requests: dict[str, deque[float]] = {}
 
     def __init__(
         self, *, limits: WebsiteFetchLimits | None = None,
@@ -97,6 +95,7 @@ class PinnedWebsiteHTTPFetcher:
         ssl_context: ssl.SSLContext | None = None,
         automated_retrieval_enabled: bool = False,
         activated_source_ids: Iterable[str] = (),
+        retrieval_limiter: RetrievalReservationLimiter | None = None,
     ) -> None:
         self.limits = limits or WebsiteFetchLimits()
         self.resolver = resolver
@@ -108,6 +107,13 @@ class PinnedWebsiteHTTPFetcher:
         )
         if automated_retrieval_enabled and not self.activated_source_ids:
             raise ValueError("D03 automated retrieval requires an explicit source activation allowlist")
+        if automated_retrieval_enabled and retrieval_limiter is None:
+            raise ValueError("D03 automated retrieval requires a shared retrieval limiter")
+        if retrieval_limiter is not None and not all(
+            callable(getattr(retrieval_limiter, name, None)) for name in ("reserve", "release")
+        ):
+            raise TypeError("retrieval_limiter must implement reserve and release")
+        self.retrieval_limiter = retrieval_limiter
 
     def _resolve(self, host: str, deadline: float) -> tuple[str, ...]:
         remaining = deadline - time.monotonic()
@@ -226,24 +232,21 @@ class PinnedWebsiteHTTPFetcher:
         if authorization.source_id not in self.activated_source_ids:
             raise WebsiteFetchError("D03 source has no explicit automated retrieval activation")
         source_id = authorization.source_id
-        with self._source_state_lock:
-            slot = self._source_slots.setdefault(
+        try:
+            reservation_id = self.retrieval_limiter.reserve(
                 source_id,
-                threading.BoundedSemaphore(authorization.max_concurrency_per_source),
+                max_concurrency=authorization.max_concurrency_per_source,
+                max_requests_per_minute=authorization.max_requests_per_minute,
             )
-            requests = self._source_requests.setdefault(source_id, deque())
-            now = time.monotonic()
-            while requests and now - requests[0] >= 60.0:
-                requests.popleft()
-            if len(requests) >= authorization.max_requests_per_minute:
-                raise WebsiteFetchError("D03 per-source request rate limit exceeded")
-            if not slot.acquire(blocking=False):
-                raise WebsiteFetchError("D03 per-source concurrency limit exceeded")
-            requests.append(now)
+        except RetrievalLimitExceeded as exc:
+            raise WebsiteFetchError(str(exc)) from exc
         try:
             return self._fetch(url, authorization=authorization)
         finally:
-            slot.release()
+            try:
+                self.retrieval_limiter.release(source_id, reservation_id)
+            except RetrievalLimitExceeded as exc:
+                raise WebsiteFetchError(str(exc)) from exc
 
     def _fetch(
         self, url: str, *, authorization: AuthorizedHTTPRetrieval | None = None,

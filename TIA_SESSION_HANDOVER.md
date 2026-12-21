@@ -1157,3 +1157,13 @@ The key operational gaps are the missing managed `close()` contract on the model
 PR #1881 merged as `e54211de6bb9b0dd4f91afacd5db61e95d6d8e23`. The worker runner now best-effort closes invalid runtime objects when called directly, awaits asynchronous close, and logs cleanup failures without masking the original runtime contract error. Added tests cover invalid-runtime cleanup, cleanup-error preservation and async close on normal shutdown. Exact-head Portable Runtime/OCI build, TIA Agent Runtime, Enterprise Batch Acceptance, Census and Project Activity Ledger checks succeeded.
 
 This does not close the PostgreSQL managed-resource gap: `PostgreSQLTIAAgentRuntime` remains caller-owned, and there is still no concrete production `AI_GROUP_TIA_WORKER_FACTORY`. Do not add a fake `close()` to the composition root or infer production readiness. W0 ACTIVE; W1 OPEN/BLOCKING W2; #1358/#455 OPEN/GATED; full PostgreSQL Agent Runtime NON_ACTIVATABLE.
+
+
+
+## Latest TIA continuation — PR #1883 merged (21 December 2026)
+
+PR #1883 merged as `7dffa1ae7f4363ddc003e55478d53b1b5710d59a`. Test-only failure injection cancels the worker-loop task during an in-flight batch and verifies both propagation of `asyncio.CancelledError` and awaited asynchronous `close()`. Exact-head TIA Portable Runtime (including lifecycle tests and OCI build), TIA DB2-L AST Census, Project Activity Ledger and Final Enterprise Batch Acceptance all succeeded.
+
+This is generic runner cancellation/finally coverage, not proof of concrete driver/provider cancellation, cross-store rollback, deployed signal handling, or production resource ownership. Factory cleanup of partially acquired resources remains the factory's responsibility if it fails before returning a runtime; the runner cannot close an object it never received. The caller-owned `PostgreSQLTIAAgentRuntime` must not gain a misleading close method that closes injected shared resources.
+
+Resume from Owner checkpoint Section 56, `TIA_AGENT_QUICK_START.md`, and the DB2-L transaction ownership review addendum for PR #1883. Continue only non-activating lifecycle/failure evidence. W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 and TIA Production #455 OPEN / GATED; full PostgreSQL Agent Runtime NON_ACTIVATABLE. Do not change EC-08 typed audit or the RLS runtime-role contract before their explicit Foundation and Architecture/Security gates.

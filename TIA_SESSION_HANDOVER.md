@@ -1,23 +1,19 @@
 # TIA Session Handover
 
-**Last updated:** 2026-12-21
+**Last updated:** 2026-12-22
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
 **Default branch:** `main`  
-**Main commit at latest handover update:** `f17c0d3c9acca762ac7a27f46270775a0935ae10`
+**Main commit at latest handover update:** `d16346843c091f88c8444c659d2e7cb77a121b79`
 
+> **CURRENT HANDOFF — 22 December 2026:** Read the canonical [Owner Execution Checkpoint](docs/implementation/OWNER_EXECUTION_CHECKPOINT_2026-12-21.md) first. Latest verified baseline is `d16346843c091f88c8444c659d2e7cb77a121b79`; PRs #1914, #1915 and #1916 are merged. PR #1914 supplies the restart-safe recovery component; PR #1916 persists exact originating worker/attempt provenance and adds its fail-closed resolver. The remaining immediate dependency is a Foundation-authorized exact Business-scope enumerator. Reuse the existing portable worker loop; do not add a parallel scheduler. Historical sections below are retained for lineage and do not override this latest handoff or live GitHub evidence.
 
-> **CURRENT HANDOFF — 21 December 2026:** This legacy handover has been refreshed to point to the canonical [Owner Execution Checkpoint 2026-12-21](docs/implementation/OWNER_EXECUTION_CHECKPOINT_2026-12-21.md). Read that checkpoint first for the verified PR #1815–#1818 state, exact current code baseline, blockers and next backend/runtime tasks. The detailed historical sections below are retained for lineage and must not override the dated checkpoint or live GitHub evidence.
+## Current continuation snapshot — 22 December 2026
 
-## Current continuation snapshot — 21 December 2026 (PR #1818)
-
-- Current code baseline at checkpoint: `f17c0d3c9acca762ac7a27f46270775a0935ae10`; canonical handoff: [Owner Execution Checkpoint 2026-12-21](docs/implementation/OWNER_EXECUTION_CHECKPOINT_2026-12-21.md).
-- PRs #1815–#1818 are merged. Latest PR #1818 (`f17c0d3c9acca762ac7a27f46270775a0935ae10`) proves the target-bound adapter's PostgreSQL usage-guard lifecycle for pre-entry reservation release and ambiguous `OUTCOME_UNCERTAIN`.
-- PR #1817 adds provider-neutral `ModelUsageGuard`; the routed executor accepts PostgreSQL guard + PostgreSQL invocation ledger only when both share the exact same connection object. This removes a concrete SQLite type blocker but does not create a PostgreSQL Agent Runtime.
-- D03 grant revocation and encoded path traversal denial are covered by merged PRs #1815/#1816.
-- Backend remains NOT operationally accepted as a complete PostgreSQL Agent Runtime: `build_tia_agent_runtime` is still SQLite-bound; D03 persistence remains SQLite-backed; concrete production Foundation/TIA API/worker composition, shared transaction ownership and audit recovery remain unproven.
-- Open blockers: #510, #521, #1358, #455, #417. #521 and #1358 are the immediate shared Foundation / TIA runtime dependencies; #455 remains gated.
-- Next: refresh the DB2-L Agent Runtime composition matrix, PostgreSQL participant transaction-owner matrix and WP5 storage/audit inventory against current source; inventory direct SQLite consumers; then implement only the next dependency-safe PostgreSQL runtime slice.
-- Continue backend/AI Group integration; do not prioritize dashboard polish. No live retrieval/provider transfer, credentials, paid usage, production permission activation, deployment or production release is authorized.
+- PR #1914 merged: `e8d3cbf8607b215255f879c6a598d8ce149e1be1`.
+- PR #1915 merged: `1f2701027b4a4cc7e9d609dd975b33f95c331f54`; documentation handover refreshed.
+- PR #1916 merged: `d16346843c091f88c8444c659d2e7cb77a121b79`; immutable reconciliation execution provenance, PostgreSQL migration 0019, SQLite upgrade and exact context resolver. All eight exact-head checks succeeded.
+- Remaining blocker to automatic recovery composition: no concrete Foundation-authorized Business-scope enumerator or production runtime factory. Legacy cases with NULL worker/attempt identity fail closed for policy-bound replay.
+- Next: establish exact authorized scope enumeration, then compose recovery into the existing portable worker loop and prove crash/restart behavior. Keep PostgreSQL incident/inbox persistence and cross-store outbox as separate acceptance gates.
 
 ## 1. Purpose
 
@@ -1406,3 +1402,23 @@ W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 and TIA Production #4
 5. Compose the recovery pass into the existing worker lifecycle after the normal bounded task batch; test crash/restart, cancellation, repeated scans, wrong-scope denial, missing identity, and notification-failure replay. Keep PostgreSQL incident/inbox durability and cross-store outbox as separate acceptance gates.
 
 No source activation, live external HTTP, paid provider, credential change, deployment or production release occurred. W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 and TIA Production #455 OPEN / GATED; Full PostgreSQL Agent Runtime NON-ACTIVATABLE.
+
+
+## 70. PRs #1915–#1916 merged — execution provenance for recovery — 22 December 2026
+
+- PR #1915 refreshed this handover and the canonical Owner Execution Checkpoint; squash merge `1f2701027b4a4cc7e9d609dd975b33f95c331f54`. Its three exact-head checks (Enterprise Batch Acceptance and two append-event runs) succeeded.
+- PR #1916 merged by squash as `d16346843c091f88c8444c659d2e7cb77a121b79` (exact PR head `39de47dafe968ac1ff12f00aea3b07db48a7d582`). All eight checks succeeded: TIA Agent Runtime, TIA Reconciliation, Final Enterprise Batch Acceptance, W1 D05 Census, TIA Governed Provider Integration, DB2-L Census, Project Activity Ledger and TIA PostgreSQL Persistence Conformance.
+- PR #1916 adds nullable immutable `executor_worker_id` and `executor_attempt_id` to standard reconciliation cases, PostgreSQL migration `0019_add_reconciliation_execution_identity.sql`, backward-compatible SQLite column upgrade and pair-validation triggers. Provider adapter records the exact originating context identity when verified; if unavailable, it still retains the durable UNKNOWN case with NULL identity so recovery fails closed rather than losing the case.
+- `FoundationTIAIncidentProjectionInvoker` now requires policy-bound case worker/attempt to equal the verified execution context. New `TIAReconciliationCaseExecutionContextResolver` rebuilds the exact task/role/scope and only restores policy-bound identity from the case's immutable worker/attempt pair; Foundation authentication and the fixed permission checks still occur for each projection.
+- Legacy standard cases remain NULL-bound. Policy-bound recovery rejects them; no backfill or inferred identity was attempted. Usage-overrun cases remain on their separate path.
+- PR #1914 remains the merged recovery component (`e8d3cbf8607b215255f879c6a598d8ce149e1be1`): it scans OPEN cases for one exact Business scope and retries idempotently. It still has no concrete authorized scope enumerator or periodic runtime composition.
+- Post-merge push evidence for PR #1916: Project Activity Ledger run `50915802381` SUCCESS; W1 D05 Census run `50915802490` QUEUED at last inspection. No post-merge acceptance success is claimed yet.
+
+### Next implementation order
+
+1. Inspect Foundation workforce/authorization contracts for an authoritative, exact Business-scope enumeration capability bound to the recovery workload identity. If absent, define the narrowest Foundation-owned contract and preserve the W1/Architecture-Security gates; never infer authorization from tenant rows visible in PostgreSQL.
+2. Implement a scope provider that returns only exact authorized Group/Company/Business scopes; test cross-tenant denial, empty assignments, revocation and changed assignment state.
+3. Compose the existing recovery worker into the already implemented portable `worker_runner` polling lifecycle after bounded task batches. Do not add a second scheduler, daemon or queue.
+4. Add restart/cancellation/repeated-scan tests with Foundation reauthentication per case. Keep PostgreSQL incident/inbox authoritative persistence and cross-store outbox as a separate end-to-end acceptance gate.
+
+Main HEAD verified at `d16346843c091f88c8444c659d2e7cb77a121b79`. No live source activation, external HTTP, paid provider usage, credential change, deployment or production release occurred. W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 and TIA Production #455 OPEN / GATED; Full PostgreSQL Agent Runtime NON-ACTIVATABLE.

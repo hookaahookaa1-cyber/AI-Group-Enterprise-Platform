@@ -814,6 +814,24 @@ class PostgreSQLGovernedWorkforceTaskClaimIntegrationTests(unittest.TestCase):
             foundation_connection.commit()
             foundation_audit = PostgreSQLFoundationAuditStore(foundation_connection)
 
+            class AppendThenLoseAck:
+                def __init__(inner_self, store):
+                    inner_self.store = store
+                    inner_self.connection = store.connection
+                    inner_self.append_calls = 0
+
+                def append_audit_once(inner_self, event):
+                    inner_self.append_calls += 1
+                    receipt = inner_self.store.append_audit_once(event)
+                    if inner_self.append_calls == 1:
+                        raise RuntimeError("synthetic Foundation append acknowledgement loss")
+                    return receipt
+
+                def lookup_audit_event(inner_self, expected):
+                    return inner_self.store.lookup_audit_event(expected)
+
+            lossy_foundation_audit = AppendThenLoseAck(foundation_audit)
+
             model_ledger = PostgreSQLModelInvocationLedger(self.connection)
             usage_guard = PostgreSQLModelUsageGuard(self.connection)
             policy = ModelUsagePolicy(
@@ -893,16 +911,25 @@ class PostgreSQLGovernedWorkforceTaskClaimIntegrationTests(unittest.TestCase):
                 model_usage_guard=usage_guard,
                 capability_repository=self.capabilities,
                 foundation_workforce_port=self.workforce_port,
-                foundation_audit_repository=foundation_audit,
+                foundation_audit_repository=lossy_foundation_audit,
             )
             self.assertTrue(runtime.model_usage_audit_delivery_configured)
             self.assertIsNot(runtime.model_usage_audit_relay.repository.connection, self.connection)
 
-            batch = runtime.model_usage_audit_relay.relay_batch(limit=10)
-            self.assertEqual(batch.attempted_count, 2)
-            self.assertEqual(batch.delivered_count, 2)
-            self.assertEqual(batch.failed_outbox_ids, ())
-            self.assertEqual(batch.pending_count, 0)
+            first_batch = runtime.model_usage_audit_relay.relay_batch(limit=10)
+            self.assertEqual(first_batch.attempted_count, 2)
+            self.assertEqual(first_batch.delivered_count, 1)
+            self.assertEqual(len(first_batch.failed_outbox_ids), 1)
+            self.assertEqual(first_batch.pending_count, 1)
+
+            # The first Foundation append committed but its acknowledgement was
+            # lost. The next batch must exact-read-back that event, not append it again.
+            second_batch = runtime.model_usage_audit_relay.relay_batch(limit=10)
+            self.assertEqual(second_batch.attempted_count, 1)
+            self.assertEqual(second_batch.delivered_count, 1)
+            self.assertEqual(second_batch.failed_outbox_ids, ())
+            self.assertEqual(second_batch.pending_count, 0)
+            self.assertEqual(lossy_foundation_audit.append_calls, 2)
             self.assertEqual(runtime.model_usage_audit_relay.pending(), ())
 
             source_rows = self.connection.execute(

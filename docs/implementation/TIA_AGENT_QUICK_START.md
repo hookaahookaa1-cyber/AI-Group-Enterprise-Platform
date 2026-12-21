@@ -252,3 +252,14 @@ Record exact branch, commit, changed paths, PR/issue, exact-head workflow run ID
 - Read `TIA_DB2L_RLS_RUNTIME_ROLE_ARCHSEC_DECISION_BRIEF_2026-12-21.md` together with `TIA_DB2L_POSTGRES_RLS_RUNTIME_ROLE_ACCEPTANCE_GAP_2026-12-21.md`.
 - The brief records two non-selected role models and the outstanding decisions around runtime DB role, tenant context, Company/Group hierarchy integrity, transaction ownership, pooling, policies and migration-ledger access.
 - No policy/role/grant/runtime change is approved. Next: Architecture/Security review; then only implement tests/behavior covered by an accepted decision. #1358 remains open; Agent Runtime remains NON_ACTIVATABLE.
+
+
+## Latest continuation — PRs #1877 and #1878 merged (21 December 2026)
+
+- Refresh live `main` before acting. The two latest exact-head changes are test-only:
+  - PR #1877 (`ae4100c5043443bed682c62adee77e3cd6e93f3f`): Tool Invocation Ledger post-COMMIT acknowledgement loss during first claim and completed-result persistence. Exact-head PostgreSQL conformance: **588 passed**; Enterprise Batch, DB2-L AST Census and Project Activity Ledger succeeded.
+  - PR #1878 (`9431cd8ec9d6d5124e4926c157b607c25e4c7e7c`): coordinated reconciliation transaction post-COMMIT acknowledgement loss. Exact read-back proves the case, usage reservation, invocation state and one audit outbox event commit together; exact retry does not duplicate the event. PostgreSQL conformance: **589 passed**; Enterprise Batch, DB2-L AST Census and Project Activity Ledger succeeded.
+- Both changes are test-only; no production source, schema, migration, runtime, provider or activation behavior changed.
+- Latest Owner checkpoint: `docs/implementation/OWNER_EXECUTION_CHECKPOINT_2026-12-21.md`, Sections 51–52. DB2-L inventory: Sections 12–13.
+- Next safe increment: continue bounded DB2-L transaction/recovery and operational-acceptance gap review. Do not alter EC-08 typed audit or the RLS runtime-role contract before their explicit gates.
+- W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; #1358 and #455 remain OPEN / GATED. Full PostgreSQL Agent Runtime remains NON_ACTIVATABLE. These test results do not authorize production activation.

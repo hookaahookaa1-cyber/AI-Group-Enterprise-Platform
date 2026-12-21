@@ -146,3 +146,17 @@ This 18 December matrix is retained as a dated source snapshot. The following la
 - Replay schema migration ownership was resolved by PR #1720 using the shared checksummed migration runner; no production schema migration/cutover occurred.
 
 **Current disposition:** no PostgreSQL TIA Agent/Runtime production composition or activation is evidenced. Complete participant/transaction-owner inventory, explicit UNKNOWN same-identity status/read-back and process-loss recovery, cross-store recovery, independent failure-domain evidence, GAP-07 enumeration, backup/restore and W1 conformance remain open. Runtime composition remains sequenced after W1 Foundation conformance under Option A. AST limitations remain: reflection, dynamic imports, runtime-generated factories and external repositories are not resolved; call-site presence/absence is not proof of production reachability.
+
+
+## Current-main addendum — PR #1817/#1818 and AST census, 21 December 2026
+
+The original 18 December source snapshot is retained. Apply these deltas when using the matrix against current code:
+
+1. PR #1817 (555da93e197b07cc2c740591a99d12e57ecb1b65) introduced the provider-neutral ModelUsageGuard protocol. RoutedLLMRoleExecutor no longer requires the concrete SQLite guard type; it accepts SQLite or PostgreSQL guard implementations and still enforces exact Python connection-object identity with the model invocation ledger.
+2. PR #1818 (f17c0d3c9acca762ac7a27f46270775a0935ae10) added disposable-PostgreSQL conformance for the actual _TargetBoundAdapter: confirmed pre-entry failure releases the exact RESERVED attempt; ambiguous provider outcome becomes OUTCOME_UNCERTAIN with provider request reference and remains quota-consuming.
+3. Exact PR #1818-head AST census run 50718335561 succeeded. Its artifact reports 387 source files, 379 test/reference files, 413 indicator/consumer files; 82 source SQLite-import files across Group/TIA roots; 21 under src/tia; and 8 under src/tia/agents. The eight Agent modules are listed in the Owner Execution Checkpoint addendum.
+4. The census found no source call-site construction for inspected PostgreSQL Agent/Runtime adapters. build_tia_agent_runtime has test-only call sites (11) and a source definition. Static analysis does not establish external factory wiring or resolve reflection/dynamic imports.
+5. The earlier rows claiming that the routed executor is SQLite-typed are superseded by PR #1817. The runtime factory itself remains SQLite-bound and still constructs the SQLite model-usage relay; the separate SQLite overrun helper still constructs SQLiteTIAReconciliationStore. PR #1817/#1818 do not create or activate a PostgreSQL Agent Runtime.
+6. ToolBroker audit remains a separate blocked contract: the current legacy ToolAuditSink has no typed append receipt/stable event identity/exact read-back integration. Foundation W1/#521 identity, transaction, D01 UNKNOWN and D02/D04/D05 audit contracts remain prerequisites.
+
+**Updated disposition:** PostgreSQL routed model-usage adapter compatibility is IMPLEMENTED and TESTED at the bounded executor-constructor/target-bound lifecycle seam. Full PostgreSQL Agent Runtime composition remains NOT IMPLEMENTED / NOT ACCEPTED. No production factory, worker activation, migration, provider call or production release is authorized.

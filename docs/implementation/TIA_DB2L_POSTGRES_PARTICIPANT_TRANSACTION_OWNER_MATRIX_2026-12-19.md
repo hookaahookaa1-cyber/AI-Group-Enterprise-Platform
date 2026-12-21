@@ -81,3 +81,13 @@ These tests use synthetic credentials and disposable PostgreSQL CI databases. Th
 8. Owner-approved deployment, credential/provider, permission, migration and production gates where applicable.
 
 **Disposition:** PostgreSQL Foundation adapters and a bounded PostgreSQL TIA business API composition exist; PostgreSQL Agent/Runtime adapters also exist individually. A source-wired PostgreSQL TIA Agent Runtime and production activation are not evidenced. DB2-L/#1358 remains OPEN. W1/#521 remains OPEN/BLOCKING W2. Production/#455 remains gated. No schema migration/cutover, runtime activation, credential/provider, permission, external transfer or deployment is authorized by this inventory.
+
+
+## Current-main addendum — PR #1817/#1818 and bounded census, 21 December 2026
+
+- PR #1817 added the provider-neutral ModelUsageGuard contract and removed the executor's concrete SQLite guard-type dependency. The executor still requires the usage guard and invocation ledger to expose the exact same connection object. This updates the model-usage row above; it does not change the transaction-owner topology or create a runtime factory.
+- PR #1818 proves two target-bound PostgreSQL lifecycle outcomes: exact pre-entry release from RESERVED, and ambiguous provider outcome retained as OUTCOME_UNCERTAIN with the provider request reference. The PostgreSQL persistence workflow and the other required PR checks passed on the exact PR head.
+- AST census run 50718335561 on PR #1818 head reports 387 source files, 379 test/reference files, 413 indicator files and 82 source SQLite-import files across scanned Group/TIA roots (21 TIA, 8 TIA Agent/Runtime). It found no non-test source call-site construction for the inspected PostgreSQL Agent/Runtime adapter symbols; external host wiring and dynamic/reflection paths remain outside scanner proof.
+- The TIA Agent Runtime builder remains SQLite-bound and source-composes SQLite task store/model-usage relay; the SQLite overrun helper composes SQLite reconciliation. PostgreSQL task/tool/model/reconciliation adapters remain individually implemented and tested, not wired by a complete source factory.
+
+**Current disposition:** bounded PostgreSQL routed model usage integration is implemented/tested; full PostgreSQL Agent Runtime composition, Foundation W1 contracts, cross-store UNKNOWN recovery, independent failure domains, backup/restore and production acceptance remain open.

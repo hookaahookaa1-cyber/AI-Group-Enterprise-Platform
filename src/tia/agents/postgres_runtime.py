@@ -318,12 +318,21 @@ def build_postgres_tia_agent_runtime(
         notification_service = components.projector.notification_service
         context_verifier = getattr(incident_service, "context_verifier", None)
         authorizer_port = getattr(incident_service, "authorizer", None)
-        if context_verifier is None or getattr(notification_service, "context_verifier", None) is not context_verifier:
+        if (
+            context_verifier is None or not callable(getattr(context_verifier, "verify", None))
+            or getattr(notification_service, "context_verifier", None) is not context_verifier
+        ):
             raise ValueError("projection services must share the exact Foundation context verifier")
-        if authorizer_port is None or getattr(notification_service, "authorizer", None) is not authorizer_port:
+        if (
+            authorizer_port is None or not callable(getattr(authorizer_port, "require_scope", None))
+            or getattr(notification_service, "authorizer", None) is not authorizer_port
+        ):
             raise ValueError("projection services must share the exact Foundation scoped authorizer")
         membership = getattr(notification_service, "role_membership_verifier", None)
-        if getattr(membership, "assignment_verifier", None) is not workforce_port:
+        if (
+            membership is None or getattr(membership, "assignment_verifier", None) is not workforce_port
+            or not callable(getattr(membership, "is_configured_queue", None))
+        ):
             raise ValueError("notification queue membership must use the exact Foundation workforce port")
         if not membership.is_configured_queue(components.projector.recipient_role):
             raise ValueError("projection recipient role must have an explicit configured queue mapping")

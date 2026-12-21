@@ -22957,3 +22957,14 @@
 - `aaaffee2ff65` test(tia): preserve primary worker errors on cleanup failure
 
 <!-- activity-event:push:aaaffee2ff65bd317c2bdc75630e703be31cfabd -->
+
+## 2026-12-21T17:24:58.139Z — PR #1885 opened: fix(tia): preserve worker failures when cleanup fails
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: aaaffee2ff65bd317c2bdc75630e703be31cfabd
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5957220775:aaaffee2ff65bd317c2bdc75630e703be31cfabd -->

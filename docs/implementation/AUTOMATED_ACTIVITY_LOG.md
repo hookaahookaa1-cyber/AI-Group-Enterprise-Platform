@@ -25138,3 +25138,11 @@
 - `4fa51763f845` test(tia): enable only synthetic SRC-TEST in broker fixture
 
 <!-- activity-event:push:4fa51763f845c39629c4ae9331d96cbb946639a7 -->
+
+## 2026-12-21T19:44:58.928Z — Push to refs/heads/feat/tia-d03-explicit-source-activation-gate: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `03f95e7bd99b` docs(tia): document fail-closed automated retrieval activation default
+
+<!-- activity-event:push:03f95e7bd99b09bab4c0a85a6c03103595206ff2 -->

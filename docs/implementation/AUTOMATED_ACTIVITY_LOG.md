@@ -22987,3 +22987,14 @@
 - `826567f1a6e8` fix(tia): preserve worker failures when cleanup fails (#1885)
 
 <!-- activity-event:push:826567f1a6e8bf3d12b7438a9294d7c93ba479b1 -->
+
+## 2026-12-21T17:25:54.800Z — PR #1885 closed: fix(tia): preserve worker failures when cleanup fails
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: aaaffee2ff65bd317c2bdc75630e703be31cfabd
+- Base: main
+- Merged: true
+- Merge commit: 826567f1a6e8bf3d12b7438a9294d7c93ba479b1
+
+<!-- activity-event:pull_request:closed:5957220775:aaaffee2ff65bd317c2bdc75630e703be31cfabd -->

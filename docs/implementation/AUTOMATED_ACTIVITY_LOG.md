@@ -23413,3 +23413,14 @@
 - `12b33d92e642` docs(tia): synchronize outer factory ownership handover
 
 <!-- activity-event:push:12b33d92e642d9cbd1a2d9f76b51adf2ee84c77d -->
+
+## 2026-12-21T17:58:57.397Z — PR #1891 opened: docs(tia): record outer worker factory resource ownership contract
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 12b33d92e642d9cbd1a2d9f76b51adf2ee84c77d
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5957799555:12b33d92e642d9cbd1a2d9f76b51adf2ee84c77d -->

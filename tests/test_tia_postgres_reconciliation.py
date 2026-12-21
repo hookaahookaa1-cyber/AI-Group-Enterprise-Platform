@@ -1,5 +1,6 @@
 """PostgreSQL 17 conformance for shared TIA reconciliation/overrun transactions."""
 import asyncio
+import hashlib
 import os
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
@@ -214,7 +215,7 @@ class PostgreSQLTIAReconciliationTests(unittest.TestCase):
                 ("CASE-A",),
             )
             outbox = cur.fetchall()
-        expected_event_id = __import__("hashlib").sha256(
+        expected_event_id = hashlib.sha256(
             f"CASE-A|{ReconciliationAction.SETTLE_CONFIRMED_RESULT.value}|{evidence.evidence_digest}".encode()
         ).hexdigest()
         self.assertEqual(

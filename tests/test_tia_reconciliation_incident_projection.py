@@ -32,7 +32,11 @@ class Verifier:
 
 
 class Authorizer:
+    def __init__(self):
+        self.calls = []
+
     def require_scope(self, employee_id, permission, scope):
+        self.calls.append((employee_id, permission, scope))
         if employee_id != "EMP-OPS" or scope != SCOPE:
             raise PermissionError("exact scope denied")
 
@@ -119,7 +123,14 @@ class TIAReconciliationIncidentProjectionTests(unittest.TestCase):
             "SELECT COUNT(*) FROM platform_incidents").fetchone()[0], 1)
         self.assertEqual(self.db.execute(
             "SELECT COUNT(*) FROM platform_internal_notifications").fetchone()[0], 1)
-        self.assertEqual(self.authorizer.calls if hasattr(self.authorizer, "calls") else [], [])
+        self.assertEqual(
+            [call[1] for call in self.authorizer.calls],
+            [
+                "operations.incident.read", "operations.incident.create",
+                "operations.notification.create",
+                "operations.incident.read", "operations.notification.create",
+            ],
+        )
 
     def test_notification_failure_can_be_replayed_without_duplicate_incident(self):
         case = reconciliation_case()

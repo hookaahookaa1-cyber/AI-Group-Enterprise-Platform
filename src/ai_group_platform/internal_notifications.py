@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import sqlite3
 from dataclasses import dataclass
 from datetime import datetime, timezone
@@ -101,12 +102,15 @@ class SQLiteInternalNotificationInbox:
 
     def create_incident_notification(self, *, source_event_id: str, business_id: str,
             group_id: str, company_id: str, incident_id: str, created_at: str,
-            recipient_role: str = "D01_OPERATIONS_REVIEW") -> InternalNotification:
+            recipient_role: str = "D01_OPERATIONS_REVIEW",
+            notification_type: str = "SLA_INCIDENT_OPENED") -> InternalNotification:
         for name, value in (("source_event_id",source_event_id),("business_id",business_id),
                             ("group_id",group_id),("company_id",company_id),
                             ("incident_id",incident_id),("recipient_role",recipient_role)):
             if not isinstance(value,str) or not value.strip():
                 raise ValueError(f"{name} is required")
+        if not isinstance(notification_type, str) or not re.fullmatch(r"[A-Z][A-Z0-9_]{0,63}", notification_type):
+            raise ValueError("notification_type must be a bounded uppercase code")
         instant = datetime.fromisoformat(created_at.replace("Z","+00:00"))
         if instant.tzinfo is None or instant.utcoffset() is None:
             raise ValueError("Notification timestamp must be timezone-aware")
@@ -115,9 +119,9 @@ class SQLiteInternalNotificationInbox:
             (notification_id,source_event_id,business_id,group_id,company_id,
              recipient_kind,recipient_ref,incident_id,notification_type,status,
              created_at,updated_at,version)
-            VALUES (?,?,?,?,?,'ROLE_QUEUE',?,?, 'SLA_INCIDENT_OPENED','NEW',?,?,1)""",
+            VALUES (?,?,?,?,?,'ROLE_QUEUE',?,?,?,'NEW',?,?,1)""",
             (identifier,source_event_id,business_id,group_id,company_id,
-             recipient_role,incident_id,instant.astimezone(timezone.utc).isoformat(),
+             recipient_role,incident_id,notification_type,instant.astimezone(timezone.utc).isoformat(),
              instant.astimezone(timezone.utc).isoformat()))
         row=self.db.execute("SELECT * FROM platform_internal_notifications WHERE source_event_id=? AND recipient_kind='ROLE_QUEUE' AND recipient_ref=?",
             (source_event_id,recipient_role)).fetchone()
@@ -152,6 +156,9 @@ class FoundationRoleQueueMembershipAdapter:
         self.assignment_verifier = assignment_verifier
         self.queue_role_ids = normalized
 
+    def is_configured_queue(self, role_queue: str) -> bool:
+        return isinstance(role_queue, str) and role_queue in self.queue_role_ids
+
     def is_member(self, employee_id: str, role_queue: str, scope) -> bool:
         if not isinstance(employee_id, str) or not employee_id.strip():
             return False
@@ -168,6 +175,7 @@ class FoundationRoleQueueMembershipAdapter:
 
 class InternalNotificationService:
     PERMISSIONS={"read":"operations.notification.read",
+                 "create":"operations.notification.create",
                  "acknowledge":"operations.notification.acknowledge",
                  "resolve":"operations.notification.resolve"}
 
@@ -179,17 +187,69 @@ class InternalNotificationService:
         self.authorizer=authorizer; self.role_membership_verifier=role_membership_verifier
         self.clock=clock
 
-    def _actor(self, context, scope):
+    def _trusted(self, context, scope, permission):
         from group_foundation.trusted_identity import TrustedRequestContext
         from group_foundation.models import Scope
-        if not isinstance(context,TrustedRequestContext) or not isinstance(scope,Scope) or not scope.business_id:
-            raise NotificationError("Trusted context and exact Business scope are required")
+        if (not isinstance(context,TrustedRequestContext) or not isinstance(scope,Scope)
+                or not scope.group_id or not scope.company_id or not scope.business_id):
+            raise NotificationError("Trusted context and complete exact Business scope are required")
         trusted=self.context_verifier.verify(context)
         if not isinstance(trusted,TrustedRequestContext):
             raise NotificationError("Trusted identity verification failed")
         self.authorizer.require_scope(trusted.principal.employee_id,
-            self.PERMISSIONS["read"],scope)
+            self.PERMISSIONS[permission],scope)
         return trusted
+
+    def _actor(self, context, scope):
+        return self._trusted(context, scope, "read")
+
+    def create_incident_notification(self, context, *, scope, source_type: str,
+            source_event_id: str, incident_id: str, recipient_role: str,
+            occurred_at: datetime, notification_type: str = "TIA_OPERATIONAL_INCIDENT_OPENED"):
+        """Create or confirm a stable, exact-scope role-queue notification."""
+        trusted=self._trusted(context, scope, "create")
+        if (not isinstance(source_type,str) or not source_type.strip() or len(source_type)>128
+                or not isinstance(source_event_id,str) or not source_event_id.strip()
+                or len(source_event_id)>256):
+            raise ValueError("A bounded source type and event identity are required")
+        if any(ord(char)<32 or ord(char)==127 for char in source_type+source_event_id):
+            raise ValueError("Source identity must not contain control characters")
+        if not isinstance(incident_id,str) or not incident_id.startswith("INC-") or len(incident_id)>128:
+            raise ValueError("A bounded incident identity is required")
+        if not isinstance(recipient_role,str) or not recipient_role.strip() or len(recipient_role)>128:
+            raise ValueError("A bounded role-queue identity is required")
+        if not self.role_membership_verifier.is_configured_queue(recipient_role):
+            raise NotificationError("Recipient role queue is not explicitly configured")
+        if not isinstance(occurred_at,datetime) or occurred_at.tzinfo is None or occurred_at.utcoffset() is None:
+            raise ValueError("Source occurrence time must be timezone-aware")
+        instant=occurred_at.astimezone(timezone.utc)
+        source_material = "\0".join((scope.group_id, scope.company_id, scope.business_id, source_type, source_event_id))
+        source_digest = hashlib.sha256(source_material.encode("utf-8")).hexdigest()
+        stable_source_id="TIA-"+source_digest
+        if incident_id != "INC-TIA-" + source_digest:
+            raise NotificationError("Incident identity conflicts with the exact source identity and scope")
+        created_at=instant.isoformat()
+        if self.db.in_transaction:
+            raise RuntimeError("Notification creation owns its transaction")
+        self.db.execute("BEGIN IMMEDIATE")
+        try:
+            result=self.inbox.create_incident_notification(
+                source_event_id=stable_source_id, business_id=scope.business_id,
+                group_id=scope.group_id, company_id=scope.company_id,
+                incident_id=incident_id, created_at=created_at,
+                recipient_role=recipient_role, notification_type=notification_type,
+            )
+            if (result.source_event_id,result.business_id,result.group_id,result.company_id,
+                result.incident_id,result.recipient_kind,result.recipient_ref,
+                result.notification_type,result.created_at) != (
+                stable_source_id,scope.business_id,scope.group_id,scope.company_id,
+                incident_id,"ROLE_QUEUE",recipient_role,notification_type,created_at):
+                raise NotificationError("Source identity conflicts with existing immutable notification content")
+            self.db.commit()
+            return result
+        except BaseException:
+            self.db.rollback()
+            raise
 
     def list_inbox(self, context, *, scope, recipient_kind: str, recipient_ref: str, limit: int=100):
         trusted=self._actor(context,scope)

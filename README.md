@@ -1025,3 +1025,8 @@ Current main: `276e1954825ce88e833a9257157b9e76d36b58df`. The corrected traceabi
 - Current continuation entrypoint: [TIA Agent Quick Start](docs/implementation/TIA_AGENT_QUICK_START.md) and [Owner execution checkpoint](docs/implementation/OWNER_EXECUTION_CHECKPOINT_2026-12-17.md).
 - Latest TIA request-create idempotency increment: PR #1665 merged as `907f633d06437f75275c2aa344a00355a99391e1`; all six exact-head CI workflows passed. The prior unsafe PR #1664 was closed without merge after its final commit deleted 1,354 files.
 - W0 remains ACTIVE / NOT CLOSED; W1/#521 remains OPEN and blocks W2; DB2-L/#1358 remains OPEN; TIA Production/#455 remains BLOCKED/GATED. No production launch or cutover is claimed.
+
+
+## TIA continuation checkpoint — 21 December 2026
+
+For a new TIA conversation, start with [TIA Agent Quick Start](docs/implementation/TIA_AGENT_QUICK_START.md), then read the [Owner Execution Checkpoint 2026-12-21](docs/implementation/OWNER_EXECUTION_CHECKPOINT_2026-12-21.md) and [Project Continuation Protocol](docs/implementation/PROJECT_CONTINUATION_PROTOCOL.md). The checkpoint records PR #1815–#1818, current code baseline `f17c0d3c9acca762ac7a27f46270775a0935ae10`, open blockers and the next backend/runtime work. Always refresh live GitHub state before acting; do not treat this documentation snapshot as current if `main` has advanced.

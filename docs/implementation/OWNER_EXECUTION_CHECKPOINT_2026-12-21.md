@@ -1,9 +1,9 @@
 # TIA Owner Execution Checkpoint — 21 December 2026
 
-**Snapshot:** 21 December 2026, refreshed after PR #1837 CI coverage merge  
+**Snapshot:** 21 December 2026, refreshed after PR #1840 PostgreSQL worker lifecycle integration  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
 **Default branch:** `main`  
-**Verified main HEAD:** `59984b7ba6db0cf2575baaf25ca0db0a3b82ea41`  
+**Verified main HEAD:** `f3ec4a9089dacbbc334c889444955ecdc051820c`  
 **Authority:** TIA-DEC-2026-12-20-02; TIA-DEC-2026-12-10-01; TIA-DEC-2026-12-20-04; DEC-AUTH-001..004 and other applicable Owner decisions.
 
 ## 1. Resume here first
@@ -284,4 +284,15 @@ Use separate labels: Designed / Implemented / Tested / Merged / Operationally Ac
 - Exact-head checks all succeeded: TIA Agent Runtime Tests `50813502982`; TIA PostgreSQL Persistence Conformance `50813502944`; Final Enterprise Batch Acceptance `50813502930`; Project Activity Ledger `50813502977`.
 - The disposable PostgreSQL workflow ran with PostgreSQL 17 services and executed the expanded adapter suite, including the new runtime composition test module and the existing PostgreSQL model-usage audit relay integration tests.
 - This closes the test-discovery gap identified after PR #1836. It validates the composition boundary and existing model-usage relay integration suite, not a live production runtime or a fully governed production task lifecycle.
-- **Remaining execution:** add a real disposable-PostgreSQL worker integration test that composes the actual task store, capability repository, Foundation workforce port, model ledger and usage guard, then exercises a synthetic governed task claim/completion path. Keep Foundation credentials synthetic, no live provider or external side effect, and runtime NON_ACTIVATABLE. EC-08 ToolBroker gates remain separate.
+- **Remaining execution:** extend the synthetic worker integration to a real routed model adapter and verify model invocation + usage reservation/outbox lifecycle, while retaining the non-activatable boundary and no live provider. EC-08 ToolBroker gates remain separate.
+
+
+## 26. PR #1840 merged — real PostgreSQL governed worker lifecycle — 21 December 2026
+
+- **PR #1840 merged** as `f3ec4a9089dacbbc334c889444955ecdc051820c`.
+- Extended `tests/test_tia_postgres_governed_workforce_integration.py` to compose the actual `build_postgres_tia_agent_runtime` with the disposable PostgreSQL Task Store, Foundation Workforce Repository/Port, Group Capability Repository, PostgreSQL Model Invocation Ledger and PostgreSQL Model Usage Guard.
+- The integration enqueues and claims a governed task, authenticates the exact worker using synthetic Foundation authorization/credential ports, checks the exact capability and Business scope, runs a synthetic executor, persists SUCCEEDED, releases the employee capacity reservation, and verifies the shared connection returns to IDLE after the caller explicitly closes its read Unit-of-Work.
+- No real credential, live model/provider, external side effect, ToolBroker or production worker loop is used. Runtime remains `NON_ACTIVATABLE`.
+- Exact-head checks all succeeded: TIA PostgreSQL Persistence Conformance `50814437016`; Final Enterprise Batch Acceptance `50814437205`; TIA DB2-L AST Census `50814436864`; Project Activity Ledger `50814436822`.
+- The first integration run exposed a test assertion that expected IDLE before the caller committed a read transaction; the test now explicitly commits its caller-owned read Unit-of-Work and then asserts IDLE. The successful exact-head run includes this correction.
+- **Next safe step:** add a synthetic routed-model integration path that exercises actual PostgreSQL model invocation lifecycle and Business-scoped usage reservation/outbox creation within the composed worker, without contacting any live provider. Keep relay delivery separately opt-in and no production activation. EC-08 ToolBroker audit remains blocked pending its cross-domain gates.

@@ -25808,3 +25808,11 @@
 - `57094575410d` test(d03): require policy receipt and reject legacy grant contract
 
 <!-- activity-event:push:57094575410de0d38a643783b0d396828b4ba1b0 -->
+
+## 2026-12-21T20:54:34.568Z — Push to refs/heads/feat/d03-typed-source-policy-attestation-v1: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a6b2c1fd890d` feat(d03): export retrieval authorization contract version
+
+<!-- activity-event:push:a6b2c1fd890ddb276a86c51485e72c48abd4860d -->

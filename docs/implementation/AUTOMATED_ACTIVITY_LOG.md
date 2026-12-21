@@ -21397,3 +21397,14 @@
 - `e34e0e4610e5` docs(tia): record PostgreSQL RLS runtime-role acceptance gap (#1867)
 
 <!-- activity-event:push:e34e0e4610e53007cd4ec871c20ad8854b328603 -->
+
+## 2026-12-21T14:49:53.736Z — PR #1867 closed: docs(tia): record PostgreSQL RLS runtime-role acceptance gap
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 5b5f36df9d764eeaf0b1c0a59fbc66f79d359caf
+- Base: main
+- Merged: true
+- Merge commit: e34e0e4610e53007cd4ec871c20ad8854b328603
+
+<!-- activity-event:pull_request:closed:5954343541:5b5f36df9d764eeaf0b1c0a59fbc66f79d359caf -->

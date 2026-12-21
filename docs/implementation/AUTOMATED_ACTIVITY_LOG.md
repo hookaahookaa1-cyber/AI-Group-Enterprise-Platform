@@ -22747,3 +22747,13 @@
 - `024a492e9e1f` docs(tia): record worker runner lifecycle hardening
 
 <!-- activity-event:push:024a492e9e1f9518efc8e475c4f92eb5d42fb839 -->
+
+## 2026-12-21T17:09:20.154Z — Issue #1358 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/1358#issuecomment-7920190167
+- First line: Lifecycle continuation completed (21 Dec 2026): PR #1881 merged as `e54211de6bb9b0dd4f91afacd5db61e95d6d8e23`. It hardens `run_worker_loop` so direct invocation cleans up an invalid managed runtime, awaits async close, and logs cleanup fail
+
+<!-- activity-event:comment:7920190167 -->

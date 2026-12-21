@@ -540,7 +540,7 @@ class GovernedProviderIntegrationTests(unittest.TestCase):
             asyncio.run(service.inspect_with_provider(
                 target, registry, provider_id="fake-parser", contract_version="1.0",
                 broker=broker, context=ctx,
-                retrieval_authorizer=lambda _counterparty, _context: RetrievalAuthorizationDisposition.AUTHORIZED,
+                retrieval_authorizer=lambda target, _context: authorized_retrieval(target),
             ))
         self.assertEqual(provider.calls, [])
 

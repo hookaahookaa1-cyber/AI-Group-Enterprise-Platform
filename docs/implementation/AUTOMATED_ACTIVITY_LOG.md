@@ -19329,3 +19329,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:50814093882:1:success -->
+
+## 2026-12-21T13:46:05.414Z — Push to refs/heads/tia/postgres-runtime-real-worker-integration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a3172da5c726` test(tia): close caller-owned PostgreSQL read unit of work
+
+<!-- activity-event:push:a3172da5c7264a5f21b61bd068f02de6c007ce93 -->

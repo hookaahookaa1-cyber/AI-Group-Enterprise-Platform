@@ -14,6 +14,7 @@ import ssl
 import threading
 import time
 from queue import Empty, Queue
+from collections import deque
 from typing import Callable, Iterable, Mapping
 from urllib.parse import urljoin, urlsplit
 
@@ -85,6 +86,9 @@ class PinnedWebsiteHTTPFetcher:
 
     REDIRECT_STATUSES = frozenset({301, 302, 303, 307, 308})
     _resolver_slots = threading.BoundedSemaphore(8)
+    _source_state_lock = threading.Lock()
+    _source_slots: dict[str, threading.BoundedSemaphore] = {}
+    _source_requests: dict[str, deque[float]] = {}
 
     def __init__(
         self, *, limits: WebsiteFetchLimits | None = None,
@@ -201,6 +205,33 @@ class PinnedWebsiteHTTPFetcher:
             connection.close()
 
     def fetch(
+        self, url: str, *, authorization: AuthorizedHTTPRetrieval | None = None,
+    ) -> WebsiteFetchResponse:
+        if authorization is None:
+            return self._fetch(url)
+        if not isinstance(authorization, AuthorizedHTTPRetrieval):
+            raise WebsiteFetchError("typed D03 HTTP retrieval authorization is required")
+        source_id = authorization.source_id
+        with self._source_state_lock:
+            slot = self._source_slots.setdefault(
+                source_id,
+                threading.BoundedSemaphore(authorization.max_concurrency_per_source),
+            )
+            requests = self._source_requests.setdefault(source_id, deque())
+            now = time.monotonic()
+            while requests and now - requests[0] >= 60.0:
+                requests.popleft()
+            if len(requests) >= authorization.max_requests_per_minute:
+                raise WebsiteFetchError("D03 per-source request rate limit exceeded")
+            if not slot.acquire(blocking=False):
+                raise WebsiteFetchError("D03 per-source concurrency limit exceeded")
+            requests.append(now)
+        try:
+            return self._fetch(url, authorization=authorization)
+        finally:
+            slot.release()
+
+    def _fetch(
         self, url: str, *, authorization: AuthorizedHTTPRetrieval | None = None,
     ) -> WebsiteFetchResponse:
         if authorization is not None:

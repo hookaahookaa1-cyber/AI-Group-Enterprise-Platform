@@ -16967,3 +16967,11 @@
 - `52e5dfee0ea4` TIA: add saved commercial analysis detail and provenance view
 
 <!-- activity-event:push:52e5dfee0ea4677f0f186389d889abe075d692d1 -->
+
+## 2026-12-21T02:26:56.952Z — Push to refs/heads/tia/analysis-detail-workspace: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a9e8da3d913a` TIA: cover persisted analysis detail and UNKNOWN provenance in dashboard
+
+<!-- activity-event:push:a9e8da3d913a0f94845b32e6356bca8e358f6eb7 -->

@@ -1,7 +1,9 @@
 """PostgreSQL Foundation workforce write repository and cross-store UoW tests."""
 import os
+import sqlite3
 import time
 import unittest
+from contextlib import nullcontext
 from types import SimpleNamespace
 from contextlib import contextmanager
 from dataclasses import replace
@@ -21,6 +23,11 @@ from group_foundation.errors import (
 from group_operating_systems.research.retrieval_policy import (
     PolicyVerification, SourceRetrievalAuthorizationGrant,
 )
+from group_operating_systems.research.models import (
+    ResearchSource, ResearchSourceType, ResearchTrustTier, ResearchStatus,
+)
+from group_operating_systems.research.repository import SQLiteResearchRepository
+from group_operating_systems.research.service import ResearchIntelligenceApplicationService
 from group_foundation.models import (
     ApprovalAuthorityRule, Assignment, AssignmentStatus, Business, Company,
     Department, Employee, Group, IdentityStatus, JobRole, LegalEntity,
@@ -1831,16 +1838,100 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
         )
         self.connection.commit()
 
-        project_links = PostgreSQLResearchProjectLinkRepository(self.connection)
-        composition = build_postgres_tia_composition(
-            self.connection,
-            foundation_application=foundation,
-            research_project_links=project_links,
+        d03_connection = sqlite3.connect(":memory:")
+        self.addCleanup(d03_connection.close)
+        d03_repository = SQLiteResearchRepository(d03_connection)
+        d03_expected_scope = scope
+        d03_audit_events = []
+
+        class D03ContextVerifier:
+            def verify(inner_self, candidate):
+                return candidate
+
+        class D03Authorizer:
+            def require_scope(inner_self, employee_id, permission_ref, requested_scope):
+                if (
+                    employee_id != EMPLOYEE
+                    or not permission_ref.startswith("permission:retrieval_grant.")
+                    or requested_scope != scope
+                ):
+                    raise PermissionError("D03 retrieval-grant scope authorization denied")
+
+        class D03QualifiedReviewer:
+            def is_qualified_reviewer(inner_self, employee_id, *, review_type, scope):
+                return (
+                    employee_id == EMPLOYEE
+                    and review_type == "source_retrieval_grant"
+                    and scope == d03_expected_scope
+                )
+
+        class D03ApprovalVerifier:
+            def verify_approved_request(inner_self, approval_ref, *, task_id, scope):
+                return approval_ref == f"APR-{task_id}" and scope == d03_expected_scope
+
+        class D03AuditSink:
+            def record_research_event(inner_self, **event):
+                d03_audit_events.append(event)
+
+        d03_service = ResearchIntelligenceApplicationService(
+            context_verifier=D03ContextVerifier(),
+            authorizer=D03Authorizer(),
+            source_policy_verifier=object(),
+            evidence_capture_verifier=object(),
+            document_storage_verifier=object(),
+            qualified_reviewer=D03QualifiedReviewer(),
+            finding_verifier=object(),
+            report_verifier=object(),
+            approval_verifier=D03ApprovalVerifier(),
+            repository=d03_repository,
+            audit_sink=D03AuditSink(),
+            transaction_context=nullcontext,
+            permission_refs={
+                key: f"permission:{key}" for key in (
+                    "source.create", "source.review", "source.approve",
+                    "project.create", "project.activate", "evidence.capture",
+                    "evidence.verify", "finding.create", "finding.review",
+                    "report.create", "report.review", "report.approve", "research.read",
+                )
+            },
+            clock=lambda: NOW,
+            retrieval_grant_permission_refs={
+                "create": "permission:retrieval_grant.create",
+                "read": "permission:retrieval_grant.read",
+                "revoke": "permission:retrieval_grant.revoke",
+            },
         )
-        tia = composition.tia_application
+        d03_source = ResearchSource(
+            source_id="SRC-POSTGRES-TEST",
+            scope=scope,
+            name="Synthetic supplier website",
+            source_type=ResearchSourceType.COMPANY_PRIMARY,
+            trust_tier=ResearchTrustTier.TIER_2,
+            source_locator="https://supplier.example",
+            permitted_use="public research",
+            terms_ref="terms-v1",
+            license_ref="license-v1",
+            access_policy_ref="access-v1",
+            robots_policy_ref="robots-v1",
+            retrieval_mode="manual",
+            rate_limit_per_minute=10,
+            created_by=EMPLOYEE,
+            created_at=NOW,
+        )
+        d03_repository.create("source", d03_source)
+        d03_reviewed_source = replace(
+            d03_source, status=ResearchStatus.REVIEWED,
+            reviewed_by=EMPLOYEE, reviewed_at=NOW, version=2,
+        )
+        d03_repository.save("source", d03_reviewed_source, expected_version=1)
+        d03_approved_source = replace(
+            d03_reviewed_source, status=ResearchStatus.APPROVED,
+            owner_approval_ref="APR-SRC-POSTGRES-TEST", version=3,
+        )
+        d03_repository.save("source", d03_approved_source, expected_version=2)
         grant = SourceRetrievalAuthorizationGrant(
             grant_id="GRANT-POSTGRES-TEST", source_id="SRC-POSTGRES-TEST",
-            source_version=1, scope=scope, origin="https://supplier.example",
+            source_version=3, scope=scope, origin="https://supplier.example",
             path_prefix="/", purpose="tia.website.inspect", permitted_use="public research",
             terms_verification=PolicyVerification.VERIFIED,
             license_verification=PolicyVerification.VERIFIED,
@@ -1848,13 +1939,25 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
             robots_verification=PolicyVerification.VERIFIED,
             terms_ref="terms-v1", license_ref="license-v1",
             access_policy_ref="access-v1", robots_policy_ref="robots-v1",
-            approval_ref="approval-postgres-test", approved_by="EMP-001",
-            approved_at="2026-11-01T00:00:00Z", effective_at="2026-11-01T00:00:00Z",
-            expires_at="2027-01-01T00:00:00Z",
+            approval_ref="APR-GRANT-POSTGRES-TEST", approved_by=EMPLOYEE,
+            approved_at=NOW, effective_at=NOW, expires_at="2027-01-01T00:00:00Z",
         )
-        tia.research_read_port = SimpleNamespace(
-            read_source_retrieval_grant=lambda _context, **_kwargs: grant,
+        d03_service.create_source_retrieval_grant(
+            context, grant, correlation_id="tia-postgres-journey-grant-create",
         )
+        self.assertEqual(
+            "research.source.retrieval_grant.created",
+            d03_audit_events[-1]["action"],
+        )
+
+        project_links = PostgreSQLResearchProjectLinkRepository(self.connection)
+        composition = build_postgres_tia_composition(
+            self.connection,
+            foundation_application=foundation,
+            research_project_links=project_links,
+            d03_research_application_service=d03_service,
+        )
+        tia = composition.tia_application
 
         def assert_connection_idle(label):
             self.assertEqual(
@@ -1964,9 +2067,13 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
             context, counterparty_id=counterparty.counterparty_id,
             business_id="BUS-001", adapter=FakeWebsiteAdapter(),
             grant_id="GRANT-POSTGRES-TEST", source_id="SRC-POSTGRES-TEST",
-            source_version=1,
+            source_version=3,
         )
         self.assertTrue(evidence)
+        self.assertIn(
+            "research.source.retrieval_grant.read",
+            {event["action"] for event in d03_audit_events},
+        )
         assert_connection_idle("after website evidence capture")
         legal_evidence = next(item for item in evidence if item.claim_key == "legal_identity")
         export_evidence = next(item for item in evidence if item.claim_key == "export_activity")

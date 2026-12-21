@@ -2,8 +2,9 @@
 
 This composition deliberately excludes ToolBroker, tool adapters, secret gateways,
 and ToolAuditSink. EC-08 remains a hard gate for that separate execution path.
-The caller owns the psycopg connection, schema migrations, process lifecycle and
-any model-usage outbox delivery. This factory performs no deployment or activation.
+The caller owns the psycopg connection, schema migrations and process lifecycle.
+Model-usage outbox delivery is opt-in through a separate Foundation audit connection.
+This factory performs no deployment or activation.
 """
 from __future__ import annotations
 
@@ -48,11 +49,11 @@ class PostgreSQLTIAAgentRuntime:
     foundation_workforce_port: PostgreSQLFoundationWorkforcePort
     capability_repository: PostgreSQLAgentCapabilityRepository
     model_usage_audit_relay: PostgreSQLModelUsageAuditOutboxRelay | None = None
+    activation_status: str = "NON_ACTIVATABLE"
 
     @property
     def model_usage_audit_delivery_configured(self) -> bool:
         return self.model_usage_audit_relay is not None
-    activation_status: str = "NON_ACTIVATABLE"
 
 
 def build_postgres_tia_agent_runtime(

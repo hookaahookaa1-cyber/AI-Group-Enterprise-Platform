@@ -4326,3 +4326,12 @@ Canonical session handoff: [Owner Execution Checkpoint 2026-12-21](OWNER_EXECUTI
 - The test asserts zero visible rows and zero UPDATE/DELETE effects for the non-owner role, rejected INSERT, and continued visibility for the table owner. It revokes temporary grants and drops the temporary role. The existing disposable PostgreSQL workflow already includes this migration test file.
 - This establishes a PostgreSQL semantic baseline only; it does not choose the application runtime role or approve tenant policies. No persistent grants, policies, role configuration, tenant context or runtime behavior changed.
 - Next: Architecture/Security acceptance of the intended application role and tenant policy contract. Positive tenant access and cross-tenant isolation tests remain gated on that decision. PR #1869 requires exact-head PostgreSQL Persistence Conformance and Enterprise Batch Acceptance before merge; #1358 remains OPEN and Agent Runtime NON_ACTIVATABLE.
+
+
+## 24.8 PR #1869 closeout — PostgreSQL RLS default-deny characterization — 21 December 2026
+
+- PR #1869 merged as `7c1180d0468cc2279bc87386cdf265ed8048f175`.
+- Exact-head PostgreSQL Persistence Conformance `50831085802`, Final Enterprise Batch Acceptance `50831085804`, DB2-L AST Census `50831085797` and Project Activity Ledger append-event runs `50831085754` / `50831077903` all succeeded.
+- The disposable test creates a unique NOLOGIN non-owner role in an isolated schema, grants explicit schema/table privileges, and confirms RLS default-deny with no policy: zero visible rows, no UPDATE/DELETE effects, INSERT rejected; owner can see its row. Temporary role/grants are cleaned up.
+- This confirms PostgreSQL default-deny semantics only. It does not decide the production application role, tenant-context lifecycle or positive tenant policies. Architecture/Security acceptance remains required before those tests or any runtime/policy change.
+- Issue #1358 remains OPEN; full Agent Runtime remains NON_ACTIVATABLE.

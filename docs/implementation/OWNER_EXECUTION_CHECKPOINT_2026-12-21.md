@@ -1,9 +1,9 @@
 # TIA Owner Execution Checkpoint — 22 December 2026
 
-**Snapshot:** 22 December 2026, refreshed after PR #1916 execution-provenance merge  
+**Snapshot:** 22 December 2026, after PR #1919 PostgreSQL incident/inbox persistence merge  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
 **Default branch:** `main`  
-**Verified main HEAD after PR #1916:** `d16346843c091f88c8444c659d2e7cb77a121b79`  
+**Latest verified code baseline:** `861fb48d7fbc3c0afe6fc8cde6ea04997223c3fb`  
 **Authority:** TIA-DEC-2026-12-20-02; TIA-DEC-2026-12-10-01; TIA-DEC-2026-12-20-04; DEC-AUTH-001..004 and other applicable Owner decisions.
 
 ## 1. Resume here first
@@ -863,3 +863,15 @@ Statuses unchanged: W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 a
 - Post-merge push evidence for PR #1916: Project Activity Ledger run `50915802381` SUCCESS and W1 D05 Census run `50915802490` SUCCESS. No separate post-merge Enterprise Acceptance result is claimed.
 - Next: inspect/establish Foundation-owned exact Business-scope enumeration, implement a fail-closed scope provider with cross-tenant/revocation tests, then compose recovery after bounded task batches in the existing portable worker loop. PostgreSQL incident/inbox authoritative persistence and cross-store outbox remain separate acceptance gates.
 - No source activation, live external HTTP, paid provider, credential change, deployment or production release. W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 and TIA Production #455 OPEN / GATED; Full PostgreSQL Agent Runtime NON-ACTIVATABLE.
+
+
+## 68. PRs #1918–#1919 merged — recovery scope, worker loop and PostgreSQL incident/inbox — 22 December 2026
+
+- Verified code baseline: `861fb48d7fbc3c0afe6fc8cde6ea04997223c3fb`.
+- PR #1918 merged as `8f5c999442133d1713bca9a017be5f66d8bdcc48` from exact head `0a8c9834b29346bd75138643ed7850735dd05c31`; all eight exact-head checks succeeded. It adds exact Foundation workforce Business-scope enumeration, active virtual-agent identity validation, per-scope assignment revalidation, a recovery runner and a hook after each bounded task batch in the existing worker loop. It adds no second scheduler/queue.
+- PR #1919 merged as `861fb48d7fbc3c0afe6fc8cde6ea04997223c3fb` from exact head `be857df90fbc248da9f9af646c5d7b6f154a8e07`; all five exact-head checks succeeded. It adds PostgreSQL incident and internal notification adapters, migration 0002, generic service repository contracts and disposable PostgreSQL tests for idempotency, exact scope, versioned actions and partial projection replay.
+- PR #1918 post-merge evidence: Project Activity Ledger `50917625951` SUCCESS; W1 D05 Census `50917626012` SUCCESS; TIA Portable Runtime `50917625965` SUCCESS; additional ledger run `50918133902` SUCCESS.
+- PR #1919 post-merge evidence: Project Activity Ledger `50919883261` SUCCESS; W1 D05 Census `50919883405` SUCCESS.
+- The TIA reconciliation case remains the durable retry source. No second queue/outbox or mutable processed marker was added. PostgreSQL incident/inbox adapters are tested but are not yet composed into the PostgreSQL TIA runtime; full runtime remains NON_ACTIVATABLE.
+- Next: compose PostgreSQL reconciliation, incident and inbox stores with the exact task/workforce connection, context resolver, Foundation invoker, scope provider and recovery runner. Require explicit configuration for recovery role, recipient role mapping and severity; do not choose a human queue or production role implicitly. Add crash/restart, partial-failure, cancellation, revoked assignment and per-case reauthentication tests.
+- Cross-store delivery acknowledgement/outbox, W1/DB2-L gates and production activation remain separate gates. No live sources, external HTTP, paid provider, credential change, deployment or production release. W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 and TIA Production #455 OPEN / GATED.

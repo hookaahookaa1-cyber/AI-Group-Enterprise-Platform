@@ -550,3 +550,15 @@ Use separate labels: Designed / Implemented / Tested / Merged / Operationally Ac
 - Test-only. This does not approve financial overrun settlement, bypass Owner/Foundation approval, close DB2-L #1358, select the production RLS role, close W1/#521 or authorize runtime/production activation.
 
 **Current continuation:** continue bounded DB2-L transaction/recovery and operational-acceptance gap review. Do not alter EC-08 typed audit or the RLS runtime-role contract before their explicit Architecture/Security and Foundation gates. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; #1358 and #455 remain OPEN / GATED; full PostgreSQL Agent Runtime remains NON_ACTIVATABLE.
+
+
+## 53. PR #1879 merged — reconciliation audit outbox source-ACK COMMIT-loss characterization — 21 December 2026
+
+- **PR #1879 merged** as `5262eac0d587bd0d073bddbcb48a44d10f191bfe`.
+- Added deterministic test-only fault injection to `tests/test_tia_postgres_reconciliation.py` for the source-side `delivered_at` acknowledgement transaction.
+- After simulated caller-visible COMMIT acknowledgement loss, pending-outbox and health read-back confirm the event is already delivered. Repeating the same acknowledgement is a no-op; no duplicate delivery is created.
+- Exact-head PostgreSQL Persistence Conformance run `50850211807` — SUCCESS (**590 passed**); Final Enterprise Batch Acceptance `50850211674`, DB2-L AST Census `50850211688`, and Project Activity Ledger `50850215880` — SUCCESS.
+- Test-only. This proves only the TIA source-outbox acknowledgement state; it does not prove Foundation delivery, independent witness durability, EC-08 typed audit acceptance or production relay operation.
+- No production source, schema, migration, runtime, Foundation contract, role, provider or activation behavior changed.
+
+**Current continuation:** continue the bounded DB2-L transaction/recovery and operational-acceptance gap review. Preserve the existing EC-08 and RLS Architecture/Security gates. W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; #1358 and #455 OPEN / GATED; full PostgreSQL Agent Runtime NON_ACTIVATABLE.

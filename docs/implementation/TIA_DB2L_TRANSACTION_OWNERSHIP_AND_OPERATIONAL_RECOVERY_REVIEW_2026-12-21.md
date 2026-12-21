@@ -136,3 +136,12 @@ PR #1887 merged as `08f5346f7a977114a7f12e7755c0b41c758b2e8b`. A test-only case 
 Exact-head TIA Portable Runtime (including lifecycle tests and OCI build), DB2-L AST Census, Project Activity Ledger and Final Enterprise Batch Acceptance all succeeded on `1beea08940837502c4a7c0ea7bd12fbc1512b6be`.
 
 The runner now has focused evidence for both cleanup-error precedence branches, but an exception being surfaced is not evidence that the underlying resource was released. The process supervisor and resource owner still need an operational response to cleanup failure. Factory construction failures before runtime return remain the factory's cleanup responsibility. No production factory, database resource ownership or activation behavior was added; Section 4.1 remains OPEN and DB2-L #1358 remains OPEN/GATED.
+
+
+## Addendum — PR #1889 factory-composition rollback boundary (21 December 2026)
+
+PR #1889 merged as `8b98902e26bcfa26a4c383238b449eb03045d594`. The PostgreSQL model-only composition helper previously configured the injected task store before validating/constructing the optional FND-079 Foundation relay. A late validation failure could therefore raise while leaving the caller-owned store partially configured. The only store mutation is now deferred until all other composition steps complete. Two failure-injection tests verify unchanged resolver/policy state after (a) source/Foundation connection identity rejection and (b) missing exact event-ID lookup support.
+
+Exact-head TIA Agent Runtime `50859033850`, PostgreSQL Persistence `50859034056`, Final Enterprise Batch `50859033780`, DB2-L AST Census `50859033791`, W1 D05 AST Census `50859033745` and Project Activity Ledger `50859033872` all succeeded.
+
+**Ownership clarification:** `build_postgres_tia_agent_runtime` accepts an existing caller-owned connection and injected persistence participants; it does not acquire or close database resources. The defect was partial in-memory mutation, not a connection leak. A future outer factory that acquires connections/pools before invoking this helper must close/rollback every resource it acquired if it fails before returning a managed runtime. The worker runner cannot clean up resources from a factory invocation that raises without returning an object. Do not retrofit `close()` onto the model-only runtime if that would close injected shared connections. Section 4.1 remains OPEN; #1358 remains OPEN/GATED; full runtime NON-ACTIVATABLE.

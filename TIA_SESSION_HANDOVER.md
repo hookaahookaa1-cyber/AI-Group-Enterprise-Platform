@@ -1183,3 +1183,12 @@ This does not prove successful resource release when close fails. Keep operation
 PR #1887 merged as `08f5346f7a977114a7f12e7755c0b41c758b2e8b`. Test-only coverage proves a managed-runtime `close()` exception propagates when the worker loop has no earlier failure. Together with PR #1885, both error-precedence branches are now characterized: preserve primary batch failure/cancellation, and surface cleanup-only failure. Exact-head TIA Portable Runtime/OCI build, DB2-L AST Census, Project Activity Ledger and Final Enterprise Batch Acceptance succeeded.
 
 Resume from Owner checkpoint Section 58 and the DB2-L review addendum for PR #1887. Next: inspect factory construction failure and resource acquisition boundaries without adding a production factory or pretending the runner can clean resources it never received. W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; #1358/#455 OPEN / GATED; full PostgreSQL Agent Runtime NON_ACTIVATABLE.
+
+
+## Latest TIA continuation — PR #1889 merged (21 December 2026)
+
+PR #1889 merged as `8b98902e26bcfa26a4c383238b449eb03045d594`. It fixes a partial-initialization defect in `build_postgres_tia_agent_runtime`: the helper now delays the caller-injected task store's workforce configuration mutation until optional FND-079 relay validation/construction and all other composition steps have succeeded. Two failure-injection tests prove the store remains unchanged on same-connection and invalid lookup-contract failures.
+
+Exact-head TIA Agent Runtime, PostgreSQL Persistence, Final Enterprise Batch, DB2-L AST Census, W1 D05 Census and Project Activity Ledger all succeeded (runs `50859033850`, `50859034056`, `50859033780`, `50859033791`, `50859033745`, `50859033872` respectively).
+
+Resume from Owner checkpoint Section 59 and DB2-L review addendum. Next: define/test only the outer factory acquisition/rollback contract; resources acquired before runtime return belong to that factory, while the worker runner owns cleanup only after a managed runtime is returned. Do not add a close method that closes injected shared connections or activate a production factory. W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; #1358/#455 OPEN / GATED; full PostgreSQL Agent Runtime NON_ACTIVATABLE.

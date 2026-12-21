@@ -26439,3 +26439,11 @@
 - `04ed67fde455` fix(operations): validate complete scope before authorization
 
 <!-- activity-event:push:04ed67fde4556f86efdeae16e0741ff160910c16 -->
+
+## 2026-12-21T21:44:42.459Z — Push to refs/heads/feat/tia-trusted-incident-notification-creation: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `4db3260108ad` fix(operations): bind notification to matching incident identity
+
+<!-- activity-event:push:4db3260108ade98b3128f4e6b3ed07d4bf7afb00 -->

@@ -112,3 +112,14 @@ Use separate labels: Designed / Implemented / Tested / Merged / Operationally Ac
 3. After the required Foundation contracts are accepted, design one dependency-safe PostgreSQL Agent Runtime composition root using the existing adapters; no parallel runtime, duplicate worker launcher or live activation before then.
 4. Close DB2-L/#1358 only with evidence for production-reachable composition, ownership, recovery, audit and restore semantics; then re-evaluate #455.
 5. Keep dashboard work at backend integration/verification level until the operating capabilities are real and accepted.
+
+
+## 11. Foundation PostgreSQL typed-audit gap review — 21 December 2026
+
+- Revalidated live `main` at `319713e4a9b745f22c1e50e9f715857eb292c2d1`.
+- Added `docs/implementation/TIA_FOUNDATION_POSTGRES_TYPED_AUDIT_PORT_GAP_REVIEW_2026-12-21.md` as a source-grounded comparison of the new `FoundationAuditAppendPort`, existing PostgreSQL legacy `AuditEvent` store, SQLite reference adapter and TIA `FoundationRegistryToolAuditSink`.
+- Finding: `PostgreSQLFoundationAuditStore` exposes legacy `append_audit_once` / `lookup_audit_event` over the legacy `audit_events` shape; it does not implement `FoundationAuditAppendPort`. The new SQLite adapter writes a separate `foundation_audit_contract_events` table and is not the authoritative Foundation audit store.
+- Finding: TIA `FoundationRegistryToolAuditSink` still emits a fresh UUID per call, collapses scope into one `scope_key`, stores metadata in free-form `reason`, and returns no typed receipt or exact read-back.
+- **No runtime/schema change made:** EC-08 producer identity, transition/event mapping, immutable projection, actor/scope mapping, D01 UNKNOWN handling and cross-domain API/UoW acceptance remain open. FND-074 Company Factory identity decisions are not generalized to TIA ToolBroker.
+- **Next safe work:** finish the EC-08 producer-specific D02 decision set, reconcile D04/D05/D01, obtain Foundation + Architecture/Security acceptance, then implement one adapter against the authoritative Foundation audit system of record with exact PostgreSQL conformance/recovery tests.
+- #521, #1358 and #455 remain OPEN / gated; no production activation or readiness claim.

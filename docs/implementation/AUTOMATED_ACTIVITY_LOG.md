@@ -1093,3 +1093,11 @@
 - `ea4662a3f283` fix(tia): validate PostgreSQL projection service ports
 
 <!-- activity-event:push:ea4662a3f283c887c74ef5012c23b1ab762f1b10 -->
+
+## 2026-12-21T23:07:42.842Z — Push to refs/heads/feat/tia-postgres-incident-projection-composition: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f9017bec6a92` test(tia): reject unmapped incident notification queues
+
+<!-- activity-event:push:f9017bec6a9288228a9d551a8260d7832018f40b -->

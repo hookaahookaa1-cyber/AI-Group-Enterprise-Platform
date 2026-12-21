@@ -59,6 +59,32 @@ class FakeD03ReadPort:
         ),))
 
 
+    def read_approved_source(
+        self, context, *, scope, source_id, expected_source_version, purpose, correlation_id,
+    ):
+        self.calls.append(("approved-source-policy", {
+            "scope": scope, "source_id": source_id,
+            "expected_source_version": expected_source_version,
+            "purpose": purpose, "correlation_id": correlation_id,
+        }))
+        return self._page((ApprovedSourceRetrievalMetadata(
+            source_id=source_id,
+            source_version=expected_source_version,
+            scope=scope,
+            source_locator="https://registry.example/entity",
+            retrieval_mode="automated_http_v1",
+            rate_limit_per_minute=10,
+            permitted_use="public research",
+            terms_ref="terms://v1",
+            license_ref="license://v1",
+            access_policy_ref="access://v1",
+            robots_policy_ref="robots://v1",
+            trust_tier="tier_1",
+            reviewed_by="EMP-1",
+            reviewed_at="2026-12-11T10:00:00Z",
+            owner_approval_ref="approval-1",
+        ),))
+
     def read_source_retrieval_grant(self, context, *, grant_id, source_id,
                                     source_version, scope, purpose, correlation_id):
         self.calls.append(("retrieval-grant", {

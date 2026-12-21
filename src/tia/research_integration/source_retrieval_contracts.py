@@ -246,6 +246,7 @@ class AuthorizedHTTPRetrieval:
 
 
 def build_authorized_http_retrieval(
+    metadata: "ApprovedSourceRetrievalMetadata",
     grant: SourceRetrievalAuthorizationGrant,
     *,
     source_id: str,
@@ -255,27 +256,27 @@ def build_authorized_http_retrieval(
     request_url: str,
     now: str,
 ) -> AuthorizedHTTPRetrieval:
-    """Evaluate the D03-issued grant and return transport-enforceable authority.
-
-    Grant issuance is the D03 boundary for an approved, automated source. The
-    consumer does not reconstruct source approval from caller-supplied metadata.
-    """
-    result = evaluate_source_retrieval_authorization(
-        grant,
-        source_id=source_id,
-        source_version=source_version,
-        scope=scope,
+    """Evaluate exact D03 source metadata plus grant into transport authority."""
+    if (
+        metadata.source_id != source_id
+        or metadata.source_version != source_version
+        or metadata.scope != scope
+    ):
+        raise PermissionError("D03 approved-source metadata does not match requested identity and scope")
+    disposition = require_automated_fetch_authorization(
+        metadata,
+        grant=grant,
         purpose=purpose,
         request_url=request_url,
         now=now,
     )
-    if result is not RetrievalAuthorizationDisposition.AUTHORIZED:
-        raise PermissionError(f"D03 retrieval grant is not authorized: {result.value}")
+    if disposition is not RetrievalAuthorizationDisposition.AUTHORIZED:
+        raise PermissionError(f"D03 automated retrieval is not authorized: {disposition.value}")
     profile = AutomatedHTTPRetrievalProfileV1
     return AuthorizedHTTPRetrieval(
-        source_id=grant.source_id,
-        source_version=grant.source_version,
-        scope=grant.scope,
+        source_id=metadata.source_id,
+        source_version=metadata.source_version,
+        scope=metadata.scope,
         grant_id=grant.grant_id,
         purpose=purpose,
         origin=f"{urlsplit(grant.origin).scheme}://{urlsplit(grant.origin).netloc}",
@@ -286,7 +287,9 @@ def build_authorized_http_retrieval(
         max_redirects=profile.MAX_REDIRECTS,
         max_url_length=profile.MAX_URL_LENGTH,
         max_concurrency_per_source=profile.MAX_CONCURRENCY_PER_SOURCE,
-        max_requests_per_minute=profile.MAX_REQUESTS_PER_MINUTE,
+        max_requests_per_minute=min(
+            metadata.rate_limit_per_minute, profile.MAX_REQUESTS_PER_MINUTE,
+        ),
         allowed_content_types=profile.ALLOWED_CONTENT_TYPES,
     )
 

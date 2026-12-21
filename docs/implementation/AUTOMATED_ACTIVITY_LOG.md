@@ -17545,3 +17545,11 @@
 - `e5e438dc0524` TIA: allow routed executor to use shared guard protocol
 
 <!-- activity-event:push:e5e438dc0524c8589a15d43047feaad98aa83821 -->
+
+## 2026-12-21T03:00:07.957Z — Push to refs/heads/tia/provider-neutral-model-usage-guard-port: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `18d1b1a3394c` TIA: verify PostgreSQL usage guard executor binding
+
+<!-- activity-event:push:18d1b1a3394cde94ca1b61029cd5c8b97fe11616 -->

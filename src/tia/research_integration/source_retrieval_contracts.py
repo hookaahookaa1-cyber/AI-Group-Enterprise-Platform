@@ -175,26 +175,36 @@ class AuthorizedHTTPRetrieval:
 
 
 def build_authorized_http_retrieval(
-    metadata: "ApprovedSourceRetrievalMetadata",
-    *,
     grant: SourceRetrievalAuthorizationGrant,
+    *,
     purpose: str,
     request_url: str,
     now: str,
 ) -> AuthorizedHTTPRetrieval:
-    """Evaluate the authoritative D03 grant and return transport-enforceable authority."""
-    require_automated_fetch_authorization(
-        metadata, grant=grant, purpose=purpose, request_url=request_url, now=now,
+    """Evaluate the D03-issued grant and return transport-enforceable authority.
+
+    Grant issuance is the D03 boundary for an approved, automated source. The
+    consumer does not reconstruct source approval from caller-supplied metadata.
+    """
+    result = evaluate_source_retrieval_authorization(
+        grant,
+        source_id=grant.source_id,
+        source_version=grant.source_version,
+        scope=grant.scope,
+        purpose=purpose,
+        request_url=request_url,
+        now=now,
     )
+    if result is not RetrievalAuthorizationDisposition.AUTHORIZED:
+        raise PermissionError(f"D03 retrieval grant is not authorized: {result.value}")
     profile = AutomatedHTTPRetrievalProfileV1
-    origin = f"https://{urlsplit(grant.origin).hostname}"
     return AuthorizedHTTPRetrieval(
-        source_id=metadata.source_id,
-        source_version=metadata.source_version,
-        scope=metadata.scope,
+        source_id=grant.source_id,
+        source_version=grant.source_version,
+        scope=grant.scope,
         grant_id=grant.grant_id,
         purpose=purpose,
-        origin=origin,
+        origin=grant.origin,
         path_prefix=grant.path_prefix,
         expires_at=grant.expires_at,
         timeout_seconds=profile.TIMEOUT_SECONDS,
@@ -202,7 +212,7 @@ def build_authorized_http_retrieval(
         max_redirects=profile.MAX_REDIRECTS,
         max_url_length=profile.MAX_URL_LENGTH,
         max_concurrency_per_source=profile.MAX_CONCURRENCY_PER_SOURCE,
-        max_requests_per_minute=min(metadata.rate_limit_per_minute, profile.MAX_REQUESTS_PER_MINUTE),
+        max_requests_per_minute=profile.MAX_REQUESTS_PER_MINUTE,
         allowed_content_types=profile.ALLOWED_CONTENT_TYPES,
     )
 

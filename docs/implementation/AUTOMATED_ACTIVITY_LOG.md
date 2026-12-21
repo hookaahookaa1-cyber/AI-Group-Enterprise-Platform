@@ -24129,3 +24129,11 @@
 - `d74f28467dc0` test(tia): migrate website retrieval fixtures to typed authorization
 
 <!-- activity-event:push:d74f28467dc099dd865419921a9e0042209ddc4d -->
+
+## 2026-12-21T19:28:47.583Z — Push to refs/heads/feat/tia-d03-authorized-fetch-context-v1: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `e64e8512e1b8` fix(tia): canonicalize grant origin in transport authority
+
+<!-- activity-event:push:e64e8512e1b81dacb2aa439511f45d4a4ebebc3d -->

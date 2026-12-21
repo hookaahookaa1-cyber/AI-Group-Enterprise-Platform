@@ -18090,3 +18090,11 @@
 - `9512a81c9b40` docs(tia): refresh execution checkpoint after worker integration
 
 <!-- activity-event:push:9512a81c9b407671a4dd58da78972b312165df68 -->
+
+## 2026-12-21T03:31:42.497Z — Push to refs/heads/docs/tia-agent-sqlite-classification-and-checkpoint-2026-12-21: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `56d02a6fd75d` docs(tia): classify direct SQLite Agent runtime modules
+
+<!-- activity-event:push:56d02a6fd75d7c1b31f0b65832d7aabd2bbb7489 -->

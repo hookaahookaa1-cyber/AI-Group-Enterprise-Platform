@@ -18833,3 +18833,14 @@
 - `664aabfdef4c` docs(tia): record merged EC-08 cross-domain acceptance package
 
 <!-- activity-event:push:664aabfdef4c6bde98ee7b49e8b031581f8d30c0 -->
+
+## 2026-12-21T05:12:13.231Z — PR #1831 closed: docs(tia): consolidate EC-08 cross-domain acceptance gates
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 3102caf96f10742fc75642a93716dcd242331909
+- Base: main
+- Merged: true
+- Merge commit: efe982a1701f6b7e34d24248ccec7b24d525844b
+
+<!-- activity-event:pull_request:closed:5945561236:3102caf96f10742fc75642a93716dcd242331909 -->

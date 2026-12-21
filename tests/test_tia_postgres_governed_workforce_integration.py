@@ -74,6 +74,7 @@ class PostgreSQLGovernedWorkforceTaskClaimIntegrationTests(unittest.TestCase):
         self.connection.execute(Path("db/migrations/tia/0013_create_tia_agent_tasks.sql").read_text())
         self.connection.execute(Path("db/migrations/tia/0014_create_tia_model_invocations.sql").read_text())
         self.connection.execute(Path("db/migrations/tia/0015_create_tia_model_usage_guard.sql").read_text())
+        self.connection.execute(Path("db/migrations/tia/0016_fnd079_audit_outbox_quarantine_and_immutability.sql").read_text())
         self.connection.commit()
 
         self.now = datetime.now(timezone.utc)

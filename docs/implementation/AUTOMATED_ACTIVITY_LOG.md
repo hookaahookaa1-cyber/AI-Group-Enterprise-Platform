@@ -22979,3 +22979,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:50857456453:1:success -->
+
+## 2026-12-21T17:25:54.042Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `826567f1a6e8` fix(tia): preserve worker failures when cleanup fails (#1885)
+
+<!-- activity-event:push:826567f1a6e8bf3d12b7438a9294d7c93ba479b1 -->

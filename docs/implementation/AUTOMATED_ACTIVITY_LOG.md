@@ -853,3 +853,11 @@
 - `4c6070b3027d` feat(platform): export PostgreSQL incident and inbox adapters
 
 <!-- activity-event:push:4c6070b3027d98b2bac141a9f6060e3c5ea535be -->
+
+## 2026-12-21T22:52:52.113Z — Push to refs/heads/feat/platform-postgres-incident-notification-stores: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `61ff5e25a25a` ci(platform): include TIA incident projection regressions
+
+<!-- activity-event:push:61ff5e25a25a9e817026cd832509d4d8e29c95d5 -->

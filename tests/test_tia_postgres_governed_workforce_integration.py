@@ -38,7 +38,7 @@ from tia.agents.model_routing import (
     ConfiguredModelRouter, DataClassification, ModelRoute, ModelTarget, ModelTier,
 )
 from tia.agents.model_runtime import DEFAULT_PROMPTS, ModelResponse, ValidatedAgentOutput
-from tia.agents.model_usage_governance import ModelUsagePolicy, ModelUsageReservationStatus
+from tia.agents.model_usage_governance import ModelUsagePolicy, ModelUsageReservationNotFound, ModelUsageReservationStatus
 from tia.agents.recovery import AgentEffectClass, AgentExecutionPolicy
 from tia.agents.workforce_candidates import (
     FoundationExactWorkforceAssignmentVerifier,
@@ -782,7 +782,8 @@ class PostgreSQLGovernedWorkforceTaskClaimIntegrationTests(unittest.TestCase):
         self.assertEqual(adapter.calls, 0)
         self.assertEqual(len(attempts), 1)
         self.assertEqual(attempts[0].status, "failed_before_execution")
-        self.assertIsNone(usage_guard.get_reservation(attempts[0].attempt_id, business_id=BUSINESS))
+        with self.assertRaises(ModelUsageReservationNotFound):
+            usage_guard.get_reservation(attempts[0].attempt_id, business_id=BUSINESS)
         snapshot = usage_guard.snapshot(policy.policy_id, business_id=BUSINESS)
         self.assertEqual(snapshot.invocations_committed, 1)
         self.assertEqual(snapshot.invocations_remaining, 0)

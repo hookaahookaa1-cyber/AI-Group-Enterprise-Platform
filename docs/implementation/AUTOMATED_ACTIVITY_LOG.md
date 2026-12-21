@@ -25195,3 +25195,14 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:feat/tia-d03-explicit-source-activation-gate-final:1df8dd64196e2474fb58c28941e9f1420a2b0400 -->
+
+## 2026-12-21T19:46:33.640Z — PR #1900 opened: fix(tia): gate D03 automated HTTP behind explicit source activation
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 1df8dd64196e2474fb58c28941e9f1420a2b0400
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5959565430:1df8dd64196e2474fb58c28941e9f1420a2b0400 -->

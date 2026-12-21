@@ -23014,3 +23014,11 @@
 - `a683cdfd3539` docs(tia): record worker cleanup error precedence
 
 <!-- activity-event:push:a683cdfd3539e4d0a262ec94ae0ac438a3bee9db -->
+
+## 2026-12-21T17:26:21.985Z — Push to refs/heads/docs/tia-worker-cleanup-precedence-handover-2026-12-21: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ac51a5d415f4` docs(tia): update quick start for cleanup precedence
+
+<!-- activity-event:push:ac51a5d415f49c1c88f9aa48d16b54698aa34e32 -->

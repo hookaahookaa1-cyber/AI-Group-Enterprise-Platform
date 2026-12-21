@@ -16,7 +16,7 @@ from tia.agents.model_usage_governance import (
     ModelUsageQuotaExceeded, ModelUsageReservationStatus,
 )
 from tia.agents.postgres_model_invocation_ledger import PostgreSQLModelInvocationLedger
-from tia.agents.model_provider_registry import RoutedLLMRoleExecutor
+from tia.agents.model_provider_registry import RoutedLLMRoleExecutor, _TargetBoundAdapter
 from tia.agents.postgres_model_usage_governance import PostgreSQLModelUsageGuard
 
 
@@ -167,6 +167,61 @@ class PostgreSQLModelUsageGuardTests(unittest.TestCase):
                 )
         finally:
             other_connection.close()
+
+    def test_target_bound_adapter_uses_postgres_guard_for_release_and_unknown_outcome(self):
+        ledger = PostgreSQLModelInvocationLedger(self.connection)
+        identity = {
+            "policy_id": "POLICY-A",
+            "group_id": "GROUP-1",
+            "company_id": "COMPANY-1",
+            "business_id": "BUSINESS-A",
+            "provider_id": "local-runtime",
+            "model_id": "model-small",
+            "target_tier": "local",
+            "task_id": "TASK-1",
+            "correlation_id": "corr-1",
+            "actor_role_id": "researcher",
+            "target_id": "local-target",
+            "contract_version": "v1",
+        }
+
+        pre_entry = _TargetBoundAdapter(
+            object(), object(), ledger=ledger, attempt_id="attempt-pre-entry",
+            task_idempotency_key="task-key-pre-entry", pending_tasks=set(),
+            model_usage_guard=self.guard, model_usage_identity=identity,
+        )
+        pre_entry._reserve_model_usage()
+        reserved = self.guard.get_reservation(
+            "attempt-pre-entry", business_id="BUSINESS-A",
+        )
+        self.assertEqual(reserved.status, ModelUsageReservationStatus.RESERVED)
+        self.assertIsNone(pre_entry._finish_model_usage(
+            confirmed_not_executed=True, failure_code="ADAPTER_NOT_ENTERED",
+        ))
+        released = self.guard.get_reservation(
+            "attempt-pre-entry", business_id="BUSINESS-A",
+        )
+        self.assertEqual(released.status, ModelUsageReservationStatus.RELEASED)
+
+        uncertain = _TargetBoundAdapter(
+            object(), object(), ledger=ledger, attempt_id="attempt-uncertain",
+            task_idempotency_key="task-key-uncertain", pending_tasks=set(),
+            model_usage_guard=self.guard, model_usage_identity=identity,
+        )
+        uncertain._reserve_model_usage()
+        self.assertIsNone(uncertain._finish_model_usage(
+            confirmed_not_executed=False, failure_code="PROVIDER_TIMEOUT",
+            provider_request_id="provider-request-uncertain",
+        ))
+        stored = self.guard.get_reservation(
+            "attempt-uncertain", business_id="BUSINESS-A",
+        )
+        self.assertEqual(stored.status, ModelUsageReservationStatus.OUTCOME_UNCERTAIN)
+        self.assertEqual(stored.provider_request_id, "provider-request-uncertain")
+        self.assertEqual(
+            self.guard.snapshot("POLICY-A", business_id="BUSINESS-A").invocations_committed,
+            1,
+        )
 
     def test_event_history_is_append_only(self):
         item = self.reserve()

@@ -1,3 +1,4 @@
+from tia.website_intelligence.postgres_retrieval_limiter import InMemoryRetrievalReservationLimiter
 """HTTP acceptance tests for authenticated TIA trade-request routes."""
 from contextlib import contextmanager
 import sqlite3
@@ -264,6 +265,7 @@ class TIARequestApiTests(unittest.TestCase):
             resolver=lambda _host: ("93.184.216.34",),
             automated_retrieval_enabled=True,
             activated_source_ids={"SRC-API-1"},
+            retrieval_limiter=InMemoryRetrievalReservationLimiter(),
         )
         self.website_fetcher._request_once = lambda url, ip, *, deadline: (
             200,

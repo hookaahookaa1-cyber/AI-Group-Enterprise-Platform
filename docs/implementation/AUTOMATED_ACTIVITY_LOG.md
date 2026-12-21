@@ -1204,3 +1204,14 @@
 - `ff4f42da6f4e` fix(tia): guard incomplete PostgreSQL projection dataclasses
 
 <!-- activity-event:push:ff4f42da6f4e5486533fd55bb1958a0cf5ff0146 -->
+
+## 2026-12-21T23:10:33.749Z — PR #1921 synchronize: feat(tia): wire PostgreSQL incident recovery into worker runtime
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: ff4f42da6f4e5486533fd55bb1958a0cf5ff0146
+- Base: main
+- Merged: false
+- Merge commit: a17cf4237492da757bb9da832082b1c742c46d29
+
+<!-- activity-event:pull_request:synchronize:5962911092:ff4f42da6f4e5486533fd55bb1958a0cf5ff0146 -->

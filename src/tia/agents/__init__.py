@@ -50,6 +50,11 @@ from .incident_projection_recovery import (
     TIAIncidentProjectionRecoveryReport, TIAIncidentProjectionRecoveryWorker,
 )
 from .incident_projection_context import TIAReconciliationCaseExecutionContextResolver
+from .incident_projection_scope import (
+    TIAFoundationIncidentProjectionScopeProvider,
+    TIAIncidentProjectionRecoveryRun,
+    TIAIncidentProjectionRecoveryRunner,
+)
 from .reconciliation import (
     CoordinatedResolution, NoExecutionEvidence, ProviderResultEvidence,
     ReconciliationAction, ReconciliationCase, ReconciliationDenied,
@@ -93,6 +98,8 @@ __all__ = [
     "TIAIncidentProjection", "TIAIncidentProjectionError", "TIAReconciliationIncidentProjector",
     "TIAIncidentProjectionRecoveryReport", "TIAIncidentProjectionRecoveryWorker",
     "TIAReconciliationCaseExecutionContextResolver",
+    "TIAFoundationIncidentProjectionScopeProvider",
+    "TIAIncidentProjectionRecoveryRun", "TIAIncidentProjectionRecoveryRunner",
     "ReconciliationStoreConflict", "SQLiteTIAReconciliationStore",
     "CoordinatedResolution", "NoExecutionEvidence", "ProviderResultEvidence",
     "ReconciliationAction", "ReconciliationCase", "ReconciliationDenied",

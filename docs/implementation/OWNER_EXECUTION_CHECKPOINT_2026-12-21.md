@@ -1,9 +1,9 @@
 # TIA Owner Execution Checkpoint — 21 December 2026
 
-**Snapshot:** 21 December 2026, refreshed after PR #1848 composed FND-079 relay integration  
+**Snapshot:** 21 December 2026, refreshed after PR #1851 composed relay recovery and quarantine integration  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
 **Default branch:** `main`  
-**Verified main HEAD:** `25300138f518dd63d3dc774e97cefe54dacdbbe6`  
+**Verified main HEAD:** `6787253bfdae6a2434c04115be652e574c554ed7`  
 **Authority:** TIA-DEC-2026-12-20-02; TIA-DEC-2026-12-10-01; TIA-DEC-2026-12-20-04; DEC-AUTH-001..004 and other applicable Owner decisions.
 
 ## 1. Resume here first
@@ -352,4 +352,15 @@ Use separate labels: Designed / Implemented / Tested / Merged / Operationally Ac
 - Exact corrected-head checks all succeeded: TIA PostgreSQL Persistence Conformance run `50818389513`; Final Enterprise Batch Acceptance run `50818389649`; TIA DB2-L AST Census run `50818389573`; Project Activity Ledger pull-request run `50818390007` and push run `50818382867`.
 - No live provider/model, real credential, external network, external side effect, ToolBroker or worker process is used. Runtime remains `NON_ACTIVATABLE`; relay delivery remains opt-in and no scheduler is composed.
 - This is integration-test evidence, not D02/D01 operational acceptance. FND-079 append/read-back/recovery and UNKNOWN/conflict/quarantine ownership remain subject to their existing cross-domain decisions. EC-08 ToolBroker typed-audit gates remain separate and closed.
-- **Next safe step:** extend the composed-runtime integration with controlled Foundation append-acknowledgement loss and restart/reconstruction, proving exact same-event read-back recovery and no duplicate Foundation event or model invocation. Also retain fail-closed coverage for incomplete/conflicting lookup. Do not add automatic scheduling, production activation or a live worker loop.
+- **Recovery coverage completed in PR #1851:** composed-runtime integration now proves lost Foundation append acknowledgement is recovered by exact same-event read-back without duplicate append, and incomplete read-back quarantines the source outbox without append. Existing component tests continue to cover immutable conflict and other relay failure modes. Do not add automatic scheduling, production activation or a live worker loop.
+
+
+## 32. PR #1851 merged — composed FND-079 relay recovery and quarantine — 21 December 2026
+
+- **PR #1851 merged** as `6787253bfdae6a2434c04115be652e574c554ed7`.
+- Strengthened the composed-runtime PostgreSQL integration with a real Foundation audit store and separate connection. The first append commits but its acknowledgement is deliberately lost; the next relay batch confirms the exact immutable Foundation event and acknowledges the source outbox without a duplicate append.
+- A second composed-runtime case returns an incomplete Foundation exact lookup. The relay quarantines the source row with `FOUNDATION_READBACK_INCOMPLETE`; no append is attempted and no Foundation event is fabricated.
+- Exact-head checks all succeeded: TIA PostgreSQL Persistence Conformance `50818736647`; Final Enterprise Batch Acceptance `50818736839`; TIA DB2-L AST Census `50818736639`; Project Activity Ledger `50818736683`.
+- Existing FND-079 component tests continue to cover immutable conflict and append-or-confirm edge cases. The new tests prove the composed runtime preserves lost-ack recovery and incomplete-readback fail-closed behavior.
+- No live provider/model, real credential, external network, external side effect, ToolBroker, scheduler or production worker loop is used. Runtime remains `NON_ACTIVATABLE`; relay delivery remains opt-in. EC-08 ToolBroker typed-audit gates remain separate and closed.
+- **Next safe step:** reconcile the newly merged runtime and relay work with the broader W1/DB2-L production readiness gates (#1358/#455/#521), then plan an Owner-reviewed activation proposal only after the remaining operational and domain-owner decisions are accepted. Do not activate or deploy from this engineering evidence alone.

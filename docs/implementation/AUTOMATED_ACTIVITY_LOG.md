@@ -797,3 +797,11 @@
 - `d52bfc8670a3` fix(platform): correct PostgreSQL inbox query strings
 
 <!-- activity-event:push:d52bfc8670a326f5f65574a6313e57457ca573a0 -->
+
+## 2026-12-21T22:49:39.646Z — Push to refs/heads/feat/platform-postgres-incident-notification-stores: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `5e81dcb7be34` feat(platform): add PostgreSQL notification inbox adapter
+
+<!-- activity-event:push:5e81dcb7be34d25ee885f3194ea4ba456133308d -->

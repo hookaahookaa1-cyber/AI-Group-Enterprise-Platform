@@ -1144,3 +1144,14 @@
 - `83e93f77fbdb` fix(tia): fail closed on manually assembled recovery components
 
 <!-- activity-event:push:83e93f77fbdbacfbdb0f3880655df2ffbb677fb0 -->
+
+## 2026-12-21T23:09:46.326Z — PR #1921 synchronize: feat(tia): wire PostgreSQL incident recovery into worker runtime
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 83e93f77fbdbacfbdb0f3880655df2ffbb677fb0
+- Base: main
+- Merged: false
+- Merge commit: e6b1bc1040a75500a74e48f319d8f9f637c38f14
+
+<!-- activity-event:pull_request:synchronize:5962911092:83e93f77fbdbacfbdb0f3880655df2ffbb677fb0 -->

@@ -23160,3 +23160,11 @@
 - `ea77f2512a20` docs(tia): document cleanup-only failure evidence
 
 <!-- activity-event:push:ea77f2512a2089a72ab1577a3de5db5ece0db823 -->
+
+## 2026-12-21T17:29:13.827Z — Push to refs/heads/docs/tia-cleanup-only-failure-handover-2026-12-21: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `66b5cb5ed87a` docs(tia): update quick start with cleanup-only test
+
+<!-- activity-event:push:66b5cb5ed87a1f14b18cfd02cd433c8eb5b70eb2 -->

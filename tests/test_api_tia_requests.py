@@ -1192,6 +1192,23 @@ class TIARequestApiTests(unittest.TestCase):
         self.assertEqual(counterparty.roles, candidate.roles)
         self.assertIn(("tia.counterparty.create", False), self.foundation.authorization_checks)
         self.assertTrue(all(not in_transaction for _, in_transaction in self.foundation.authorization_checks))
+        inspection_context = self.foundation.resume_session("s" * 32)
+        disposition = self.tia.evaluate_d03_source_retrieval_authorization_as(
+            inspection_context, request_id=request_id, business_id="BUS-TIA",
+            grant_id="GRANT-WEB-1", source_id="SRC-API-1", source_version=4,
+            purpose="tia.website.inspect", correlation_id="api-test-auth-check",
+            request_url=counterparty.website_url,
+            now="2026-12-21T21:00:00Z",
+        )
+        self.assertEqual(disposition.value, "authorized")
+        try:
+            self.tia.inspect_counterparty_website_as(
+                inspection_context, counterparty_id=counterparty_id,
+                business_id="BUS-TIA", grant_id="GRANT-WEB-1",
+                source_id="SRC-API-1", source_version=4, adapter=None,
+            )
+        except Exception as exc:
+            self.fail(f"direct website inspection failed: {type(exc).__name__}: {exc}")
         inspected = self.client.post(
             f"/api/v1/tia/counterparties/{counterparty_id}/website-inspection",
             params={"business_id": "BUS-TIA"},

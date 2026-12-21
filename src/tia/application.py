@@ -718,6 +718,9 @@ class TIAApplication:
                     raise TIAResearchIntegrationError("Exact D03 retrieval grant was not found")
                 return build_authorized_http_retrieval(
                     grant,
+                    source_id=source_id,
+                    source_version=source_version,
+                    scope=counterparty.scope,
                     purpose=TIA_WEBSITE_INSPECTION_PURPOSE,
                     request_url=counterparty.website_url,
                     now=datetime.now(timezone.utc).isoformat(),

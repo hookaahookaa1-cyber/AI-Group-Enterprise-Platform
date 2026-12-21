@@ -105,7 +105,11 @@ class WebsiteInspectionTests(unittest.TestCase):
     def setUp(self):
         self.connection = sqlite3.connect(":memory:")
         self.repository = SQLiteTIAEvidenceRepository(self.connection)
-        self.fetcher = PinnedWebsiteHTTPFetcher(resolver=lambda _host: ("93.184.216.34",))
+        self.fetcher = PinnedWebsiteHTTPFetcher(
+            resolver=lambda _host: ("93.184.216.34",),
+            automated_retrieval_enabled=True,
+            activated_source_ids={"SRC-TEST"},
+        )
         self.fetcher._request_once = lambda url, ip, *, deadline: (
             200, {"content-type": "text/html"}, b"<html>safe</html>",
         )

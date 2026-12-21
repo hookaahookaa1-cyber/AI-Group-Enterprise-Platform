@@ -185,7 +185,7 @@ class PostgreSQLAgentTaskStoreTests(unittest.TestCase):
 
         worker = TIAAgentTaskWorker(
             self.store, authorizer=Authorizer(), executor=Executor(),
-            clock=lambda: self.now,
+            clock=lambda: self.now + timedelta(seconds=1),
         )
         result = asyncio.run(worker.run_once(
             worker_id="EMP-SUPERVISOR",

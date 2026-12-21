@@ -92,75 +92,145 @@ class TIABusinessPostgresMigrationTests(unittest.TestCase):
 
 
     def test_rls_default_denies_non_owner_role_without_policy(self):
-        """Characterize PostgreSQL's default-deny behavior; do not create a policy."""
-        # Each test receives a fresh schema; prepare the TIA tables explicitly.
+        """Characterize default-deny on every TIA business table without adding policies."""
+        from psycopg import sql
+
+        business_tables = (
+            "tia_trade_requests",
+            "tia_counterparties",
+            "tia_discovery_candidates",
+            "tia_source_evidence",
+            "tia_claim_assessments",
+            "tia_supplier_offers",
+            "tia_rfq_drafts",
+            "tia_commercial_analyses",
+            "tia_offer_risk_reviews",
+            "tia_reports",
+            "tia_operational_assessments",
+            "tia_d03_research_project_links",
+            "tia_verification_checks",
+        )
+
+        def insert_probe_row(connection, table, suffix):
+            """Insert one minimally populated synthetic row using the table's declared columns."""
+            with connection.cursor() as cur:
+                cur.execute(
+                    """
+                    SELECT column_name, data_type, is_nullable, column_default
+                      FROM information_schema.columns
+                     WHERE table_schema = %s AND table_name = %s
+                     ORDER BY ordinal_position
+                    """,
+                    (self.schema, table),
+                )
+                metadata = cur.fetchall()
+
+            columns = []
+            values = []
+            for column, data_type, nullable, default in metadata:
+                if nullable == "YES" or default is not None:
+                    continue
+                columns.append(column)
+                if column == "group_id":
+                    value = "GRP-RLS-PROBE"
+                elif column == "company_id":
+                    value = "COMP-RLS-PROBE"
+                elif column == "business_id":
+                    value = "BUS-RLS-PROBE"
+                elif column == "record_json":
+                    value = "{}"
+                elif column.endswith("_version") or column == "version":
+                    value = 1
+                elif data_type in ("smallint", "integer", "bigint"):
+                    value = 1
+                elif data_type == "boolean":
+                    value = True
+                else:
+                    value = f"RLS-{table}-{column}-{suffix}"
+                values.append(value)
+
+            if not columns:
+                raise AssertionError(f"No required columns discovered for {table}")
+            statement = sql.SQL("INSERT INTO {} ({}) VALUES ({})").format(
+                sql.Identifier(table),
+                sql.SQL(", ").join([sql.Identifier(column) for column in columns]),
+                sql.SQL(", ").join([sql.Placeholder() for _ in columns]),
+            )
+            with connection.cursor() as cur:
+                cur.execute(statement, values)
+
+        # Every test receives a fresh schema; prepare the complete ordered plan.
         apply_tia_business_postgres_migrations(self.connection)
         self.connection.commit()
 
         role = "tia_rls_probe_" + uuid4().hex
         probe = None
-        self.connection.execute(f'CREATE ROLE "{role}" NOLOGIN')
+        self.connection.execute(sql.SQL("CREATE ROLE {} NOLOGIN").format(sql.Identifier(role)))
         self.connection.execute(
-            f'GRANT USAGE ON SCHEMA "{self.schema}" TO "{role}"'
+            sql.SQL("GRANT USAGE ON SCHEMA {} TO {}").format(
+                sql.Identifier(self.schema), sql.Identifier(role),
+            )
         )
         self.connection.execute(
-            f'GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE tia_trade_requests TO "{role}"'
+            sql.SQL("GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE {} TO {}").format(
+                sql.SQL(", ").join([sql.Identifier(table) for table in business_tables]),
+                sql.Identifier(role),
+            )
         )
-        self.connection.execute(
-            """
-            INSERT INTO tia_trade_requests
-                (request_id, group_id, company_id, business_id, status, version, record_json)
-            VALUES (%s, %s, %s, %s, %s, %s, %s)
-            """,
-            ("REQ-RLS-PROBE", "GRP-001", "CO-001", "BUS-001", "draft", 1, "{}"),
-        )
+        for table in business_tables:
+            insert_probe_row(self.connection, table, "OWNER")
         self.connection.commit()
 
         try:
             with self.connection.cursor() as cur:
                 cur.execute(
-                    "SELECT COUNT(*) FROM pg_policies "
-                    "WHERE schemaname = %s AND tablename = 'tia_trade_requests'",
-                    (self.schema,),
+                    """
+                    SELECT c.relname, c.relrowsecurity, COUNT(p.policyname)
+                      FROM pg_class c
+                      JOIN pg_namespace n ON n.oid = c.relnamespace
+                      LEFT JOIN pg_policies p
+                        ON p.schemaname = n.nspname AND p.tablename = c.relname
+                     WHERE n.nspname = %s AND c.relname = ANY(%s)
+                     GROUP BY c.relname, c.relrowsecurity
+                    """,
+                    (self.schema, list(business_tables)),
                 )
-                self.assertEqual(cur.fetchone()[0], 0)
+                catalog = {name: (rls_enabled, policy_count) for name, rls_enabled, policy_count in cur.fetchall()}
+            self.assertEqual(set(catalog), set(business_tables))
+            self.assertTrue(all(rls_enabled for rls_enabled, _ in catalog.values()))
+            self.assertTrue(all(policy_count == 0 for _, policy_count in catalog.values()))
 
             probe = psycopg.connect(DSN)
-            probe.execute(f'SET search_path TO "{self.schema}"')
+            probe.execute(sql.SQL("SET search_path TO {}").format(sql.Identifier(self.schema)))
             probe.commit()
-            probe.execute(f'SET ROLE "{role}"')
+            probe.execute(sql.SQL("SET ROLE {}").format(sql.Identifier(role)))
             probe.commit()
 
-            self.assertEqual(
-                probe.execute(
-                    "SELECT COUNT(*) FROM tia_trade_requests "
-                    "WHERE request_id = 'REQ-RLS-PROBE'"
-                ).fetchone()[0],
-                0,
-                "a non-owner role with table SELECT privilege must not see rows without an RLS policy",
-            )
-            self.assertEqual(
-                probe.execute(
-                    "UPDATE tia_trade_requests SET status = 'closed' "
-                    "WHERE request_id = 'REQ-RLS-PROBE'"
-                ).rowcount,
-                0,
-            )
-            self.assertEqual(
-                probe.execute(
-                    "DELETE FROM tia_trade_requests WHERE request_id = 'REQ-RLS-PROBE'"
-                ).rowcount,
-                0,
-            )
-            with self.assertRaises(psycopg.errors.InsufficientPrivilege):
-                probe.execute(
-                    """
-                    INSERT INTO tia_trade_requests
-                        (request_id, group_id, company_id, business_id, status, version, record_json)
-                    VALUES ('REQ-RLS-DENIED', 'GRP-001', 'CO-001', 'BUS-001', 'draft', 1, '{}')
-                    """
-                )
-            probe.rollback()
+            for table in business_tables:
+                with self.subTest(table=table):
+                    self.assertEqual(
+                        probe.execute(
+                            sql.SQL("SELECT COUNT(*) FROM {}").format(sql.Identifier(table))
+                        ).fetchone()[0],
+                        0,
+                        f"non-owner role must not see the owner-seeded row in {table} without a policy",
+                    )
+                    self.assertEqual(
+                        probe.execute(
+                            sql.SQL("UPDATE {} SET business_id = business_id").format(sql.Identifier(table))
+                        ).rowcount,
+                        0,
+                    )
+                    self.assertEqual(
+                        probe.execute(
+                            sql.SQL("DELETE FROM {}").format(sql.Identifier(table))
+                        ).rowcount,
+                        0,
+                    )
+                    with self.assertRaises(psycopg.errors.InsufficientPrivilege):
+                        insert_probe_row(probe, table, "DENIED")
+                    probe.rollback()
+
             probe.execute("RESET ROLE")
             probe.commit()
         finally:
@@ -168,22 +238,28 @@ class TIABusinessPostgresMigrationTests(unittest.TestCase):
                 probe.close()
             self.connection.rollback()
             self.connection.execute(
-                f'REVOKE ALL PRIVILEGES ON TABLE tia_trade_requests FROM "{role}"'
+                sql.SQL("REVOKE ALL PRIVILEGES ON ALL TABLES IN SCHEMA {} FROM {}").format(
+                    sql.Identifier(self.schema), sql.Identifier(role),
+                )
             )
             self.connection.execute(
-                f'REVOKE ALL PRIVILEGES ON SCHEMA "{self.schema}" FROM "{role}"'
+                sql.SQL("REVOKE ALL PRIVILEGES ON SCHEMA {} FROM {}").format(
+                    sql.Identifier(self.schema), sql.Identifier(role),
+                )
             )
-            self.connection.execute(f'DROP ROLE "{role}"')
+            self.connection.execute(sql.SQL("DROP ROLE {}").format(sql.Identifier(role)))
             self.connection.commit()
 
-        self.assertEqual(
-            self.connection.execute(
-                "SELECT COUNT(*) FROM tia_trade_requests WHERE request_id = %s",
-                ("REQ-RLS-PROBE",),
-            ).fetchone()[0],
-            1,
-            "the table owner should still see its own row, demonstrating the owner bypass case",
-        )
+        # The table owner retains visibility of each seeded row; this is why
+        # the test is a default-deny characterization, not app-role acceptance.
+        for table in business_tables:
+            with self.subTest(owner_table=table):
+                self.assertEqual(
+                    self.connection.execute(
+                        sql.SQL("SELECT COUNT(*) FROM {}").format(sql.Identifier(table))
+                    ).fetchone()[0],
+                    1,
+                )
 
 
 if __name__ == "__main__":

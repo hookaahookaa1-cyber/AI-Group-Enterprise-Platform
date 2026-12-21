@@ -25362,3 +25362,11 @@
 - `8c2287a1d89e` test(tia): remove duplicate limiter fixture argument
 
 <!-- activity-event:push:8c2287a1d89e64e558a187a867ea4aa2ce061678 -->
+
+## 2026-12-21T20:38:26.596Z — Push to refs/heads/feat/tia-shared-retrieval-limiter-v1: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b9519cfd42fb` feat(tia): wire shared PostgreSQL retrieval limiter into opt-in composition
+
+<!-- activity-event:push:b9519cfd42fb1a17b950976e85ad9500d2c5c39c -->

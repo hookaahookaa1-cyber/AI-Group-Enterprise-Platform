@@ -314,6 +314,19 @@ def build_postgres_tia_agent_runtime(
             raise ValueError("incident projector must use the exact PostgreSQL incident registry")
         if getattr(components.projector.notification_service, "inbox", None) is not components.notification_inbox:
             raise ValueError("incident projector must use the exact PostgreSQL notification inbox")
+        incident_service = components.projector.incident_service
+        notification_service = components.projector.notification_service
+        context_verifier = getattr(incident_service, "context_verifier", None)
+        authorizer_port = getattr(incident_service, "authorizer", None)
+        if context_verifier is None or getattr(notification_service, "context_verifier", None) is not context_verifier:
+            raise ValueError("projection services must share the exact Foundation context verifier")
+        if authorizer_port is None or getattr(notification_service, "authorizer", None) is not authorizer_port:
+            raise ValueError("projection services must share the exact Foundation scoped authorizer")
+        membership = getattr(notification_service, "role_membership_verifier", None)
+        if getattr(membership, "assignment_verifier", None) is not workforce_port:
+            raise ValueError("notification queue membership must use the exact Foundation workforce port")
+        if not membership.is_configured_queue(components.projector.recipient_role):
+            raise ValueError("projection recipient role must have an explicit configured queue mapping")
         if components.scope_provider.workforce_port is not workforce_port or components.scope_provider.worker_role_id != components.worker_role_id:
             raise ValueError("incident scope provider must use the exact workforce port and worker role")
         if components.runner.scope_provider is not components.scope_provider or components.runner.recovery_worker is not components.recovery_worker:

@@ -22876,3 +22876,11 @@
 - `3dae747fc709` docs(tia): clarify cancellation and factory cleanup boundary
 
 <!-- activity-event:push:3dae747fc70942ae503ce4ef31f688b262615c69 -->
+
+## 2026-12-21T17:23:08.641Z — Push to refs/heads/docs/tia-worker-cancellation-handover-2026-12-21: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `82e42c4fc46b` docs(tia): update quick start for worker cancellation
+
+<!-- activity-event:push:82e42c4fc46bbb87fbcae20452705d522e7914d7 -->

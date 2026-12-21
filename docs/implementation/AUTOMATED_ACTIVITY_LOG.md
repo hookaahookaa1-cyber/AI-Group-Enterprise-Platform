@@ -22914,3 +22914,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:50857152596:1:success -->
+
+## 2026-12-21T17:24:25.790Z — PR #1884 closed: docs(tia): record worker cancellation cleanup evidence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 94be5b12b5c12b21f635548e2122a8d7e50089ad
+- Base: main
+- Merged: true
+- Merge commit: de8f63937177f412ffec0369f1d6a5511a2ce046
+
+<!-- activity-event:pull_request:closed:5957194965:94be5b12b5c12b21f635548e2122a8d7e50089ad -->

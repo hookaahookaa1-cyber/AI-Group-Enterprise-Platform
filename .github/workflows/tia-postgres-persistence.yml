@@ -74,7 +74,14 @@ on:
       - "src/ai_group_platform/unit_of_work.py"
       - "src/ai_group_platform/usage.py"
       - "src/ai_group_platform/postgres_usage.py"
+      - "src/ai_group_platform/incidents.py"
+      - "src/ai_group_platform/incident_workflow.py"
+      - "src/ai_group_platform/internal_notifications.py"
+      - "src/ai_group_platform/postgres_incidents.py"
+      - "src/ai_group_platform/postgres_internal_notifications.py"
       - "src/ai_group_platform/__init__.py"
+      - "tests/test_postgres_platform_incident_notification_stores.py"
+      - "tests/test_internal_notification_inbox_and_incident_workflow.py"
       - "src/tia/application.py"
       - "src/tia/postgres_runtime.py"
       - "tests/test_tia_application.py"
@@ -241,6 +248,8 @@ jobs:
             tests/test_tia_counterparties.py \
             tests/test_platform_postgres_unit_of_work.py \
             tests/test_platform_postgres_usage.py \
+            tests/test_postgres_platform_incident_notification_stores.py \
+            tests/test_internal_notification_inbox_and_incident_workflow.py \
             tests/test_platform_schema_migrations.py \
             tests/test_platform_unit_of_work.py \
             tests/test_platform_postgres_schema_migrations.py \

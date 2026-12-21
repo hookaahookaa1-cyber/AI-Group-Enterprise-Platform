@@ -23724,3 +23724,13 @@
 - First line: ## EC-08 cross-domain acceptance handoff — post Owner D02 selection (21 Dec 2026)
 
 <!-- activity-event:comment:7922516329 -->
+
+## 2026-12-21T18:38:08.158Z — Issue #521 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521#issuecomment-7922646639
+- First line: ## Status correction / precise gate ownership — EC-08 ToolBroker (21 Dec 2026)
+
+<!-- activity-event:comment:7922646639 -->

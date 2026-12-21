@@ -1,9 +1,9 @@
 # TIA Owner Execution Checkpoint — 21 December 2026
 
-**Snapshot:** 21 December 2026, refreshed after PR #1842 routed-model PostgreSQL integration  
+**Snapshot:** 21 December 2026, refreshed after PR #1844 ambiguous-outcome integration  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
 **Default branch:** `main`  
-**Verified main HEAD:** `f4d674a820f8daeff4c524e6cc8e5b4acb69f5ae`  
+**Verified main HEAD:** `8b655ed57ffdadc2aea1fad6a62e8f9bbbc53ea1`  
 **Authority:** TIA-DEC-2026-12-20-02; TIA-DEC-2026-12-10-01; TIA-DEC-2026-12-20-04; DEC-AUTH-001..004 and other applicable Owner decisions.
 
 ## 1. Resume here first
@@ -307,4 +307,14 @@ Use separate labels: Designed / Implemented / Tested / Merged / Operationally Ac
 - No live model/provider, credentials, network, external side effect, or production worker loop is used. The existing optional FND-079 relay remains opt-in and separate from EC-08 ToolBroker typed audit.
 - Exact-head checks all succeeded: TIA PostgreSQL Persistence Conformance `50815666331`; Final Enterprise Batch Acceptance `50815666379`; TIA DB2-L AST Census `50815666658`; Project Activity Ledger `50815666278`.
 - Two initial test runs exposed assertion expectation mismatches (first the canonical source event name `reservation_created`, then the corresponding outbox event name). Both expectations were corrected to match the existing persistence contract; the successful exact-head run includes the corrections.
-- **Remaining execution:** add deterministic failure/recovery tests across model usage reservation, pre-entry release, ambiguous provider outcome and outbox relay confirmation/quarantine using synthetic adapters. Do not activate a real provider, transfer external data, enable paid usage, or deploy. EC-08 ToolBroker gates remain separate and closed.
+- **Remaining execution:** add deterministic tests for quota reservation denial before adapter entry and verify the adapter is never called and no new reservation is created. Existing component tests already cover pre-entry release and model-usage outbox append-or-confirm/quarantine; keep those separate from the worker integration. Do not activate a real provider, transfer external data, enable paid usage, or deploy. EC-08 ToolBroker gates remain separate and closed.
+
+
+## 28. PR #1844 merged — ambiguous routed-model outcome integration — 21 December 2026
+
+- **PR #1844 merged** as `8b655ed57ffdadc2aea1fad6a62e8f9bbbc53ea1`.
+- Added a real disposable-PostgreSQL integration in which the synthetic model adapter raises after entry. The composed worker does not retry; it moves the task to `NEEDS_REVIEW`.
+- The model invocation ledger records `outcome_uncertain`; the Business usage reservation remains `OUTCOME_UNCERTAIN` and consumes the full quota; both lifecycle events remain in the durable outbox as `PENDING`.
+- Exact-head checks all succeeded: TIA PostgreSQL Persistence Conformance `50816332164`; Final Enterprise Batch Acceptance `50816332022`; TIA DB2-L AST Census `50816332216`; Project Activity Ledger `50816332106`.
+- No live provider, network, credentials, external side effect, ToolBroker or production activation is used. Runtime remains `NON_ACTIVATABLE`.
+- Existing component-level tests cover pre-entry reservation release and FND-079 append-or-confirm/quarantine behavior. The next targeted worker integration should verify quota-denial before adapter entry, with no provider call and no new usage reservation.

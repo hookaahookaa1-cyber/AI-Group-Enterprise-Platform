@@ -3,7 +3,7 @@
 **Snapshot:** 21 December 2026, after PR #1818 merge  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
 **Default branch:** `main`  
-**Verified main HEAD:** `f17c0d3c9acca762ac7a27f46270775a0935ae10`  
+**Verified main HEAD at continuity refresh:** `9dc420e1f5f5d39f43a601363722d0da86043259` (documentation-only after code baseline `f17c0d3c9acca762ac7a27f46270775a0935ae10`)  
 **Authority:** TIA-DEC-2026-12-20-02; TIA-DEC-2026-12-10-01; TIA-DEC-2026-12-20-04; DEC-AUTH-001..004 and other applicable Owner decisions.
 
 ## 1. Resume here first
@@ -70,13 +70,26 @@ A new TIA conversation must:
 
 ## 6. Next execution sequence
 
-1. Reconcile current DB2-L Agent Runtime composition matrix, PostgreSQL participant transaction-owner matrix and WP5 storage/audit inventory against exact current source. Their previous revisions predate PRs #1815–#1818 and are stale as a current snapshot.
-2. Complete a bounded inventory of every direct SQLite consumer in Agent/Runtime and classify: store, transaction owner, audit path, connection identity, caller/factory reachability, retry/UNKNOWN/recovery semantics.
-3. Define and implement the next dependency-safe PostgreSQL runtime slice only against accepted Foundation identity/authorization/transaction/audit contracts; do not create a speculative parallel runtime or duplicate launchers.
-4. Continue Issue #521 Foundation workload identity, shared transaction/audit and typed append/recovery dependencies.
+1. **Completed partial refresh:** exact-head DB2-L AST census run 50718335561 (PR #1818 head 10c95fad33402279427b547ffc8385e3835bf038; merged code baseline f17c0d3c9acca762ac7a27f46270775a0935ae10) reports 387 source files, 379 test files, 413 consumer/indicator files, 82 source files importing SQLite across the scanned Group/TIA roots, and 8 direct SQLite-import modules under src/tia/agents/. This is a bounded static census, not a complete runtime dependency graph.
+2. **Next:** classify those 8 Agent/Runtime modules by ownership, transaction boundaries, connection identity, caller/factory reachability and recovery semantics; reconcile the WP5 storage/audit inventory where it overlaps the runtime path.
+3. Continue Issue #521 Foundation workload identity, shared transaction/audit, typed append/read-back, UNKNOWN/quarantine and recovery dependencies. Do not implement a PostgreSQL Agent Runtime factory until its required Foundation contracts are accepted.
+4. Define the next dependency-safe PostgreSQL runtime slice only against accepted Foundation identity/authorization/transaction/audit contracts; do not create a speculative parallel runtime or duplicate launchers.
 5. Close DB2-L #1358 with evidence for actual composition, ownership, recovery and audit semantics; then re-evaluate TIA Production #455.
 6. Keep the Owner Dashboard at integration/verification level only until backend capability is real and accepted.
 
 ## 7. Required status language
 
 Use separate labels: Designed / Implemented / Tested / Merged / Operationally Accepted / Production Ready. Current state is bounded implementation and test integration, not full PostgreSQL Agent Runtime operational acceptance or production readiness.
+
+
+## 8. Current-main census addendum — 21 December 2026
+
+- main HEAD is 9dc420e1f5f5d39f43a601363722d0da86043259; code behavior remains at f17c0d3c9acca762ac7a27f46270775a0935ae10 because subsequent commits are continuity documentation only.
+- Exact PR #1818-head DB2-L AST workflow 50718335561 succeeded and uploaded artifact tia-db2l-dependency-census (artifact 17403835620). Census: 387 source Python files, 379 test/reference files, 413 files with SQLite/PostgreSQL/connection/transaction/target-symbol indicators.
+- The bounded scan found 82 source files importing sqlite3 across src/tia, src/group_foundation and src/group_operating_systems; 21 are under src/tia, and 8 are specifically under src/tia/agents: invocation_ledger.py, model_invocation_ledger.py, model_usage_audit.py, model_usage_governance.py, runtime.py, sqlite_reconciliation.py, sqlite_usage_overrun.py, task_store.py.
+- No source call-site construction was found for the inspected PostgreSQL Agent/Runtime adapters; their observed constructor call sites remain tests. build_tia_agent_runtime has 11 call sites, all tests, plus its source definition. This does not resolve reflection, dynamic imports, external host wiring or runtime reachability.
+- PR #1817 now makes RoutedLLMRoleExecutor accept the provider-neutral ModelUsageGuard protocol, including PostgreSQL implementation, when it shares the exact connection object with the model invocation ledger. PR #1818 exercises the target-bound adapter's PostgreSQL pre-entry release and OUTCOME_UNCERTAIN lifecycle. This is bounded model-execution conformance, not a complete PostgreSQL Agent Runtime.
+- build_tia_agent_runtime remains explicitly SQLite-bound: it accepts SQLiteAgentTaskStore, enforces SQLite connection identity, constructs SQLiteModelUsageAuditOutboxRelay, and builds SQLiteTIAReconciliationStore in the separate SQLite overrun helper. ToolBroker audit typed receipt/identity and Foundation workload-auth transaction/recovery remain blocked by #521.
+- The census artifact is available in the PR #1818 workflow run; do not rerun it at every conversation start. Reuse this evidence until a source/code change materially changes the census inputs.
+
+**Disposition:** direct-import census refreshed; full Agent/Runtime participant classification, Foundation W1 acceptance, cross-store recovery and production runtime composition remain open.

@@ -17233,3 +17233,11 @@
 - `ba6d91536def` TIA: exercise real D03 grant service in PostgreSQL journey
 
 <!-- activity-event:push:ba6d91536defe5a25f06fa014f50c0ceeab4dd81 -->
+
+## 2026-12-21T02:45:30.310Z — Push to refs/heads/tia/e2e-real-d03-grant-service: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `91d4234ea923` TIA: bind D03 test verifiers to exact expected scope
+
+<!-- activity-event:push:91d4234ea9234ba1007e6fb113d32af0fc5c62f2 -->

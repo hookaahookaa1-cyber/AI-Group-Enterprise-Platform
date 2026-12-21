@@ -1,9 +1,9 @@
 # TIA Owner Execution Checkpoint — 21 December 2026
 
-**Snapshot:** 21 December 2026, refreshed after PR #1872 RLS all-table characterization merge  
+**Snapshot:** 21 December 2026, refreshed after PR #1874 model-invocation commit-ack-loss test merge  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
 **Default branch:** `main`  
-**Verified main HEAD after PR #1869:** `7c1180d0468cc2279bc87386cdf265ed8048f175`  
+**Verified main HEAD after PR #1874:** `b1d4e75bb046dbf8542a8705d33cf8f93f711054`  
 **Authority:** TIA-DEC-2026-12-20-02; TIA-DEC-2026-12-10-01; TIA-DEC-2026-12-20-04; DEC-AUTH-001..004 and other applicable Owner decisions.
 
 ## 1. Resume here first
@@ -508,3 +508,24 @@ Use separate labels: Designed / Implemented / Tested / Merged / Operationally Ac
 - It explicitly surfaces the nonuniform Company relational projection (only a subset of tables has company_id), the migration-ledger access boundary, transaction/pool lifecycle and hierarchy-integrity questions.
 - No runtime, role, grant, policy, GUC, migration or production behavior changed. This is a decision brief for Architecture/Security, not an approval.
 - Next: Architecture/Security review and explicit disposition. Positive tenant-policy tests and runtime changes remain gated until the role/policy contract is accepted. #1358 remains OPEN; Agent Runtime remains NON_ACTIVATABLE.
+
+
+## 49. PR #1872 merged — RLS default-deny characterization across all thirteen TIA business tables — 21 December 2026
+
+- **PR #1872 merged** as `371f9e897f0cd9e5e750b53b69e56a76a5e3e935`.
+- Expanded `tests/test_tia_postgres_migrations.py::test_rls_default_denies_non_owner_role_without_policy` from one relation to all thirteen TIA business tables.
+- In disposable PostgreSQL 17 CI, the test inserts one synthetic owner-visible row per table; verifies RLS enabled and zero row policies on all thirteen; then verifies a temporary NOLOGIN non-owner role with explicit table privileges sees zero rows, UPDATE/DELETE affect zero rows, and INSERT is rejected for every table. Owner visibility is checked after role cleanup.
+- Temporary role and grants are revoked/dropped. No policy, FORCE RLS, persistent role/grant, tenant context, migration, repository, runtime or production behavior changed.
+- Exact-head test commit `fc582056ffae57d7ab5fa32b66a49228f395ecc1`: PostgreSQL Persistence Conformance `50833929423` — SUCCESS (**584 passed**); Final Enterprise Batch Acceptance `50833929653` — SUCCESS; DB2-L AST Census `50833929827` — SUCCESS; Project Activity Ledger PR/push runs `50833929594` / `50833884033` — SUCCESS.
+- This is broader disposable PostgreSQL default-deny characterization, not app-role selection, tenant-policy acceptance or production isolation proof. Architecture/Security RLS runtime-role decision remains outstanding.
+- Existing eleven shared SQLite/PostgreSQL conformance suites already cover all twelve business-domain modules; do not create duplicate conformance tests.
+
+## 50. PR #1874 merged — model invocation COMMIT-acknowledgement loss characterization — 21 December 2026
+
+- **PR #1874 merged** as `b1d4e75bb046dbf8542a8705d33cf8f93f711054`.
+- Added deterministic fault injection to `tests/test_tia_postgres_model_invocation_ledger.py`: the real PostgreSQL transaction commits, then the test proxy drops the caller-visible COMMIT acknowledgement.
+- Test 1: loss of acknowledgement after first attempt creation. Exact task/idempotency read-back finds exactly one durable `created` attempt and its `attempt_created` event; a retry is rejected with `ModelInvocationReconciliationRequired`, so a second attempt is not created.
+- Test 2: loss of acknowledgement after transition to `execution_started`. Read-back confirms the committed status and immutable `execution_started` + `reconciliation_required` history; repeating the transition and creating a replacement attempt are both rejected.
+- Exact-head commit `568d5a5fece092273910d397cee2d9cbf1382436`: PostgreSQL Persistence Conformance `50839041257` — SUCCESS (**586 passed**); Final Enterprise Batch Acceptance `50839041279` — SUCCESS; DB2-L AST Census `50839041287` — SUCCESS; Project Activity Ledger PR/push runs `50839041197` / `50839014042` — SUCCESS.
+- Test-only change. No production ledger behavior, schema, migration, runtime, provider call, credential, external service or production activation changed. The tests characterize durable commit with lost acknowledgement and confirm the existing no-blind-retry guard.
+- Issue #1358 remains OPEN / GATED; full PostgreSQL Agent Runtime remains NON_ACTIVATABLE. Next safe increment: continue transaction/recovery gap review across other Agent/Runtime stores; do not alter EC-08 typed audit or RLS runtime role before their explicit gates.

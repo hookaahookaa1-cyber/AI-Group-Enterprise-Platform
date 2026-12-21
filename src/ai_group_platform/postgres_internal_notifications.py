@@ -85,8 +85,8 @@ class PostgreSQLInternalNotificationInbox:
              incident_id,notification_type,instant,instant),
         )
         row=self.connection.execute(
-            f"SELECT {self._columns} FROM platform_internal_notifications
-               WHERE source_event_id=%s AND recipient_kind='ROLE_QUEUE' AND recipient_ref=%s",
+            f"""SELECT {self._columns} FROM platform_internal_notifications
+                WHERE source_event_id=%s AND recipient_kind='ROLE_QUEUE' AND recipient_ref=%s""",
             (source_event_id,recipient_role),
         ).fetchone()
         if row is None:

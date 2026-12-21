@@ -95,6 +95,7 @@ from tia.website_intelligence import (
     ExtractedWebsiteFact, PinnedWebsiteHTTPFetcher,
     WebsiteInspectionContent, WebsiteInspectionService,
 )
+from tia.website_intelligence.inspection import WebsiteInspectionError
 
 
 DSN = os.environ.get("TIA_POSTGRES_DSN")
@@ -1983,7 +1984,11 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
                 )
 
         class FakeWebsiteAdapter:
+            def __init__(inner_self):
+                inner_self.calls = 0
+
             def inspect_document(inner_self, document):
+                inner_self.calls += 1
                 return WebsiteInspectionContent(
                     page_title="Acme Grain Trading LLC",
                     inspected_at=NOW,
@@ -2063,18 +2068,46 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
         )
         self.assertEqual("accepted", accepted_candidate.status.value)
         assert_connection_idle("after discovery candidate acceptance")
+        website_adapter = FakeWebsiteAdapter()
         evidence = tia.inspect_counterparty_website_as(
             context, counterparty_id=counterparty.counterparty_id,
-            business_id="BUS-001", adapter=FakeWebsiteAdapter(),
+            business_id="BUS-001", adapter=website_adapter,
             grant_id="GRANT-POSTGRES-TEST", source_id="SRC-POSTGRES-TEST",
             source_version=3,
         )
         self.assertTrue(evidence)
+        self.assertEqual(1, website_adapter.calls)
         self.assertIn(
             "research.source.retrieval_grant.read",
             {event["action"] for event in d03_audit_events},
         )
         assert_connection_idle("after website evidence capture")
+
+        revoked_grant = d03_service.revoke_source_retrieval_grant(
+            context, "GRANT-POSTGRES-TEST", scope=scope,
+            correlation_id="tia-postgres-journey-grant-revoke",
+        )
+        self.assertTrue(revoked_grant.revoked)
+        self.assertEqual(
+            "research.source.retrieval_grant.revoked",
+            d03_audit_events[-1]["action"],
+        )
+        with self.assertRaisesRegex(WebsiteInspectionError, "revoked"):
+            tia.inspect_counterparty_website_as(
+                context, counterparty_id=counterparty.counterparty_id,
+                business_id="BUS-001", adapter=website_adapter,
+                grant_id="GRANT-POSTGRES-TEST", source_id="SRC-POSTGRES-TEST",
+                source_version=3,
+            )
+        self.assertEqual(
+            1, website_adapter.calls,
+            "a revoked D03 grant must block inspection before adapter invocation",
+        )
+        self.assertIn(
+            "research.source.retrieval_grant.read",
+            {event["action"] for event in d03_audit_events},
+        )
+        assert_connection_idle("after revoked website inspection denial")
         legal_evidence = next(item for item in evidence if item.claim_key == "legal_identity")
         export_evidence = next(item for item in evidence if item.claim_key == "export_activity")
 

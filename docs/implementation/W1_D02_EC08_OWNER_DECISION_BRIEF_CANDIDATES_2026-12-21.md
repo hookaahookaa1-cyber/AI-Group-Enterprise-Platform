@@ -8,7 +8,7 @@
 
 ## Purpose
 
-The existing proposal already contains the source-row matrix and the dependency ledger already defines EC08-D02-01..09. This brief does not replace either. It translates those nine open items into a compact candidate disposition for Owner review, so implementation does not turn unresolved semantics into accidental defaults.
+The existing proposal already contains the source-row matrix and the dependency ledger already defines EC08-D02-01..09. This brief does not replace either. It records the Owner-selected dispositions for those nine items so implementation does not turn unresolved semantics into accidental defaults.
 
 ## Owner-approved bounded v1 scope
 
@@ -63,7 +63,7 @@ No event identity algorithm, schema, migration, API, runtime behavior, permissio
 - This cached-result path does not resolve the earlier `completed` append ambiguity. Nor does the test prove that the later `idempotent_replay` append is durably committed: it uses a fake sink. The earlier terminal event still needs exact identity/read-back recovery.
 - The current source order also means a successful return from the legacy sink is not authoritative COMMITTED proof: `ToolAuditSink.record_attempt` returns `None`. The proposed start gate therefore remains a future typed-contract requirement, not a property proven by the current implementation.
 
-**Decision implication for Owner review:** keep three cases distinct: (a) start append ambiguity before adapter entry; (b) terminal append ambiguity after an operation has completed; and (c) later retrieval of a cached READ_ONLY result. D02/D01 must explicitly decide whether case (c) is permitted while the prior terminal append remains unresolved and how its own observation is identified. Until selected, do not change current runtime semantics or claim that cached replay resolves audit state.
+**Selected operational boundary:** keep three cases distinct: (a) start append ambiguity before adapter entry; (b) terminal append ambiguity after an operation has completed; and (c) later retrieval of a cached READ_ONLY result. D02/D01 must explicitly decide whether case (c) is permitted while the prior terminal append remains unresolved and how its own observation is identified. Until selected, do not change current runtime semantics or claim that cached replay resolves audit state.
 
 
 

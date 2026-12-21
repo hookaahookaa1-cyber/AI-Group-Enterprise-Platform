@@ -23734,3 +23734,13 @@
 - First line: ## Status correction / precise gate ownership — EC-08 ToolBroker (21 Dec 2026)
 
 <!-- activity-event:comment:7922646639 -->
+
+## 2026-12-21T18:40:42.093Z — Issue #521 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521#issuecomment-7922715521
+- First line: ## EC-08 D04/D05 condition-discharge evidence — source recheck (21 Dec 2026)
+
+<!-- activity-event:comment:7922715521 -->

@@ -178,5 +178,116 @@ class TIAReconciliationCaseExecutionContextResolverTests(unittest.IsolatedAsynci
             await resolver.resolve(case)
 
 
+
+
+class TIAFoundationIncidentProjectionScopeProviderTests(unittest.TestCase):
+    def test_lists_only_active_virtual_worker_scopes_and_revalidates_each_scope(self):
+        from tia.agents.foundation_workforce_port import FoundationWorkerDirectoryRecord, FoundationWorkerIdentity
+        from tia.agents.incident_projection_scope import TIAFoundationIncidentProjectionScopeProvider
+        from group_foundation.models import IdentityStatus
+
+        second = Scope("GROUP-2", "COMPANY-2", "BUSINESS-2")
+        class Port:
+            def get_worker_directory_record(self, worker_id):
+                return FoundationWorkerDirectoryRecord(
+                    employee_id=worker_id, workforce_type="virtual",
+                    identities=(FoundationWorkerIdentity(
+                        "ID-1", worker_id, "virtual_agent", IdentityStatus.ACTIVE,
+                    ),),
+                )
+            def list_active_business_scopes(self, worker_id, *, role_id):
+                self.role_id = role_id
+                return (second, SCOPE)
+            def has_active_assignment(self, worker_id, *, scope, allowed_role_ids):
+                return scope == SCOPE and allowed_role_ids == ("tia.agent.orchestrator",)
+
+        provider = TIAFoundationIncidentProjectionScopeProvider(
+            Port(), worker_role_id="tia.agent.orchestrator",
+        )
+        self.assertEqual(provider.list_scopes("WORKER-1"), (SCOPE, second))
+        self.assertTrue(provider.is_currently_authorized("WORKER-1", SCOPE))
+        self.assertFalse(provider.is_currently_authorized("WORKER-1", second))
+
+    def test_missing_inactive_or_ambiguous_identity_fails_closed(self):
+        from tia.agents.foundation_workforce_port import FoundationWorkerDirectoryRecord, FoundationWorkerIdentity
+        from tia.agents.incident_projection_scope import TIAFoundationIncidentProjectionScopeProvider
+        from tia.agents.execution import AgentWorkerIdentityDenied
+        from group_foundation.models import IdentityStatus
+
+        class Port:
+            record = None
+            def get_worker_directory_record(self, worker_id): return self.record
+            def list_active_business_scopes(self, worker_id, *, role_id): return (SCOPE,)
+            def has_active_assignment(self, worker_id, *, scope, allowed_role_ids): return True
+
+        port = Port()
+        provider = TIAFoundationIncidentProjectionScopeProvider(port, worker_role_id="tia.agent.orchestrator")
+        with self.assertRaises(AgentWorkerIdentityDenied):
+            provider.list_scopes("WORKER-1")
+        port.record = FoundationWorkerDirectoryRecord(
+            "WORKER-1", "virtual", (FoundationWorkerIdentity(
+                "ID-1", "WORKER-1", "virtual_agent", IdentityStatus.REVOKED,
+            ),),
+        )
+        with self.assertRaises(AgentWorkerIdentityDenied):
+            provider.list_scopes("WORKER-1")
+        port.record = FoundationWorkerDirectoryRecord(
+            "WORKER-1", "virtual", (
+                FoundationWorkerIdentity("ID-1", "WORKER-1", "virtual_agent", IdentityStatus.ACTIVE),
+                FoundationWorkerIdentity("ID-2", "WORKER-1", "virtual_agent", IdentityStatus.ACTIVE),
+            ),
+        )
+        with self.assertRaises(AgentWorkerIdentityDenied):
+            provider.list_scopes("WORKER-1")
+
+    def test_runner_revalidates_scope_and_runs_injected_recovery_worker(self):
+        from tia.agents.incident_projection_recovery import TIAIncidentProjectionRecoveryWorker
+        from tia.agents.incident_projection_scope import TIAIncidentProjectionRecoveryRunner
+
+        second = Scope("GROUP-2", "COMPANY-2", "BUSINESS-2")
+        class ScopeProvider:
+            def list_scopes(self, worker_id): return (SCOPE, second)
+            def is_currently_authorized(self, worker_id, scope): return scope == SCOPE
+        cases = CaseRepository(())
+        recovery = TIAIncidentProjectionRecoveryWorker(
+            cases=cases, context_resolver=ContextResolver(), invoker=Invoker(),
+        )
+        runner = TIAIncidentProjectionRecoveryRunner(
+            scope_provider=ScopeProvider(), recovery_worker=recovery,
+        )
+        result = awaitable_result = asyncio.run(runner.run_once(worker_id="WORKER-1"))
+        self.assertEqual(result.scope_count, 1)
+        self.assertEqual(result.denied_scopes, 1)
+        self.assertEqual(result.examined, 0)
+        self.assertEqual(result.skipped, 1)
+        self.assertEqual(cases.calls, [SCOPE])
+
+    def test_task_worker_runs_recovery_after_the_bounded_task_batch_and_reports_metrics(self):
+        from tia.agents.worker import TIAAgentTaskWorker
+
+        events = []
+        class Store:
+            def claim(self, *, limit, now, worker_id):
+                events.append(("claim", worker_id))
+                return ()
+        class RecoveryRunner:
+            async def run_once(self, *, worker_id):
+                events.append(("recovery", worker_id))
+                return SimpleNamespace(
+                    scope_count=2, examined=3, projected=1, failed=1, skipped=1,
+                )
+        worker = TIAAgentTaskWorker(
+            Store(), authorizer=object(), executor=object(),
+            incident_projection_recovery_runner=RecoveryRunner(),
+        )
+        result = asyncio.run(worker.run_once(worker_id="WORKER-1"))
+        self.assertEqual(events, [("claim", "WORKER-1"), ("recovery", "WORKER-1")])
+        self.assertEqual(result.incident_projection_scopes, 2)
+        self.assertEqual(result.incident_projection_examined, 3)
+        self.assertEqual(result.incident_projection_projected, 1)
+        self.assertEqual(result.incident_projection_failed, 1)
+        self.assertEqual(result.incident_projection_skipped, 1)
+
+
 if __name__ == "__main__":
     unittest.main()

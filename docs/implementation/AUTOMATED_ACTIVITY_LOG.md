@@ -23316,3 +23316,11 @@
 - `811fb1d818af` docs(tia): clarify factory rollback ownership boundary
 
 <!-- activity-event:push:811fb1d818af21facad2152261407c480f23e2d5 -->
+
+## 2026-12-21T17:35:15.470Z — Push to refs/heads/docs/tia-runtime-factory-atomic-compose-handover-2026-12-21: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `144d1d958897` docs(tia): update quick start for factory failure safety
+
+<!-- activity-event:push:144d1d958897a8ca3a30130cfd043f6622072b70 -->

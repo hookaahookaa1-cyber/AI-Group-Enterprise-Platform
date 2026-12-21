@@ -22,7 +22,7 @@ The earlier `TIA_DB2L_DIRECT_SQLITE_AGENT_MODULE_CLASSIFICATION_2026-12-21.md` r
 
 | Classification | Count | Disposition |
 |---|---:|---|
-| TIA business-domain repositories outside Agent/Runtime | 12 | PostgreSQL counterpart found for all 12; integration/conformance evidence is uneven and must not be inferred from class existence. |
+| TIA business-domain repositories outside Agent/Runtime | 12 | PostgreSQL counterparts and shared SQLite/PostgreSQL conformance suites exist for all 12; coverage is distributed across eleven conformance files plus the ordered migration-plan suite. This is not a complete parity or production-acceptance claim. |
 | Agent/Runtime, model/tool execution and audit consumers | 9 | PostgreSQL counterpart found for all 9; complete production Agent Runtime is still not established. |
 | **Total direct-SQLite modules** | **21** | Bounded source census only. |
 
@@ -30,18 +30,18 @@ The earlier `TIA_DB2L_DIRECT_SQLITE_AGENT_MODULE_CLASSIFICATION_2026-12-21.md` r
 
 | Direct-SQLite module | SQLite responsibility | PostgreSQL counterpart | Current disposition |
 |---|---|---|---|
-| `src/tia/analysis/repository.py` | Business-scoped commercial analysis records | `src/tia/analysis/postgres_repository.py::PostgreSQLCommercialAnalysisRepository` | PG adapter exists; no complete cross-repository conformance claim. |
-| `src/tia/analysis/risk_repository.py` | Manual offer risk reviews | `src/tia/analysis/postgres_repository.py::PostgreSQLRiskReviewRepository` | PG adapter exists in the same module as commercial analyses. |
-| `src/tia/analysis/operational_repository.py` | Versioned operational assessments | `src/tia/analysis/operational_postgres_repository.py::PostgreSQLOperationalAssessmentRepository` | PG adapter and migration contract exist. |
-| `src/tia/offers/sqlite_repository.py` | Supplier offer persistence and optimistic versioning | `src/tia/offers/postgres_repository.py` | PG counterpart exists; dedicated parity evidence must be verified. |
-| `src/tia/evidence/sqlite_repository.py` | Evidence metadata and claim assessments | `src/tia/evidence/postgres_repository.py` | PG counterpart exists; does not authorize source retrieval or evidence trust. |
-| `src/tia/outreach/sqlite_repository.py` | RFQ draft persistence | `src/tia/outreach/postgres_repository.py` | PG counterpart exists; dispatch/external communication remains separately gated. |
-| `src/tia/requests/sqlite_repository.py` | Trade request persistence and versioning | `src/tia/requests/postgres_repository.py` | PG counterpart exists; `tests/test_tia_postgres_repository.py` covers exact Business scope, caller transaction, rollback and concurrent stale-version writers. |
-| `src/tia/companies/sqlite_repository.py` | Counterparty profile persistence | `src/tia/companies/postgres_repository.py` | PG counterpart exists; do not infer legal-entity or Company Factory acceptance. |
-| `src/tia/reporting/sqlite_repository.py` | Generated TIA report persistence | `src/tia/reporting/postgres_repository.py` | PG counterpart exists; report correctness/acceptance is a separate concern. |
-| `src/tia/discovery/sqlite_repository.py` | Discovery candidate persistence and duplicate suppression | `src/tia/discovery/postgres_repository.py` | PG counterpart exists; integration with the governed tool adapter is separately tested. |
-| `src/tia/verification/sqlite_repository.py` | Counterparty verification checks | `src/tia/verification/postgres_repository.py` | PG counterpart exists; verification evidence quality remains separate. |
-| `src/tia/research_integration/link_repository.py` | TIA-owned immutable D03 project-version links | `src/tia/research_integration/postgres_link_repository.py` | PG counterpart exists; D03 remains system of record for project/evidence data. |
+| `src/tia/analysis/repository.py` | Business-scoped commercial analysis records | `src/tia/analysis/postgres_repository.py::PostgreSQLCommercialAnalysisRepository` | Shared SQLite/PostgreSQL port, codec, duplicate, scope, ordering and transaction conformance: `tests/test_tia_analysis_risk_conformance.py`. |
+| `src/tia/analysis/risk_repository.py` | Manual offer risk reviews | `src/tia/analysis/postgres_repository.py::PostgreSQLRiskReviewRepository` | Covered in `tests/test_tia_analysis_risk_conformance.py` alongside commercial analysis; manual disposition/evidence, duplicate, business isolation, ordering and transaction behavior. |
+| `src/tia/analysis/operational_repository.py` | Versioned operational assessments | `src/tia/analysis/operational_postgres_repository.py::PostgreSQLOperationalAssessmentRepository` | Shared conformance and two-connection version-race tests: `tests/test_tia_operational_assessment_conformance.py`; migration is included in the ordered plan. |
+| `src/tia/offers/sqlite_repository.py` | Supplier offer persistence and optimistic versioning | `src/tia/offers/postgres_repository.py` | Shared conformance covers decimal/source fidelity, natural-key and ID duplicates, business isolation, optimistic versioning, immutable identity and transaction ownership: `tests/test_tia_offer_conformance.py`. |
+| `src/tia/evidence/sqlite_repository.py` | Evidence metadata and claim assessments | `src/tia/evidence/postgres_repository.py` | Shared conformance covers evidence/assessment round-trip, cross-business references, classification stability, scoped lists and transaction ownership: `tests/test_tia_evidence_conformance.py`. It does not authorize source retrieval or evidence trust. |
+| `src/tia/outreach/sqlite_repository.py` | RFQ draft persistence | `src/tia/outreach/postgres_repository.py` | Shared lifecycle/version/scope/approval-reference conformance: `tests/test_tia_rfq_conformance.py`; dispatch/external communication remains separately gated. |
+| `src/tia/requests/sqlite_repository.py` | Trade request persistence and versioning | `src/tia/requests/postgres_repository.py` | Shared port conformance: `tests/test_tia_trade_request_conformance.py`; additional PostgreSQL row-lock, rollback and two-connection stale-writer tests: `tests/test_tia_postgres_repository.py`. Both PostgreSQL suites now use unique schemas after PR #1864. |
+| `src/tia/companies/sqlite_repository.py` | Counterparty profile persistence | `src/tia/companies/postgres_repository.py` | Shared conformance covers roles, sources, status, natural-key uniqueness, same-name cross-business separation, scoped reads and transactions: `tests/test_tia_counterparty_conformance.py`. Do not infer legal-entity or Company Factory acceptance. |
+| `src/tia/reporting/sqlite_repository.py` | Generated TIA report persistence | `src/tia/reporting/postgres_repository.py` | Shared structured-field/Markdown codec, duplicate, scope, ordering and transaction conformance: `tests/test_tia_report_conformance.py`. Report correctness/acceptance is a separate concern. |
+| `src/tia/discovery/sqlite_repository.py` | Discovery candidate persistence and duplicate suppression | `src/tia/discovery/postgres_repository.py` | Shared conformance covers retry idempotency, normalized identity, exact business/request reads, deterministic bounds, status CAS and transactions: `tests/test_tia_discovery_conformance.py`; governed ToolBroker adapter is separately tested. |
+| `src/tia/verification/sqlite_repository.py` | Counterparty verification checks | `src/tia/verification/postgres_repository.py` | Shared conformance covers review/evidence fields, unverified outcome, duplicates, business isolation, ordered history and transactions: `tests/test_tia_verification_conformance.py`. Verification evidence quality remains separate. |
+| `src/tia/research_integration/link_repository.py` | TIA-owned immutable D03 project-version links | `src/tia/research_integration/postgres_link_repository.py` | Shared conformance covers exact Group/Company/Business scope, bidirectional version uniqueness, retry identity and transaction ownership: `tests/test_tia_d03_link_postgres_conformance.py`. D03 remains system of record for project/evidence data. |
 
 ## 4. Agent/Runtime, model/tool execution and audit — 9 modules
 
@@ -72,7 +72,22 @@ The following focused PostgreSQL test modules were found:
 - `tests/test_tia_d03_link_postgres_conformance.py`;
 - `tests/test_tia_postgres_migrations.py`.
 
-This filename/source inventory does **not** prove that all twelve business-domain repositories have complete PostgreSQL parity tests. In particular, the bounded test-tree review did not identify dedicated repository conformance modules for every offers/evidence/outreach/company/reporting/verification/risk repository. Treat these as **coverage to verify**, not as proof of failure or proof of acceptance. The next focused test package should exercise every repository against its shared port/codec contract.
+The initial inventory pass undercounted the existing business-domain conformance tests because it focused on dedicated PostgreSQL-prefixed filenames and did not inspect the shared SQLite/PostgreSQL mixin suites. The corrected source review found **eleven shared conformance modules covering all twelve business-domain direct-SQLite modules** (the analysis suite covers both commercial analysis and risk review). The suites instantiate both SQLite and PostgreSQL implementations against shared behavior contracts. The exact map is:
+- Commercial analysis + risk review: `tests/test_tia_analysis_risk_conformance.py`.
+- Operational assessments: `tests/test_tia_operational_assessment_conformance.py`.
+- Offers: `tests/test_tia_offer_conformance.py`.
+- Evidence + claim assessments: `tests/test_tia_evidence_conformance.py`.
+- RFQ/outreach: `tests/test_tia_rfq_conformance.py`.
+- Trade requests: `tests/test_tia_trade_request_conformance.py` and additional integration tests in `tests/test_tia_postgres_repository.py`.
+- Counterparties/companies: `tests/test_tia_counterparty_conformance.py`.
+- Reports: `tests/test_tia_report_conformance.py`.
+- Discovery candidates: `tests/test_tia_discovery_conformance.py`.
+- Verification checks: `tests/test_tia_verification_conformance.py`.
+- D03 project links: `tests/test_tia_d03_link_postgres_conformance.py`.
+
+`tests/test_tia_postgres_migrations.py` separately verifies the complete ordered business migration plan, read-only verification, repeat-apply idempotency and the expected relation/RLS inventory. `.github/workflows/tia-postgres-persistence.yml` provisions disposable PostgreSQL 17 and runs these suites. On PR #1864's exact head, PostgreSQL Persistence Conformance run `50824628830` succeeded.
+
+This establishes existing test execution coverage, not exhaustive semantic parity. Tests cover the declared repository ports and their selected invariants; they do not prove every Group/Company/Business scope permutation, every database failure mode, indirect runtime reachability, complete Agent Runtime composition, operational acceptance or production readiness. The Trade Request tests' prior use of the default schema was corrected in PR #1864: both suites now create/drop unique schemas, and the second writer connection is bound to that same isolated schema.
 
 ## 6. Composition and transaction ownership findings
 
@@ -94,14 +109,12 @@ This filename/source inventory does **not** prove that all twelve business-domai
 
 ## 8. Recommended next engineering increment
 
-Do not create another PostgreSQL adapter merely because a SQLite adapter exists. First deliver one parameterized PostgreSQL repository-conformance package for the twelve business-domain repositories, reusing their existing domain ports/codecs and migration definitions. At minimum it should verify:
-- create/read/list round trips and codec fidelity;
-- exact Business/Company/Group scope isolation where applicable;
-- uniqueness and natural-key duplicate behavior;
-- optimistic version/CAS behavior where the domain exposes it;
-- caller-owned transaction semantics (commit, rollback and no hidden commit);
-- migration idempotency and schema verification.
+Do not create another PostgreSQL adapter or duplicate conformance package. The existing eleven shared SQLite/PostgreSQL conformance modules cover all twelve business-domain direct-SQLite modules, and the central migration test covers ordered apply/verify/idempotency. The next increment should be **targeted gap analysis**, driven by failures or untested invariants visible in those suites:
+- verify the exact per-repository port contract and distinguish Business-scoped reads from the D03 link's exact Group/Company/Business tuple;
+- add only missing failure-mode, concurrency, commit-ack, schema-verification or codec cases supported by a concrete source-level requirement;
+- keep migration verification and runtime composition reachability separate from repository-level conformance;
+- do not infer full parity from the green shared suite.
 
-Run it against a disposable PostgreSQL database and record per-repository coverage. Keep the model-only Agent Runtime non-activatable, and keep ToolBroker/EC-08 implementation blocked until D01/D04/D05 plus Foundation/Architecture-Security accept the authoritative typed-audit contract.
+The exact-head PR #1864 PostgreSQL Persistence Conformance run `50824628830` passed after Trade Request test schema isolation. Keep the model-only Agent Runtime non-activatable, and keep ToolBroker/EC-08 implementation blocked until D01/D04/D05 plus Foundation/Architecture-Security accept the authoritative typed-audit contract.
 
 **Conclusion:** the prior eight-module direct-SQLite Agent inventory was a useful subset, not the complete TIA direct-SQLite inventory. The expanded bounded census finds 21 modules, including nine Agent/Runtime/tool execution consumers. PostgreSQL counterparts exist for all rows, but the remaining issue is parity/conformance, complete composition, transaction ownership and operational acceptance—not simply the absence of adapter files.

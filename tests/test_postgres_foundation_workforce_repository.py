@@ -1,3 +1,4 @@
+from tia.website_intelligence.postgres_retrieval_limiter import InMemoryRetrievalReservationLimiter
 """PostgreSQL Foundation workforce write repository and cross-store UoW tests."""
 import os
 import sqlite3
@@ -2009,6 +2010,7 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
             resolver=lambda _: ("93.184.216.34",),
             automated_retrieval_enabled=True,
             activated_source_ids={"SRC-POSTGRES-TEST"},
+            retrieval_limiter=InMemoryRetrievalReservationLimiter(),
         )
         fetcher._request_once = lambda url, ip, *, deadline: (
             200, {"content-type": "text/html"},

@@ -167,7 +167,6 @@ def broker_for(registry, *, accepted=True, website_fetcher=None, usage_audit_sin
         website_fetcher=website_fetcher or PinnedWebsiteHTTPFetcher(
             automated_retrieval_enabled=True, activated_source_ids={"SRC-TEST"},
             retrieval_limiter=InMemoryRetrievalReservationLimiter(),
-            retrieval_limiter=InMemoryRetrievalReservationLimiter(),
         ),
     )
     broker = ToolBroker(

@@ -22860,3 +22860,11 @@
 - Merge commit: 7dffa1ae7f4363ddc003e55478d53b1b5710d59a
 
 <!-- activity-event:pull_request:closed:5957093642:bffd6e8af5355d24eb03aff632425e6ab59655a0 -->
+
+## 2026-12-21T17:22:58.795Z — Push to refs/heads/docs/tia-worker-cancellation-handover-2026-12-21: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `5dee8b73d77b` docs(tia): record worker cancellation coverage
+
+<!-- activity-event:push:5dee8b73d77bd3be4cfa9216cddf26392d398b32 -->

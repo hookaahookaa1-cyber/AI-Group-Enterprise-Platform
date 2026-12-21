@@ -20,8 +20,10 @@ from .model_evaluation_store import (
 )
 from .incidents import (
     HealthIncidentBridge, Incident, IncidentEvent, IncidentSeverity,
-    IncidentStatus, SQLiteIncidentRegistry,
+    IncidentStatus, IncidentRegistryPort, SQLiteIncidentRegistry,
 )
+from .postgres_incidents import PostgreSQLIncidentRegistry
+from .postgres_internal_notifications import PostgreSQLInternalNotificationInbox
 from .provider_execution import (
     GovernedProviderExecutor, ProviderAccountingFailed, ProviderExecutionReceipt,
     ProviderOperationFailed,
@@ -61,7 +63,8 @@ __all__ = [
     "EvaluationReportConflict", "EvaluationReportError", "EvaluationReportNotFound",
     "SQLiteModelEvaluationReportStore",
     "HealthIncidentBridge", "Incident", "IncidentEvent", "IncidentSeverity",
-    "IncidentStatus", "SQLiteIncidentRegistry",
+    "IncidentStatus", "IncidentRegistryPort", "SQLiteIncidentRegistry",
+    "PostgreSQLIncidentRegistry", "PostgreSQLInternalNotificationInbox",
     "GovernedProviderExecutor", "ProviderAccountingFailed",
     "ProviderExecutionReceipt", "ProviderOperationFailed",
     "PaidUsageNotApproved", "ProviderUsagePolicy", "SQLiteProviderUsageGuard", "PostgreSQLProviderUsageGuard",

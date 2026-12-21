@@ -25938,3 +25938,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:50897235395:1:failure -->
+
+## 2026-12-21T20:59:02.934Z — Push to refs/heads/feat/d03-typed-source-policy-attestation-v1: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `9a0b7a15b8e1` test(tia): assert D03 v2 receipt fields in application integration
+
+<!-- activity-event:push:9a0b7a15b8e1272439b7f19c67ed46682d6c46c4 -->

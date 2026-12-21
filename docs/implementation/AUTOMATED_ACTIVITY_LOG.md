@@ -781,3 +781,11 @@
 - `70ad29d12528` refactor(platform): define incident registry port
 
 <!-- activity-event:push:70ad29d125282c9b65482f645e5ae18e7e31e212 -->
+
+## 2026-12-21T22:49:00.889Z — Push to refs/heads/feat/platform-postgres-incident-notification-stores: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a67534833638` refactor(platform): make notification inbox storage pluggable
+
+<!-- activity-event:push:a6753483363822ff3fb767a0a564e9d29584ebbf -->

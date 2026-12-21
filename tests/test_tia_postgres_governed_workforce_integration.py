@@ -17,6 +17,7 @@ from group_foundation.models import (
     IdentityStatus, JobRole, Group, PrincipalIdentity, Scope,
 )
 from group_foundation.postgres_workforce_repository import PostgreSQLFoundationWorkforceRepository
+from group_foundation.postgres_audit_store import PostgreSQLFoundationAuditStore
 from group_operating_systems.workforce.agent_matching import AgentCapabilityMatchingEngine
 from group_operating_systems.workforce.agent_models import (
     AgentCapabilityEvidence, AgentCapabilityProfile, AgentCapabilityStatus,
@@ -58,6 +59,8 @@ ROLE = "tia.agent.discovery"
 @unittest.skipUnless(DSN and psycopg, "requires psycopg and disposable TIA_POSTGRES_DSN")
 class PostgreSQLGovernedWorkforceTaskClaimIntegrationTests(unittest.TestCase):
     def setUp(self):
+        self.foundation_audit_connection = None
+        self.foundation_audit_schema = None
         self.connection = psycopg.connect(DSN)
         self.schema = "tia_pg_workforce_claim_" + uuid4().hex
         self.connection.execute(f'CREATE SCHEMA "{self.schema}"')
@@ -93,6 +96,15 @@ class PostgreSQLGovernedWorkforceTaskClaimIntegrationTests(unittest.TestCase):
         self.task_store.configure_workforce_candidate_resolution(self.resolver, required=True)
 
     def tearDown(self):
+        if self.foundation_audit_connection is not None:
+            self.foundation_audit_connection.rollback()
+            self.foundation_audit_connection.execute("SET search_path TO public")
+            if self.foundation_audit_schema is not None:
+                self.foundation_audit_connection.execute(
+                    f'DROP SCHEMA IF EXISTS "{self.foundation_audit_schema}" CASCADE'
+                )
+            self.foundation_audit_connection.commit()
+            self.foundation_audit_connection.close()
         self.connection.rollback()
         self.connection.execute("SET search_path TO public")
         self.connection.execute(f'DROP SCHEMA IF EXISTS "{self.schema}" CASCADE')
@@ -426,6 +438,20 @@ class PostgreSQLGovernedWorkforceTaskClaimIntegrationTests(unittest.TestCase):
                 (BUSINESS, "synthetic-provider", "synthetic-model"): policy.policy_id,
             },
         )
+        # FND-079 delivery is opt-in and uses a genuinely separate PostgreSQL
+        # Foundation audit connection/schema; all identities remain synthetic.
+        self.foundation_audit_connection = psycopg.connect(DSN)
+        self.foundation_audit_schema = "tia_pg_fnd079_runtime_" + uuid4().hex
+        self.foundation_audit_connection.execute(
+            f'CREATE SCHEMA "{self.foundation_audit_schema}"'
+        )
+        self.foundation_audit_connection.execute(
+            f'SET search_path TO "{self.foundation_audit_schema}"'
+        )
+        self.foundation_audit_connection.commit()
+        foundation_audit_repository = PostgreSQLFoundationAuditStore(
+            self.foundation_audit_connection
+        )
         runtime = build_postgres_tia_agent_runtime(
             self.connection,
             store=self.task_store,
@@ -436,6 +462,7 @@ class PostgreSQLGovernedWorkforceTaskClaimIntegrationTests(unittest.TestCase):
             model_usage_guard=usage_guard,
             capability_repository=self.capabilities,
             foundation_workforce_port=self.workforce_port,
+            foundation_audit_repository=foundation_audit_repository,
         )
 
         summary = asyncio.run(runtime.worker.run_once(limit=1, worker_id=WORKER))
@@ -470,8 +497,35 @@ class PostgreSQLGovernedWorkforceTaskClaimIntegrationTests(unittest.TestCase):
         ).fetchall()
         self.assertCountEqual([row[0] for row in outbox], ["reservation_created", "invocation_counted"])
         self.assertTrue(all(row[1] == "PENDING" for row in outbox))
-        self.assertIsNone(runtime.model_usage_audit_relay)
-        self.assertFalse(runtime.model_usage_audit_delivery_configured)
+        self.assertIsNotNone(runtime.model_usage_audit_relay)
+        self.assertTrue(runtime.model_usage_audit_delivery_configured)
+        self.assertEqual(runtime.model_usage_audit_relay.relay_pending(), 2)
+        delivered = self.connection.execute(
+            """SELECT event_type,delivery_state,foundation_event_id
+               FROM tia_model_usage_audit_outbox WHERE reservation_id=%s
+               ORDER BY event_time,outbox_id""",
+            (attempts[0].attempt_id,),
+        ).fetchall()
+        self.assertEqual([row[0] for row in delivered], ["reservation_created", "invocation_counted"])
+        self.assertTrue(all(row[1] == "DELIVERED" for row in delivered))
+        self.assertTrue(all(row[2] for row in delivered))
+        foundation_events = foundation_audit_repository.list_audit_events(
+            resource_type="tia_model_usage"
+        )
+        self.assertEqual(len(foundation_events), 2)
+        self.assertCountEqual(
+            [event.event_id for event in foundation_events],
+            [row[2] for row in delivered],
+        )
+        self.assertTrue(all(event.actor_id == WORKER for event in foundation_events))
+        self.assertCountEqual(
+            [(event.action, event.outcome) for event in foundation_events],
+            [
+                ("tia.model_usage.reservation_created", "RESERVED"),
+                ("tia.model_usage.invocation_counted", "COUNTED"),
+            ],
+        )
+        self.assertTrue(all('"schema":"tia.model_usage.audit.v1"' in event.reason for event in foundation_events))
         self.assertEqual(runtime.activation_status, "NON_ACTIVATABLE")
         self.assertFalse(hasattr(runtime, "tool_broker"))
         self.assertEqual(self.capabilities.active_task_count(WORKER, task.scope), 0)

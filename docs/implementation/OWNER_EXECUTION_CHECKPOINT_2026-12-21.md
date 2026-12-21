@@ -529,3 +529,24 @@ Use separate labels: Designed / Implemented / Tested / Merged / Operationally Ac
 - Exact-head commit `568d5a5fece092273910d397cee2d9cbf1382436`: PostgreSQL Persistence Conformance `50839041257` — SUCCESS (**586 passed**); Final Enterprise Batch Acceptance `50839041279` — SUCCESS; DB2-L AST Census `50839041287` — SUCCESS; Project Activity Ledger PR/push runs `50839041197` / `50839014042` — SUCCESS.
 - Test-only change. No production ledger behavior, schema, migration, runtime, provider call, credential, external service or production activation changed. The tests characterize durable commit with lost acknowledgement and confirm the existing no-blind-retry guard.
 - Issue #1358 remains OPEN / GATED; full PostgreSQL Agent Runtime remains NON_ACTIVATABLE. Next safe increment: continue transaction/recovery gap review across other Agent/Runtime stores; do not alter EC-08 typed audit or RLS runtime role before their explicit gates.
+
+
+## 51. PR #1877 merged — PostgreSQL Tool Invocation COMMIT-acknowledgement loss characterization — 21 December 2026
+
+- **PR #1877 merged** as `ae4100c5043443bed682c62adee77e3cd6e93f3f`.
+- Added deterministic test-only fault injection to `tests/test_tia_postgres_tool_invocation_ledger.py` for post-COMMIT acknowledgement loss during first claim and completed-result persistence.
+- First claim: exact read-back confirms one durable `started` invocation and a retry remains blocked by `ToolReconciliationRequired`.
+- Completion: exact completed-result replay returns the stored result only when explicitly allowed; ordinary claim remains blocked. No second tool execution is implied.
+- Exact-head PostgreSQL Persistence Conformance run `50844366684` — SUCCESS (**588 passed**); Final Enterprise Batch Acceptance `50844366931`, DB2-L AST Census `50844366669`, and Project Activity Ledger `50844366778` — SUCCESS.
+- Test-only. No production ledger behavior, schema, migration, runtime, provider call, credentials or activation changed.
+
+## 52. PR #1878 merged — coordinated reconciliation COMMIT-acknowledgement loss characterization — 21 December 2026
+
+- **PR #1878 merged** as `9431cd8ec9d6d5124e4926c157b607c25e4c7e7c`.
+- Added deterministic test-only fault injection to `tests/test_tia_postgres_reconciliation.py` for the single transaction coordinating reconciliation case, Business usage reservation, tool invocation state and TIA reconciliation audit outbox.
+- After simulated caller-visible acknowledgement loss, exact read-back confirms all three business records and exactly one audit outbox event committed together. Repeating the exact same decision/evidence returns the stored resolution and does not append a duplicate event.
+- The first CI attempt exposed a test-fixture connection-identity mismatch; the fixture was corrected to pass the same wrapped connection to the store, invocation ledger and usage guard. No production source was changed.
+- Final exact-head PostgreSQL Persistence Conformance run `50849679925` — SUCCESS (**589 passed**); Final Enterprise Batch Acceptance `50849679919`, DB2-L AST Census `50849679972`, and Project Activity Ledger `50849679939` — SUCCESS.
+- Test-only. This does not approve financial overrun settlement, bypass Owner/Foundation approval, close DB2-L #1358, select the production RLS role, close W1/#521 or authorize runtime/production activation.
+
+**Current continuation:** continue bounded DB2-L transaction/recovery and operational-acceptance gap review. Do not alter EC-08 typed audit or the RLS runtime-role contract before their explicit Architecture/Security and Foundation gates. W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; #1358 and #455 remain OPEN / GATED; full PostgreSQL Agent Runtime remains NON_ACTIVATABLE.

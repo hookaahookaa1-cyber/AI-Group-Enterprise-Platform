@@ -114,6 +114,9 @@ class FakeQueueMembership:
     def is_configured_queue(self, queue):
         return queue == "D01_OPERATIONS_REVIEW"
 
+    def is_member(self, employee_id, queue, scope):
+        return False
+
 
 class FakeIncidentService:
     def __init__(self, registry, context_verifier, authorizer):

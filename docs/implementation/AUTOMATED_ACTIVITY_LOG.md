@@ -24619,3 +24619,14 @@
 - `4e2287e4463a` test(tia): provide exact D03 approved-source metadata to grant flow
 
 <!-- activity-event:push:4e2287e4463a136d695a37de6a8701cf866324ce -->
+
+## 2026-12-21T19:35:21.408Z — PR #1896 synchronize: feat(tia): bind D03 grants to bounded website transport
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 4e2287e4463a136d695a37de6a8701cf866324ce
+- Base: main
+- Merged: false
+- Merge commit: f8cd94ade7643d236021b11838a9fa2acaba18f3
+
+<!-- activity-event:pull_request:synchronize:5959293351:4e2287e4463a136d695a37de6a8701cf866324ce -->

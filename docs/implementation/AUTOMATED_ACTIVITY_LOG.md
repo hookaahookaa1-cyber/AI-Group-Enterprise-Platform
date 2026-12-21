@@ -24300,3 +24300,14 @@
 - `3e38f5e2b5ee` fix(tia): keep ToolBroker payload JSON-compatible while validating D03 policy
 
 <!-- activity-event:push:3e38f5e2b5eec93208b6e2b0f3e2b6aae09e6fc6 -->
+
+## 2026-12-21T19:32:28.845Z — PR #1896 synchronize: feat(tia): bind D03 grants to bounded website transport
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 3e38f5e2b5eec93208b6e2b0f3e2b6aae09e6fc6
+- Base: main
+- Merged: false
+- Merge commit: a97e8d94207d4fdbd82f7a636244ac9997b2808d
+
+<!-- activity-event:pull_request:synchronize:5959293351:3e38f5e2b5eec93208b6e2b0f3e2b6aae09e6fc6 -->

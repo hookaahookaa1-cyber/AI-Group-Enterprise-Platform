@@ -25946,3 +25946,14 @@
 - `9a0b7a15b8e1` test(tia): assert D03 v2 receipt fields in application integration
 
 <!-- activity-event:push:9a0b7a15b8e1272439b7f19c67ed46682d6c46c4 -->
+
+## 2026-12-21T20:59:07.852Z — PR #1903 synchronize: feat(d03): require typed source policy attestation for retrieval grants
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 9a0b7a15b8e1272439b7f19c67ed46682d6c46c4
+- Base: main
+- Merged: false
+- Merge commit: 3dccba05bde79183af427ac9e5a773b96f63f62e
+
+<!-- activity-event:pull_request:synchronize:5960720235:9a0b7a15b8e1272439b7f19c67ed46682d6c46c4 -->

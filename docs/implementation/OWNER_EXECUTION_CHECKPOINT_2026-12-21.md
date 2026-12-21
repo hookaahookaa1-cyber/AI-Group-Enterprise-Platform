@@ -3,7 +3,7 @@
 **Snapshot:** 21 December 2026, refreshed after PR #1857 relay recovery checkpoint merge  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
 **Default branch:** `main`  
-**Verified main HEAD at PR #1868 baseline:** `a8ce0199d14838863dc60ef2fa9b216766673ea9`  
+**Verified main HEAD after PR #1869:** `7c1180d0468cc2279bc87386cdf265ed8048f175`  
 **Authority:** TIA-DEC-2026-12-20-02; TIA-DEC-2026-12-10-01; TIA-DEC-2026-12-20-04; DEC-AUTH-001..004 and other applicable Owner decisions.
 
 ## 1. Resume here first
@@ -28,7 +28,7 @@ A new TIA conversation must:
 
 ## 3. Verified repository position
 
-- Current `main` at the latest verified checkpoint refresh: `a8ce0199d14838863dc60ef2fa9b216766673ea9`.
+- Current `main` at the latest verified checkpoint refresh: `7c1180d0468cc2279bc87386cdf265ed8048f175`.
 - PR #1815 merged: D03 grant revocation blocks website inspection before adapter side effects. Merge `78affd01d0ca6e6630370c5270f89d1b14095add`.
 - PR #1816 merged: D03 retrieval authorization rejects encoded path traversal. Merge `954080a2060da7409e8337f885f0c4a8304537ea`.
 - PR #1817 merged: provider-neutral `ModelUsageGuard` protocol; routed executor accepts SQLite/PostgreSQL guards while retaining exact connection-object identity with invocation ledger. Merge `555da93e197b07cc2c740591a99d12e57ecb1b65`.
@@ -488,3 +488,13 @@ Use separate labels: Designed / Implemented / Tested / Merged / Operationally Ac
 - This is a disposable CI characterization of current PostgreSQL semantics, not an application-role recommendation, tenant policy design or production role test. No persistent role, policy, grant, tenant context, migration or runtime behavior was changed.
 - Added the result and next dependency to `TIA_DB2L_POSTGRES_RLS_RUNTIME_ROLE_ACCEPTANCE_GAP_2026-12-21.md`. Positive tenant-scoped access and cross-tenant tests remain blocked until Architecture/Security accepts the intended role and policy contract.
 - PR #1869 exact-head PostgreSQL Persistence Conformance and Final Enterprise Batch Acceptance must pass before merge. Issue #1358 remains OPEN; full Agent Runtime remains NON_ACTIVATABLE.
+
+
+## 47. PR #1869 merged — PostgreSQL RLS non-owner default-deny characterization — 21 December 2026
+
+- **PR #1869 merged** as `7c1180d0468cc2279bc87386cdf265ed8048f175`; current verified main is the same SHA.
+- Added `test_rls_default_denies_non_owner_role_without_policy` to `tests/test_tia_postgres_migrations.py`. It applies the ordered TIA business migrations in its isolated schema, creates a unique NOLOGIN non-owner role, grants schema USAGE and table SELECT/INSERT/UPDATE/DELETE, and verifies RLS default-deny behavior with no row policy.
+- Assertions passed: non-owner SELECT sees zero rows; UPDATE/DELETE affect zero rows; INSERT raises `InsufficientPrivilege`; owner sees its seeded row. Test cleanup revokes temporary grants and drops the temporary role.
+- Exact-head checks all succeeded: PostgreSQL Persistence Conformance `50831085802`; Final Enterprise Batch Acceptance `50831085804`; DB2-L AST Census `50831085797`; Project Activity Ledger append-event runs `50831085754` / `50831077903`.
+- Issue #1358 received the test evidence and remains OPEN / GATED. This is disposable PostgreSQL semantic characterization only; no production role, policy, grant, tenant context, migration or runtime behavior was changed.
+- Next: Architecture/Security must accept the exact application role, owner/BYPASSRLS posture, tenant-context lifecycle and policy matrix before positive tenant-policy or cross-tenant tests. Full Agent Runtime remains NON_ACTIVATABLE.

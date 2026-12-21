@@ -1,4 +1,4 @@
-"""Non-activatable PostgreSQL composition for the TIA model-task worker.
+"""Non-activatable PostgreSQL composition for the TIA worker and optional recovery loop.
 
 This composition deliberately excludes ToolBroker, tool adapters, secret gateways,
 and ToolAuditSink. EC-08 remains a hard gate for that separate execution path.
@@ -202,7 +202,13 @@ def build_postgres_tia_agent_runtime(
     allow_initial_alternate_claims: bool = False,
     incident_projection_components: PostgreSQLTIAIncidentProjectionComponents | None = None,
 ) -> PostgreSQLTIAAgentRuntime:
-    """Compose a PostgreSQL-backed, model-only TIA task worker.
+    """Compose the PostgreSQL TIA worker and optional Foundation-scoped recovery loop.
+
+    If incident projection components are supplied, their task, reconciliation,
+    incident, notification and workforce stores must share the exact caller-owned
+    psycopg connection. The projector and its service objects are caller-composed
+    so severity, recipient queue, context verification and scoped authorization
+    remain explicit. The runtime remains NON_ACTIVATABLE.
 
     All persistence participants must share the exact caller-owned psycopg
     connection. The capability repository and Foundation workforce port are
@@ -290,6 +296,12 @@ def build_postgres_tia_agent_runtime(
             raise ValueError("incident recovery worker must use the exact Foundation invoker")
         if components.invoker.projector is not components.projector or components.invoker.credential_provider is not credential_provider:
             raise ValueError("Foundation invoker must use the exact projector and credential provider")
+        if components.invoker.foundation is not foundation_authorization:
+            raise ValueError("Foundation invoker must use the exact workload authorization port")
+        if getattr(components.projector.incident_service, "registry", None) is not components.incident_registry:
+            raise ValueError("incident projector must use the exact PostgreSQL incident registry")
+        if getattr(components.projector.notification_service, "inbox", None) is not components.notification_inbox:
+            raise ValueError("incident projector must use the exact PostgreSQL notification inbox")
         if components.scope_provider.workforce_port is not workforce_port or components.scope_provider.worker_role_id != components.worker_role_id:
             raise ValueError("incident scope provider must use the exact workforce port and worker role")
         if components.runner.scope_provider is not components.scope_provider or components.runner.recovery_worker is not components.recovery_worker:

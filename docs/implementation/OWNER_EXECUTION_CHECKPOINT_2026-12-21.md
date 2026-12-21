@@ -1,9 +1,9 @@
 # TIA Owner Execution Checkpoint — 21 December 2026
 
-**Snapshot:** 21 December 2026, refreshed after PR #1846 Business quota-denial integration  
+**Snapshot:** 21 December 2026, refreshed after PR #1848 composed FND-079 relay integration  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
 **Default branch:** `main`  
-**Verified main HEAD:** `a1accef26b978474b4f86cfd5751708df8f12d94`  
+**Verified main HEAD:** `25300138f518dd63d3dc774e97cefe54dacdbbe6`  
 **Authority:** TIA-DEC-2026-12-20-02; TIA-DEC-2026-12-10-01; TIA-DEC-2026-12-20-04; DEC-AUTH-001..004 and other applicable Owner decisions.
 
 ## 1. Resume here first
@@ -328,4 +328,14 @@ Use separate labels: Designed / Implemented / Tested / Merged / Operationally Ac
 - The task is held in `NEEDS_REVIEW` and is not automatically retried. This is intentionally conservative; changing quota exhaustion into a retry/deferred queue outcome requires a separately accepted operational retry/SLA policy.
 - Exact-head checks all succeeded: TIA PostgreSQL Persistence Conformance `50817414500`; Final Enterprise Batch Acceptance `50817414501`; TIA DB2-L AST Census `50817414558`; Project Activity Ledger `50817414641`.
 - No live provider, network, credentials, external side effect, ToolBroker or production activation is used. Runtime remains `NON_ACTIVATABLE`.
-- **Next safe step:** add composed-runtime delivery integration using a separate real PostgreSQL Foundation audit store and synthetic worker identity, then verify append-or-confirm and source ACK behavior through the opt-in FND-079 relay. Keep it separate from EC-08 ToolBroker audit and do not activate a worker process.
+- **Next safe step:** verify the composed FND-079 relay under append acknowledgement loss, exact read-back recovery, and incomplete/conflicting lookup; existing relay component tests already cover these outcomes, but the composed-runtime path should prove that it preserves the same fail-closed behavior. Keep it separate from EC-08 ToolBroker audit and do not activate a worker process.
+
+
+## 30. PR #1848 merged — composed FND-079 Foundation relay delivery integration — 21 December 2026
+
+- **PR #1848 merged** as `25300138f518dd63d3dc774e97cefe54dacdbbe6`.
+- Added a disposable-PostgreSQL integration that constructs the actual PostgreSQL TIA worker runtime with a real `PostgreSQLFoundationAuditStore` on a separate connection and the opt-in `PostgreSQLModelUsageAuditOutboxRelay`.
+- The test creates two durable model-usage lifecycle events, resolves the exact synthetic worker employee through the Foundation actor resolver, performs Foundation append-or-confirm, and verifies both source outbox rows transition to `DELIVERED` with deterministic Foundation event IDs. Foundation audit rows retain the exact employee actor.
+- Exact-head checks all succeeded: TIA PostgreSQL Persistence Conformance `50818044223`; Final Enterprise Batch Acceptance `50818045156`; TIA DB2-L AST Census `50818044061`; Project Activity Ledger `50818045139`.
+- No real credentials, model/provider, external network, side effect, ToolBroker or production worker loop is used. Runtime remains `NON_ACTIVATABLE`; relay delivery is still opt-in via a separate Foundation repository connection.
+- **Remaining validation:** run composed-runtime relay recovery tests for lost append acknowledgement, exact Foundation read-back and conflict/incomplete lookup. Existing component tests cover these cases; the additional test should ensure composition does not weaken their behavior. EC-08 ToolBroker typed-audit gates remain separate and closed.

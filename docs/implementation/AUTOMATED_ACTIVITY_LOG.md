@@ -18289,3 +18289,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:tia/ec08-owner-decision-brief-candidates:086ad5a1ddbee0ef29dd082b7c2b9eedd6eb2344 -->
+
+## 2026-12-21T04:54:47.078Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `0ba06980cb7a` docs(tia): prepare EC-08 owner decision brief
+
+<!-- activity-event:push:0ba06980cb7a2a83301e9b044429fc9833ca1e50 -->

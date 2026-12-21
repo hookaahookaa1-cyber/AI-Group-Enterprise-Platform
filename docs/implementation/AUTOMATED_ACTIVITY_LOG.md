@@ -233,3 +233,11 @@
 - `a912c57e9824` feat(tia): resolve durable incident projection identity
 
 <!-- activity-event:push:a912c57e9824c73c0f324cfa9d89eed4dca4c9f6 -->
+
+## 2026-12-21T22:31:24.370Z — Push to refs/heads/feat/tia-reconciliation-execution-provenance: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a4931d65f859` feat(tia): bind reconciliation recovery to execution identity
+
+<!-- activity-event:push:a4931d65f859ead3c8fa83baa699b453b35262a4 -->

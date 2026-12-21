@@ -47,7 +47,8 @@ class FakeD03ApplicationService:
             robots_policy_ref="robots://registry/v1",
             reviewed_by="reviewer-1",
             reviewed_at="2026-12-10T10:00:00Z",
-            owner_approval_ref="approval-1",
+            owner_policy_verification_ref="policy-verification://synthetic",
+approval_ref="approval-1",
         )
         return self._page((source,))
 

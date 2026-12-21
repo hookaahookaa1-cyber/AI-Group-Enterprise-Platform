@@ -684,3 +684,11 @@
 - `ab52c2430243` fix(tia): inject recovery runner in reference runtime test
 
 <!-- activity-event:push:ab52c243024361b43fa3bac7b2996b8324d5f7f3 -->
+
+## 2026-12-21T22:43:12.752Z — Push to refs/heads/feat/tia-authorized-recovery-scope-runner: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `117a595bc44d` feat(tia): require scope enumeration in workforce port
+
+<!-- activity-event:push:117a595bc44deac7de5168f4deeb98714ba9b60d -->

@@ -23251,3 +23251,14 @@
 - `90928f5c685f` test(tia): verify failed runtime composition leaves store unchanged
 
 <!-- activity-event:push:90928f5c685f8e2ff79e99555b46809b112998c0 -->
+
+## 2026-12-21T17:33:27.709Z — PR #1889 opened: fix(tia): avoid partial mutation on runtime factory failure
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 90928f5c685f8e2ff79e99555b46809b112998c0
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5957365174:90928f5c685f8e2ff79e99555b46809b112998c0 -->

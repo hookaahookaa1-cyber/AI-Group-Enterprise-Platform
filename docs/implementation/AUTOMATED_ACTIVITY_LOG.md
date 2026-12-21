@@ -24273,3 +24273,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:50881184532:1:success -->
+
+## 2026-12-21T19:32:16.592Z — Push to refs/heads/feat/tia-d03-authorized-fetch-context-v1: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `7e9920cd21ee` feat(tia): serialize typed retrieval authority for governed broker payloads
+
+<!-- activity-event:push:7e9920cd21ee53255fdee589011a72b9dde6a6e2 -->

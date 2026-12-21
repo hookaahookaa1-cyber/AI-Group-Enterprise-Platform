@@ -161,3 +161,11 @@ A disposable PostgreSQL test now confirms default-deny behavior for a temporary 
 - The test proves the reconciliation case, provider usage reservation, tool invocation status and TIA audit outbox event commit atomically on the exact shared connection. Exact read-back confirms one event; replaying the identical decision/evidence returns the existing result without a duplicate.
 - PR #1878 merged as `9431cd8ec9d6d5124e4926c157b607c25e4c7e7c`. Exact-head PostgreSQL Persistence Conformance: **589 passed**; Final Enterprise Batch Acceptance, DB2-L AST Census and Project Activity Ledger: SUCCESS.
 - This closes only the tested acknowledgement-loss characterization for this transaction. It does not close cross-store Foundation delivery, EC-08 typed audit, RLS app-role acceptance, complete runtime composition, DB2-L #1358 or production readiness.
+
+
+## 14. PR #1879 — reconciliation audit outbox source acknowledgement COMMIT loss — 21 December 2026
+
+- Added deterministic test-only acknowledgement-loss coverage for `PostgreSQLTIAReconciliationStore.acknowledge_audit_outbox`.
+- The committed source `delivered_at` transition is confirmed through exact pending-outbox and health read-back after the caller-visible COMMIT acknowledgement is lost. Repeating the same acknowledgement is an idempotent no-op.
+- PR #1879 merged as `5262eac0d587bd0d073bddbcb48a44d10f191bfe`. Exact-head PostgreSQL Persistence Conformance: **590 passed**; Final Enterprise Batch Acceptance, DB2-L AST Census and Project Activity Ledger: SUCCESS.
+- This is TIA source-side outbox state only. It does not claim successful Foundation destination delivery, independent witness durability, EC-08 acceptance or production relay readiness.

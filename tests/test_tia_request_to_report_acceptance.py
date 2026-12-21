@@ -1,5 +1,6 @@
-from tia.website_intelligence.postgres_retrieval_limiter import InMemoryRetrievalReservationLimiter
 """Full TIA request-to-report operational acceptance scenario using fake adapters."""
+from tia.website_intelligence.postgres_retrieval_limiter import InMemoryRetrievalReservationLimiter
+
 
 import sqlite3
 import time

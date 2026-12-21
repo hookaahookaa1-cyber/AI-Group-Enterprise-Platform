@@ -29,6 +29,7 @@ from tia.verification import (
 from group_operating_systems.research.retrieval_policy import (
     PolicyVerification, RetrievalAuthorizationDisposition, SourceRetrievalAuthorizationGrant,
 )
+from tests.test_tia_website_intelligence import authorized_retrieval
 from tia.website_intelligence import (
     ExtractedWebsiteFact, PinnedWebsiteHTTPFetcher, WebsiteInspectionContent,
     UnsafeWebsiteURLError, WebsiteInspectionError, WebsiteInspectionService,
@@ -233,7 +234,7 @@ class TIAEndToEndCommercialFlowTests(unittest.TestCase):
         with self.assertRaises(UnsafeWebsiteURLError):
             self.app.website_inspection.inspect(
                 unsafe_counterparty, unsafe_parser, authorization_context=self.context,
-                retrieval_authorizer=lambda _counterparty, _context: RetrievalAuthorizationDisposition.AUTHORIZED,
+                retrieval_authorizer=lambda target, _context: authorized_retrieval(target),
             )
         self.assertFalse(hasattr(unsafe_parser, "document"))
 

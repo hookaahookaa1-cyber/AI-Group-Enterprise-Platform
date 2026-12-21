@@ -26115,3 +26115,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:test/d03-policy-attestation-fixture-cleanup:b15bf0bc75088f84728b7b4ffbd985e6f7a4df63 -->
+
+## 2026-12-21T21:07:25.052Z — Push to refs/heads/test/d03-policy-attestation-fixture-cleanup: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ae7e637ad921` test(d03): normalize source approval fixture field names
+
+<!-- activity-event:push:ae7e637ad921e19b53f07ea5670c0249a67271c3 -->

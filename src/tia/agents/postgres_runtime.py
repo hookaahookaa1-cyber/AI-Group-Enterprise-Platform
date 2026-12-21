@@ -117,6 +117,16 @@ def build_postgres_tia_incident_projection_components(
         raise ValueError("incident projector must use the exact PostgreSQL incident registry")
     if getattr(notification_service, "inbox", None) is not notification_inbox:
         raise ValueError("incident projector must use the exact PostgreSQL notification inbox")
+    context_verifier = getattr(incident_service, "context_verifier", None)
+    authorizer = getattr(incident_service, "authorizer", None)
+    if context_verifier is None or not callable(getattr(context_verifier, "verify", None)):
+        raise TypeError("incident service must use a Foundation trusted-context verifier")
+    if getattr(notification_service, "context_verifier", None) is not context_verifier:
+        raise ValueError("incident and notification services must share the exact trusted-context verifier")
+    if authorizer is None or not callable(getattr(authorizer, "require_scope", None)):
+        raise TypeError("incident service must use a Foundation scoped authorizer")
+    if getattr(notification_service, "authorizer", None) is not authorizer:
+        raise ValueError("incident and notification services must share the exact scoped authorizer")
     severity = getattr(projector, "severity", None)
     if not isinstance(severity, IncidentSeverity):
         raise ValueError("incident severity must be explicitly configured on the projector")
@@ -126,6 +136,8 @@ def build_postgres_tia_incident_projection_components(
         getattr(membership, "is_configured_queue", None)
     ) or not membership.is_configured_queue(recipient_role):
         raise ValueError("projector recipient role must have an explicit configured Foundation queue mapping")
+    if getattr(membership, "assignment_verifier", None) is not foundation_workforce_port:
+        raise ValueError("notification queue membership must use the exact Foundation workforce port")
     if not callable(getattr(projector, "clock", None)):
         raise TypeError("projector must have a timezone-aware clock")
     if not isinstance(worker_role_id, str) or not worker_role_id.startswith("tia.agent."):

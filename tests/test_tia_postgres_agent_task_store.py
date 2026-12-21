@@ -1,4 +1,5 @@
 """Disposable PostgreSQL conformance for the provider-neutral TIA task store."""
+import asyncio
 import os
 from datetime import datetime, timedelta, timezone
 from contextlib import contextmanager
@@ -124,7 +125,7 @@ class PostgreSQLAgentTaskStoreTests(unittest.TestCase):
             self.store, authorizer=Authorizer(), executor=Executor(),
             clock=lambda: self.now,
         )
-        result = __import__("asyncio").run(worker.run_once(
+        result = asyncio.run(worker.run_once(
             worker_id=None,
             supervisor_id="supervisor-postgres-worker-integration",
             now=self.now,

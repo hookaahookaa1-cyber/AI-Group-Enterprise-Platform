@@ -25824,3 +25824,11 @@
 - `5b5e240a5b52` style(d03): remove unused policy enum import from service
 
 <!-- activity-event:push:5b5e240a5b520810950a4797355f1acec17b35e4 -->
+
+## 2026-12-21T20:54:59.619Z — Push to refs/heads/feat/d03-typed-source-policy-attestation-v1: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `6754666817eb` docs(d03): document typed source policy attestation contract v2
+
+<!-- activity-event:push:6754666817eb46bb550154583d801afbe969cd67 -->

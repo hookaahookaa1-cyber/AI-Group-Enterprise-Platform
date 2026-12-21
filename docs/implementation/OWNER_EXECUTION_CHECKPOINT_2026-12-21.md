@@ -1,9 +1,9 @@
 # TIA Owner Execution Checkpoint — 21 December 2026
 
-**Snapshot:** 21 December 2026, refreshed after PR #1833 merge and PostgreSQL runtime composition work  
+**Snapshot:** 21 December 2026, refreshed after PR #1834 PostgreSQL worker runtime merge  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
 **Default branch:** `main`  
-**Verified main HEAD:** `b9017eb61b27bd754a4d7d9726e50c4bdd3f9a21`  
+**Verified main HEAD:** `6d5e877ee20f6638f4a0ff255e9179b68cab0479`  
 **Authority:** TIA-DEC-2026-12-20-02; TIA-DEC-2026-12-10-01; TIA-DEC-2026-12-20-04; DEC-AUTH-001..004 and other applicable Owner decisions.
 
 ## 1. Resume here first
@@ -251,5 +251,16 @@ Use separate labels: Designed / Implemented / Tested / Merged / Operationally Ac
 - Composition requires exact Python connection identity across task store, Foundation workforce port, capability repository, model invocation ledger and model usage guard; it also requires the routed executor to share the exact model ledger and usage guard.
 - The factory injects already-constructed persistence participants. It does not apply migrations, open/close connections, start a worker loop, request credentials during composition, activate providers, or deliver the model-usage audit outbox.
 - The returned runtime is explicitly `NON_ACTIVATABLE`. It has no ToolBroker, tool adapters, secret gateway or ToolAuditSink. ToolBroker remains blocked by EC-08 cross-domain acceptance; this work does not infer D01/D04/D05/Foundation/Architecture-Security approval.
-- **Validation state:** implementation and unit tests are on branch `tia/postgres-agent-runtime-composition`; PR/CI results are pending. Do not describe this candidate as implemented on main, operationally accepted or production-ready until exact-head CI passes and the PR is merged.
+- **Validation state:** PR #1834 merged as `6d5e877ee20f6638f4a0ff255e9179b68cab0479`. Exact-head TIA Agent Runtime Tests run `50812543807`, Final Enterprise Batch Acceptance run `50812543812`, TIA DB2-L AST Census run `50812543869`, W1 D05 AST Audit Producer Census run `50812543890`, and Project Activity Ledger run `50812543721` all succeeded. This proves code/test integration only; not operational acceptance or production readiness.
 - **Known remaining gap:** model-usage audit outbox delivery is not composed by this candidate; it remains explicitly unconfigured. No production worker activation is authorized.
+
+
+## 23. PR #1834 merged — PostgreSQL worker-only composition — 21 December 2026
+
+- **PR #1834 merged** as `6d5e877ee20f6638f4a0ff255e9179b68cab0479`.
+- Added `src/tia/agents/postgres_runtime.py` and focused tests in `tests/test_tia_postgres_runtime_composition.py`.
+- The factory composes the existing PostgreSQL task store, Foundation workforce port, Group capability repository, PostgreSQL model invocation ledger, PostgreSQL model usage guard, Foundation workload authorizer and TIA task worker. It enforces exact shared connection identity and exact executor/ledger/guard identity.
+- Factory injection avoids schema migrations and connection creation; caller retains connection and lifecycle ownership. Composition does not request credentials at construction time or start a worker loop.
+- Exact-head checks all succeeded: TIA Agent Runtime Tests `50812543807`; Final Enterprise Batch Acceptance `50812543812`; TIA DB2-L AST Census `50812543869`; W1 D05 AST Audit Producer Census `50812543890`; Project Activity Ledger `50812543721`.
+- **Important limitations:** runtime status remains `NON_ACTIVATABLE`; model-usage audit outbox delivery is not composed; ToolBroker/tools/secret gateway/ToolAuditSink are absent. EC-08 remains a hard gate for ToolBroker. This work is not end-to-end PostgreSQL behavioral integration, operational acceptance, production activation or production readiness.
+- **Next safe step:** design a separately bounded model-usage outbox delivery composition against the already-existing Foundation model-usage audit contract, including failure/recovery tests and exact transaction boundaries. Keep it distinct from EC-08 ToolBroker audit. Then extend PostgreSQL worker integration tests with real disposable PostgreSQL persistence and governed task claim/completion using synthetic Foundation ports. No deployment/activation absent separate Owner approval.

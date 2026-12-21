@@ -17537,3 +17537,11 @@
 - `377e9d41e3e4` TIA: define provider-neutral model usage guard port
 
 <!-- activity-event:push:377e9d41e3e4cc10f10d2b852c09bc1238b930dc -->
+
+## 2026-12-21T03:00:05.965Z — Push to refs/heads/tia/provider-neutral-model-usage-guard-port: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `e5e438dc0524` TIA: allow routed executor to use shared guard protocol
+
+<!-- activity-event:push:e5e438dc0524c8589a15d43047feaad98aa83821 -->

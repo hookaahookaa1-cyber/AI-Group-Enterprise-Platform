@@ -95,3 +95,13 @@ The current decisions do not authorize selecting these mappings or changing the 
 This review changes no code, schema, migration, producer behavior, permission, credential, provider, retention, export or runtime. It authorizes no production database selection, live retrieval/provider call, external transfer, paid usage, witness bridge, deployment, production activation or phase acceptance.
 
 **Result:** the next safe engineering action is a decision-complete EC-08 producer contract, not a speculative PostgreSQL adapter.
+
+
+## 7. Current-main update — Owner D02 selection and PR #1830 merge (21 December 2026)
+
+- Owner D02 selection TIA-DEC-2026-12-21-05 is merged (#1829); exact eight-row ToolBroker source mapping is merged in PR #1830 (`baffda7fe0cf97af8aaaea8055ffbc88fd541aec`).
+- The next handoff is consolidated in `docs/implementation/EC08_CROSS_DOMAIN_ACCEPTANCE_PACKAGE_2026-12-21.md`.
+- Existing D04 EC-08 disposition is ACCEPT-WITH-CONDITIONS for records/provenance only; existing D05 FND-061 disposition is APPROVE-WITH-CONDITIONS for actor/effect row policy. These are not new schema/API/runtime approvals.
+- D01 operational ownership, queue/escalation, exact UNKNOWN resolution, restart recovery and cached READ_ONLY replay interaction remain open.
+- The provider-neutral `FoundationAuditAppendPort` contract exists, but no PostgreSQL implementation is present. The legacy PostgreSQL audit repository is not that port; the legacy TIA sink remains non-conformant.
+- No adapter/schema/runtime change is authorized before D04/D05/D01 and Foundation + Architecture/Security acceptance. #521, #1358 and #455 remain OPEN / gated.

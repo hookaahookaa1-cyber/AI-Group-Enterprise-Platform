@@ -5,13 +5,25 @@
 ## 1. Mandatory startup — fast path
 
 1. Read this file.
-2. Read `docs/implementation/OWNER_EXECUTION_CHECKPOINT_2026-12-20.md` (latest Owner checkpoint; verify whether a newer dated checkpoint exists).
+2. Read `docs/implementation/OWNER_EXECUTION_CHECKPOINT_2026-12-21.md` (latest Owner checkpoint; verify whether a newer dated checkpoint exists).
 3. Read `docs/governance/TIA_EXECUTION_DELEGATION.md`, TIA-DEC-2026-12-20-02 (Owner-only authority and cross-functional execution), TIA-DEC-2026-12-10-01, and DEC-AUTH-001..004.
 4. Read `docs/implementation/PROJECT_CONTINUATION_PROTOCOL.md`.
 5. Refresh live GitHub state: `main` HEAD; open PRs and their exact heads/base/mergeability/reviews/checks; active blockers #510, #521, #455, #417 and task-specific issues. Read only the latest relevant Activity Ledger entries from `project-activity-ledger`.
 6. Select the first incomplete, dependency-safe task from the checkpoint / Master Execution Plan. Inspect only the relevant source specifications, code, tests and workflows before changing them.
 
 **Do not restart a full project audit by default.** Do not read every architecture, department, source register, historical checkpoint or the full activity log unless the task depends on it, a conflict is found, or live evidence shows the checkpoint is stale/incomplete. Expand the review only to the smallest set of sources needed to resolve the actual dependency.
+
+## Current continuation snapshot — 21 December 2026 (PR #1818)
+
+- Current code baseline at checkpoint: `f17c0d3c9acca762ac7a27f46270775a0935ae10`; canonical handoff: [Owner Execution Checkpoint 2026-12-21](docs/implementation/OWNER_EXECUTION_CHECKPOINT_2026-12-21.md).
+- PRs #1815–#1818 are merged. Latest PR #1818 (`f17c0d3c9acca762ac7a27f46270775a0935ae10`) proves the target-bound adapter's PostgreSQL usage-guard lifecycle for pre-entry reservation release and ambiguous `OUTCOME_UNCERTAIN`.
+- PR #1817 adds provider-neutral `ModelUsageGuard`; the routed executor accepts PostgreSQL guard + PostgreSQL invocation ledger only when both share the exact same connection object. This removes a concrete SQLite type blocker but does not create a PostgreSQL Agent Runtime.
+- D03 grant revocation and encoded path traversal denial are covered by merged PRs #1815/#1816.
+- Backend remains NOT operationally accepted as a complete PostgreSQL Agent Runtime: `build_tia_agent_runtime` is still SQLite-bound; D03 persistence remains SQLite-backed; concrete production Foundation/TIA API/worker composition, shared transaction ownership and audit recovery remain unproven.
+- Open blockers: #510, #521, #1358, #455, #417. #521 and #1358 are the immediate shared Foundation / TIA runtime dependencies; #455 remains gated.
+- Next: refresh the DB2-L Agent Runtime composition matrix, PostgreSQL participant transaction-owner matrix and WP5 storage/audit inventory against current source; inventory direct SQLite consumers; then implement only the next dependency-safe PostgreSQL runtime slice.
+- Continue backend/AI Group integration; do not prioritize dashboard polish. No live retrieval/provider transfer, credentials, paid usage, production permission activation, deployment or production release is authorized.
+
 
 ## 2. Mission and outcome
 

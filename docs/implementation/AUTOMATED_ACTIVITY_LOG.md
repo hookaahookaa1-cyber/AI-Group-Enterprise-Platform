@@ -329,3 +329,11 @@
 - `87be3e3f6d08` test(tia): use exact role-compatible resolver fixtures
 
 <!-- activity-event:push:87be3e3f6d08ffb04fb6886a7eeffaa7bc1e2dc6 -->
+
+## 2026-12-21T22:32:53.357Z — Push to refs/heads/feat/tia-reconciliation-execution-provenance: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `6daea6927ba9` fix(tia): enforce reconciliation identity pair in sqlite
+
+<!-- activity-event:push:6daea6927ba96a1bbd4bfb97fe525f10cfd79022 -->

@@ -85,6 +85,7 @@ class PostgreSQLTIAReconciliationTests(unittest.TestCase):
             cur.execute(Path("db/migrations/tia/0012_create_tia_tool_invocations.sql").read_text())
             cur.execute(Path("db/migrations/platform/0001_create_provider_usage.sql").read_text())
             cur.execute(Path("db/migrations/tia/0016_create_tia_reconciliation.sql").read_text())
+            cur.execute(Path("db/migrations/tia/0019_add_reconciliation_execution_identity.sql").read_text())
         cls.connection.commit()
         cls.ledger = PostgreSQLTIAToolInvocationLedger(cls.connection)
         cls.guard = PostgreSQLProviderUsageGuard(cls.connection)
@@ -147,6 +148,19 @@ class PostgreSQLTIAReconciliationTests(unittest.TestCase):
             reserved_units=reservation.units, reserved_cost=reservation.reserved_cost,
             currency=reservation.currency,
         )
+
+
+    def test_execution_identity_provenance_survives_postgres_case_round_trip(self):
+        reservation = self.seed_reservation(reservation="RSV-IDENTITY", key="usage-identity")
+        base = self.standard_case(reservation)
+        from dataclasses import replace
+        case = replace(base, executor_worker_id="worker-identity", executor_attempt_id="attempt-identity")
+        self.seed_invocation(task=case.task_id, tool=case.tool_contract_ref,
+                             key=case.invocation_idempotency_key, digest=case.payload_digest)
+        self.store.create_open(case)
+        loaded = asyncio.run(self.store.get(case.case_id, scope=self.scope))
+        self.assertEqual(loaded.executor_worker_id, "worker-identity")
+        self.assertEqual(loaded.executor_attempt_id, "attempt-identity")
 
     def evidence(self, action):
         if action == ReconciliationAction.SETTLE_CONFIRMED_RESULT:

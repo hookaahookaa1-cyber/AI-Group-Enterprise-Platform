@@ -355,6 +355,17 @@ class FoundationTIAIncidentProjectionInvoker:
             or task.role_id != execution_context.role.role_id
         ):
             raise AgentExecutionDenied("Reconciliation case does not match the exact task, role and scope")
+        if task.execution_policy is None:
+            if case.executor_worker_id is not None or case.executor_attempt_id is not None:
+                raise AgentWorkerIdentityDenied("Ungoverned reconciliation case contains worker-bound identity")
+        elif (
+            case.executor_worker_id != execution_context.worker_id
+            or case.executor_attempt_id != execution_context.attempt_id
+            or not execution_context.worker_identity_verified
+        ):
+            raise AgentWorkerIdentityDenied(
+                "Reconciliation case does not match the exact verified worker and attempt identity"
+            )
         worker_id = execution_context.worker_id if task.execution_policy is not None else None
         if task.execution_policy is not None and (
             not execution_context.worker_identity_verified

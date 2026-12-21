@@ -82,6 +82,7 @@ class SQLiteReconciliationStoreTests(unittest.IsolatedAsyncioTestCase):
             usage_reservation_id="RSV-1", usage_policy_id="POLICY-1",
             payload_digest=PAYLOAD_DIGEST, reserved_units=3,
             reserved_cost=Decimal("0.00"), currency="USD",
+            executor_worker_id="worker-sqlite", executor_attempt_id="attempt-sqlite",
         )
         self.store.create_open(self.case)
         self.result = VerifiedEvidence(
@@ -94,6 +95,11 @@ class SQLiteReconciliationStoreTests(unittest.IsolatedAsyncioTestCase):
 
     def tearDown(self):
         self.connection.close()
+
+    async def test_execution_identity_provenance_survives_sqlite_case_round_trip(self):
+        loaded = await self.store.get("CASE-1", scope=SCOPE)
+        self.assertEqual(loaded.executor_worker_id, "worker-sqlite")
+        self.assertEqual(loaded.executor_attempt_id, "attempt-sqlite")
 
     async def test_settlement_updates_case_usage_and_invocation_together(self):
         result = await self.store.settle_both(

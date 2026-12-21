@@ -302,7 +302,8 @@ class PostgreSQLTIAReconciliationStore:
         "case_id,group_id,company_id,business_id,task_id,executor_role_id,provider_id,"
         "provider_contract_version,service_id,tool_id,tool_contract_ref,invocation_idempotency_key,"
         "usage_reservation_id,usage_policy_id,payload_digest,reserved_units,reserved_cost,currency,"
-        "status,resolution_action,evidence_digest,resolved_by,resolved_at"
+        "status,resolution_action,evidence_digest,resolved_by,resolved_at,"
+        "executor_worker_id,executor_attempt_id"
     )
     _OUTBOX_COLUMNS = (
         "event_id,case_id,group_id,company_id,business_id,actor_role_id,action,outcome,evidence_digest,created_at,delivered_at"
@@ -337,6 +338,7 @@ class PostgreSQLTIAReconciliationStore:
             invocation_idempotency_key=row[11], usage_reservation_id=row[12],
             usage_policy_id=row[13], payload_digest=row[14], reserved_units=row[15],
             reserved_cost=Decimal(row[16]), currency=row[17], status=ReconciliationStatus(row[18]),
+            executor_worker_id=row[23], executor_attempt_id=row[24],
         )
 
     def create_open(self, case):
@@ -373,12 +375,13 @@ class PostgreSQLTIAReconciliationStore:
                     raise ReconciliationStoreConflict("usage reservation does not match immutable case binding")
                 cur.execute(
                     f"INSERT INTO tia_reconciliation_cases ({self._CASE_COLUMNS}) "
-                    "VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,'OPEN',NULL,NULL,NULL,NULL)",
+                    "VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,'OPEN',NULL,NULL,NULL,NULL,%s,%s)",
                     (case.case_id, case.scope.group_id, case.scope.company_id, case.scope.business_id,
                      case.task_id, case.executor_role_id, case.provider_id, case.provider_contract_version,
                      case.service_id, case.tool_id, case.tool_contract_ref, case.invocation_idempotency_key,
                      case.usage_reservation_id, case.usage_policy_id, case.payload_digest,
-                     case.reserved_units, case.reserved_cost, case.currency),
+                     case.reserved_units, case.reserved_cost, case.currency,
+                     case.executor_worker_id, case.executor_attempt_id),
                 )
         return case
 

@@ -76,6 +76,8 @@ class SQLiteTIAReconciliationStore:
                 evidence_digest TEXT,
                 resolved_by TEXT,
                 resolved_at TEXT,
+                executor_worker_id TEXT,
+                executor_attempt_id TEXT,
                 UNIQUE(task_id, tool_contract_ref, invocation_idempotency_key),
                 UNIQUE(usage_reservation_id)
             );
@@ -92,6 +94,44 @@ class SQLiteTIAReconciliationStore:
                 created_at TEXT NOT NULL,
                 delivered_at TEXT
             );
+            """
+        )
+        # Upgrade databases created before execution-identity provenance was added.
+        existing_columns = {
+            row[1] for row in self.connection.execute(
+                "PRAGMA table_info(tia_reconciliation_cases)"
+            ).fetchall()
+        }
+        if "executor_worker_id" not in existing_columns:
+            self.connection.execute(
+                "ALTER TABLE tia_reconciliation_cases ADD COLUMN executor_worker_id TEXT"
+            )
+        if "executor_attempt_id" not in existing_columns:
+            self.connection.execute(
+                "ALTER TABLE tia_reconciliation_cases ADD COLUMN executor_attempt_id TEXT"
+            )
+        self.connection.executescript(
+            """
+            CREATE TRIGGER IF NOT EXISTS tia_reconciliation_identity_insert_check
+            BEFORE INSERT ON tia_reconciliation_cases
+            WHEN NOT (
+                (NEW.executor_worker_id IS NULL AND NEW.executor_attempt_id IS NULL)
+                OR (
+                    NEW.executor_worker_id IS NOT NULL AND length(trim(NEW.executor_worker_id)) BETWEEN 1 AND 160
+                    AND NEW.executor_attempt_id IS NOT NULL AND length(trim(NEW.executor_attempt_id)) BETWEEN 1 AND 160
+                )
+            )
+            BEGIN SELECT RAISE(ABORT, 'invalid reconciliation execution identity pair'); END;
+            CREATE TRIGGER IF NOT EXISTS tia_reconciliation_identity_update_check
+            BEFORE UPDATE OF executor_worker_id,executor_attempt_id ON tia_reconciliation_cases
+            WHEN NOT (
+                (NEW.executor_worker_id IS NULL AND NEW.executor_attempt_id IS NULL)
+                OR (
+                    NEW.executor_worker_id IS NOT NULL AND length(trim(NEW.executor_worker_id)) BETWEEN 1 AND 160
+                    AND NEW.executor_attempt_id IS NOT NULL AND length(trim(NEW.executor_attempt_id)) BETWEEN 1 AND 160
+                )
+            )
+            BEGIN SELECT RAISE(ABORT, 'invalid reconciliation execution identity pair'); END;
             """
         )
         from .sqlite_usage_overrun import SQLiteTIAUsageOverrunStore
@@ -120,6 +160,8 @@ class SQLiteTIAReconciliationStore:
             reserved_cost=Decimal(row["reserved_cost"]),
             currency=row["currency"],
             status=ReconciliationStatus(row["status"]),
+            executor_worker_id=row["executor_worker_id"],
+            executor_attempt_id=row["executor_attempt_id"],
         )
 
     def create_open(self, case: ReconciliationCase):
@@ -174,8 +216,8 @@ class SQLiteTIAReconciliationStore:
                    (case_id,group_id,company_id,business_id,task_id,executor_role_id,
                     provider_id,provider_contract_version,service_id,tool_id,tool_contract_ref,
                     invocation_idempotency_key,usage_reservation_id,usage_policy_id,payload_digest,
-                    reserved_units,reserved_cost,currency,status)
-                   VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                    reserved_units,reserved_cost,currency,status,executor_worker_id,executor_attempt_id)
+                   VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
                 (
                     case.case_id, case.scope.group_id, case.scope.company_id, case.scope.business_id,
                     case.task_id, case.executor_role_id, case.provider_id,
@@ -183,6 +225,7 @@ class SQLiteTIAReconciliationStore:
                     case.tool_contract_ref, case.invocation_idempotency_key,
                     case.usage_reservation_id, case.usage_policy_id, case.payload_digest,
                     case.reserved_units, str(case.reserved_cost), case.currency, "OPEN",
+                    case.executor_worker_id, case.executor_attempt_id,
                 ),
             )
             self.connection.commit()

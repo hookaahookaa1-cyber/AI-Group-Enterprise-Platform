@@ -68,6 +68,8 @@ class ReconciliationCase:
     reserved_cost: Decimal
     currency: str
     status: ReconciliationStatus = ReconciliationStatus.OPEN
+    executor_worker_id: str | None = None
+    executor_attempt_id: str | None = None
 
     def __post_init__(self) -> None:
         required = (
@@ -95,6 +97,14 @@ class ReconciliationCase:
             raise ValueError("reserved_cost must be finite and non-negative")
         if len(self.currency) != 3 or self.currency.upper() != self.currency:
             raise ValueError("currency must be a three-letter uppercase code")
+        if (self.executor_worker_id is None) != (self.executor_attempt_id is None):
+            raise ValueError("executor worker and attempt provenance must be supplied together")
+        for name, maximum in (("executor_worker_id", 160), ("executor_attempt_id", 160)):
+            value = getattr(self, name)
+            if value is not None and (
+                not isinstance(value, str) or not value.strip() or len(value) > maximum
+            ):
+                raise ValueError(f"{name} must be non-empty text <= {maximum} characters")
         object.__setattr__(self, "reserved_cost", cost)
         object.__setattr__(self, "status", ReconciliationStatus(self.status))
 

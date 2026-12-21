@@ -1,5 +1,6 @@
-from tia.website_intelligence.postgres_retrieval_limiter import InMemoryRetrievalReservationLimiter
 """Integrated TIA request-to-discovery-to-evidence-to-verification scenario."""
+from tia.website_intelligence.postgres_retrieval_limiter import InMemoryRetrievalReservationLimiter
+
 
 import sqlite3
 import time

@@ -35,7 +35,10 @@ class TIAFoundationIncidentProjectionScopeProvider:
         if not isinstance(worker_id, str) or not worker_id.strip() or len(worker_id) > 160:
             raise AgentWorkerIdentityDenied("Recovery worker identity is invalid")
         record = self.workforce_port.get_worker_directory_record(worker_id)
-        if record is None or record.workforce_type != "virtual" or len(record.identities) != 1:
+        if (
+            record is None or record.employee_id != worker_id
+            or record.workforce_type != "virtual" or len(record.identities) != 1
+        ):
             raise AgentWorkerIdentityDenied("Recovery worker must have one registered virtual-agent identity")
         identity = record.identities[0]
         if (
@@ -52,7 +55,10 @@ class TIAFoundationIncidentProjectionScopeProvider:
         )
         if not isinstance(scopes, tuple) or any(
             not isinstance(scope, Scope)
-            or not all((scope.group_id, scope.company_id, scope.business_id))
+            or not all(
+                isinstance(value, str) and value.strip()
+                for value in (scope.group_id, scope.company_id, scope.business_id)
+            )
             for scope in scopes
         ):
             raise TypeError("Foundation workforce port returned an invalid Business scope list")
@@ -113,6 +119,8 @@ class TIAIncidentProjectionRecoveryRunner:
         self.recovery_worker = recovery_worker
 
     async def run_once(self, *, worker_id: str) -> TIAIncidentProjectionRecoveryRun:
+        if not isinstance(worker_id, str) or not worker_id.strip() or len(worker_id) > 160:
+            raise AgentWorkerIdentityDenied("Recovery worker identity is invalid")
         scopes = self.scope_provider.list_scopes(worker_id)
         reports = []
         denied = 0

@@ -18595,3 +18595,14 @@
 - `b5c63b700d00` docs(tia): clarify EC-08 D02 owner-approved decision record
 
 <!-- activity-event:push:b5c63b700d00f77db669cac5499f7b5b04e0c872 -->
+
+## 2026-12-21T05:05:42.437Z — PR #1829 opened: governance(tia): record Owner approval of nine EC-08 D02 dispositions
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: b5c63b700d00f77db669cac5499f7b5b04e0c872
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5945501319:b5c63b700d00f77db669cac5499f7b5b04e0c872 -->

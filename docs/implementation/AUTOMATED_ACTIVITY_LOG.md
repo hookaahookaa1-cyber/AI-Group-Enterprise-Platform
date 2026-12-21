@@ -20764,3 +20764,14 @@
 - `b7162c533a4c` docs(tia): correct runtime classification after PostgreSQL model-only composition
 
 <!-- activity-event:push:b7162c533a4c3bd52bb7feb5ca343a4c2e3a8f4a -->
+
+## 2026-12-21T14:20:21.982Z — PR #1859 opened: docs(tia): reconcile PostgreSQL runtime with production gates
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: a78b02b7db91631aceb0b5f49b91a632a0eb3d7e
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5953829255:a78b02b7db91631aceb0b5f49b91a632a0eb3d7e -->

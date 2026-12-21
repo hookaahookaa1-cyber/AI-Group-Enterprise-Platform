@@ -24450,3 +24450,11 @@
 - `fafadd786478` fix(tia): correct backslash rejection in normalized path policy
 
 <!-- activity-event:push:fafadd7864780a1cc39a301557ce36f709f33e25 -->
+
+## 2026-12-21T19:33:28.070Z — Push to refs/heads/feat/tia-d03-authorized-fetch-context-v1: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `15bb12620eb8` test(tia): reject encoded and literal path traversal in D03 grants
+
+<!-- activity-event:push:15bb12620eb8c23c09397ef6d0869655d925a318 -->

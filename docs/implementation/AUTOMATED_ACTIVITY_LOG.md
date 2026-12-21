@@ -23243,3 +23243,11 @@
 - `688c085b7fc0` fix(tia): defer task store mutation until runtime composition completes
 
 <!-- activity-event:push:688c085b7fc0aede38e9e4897708313afcd89ae2 -->
+
+## 2026-12-21T17:33:07.686Z — Push to refs/heads/fix/tia-postgres-runtime-factory-atomic-compose-2026-12-21: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `90928f5c685f` test(tia): verify failed runtime composition leaves store unchanged
+
+<!-- activity-event:push:90928f5c685f8e2ff79e99555b46809b112998c0 -->

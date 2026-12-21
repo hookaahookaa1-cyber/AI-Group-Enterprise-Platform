@@ -17439,3 +17439,14 @@
 - `d89b9357b86a` D03: cover literal backslash path traversal
 
 <!-- activity-event:push:d89b9357b86a58895800a1a316bda95176b4a0ff -->
+
+## 2026-12-21T02:56:35.435Z — PR #1816 opened: D03: reject encoded path traversal in retrieval authorization
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: d89b9357b86a58895800a1a316bda95176b4a0ff
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5944179529:d89b9357b86a58895800a1a316bda95176b4a0ff -->

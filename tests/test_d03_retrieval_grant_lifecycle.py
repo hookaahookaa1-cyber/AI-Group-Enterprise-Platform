@@ -1,5 +1,6 @@
 """D03 durable source retrieval-grant lifecycle tests."""
 import sqlite3
+from dataclasses import replace
 import unittest
 from contextlib import nullcontext
 

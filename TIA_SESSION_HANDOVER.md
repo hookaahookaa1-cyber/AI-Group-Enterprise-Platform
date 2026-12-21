@@ -1150,3 +1150,10 @@ Current source has portable `ai-group-api` and `ai-group-tia-worker` launchers, 
 The bounded review is recorded in `docs/implementation/TIA_DB2L_TRANSACTION_OWNERSHIP_AND_OPERATIONAL_RECOVERY_REVIEW_2026-12-21.md`. It maps transaction owners across the TIA business API composition, model-only worker, task claim, fenced Discovery write, model invocation, LOCAL/FREE usage reservation, FND-079 relay, reconciliation and usage-overrun settlement. It also separates source-side acknowledgement tests from Foundation delivery proof.
 
 The key operational gaps are the missing managed `close()` contract on the model-only runtime relative to `worker_runner.py`, the absence of an established production relay scheduler/alert/escalation path, intentionally terminal quarantine without a separately approved same-identity resolution path, and the lack of independent failure-domain/backup/restore/RPO/RTO evidence. RLS role/tenant context and EC-08 remain behind their existing gates. No runtime or security behavior is changed; #1358 and #455 remain open/gated.
+
+
+## TIA worker lifecycle hardening — 21 December 2026
+
+PR #1881 merged as `e54211de6bb9b0dd4f91afacd5db61e95d6d8e23`. The worker runner now best-effort closes invalid runtime objects when called directly, awaits asynchronous close, and logs cleanup failures without masking the original runtime contract error. Added tests cover invalid-runtime cleanup, cleanup-error preservation and async close on normal shutdown. Exact-head Portable Runtime/OCI build, TIA Agent Runtime, Enterprise Batch Acceptance, Census and Project Activity Ledger checks succeeded.
+
+This does not close the PostgreSQL managed-resource gap: `PostgreSQLTIAAgentRuntime` remains caller-owned, and there is still no concrete production `AI_GROUP_TIA_WORKER_FACTORY`. Do not add a fake `close()` to the composition root or infer production readiness. W0 ACTIVE; W1 OPEN/BLOCKING W2; #1358/#455 OPEN/GATED; full PostgreSQL Agent Runtime NON_ACTIVATABLE.

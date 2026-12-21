@@ -20613,3 +20613,14 @@
 - `846922e7ceef` docs(tia): record composed relay source ACK-loss recovery
 
 <!-- activity-event:push:846922e7ceef32579c6e87c692364bbe696271c2 -->
+
+## 2026-12-21T14:17:24.166Z — PR #1857 opened: docs(tia): record composed relay source ACK-loss recovery
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 846922e7ceef32579c6e87c692364bbe696271c2
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5953772018:846922e7ceef32579c6e87c692364bbe696271c2 -->

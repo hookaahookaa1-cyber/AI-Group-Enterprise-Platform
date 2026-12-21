@@ -212,10 +212,20 @@ class TIAAgentTaskWorker:
                     lease_lost = True
                     return
 
+        # A queue supervisor/claim owner is not automatically the employee
+        # identity assigned by an immutable task execution policy. Only
+        # policy-bound tasks may pass worker/attempt identity into Foundation
+        # authorization and the execution context.
+        execution_worker_id = (
+            lease.worker_id if lease.task.execution_policy is not None else None
+        )
+        execution_attempt_id = (
+            lease.attempt_id if lease.task.execution_policy is not None else None
+        )
         execution = asyncio.create_task(self.execution_service.execute(
             lease.task, authorizer=self.authorizer, executor=self.executor,
             fencing_generation=lease.fencing_generation, lease_validator=self.store,
-            worker_id=lease.worker_id, attempt_id=lease.attempt_id,
+            worker_id=execution_worker_id, attempt_id=execution_attempt_id,
         ))
         pulse = asyncio.create_task(heartbeat())
         try:

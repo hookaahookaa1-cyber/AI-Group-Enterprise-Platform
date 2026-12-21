@@ -1,6 +1,8 @@
 """Disposable PostgreSQL conformance for the provider-neutral TIA task store."""
+import asyncio
 import os
 from datetime import datetime, timedelta, timezone
+from types import SimpleNamespace
 from contextlib import contextmanager
 from pathlib import Path
 import unittest
@@ -14,6 +16,7 @@ from group_foundation.models import Scope
 from tia.agents.contracts import AgentTaskEnvelope, AgentTaskResult, AgentTaskStatus
 from tia.agents.task_store import AgentTaskConflict, AgentTaskLeaseError, StoredTaskState
 from tia.agents.postgres_task_store import PostgreSQLAgentTaskStore
+from tia.agents.worker import TIAAgentTaskWorker
 from tia.agents.recovery import AgentEffectClass, AgentExecutionPolicy
 from dataclasses import replace
 
@@ -33,6 +36,10 @@ class PostgreSQLAgentTaskStoreTests(unittest.TestCase):
             cur.execute(Path("db/migrations/tia/0013_create_tia_agent_tasks.sql").read_text())
             cur.execute(Path("db/migrations/tia/0017_create_tia_agent_claim_intents.sql").read_text())
             cur.execute(Path("db/migrations/tia/0018_create_tia_agent_claim_supervisors.sql").read_text())
+            cur.execute("""CREATE TABLE group_agent_task_reservations (
+                task_id TEXT PRIMARY KEY, employee_id TEXT NOT NULL, group_id TEXT NOT NULL,
+                status TEXT NOT NULL, updated_at TEXT NOT NULL
+            )""")
         cls.connection.commit()
         cls.store = PostgreSQLAgentTaskStore(cls.connection, lease_seconds=20, max_attempts=2)
         cls.now = datetime(2026, 12, 11, 12, 0, tzinfo=timezone.utc)
@@ -53,14 +60,16 @@ class PostgreSQLAgentTaskStoreTests(unittest.TestCase):
             cur.execute("DROP TABLE IF EXISTS tia_agent_claim_intents CASCADE")
             cur.execute("DROP TABLE IF EXISTS tia_agent_task_attempt_events CASCADE")
             cur.execute("DROP TABLE IF EXISTS tia_agent_tasks CASCADE")
+            cur.execute("DROP TABLE IF EXISTS group_agent_task_reservations CASCADE")
             cur.execute("DROP FUNCTION IF EXISTS tia_reject_agent_attempt_event_mutation()")
         cls.connection.commit()
         cls.connection.close()
 
     def setUp(self):
         with self.connection.cursor() as cur:
-            cur.execute("TRUNCATE tia_agent_claim_supervisors,tia_agent_claim_intents,tia_agent_task_attempt_events,tia_agent_tasks CASCADE")
+            cur.execute("TRUNCATE group_agent_task_reservations,tia_agent_claim_supervisors,tia_agent_claim_intents,tia_agent_task_attempt_events,tia_agent_tasks CASCADE")
         self.connection.commit()
+        self.store.configure_workforce_candidate_resolution(None, required=False)
 
     def _result(self, task=None):
         task = task or self.task
@@ -71,6 +80,139 @@ class PostgreSQLAgentTaskStoreTests(unittest.TestCase):
             evidence_ids=("EVID-1",), warnings=(), started_at=self.now,
             finished_at=self.now + timedelta(seconds=1), usage_metadata={"input_tokens": 4},
         )
+
+    def test_worker_supervisor_claim_intent_acknowledges_before_postgres_execution(self):
+        self.now = datetime.now(timezone.utc)
+        task = replace(
+            self.task,
+            task_id="PG-WORKER-SUPERVISOR-TASK",
+            idempotency_key="pg-worker-supervisor-task",
+            created_at=self.now,
+            deadline_at=self.now + timedelta(minutes=5),
+        )
+        policy = AgentExecutionPolicy(
+            policy_version="v1",
+            primary_worker_id="EMP-SUPERVISOR",
+            allowed_alternate_worker_ids=(),
+            allowed_role_ids=(task.role_id,),
+            effect_class=AgentEffectClass.READ_ONLY,
+        )
+        task = replace(task, execution_policy=policy)
+
+        class CapabilityPort:
+            def __init__(inner_self, connection):
+                inner_self.connection = connection
+
+            def reserve_task_slot(inner_self, *, employee_id, task_id, scope, updated_at):
+                inner_self.connection.execute(
+                    """INSERT INTO group_agent_task_reservations
+                       (task_id,employee_id,group_id,status,updated_at)
+                       VALUES (%s,%s,%s,'reserved',%s)
+                       ON CONFLICT(task_id) DO UPDATE SET employee_id=EXCLUDED.employee_id,
+                         group_id=EXCLUDED.group_id,status='reserved',updated_at=EXCLUDED.updated_at""",
+                    (task_id, employee_id, scope.group_id, updated_at),
+                )
+                return True
+
+            def release_task_slot(inner_self, task_id, *, updated_at):
+                inner_self.connection.execute(
+                    """UPDATE group_agent_task_reservations SET status='released',updated_at=%s
+                       WHERE task_id=%s AND status='reserved'""",
+                    (updated_at, task_id),
+                )
+
+        class Resolver:
+            def __init__(inner_self, connection):
+                inner_self.profile_repository = CapabilityPort(connection)
+                inner_self.foundation_workforce_port = SimpleNamespace(connection=connection)
+
+            def resolve(inner_self, requested_task, *, policy):
+                return SimpleNamespace(
+                    eligible_candidates=(SimpleNamespace(worker_id=policy.primary_worker_id),),
+                    rejected_candidates=(),
+                )
+
+        self.store.configure_workforce_candidate_resolution(Resolver(self.connection), required=True)
+        self.store.enqueue(task, now=self.now)
+
+        class Authorizer:
+            async def authorize(self, requested_task, role):
+                raise AssertionError("policy-bound tasks require worker-specific authorization")
+
+            async def authorize_for_worker(inner_self, requested_task, role, worker_id):
+                if worker_id != "EMP-SUPERVISOR":
+                    raise AssertionError("worker authorization must use the exact assigned employee")
+                return frozenset(requested_task.requested_capabilities)
+
+        class Executor:
+            async def run(inner_self, context):
+                # The worker must durably acknowledge the exact claim receipt
+                # before it enters task execution.
+                with psycopg.connect(DSN) as observer:
+                    intent = observer.execute(
+                        """SELECT i.state,i.task_id,i.claim_token,s.current_claim_intent_id,i.worker_id
+                           FROM tia_agent_claim_intents i
+                           JOIN tia_agent_claim_supervisors s
+                             ON s.current_claim_intent_id=i.claim_intent_id
+                           WHERE s.supervisor_id=%s""",
+                        ("supervisor-postgres-worker-integration",),
+                    ).fetchone()
+                self.assertIsNotNone(intent)
+                self.assertEqual(intent[0], "ACKNOWLEDGED")
+                self.assertEqual(intent[1], task.task_id)
+                self.assertIsNone(intent[2])
+                self.assertTrue(intent[3])
+                self.assertEqual(intent[4], "EMP-SUPERVISOR")
+                self.assertEqual(context.worker_id, "EMP-SUPERVISOR")
+                self.assertTrue(context.attempt_id)
+                self.assertTrue(context.lease_validator.is_attempt_current(
+                    task.task_id, context.worker_id, context.attempt_id,
+                    context.fencing_generation,
+                ))
+                started = datetime.now(timezone.utc)
+                return AgentTaskResult(
+                    task_id=context.task.task_id,
+                    role_id=context.task.role_id,
+                    scope=context.task.scope,
+                    correlation_id=context.task.correlation_id,
+                    status=AgentTaskStatus.SUCCEEDED,
+                    output_contract=context.task.expected_output_contract,
+                    output_payload={"candidates": []},
+                    evidence_ids=(), warnings=(),
+                    started_at=started,
+                    finished_at=started + timedelta(milliseconds=1),
+                )
+
+        worker = TIAAgentTaskWorker(
+            self.store, authorizer=Authorizer(), executor=Executor(),
+            clock=lambda: self.now + timedelta(seconds=1),
+        )
+        result = asyncio.run(worker.run_once(
+            worker_id="EMP-SUPERVISOR",
+            supervisor_id="supervisor-postgres-worker-integration",
+            now=self.now,
+        ))
+
+        self.assertEqual(result.claimed, 1)
+        self.assertEqual(
+            result.succeeded + result.completed_other, 1,
+            msg=f"worker result={result!r}; stored task={self.store.get(task.task_id)!r}",
+        )
+        self.assertEqual(result.needs_review, 0)
+        self.assertEqual(self.store.get(task.task_id).state, StoredTaskState.SUCCEEDED)
+        events = self.store.list_attempt_events(task.task_id)
+        self.assertEqual([event.event_type for event in events], ["claimed", "completed"])
+        intent = self.connection.execute(
+            """SELECT i.state,i.task_id,i.claim_token,s.current_claim_intent_id
+               FROM tia_agent_claim_intents i
+               JOIN tia_agent_claim_supervisors s
+                 ON s.current_claim_intent_id=i.claim_intent_id
+               WHERE s.supervisor_id=%s""",
+            ("supervisor-postgres-worker-integration",),
+        ).fetchone()
+        self.assertEqual(intent[0], "ACKNOWLEDGED")
+        self.assertEqual(intent[1], task.task_id)
+        self.assertIsNone(intent[2])
 
     def test_enqueue_idempotency_and_conflict(self):
         self.assertTrue(self.store.enqueue(self.task, now=self.now))

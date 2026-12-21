@@ -25290,3 +25290,11 @@
 - `bdf9101025e3` chore(tia): remove obsolete local limiter deque import
 
 <!-- activity-event:push:bdf9101025e32a10325f76cf31907085051a2c0f -->
+
+## 2026-12-21T20:37:31.074Z — Push to refs/heads/feat/tia-shared-retrieval-limiter-v1: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `1be7f22bece8` test(tia): inject deterministic limiter into synthetic retrieval fixtures
+
+<!-- activity-event:push:1be7f22bece8d897f31824a09a3a5be207d8339a -->

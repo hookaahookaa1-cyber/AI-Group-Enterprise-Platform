@@ -203,3 +203,23 @@ Use separate labels: Designed / Implemented / Tested / Merged / Operationally Ac
 - The source transition mapping and current non-conformance are documented in the EC-08 proposal and dependency ledger. Current TIA sink remains legacy: `None` return, fresh UUID per append, legacy `append_audit`, collapsed scope key and free-form reason. No typed PostgreSQL end-to-end path is proven.
 - **Next:** close D04 final event projection/provenance/bounds, D05 actor/effect/scope/witness, D01 UNKNOWN operational ownership/release and Foundation + Architecture/Security typed PostgreSQL API/primary read-back/UoW/failure semantics. Then and only then implement the single Foundation-backed adapter and WP-B/WP-C/WP-D tests.
 - No new event identity algorithm, schema, adapter, runtime gate, permission, provider, credential, retention, export, production deployment or activation is approved. #521, #1358 and #455 remain OPEN / gated.
+
+
+## 18. PR #1830 merge and cross-domain acceptance continuation — 21 December 2026
+
+- **PR #1830 merged** as `baffda7fe0cf97af8aaaea8055ffbc88fd541aec`; exact-head Enterprise Batch Acceptance run `50732879100` and Project Activity Ledger run `50732879093` both succeeded before merge.
+- The EC-08 source map now records the eight Owner-selected immutable ToolBroker semantic rows and explicitly defers generic pre-entry validation and invocation claim-conflict/reconciliation branches. No runtime behavior changed.
+- Created the cross-domain acceptance package at `docs/implementation/EC08_CROSS_DOMAIN_ACCEPTANCE_PACKAGE_2026-12-21.md`. It consolidates existing D04 conditional minimization decisions, D05 actor/effect decisions, outstanding D01 UNKNOWN operational decisions and the Foundation + Architecture/Security PostgreSQL acceptance checklist.
+- Existing D04 disposition is ACCEPT-WITH-CONDITIONS for records/provenance only; existing D05 disposition is APPROVE-WITH-CONDITIONS for exact actor/effect rows. Neither is generalized to schema/API/production acceptance.
+- D01 UNKNOWN operational ownership/queue/escalation/recovery remains unaccepted. Foundation has a provider-neutral typed contract but no PostgreSQL implementation of `FoundationAuditAppendPort`; the legacy TIA sink remains non-conformant.
+- **Next:** submit the package for accountable D04/D05/D01 and Foundation/Architecture-Security review. Until those gates are accepted, do not implement an adapter, schema or runtime gate. #521, #1358 and #455 remain OPEN / gated.
+
+
+## 18. PR #1830 merge and cross-domain acceptance continuation — 21 December 2026
+
+- **PR #1830 merged** as `baffda7fe0cf97af8aaaea8055ffbc88fd541aec`; exact-head Enterprise Batch Acceptance run `50732879100` and Project Activity Ledger run `50732879093` both succeeded before merge.
+- The EC-08 source map records the eight Owner-selected immutable ToolBroker semantic rows and explicitly defers generic pre-entry validation and invocation claim-conflict/reconciliation branches. No runtime behavior changed.
+- Prepared `docs/implementation/EC08_CROSS_DOMAIN_ACCEPTANCE_PACKAGE_2026-12-21.md`, consolidating existing D04 conditional minimization, D05 actor/effect dispositions, outstanding D01 UNKNOWN operations decisions and Foundation + Architecture/Security PostgreSQL acceptance criteria.
+- Existing D04 disposition is ACCEPT-WITH-CONDITIONS for records/provenance only; existing D05 disposition is APPROVE-WITH-CONDITIONS for exact actor/effect rows. Neither is generalized to schema/API/production acceptance.
+- D01 UNKNOWN operational ownership/queue/escalation/recovery remains unaccepted. Foundation has a provider-neutral typed contract but no PostgreSQL implementation of `FoundationAuditAppendPort`; the legacy TIA sink remains non-conformant.
+- **Next:** submit the package for accountable D04/D05/D01 and Foundation/Architecture-Security review. Until accepted, do not implement adapter, schema or runtime gate. #521, #1358 and #455 remain OPEN / gated.

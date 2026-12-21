@@ -25854,3 +25854,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:50896971422:1:failure -->
+
+## 2026-12-21T20:56:27.413Z — Push to refs/heads/feat/d03-typed-source-policy-attestation-v1: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `01766ecf23d6` test(d03): bind policy receipt on retrieval grant fixtures
+
+<!-- activity-event:push:01766ecf23d6aacbbe34981f58fe0e4e097842ea -->

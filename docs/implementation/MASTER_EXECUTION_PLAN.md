@@ -1,11 +1,11 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 4.12 — current-main TIA domain package / DB2-L checkpoint (2026-12-19)
+**Version:** 4.13 — TIA backend/runtime continuity checkpoint (2026-12-21)
 **Baseline date:** 2026-12-08  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD:** `02ae68ef032450fcd2fe484298327d5975b029de` (2026-12-19; after PR #1752 execution-plan evidence refresh; documentation-only)
-**Latest application-code/test baseline:** `71bf90a16c4f3ff9aa4b3c43d06714cf11787c8c` (PR #1751 WP-2 capability reference negative tests; no production source changed in this increment)
+**Current main HEAD at checkpoint:** `f17c0d3c9acca762ac7a27f46270775a0935ae10` (2026-12-21; PR #1818 merged; see latest checkpoint for live verification)
+**Latest application-code/test baseline:** `f17c0d3c9acca762ac7a27f46270775a0935ae10` (PR #1818 PostgreSQL usage-guard target-bound lifecycle conformance; no production runtime activation)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
 **TIA production controls:** [#455](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/455)
@@ -4252,3 +4252,20 @@ The Owner has directed that work should not stop solely because an independent r
 - For both denial paths, the test verifies the caller receives `psycopg.OperationalError`, the replay marker is durable exactly once, the expected denial event tuple is durable, no identity session is created, and the connection returns idle.
 - Exact-head PostgreSQL Persistence Conformance run **50506987806: SUCCESS**; Final Enterprise Batch run **50506987875: SUCCESS**; TIA DB2-L AST Census run **50506987861: SUCCESS**; Project Activity Ledger run **50506987855: SUCCESS**.
 - Test-only increment. It does not implement typed UNKNOWN, same-identity read-back/recovery, process-loss recovery, quarantine/incident workflow, retry changes, or D01 acceptance. W1/#521 and DB2-L/#1358 remain OPEN; production/#455 remains gated.
+
+
+## 24. Current TIA backend/runtime checkpoint — 21 December 2026
+
+Canonical session handoff: [Owner Execution Checkpoint 2026-12-21](OWNER_EXECUTION_CHECKPOINT_2026-12-21.md). Verified code baseline at checkpoint: `f17c0d3c9acca762ac7a27f46270775a0935ae10`.
+
+## Current continuation snapshot — 21 December 2026 (PR #1818)
+
+- Current code baseline at checkpoint: `f17c0d3c9acca762ac7a27f46270775a0935ae10`; canonical handoff: [Owner Execution Checkpoint 2026-12-21](docs/implementation/OWNER_EXECUTION_CHECKPOINT_2026-12-21.md).
+- PRs #1815–#1818 are merged. Latest PR #1818 (`f17c0d3c9acca762ac7a27f46270775a0935ae10`) proves the target-bound adapter's PostgreSQL usage-guard lifecycle for pre-entry reservation release and ambiguous `OUTCOME_UNCERTAIN`.
+- PR #1817 adds provider-neutral `ModelUsageGuard`; the routed executor accepts PostgreSQL guard + PostgreSQL invocation ledger only when both share the exact same connection object. This removes a concrete SQLite type blocker but does not create a PostgreSQL Agent Runtime.
+- D03 grant revocation and encoded path traversal denial are covered by merged PRs #1815/#1816.
+- Backend remains NOT operationally accepted as a complete PostgreSQL Agent Runtime: `build_tia_agent_runtime` is still SQLite-bound; D03 persistence remains SQLite-backed; concrete production Foundation/TIA API/worker composition, shared transaction ownership and audit recovery remain unproven.
+- Open blockers: #510, #521, #1358, #455, #417. #521 and #1358 are the immediate shared Foundation / TIA runtime dependencies; #455 remains gated.
+- Next: refresh the DB2-L Agent Runtime composition matrix, PostgreSQL participant transaction-owner matrix and WP5 storage/audit inventory against current source; inventory direct SQLite consumers; then implement only the next dependency-safe PostgreSQL runtime slice.
+- Continue backend/AI Group integration; do not prioritize dashboard polish. No live retrieval/provider transfer, credentials, paid usage, production permission activation, deployment or production release is authorized.
+

@@ -101,12 +101,14 @@ __all__ += [
 
 from .source_retrieval_contracts import (
     ApprovedSourceRetrievalMetadata,
+    AutomatedHTTPRetrievalProfileV1,
     RetrievalModeDisposition,
     classify_retrieval_mode,
     require_automated_fetch_authorization,
 )
 __all__ += [
     "ApprovedSourceRetrievalMetadata",
+    "AutomatedHTTPRetrievalProfileV1",
     "RetrievalModeDisposition",
     "classify_retrieval_mode",
     "require_automated_fetch_authorization",

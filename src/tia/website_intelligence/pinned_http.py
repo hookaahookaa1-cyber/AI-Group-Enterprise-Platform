@@ -7,6 +7,7 @@ resolving the hostname a second time. TLS still verifies the original hostname.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from collections import deque
 import http.client
 import ipaddress
 import socket
@@ -16,6 +17,8 @@ import time
 from queue import Empty, Queue
 from typing import Callable, Iterable, Mapping
 from urllib.parse import urljoin, urlsplit
+
+from tia.research_integration.authorized_http import AuthorizedHTTPRetrieval
 
 from .url_policy import (
     UnsafeWebsiteURLError,
@@ -92,6 +95,10 @@ class PinnedWebsiteHTTPFetcher:
         self.limits = limits or WebsiteFetchLimits()
         self.resolver = resolver
         self.ssl_context = ssl_context or ssl.create_default_context()
+        self._request_context = threading.local()
+        self._source_lock = threading.Lock()
+        self._source_active: dict[str, int] = {}
+        self._source_requests: dict[str, deque[float]] = {}
 
     def _resolve(self, host: str, deadline: float) -> tuple[str, ...]:
         remaining = deadline - time.monotonic()
@@ -170,10 +177,11 @@ class PinnedWebsiteHTTPFetcher:
             headers = {key.lower(): value for key, value in response.getheaders()}
             if response.status in self.REDIRECT_STATUSES:
                 return response.status, headers, b""
+            max_response_bytes = getattr(self._request_context, "max_response_bytes", self.limits.max_response_bytes)
             length = headers.get("content-length")
             if length is not None:
                 try:
-                    if int(length) > self.limits.max_response_bytes:
+                    if int(length) > max_response_bytes:
                         raise WebsiteFetchError("website response exceeds configured size limit")
                 except ValueError as exc:
                     raise WebsiteFetchError("website returned an invalid content length") from exc
@@ -185,12 +193,12 @@ class PinnedWebsiteHTTPFetcher:
                     raise WebsiteFetchError("website fetch exceeded its time limit")
                 if connection.sock is not None:
                     connection.sock.settimeout(timeout)
-                chunk = response.read1(min(65536, self.limits.max_response_bytes + 1 - size))
+                chunk = response.read1(min(65536, max_response_bytes + 1 - size))
                 if not chunk:
                     break
                 chunks.append(chunk)
                 size += len(chunk)
-                if size > self.limits.max_response_bytes:
+                if size > max_response_bytes:
                     raise WebsiteFetchError("website response exceeds configured size limit")
             return response.status, headers, b"".join(chunks)
         except (OSError, http.client.HTTPException, ssl.SSLError) as exc:
@@ -198,16 +206,64 @@ class PinnedWebsiteHTTPFetcher:
         finally:
             connection.close()
 
-    def fetch(self, url: str) -> WebsiteFetchResponse:
+    def fetch(self, url: str, *, authorization: AuthorizedHTTPRetrieval | None = None) -> WebsiteFetchResponse:
+        if authorization is not None:
+            if not isinstance(authorization, AuthorizedHTTPRetrieval):
+                raise TypeError("typed D03 AuthorizedHTTPRetrieval is required")
+            if url != authorization.request_url:
+                raise WebsiteFetchError("fetch URL does not match the exact D03-authorized request URL")
+            authorization.require_allowed_url(url)
+            now = time.monotonic()
+            with self._source_lock:
+                recent = self._source_requests.setdefault(authorization.source_id, deque())
+                while recent and now - recent[0] >= 60.0:
+                    recent.popleft()
+                if self._source_active.get(authorization.source_id, 0) >= 1:
+                    raise WebsiteFetchError("D03 per-source concurrency limit exceeded")
+                if len(recent) >= authorization.rate_limit_per_minute:
+                    raise WebsiteFetchError("D03 per-source request rate limit exceeded")
+                self._source_active[authorization.source_id] = 1
+                recent.append(now)
+            previous_limit = getattr(self._request_context, "max_response_bytes", None)
+            self._request_context.max_response_bytes = min(
+                self.limits.max_response_bytes, authorization.max_response_bytes,
+            )
+            try:
+                return self._fetch_authorized(url, authorization)
+            finally:
+                if previous_limit is None:
+                    try:
+                        del self._request_context.max_response_bytes
+                    except AttributeError:
+                        pass
+                else:
+                    self._request_context.max_response_bytes = previous_limit
+                with self._source_lock:
+                    self._source_active[authorization.source_id] = 0
+        return self._fetch_authorized(url, None)
+
+    def _fetch_authorized(
+        self, url: str, authorization: AuthorizedHTTPRetrieval | None,
+    ) -> WebsiteFetchResponse:
         requested = url
         current = url
         redirects: list[str] = []
         connected_ip = ""
-        deadline = time.monotonic() + self.limits.timeout_seconds
-        for hop in range(self.limits.max_redirects + 1):
+        timeout_seconds = min(
+            self.limits.timeout_seconds,
+            authorization.timeout_seconds if authorization is not None else self.limits.timeout_seconds,
+        )
+        max_redirects = min(
+            self.limits.max_redirects,
+            authorization.max_redirects if authorization is not None else self.limits.max_redirects,
+        )
+        deadline = time.monotonic() + timeout_seconds
+        for hop in range(max_redirects + 1):
             if time.monotonic() >= deadline:
                 raise WebsiteFetchError("website fetch exceeded its time limit")
             resolver = lambda host: self._resolve(host, deadline)
+            if authorization is not None:
+                authorization.require_allowed_url(current)
             current = validate_public_website_url(current, resolver)
             parsed = urlsplit(current)
             try:
@@ -227,9 +283,11 @@ class PinnedWebsiteHTTPFetcher:
                 location = headers.get("location")
                 if not location:
                     raise WebsiteFetchError("redirect response has no Location header")
-                if hop >= self.limits.max_redirects:
+                if hop >= max_redirects:
                     raise UnsafeWebsiteURLError("redirect limit exceeded")
                 destination = urljoin(current, location)
+                if authorization is not None:
+                    authorization.require_allowed_url(destination)
                 # Validate before following; next loop resolves and pins that hop.
                 validate_public_website_url(destination, resolver)
                 redirects.append(destination)
@@ -238,7 +296,8 @@ class PinnedWebsiteHTTPFetcher:
             if status != 200:
                 raise WebsiteFetchError(f"website returned HTTP status {status}")
             content_type = headers.get("content-type", "").split(";", 1)[0].strip().lower()
-            if content_type not in {"text/html", "application/xhtml+xml"}:
+            allowed_types = authorization.allowed_content_types if authorization is not None else ("text/html", "application/xhtml+xml")
+            if content_type not in allowed_types:
                 raise WebsiteFetchError("website response is not HTML")
             if headers.get("content-encoding", "identity").lower() not in {"", "identity"}:
                 raise WebsiteFetchError("compressed website responses are not accepted")

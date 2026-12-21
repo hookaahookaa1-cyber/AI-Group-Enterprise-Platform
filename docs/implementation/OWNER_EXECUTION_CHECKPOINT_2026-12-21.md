@@ -1,9 +1,9 @@
 # TIA Owner Execution Checkpoint — 21 December 2026
 
-**Snapshot:** 21 December 2026, refreshed after PR #1844 ambiguous-outcome integration  
+**Snapshot:** 21 December 2026, refreshed after PR #1846 Business quota-denial integration  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
 **Default branch:** `main`  
-**Verified main HEAD:** `8b655ed57ffdadc2aea1fad6a62e8f9bbbc53ea1`  
+**Verified main HEAD:** `a1accef26b978474b4f86cfd5751708df8f12d94`  
 **Authority:** TIA-DEC-2026-12-20-02; TIA-DEC-2026-12-10-01; TIA-DEC-2026-12-20-04; DEC-AUTH-001..004 and other applicable Owner decisions.
 
 ## 1. Resume here first
@@ -307,7 +307,7 @@ Use separate labels: Designed / Implemented / Tested / Merged / Operationally Ac
 - No live model/provider, credentials, network, external side effect, or production worker loop is used. The existing optional FND-079 relay remains opt-in and separate from EC-08 ToolBroker typed audit.
 - Exact-head checks all succeeded: TIA PostgreSQL Persistence Conformance `50815666331`; Final Enterprise Batch Acceptance `50815666379`; TIA DB2-L AST Census `50815666658`; Project Activity Ledger `50815666278`.
 - Two initial test runs exposed assertion expectation mismatches (first the canonical source event name `reservation_created`, then the corresponding outbox event name). Both expectations were corrected to match the existing persistence contract; the successful exact-head run includes the corrections.
-- **Remaining execution:** add deterministic tests for quota reservation denial before adapter entry and verify the adapter is never called and no new reservation is created. Existing component tests already cover pre-entry release and model-usage outbox append-or-confirm/quarantine; keep those separate from the worker integration. Do not activate a real provider, transfer external data, enable paid usage, or deploy. EC-08 ToolBroker gates remain separate and closed.
+- **Remaining execution:** evaluate whether the composed worker should receive an explicit typed deferred outcome for quota exhaustion (rather than the current fail-to-review behavior) only after the operational owner approves retry/queue semantics. Until then, current fail-to-review is safe and must not be changed. Continue failure/recovery tests for outbox relay delivery on the composed runtime. No real provider, external transfer, paid usage or deployment. EC-08 ToolBroker gates remain separate and closed.
 
 
 ## 28. PR #1844 merged — ambiguous routed-model outcome integration — 21 December 2026
@@ -318,3 +318,14 @@ Use separate labels: Designed / Implemented / Tested / Merged / Operationally Ac
 - Exact-head checks all succeeded: TIA PostgreSQL Persistence Conformance `50816332164`; Final Enterprise Batch Acceptance `50816332022`; TIA DB2-L AST Census `50816332216`; Project Activity Ledger `50816332106`.
 - No live provider, network, credentials, external side effect, ToolBroker or production activation is used. Runtime remains `NON_ACTIVATABLE`.
 - Existing component-level tests cover pre-entry reservation release and FND-079 append-or-confirm/quarantine behavior. The next targeted worker integration should verify quota-denial before adapter entry, with no provider call and no new usage reservation.
+
+
+## 29. PR #1846 merged — Business quota denial before model adapter entry — 21 December 2026
+
+- **PR #1846 merged** as `a1accef26b978474b4f86cfd5751708df8f12d94`.
+- Added a disposable-PostgreSQL integration that pre-consumes the single allowed Business-scoped LOCAL invocation and then attempts a second routed model task through the composed worker.
+- The second attempt is recorded as `failed_before_execution`; the model adapter's `generate` method is never entered; no usage reservation or outbox event is created for the denied attempt; the existing quota remains consumed.
+- The task is held in `NEEDS_REVIEW` and is not automatically retried. This is intentionally conservative; changing quota exhaustion into a retry/deferred queue outcome requires a separately accepted operational retry/SLA policy.
+- Exact-head checks all succeeded: TIA PostgreSQL Persistence Conformance `50817414500`; Final Enterprise Batch Acceptance `50817414501`; TIA DB2-L AST Census `50817414558`; Project Activity Ledger `50817414641`.
+- No live provider, network, credentials, external side effect, ToolBroker or production activation is used. Runtime remains `NON_ACTIVATABLE`.
+- **Next safe step:** add composed-runtime delivery integration using a separate real PostgreSQL Foundation audit store and synthetic worker identity, then verify append-or-confirm and source ACK behavior through the opt-in FND-079 relay. Keep it separate from EC-08 ToolBroker audit and do not activate a worker process.

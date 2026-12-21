@@ -21789,3 +21789,14 @@
 - `77eaf0413a41` docs(tia): prepare RLS runtime-role Architecture/Security decision brief (#1871)
 
 <!-- activity-event:push:77eaf0413a41283413f679e4239afe90d862fc5f -->
+
+## 2026-12-21T15:19:27.969Z — PR #1871 closed: docs(tia): prepare RLS runtime-role Architecture/Security decision brief
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 00d0c3cf3002707cdc62363e237ba210df1f1021
+- Base: main
+- Merged: true
+- Merge commit: 77eaf0413a41283413f679e4239afe90d862fc5f
+
+<!-- activity-event:pull_request:closed:5954909127:00d0c3cf3002707cdc62363e237ba210df1f1021 -->

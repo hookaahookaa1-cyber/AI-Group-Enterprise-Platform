@@ -468,7 +468,7 @@ class PostgreSQLGovernedWorkforceTaskClaimIntegrationTests(unittest.TestCase):
                WHERE reservation_id=%s ORDER BY event_time,outbox_id""",
             (attempts[0].attempt_id,),
         ).fetchall()
-        self.assertCountEqual([row[0] for row in outbox], ["invocation_reserved", "invocation_counted"])
+        self.assertCountEqual([row[0] for row in outbox], ["reservation_created", "invocation_counted"])
         self.assertTrue(all(row[1] == "PENDING" for row in outbox))
         self.assertIsNone(runtime.model_usage_audit_relay)
         self.assertFalse(runtime.model_usage_audit_delivery_configured)

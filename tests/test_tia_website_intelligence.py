@@ -1,3 +1,4 @@
+from tia.website_intelligence.postgres_retrieval_limiter import InMemoryRetrievalReservationLimiter
 """Tests for website inspection result provenance and evidence persistence."""
 
 import sqlite3
@@ -109,6 +110,7 @@ class WebsiteInspectionTests(unittest.TestCase):
             resolver=lambda _host: ("93.184.216.34",),
             automated_retrieval_enabled=True,
             activated_source_ids={"SRC-TEST"},
+            retrieval_limiter=InMemoryRetrievalReservationLimiter(),
         )
         self.fetcher._request_once = lambda url, ip, *, deadline: (
             200, {"content-type": "text/html"}, b"<html>safe</html>",

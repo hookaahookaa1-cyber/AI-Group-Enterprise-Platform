@@ -9,6 +9,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from enum import StrEnum
+from typing import Protocol
 from urllib.parse import unquote, urlsplit
 
 from group_foundation.models import Scope
@@ -26,6 +27,124 @@ class RetrievalAuthorizationDisposition(StrEnum):
     EXPIRED = "expired"
     REVOKED = "revoked"
     UNKNOWN = "unknown"
+
+
+
+
+
+@dataclass(frozen=True, slots=True)
+class SourcePolicyVerificationReceipt:
+    """Trusted, source-version-bound result from the injected D03 policy verifier."""
+
+    verification_ref: str
+    verifier_id: str
+    source_id: str
+    source_version: int
+    scope: Scope
+    source_locator: str
+    permitted_use: str
+    retrieval_mode: str
+    purpose: str
+    terms_ref: str
+    license_ref: str
+    access_policy_ref: str
+    robots_policy_ref: str
+    terms_verification: PolicyVerification
+    license_verification: PolicyVerification
+    access_verification: PolicyVerification
+    robots_verification: PolicyVerification
+    terms_evidence_ref: str | None
+    license_evidence_ref: str | None
+    access_evidence_ref: str | None
+    robots_evidence_ref: str | None
+    verified_at: str
+    expires_at: str
+
+    def __post_init__(self) -> None:
+        for field_name in (
+            "verification_ref", "verifier_id", "source_id", "source_locator",
+            "permitted_use", "retrieval_mode", "purpose", "terms_ref",
+            "license_ref", "access_policy_ref", "robots_policy_ref",
+            "verified_at", "expires_at",
+        ):
+            value = getattr(self, field_name)
+            if not isinstance(value, str) or not value.strip():
+                raise ValueError(f"{field_name} is required")
+        if isinstance(self.source_version, bool) or not isinstance(self.source_version, int) or self.source_version < 1:
+            raise ValueError("source_version must be a positive integer")
+        if not isinstance(self.scope, Scope):
+            raise ValueError("exact Foundation scope is required")
+        for field_name in (
+            "terms_verification", "license_verification",
+            "access_verification", "robots_verification",
+        ):
+            object.__setattr__(self, field_name, PolicyVerification(getattr(self, field_name)))
+        for status_field, evidence_field in (
+            ("terms_verification", "terms_evidence_ref"),
+            ("license_verification", "license_evidence_ref"),
+            ("access_verification", "access_evidence_ref"),
+            ("robots_verification", "robots_evidence_ref"),
+        ):
+            evidence_ref = getattr(self, evidence_field)
+            if evidence_ref is not None and (
+                not isinstance(evidence_ref, str) or not evidence_ref.strip()
+            ):
+                raise ValueError(f"{evidence_field} must be a non-empty reference when supplied")
+            if getattr(self, status_field) is PolicyVerification.VERIFIED and evidence_ref is None:
+                raise ValueError(f"{evidence_field} is required for VERIFIED policy outcome")
+        verified = _parse_utc(self.verified_at, "verified_at")
+        expires = _parse_utc(self.expires_at, "expires_at")
+        if expires <= verified:
+            raise ValueError("policy verification receipt expiry must follow verification time")
+
+    def matches(
+        self, *, source_id: str, source_version: int, scope: Scope,
+        source_locator: str, permitted_use: str, retrieval_mode: str,
+        purpose: str, terms_ref: str, license_ref: str,
+        access_policy_ref: str, robots_policy_ref: str, now: str,
+    ) -> bool:
+        expected = (
+            source_id, source_version, scope, source_locator, permitted_use,
+            retrieval_mode, purpose, terms_ref, license_ref,
+            access_policy_ref, robots_policy_ref,
+        )
+        actual = (
+            self.source_id, self.source_version, self.scope, self.source_locator,
+            self.permitted_use, self.retrieval_mode, self.purpose, self.terms_ref,
+            self.license_ref, self.access_policy_ref, self.robots_policy_ref,
+        )
+        if actual != expected:
+            return False
+        if any(status is not PolicyVerification.VERIFIED for status in (
+            self.terms_verification, self.license_verification,
+            self.access_verification, self.robots_verification,
+        )):
+            return False
+        if not all((
+            self.terms_evidence_ref, self.license_evidence_ref,
+            self.access_evidence_ref, self.robots_evidence_ref,
+        )):
+            return False
+        try:
+            current = _parse_utc(now, "now")
+            verified = _parse_utc(self.verified_at, "verified_at")
+            expires = _parse_utc(self.expires_at, "expires_at")
+        except (TypeError, ValueError, AttributeError):
+            return False
+        return verified <= current < expires
+
+
+class SourcePolicyVerifier(Protocol):
+    """Trusted D03 port; implementations must verify exact evidence, not reference presence."""
+
+    def verify_source_policy(
+        self, source_locator: str, *, source_id: str, source_version: int,
+        scope: Scope, permitted_use: str, retrieval_mode: str, purpose: str,
+        terms_ref: str, license_ref: str, access_policy_ref: str,
+        robots_policy_ref: str, now: str,
+    ) -> SourcePolicyVerificationReceipt:
+        ...
+
 
 
 @dataclass(frozen=True, slots=True)
@@ -55,6 +174,7 @@ class SourceRetrievalAuthorizationGrant:
     expires_at: str
     revoked: bool = False
     contract_version: int = 1
+    policy_verification_ref: str | None = None
 
     def __post_init__(self) -> None:
         for field_name in (
@@ -73,6 +193,10 @@ class SourceRetrievalAuthorizationGrant:
             raise ValueError("exact Foundation scope is required")
         if not isinstance(self.revoked, bool):
             raise ValueError("revoked must be boolean")
+        if self.policy_verification_ref is not None and (
+            not isinstance(self.policy_verification_ref, str) or not self.policy_verification_ref.strip()
+        ):
+            raise ValueError("policy_verification_ref must be a non-empty reference when supplied")
         for field_name in (
             "terms_verification", "license_verification",
             "access_verification", "robots_verification",
@@ -185,6 +309,8 @@ def evaluate_source_retrieval_authorization(
         return RetrievalAuthorizationDisposition.DENIED
     if grant.revoked:
         return RetrievalAuthorizationDisposition.REVOKED
+    if not grant.policy_verification_ref:
+        return RetrievalAuthorizationDisposition.UNKNOWN
     try:
         current = _parse_utc(now, "now")
     except (ValueError, TypeError, AttributeError):

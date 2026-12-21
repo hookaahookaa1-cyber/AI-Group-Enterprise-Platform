@@ -1,4 +1,6 @@
-from tia.website_intelligence.postgres_retrieval_limiter import InMemoryRetrievalReservationLimiter
+from tia.website_intelligence.postgres_retrieval_limiter import (
+    InMemoryRetrievalReservationLimiter, RetrievalLimitExceeded,
+)
 """Deterministic tests for pinned-IP website transport; no live network calls."""
 import unittest
 import time
@@ -83,7 +85,7 @@ class PinnedWebsiteHTTPTests(unittest.TestCase):
         first = limiter.reserve(
             "SRC-LIMITER-TEST", max_concurrency=1, max_requests_per_minute=2,
         )
-        with self.assertRaisesRegex(Exception, "concurrency limit"):
+        with self.assertRaisesRegex(RetrievalLimitExceeded, "concurrency limit"):
             limiter.reserve(
                 "SRC-LIMITER-TEST", max_concurrency=1, max_requests_per_minute=2,
             )
@@ -92,7 +94,7 @@ class PinnedWebsiteHTTPTests(unittest.TestCase):
             "SRC-LIMITER-TEST", max_concurrency=1, max_requests_per_minute=2,
         )
         limiter.release("SRC-LIMITER-TEST", second)
-        with self.assertRaisesRegex(Exception, "rate limit"):
+        with self.assertRaisesRegex(RetrievalLimitExceeded, "rate limit"):
             limiter.reserve(
                 "SRC-LIMITER-TEST", max_concurrency=1, max_requests_per_minute=2,
             )

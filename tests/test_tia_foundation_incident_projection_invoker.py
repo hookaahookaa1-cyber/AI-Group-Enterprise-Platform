@@ -37,7 +37,7 @@ def case(scope=SCOPE, task_id="TASK-1", role_id=ROLE_ID):
     )
 
 
-def execution_context(*, execution_policy=None, worker_id=None, worker_identity_verified=False):
+def execution_context(*, execution_policy=None, worker_id=None, attempt_id=None, worker_identity_verified=False):
     task = SimpleNamespace(
         task_id="TASK-1", role_id=ROLE_ID, scope=SCOPE,
         execution_policy=execution_policy,
@@ -45,7 +45,7 @@ def execution_context(*, execution_policy=None, worker_id=None, worker_identity_
     role = SimpleNamespace(role_id=ROLE_ID)
     return AgentExecutionContext(
         task=task, role=role, authorized_capabilities=frozenset(),
-        worker_id=worker_id, worker_identity_verified=worker_identity_verified,
+        worker_id=worker_id, attempt_id=attempt_id, worker_identity_verified=worker_identity_verified,
     )
 
 
@@ -147,7 +147,7 @@ class FoundationTIAIncidentProjectionInvokerTests(unittest.TestCase):
     def test_policy_bound_projection_requires_exact_worker_identity(self):
         policy = object()
         context = execution_context(
-            execution_policy=policy, worker_id=EMPLOYEE,
+            execution_policy=policy, worker_id=EMPLOYEE, attempt_id="attempt-1",
             worker_identity_verified=True,
         )
         self.foundation.context = TrustedRequestContext(
@@ -155,16 +155,24 @@ class FoundationTIAIncidentProjectionInvokerTests(unittest.TestCase):
             "2026-12-21T10:00:00+00:00", "workload", session_id="session-2",
         )
         with self.assertRaises(AgentWorkerIdentityDenied):
-            self.invoker.project(context, case())
+            self.invoker.project(
+                context,
+                __import__("dataclasses").replace(
+                    case(), executor_worker_id=EMPLOYEE, executor_attempt_id="attempt-1",
+                ),
+            )
         self.assertEqual(len(self.projector.calls), 0)
         self.assertEqual(self.foundation.calls[-1], ("revoke", "tia_incident_projection_complete"))
 
     def test_policy_bound_projection_uses_worker_specific_credential(self):
         context = execution_context(
-            execution_policy=object(), worker_id=EMPLOYEE,
+            execution_policy=object(), worker_id=EMPLOYEE, attempt_id="attempt-2",
             worker_identity_verified=True,
         )
-        result = self.invoker.project(context, case())
+        from dataclasses import replace
+        result = self.invoker.project(
+            context, replace(case(), executor_worker_id=EMPLOYEE, executor_attempt_id="attempt-2"),
+        )
         self.assertEqual(result, "PROJECTED")
         self.assertEqual(self.credentials.calls, [("worker", EMPLOYEE, ROLE_ID)])
 

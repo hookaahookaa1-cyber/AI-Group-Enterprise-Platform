@@ -24,6 +24,7 @@ from group_foundation.errors import (
 )
 from group_operating_systems.research.retrieval_policy import (
     PolicyVerification, SourceRetrievalAuthorizationGrant,
+    SourcePolicyVerificationReceipt,
 )
 from group_operating_systems.research.models import (
     ResearchSource, ResearchSourceType, ResearchTrustTier, ResearchStatus,
@@ -1873,6 +1874,31 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
             def verify_approved_request(inner_self, approval_ref, *, task_id, scope):
                 return approval_ref == f"APR-{task_id}" and scope == d03_expected_scope
 
+        class D03SourcePolicyVerifier:
+            def verify_source_policy(
+                inner_self, locator, *, source_id, source_version, scope,
+                permitted_use, retrieval_mode, purpose, terms_ref, license_ref,
+                access_policy_ref, robots_policy_ref, now,
+            ):
+                return SourcePolicyVerificationReceipt(
+                    verification_ref="policy-verification:" + source_id,
+                    verifier_id="synthetic-d03-policy-verifier",
+                    source_id=source_id, source_version=source_version, scope=scope,
+                    source_locator=locator, permitted_use=permitted_use,
+                    retrieval_mode=retrieval_mode, purpose=purpose,
+                    terms_ref=terms_ref, license_ref=license_ref,
+                    access_policy_ref=access_policy_ref, robots_policy_ref=robots_policy_ref,
+                    terms_verification=PolicyVerification.VERIFIED,
+                    license_verification=PolicyVerification.VERIFIED,
+                    access_verification=PolicyVerification.VERIFIED,
+                    robots_verification=PolicyVerification.VERIFIED,
+                    terms_evidence_ref="evidence://terms",
+                    license_evidence_ref="evidence://license",
+                    access_evidence_ref="evidence://access",
+                    robots_evidence_ref="evidence://robots",
+                    verified_at=now, expires_at="2027-01-01T00:00:00Z",
+                )
+
         class D03AuditSink:
             def record_research_event(inner_self, **event):
                 d03_audit_events.append(event)
@@ -1880,7 +1906,7 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
         d03_service = ResearchIntelligenceApplicationService(
             context_verifier=D03ContextVerifier(),
             authorizer=D03Authorizer(),
-            source_policy_verifier=object(),
+            source_policy_verifier=D03SourcePolicyVerifier(),
             evidence_capture_verifier=object(),
             document_storage_verifier=object(),
             qualified_reviewer=D03QualifiedReviewer(),

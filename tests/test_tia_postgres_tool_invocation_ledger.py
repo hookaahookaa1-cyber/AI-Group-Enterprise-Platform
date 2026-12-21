@@ -25,6 +25,40 @@ from tia.agents.tool_broker import ToolCallResult
 DSN = os.environ.get("TIA_POSTGRES_DSN")
 
 
+class CommitAckLossTransaction:
+    """Commit the transaction, then simulate loss of its acknowledgement."""
+
+    def __init__(self, connection, owner):
+        self.connection = connection
+        self.owner = owner
+        self.transaction = None
+
+    def __enter__(self):
+        self.transaction = self.connection.transaction()
+        return self.transaction.__enter__()
+
+    def __exit__(self, exc_type, exc, traceback):
+        result = self.transaction.__exit__(exc_type, exc, traceback)
+        if exc_type is None and self.owner.drop_next_commit_ack:
+            self.owner.drop_next_commit_ack = False
+            raise ConnectionError("injected loss of PostgreSQL COMMIT acknowledgement")
+        return result
+
+
+class CommitAckLossConnection:
+    """Narrow connection proxy used only to inject a post-commit acknowledgement loss."""
+
+    def __init__(self, connection):
+        self.connection = connection
+        self.drop_next_commit_ack = True
+
+    def cursor(self, *args, **kwargs):
+        return self.connection.cursor(*args, **kwargs)
+
+    def transaction(self):
+        return CommitAckLossTransaction(self.connection, self)
+
+
 class _LeaseValidator:
     def __init__(self, connection, current=True):
         self.connection = connection
@@ -166,6 +200,54 @@ class PostgreSQLToolInvocationLedgerTests(unittest.TestCase):
             tool_ref="tool", idempotency_key="KEY-2", payload_digest="c" * 64,
             allow_completed_replay=False,
         ))
+
+    def test_claim_commit_ack_loss_leaves_one_started_invocation_and_blocks_retry(self):
+        uncertain_ledger = PostgreSQLTIAToolInvocationLedger(
+            CommitAckLossConnection(self.connection)
+        )
+        with self.assertRaisesRegex(ConnectionError, "COMMIT acknowledgement"):
+            uncertain_ledger.claim(
+                task_id="TASK-1",
+                scope=Scope("GROUP-1", company_id="COMP-1", business_id="BUS-1"),
+                tool_ref="tool.v1|input.v1|output.v1",
+                idempotency_key="KEY-1",
+                payload_digest="a" * 64,
+                allow_completed_replay=False,
+            )
+
+        # The database committed although the caller did not receive its ACK.
+        with self.connection.cursor() as cur:
+            cur.execute(
+                """SELECT status,group_id,company_id,business_id,payload_digest
+                   FROM tia_tool_invocations
+                   WHERE task_id=%s AND tool_ref=%s AND idempotency_key=%s""",
+                ("TASK-1", "tool.v1|input.v1|output.v1", "KEY-1"),
+            )
+            rows = cur.fetchall()
+        self.assertEqual(rows, [("started", "GROUP-1", "COMP-1", "BUS-1", "a" * 64)])
+        with self.assertRaises(ToolReconciliationRequired):
+            self._claim()
+
+    def test_complete_commit_ack_loss_preserves_result_for_explicit_replay(self):
+        self._claim()
+        result = ToolCallResult(
+            tool_id="tool", output_contract="output.v1",
+            payload={"candidate_id": "C-1"}, evidence_ids=("E-1",), warnings=(),
+        )
+        uncertain_ledger = PostgreSQLTIAToolInvocationLedger(
+            CommitAckLossConnection(self.connection)
+        )
+        with self.assertRaisesRegex(ConnectionError, "COMMIT acknowledgement"):
+            uncertain_ledger.complete(
+                task_id="TASK-1", tool_ref="tool.v1|input.v1|output.v1",
+                idempotency_key="KEY-1", result=result,
+            )
+
+        # The completion and cached result are durable; explicit replay returns
+        # the stored result without a second tool execution.
+        self.assertEqual(self._claim(allow_completed_replay=True), result)
+        with self.assertRaises(ToolReconciliationRequired):
+            self._claim(allow_completed_replay=False)
 
 
 if __name__ == "__main__":

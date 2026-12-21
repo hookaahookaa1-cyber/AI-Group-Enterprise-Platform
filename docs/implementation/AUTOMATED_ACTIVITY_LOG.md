@@ -18305,3 +18305,14 @@
 - `c6ed682018cd` docs(tia): refresh checkpoint after PR 1823 and decision brief
 
 <!-- activity-event:push:c6ed682018cd00a74ce4a4508b38d30d767262ba -->
+
+## 2026-12-21T04:54:57.964Z — PR #1824 opened: docs(tia): prepare EC-08 Owner decision brief
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: c6ed682018cd00a74ce4a4508b38d30d767262ba
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5945391620:c6ed682018cd00a74ce4a4508b38d30d767262ba -->

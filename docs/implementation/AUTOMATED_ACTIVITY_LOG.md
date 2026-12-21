@@ -19858,3 +19858,14 @@
 - `c8b70c17219d` test(tia): assert persisted pre-execution ledger status
 
 <!-- activity-event:push:c8b70c17219d0c585f2725960961408279f9f172 -->
+
+## 2026-12-21T14:01:47.791Z — PR #1846 synchronize: test(tia): block routed model when Business quota is exhausted
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: c8b70c17219d0c585f2725960961408279f9f172
+- Base: main
+- Merged: false
+- Merge commit: 4eb65e94f2ed42b36b61eef9e6bdf893b382dd10
+
+<!-- activity-event:pull_request:synchronize:5953449353:c8b70c17219d0c585f2725960961408279f9f172 -->

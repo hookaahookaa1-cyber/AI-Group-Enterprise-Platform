@@ -352,3 +352,13 @@ Record exact branch, commit, changed paths, PR/issue, exact-head workflow run ID
 - The approval revalidator is a synthetic test double. This is TIA transaction evidence, not proof of Foundation's authoritative approval verifier, production identity, EC-08 typed audit or production readiness.
 - No production behavior/schema/role/RLS/policy/credential/provider/scheduler/deployment/activation change. W0 ACTIVE; W1 OPEN/BLOCKING W2; #1358/#455 OPEN/GATED; full PostgreSQL Agent Runtime NON_ACTIVATABLE.
 - Resume from Owner checkpoint Section 61 and the DB2-L review addendum. Continue only source-grounded, non-activating tests while Foundation identity/audit and Architecture/Security RLS decisions remain gated.
+
+
+## Latest PostgreSQL usage-overrun COMMIT acknowledgement-loss evidence — PR #1893 (21 December 2026)
+
+- PR #1893 merged as `7e6da543995f360bed69830eb3983c91fc15c737`.
+- Test-only coverage confirms atomic committed state after simulated COMMIT acknowledgement loss, exactly one TIA source outbox event, and idempotent retry without repeating synthetic revalidation.
+- Exact-head TIA DB2-L AST Census, Project Activity Ledger, Final Enterprise Batch Acceptance and TIA PostgreSQL Persistence Conformance all succeeded (runs `50866329028`, `50866328879`, `50866328928`, `50866328971`).
+- Evidence is limited to a synthetic exact-connection revalidator; no Foundation destination delivery, independent witness durability, EC-08 typed audit acceptance or production identity/relay proof.
+- No production behavior or activation changed. W0 ACTIVE; W1 OPEN/BLOCKING W2; #1358/#455 OPEN/GATED; full PostgreSQL Agent Runtime NON_ACTIVATABLE.
+- **Next execution direction:** move effort toward end-to-end MVP integration/operational blockers (Foundation identity + audit + destination delivery, Architecture/Security RLS/runtime-role gate, and externally owned worker-factory/resource lifecycle). Avoid adding isolated tests unless they close a named acceptance gap on that path.

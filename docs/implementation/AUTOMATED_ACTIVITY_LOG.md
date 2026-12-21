@@ -21848,3 +21848,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:50833929653:1:success -->
+
+## 2026-12-21T15:28:31.503Z — PR #1872 closed: test(tia): characterize RLS default-deny across all business tables
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: fc582056ffae57d7ab5fa32b66a49228f395ecc1
+- Base: main
+- Merged: true
+- Merge commit: 371f9e897f0cd9e5e750b53b69e56a76a5e3e935
+
+<!-- activity-event:pull_request:closed:5955071482:fc582056ffae57d7ab5fa32b66a49228f395ecc1 -->

@@ -1,3 +1,4 @@
+from tia.website_intelligence.postgres_retrieval_limiter import InMemoryRetrievalReservationLimiter
 """Deterministic tests for pinned-IP website transport; no live network calls."""
 import unittest
 import time
@@ -53,7 +54,7 @@ class PinnedWebsiteHTTPTests(unittest.TestCase):
 
         source_not_activated = PinnedWebsiteHTTPFetcher(
             resolver=lambda _host: (PUBLIC_IP,), automated_retrieval_enabled=True,
-            activated_source_ids={"SRC-OTHER"},
+            activated_source_ids={"SRC-OTHER"}, retrieval_limiter=InMemoryRetrievalReservationLimiter(),
         )
         source_not_activated._request_once = fetcher._request_once
         with self.assertRaisesRegex(WebsiteFetchError, "no explicit automated retrieval activation"):
@@ -62,7 +63,7 @@ class PinnedWebsiteHTTPTests(unittest.TestCase):
 
         activated = PinnedWebsiteHTTPFetcher(
             resolver=lambda _host: (PUBLIC_IP,), automated_retrieval_enabled=True,
-            activated_source_ids={"SRC-GATE-TEST"},
+            activated_source_ids={"SRC-GATE-TEST"}, retrieval_limiter=InMemoryRetrievalReservationLimiter(),
         )
         activated._request_once = fetcher._request_once
         response = activated.fetch("https://example.com/public/item", authorization=policy)
@@ -90,7 +91,7 @@ class PinnedWebsiteHTTPTests(unittest.TestCase):
     def test_d03_redirect_cannot_escape_approved_path_boundary(self):
         fetcher = PinnedWebsiteHTTPFetcher(
             resolver=lambda _host: (PUBLIC_IP,), automated_retrieval_enabled=True,
-            activated_source_ids={"SRC-REDIRECT-TEST"},
+            activated_source_ids={"SRC-REDIRECT-TEST"}, retrieval_limiter=InMemoryRetrievalReservationLimiter(),
         )
         calls = []
         fetcher._request_once = lambda url, ip, *, deadline: (
@@ -106,7 +107,7 @@ class PinnedWebsiteHTTPTests(unittest.TestCase):
     def test_d03_authorization_expiry_is_rechecked_at_transport_entry(self):
         fetcher = PinnedWebsiteHTTPFetcher(
             resolver=lambda _host: (PUBLIC_IP,), automated_retrieval_enabled=True,
-            activated_source_ids={"SRC-EXPIRED-TEST"},
+            activated_source_ids={"SRC-EXPIRED-TEST"}, retrieval_limiter=InMemoryRetrievalReservationLimiter(),
         )
         calls = []
         fetcher._request_once = lambda url, ip, *, deadline: (
@@ -124,7 +125,7 @@ class PinnedWebsiteHTTPTests(unittest.TestCase):
     def test_d03_per_source_rate_limit_is_enforced_before_network_call(self):
         fetcher = PinnedWebsiteHTTPFetcher(
             resolver=lambda _host: (PUBLIC_IP,), automated_retrieval_enabled=True,
-            activated_source_ids={"SRC-RATE-TEST"},
+            activated_source_ids={"SRC-RATE-TEST"}, retrieval_limiter=InMemoryRetrievalReservationLimiter(),
         )
         calls = []
         fetcher._request_once = lambda url, ip, *, deadline: (

@@ -127,18 +127,11 @@ class TIAReconciliationCaseExecutionContextResolverTests(unittest.IsolatedAsynci
     async def test_resolves_exact_policy_bound_worker_and_attempt_from_case(self):
         from tia.agents.incident_projection_context import TIAReconciliationCaseExecutionContextResolver
         from tia.agents.recovery import AgentEffectClass, AgentExecutionPolicy
-        from tia.agents.contracts import AgentTaskEnvelope
-        from datetime import datetime, timedelta, timezone
         from types import SimpleNamespace
 
-        now = datetime.now(timezone.utc)
-        task = AgentTaskEnvelope(
+        task = SimpleNamespace(
             task_id="TASK-case-1", role_id="tia.agent.discovery", scope=SCOPE,
-            correlation_id="corr-case-1", request_id="request-case-1",
-            input_contract="TIA.DiscoveryRequest.v1", input_payload={"search_terms": "synthetic", "target_countries": []},
-            expected_output_contract="TIA.CandidateSeedSet.v1", idempotency_key="task-key",
-            created_at=now, deadline_at=now + timedelta(minutes=5),
-            requested_capabilities=("approved_source.search",),
+            requested_capabilities=(),
             execution_policy=AgentExecutionPolicy(
                 policy_version="1", primary_worker_id="worker-1",
                 allowed_alternate_worker_ids=("worker-2",),
@@ -163,18 +156,12 @@ class TIAReconciliationCaseExecutionContextResolverTests(unittest.IsolatedAsynci
     async def test_policy_bound_case_without_identity_fails_closed(self):
         from tia.agents.incident_projection_context import TIAReconciliationCaseExecutionContextResolver
         from tia.agents.recovery import AgentEffectClass, AgentExecutionPolicy
-        from tia.agents.contracts import AgentTaskEnvelope
         from tia.agents.execution import AgentWorkerIdentityDenied
-        from datetime import datetime, timedelta, timezone
         from types import SimpleNamespace
 
-        now = datetime.now(timezone.utc)
-        task = AgentTaskEnvelope(
+        task = SimpleNamespace(
             task_id="TASK-case-1", role_id="tia.agent.discovery", scope=SCOPE,
-            correlation_id="corr-case-1", request_id="request-case-1",
-            input_contract="TIA.DiscoveryRequest.v1", input_payload={"search_terms": "synthetic", "target_countries": []},
-            expected_output_contract="TIA.CandidateSeedSet.v1", idempotency_key="task-key",
-            created_at=now, deadline_at=now + timedelta(minutes=5),
+            requested_capabilities=(),
             execution_policy=AgentExecutionPolicy(
                 policy_version="1", primary_worker_id="worker-1",
                 allowed_alternate_worker_ids=(), allowed_role_ids=("tia.agent.discovery",),

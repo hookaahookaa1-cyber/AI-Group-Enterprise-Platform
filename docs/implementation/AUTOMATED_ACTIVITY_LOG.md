@@ -25905,3 +25905,14 @@
 - Merge commit: 85256bd7068cf73ab1bb90c4c3665a3eefcbb8c9
 
 <!-- activity-event:pull_request:synchronize:5960720235:9b16b20df7fe4cc9b3ea66835394b9c04f602a63 -->
+
+## 2026-12-21T20:56:50.895Z — PR #1903 synchronize: feat(d03): require typed source policy attestation for retrieval grants
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 82d8b5d576daea099f3c75952cb48a22fc4ae0e3
+- Base: main
+- Merged: false
+- Merge commit: 953cebc4c80df7f9003a63d04fec050d4d4790ea
+
+<!-- activity-event:pull_request:synchronize:5960720235:82d8b5d576daea099f3c75952cb48a22fc4ae0e3 -->

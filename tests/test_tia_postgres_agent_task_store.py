@@ -14,6 +14,7 @@ from group_foundation.models import Scope
 from tia.agents.contracts import AgentTaskEnvelope, AgentTaskResult, AgentTaskStatus
 from tia.agents.task_store import AgentTaskConflict, AgentTaskLeaseError, StoredTaskState
 from tia.agents.postgres_task_store import PostgreSQLAgentTaskStore
+from tia.agents.worker import TIAAgentTaskWorker
 from tia.agents.recovery import AgentEffectClass, AgentExecutionPolicy
 from dataclasses import replace
 
@@ -71,6 +72,79 @@ class PostgreSQLAgentTaskStoreTests(unittest.TestCase):
             evidence_ids=("EVID-1",), warnings=(), started_at=self.now,
             finished_at=self.now + timedelta(seconds=1), usage_metadata={"input_tokens": 4},
         )
+
+    def test_worker_supervisor_claim_intent_acknowledges_before_postgres_execution(self):
+        self.now = datetime.now(timezone.utc)
+        task = replace(
+            self.task,
+            task_id="PG-WORKER-SUPERVISOR-TASK",
+            idempotency_key="pg-worker-supervisor-task",
+            created_at=self.now,
+            deadline_at=self.now + timedelta(minutes=5),
+        )
+        self.store.enqueue(task, now=self.now)
+
+        class Authorizer:
+            async def authorize(self, requested_task, role):
+                return frozenset(requested_task.requested_capabilities)
+
+        class Executor:
+            async def run(inner_self, context):
+                # The worker must durably acknowledge the exact claim receipt
+                # before it enters task execution.
+                with psycopg.connect(DSN) as observer:
+                    intent = observer.execute(
+                        """SELECT i.state,i.task_id,i.claim_token,s.current_claim_intent_id
+                           FROM tia_agent_claim_intents i
+                           JOIN tia_agent_claim_supervisors s
+                             ON s.current_claim_intent_id=i.claim_intent_id
+                           WHERE s.supervisor_id=%s""",
+                        ("supervisor-postgres-worker-integration",),
+                    ).fetchone()
+                self.assertIsNotNone(intent)
+                self.assertEqual(intent[0], "ACKNOWLEDGED")
+                self.assertEqual(intent[1], task.task_id)
+                self.assertIsNone(intent[2])
+                self.assertTrue(intent[3])
+                started = datetime.now(timezone.utc)
+                return AgentTaskResult(
+                    task_id=context.task.task_id,
+                    role_id=context.task.role_id,
+                    scope=context.task.scope,
+                    correlation_id=context.task.correlation_id,
+                    status=AgentTaskStatus.SUCCEEDED,
+                    output_contract=context.task.expected_output_contract,
+                    output_payload={"candidates": []},
+                    evidence_ids=(), warnings=(),
+                    started_at=started,
+                    finished_at=started + timedelta(milliseconds=1),
+                )
+
+        worker = TIAAgentTaskWorker(
+            self.store, authorizer=Authorizer(), executor=Executor(),
+            clock=lambda: self.now,
+        )
+        result = __import__("asyncio").run(worker.run_once(
+            worker_id=None,
+            supervisor_id="supervisor-postgres-worker-integration",
+            now=self.now,
+        ))
+
+        self.assertEqual((result.claimed, result.succeeded, result.needs_review), (1, 1, 0))
+        self.assertEqual(self.store.get(task.task_id).state, StoredTaskState.SUCCEEDED)
+        events = self.store.list_attempt_events(task.task_id)
+        self.assertEqual([event.event_type for event in events], ["claimed", "completed"])
+        intent = self.connection.execute(
+            """SELECT i.state,i.task_id,i.claim_token,s.current_claim_intent_id
+               FROM tia_agent_claim_intents i
+               JOIN tia_agent_claim_supervisors s
+                 ON s.current_claim_intent_id=i.claim_intent_id
+               WHERE s.supervisor_id=%s""",
+            ("supervisor-postgres-worker-integration",),
+        ).fetchone()
+        self.assertEqual(intent[0], "ACKNOWLEDGED")
+        self.assertEqual(intent[1], task.task_id)
+        self.assertIsNone(intent[2])
 
     def test_enqueue_idempotency_and_conflict(self):
         self.assertTrue(self.store.enqueue(self.task, now=self.now))

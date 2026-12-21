@@ -4,7 +4,7 @@ from __future__ import annotations
 from datetime import datetime, timezone
 from hashlib import sha256
 
-from ai_group_platform.incidents import IncidentNotFound, IncidentStatus, SQLiteIncidentRegistry
+from ai_group_platform.incidents import IncidentNotFound, IncidentStatus, IncidentRegistryPort
 from group_foundation.models import Scope
 from group_foundation.trusted_identity import TrustedRequestContext
 
@@ -22,7 +22,7 @@ class IncidentApplicationService:
         IncidentStatus.CLOSED: "operations.incident.close",
     }
 
-    def __init__(self, *, registry: SQLiteIncidentRegistry, context_verifier,
+    def __init__(self, *, registry: IncidentRegistryPort, context_verifier,
                  authorizer, clock):
         self.registry=registry
         self.context_verifier=context_verifier

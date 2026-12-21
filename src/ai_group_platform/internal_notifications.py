@@ -5,10 +5,11 @@ import hashlib
 import json
 import re
 import sqlite3
+from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from enum import StrEnum
-from typing import Callable
+from typing import Callable, Protocol
 
 
 class NotificationStatus(StrEnum):
@@ -39,6 +40,18 @@ class InternalNotification:
     resolved_by: str | None
     resolution_code: str | None
     version: int
+
+
+
+
+class InternalNotificationInboxPort(Protocol):
+    """Repository contract shared by SQLite reference and PostgreSQL inbox stores."""
+    def transaction(self): ...
+    def create_incident_notification(self, **kwargs) -> InternalNotification: ...
+    def get(self, notification_id: str, *, business_id: str) -> InternalNotification: ...
+    def list_inbox(self, *, business_id: str, group_id: str, company_id: str,
+                   recipient_kind: str, recipient_ref: str, limit: int = 100): ...
+    def transition(self, notification_id: str, **kwargs) -> InternalNotification: ...
 
 
 class SQLiteInternalNotificationInbox:
@@ -133,6 +146,95 @@ class SQLiteInternalNotificationInbox:
         if row is None: raise NotificationError("Notification not found in exact Business scope")
         return self._from_row(row)
 
+    @contextmanager
+    def transaction(self):
+        if self.db.in_transaction:
+            raise RuntimeError("Notification transaction cannot start inside an active transaction")
+        self.db.execute("BEGIN IMMEDIATE")
+        try:
+            yield
+            self.db.commit()
+        except BaseException:
+            self.db.rollback()
+            raise
+
+    def list_inbox(self, *, business_id: str, group_id: str, company_id: str,
+                   recipient_kind: str, recipient_ref: str, limit: int = 100):
+        rows = self.db.execute(
+            """SELECT * FROM platform_internal_notifications
+               WHERE business_id=? AND group_id=? AND company_id=? AND recipient_kind=?
+               AND recipient_ref=? ORDER BY created_at,notification_id LIMIT ?""",
+            (business_id,group_id,company_id,recipient_kind,recipient_ref,limit),
+        ).fetchall()
+        return tuple(self._from_row(row) for row in rows)
+
+    def transition(self, notification_id: str, *, business_id: str, group_id: str,
+                   company_id: str, target: NotificationStatus, expected_version: int,
+                   actor_employee_id: str, reason_code: str, idempotency_key: str,
+                   request_digest: str, occurred_at: datetime) -> InternalNotification:
+        if self.db.in_transaction:
+            raise RuntimeError("Notification transition owns its transaction")
+        if target not in {NotificationStatus.ACKNOWLEDGED, NotificationStatus.RESOLVED}:
+            raise ValueError("Only acknowledgement or resolution is supported")
+        instant = occurred_at.astimezone(timezone.utc).isoformat()
+        self.db.execute("BEGIN IMMEDIATE")
+        try:
+            current = self.get(notification_id, business_id=business_id)
+            if (current.group_id,current.company_id) != (group_id,company_id):
+                raise NotificationError("Notification scope mismatch")
+            if current.recipient_kind == "EMPLOYEE" and current.recipient_ref != actor_employee_id:
+                raise NotificationError("Actor is not an eligible recipient")
+            prior = self.db.execute(
+                """SELECT actor_employee_id,action,reason_code,resulting_version,request_digest
+                   FROM platform_internal_notification_actions
+                   WHERE notification_id=? AND idempotency_key=?""",
+                (notification_id,idempotency_key),
+            ).fetchone()
+            if prior is not None:
+                same_legacy_request = (
+                    prior[4] is None and prior[0] == actor_employee_id
+                    and prior[1] == target.value and prior[2] == reason_code
+                    and prior[3] == expected_version + 1
+                )
+                if prior[4] != request_digest and not same_legacy_request:
+                    raise NotificationError("Idempotency key was reused with a different request")
+                result = self.get(notification_id,business_id=business_id)
+                if result.version != prior[3]:
+                    raise NotificationError("Idempotent result has since advanced")
+                self.db.commit()
+                return result
+            if current.version != expected_version:
+                raise NotificationError("Stale notification version")
+            if target == NotificationStatus.ACKNOWLEDGED and current.status != NotificationStatus.NEW:
+                raise NotificationError("Only NEW notifications can be acknowledged")
+            if target == NotificationStatus.RESOLVED and current.status != NotificationStatus.ACKNOWLEDGED:
+                raise NotificationError("Notification must be acknowledged before resolution")
+            acknowledged = actor_employee_id if target == NotificationStatus.ACKNOWLEDGED else current.acknowledged_by
+            resolved = actor_employee_id if target == NotificationStatus.RESOLVED else current.resolved_by
+            resolution = reason_code if target == NotificationStatus.RESOLVED else current.resolution_code
+            updated_version = current.version + 1
+            cursor = self.db.execute(
+                """UPDATE platform_internal_notifications SET status=?,updated_at=?,
+                   acknowledged_by=?,resolved_by=?,resolution_code=?,version=?
+                   WHERE notification_id=? AND version=?""",
+                (target.value,instant,acknowledged,resolved,resolution,updated_version,notification_id,current.version),
+            )
+            if cursor.rowcount != 1:
+                raise NotificationError("Stale notification version")
+            self.db.execute(
+                """INSERT INTO platform_internal_notification_actions
+                   (notification_id,idempotency_key,actor_employee_id,action,reason_code,occurred_at,
+                    resulting_version,request_digest) VALUES (?,?,?,?,?,?,?,?)""",
+                (notification_id,idempotency_key,actor_employee_id,target.value,reason_code,
+                 instant,updated_version,request_digest),
+            )
+            result = self.get(notification_id,business_id=business_id)
+            self.db.commit()
+            return result
+        except Exception:
+            self.db.rollback()
+            raise
+
 
 class FoundationRoleQueueMembershipAdapter:
     """Resolve notification queue membership from active Foundation assignments.
@@ -179,11 +281,11 @@ class InternalNotificationService:
                  "acknowledge":"operations.notification.acknowledge",
                  "resolve":"operations.notification.resolve"}
 
-    def __init__(self, *, inbox: SQLiteInternalNotificationInbox, context_verifier,
+    def __init__(self, *, inbox: InternalNotificationInboxPort, context_verifier,
                  authorizer, role_membership_verifier, clock: Callable[[],str]):
         if any(x is None for x in (context_verifier,authorizer,role_membership_verifier)):
             raise ValueError("Trusted identity, authorization and role-membership ports are required")
-        self.inbox=inbox; self.db=inbox.db; self.context_verifier=context_verifier
+        self.inbox=inbox; self.context_verifier=context_verifier
         self.authorizer=authorizer; self.role_membership_verifier=role_membership_verifier
         self.clock=clock
 
@@ -229,10 +331,7 @@ class InternalNotificationService:
         if incident_id != "INC-TIA-" + source_digest:
             raise NotificationError("Incident identity conflicts with the exact source identity and scope")
         created_at=instant.isoformat()
-        if self.db.in_transaction:
-            raise RuntimeError("Notification creation owns its transaction")
-        self.db.execute("BEGIN IMMEDIATE")
-        try:
+        with self.inbox.transaction():
             result=self.inbox.create_incident_notification(
                 source_event_id=stable_source_id, business_id=scope.business_id,
                 group_id=scope.group_id, company_id=scope.company_id,
@@ -245,11 +344,7 @@ class InternalNotificationService:
                 stable_source_id,scope.business_id,scope.group_id,scope.company_id,
                 incident_id,"ROLE_QUEUE",recipient_role,notification_type,created_at):
                 raise NotificationError("Source identity conflicts with existing immutable notification content")
-            self.db.commit()
             return result
-        except BaseException:
-            self.db.rollback()
-            raise
 
     def list_inbox(self, context, *, scope, recipient_kind: str, recipient_ref: str, limit: int=100):
         trusted=self._actor(context,scope)
@@ -262,11 +357,10 @@ class InternalNotificationService:
             raise NotificationError("Actor is not a member of the requested role queue")
         if isinstance(limit,bool) or not isinstance(limit,int) or not 1<=limit<=100:
             raise ValueError("Inbox limit must be between 1 and 100")
-        rows=self.db.execute("""SELECT * FROM platform_internal_notifications
-            WHERE business_id=? AND group_id=? AND company_id=? AND recipient_kind=?
-            AND recipient_ref=? ORDER BY created_at,notification_id LIMIT ?""",
-            (scope.business_id,scope.group_id,scope.company_id,recipient_kind,recipient_ref,limit)).fetchall()
-        return tuple(self.inbox._from_row(row) for row in rows)
+        return self.inbox.list_inbox(
+            business_id=scope.business_id, group_id=scope.group_id, company_id=scope.company_id,
+            recipient_kind=recipient_kind, recipient_ref=recipient_ref, limit=limit,
+        )
 
     def transition(self, context, notification_id: str, *, scope, target: NotificationStatus,
                    expected_version: int, reason_code: str, idempotency_key: str):
@@ -292,58 +386,18 @@ class InternalNotificationService:
             "expected_version": expected_version,
             "reason_code": reason_code,
         }, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
-        if self.db.in_transaction: raise RuntimeError("Notification transition owns its transaction")
-        self.db.execute("BEGIN IMMEDIATE")
-        try:
-            current=self.inbox.get(notification_id,business_id=scope.business_id)
-            if (current.group_id,current.company_id)!=(scope.group_id,scope.company_id):
-                raise NotificationError("Notification scope mismatch")
-            if current.recipient_kind=="EMPLOYEE":
-                allowed=current.recipient_ref==trusted.principal.employee_id
-            else:
-                allowed=self.role_membership_verifier.is_member(
-                    trusted.principal.employee_id,current.recipient_ref,scope)
-            if not allowed: raise NotificationError("Actor is not an eligible recipient")
-            prior=self.db.execute("""SELECT actor_employee_id,action,reason_code,
-                    resulting_version,request_digest
-                FROM platform_internal_notification_actions
-                WHERE notification_id=? AND idempotency_key=?""",
-                (notification_id,idempotency_key)).fetchone()
-            if prior is not None:
-                same_legacy_request = (
-                    prior[4] is None
-                    and prior[0] == trusted.principal.employee_id
-                    and prior[1] == target.value
-                    and prior[2] == reason_code
-                    and prior[3] == expected_version + 1
-                )
-                if prior[4] != request_digest and not same_legacy_request:
-                    raise NotificationError("Idempotency key was reused with a different request")
-                result=self.inbox.get(notification_id,business_id=scope.business_id)
-                if result.version!=prior[3]: raise NotificationError("Idempotent result has since advanced")
-                self.db.commit(); return result
-            if current.version!=expected_version:
-                raise NotificationError("Stale notification version")
-            if target==NotificationStatus.ACKNOWLEDGED and current.status!=NotificationStatus.NEW:
-                raise NotificationError("Only NEW notifications can be acknowledged")
-            if target==NotificationStatus.RESOLVED and current.status!=NotificationStatus.ACKNOWLEDGED:
-                raise NotificationError("Notification must be acknowledged before resolution")
-            employee=trusted.principal.employee_id
-            acknowledged=employee if target==NotificationStatus.ACKNOWLEDGED else current.acknowledged_by
-            resolved=employee if target==NotificationStatus.RESOLVED else current.resolved_by
-            resolution=reason_code if target==NotificationStatus.RESOLVED else current.resolution_code
-            updated_version=current.version+1
-            self.db.execute("""UPDATE platform_internal_notifications SET status=?,updated_at=?,
-                acknowledged_by=?,resolved_by=?,resolution_code=?,version=?
-                WHERE notification_id=? AND version=?""",
-                (target.value,instant.astimezone(timezone.utc).isoformat(),acknowledged,resolved,
-                 resolution,updated_version,notification_id,current.version))
-            self.db.execute("""INSERT INTO platform_internal_notification_actions
-                (notification_id,idempotency_key,actor_employee_id,action,reason_code,occurred_at,
-                 resulting_version,request_digest)
-                VALUES (?,?,?,?,?,?,?,?)""",(notification_id,idempotency_key,employee,target.value,
-                reason_code,instant.astimezone(timezone.utc).isoformat(),updated_version,request_digest))
-            result=self.inbox.get(notification_id,business_id=scope.business_id)
-            self.db.commit(); return result
-        except Exception:
-            self.db.rollback(); raise
+        current=self.inbox.get(notification_id,business_id=scope.business_id)
+        if (current.group_id,current.company_id)!=(scope.group_id,scope.company_id):
+            raise NotificationError("Notification scope mismatch")
+        if current.recipient_kind=="EMPLOYEE":
+            allowed=current.recipient_ref==trusted.principal.employee_id
+        else:
+            allowed=self.role_membership_verifier.is_member(
+                trusted.principal.employee_id,current.recipient_ref,scope)
+        if not allowed: raise NotificationError("Actor is not an eligible recipient")
+        return self.inbox.transition(
+            notification_id,business_id=scope.business_id,group_id=scope.group_id,
+            company_id=scope.company_id,target=target,expected_version=expected_version,
+            actor_employee_id=trusted.principal.employee_id,reason_code=reason_code,
+            idempotency_key=idempotency_key,request_digest=request_digest,occurred_at=instant,
+        )

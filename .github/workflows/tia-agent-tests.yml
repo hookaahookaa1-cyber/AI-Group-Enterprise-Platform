@@ -8,6 +8,7 @@ on:
       - "src/tia/agents/**"
       - "tests/test_tia_agent_*.py"
       - "tests/test_tia_foundation_authorizer.py"
+      - "tests/test_tia_foundation_incident_projection_invoker.py"
       - "tests/test_tia_foundation_secret_gateway.py"
       - "tests/test_tia_foundation_workforce_port.py"
       - "tests/test_tia_usage_overrun.py"

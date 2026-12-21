@@ -3,10 +3,10 @@
 **Document ID:** D02-W1-EC08-DECISION-DEPENDENCY-LEDGER-001  
 **Date:** 2026-12-18  
 **Evidence baseline:** restored `main` at `36c72f04ecc13e15b2d22696cc8cd2566838da3b`  
-**Status:** INTERNAL RECONCILIATION — NO NEW DECISION / NOT ACCEPTED  
+**Status:** INTERNAL RECONCILIATION — EC-08 D02 OWNER SELECTION RECORDED; CROSS-DOMAIN ACCEPTANCE OPEN  
 **Related:** #521, #1358, #455; EC-08 ToolBroker transition proposal (2026-12-14); EC-08 audit integration test plan (2026-12-14)
 
-> This ledger reconciles the current decision boundary. It does not select any open option, amend an existing decision, authorize implementation, or establish W1/DB2-L/TIA production acceptance.
+> This ledger preserves generic D02 semantics and records the Owner's subsequent EC-08 producer-specific selection under TIA-DEC-2026-12-21-05. It does not authorize implementation of the missing Foundation API, close D04/D05/D01 or Foundation/Architecture/Security gates, or establish W1/DB2-L/TIA production acceptance.
 
 ## 1. Why this ledger exists
 
@@ -85,4 +85,30 @@ The EC-02 denial-gap typed receipt decision may inform design vocabulary, but it
 - No tests were executed for this documentation-only ledger.
 - No external communication, provider use, paid usage, data transfer, replay, production activation or gate waiver is authorized.
 
-**Status: INTERNAL RECONCILIATION ONLY — GENERIC D02 APPEND/ACK SEMANTICS ARE SELECTED FOR FRESH REVIEW; EC-08 PRODUCER MAPPING, CROSS-DOMAIN ACCEPTANCE AND ALL DEPENDENT GATES REMAIN OPEN.**
+**Status: INTERNAL RECONCILIATION — GENERIC D02 APPEND/ACK SEMANTICS AND THE BOUNDED EC-08 SOURCE-ROW CLASSIFICATION ARE OWNER-SELECTED; CONCRETE IDENTITY, D04/D05/D01, FOUNDATION/ARCHITECTURE/SECURITY ACCEPTANCE AND ALL DEPENDENT GATES REMAIN OPEN.**
+
+
+## 7. Owner EC-08 D02 selection and source mapping update — 21 December 2026
+
+**Decision authority:** TIA Owner, recorded as TIA-DEC-2026-12-21-05 and merged in PR #1829 (merge commit `0360a1d1763a00e9c4a990e1cb6190b217c47d5f`).
+
+The nine EC-08 D02 dispositions are now selected. Apply the following mapping without reopening the selected scope:
+
+- **Included immutable semantic events:** `not_executed_destination_fence_unavailable`, `not_executed_fence_unavailable`, `not_executed_stale_lease`, `idempotent_replay` (distinct cached READ_ONLY observation), `started`, `not_executed_before_provider`, `outcome_unknown`, and `completed`.
+- **Deferred:** generic pre-entry validation denials and invocation claim-conflict / reconciliation branches. Do not synthesize events for these branches.
+- **Event vs state:** each included semantic transition is an immutable event; append retry/read-back refers to the same event. Invocation-ledger and reconciliation case state remain separate.
+- **Identity:** use producer- and contract-version-namespaced hybrid identity as the selected abstraction. The producer transition key/durable intent source, concrete preimage, encoding, digest, event ID and immutable projection remain unselected.
+- **Append/read-back:** COMMITTED / REJECTED / UNKNOWN and FOUND_MATCH / FOUND_CONFLICT / NOT_FOUND_COMPLETE / UNKNOWN remain the selected semantic vocabulary. Concrete Foundation PostgreSQL API, primary lookup, completeness proof and adapter acceptance remain open.
+- **Start gate:** authoritative typed COMMITTED receipt required before adapter entry. Current legacy `None` return is not COMMITTED proof; current source is not yet conformant to this selected future gate.
+- **Terminal gate:** after adapter entry, terminal append ambiguity never authorizes repeating the tool effect. A cached READ_ONLY result reuse is a separate observation and never resolves the prior terminal append.
+- **Transaction ownership:** shared caller-owned UoW only if genuinely shared; otherwise a separately accepted Foundation-owned append transaction. No cross-store atomicity assumption.
+- **Independent gates:** D04 final fields/provenance/bounds/retention; D05 actor/effect/scope/witness; D01 UNKNOWN queue/owner/alert/escalation/release; Foundation + Architecture/Security authoritative PostgreSQL API, exact read-back, complete history and UoW/failure semantics.
+
+### 7.1 Source facts rechecked after Owner selection
+
+- `src/tia/agents/tool_broker.py` contains the eight included outcome labels and the cached READ_ONLY replay branch.
+- `src/tia/agents/audit_sink.py` still implements `FoundationRegistryToolAuditSink.record_attempt(...)->None`, uses a new UUID event ID on each call, and invokes legacy `append_audit`.
+- The sink still collapses the typed scope to one opaque `scope_key` and serializes task/tool/idempotency/digest/approval/attempt data in free-form `reason`.
+- Therefore no implementation conformance is claimed. The next safe task is cross-domain contract preparation and dependency closure, not adapter coding.
+
+**Implementation state:** D02 decisions selected; source mapped at source-text level; no WP-B/WP-C/WP-D implementation or end-to-end typed PostgreSQL test is claimed.

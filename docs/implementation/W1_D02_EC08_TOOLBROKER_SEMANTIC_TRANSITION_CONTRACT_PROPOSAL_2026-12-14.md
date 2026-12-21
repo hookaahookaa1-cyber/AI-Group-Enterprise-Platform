@@ -3,11 +3,11 @@
 **Document ID:** D02-W1-EC08-TOOLBROKER-TRANSITION-CONTRACT-PROPOSAL-001  
 **Date:** 2026-12-14  
 **Baseline:** current `main` inspected 2026-12-14  
-**Status:** SOURCE-ROW PROPOSAL — NOT SELECTED / NOT ACCEPTED  
+**Status:** SOURCE-ROW BASELINE — D02 OWNER-SELECTED (21 DEC 2026); DEPENDENT CROSS-DOMAIN ACCEPTANCE OPEN  
 **Scope:** `ToolBroker.invoke` semantic execution transitions and their audit-production boundary  
 **Related:** D02 EC-08 options packet; D04-W1-EC08 source-record minimization disposition and core provenance proposal; D05-W1-FND061 actor/effect disposition; FND-061 sink characterization; Issue #1358.
 
-> This document is a proposal and source/test map only. It does not select an event-ID algorithm, digest preimage, immutable envelope, transaction owner, canonicalization/versioning scheme, or runtime behavior. It is not W1 acceptance, D02/D04/D05 approval, Foundation acceptance, or permission to migrate the TIA audit sink.
+> This document remains a source/test map, not an implementation specification. The Owner has selected the bounded EC-08 D02 semantic rows and dispositions in TIA-DEC-2026-12-21-05. No concrete event-ID algorithm, digest preimage, immutable envelope, final D04 fields, transaction binding, canonicalization implementation, Foundation API acceptance, runtime behavior or permission to migrate the TIA audit sink is established.
 
 ## 1. Contract boundary: two independent state dimensions
 
@@ -146,3 +146,43 @@ Do not implement a TIA migration until D02 event semantics, D04 records fields, 
 This document changes no code, schema, API, runtime composition, permissions, credentials, provider configuration, retention, export, deployment or external workflow. It does not authorize data transfer, live provider use, paid usage, supplier outreach, production activation, replay or gate waiver.
 
 **Status remains: PROPOSAL / NOT SELECTED / NOT ACCEPTED.** D02 EC-08, D04, D05, Foundation append/read-back/UoW acceptance, W1 / Issue #521 and TIA production integration / Issue #455 remain open unless separately and explicitly closed by their accountable owners.
+
+
+## 10. Owner-selected EC-08 source mapping — 21 December 2026
+
+**Authority:** TIA-DEC-2026-12-21-05 (Owner-approved D02 selection).  
+**Implementation state:** source-mapped / not implemented / not tested end-to-end / not operationally accepted.
+
+The Owner selected the existing ToolBroker-emitted rows below for the exact producer action `tia.tool.invoke`. This section supersedes the historical "D02 DECISION REQUIRED" labels in the original proposal only for the selected semantic classification. The historical matrix is retained as evidence of the pre-decision state.
+
+| Selected source row | Current ToolBroker source evidence | Selected semantic classification | Producer-side boundary / still open |
+|---|---|---|---|
+| Destination-fence unavailable | `src/tia/agents/tool_broker.py`: `record_attempt(... outcome="not_executed_destination_fence_unavailable")` before raising `ToolLeaseFenceRejected` | Immutable denial event | Concrete identity inputs and envelope projection are unselected; audit sink currently has no typed receipt. |
+| Invocation-ledger fence unavailable | Same module: `outcome="not_executed_fence_unavailable"` before adapter entry | Immutable denial event | Same identity/receipt gaps. |
+| Stale lease / atomic claim fence rejected | Same module: `outcome="not_executed_stale_lease"` in `ToolInvocationLeaseFenceRejected` handler | Immutable denial event | Same identity/receipt gaps; preserve source-native denial. |
+| Cached READ_ONLY result replay | Same module: cached result branch calls `record_attempt(... outcome="idempotent_replay")` and returns cached result without second adapter call | Distinct immutable observation event per replay | Must have distinguishable stable observation identity; does not resolve any earlier terminal append ambiguity. If identity cannot distinguish observations, defer emission rather than invent identity. |
+| Start | Same module: `record_attempt(... outcome="started")` after claim and before adapter invocation | Immutable start event | Adapter entry must be blocked unless authoritative typed receipt is COMMITTED. Current legacy `None` return is not proof and current behavior is not yet compliant with this selected future gate. |
+| Trusted pre-provider denial | Same module: `outcome="not_executed_before_provider"` in trusted pre-provider failure path | Immutable terminal denial event for same invocation attempt | Preserve trusted signal semantics; no new event for untrusted exception text. |
+| Ambiguous adapter outcome | Same module: `outcome="outcome_unknown"` after adapter entry and ambiguous failure | Immutable terminal outcome event; execution state remains UNKNOWN | No automatic effect replay. D01 operational case/queue/release path and stable event identity remain open. |
+| Completed | Same module: `outcome="completed"` after validated adapter return and invocation-ledger completion | Immutable terminal completion event | Terminal append ambiguity does not authorize repeating effect. Exact same-event read-back/reconciliation is not implemented end-to-end. |
+
+**Explicitly deferred from EC-08 v1:** generic pre-entry validation denials and `ToolIdempotencyConflict` / `ToolReconciliationRequired` claim-conflict branches. They remain execution/control states, not inferred Foundation audit events. This selection does not prohibit separate future governance decisions.
+
+### 10.1 Source-level invariants and known non-conformance
+
+- Execution state and Foundation append state remain separate dimensions.
+- The current `ToolAuditSink.record_attempt` protocol returns `None`; a normal return is not authoritative COMMITTED.
+- `FoundationRegistryToolAuditSink` still generates a fresh `tia-audit:{uuid}` for each call, calls legacy `append_audit`, and has no typed receipt or exact lookup.
+- The current sink chooses one `scope_key` (Business else Company else Group) and places task/tool/idempotency/digest/approval/attempt metadata into free-form `reason`. This is not an accepted final D04 projection and does not prove full scope ancestry.
+- Cached READ_ONLY replay currently returns the cached result and separately attempts `idempotent_replay`; the existing behavior does not prove that event was durably committed.
+- Start append failure retains the claim and prevents same-identity retry; terminal append failure after effect completion leaves execution completed and must not re-run the adapter. These existing behaviors are characterization, not typed-append conformance.
+
+### 10.2 Required next implementation prerequisites
+
+1. D04 approval of exact minimal fields, provenance, bounds, prohibited content and retention.
+2. D05 / Architecture-Security acceptance of actor kind, role-only treatment, effect classification, witness requirements and exact scope ancestry evidence.
+3. D01 acceptance of UNKNOWN case identity, queue ownership, alerts/escalation, operator resolution and release controls, including cached READ_ONLY behavior while prior terminal append remains UNKNOWN.
+4. Foundation + Architecture/Security acceptance of authoritative PostgreSQL typed append/receipt, exact primary lookup, completeness semantics, caller-owned UoW versus Foundation-owned transaction, commit/rollback/lost-ack recovery and failure domain.
+5. Only then implement one Foundation-backed adapter and WP-B/WP-C/WP-D tests. No parallel audit journal/table and no guessed producer identity.
+
+**Disposition:** D02 source-row classification is selected. Concrete identity, envelope, API, final field schema, operational UNKNOWN workflow, cross-domain acceptance and implementation remain open.

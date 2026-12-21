@@ -262,6 +262,8 @@ class TIARequestApiTests(unittest.TestCase):
         )
         self.website_fetcher = PinnedWebsiteHTTPFetcher(
             resolver=lambda _host: ("93.184.216.34",),
+            automated_retrieval_enabled=True,
+            activated_source_ids={"SRC-API-1"},
         )
         self.website_fetcher._request_once = lambda url, ip, *, deadline: (
             200,

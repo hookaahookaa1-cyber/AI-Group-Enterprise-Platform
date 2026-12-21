@@ -18457,3 +18457,14 @@
 - `b7857c1f0669` docs(tia): refresh checkpoint after EC-08 replay clarification
 
 <!-- activity-event:push:b7857c1f0669a86d588d32e77f985b08b995023a -->
+
+## 2026-12-21T05:00:36.302Z — PR #1827 opened: docs(tia): refresh checkpoint after EC-08 replay clarification
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: b7857c1f0669a86d588d32e77f985b08b995023a
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5945448044:b7857c1f0669a86d588d32e77f985b08b995023a -->

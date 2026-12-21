@@ -250,6 +250,34 @@ class PostgreSQLTIACompositionTests(unittest.TestCase):
             for route in composition.api_app.routes
         ))
 
+    def test_postgres_composition_keeps_automated_website_retrieval_disabled_by_default(self):
+        from tia.postgres_runtime import build_postgres_tia_composition
+        from tia.website_intelligence.postgres_retrieval_limiter import (
+            InMemoryRetrievalReservationLimiter,
+        )
+
+        class Connection:
+            def cursor(self):
+                return None
+
+        connection = Connection()
+        foundation = SimpleNamespace(repository=SimpleNamespace(connection=connection))
+        composition = build_postgres_tia_composition(
+            connection, foundation_application=foundation,
+        )
+        fetcher = composition.tia_application.website_inspection.fetcher
+        self.assertFalse(fetcher.automated_retrieval_enabled)
+        self.assertEqual(fetcher.activated_source_ids, frozenset())
+
+        with self.assertRaisesRegex(TypeError, "shared PostgreSQL limiter"):
+            build_postgres_tia_composition(
+                connection,
+                foundation_application=foundation,
+                website_automated_retrieval_enabled=True,
+                website_activated_source_ids=("SRC-NOT-ACTIVATED",),
+                website_retrieval_limiter=InMemoryRetrievalReservationLimiter(),
+            )
+
     def test_composition_wraps_the_exact_d03_application_service(self):
         from tia.postgres_runtime import build_postgres_tia_composition
 

@@ -1,4 +1,6 @@
 """Integration tests proving registered TIA providers execute only via ToolBroker."""
+from tia.website_intelligence.postgres_retrieval_limiter import InMemoryRetrievalReservationLimiter
+
 import asyncio
 from dataclasses import replace
 import sqlite3
@@ -165,6 +167,7 @@ def broker_for(registry, *, accepted=True, website_fetcher=None, usage_audit_sin
         reconciliation_case_store=reconciliation_store,
         website_fetcher=website_fetcher or PinnedWebsiteHTTPFetcher(
             automated_retrieval_enabled=True, activated_source_ids={"SRC-TEST"},
+            retrieval_limiter=InMemoryRetrievalReservationLimiter(),
         ),
     )
     broker = ToolBroker(
@@ -441,6 +444,7 @@ class GovernedProviderIntegrationTests(unittest.TestCase):
         fetcher = PinnedWebsiteHTTPFetcher(
             resolver=lambda _host: ("93.184.216.34",), automated_retrieval_enabled=True,
             activated_source_ids={"SRC-TEST"},
+            retrieval_limiter=InMemoryRetrievalReservationLimiter(),
         )
         fetcher._request_once = lambda url, ip, *, deadline: (
             200, {"content-type": "text/html"}, b"<html>bounded public content</html>",
@@ -529,6 +533,7 @@ class GovernedProviderIntegrationTests(unittest.TestCase):
         fetcher = PinnedWebsiteHTTPFetcher(
             resolver=lambda _host: ("127.0.0.1",), automated_retrieval_enabled=True,
             activated_source_ids={"SRC-TEST"},
+            retrieval_limiter=InMemoryRetrievalReservationLimiter(),
         )
         fetcher._request_once = lambda url, ip, *, deadline: self.fail(
             "unsafe destinations must be rejected before connecting"

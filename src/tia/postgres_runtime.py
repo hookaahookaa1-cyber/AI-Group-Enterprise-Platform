@@ -38,6 +38,11 @@ from tia.requests.postgres_repository import PostgreSQLTradeRequestRepository
 from tia.verification.postgres_repository import PostgreSQLVerificationRepository
 from tia.verification.service import CounterpartyVerificationService
 from tia.website_intelligence.inspection import WebsiteInspectionService
+from tia.website_intelligence.pinned_http import PinnedWebsiteHTTPFetcher
+from tia.website_intelligence.postgres_retrieval_limiter import (
+    PostgreSQLSharedRetrievalReservationLimiter,
+    RetrievalReservationLimiter,
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -58,6 +63,9 @@ def build_postgres_tia_composition(
     research_read_port=None,
     research_project_links=None,
     website_retrieval_authorizer=None,
+    website_retrieval_limiter: RetrievalReservationLimiter | None = None,
+    website_automated_retrieval_enabled: bool = False,
+    website_activated_source_ids: tuple[str, ...] = (),
     d03_research_application_service=None,
 ) -> PostgreSQLTIAComposition:
     """Build all TIA business services and HTTP routes over one exact connection.
@@ -135,8 +143,20 @@ def build_postgres_tia_composition(
 
     discovery_service = DiscoveryIngestionService(discovery)
     verification_service = CounterpartyVerificationService(evidence, verifications)
+    if website_automated_retrieval_enabled and not isinstance(
+        website_retrieval_limiter, PostgreSQLSharedRetrievalReservationLimiter,
+    ):
+        raise TypeError(
+            "PostgreSQL TIA automated website retrieval requires the shared PostgreSQL limiter"
+        )
+    website_fetcher = PinnedWebsiteHTTPFetcher(
+        automated_retrieval_enabled=website_automated_retrieval_enabled,
+        activated_source_ids=website_activated_source_ids,
+        retrieval_limiter=website_retrieval_limiter,
+    )
     website_inspection_service = WebsiteInspectionService(
-        evidence, retrieval_authorizer=website_retrieval_authorizer,
+        evidence, fetcher=website_fetcher,
+        retrieval_authorizer=website_retrieval_authorizer,
     )
     offer_intake = OfferIntakeService(
         requests=requests,

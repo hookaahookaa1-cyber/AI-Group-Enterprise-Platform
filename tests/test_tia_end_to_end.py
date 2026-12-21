@@ -1,4 +1,6 @@
 """Integrated TIA request-to-discovery-to-evidence-to-verification scenario."""
+from tia.website_intelligence.postgres_retrieval_limiter import InMemoryRetrievalReservationLimiter
+
 
 import sqlite3
 import time
@@ -137,6 +139,7 @@ class TIAEndToEndCommercialFlowTests(unittest.TestCase):
             resolver=lambda _host: ("93.184.216.34",),
             automated_retrieval_enabled=True,
             activated_source_ids={"SRC-TEST", "SRC-E2E-001"},
+            retrieval_limiter=InMemoryRetrievalReservationLimiter(),
         )
         website_fetcher._request_once = lambda url, ip, *, deadline: (
             200, {"content-type": "text/html"}, b"<html>supplier</html>",

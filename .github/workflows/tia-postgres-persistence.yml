@@ -9,6 +9,8 @@ on:
       - "src/tia/requests/**"
       - "src/tia/postgres_migrations.py"
       - "tests/test_tia_postgres_migrations.py"
+      - "tests/test_tia_postgres_shared_retrieval_limiter.py"
+      - "tests/test_tia_pinned_website_http.py"
       - "src/tia/companies/**"
       - "src/tia/discovery/**"
       - "src/tia/evidence/**"
@@ -18,6 +20,7 @@ on:
       - "src/tia/reporting/**"
       - "src/tia/research_integration/**"
       - "src/tia/verification/**"
+      - "src/tia/website_intelligence/**"
       - "src/tia/agents/invocation_ledger.py"
       - "src/tia/agents/postgres_invocation_ledger.py"
       - "src/tia/agents/model_invocation_ledger.py"
@@ -266,4 +269,6 @@ jobs:
             tests/test_tia_postgres_reconciliation.py \
             tests/test_tia_trade_request_conformance.py \
             tests/test_tia_postgres_migrations.py \
-            tests/test_tia_postgres_runtime_composition.py
+            tests/test_tia_postgres_runtime_composition.py \
+            tests/test_tia_postgres_shared_retrieval_limiter.py \
+            tests/test_tia_pinned_website_http.py

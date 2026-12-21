@@ -26066,3 +26066,14 @@
 - `c5a4275388be` test(d03): correct approved source owner approval field
 
 <!-- activity-event:push:c5a4275388be9a590d0d8d1370377add7031baed -->
+
+## 2026-12-21T21:05:20.310Z — PR #1903 synchronize: feat(d03): require typed source policy attestation for retrieval grants
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: c5a4275388be9a590d0d8d1370377add7031baed
+- Base: main
+- Merged: false
+- Merge commit: c25de514472b32acd9ba2c7d31bb86ea1a7e885c
+
+<!-- activity-event:pull_request:synchronize:5960720235:c5a4275388be9a590d0d8d1370377add7031baed -->

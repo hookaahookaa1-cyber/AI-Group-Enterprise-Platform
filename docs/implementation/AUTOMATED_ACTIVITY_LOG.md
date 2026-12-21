@@ -18487,3 +18487,14 @@
 - `a54f385ada69` docs(tia): refresh checkpoint after EC-08 replay clarification (#1827)
 
 <!-- activity-event:push:a54f385ada696f57d691f832b7b0fe8f2774ee22 -->
+
+## 2026-12-21T05:02:55.815Z — PR #1827 closed: docs(tia): refresh checkpoint after EC-08 replay clarification
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: b7857c1f0669a86d588d32e77f985b08b995023a
+- Base: main
+- Merged: true
+- Merge commit: a54f385ada696f57d691f832b7b0fe8f2774ee22
+
+<!-- activity-event:pull_request:closed:5945448044:b7857c1f0669a86d588d32e77f985b08b995023a -->

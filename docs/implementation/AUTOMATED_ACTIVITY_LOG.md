@@ -26166,3 +26166,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5960925573:8723d0839fb66044c643fbefa5c3f221be0666a7 -->
+
+## 2026-12-21T21:07:53.311Z — Push to refs/heads/test/d03-policy-attestation-fixture-cleanup: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `74373c1da44f` test(d03): normalize source approval fixture field names
+
+<!-- activity-event:push:74373c1da44ff0bffb65905a424692d15dd89ad7 -->

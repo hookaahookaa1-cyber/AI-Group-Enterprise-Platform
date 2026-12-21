@@ -70,6 +70,9 @@ from tia.research_integration.postgres_link_repository import PostgreSQLResearch
 from tia.analysis import (
     CostComponent, LandedCostScenario, RiskDisposition, RiskFlag, RiskSeverity,
 )
+from tia.provenance.models import (
+    AnalysisInputKind, AnalysisInputProvenance, AnalysisInputValueState,
+)
 from tia.analysis.operational import OperationalInput
 from tia.companies import CounterpartyProfile, CounterpartyRole
 from tia.discovery import CandidateSeed
@@ -2053,11 +2056,82 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
                 excluded_costs=("Inland transport",),
             ),),
             analyzed_at=NOW,
+            input_provenance=(
+                AnalysisInputProvenance(
+                    provenance_id="AIP-PG-JOURNEY-FREIGHT",
+                    scope=scope,
+                    analysis_id="PENDING_SERVER_ASSIGNMENT",
+                    offer_id=offer.offer_id,
+                    input_key="freight",
+                    input_kind=AnalysisInputKind.FREIGHT,
+                    value_state=AnalysisInputValueState.ASSUMPTION,
+                    value_text="100",
+                    recorded_by="UNTRUSTED-CALLER",
+                    recorded_at=NOW,
+                    unit="per_tonne",
+                    currency="USD",
+                    base_currency="USD",
+                    assumption_rationale="Synthetic PostgreSQL journey freight assumption.",
+                ),
+                AnalysisInputProvenance(
+                    provenance_id="AIP-PG-JOURNEY-INSURANCE",
+                    scope=scope,
+                    analysis_id="PENDING_SERVER_ASSIGNMENT",
+                    offer_id=offer.offer_id,
+                    input_key="insurance",
+                    input_kind=AnalysisInputKind.INSURANCE,
+                    value_state=AnalysisInputValueState.ASSUMPTION,
+                    value_text="20",
+                    recorded_by="UNTRUSTED-CALLER",
+                    recorded_at=NOW,
+                    unit="per_tonne",
+                    currency="USD",
+                    base_currency="USD",
+                    assumption_rationale="Synthetic PostgreSQL journey insurance assumption.",
+                ),
+                AnalysisInputProvenance(
+                    provenance_id="AIP-PG-JOURNEY-FX",
+                    scope=scope,
+                    analysis_id="PENDING_SERVER_ASSIGNMENT",
+                    offer_id=offer.offer_id,
+                    input_key="offer_fx_rate_to_base",
+                    input_kind=AnalysisInputKind.FX_RATE,
+                    value_state=AnalysisInputValueState.ASSUMPTION,
+                    value_text="1",
+                    recorded_by="UNTRUSTED-CALLER",
+                    recorded_at=NOW,
+                    currency="USD",
+                    base_currency="USD",
+                    assumption_rationale="Synthetic USD identity conversion for the PostgreSQL journey.",
+                ),
+            ),
         )
         self.assertTrue(analysis.results)
         self.assertEqual((offer.offer_id,), analysis.ranked_offer_ids)
         self.assertEqual(EMPLOYEE, analysis.analyst_id)
-        assert_connection_idle("after commercial analysis")
+        self.assertEqual(3, len(analysis.input_provenance))
+        self.assertTrue(all(
+            item.analysis_id == analysis.analysis_id
+            for item in analysis.input_provenance
+        ))
+        self.assertTrue(all(
+            item.recorded_by == EMPLOYEE and item.recorded_at == analysis.analyzed_at
+            for item in analysis.input_provenance
+        ))
+        with self.repository.transaction():
+            persisted_analysis = composition.repositories["commercial_analyses"].get_for_business(
+                analysis.analysis_id, business_id="BUS-001",
+            )
+        self.assertEqual(analysis.input_provenance, persisted_analysis.input_provenance)
+        self.assertEqual(
+            {
+                "freight": AnalysisInputValueState.ASSUMPTION,
+                "insurance": AnalysisInputValueState.ASSUMPTION,
+                "offer_fx_rate_to_base": AnalysisInputValueState.ASSUMPTION,
+            },
+            {item.input_key: item.value_state for item in persisted_analysis.input_provenance},
+        )
+        assert_connection_idle("after commercial analysis and provenance read-back")
 
         risk_review = tia.record_offer_risk_review_as(
             context,

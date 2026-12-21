@@ -26922,3 +26922,14 @@
 - `75e41ebeada6` test(tia): assert create permission on idempotent incident confirmation
 
 <!-- activity-event:push:75e41ebeada6edf1ff09320f2c23df6b7dd02bbf -->
+
+## 2026-12-21T21:56:47.469Z — PR #1910 synchronize: feat(tia): project reconciliation cases into trusted incidents
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 75e41ebeada6edf1ff09320f2c23df6b7dd02bbf
+- Base: main
+- Merged: false
+- Merge commit: 7d1b758c752adcbc8f275f2c4c28fcab19fe81b2
+
+<!-- activity-event:pull_request:synchronize:5961732538:75e41ebeada6edf1ff09320f2c23df6b7dd02bbf -->

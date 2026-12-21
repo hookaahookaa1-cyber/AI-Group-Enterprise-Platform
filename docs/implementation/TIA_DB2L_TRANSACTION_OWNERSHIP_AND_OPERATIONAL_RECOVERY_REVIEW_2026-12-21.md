@@ -97,3 +97,10 @@ Before DB2-L can be considered operationally accepted, evidence is still require
 - No production database, credential, role, provider, deployment, external communication or live runtime was changed or inspected in this review.
 
 **Conclusion:** TIA-owned transaction coordination and selected COMMIT-loss recovery paths are materially better characterized, but the remaining blocker is no longer simply repository adapter coverage. It is the production-reachable composition, managed resource lifecycle, approved cross-store recovery operations, independent failure-domain evidence and operational ownership/monitoring.
+
+
+## Addendum — PR #1881 worker-runner cleanup hardening (21 December 2026)
+
+PR #1881 merged as `e54211de6bb9b0dd4f91afacd5db61e95d6d8e23`. The generic `run_worker_loop` now best-effort closes a runtime when direct-loop managed-contract validation fails; asynchronous close is awaited, and cleanup exceptions are logged without replacing the original configuration error. Tests also cover awaited async close on normal shutdown.
+
+Exact-head Portable Runtime lifecycle/OCI build, TIA Agent Runtime, Enterprise Batch Acceptance, Census and Project Activity Ledger checks all succeeded. This is runner-shell hardening only. It does not create a PostgreSQL worker factory or alter ownership of PostgreSQL/Foundation connections. The managed production factory and connection-owner gap in Section 4.1 remains OPEN; DB2-L #1358 remains OPEN/GATED and runtime remains NON_ACTIVATABLE.

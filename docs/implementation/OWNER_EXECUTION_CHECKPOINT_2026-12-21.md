@@ -572,3 +572,14 @@ Use separate labels: Designed / Implemented / Tested / Merged / Operationally Ac
 - No source, schema, migration, role, policy, runtime, scheduler, provider or production behavior changed. The review does not authorize quarantine release, EC-08 changes or RLS changes.
 - W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; #1358 and #455 OPEN / GATED; full PostgreSQL Agent Runtime NON_ACTIVATABLE.
 - Next: use the review as the acceptance-gap baseline; do not implement managed runtime activation, quarantine release, scheduler or database-role behavior until their applicable Foundation/Architecture-Security/Owner gates are satisfied.
+
+
+## 55. PR #1881 merged — worker runner invalid-runtime cleanup hardening — 21 December 2026
+
+- **PR #1881 merged** as `e54211de6bb9b0dd4f91afacd5db61e95d6d8e23`.
+- `run_worker_loop` now performs best-effort cleanup if its managed-runtime contract validation fails, including awaiting asynchronous `close()`. Cleanup errors are logged and do not mask the original `RuntimeConfigurationError`.
+- Added tests for direct-loop invalid-runtime cleanup with async close, cleanup failure preserving the original contract error, and awaited async close on normal shutdown.
+- Exact-head checks for `9ee86d8f881e5d694623e3e6a24f4efb8eb63e7f`: Portable Runtime lifecycle + OCI build SUCCESS; TIA Agent Runtime SUCCESS; Enterprise Batch Acceptance SUCCESS; Census checks SUCCESS; Project Activity Ledger append-event checks SUCCESS.
+- This hardens only the generic worker lifecycle shell. It does **not** create a concrete `AI_GROUP_TIA_WORKER_FACTORY`, add ownership of caller-owned PostgreSQL/Foundation connections to `PostgreSQLTIAAgentRuntime`, or close the DB2-L managed-resource acceptance gap.
+- No schema, migration, credential, role, policy, provider, scheduler, runtime activation or production behavior changed. W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; #1358 and #455 OPEN / GATED; full PostgreSQL Agent Runtime NON_ACTIVATABLE.
+- Next: do not add a nominal production factory until trusted Foundation identity/credential composition, EC-08, full participant graph, connection acquisition/ownership and applicable gates are accepted. Continue with non-activating lifecycle/failure evidence only.

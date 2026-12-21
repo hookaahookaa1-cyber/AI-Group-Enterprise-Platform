@@ -26028,3 +26028,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:50898173291:1:success -->
+
+## 2026-12-21T21:03:33.533Z — Push to refs/heads/feat/d03-typed-source-policy-attestation-v1: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `8d82f652e8c8` test(d03): use ResearchSource owner approval field in PostgreSQL journey
+
+<!-- activity-event:push:8d82f652e8c8276d3da598f2f28bbfcb86c366ab -->

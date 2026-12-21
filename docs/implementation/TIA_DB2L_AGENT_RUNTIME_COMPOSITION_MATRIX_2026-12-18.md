@@ -160,3 +160,47 @@ The original 18 December source snapshot is retained. Apply these deltas when us
 6. ToolBroker audit remains a separate blocked contract: the current legacy ToolAuditSink has no typed append receipt/stable event identity/exact read-back integration. Foundation W1/#521 identity, transaction, D01 UNKNOWN and D02/D04/D05 audit contracts remain prerequisites.
 
 **Updated disposition:** PostgreSQL routed model-usage adapter compatibility is IMPLEMENTED and TESTED at the bounded executor-constructor/target-bound lifecycle seam. Full PostgreSQL Agent Runtime composition remains NOT IMPLEMENTED / NOT ACCEPTED. No production factory, worker activation, migration, provider call or production release is authorized.
+
+
+## Current-main addendum — PostgreSQL model-only worker composition, 21 December 2026
+
+The original 18 December matrix and the 19/21 December historical addenda remain preserved as dated snapshots. Apply this addendum when reading the matrix against current main after PRs #1834–#1857.
+
+### What changed
+
+1. **A bounded PostgreSQL model-only Agent Runtime composition now exists:** `src/tia/agents/postgres_runtime.py::build_postgres_tia_agent_runtime`. It is separate from `src/tia/postgres_runtime.py::build_postgres_tia_composition`, which remains the business HTTP composition helper.
+2. The new factory composes the PostgreSQL task store/worker, Foundation Workforce Port, Group capability repository, Foundation capability authorizer, PostgreSQL model invocation ledger, PostgreSQL model usage guard and injected executor. The TIA-side participants share the exact caller-owned psycopg connection; migrations, schema and connection lifecycle remain caller-owned.
+3. The composition is deliberately **model-only**. It does not construct ToolBroker, tool invocation ledger, secret gateway, ToolAuditSink, external tool adapters, reconciliation/overrun service or a complete provider/deployment factory. EC-08 ToolBroker audit remains separately gated.
+4. Optional FND-079 model-usage audit delivery can be injected through a separate Foundation audit repository/connection. Disposable PostgreSQL tests now cover the composed routed-model → source outbox → Foundation append-or-confirm → source ACK path, Foundation append-ack loss, source ACK transaction failure, exact read-back recovery and incomplete-lookup quarantine. This is a separate transaction/failure boundary, not cross-store atomicity.
+5. The composed worker integration also proves governed task claim/completion, exact worker/task/attempt fencing, synthetic Foundation authorization, Business-scoped LOCAL usage, pre-entry quota denial and post-entry UNKNOWN handling. All provider adapters and identities in these tests are synthetic.
+
+### Corrected composition status
+
+| Boundary | Current evidence | Remaining gap |
+|---|---|---|
+| PostgreSQL model-only runtime composition | IMPLEMENTED / TESTED; non-activatable factory and disposable PostgreSQL 17 integration | Not the complete ToolBroker + model + reconciliation runtime required by #1358 |
+| Foundation identity in composed worker tests | Synthetic Foundation authorization/credential ports; exact scope and worker binding tested | No trusted non-test issuer/verifier/audience configuration or production credential provider |
+| FND-079 model-usage relay | Optional relay; separate Foundation connection; append-or-confirm, exact event lookup, source ACK-after-confirm and quarantine/recovery tests | No operator queue/SLA/alert/release acceptance; no independent production failure-domain proof; no automatic scheduler |
+| Worker process integration | Existing `worker_runner.py` remains a lifecycle shell requiring `AI_GROUP_TIA_WORKER_FACTORY` and a runtime exposing `worker.run_once` plus `close()` | No concrete in-repository production factory; `PostgreSQLTIAAgentRuntime` is caller-owned and does not itself satisfy the managed close/factory contract |
+| ToolBroker / EC-08 | Excluded from the new model-only factory | D01/D02/D04/D05 + Foundation/Architecture-Security acceptance remains prerequisite |
+| DB3 resilience | Disposable PostgreSQL 17 tests only | Hosted Supabase/Neon integration, independent failover domain, backup/restore, measured RPO/RTO and failover/failback remain unverified |
+
+### Exact merged evidence
+
+- PR #1834 introduced the non-activatable PostgreSQL model-only runtime composition.
+- PRs #1840/#1842/#1844/#1846 added real PostgreSQL governed worker lifecycle, synthetic routed model usage, ambiguous-outcome quarantine and quota-denial-before-adapter-entry tests.
+- PR #1849 extended the composed path through the separate Foundation audit relay.
+- PR #1851 added composed relay lost-append-ack recovery and incomplete-lookup quarantine.
+- PR #1854 added the distinct source-ACK-failure-after-Foundation-commit recovery case.
+- Exact-head PostgreSQL, Enterprise Acceptance, AST Census and Project Activity Ledger checks passed for the merged increments; the canonical Owner Execution Checkpoint records their individual run IDs and merge SHAs.
+
+### Gate disposition
+
+- W1 / #521: OPEN / BLOCKING W2.
+- DB2-L / #1358: OPEN; the model-only composition closes one bounded engineering seam, not the complete participant/transaction/failure-domain acceptance.
+- TIA production / #455: OPEN / GATED.
+- Model routing / #417: still OPEN; invocation-count LOCAL/FREE governance is tested, but trusted provider receipt authenticity, token/cost settlement and production provider activation are not established.
+- AI Group engine / #510: OPEN; TIA production remains sequenced after the Group engine gate.
+- No live provider, real credential, paid usage, external data transfer/effect, worker scheduling, production deployment or production activation is authorized. Runtime remains `NON_ACTIVATABLE`.
+
+**Updated disposition:** PostgreSQL model-only Agent Runtime composition is IMPLEMENTED and TESTED. Full PostgreSQL Agent/Runtime acceptance, production worker factory/host integration, independent Foundation/TIA failure domains and production readiness remain NOT ACCEPTED / NOT ESTABLISHED.

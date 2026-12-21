@@ -183,3 +183,73 @@ No production readiness, production factory invocation, cross-database atomicity
 
 ---
 End of reconciliation.
+
+
+
+## Current-main addendum — PR #1834–#1857 model-only runtime and relay evidence, 21 December 2026
+
+This 18 December reconciliation remains a historical source snapshot. The following is the current-main delta; it supersedes only statements that the PostgreSQL Agent Runtime composition root is wholly absent. It does **not** supersede the full DB2-L, Foundation or production gates.
+
+### 1. New PostgreSQL model-only runtime
+
+`src/tia/agents/postgres_runtime.py` now defines `PostgreSQLTIAAgentRuntime` and `build_postgres_tia_agent_runtime`. It is a non-activatable, caller-composed model-task worker path, separate from the business HTTP factory at `src/tia/postgres_runtime.py`.
+
+The factory injects and composes:
+- `PostgreSQLAgentTaskStore` and `TIAAgentTaskWorker`;
+- `PostgreSQLFoundationWorkforcePort` and `PostgreSQLAgentCapabilityRepository`;
+- `FoundationAgentCapabilityAuthorizer` over an injected Foundation authorization port and workload credential provider;
+- `PostgreSQLModelInvocationLedger` and `PostgreSQLModelUsageGuard`;
+- an injected executor, including the tested `RoutedLLMRoleExecutor` path.
+
+The TIA-side persistence participants are required to retain the exact same caller-owned psycopg connection. The factory does not apply migrations, close the connection, start a worker loop or activate providers. Its default activation status is `NON_ACTIVATABLE`.
+
+### 2. Model-usage audit relay boundary
+
+When explicitly injected, a separate Foundation PostgreSQL audit repository enables `PostgreSQLModelUsageAuditOutboxRelay`. The source TIA outbox and Foundation audit append are separate transactions and connections. The relay freezes the exact worker actor, confirms the deterministic event ID and immutable content through Foundation exact lookup/append-or-confirm, then ACKs the TIA source row.
+
+Current disposable PostgreSQL integration evidence covers:
+- a real governed task claim and completion through the composed worker;
+- synthetic routed model invocation and Business-scoped LOCAL quota reservation/counting;
+- quota denial before model adapter entry, with no second reservation;
+- ambiguous post-entry model outcome retained as `OUTCOME_UNCERTAIN`, task held for review and no blind retry;
+- successful delivery of the two model-usage lifecycle events to a separate Foundation audit connection;
+- Foundation append acknowledgement loss and exact same-event read-back recovery;
+- source outbox ACK transaction failure after Foundation commit, followed by runtime/relay reconstruction and exact read-back recovery without duplicate Foundation events, second actor resolution or second model call;
+- incomplete Foundation lookup quarantined without append. Immutable conflict and other relay failure windows remain covered by component-level tests.
+
+The integration tests use synthetic identities/adapters and isolated schemas on disposable PostgreSQL 17. A separate connection/schema in one CI PostgreSQL service is **not** proof of independent database, administrative or infrastructure failure domains. The relay remains opt-in; there is no scheduler, operator queue or automatic quarantine release.
+
+### 3. What remains outside this composition
+
+The new factory is not a complete DB2-L Agent/Runtime composition. It deliberately excludes:
+- ToolBroker, PostgreSQL tool invocation ledger, secret gateway and external tool adapters;
+- legacy `ToolAuditSink` / `FoundationRegistryToolAuditSink` and EC-08 ToolBroker typed audit;
+- PostgreSQL reconciliation/usage-overrun service and its approval revalidation participants;
+- a concrete managed production worker factory compatible with `AI_GROUP_TIA_WORKER_FACTORY`.
+
+The portable worker runner still requires a factory result exposing both `worker.run_once` and `close()`. The new runtime dataclass leaves connection/resource lifecycle to its caller and does not itself expose that managed `close()` contract. Current exact-name source search found the runner consumer and test configuration, not a concrete in-repository production factory definition/caller.
+
+### 4. Revised #1358 acceptance status
+
+| #1358 requirement | Current disposition |
+|---|---|
+| Inventory/classify TIA Agent/Runtime direct SQLite modules | Bounded classification exists; PostgreSQL counterparts exist for the identified task, invocation, model-usage, reconciliation and overrun stores. Reflection/dynamic imports/external factories remain outside static proof. |
+| PostgreSQL model-only worker composition | IMPLEMENTED / TESTED at the bounded injected factory and disposable integration seam. |
+| Complete Agent Runtime including ToolBroker and reconciliation | NOT IMPLEMENTED / NOT ACCEPTED; EC-08 and remaining participant composition are separate gates. |
+| Foundation trusted production identity and credential lifecycle | NOT ESTABLISHED in a non-test factory; integration uses synthetic Foundation authorization/credentials. |
+| Cross-store append/read-back recovery | Bounded FND-079 model-usage relay behavior is implemented/tested; no distributed transaction or independent failure-domain claim. |
+| D01 operator queue, alerts, SLA, quarantine inspection/release | NOT OPERATIONALLY ACCEPTED; no automatic or manual release authority is inferred from tests. |
+| Hosted backup/restore, RPO/RTO, failover/failback | NOT VERIFIED; DB3 hosted Supabase/Neon exercise remains outstanding. |
+| Production factory, deployment and activation | NOT ESTABLISHED / OWNER-RESERVED. |
+
+### 5. Live gates and non-claims
+
+- W1 / #521 remains OPEN / BLOCKING W2.
+- DB2-L / #1358 remains OPEN.
+- TIA production / #455 remains OPEN / GATED.
+- Model routing / #417 remains OPEN: LOCAL/FREE invocation-count governance is implemented, but provider receipt authenticity, token/cost settlement and production provider controls are not complete.
+- AI Group engine / #510 remains OPEN and precedes TIA production integration under the Owner execution direction.
+- No paid provider, real credential, live model, external data transfer/effect, production worker loop, scheduler, deployment, cutover or production release is authorized.
+- Synthetic PostgreSQL CI evidence is engineering/test evidence only; it does not self-accept W1, DB2-L, DB3, #455 or production readiness.
+
+**Updated disposition:** the model-only PostgreSQL Agent Runtime is IMPLEMENTED and TESTED. The full PostgreSQL Agent/Runtime, production factory, cross-domain operational acceptance and production readiness remain NOT ESTABLISHED / NOT ACCEPTED.

@@ -60,3 +60,11 @@
 - `57232ee0a474` test(tia): wire incident recovery into agent runtime CI
 
 <!-- activity-event:push:57232ee0a4742a0f0b5abb2926a200396d86e83f -->
+
+## 2026-12-21T22:19:11.413Z — Push to refs/heads/feat/tia-reconciliation-incident-projection-recovery: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `fa49dc304769` test(tia): include incident recovery in enterprise acceptance
+
+<!-- activity-event:push:fa49dc304769b4b75bafff13a68deeb92e24e7e1 -->

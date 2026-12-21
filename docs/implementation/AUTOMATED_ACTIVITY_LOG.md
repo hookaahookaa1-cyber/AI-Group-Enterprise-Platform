@@ -23389,3 +23389,11 @@
 - `fac8eb5fd6dd` docs(tia): record outer factory resource ownership audit
 
 <!-- activity-event:push:fac8eb5fd6dd06660385f5df88e14a0736a271f6 -->
+
+## 2026-12-21T17:58:35.110Z — Push to refs/heads/docs/tia-outer-factory-resource-ownership-audit-2026-12-21: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `acf44517fbfb` docs(tia): clarify outer factory acquisition ownership
+
+<!-- activity-event:push:acf44517fbfbda48cf734a23986cbcbca41b4042 -->

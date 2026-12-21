@@ -13,6 +13,7 @@ on:
       - "tests/test_tia_usage_overrun.py"
       - "tests/test_tia_overrun_foundation_authorizer.py"
       - "tests/test_tia_runtime_composition.py"
+      - "tests/test_tia_postgres_runtime_composition.py"
       - "tests/test_tia_model_*.py"
       - "tests/test_provider_execution.py"
       - ".github/workflows/tia-agent-tests.yml"
@@ -62,4 +63,5 @@ jobs:
             tests.test_tia_usage_overrun \
             tests.test_tia_overrun_foundation_authorizer \
             tests.test_tia_agent_workload_replay \
-            tests.test_tia_runtime_composition
+            tests.test_tia_runtime_composition \
+            tests.test_tia_postgres_runtime_composition

@@ -110,6 +110,30 @@ class SQLiteTIAReconciliationStore:
             self.connection.execute(
                 "ALTER TABLE tia_reconciliation_cases ADD COLUMN executor_attempt_id TEXT"
             )
+        self.connection.executescript(
+            """
+            CREATE TRIGGER IF NOT EXISTS tia_reconciliation_identity_insert_check
+            BEFORE INSERT ON tia_reconciliation_cases
+            WHEN NOT (
+                (NEW.executor_worker_id IS NULL AND NEW.executor_attempt_id IS NULL)
+                OR (
+                    NEW.executor_worker_id IS NOT NULL AND length(trim(NEW.executor_worker_id)) BETWEEN 1 AND 160
+                    AND NEW.executor_attempt_id IS NOT NULL AND length(trim(NEW.executor_attempt_id)) BETWEEN 1 AND 160
+                )
+            )
+            BEGIN SELECT RAISE(ABORT, 'invalid reconciliation execution identity pair'); END;
+            CREATE TRIGGER IF NOT EXISTS tia_reconciliation_identity_update_check
+            BEFORE UPDATE OF executor_worker_id,executor_attempt_id ON tia_reconciliation_cases
+            WHEN NOT (
+                (NEW.executor_worker_id IS NULL AND NEW.executor_attempt_id IS NULL)
+                OR (
+                    NEW.executor_worker_id IS NOT NULL AND length(trim(NEW.executor_worker_id)) BETWEEN 1 AND 160
+                    AND NEW.executor_attempt_id IS NOT NULL AND length(trim(NEW.executor_attempt_id)) BETWEEN 1 AND 160
+                )
+            )
+            BEGIN SELECT RAISE(ABORT, 'invalid reconciliation execution identity pair'); END;
+            """
+        )
         from .sqlite_usage_overrun import SQLiteTIAUsageOverrunStore
         self._overrun_store = SQLiteTIAUsageOverrunStore(
             connection, invocation_ledger=invocation_ledger, usage_guard=usage_guard,

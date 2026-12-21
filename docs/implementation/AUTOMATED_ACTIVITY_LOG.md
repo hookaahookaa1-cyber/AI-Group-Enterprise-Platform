@@ -813,3 +813,11 @@
 - `53b076bb38b4` fix(platform): use multiline SQL literal for inbox lookup
 
 <!-- activity-event:push:53b076bb38b4afe574c0ca04e978ad3b2be579cf -->
+
+## 2026-12-21T22:50:03.469Z — Push to refs/heads/feat/platform-postgres-incident-notification-stores: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `155b8ac92328` fix(platform): preserve stable source digest for generic inbox
+
+<!-- activity-event:push:155b8ac92328cb7a711a6d16a8a3db71267cca2e -->

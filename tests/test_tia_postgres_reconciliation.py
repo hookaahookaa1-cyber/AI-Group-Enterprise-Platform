@@ -18,7 +18,9 @@ from ai_group_platform.usage import (
 )
 from ai_group_platform.postgres_usage import PostgreSQLProviderUsageGuard
 from tia.agents.postgres_invocation_ledger import PostgreSQLTIAToolInvocationLedger
-from tia.agents.postgres_reconciliation import PostgreSQLTIAReconciliationStore
+from tia.agents.postgres_reconciliation import (
+    PostgreSQLTIAReconciliationStore, PostgreSQLTIAUsageOverrunStore,
+)
 from tia.agents.reconciliation import (
     ReconciliationAction, ReconciliationNotFound, ReconciliationStatus, ReconciliationCase, VerifiedEvidence,
 )
@@ -364,6 +366,120 @@ class PostgreSQLTIAReconciliationTests(unittest.TestCase):
             self.assertEqual(cur.fetchone()[0], "RECONCILIATION_REQUIRED")
             cur.execute("SELECT status FROM tia_provider_usage_overruns WHERE case_id='OVR-A'")
             self.assertEqual(cur.fetchone()[0], "OPEN")
+
+    def _seed_overrun_case_and_approval(self):
+        self.seed_invocation()
+        reservation = self.seed_reservation(units=1)
+        with self.assertRaises(UsageSettlementExceeded):
+            self.guard.settle(
+                reservation.reservation_id, business_id="BUS-A", actual_units=2,
+                actual_cost=Decimal("0"), settled_at=self.now,
+            )
+        case = ProviderUsageOverrunCase(
+            case_id="OVR-POSITIVE", scope=self.scope, task_id="TASK-A",
+            executor_role_id="tia.agent.finance", provider_id="PROVIDER-A",
+            provider_contract_version="provider-v1", service_id="search",
+            tool_id="search-tool", tool_contract_ref="tool-contract-v1",
+            invocation_idempotency_key="attempt-A", payload_digest="payload-digest",
+            reservation_id="RSV-A", policy_id="POLICY-A", reserved_units=1,
+            reserved_cost=Decimal("0"), actual_units=2, actual_cost=Decimal("0"),
+            currency="USD", provider_request_id="request-A", provider_receipt_ref="receipt-A",
+            evidence_digest="receipt-digest",
+        )
+        self.store.create_open(case)
+        approval = VerifiedOwnerFinancialApproval(
+            approval_ref="approval-OVR-POSITIVE", authority="OWNER", owner_subject_id="owner-A",
+            business_id="BUS-A", reservation_id="RSV-A", provider_id="PROVIDER-A",
+            service_id="search", approved_units=2, approved_cost=Decimal("0"),
+            currency="USD", expires_at=self.now+timedelta(hours=1), evidence_digest="approval-digest",
+            artifact_id="approval-OVR-POSITIVE", case_id=case.case_id,
+            group_id="GROUP-A", company_id="COMPANY-A", task_id="TASK-A",
+            executor_role_id="tia.agent.finance", provider_contract_version="provider-v1",
+            tool_id="search-tool", tool_contract_version="provider-v1",
+            tool_contract_ref="tool-contract-v1", idempotency_key="attempt-A",
+            payload_digest="payload-digest", receipt_digest="receipt-digest",
+            reserved_units=1, reserved_cost=Decimal("0"), actual_units=2,
+            actual_cost=Decimal("0"), approved_max_units=2, approved_max_cost=Decimal("0"),
+        )
+        return case, approval
+
+    def test_overrun_settlement_revalidates_exact_owner_approval_and_is_idempotent(self):
+        case, approval = self._seed_overrun_case_and_approval()
+
+        class Revalidator:
+            def __init__(self, connection):
+                self.connection = connection
+                self.calls = 0
+
+            def revalidate(self, candidate, candidate_case):
+                self.calls += 1
+                return candidate == approval and candidate_case == case
+
+        revalidator = Revalidator(self.connection)
+        store = PostgreSQLTIAUsageOverrunStore(
+            self.connection, invocation_ledger=self.ledger, usage_guard=self.guard,
+            foundation_approval_revalidator=revalidator,
+        )
+
+        result = asyncio.run(store.settle_overrun(case, approval, actor_role_id="tia.agent.finance"))
+        self.assertEqual(result, "reconciled_result")
+        self.assertEqual(revalidator.calls, 1)
+
+        with self.connection.cursor() as cur:
+            cur.execute("SELECT status FROM provider_usage_reservations WHERE reservation_id='RSV-A'")
+            self.assertEqual(cur.fetchone()[0], "SETTLED")
+            cur.execute("SELECT status FROM tia_tool_invocations WHERE task_id='TASK-A'")
+            self.assertEqual(cur.fetchone()[0], "reconciled_result")
+            cur.execute("SELECT status,approval_digest,resolved_by FROM tia_provider_usage_overruns WHERE case_id='OVR-POSITIVE'")
+            self.assertEqual(cur.fetchone(), ("RESOLVED_SETTLED", "approval-digest", "tia.agent.finance"))
+            cur.execute(
+                "SELECT COUNT(*) FROM tia_reconciliation_audit_outbox "
+                "WHERE case_id='OVR-POSITIVE' AND action='OWNER_APPROVED_USAGE_OVERRUN'"
+            )
+            self.assertEqual(cur.fetchone()[0], 1)
+
+        # Exact same approval/actor retry is a read-only idempotent confirmation.
+        self.assertEqual(
+            asyncio.run(store.settle_overrun(case, approval, actor_role_id="tia.agent.finance")),
+            "reconciled_result",
+        )
+        self.assertEqual(revalidator.calls, 1)
+        with self.connection.cursor() as cur:
+            cur.execute(
+                "SELECT COUNT(*) FROM tia_reconciliation_audit_outbox "
+                "WHERE case_id='OVR-POSITIVE' AND action='OWNER_APPROVED_USAGE_OVERRUN'"
+            )
+            self.assertEqual(cur.fetchone()[0], 1)
+
+    def test_overrun_settlement_fails_closed_when_live_approval_revalidation_rejects(self):
+        case, approval = self._seed_overrun_case_and_approval()
+
+        class RejectingRevalidator:
+            def __init__(self, connection):
+                self.connection = connection
+
+            def revalidate(self, _candidate, _candidate_case):
+                return False
+
+        store = PostgreSQLTIAUsageOverrunStore(
+            self.connection, invocation_ledger=self.ledger, usage_guard=self.guard,
+            foundation_approval_revalidator=RejectingRevalidator(self.connection),
+        )
+        with self.assertRaisesRegex(UsageOverrunConflict, "could not be revalidated"):
+            asyncio.run(store.settle_overrun(case, approval, actor_role_id="tia.agent.finance"))
+
+        with self.connection.cursor() as cur:
+            cur.execute("SELECT status FROM provider_usage_reservations WHERE reservation_id='RSV-A'")
+            self.assertEqual(cur.fetchone()[0], "RECONCILIATION_REQUIRED")
+            cur.execute("SELECT status FROM tia_tool_invocations WHERE task_id='TASK-A'")
+            self.assertEqual(cur.fetchone()[0], "outcome_unknown")
+            cur.execute("SELECT status FROM tia_provider_usage_overruns WHERE case_id='OVR-POSITIVE'")
+            self.assertEqual(cur.fetchone()[0], "OPEN")
+            cur.execute(
+                "SELECT COUNT(*) FROM tia_reconciliation_audit_outbox "
+                "WHERE case_id='OVR-POSITIVE' AND action='OWNER_APPROVED_USAGE_OVERRUN'"
+            )
+            self.assertEqual(cur.fetchone()[0], 0)
 
     def test_constructor_requires_exact_connection_participants(self):
         other = psycopg.connect(DSN)

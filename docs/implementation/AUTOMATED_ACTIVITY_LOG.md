@@ -22892,3 +22892,14 @@
 - `94be5b12b5c1` docs(tia): update session handover for cancellation test
 
 <!-- activity-event:push:94be5b12b5c12b21f635548e2122a8d7e50089ad -->
+
+## 2026-12-21T17:23:24.166Z — PR #1884 opened: docs(tia): record worker cancellation cleanup evidence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 94be5b12b5c12b21f635548e2122a8d7e50089ad
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5957194965:94be5b12b5c12b21f635548e2122a8d7e50089ad -->

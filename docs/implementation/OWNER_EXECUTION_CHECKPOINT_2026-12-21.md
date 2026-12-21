@@ -461,3 +461,12 @@ Use separate labels: Designed / Implemented / Tested / Merged / Operationally Ac
 - Removed the obsolete recommendation to build a duplicate conformance package. Next: targeted gap analysis from existing conformance tests, transaction boundaries, schema verification and complete runtime reachability.
 - PR #1865 exact-head Final Enterprise Batch Acceptance run 50825249375: SUCCESS; Project Activity Ledger append-event runs 50825249092 and 50825229583: SUCCESS. PR #1865 was documentation-only; no runtime/schema behavior changed.
 - Issue #1358 received the corrected evidence and remains OPEN / GATED. Full Agent Runtime remains NON_ACTIVATABLE; EC-08 and W1/DB2-L/production gates remain open.
+
+
+## 44. PR #1866 merged — checkpoint for corrected PostgreSQL conformance map — 21 December 2026
+
+- **PR #1866 merged** as f30686b5d7afb76aa2667ad4f6a66e0fb6568973; current main baseline for this section is the same SHA.
+- It records PR #1865's corrected business-repository conformance evidence and exact-head Enterprise/Activity Ledger checks. Exact-head Final Enterprise Batch Acceptance run 50825595238 and Project Activity Ledger append-event runs 50825595571 / 50825574361 succeeded.
+- A targeted RLS/runtime-role source review found that the TIA business migration enables RLS on thirteen TIA business tables plus the migration ledger, while source search found no CREATE POLICY or FORCE ROW LEVEL SECURITY declarations. Existing migration tests verify relrowsecurity flags only and do not exercise a non-owner application role.
+- Added TIA_DB2L_POSTGRES_RLS_RUNTIME_ROLE_ACCEPTANCE_GAP_2026-12-21.md to record the bounded evidence, PostgreSQL role semantics, missing runtime-role/tenant-context acceptance and safe next steps. This is not a claim of a live deployment defect; production role and policy state were not inspected.
+- No database policy, role, grant, runtime setting, schema or production behavior changed. Next: Architecture/Security disposition of the intended app database role and tenant policy boundary, followed by disposable non-owner role characterization. Full Agent Runtime remains NON_ACTIVATABLE; #1358 and production gates remain OPEN / GATED.

@@ -4310,3 +4310,11 @@ Canonical session handoff: [Owner Execution Checkpoint 2026-12-21](OWNER_EXECUTI
 - tests/test_tia_postgres_migrations.py does not test access under a non-owner application role; src/tia/postgres_runtime.py validates shared connection identity but does not establish a database role or tenant GUC. Effective RLS behavior and database-enforced tenant isolation are therefore NOT ACCEPTED / UNKNOWN.
 - Added TIA_DB2L_POSTGRES_RLS_RUNTIME_ROLE_ACCEPTANCE_GAP_2026-12-21.md. Do not add policies, grants, role switching or runtime context until Architecture/Security accepts the exact role, tenant-context source, policy matrix and connection-reuse lifecycle. Next safe task: disposable non-owner role characterization under the approved design.
 - This is a source/test gap, not a production defect claim; no live DB or role was inspected and no runtime/schema behavior changed. Agent Runtime remains NON_ACTIVATABLE; #1358 and production gates remain open.
+
+
+## 24.6 PR #1867 closeout — RLS/runtime-role acceptance gap — 21 December 2026
+
+- PR #1867 merged as e34e0e4610e53007cd4ec871c20ad8854b328603. Exact-head Enterprise Batch Acceptance 50826182883 and Project Activity Ledger append-event runs 50826182620 / 50826158445 succeeded.
+- The source-bound gap note TIA_DB2L_POSTGRES_RLS_RUNTIME_ROLE_ACCEPTANCE_GAP_2026-12-21.md records that the TIA business migration enables RLS on thirteen business tables and the migration ledger, while the reviewed repository contains no CREATE POLICY/FORCE RLS declarations. Current tests do not establish access behavior under a non-owner application role.
+- This is UNKNOWN / NOT ACCEPTED, not a production defect finding. Before any role, policy, grant or runtime context changes, Architecture/Security must accept the exact app role, owner/BYPASSRLS posture, tenant context lifecycle and table policy matrix.
+- Next safe increment: disposable PostgreSQL characterization under an approved non-owner role. No live database or policy changes were made; #1358 remains OPEN and Agent Runtime remains NON_ACTIVATABLE.

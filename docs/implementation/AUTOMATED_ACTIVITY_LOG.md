@@ -22868,3 +22868,11 @@
 - `5dee8b73d77b` docs(tia): record worker cancellation coverage
 
 <!-- activity-event:push:5dee8b73d77bd3be4cfa9216cddf26392d398b32 -->
+
+## 2026-12-21T17:23:01.694Z — Push to refs/heads/docs/tia-worker-cancellation-handover-2026-12-21: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `3dae747fc709` docs(tia): clarify cancellation and factory cleanup boundary
+
+<!-- activity-event:push:3dae747fc70942ae503ce4ef31f688b262615c69 -->

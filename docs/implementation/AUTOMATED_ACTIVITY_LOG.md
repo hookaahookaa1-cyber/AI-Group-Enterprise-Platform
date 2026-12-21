@@ -52,3 +52,11 @@
 - `be1213226e9c` feat(tia): add restart-safe incident projection recovery worker
 
 <!-- activity-event:push:be1213226e9c5895876d6568e0913e6484e28caf -->
+
+## 2026-12-21T22:19:09.664Z — Push to refs/heads/feat/tia-reconciliation-incident-projection-recovery: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `57232ee0a474` test(tia): wire incident recovery into agent runtime CI
+
+<!-- activity-event:push:57232ee0a4742a0f0b5abb2926a200396d86e83f -->

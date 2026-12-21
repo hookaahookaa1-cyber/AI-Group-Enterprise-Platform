@@ -51,6 +51,12 @@ class FoundationWorkforcePort(Protocol):
         """Require exactly one active assignment at the exact Group/Company/Business scope."""
         ...
 
+    def list_active_business_scopes(
+        self, employee_id: str, *, role_id: str,
+    ) -> tuple[Scope, ...]:
+        """Enumerate exact Business scopes with one active assignment for this employee/role."""
+        ...
+
     def refresh_read_model(self) -> None:
         """Refresh cached Foundation facts inside the caller-owned transaction."""
         ...
@@ -150,3 +156,40 @@ class RepositoryFoundationWorkforceAdapter:
             and assignment.scope == scope
         )
         return len(matches) == 1
+
+
+    def list_active_business_scopes(
+        self, employee_id: str, *, role_id: str,
+    ) -> tuple[Scope, ...]:
+        """Return unique, exact Business scopes assigned to this employee and role."""
+        repository = self._repository
+        required = ("assignments", "roles", "groups", "companies", "businesses", "employees")
+        if not all(hasattr(repository, name) for name in required):
+            return ()
+        if employee_id not in repository.employees or role_id not in repository.roles:
+            return ()
+        counts: dict[Scope, int] = {}
+        for assignment in repository.assignments.values():
+            if (
+                assignment.employee_id != employee_id
+                or assignment.role_id != role_id
+                or AssignmentStatus(assignment.status) not in self.ACTIVE_ASSIGNMENT_STATUSES
+            ):
+                continue
+            scope = assignment.scope
+            if not isinstance(scope, Scope) or not all((scope.group_id, scope.company_id, scope.business_id)):
+                continue
+            company = repository.companies.get(scope.company_id)
+            business = repository.businesses.get(scope.business_id)
+            if (
+                scope.group_id not in repository.groups or company is None or business is None
+                or company.group_id != scope.group_id
+                or business.group_id != scope.group_id
+                or business.company_id != scope.company_id
+            ):
+                continue
+            counts[scope] = counts.get(scope, 0) + 1
+        return tuple(sorted(
+            (scope for scope, count in counts.items() if count == 1),
+            key=lambda item: (item.group_id, item.company_id, item.business_id),
+        ))

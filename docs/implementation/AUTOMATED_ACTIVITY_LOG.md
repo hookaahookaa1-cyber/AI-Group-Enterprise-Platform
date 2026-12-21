@@ -1136,3 +1136,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5962911092:5ab3e0e7d2b8374535b33db9de5eaa5a2e9fd242 -->
+
+## 2026-12-21T23:09:42.049Z — Push to refs/heads/feat/tia-postgres-incident-projection-composition: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `83e93f77fbdb` fix(tia): fail closed on manually assembled recovery components
+
+<!-- activity-event:push:83e93f77fbdbacfbdb0f3880655df2ffbb677fb0 -->

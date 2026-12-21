@@ -18,6 +18,7 @@ from group_foundation.models import (
 )
 from group_foundation.postgres_workforce_repository import PostgreSQLFoundationWorkforceRepository
 from group_foundation.postgres_audit_store import PostgreSQLFoundationAuditStore
+from group_foundation.repository import AuditEventLookupResult, AuditEventLookupStatus
 from group_operating_systems.workforce.agent_matching import AgentCapabilityMatchingEngine
 from group_operating_systems.workforce.agent_models import (
     AgentCapabilityEvidence, AgentCapabilityProfile, AgentCapabilityStatus,
@@ -867,6 +868,24 @@ class PostgreSQLGovernedWorkforceTaskClaimIntegrationTests(unittest.TestCase):
             foundation_connection.commit()
             foundation_audit = PostgreSQLFoundationAuditStore(foundation_connection)
 
+            class AppendThenLoseAck:
+                def __init__(inner_self, store):
+                    inner_self.store = store
+                    inner_self.connection = store.connection
+                    inner_self.append_calls = 0
+
+                def append_audit_once(inner_self, event):
+                    inner_self.append_calls += 1
+                    receipt = inner_self.store.append_audit_once(event)
+                    if inner_self.append_calls == 1:
+                        raise RuntimeError("synthetic Foundation append acknowledgement loss")
+                    return receipt
+
+                def lookup_audit_event(inner_self, expected):
+                    return inner_self.store.lookup_audit_event(expected)
+
+            lossy_foundation_audit = AppendThenLoseAck(foundation_audit)
+
             model_ledger = PostgreSQLModelInvocationLedger(self.connection)
             usage_guard = PostgreSQLModelUsageGuard(self.connection)
             policy = ModelUsagePolicy(
@@ -946,16 +965,25 @@ class PostgreSQLGovernedWorkforceTaskClaimIntegrationTests(unittest.TestCase):
                 model_usage_guard=usage_guard,
                 capability_repository=self.capabilities,
                 foundation_workforce_port=self.workforce_port,
-                foundation_audit_repository=foundation_audit,
+                foundation_audit_repository=lossy_foundation_audit,
             )
             self.assertTrue(runtime.model_usage_audit_delivery_configured)
             self.assertIsNot(runtime.model_usage_audit_relay.repository.connection, self.connection)
 
-            batch = runtime.model_usage_audit_relay.relay_batch(limit=10)
-            self.assertEqual(batch.attempted_count, 2)
-            self.assertEqual(batch.delivered_count, 2)
-            self.assertEqual(batch.failed_outbox_ids, ())
-            self.assertEqual(batch.pending_count, 0)
+            first_batch = runtime.model_usage_audit_relay.relay_batch(limit=10)
+            self.assertEqual(first_batch.attempted_count, 2)
+            self.assertEqual(first_batch.delivered_count, 1)
+            self.assertEqual(len(first_batch.failed_outbox_ids), 1)
+            self.assertEqual(first_batch.pending_count, 1)
+
+            # The first Foundation append committed but its acknowledgement was
+            # lost. The next batch must exact-read-back that event, not append it again.
+            second_batch = runtime.model_usage_audit_relay.relay_batch(limit=10)
+            self.assertEqual(second_batch.attempted_count, 1)
+            self.assertEqual(second_batch.delivered_count, 1)
+            self.assertEqual(second_batch.failed_outbox_ids, ())
+            self.assertEqual(second_batch.pending_count, 0)
+            self.assertEqual(lossy_foundation_audit.append_calls, 2)
             self.assertEqual(runtime.model_usage_audit_relay.pending(), ())
 
             source_rows = self.connection.execute(
@@ -976,6 +1004,134 @@ class PostgreSQLGovernedWorkforceTaskClaimIntegrationTests(unittest.TestCase):
             ).fetchall()
             self.assertEqual(len(foundation_rows), 2)
             self.assertTrue(all(row[1] == WORKER for row in foundation_rows))
+            self.connection.commit()
+            foundation_connection.commit()
+            self.assertEqual(self.connection.info.transaction_status.name, "IDLE")
+            self.assertEqual(foundation_connection.info.transaction_status.name, "IDLE")
+        finally:
+            foundation_connection.close()
+
+
+    def test_composed_runtime_quarantines_incomplete_foundation_lookup(self):
+        foundation_connection = psycopg.connect(DSN)
+        try:
+            foundation_connection.execute(f'SET search_path TO "{self.schema}"')
+            foundation_connection.commit()
+            foundation_audit = PostgreSQLFoundationAuditStore(foundation_connection)
+
+            model_ledger = PostgreSQLModelInvocationLedger(self.connection)
+            usage_guard = PostgreSQLModelUsageGuard(self.connection)
+            policy = ModelUsagePolicy(
+                policy_id="MODEL-POLICY-TIA-PG-RELAY-INCOMPLETE",
+                group_id=GROUP,
+                company_id=COMPANY,
+                business_id=BUSINESS,
+                provider_id="synthetic-provider",
+                model_id="synthetic-model",
+                window_start=self.now - timedelta(minutes=1),
+                window_end=self.now + timedelta(hours=1),
+                invocation_limit=1,
+            )
+            usage_guard.add_policy(policy)
+            usage_guard.reserve(
+                policy_id=policy.policy_id,
+                group_id=GROUP,
+                company_id=COMPANY,
+                business_id=BUSINESS,
+                provider_id="synthetic-provider",
+                model_id="synthetic-model",
+                target_tier="local",
+                task_id="TIA-PG-RELAY-INCOMPLETE-TASK",
+                correlation_id="TIA-PG-RELAY-INCOMPLETE-CORR",
+                idempotency_key="TIA-PG-RELAY-INCOMPLETE-ATTEMPT",
+                reservation_id="TIA-PG-RELAY-INCOMPLETE-RESERVATION",
+                occurred_at=self.now,
+                actor_role_id=ROLE,
+                target_id="synthetic-local-target",
+                contract_version="1.0.0",
+                worker_id=WORKER,
+                task_attempt_id="TIA-PG-RELAY-INCOMPLETE-WORKER-ATTEMPT",
+            )
+
+            class IncompleteLookupRepository:
+                def __init__(inner_self, store):
+                    inner_self.store = store
+                    inner_self.connection = store.connection
+                    inner_self.append_calls = 0
+
+                def lookup_audit_event(inner_self, expected):
+                    return AuditEventLookupResult(
+                        status=AuditEventLookupStatus.UNKNOWN_INCOMPLETE,
+                        event_id=expected.event_id,
+                        result_code="LOOKUP_INCOMPLETE",
+                    )
+
+                def append_audit_once(inner_self, event):
+                    inner_self.append_calls += 1
+                    raise AssertionError("incomplete lookup must never be followed by append")
+
+            incomplete_repository = IncompleteLookupRepository(foundation_audit)
+
+            class SyntheticFoundationAuthorization:
+                def authenticate_virtual_agent(inner_self, credential, *, role_id, scope):
+                    if credential != "synthetic-workload-credential" or role_id != ROLE:
+                        raise AssertionError("unexpected synthetic Foundation actor binding")
+                    return SimpleNamespace(
+                        principal=SimpleNamespace(employee_id=WORKER),
+                        session_id=None,
+                    )
+
+                def check_scope_access_as(inner_self, context, *, permission, scope):
+                    raise AssertionError("relay actor resolution does not perform task authorization")
+
+                def revoke_current_session_as(inner_self, context, *, reason):
+                    raise AssertionError("synthetic Foundation session should not be opened")
+
+            class SyntheticCredentials:
+                def get_credential(self, role_id):
+                    raise AssertionError("worker-bound actor resolution is required")
+
+                def get_credential_for_worker(self, worker_id, role_id):
+                    if (worker_id, role_id) != (WORKER, ROLE):
+                        raise AssertionError("relay actor resolution lost exact worker/role binding")
+                    return "synthetic-workload-credential"
+
+            executor = SimpleNamespace(
+                invocation_ledger=model_ledger,
+                model_usage_guard=usage_guard,
+            )
+            runtime = build_postgres_tia_agent_runtime(
+                self.connection,
+                store=self.task_store,
+                foundation_authorization=SyntheticFoundationAuthorization(),
+                credential_provider=SyntheticCredentials(),
+                executor=executor,
+                model_invocation_ledger=model_ledger,
+                model_usage_guard=usage_guard,
+                capability_repository=self.capabilities,
+                foundation_workforce_port=self.workforce_port,
+                foundation_audit_repository=incomplete_repository,
+            )
+
+            batch = runtime.model_usage_audit_relay.relay_batch(limit=1)
+            self.assertEqual(batch.attempted_count, 1)
+            self.assertEqual(batch.delivered_count, 0)
+            self.assertEqual(len(batch.failed_outbox_ids), 1)
+            self.assertEqual(batch.pending_count, 0)
+            self.assertEqual(incomplete_repository.append_calls, 0)
+            state = self.connection.execute(
+                """SELECT delivery_state,hold_code FROM tia_model_usage_audit_outbox
+                   WHERE reservation_id=%s""",
+                ("TIA-PG-RELAY-INCOMPLETE-RESERVATION",),
+            ).fetchone()
+            self.assertEqual(state, ("QUARANTINED", "FOUNDATION_READBACK_INCOMPLETE"))
+            self.assertEqual(
+                foundation_connection.execute(
+                    "SELECT COUNT(*) FROM audit_events WHERE resource_id=%s",
+                    ("TIA-PG-RELAY-INCOMPLETE-RESERVATION",),
+                ).fetchone()[0],
+                0,
+            )
             self.connection.commit()
             foundation_connection.commit()
             self.assertEqual(self.connection.info.transaction_status.name, "IDLE")

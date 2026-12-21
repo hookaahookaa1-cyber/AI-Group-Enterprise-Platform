@@ -1,9 +1,9 @@
 # TIA Owner Execution Checkpoint — 21 December 2026
 
-**Snapshot:** 21 December 2026, refreshed after PR #1855 production-gates checkpoint merge  
+**Snapshot:** 21 December 2026, refreshed after PR #1854 relay recovery and production-gate reconciliation  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
 **Default branch:** `main`  
-**Verified main HEAD:** `77a5453b28e46ea785edd9615099a976a8858db3`  
+**Verified main HEAD:** `d1b647f0cd6d6589733d2bab6976a3779aa5389c`  
 **Authority:** TIA-DEC-2026-12-20-02; TIA-DEC-2026-12-10-01; TIA-DEC-2026-12-20-04; DEC-AUTH-001..004 and other applicable Owner decisions.
 
 ## 1. Resume here first
@@ -385,14 +385,22 @@ Use separate labels: Designed / Implemented / Tested / Merged / Operationally Ac
 - Next strategic work must reconcile this engineering baseline against the authoritative W1/DB2-L production-readiness gates and prepare a bounded Owner review; do not infer acceptance from CI or synthetic PostgreSQL integration tests.
 
 
-
-## 35. PR #1854 merged — composed relay source-ACK loss recovery — 21 December 2026
+## 35. PR #1854 merged — composed relay recovery after source ACK loss — 21 December 2026
 
 - **PR #1854 merged** as `d1b647f0cd6d6589733d2bab6976a3779aa5389c`.
-- Supplements PR #1851's Foundation append-acknowledgement-loss scenario with a distinct failure point: Foundation append-or-confirm commits the immutable event, then a PostgreSQL trigger injects failure in the TIA source outbox ACK transaction.
-- The integration verifies both source rows remain `PENDING` with their exact worker actor frozen, while the two Foundation events are already durable. After the injected failure is removed and the runtime/relay is reconstructed, exact event-ID read-back delivers both source ACKs.
-- Recovery creates no duplicate Foundation event, performs no second model invocation, and does not resolve the already-frozen actor again. Runtime remains `NON_ACTIVATABLE`.
-- The first test run exposed a PL/pgSQL trigger-body quoting issue; the corrected run exposed that the test's Foundation read Unit-of-Work had to be explicitly committed before exact lookup. Both were fixed in test code only.
-- Exact corrected-head checks all succeeded: TIA PostgreSQL Persistence Conformance `50819754597`; Final Enterprise Batch Acceptance `50819754554`; TIA DB2-L AST Census `50819754537`; Project Activity Ledger pull-request run `50819754485` and push run `50819741049`.
-- No live provider/model, real credentials, external network/effect, ToolBroker, scheduler or production worker process is used. This does not change FND-079 D01/D02 operational acceptance or authorize production activation.
-- **Current next strategic step remains:** reconcile the verified PostgreSQL runtime and relay engineering baseline against W1/DB2-L and AI Group production-readiness gates (#1358/#455/#521), then prepare an Owner-reviewed activation proposal only after remaining operational and domain-owner decisions are accepted.
+- Extended the actual composed PostgreSQL worker → synthetic routed model → FND-079 relay integration. It injects a source outbox ACK failure only after Foundation append-or-confirm commits.
+- Both source rows remain PENDING while the exact Foundation events and frozen worker actor persist. After reconstructing the runtime/relay, exact read-back recovers both source ACKs without duplicate Foundation events, second actor resolution or second model invocation.
+- This does not close FND-079 D01/D02 operational acceptance and does not authorize scheduling or production activation.
+
+## 36. PR #1856 merged — checkpoint main baseline advancement — 21 December 2026
+
+- **PR #1856 merged** as `a687ceb9877f01660a039b44bcbcd5f95d3cfed3`; its exact-head Enterprise Acceptance and Activity Ledger checks succeeded.
+- PR #1856 advanced the checkpoint through PR #1855. PR #1854 subsequently moved main to `d1b647f0cd6d6589733d2bab6976a3779aa5389c`; this PR updates the verified main baseline to include that recovery increment.
+
+## 37. W1 / DB2-L / Production Gate Reconciliation — 21 December 2026
+
+- Added `docs/implementation/TIA_POSTGRES_RUNTIME_W1_DB2L_PRODUCTION_GATE_RECONCILIATION_2026-12-21.md`.
+- The matrix maps the current bounded engineering evidence against #1358 (DB2-L inventory/transaction boundaries), #521 (shared Foundation persistence/audit/workload identity), #455 (productionization), #417 (model routing/provider trust), #510 (AI Group engine parent) and EC-08 ToolBroker gates.
+- It distinguishes Implemented/Tested from Designed/Conditional, Operationally Accepted and Production Ready. It records that FND-079 model-usage audit relay is not the EC-08 ToolBroker typed-audit contract.
+- Recommended dependency order: finish DB2-L inventory; close Foundation/EC-08 domain contracts; close workload identity; define operational recovery; close model-provider trust; run end-to-end acceptance; then prepare a bounded Owner review proposal.
+- No live provider, paid usage, credentials, external transfer/effects, scheduler, deployment, production release or production acceptance is authorized. Runtime remains `NON_ACTIVATABLE`.

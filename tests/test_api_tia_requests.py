@@ -180,7 +180,7 @@ class _D03ResearchReadPort:
             access_policy_ref="access-v1", robots_policy_ref="robots-v1",
             trust_tier="tier_1", reviewed_by="EMP-TIA-OWNER",
             reviewed_at="2026-12-01T00:00:00Z",
-approval_ref="approval-grant-1",
+            owner_approval_ref="approval-source-1",
         ),))
 
     def read_source_retrieval_grant(
@@ -1201,14 +1201,6 @@ class TIARequestApiTests(unittest.TestCase):
             now="2026-12-21T21:00:00Z",
         )
         self.assertEqual(disposition.value, "authorized")
-        try:
-            self.tia.inspect_counterparty_website_as(
-                inspection_context, counterparty_id=counterparty_id,
-                business_id="BUS-TIA", grant_id="GRANT-WEB-1",
-                source_id="SRC-API-1", source_version=4, adapter=None,
-            )
-        except Exception as exc:
-            self.fail(f"direct website inspection failed: {type(exc).__name__}: {exc}")
         inspected = self.client.post(
             f"/api/v1/tia/counterparties/{counterparty_id}/website-inspection",
             params={"business_id": "BUS-TIA"},

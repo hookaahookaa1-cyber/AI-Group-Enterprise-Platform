@@ -25688,3 +25688,11 @@
 - `a2acd085bc20` test(d03): use typed policy receipt in research workflow fixture
 
 <!-- activity-event:push:a2acd085bc200297eda9dbf96586e1f13f330ea8 -->
+
+## 2026-12-21T20:52:23.780Z — Push to refs/heads/feat/d03-typed-source-policy-attestation-v1: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `58cbe96a6248` test(d03): bind synthetic retrieval grants to policy verification receipt
+
+<!-- activity-event:push:58cbe96a62483ac8bfb02e682017fc3ba74683c2 -->

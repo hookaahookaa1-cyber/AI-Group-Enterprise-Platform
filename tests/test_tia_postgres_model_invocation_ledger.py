@@ -18,6 +18,40 @@ from tia.agents.postgres_model_invocation_ledger import PostgreSQLModelInvocatio
 DSN = os.environ.get("TIA_POSTGRES_DSN")
 
 
+class CommitAckLossTransaction:
+    """Commit the transaction, then simulate loss of its acknowledgement."""
+
+    def __init__(self, connection, owner):
+        self.connection = connection
+        self.owner = owner
+        self.transaction = None
+
+    def __enter__(self):
+        self.transaction = self.connection.transaction()
+        return self.transaction.__enter__()
+
+    def __exit__(self, exc_type, exc, traceback):
+        result = self.transaction.__exit__(exc_type, exc, traceback)
+        if exc_type is None and self.owner.drop_next_commit_ack:
+            self.owner.drop_next_commit_ack = False
+            raise ConnectionError("injected loss of PostgreSQL COMMIT acknowledgement")
+        return result
+
+
+class CommitAckLossConnection:
+    """Narrow connection proxy used only to inject a post-commit acknowledgement loss."""
+
+    def __init__(self, connection):
+        self.connection = connection
+        self.drop_next_commit_ack = True
+
+    def cursor(self, *args, **kwargs):
+        return self.connection.cursor(*args, **kwargs)
+
+    def transaction(self):
+        return CommitAckLossTransaction(self.connection, self)
+
+
 @unittest.skipUnless(DSN and psycopg, "requires psycopg and disposable TIA_POSTGRES_DSN")
 class PostgreSQLModelInvocationLedgerTests(unittest.TestCase):
     @classmethod
@@ -118,6 +152,46 @@ class PostgreSQLModelInvocationLedgerTests(unittest.TestCase):
         self.assertEqual(sum(item is not None for item in attempts), 1)
         self.assertEqual(len(self.ledger.list_attempts(task_id="concurrent-task", task_idempotency_key="same-key")), 1)
 
+
+    def test_create_attempt_commit_ack_loss_is_reconciled_without_new_attempt(self):
+        proxy = CommitAckLossConnection(self.connection)
+        uncertain_ledger = PostgreSQLModelInvocationLedger(proxy)
+
+        with self.assertRaisesRegex(ConnectionError, "COMMIT acknowledgement"):
+            self.create(ledger=uncertain_ledger)
+
+        # The transaction committed even though its acknowledgement was lost.
+        # Exact task/key read-back finds the durable attempt and immutable event.
+        attempts = self.ledger.list_attempts(
+            task_id="task-1", task_idempotency_key="stable-key",
+        )
+        self.assertEqual(len(attempts), 1)
+        self.assertEqual(attempts[0].status, "created")
+        events = self.ledger.list_events(attempts[0].attempt_id)
+        self.assertEqual([event["event_type"] for event in events], ["attempt_created"])
+
+        # A retry cannot create a second attempt while the first may have committed.
+        with self.assertRaises(ModelInvocationReconciliationRequired):
+            self.create()
+
+    def test_lifecycle_commit_ack_loss_preserves_started_state_and_blocks_replay(self):
+        attempt = self.create()
+        proxy = CommitAckLossConnection(self.connection)
+        uncertain_ledger = PostgreSQLModelInvocationLedger(proxy)
+
+        with self.assertRaisesRegex(ConnectionError, "COMMIT acknowledgement"):
+            uncertain_ledger.mark_execution_started(attempt.attempt_id)
+
+        stored = self.ledger.get_attempt(attempt.attempt_id)
+        self.assertEqual(stored.status, "execution_started")
+        self.assertEqual(
+            [event["event_type"] for event in self.ledger.list_events(attempt.attempt_id)],
+            ["attempt_created", "execution_started", "reconciliation_required"],
+        )
+        with self.assertRaises(ModelInvocationReconciliationRequired):
+            uncertain_ledger.mark_execution_started(attempt.attempt_id)
+        with self.assertRaises(ModelInvocationReconciliationRequired):
+            self.create()
 
     def test_lifecycle_transition_rolls_back_when_audit_event_append_fails(self):
         attempt = self.create()

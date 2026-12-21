@@ -38,6 +38,15 @@ def authorization(*, source_id="SRC-PINNED-TEST", path_prefix="/public", expires
 
 class PinnedWebsiteHTTPTests(unittest.TestCase):
 
+    def test_d03_authorization_round_trips_through_json_compatible_payload(self):
+        policy = authorization(source_id="SRC-PAYLOAD-TEST")
+        restored = AuthorizedHTTPRetrieval.from_payload(policy.to_payload())
+        self.assertEqual(restored, policy)
+        tampered = policy.to_payload()
+        tampered["unexpected"] = "field"
+        with self.assertRaisesRegex(ValueError, "invalid shape"):
+            AuthorizedHTTPRetrieval.from_payload(tampered)
+
     def test_d03_authorization_rejects_http_and_urls_outside_exact_path_boundary(self):
         policy = authorization()
         self.assertFalse(policy.allows_url("http://example.com/public/item"))

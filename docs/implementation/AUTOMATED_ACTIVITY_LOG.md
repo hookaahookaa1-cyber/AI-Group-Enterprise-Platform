@@ -19888,3 +19888,14 @@
 - `ba68a1919f4b` test(tia): assert absence of quota reservation with typed not-found
 
 <!-- activity-event:push:ba68a1919f4b6748c66d200060abcf8081d49376 -->
+
+## 2026-12-21T14:02:56.130Z — PR #1846 synchronize: test(tia): block routed model when Business quota is exhausted
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: ba68a1919f4b6748c66d200060abcf8081d49376
+- Base: main
+- Merged: false
+- Merge commit: c13a2f181403e91f86cce0e3b01f0d6cc17651a7
+
+<!-- activity-event:pull_request:synchronize:5953449353:ba68a1919f4b6748c66d200060abcf8081d49376 -->

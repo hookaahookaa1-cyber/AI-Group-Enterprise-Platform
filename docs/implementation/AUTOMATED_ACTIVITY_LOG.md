@@ -21346,3 +21346,11 @@
 - `4088d4344501` docs(tia): record postgres RLS runtime-role acceptance gap
 
 <!-- activity-event:push:4088d4344501bb199c1caf25695ad43f9f53b09a -->
+
+## 2026-12-21T14:47:58.993Z — Push to refs/heads/docs/tia-rls-runtime-role-gap-20261221: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ece4a170c2f0` docs(tia): record RLS runtime role acceptance gap
+
+<!-- activity-event:push:ece4a170c2f05c163cfbed17abddba52284590a6 -->

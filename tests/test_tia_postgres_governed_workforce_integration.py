@@ -478,6 +478,156 @@ class PostgreSQLGovernedWorkforceTaskClaimIntegrationTests(unittest.TestCase):
         self.connection.commit()
         self.assertEqual(self.connection.info.transaction_status.name, "IDLE")
 
+
+    def test_composed_runtime_quarantines_ambiguous_model_outcome_and_retains_quota(self):
+        task = self._task(task_id="TIA-PG-RUNTIME-AMBIGUOUS-001")
+        self.assertTrue(self.task_store.enqueue(task, now=self.now))
+
+        model_ledger = PostgreSQLModelInvocationLedger(self.connection)
+        usage_guard = PostgreSQLModelUsageGuard(self.connection)
+        policy = ModelUsagePolicy(
+            policy_id="MODEL-POLICY-TIA-PG-AMBIGUOUS",
+            group_id=GROUP,
+            company_id=COMPANY,
+            business_id=BUSINESS,
+            provider_id="synthetic-provider",
+            model_id="synthetic-model",
+            window_start=self.now - timedelta(minutes=1),
+            window_end=self.now + timedelta(hours=1),
+            invocation_limit=1,
+        )
+        usage_guard.add_policy(policy)
+
+        class SyntheticFoundationAuthorization:
+            def authenticate_virtual_agent(inner_self, credential, *, role_id, scope):
+                if credential != "synthetic-workload-credential" or role_id != ROLE or scope != task.scope:
+                    raise AssertionError("synthetic Foundation identity binding mismatch")
+                return SimpleNamespace(
+                    principal=SimpleNamespace(employee_id=WORKER),
+                    session_id=None,
+                )
+
+            def check_scope_access_as(inner_self, context, *, permission, scope):
+                if context.principal.employee_id != WORKER or permission != "candidate.create" or scope != task.scope:
+                    raise AssertionError("synthetic Foundation permission scope mismatch")
+
+            def revoke_current_session_as(inner_self, context, *, reason):
+                raise AssertionError("synthetic Foundation session should not be opened")
+
+        class SyntheticCredentials:
+            def get_credential(self, role_id):
+                raise AssertionError("worker-bound credential resolution is required")
+
+            def get_credential_for_worker(self, worker_id, role_id):
+                if (worker_id, role_id) != (WORKER, ROLE):
+                    raise AssertionError("credential request is not bound to exact worker and role")
+                return "synthetic-workload-credential"
+
+        class AmbiguousSyntheticAdapter:
+            def __init__(inner_self):
+                inner_self.calls = 0
+
+            async def assert_target(inner_self, binding):
+                return True
+
+            async def generate(inner_self, request, *, execution_context):
+                inner_self.calls += 1
+                raise RuntimeError("synthetic transport interruption after adapter entry")
+
+            async def cancel(inner_self, attempt_id):
+                raise AssertionError("no cancellation should be attempted for a completed adapter error")
+
+        class SyntheticValidator:
+            def validate(inner_self, output_contract, payload, *, scope):
+                return ValidatedAgentOutput(
+                    payload=payload,
+                    evidence_ids=("SYNTHETIC-MODEL-EVIDENCE-001",),
+                )
+
+        adapter = AmbiguousSyntheticAdapter()
+        target = ModelTarget(
+            "synthetic-local-target",
+            "synthetic-provider",
+            "synthetic-model",
+            ModelTier.LOCAL,
+            (DataClassification.BUSINESS_CONFIDENTIAL,),
+        )
+        router = ConfiguredModelRouter(
+            targets=(target,),
+            routes=(ModelRoute(ROLE, target.target_id),),
+        )
+        registry = ModelProviderAdapterRegistry((
+            ModelAdapterRegistration(
+                "synthetic-provider",
+                "1.0.0",
+                adapter,
+                ("synthetic-model",),
+                readiness_check=lambda: True,
+            ),
+        ))
+        executor = RoutedLLMRoleExecutor(
+            router=router,
+            registry=registry,
+            validator=SyntheticValidator(),
+            prompts=DEFAULT_PROMPTS,
+            invocation_ledger=model_ledger,
+            model_usage_guard=usage_guard,
+            model_usage_policy_ids={
+                (BUSINESS, "synthetic-provider", "synthetic-model"): policy.policy_id,
+            },
+        )
+        runtime = build_postgres_tia_agent_runtime(
+            self.connection,
+            store=self.task_store,
+            foundation_authorization=SyntheticFoundationAuthorization(),
+            credential_provider=SyntheticCredentials(),
+            executor=executor,
+            model_invocation_ledger=model_ledger,
+            model_usage_guard=usage_guard,
+            capability_repository=self.capabilities,
+            foundation_workforce_port=self.workforce_port,
+        )
+
+        summary = asyncio.run(runtime.worker.run_once(limit=1, worker_id=WORKER))
+        stored = runtime.store.get(task.task_id)
+        attempts = model_ledger.list_attempts(
+            task_id=task.task_id,
+            task_idempotency_key=task.idempotency_key,
+        )
+        self.assertEqual(summary.claimed, 1)
+        self.assertEqual(summary.needs_review, 1)
+        self.assertEqual(summary.retried, 0)
+        self.assertEqual(stored.state.value, "NEEDS_REVIEW")
+        self.assertEqual(adapter.calls, 1)
+        self.assertEqual(len(attempts), 1)
+        self.assertEqual(attempts[0].status, "outcome_uncertain")
+        reservation = usage_guard.get_reservation(
+            attempts[0].attempt_id,
+            business_id=BUSINESS,
+        )
+        self.assertEqual(reservation.status, ModelUsageReservationStatus.OUTCOME_UNCERTAIN)
+        snapshot = usage_guard.snapshot(policy.policy_id, business_id=BUSINESS)
+        self.assertEqual(snapshot.invocations_committed, 1)
+        self.assertEqual(snapshot.invocations_remaining, 0)
+        usage_events = usage_guard.list_events(attempts[0].attempt_id)
+        self.assertCountEqual(
+            [event["event_type"] for event in usage_events],
+            ["reservation_created", "invocation_outcome_uncertain"],
+        )
+        outbox = self.connection.execute(
+            """SELECT event_type,delivery_state FROM tia_model_usage_audit_outbox
+               WHERE reservation_id=%s""",
+            (attempts[0].attempt_id,),
+        ).fetchall()
+        self.assertCountEqual(
+            [row[0] for row in outbox],
+            ["reservation_created", "invocation_outcome_uncertain"],
+        )
+        self.assertTrue(all(row[1] == "PENDING" for row in outbox))
+        self.assertEqual(self.capabilities.active_task_count(WORKER, task.scope), 0)
+        self.connection.commit()
+        self.assertEqual(self.connection.info.transaction_status.name, "IDLE")
+
     def test_wrong_business_assignment_fails_closed_without_capacity_reservation(self):
         wrong_scope = Scope(GROUP, company_id=COMPANY, business_id="BUS-OTHER")
         task = self._task(task_id="TIA-PG-GOV-WRONG-SCOPE", scope=wrong_scope)

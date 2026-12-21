@@ -1,9 +1,9 @@
 # TIA Owner Execution Checkpoint — 21 December 2026
 
-**Snapshot:** 21 December 2026, refreshed after PR #1832 merge  
+**Snapshot:** 21 December 2026, refreshed after PR #1833 merge and PostgreSQL runtime composition work  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
 **Default branch:** `main`  
-**Verified main HEAD:** `19e492ad0bd2efea012104eff002d2ca5f299d85`  
+**Verified main HEAD:** `b9017eb61b27bd754a4d7d9726e50c4bdd3f9a21`  
 **Authority:** TIA-DEC-2026-12-20-02; TIA-DEC-2026-12-10-01; TIA-DEC-2026-12-20-04; DEC-AUTH-001..004 and other applicable Owner decisions.
 
 ## 1. Resume here first
@@ -237,3 +237,19 @@ Use separate labels: Designed / Implemented / Tested / Merged / Operationally Ac
 - EC-08 remains a separate hard dependency for the ToolBroker/Foundation audit path. The existing legacy TIA ToolAuditSink does not satisfy the typed Foundation append/receipt/read-back contract. Do not route ToolBroker production execution through a speculative adapter or parallel audit store.
 - **Next safe work:** continue source-grounded PostgreSQL runtime composition design only where it does not assume the unaccepted Foundation audit API, D01 operational ownership, D04 field policy or D05 actor/witness semantics. Keep any candidate composition non-activatable and test-only until those gates are accepted.
 - No live retrieval/provider, external transfer, credentials, paid usage, deployment, production activation or production-readiness claim is authorized. #521, #1358, #455, #510 and #417 remain open/gated as applicable.
+
+
+## 21. PR #1833 merged — checkpoint refresh — 21 December 2026
+
+- **PR #1833 merged** as `b9017eb61b27bd754a4d7d9726e50c4bdd3f9a21`. Its purpose was to reconcile the canonical checkpoint after PR #1832 and retain the PostgreSQL Agent Runtime gap as the next safe workstream.
+- This section records the verified main baseline before the current PostgreSQL worker-composition branch. The current branch is not part of main until its PR and exact-head checks complete.
+
+## 22. PostgreSQL worker-only runtime composition — implementation in progress
+
+- New candidate module: `src/tia/agents/postgres_runtime.py`; new focused tests: `tests/test_tia_postgres_runtime_composition.py`.
+- The candidate composes the existing PostgreSQL task store, Foundation workforce read port, Group capability repository, model invocation ledger, model usage guard, Foundation workload authorizer and TIA task worker.
+- Composition requires exact Python connection identity across task store, Foundation workforce port, capability repository, model invocation ledger and model usage guard; it also requires the routed executor to share the exact model ledger and usage guard.
+- The factory injects already-constructed persistence participants. It does not apply migrations, open/close connections, start a worker loop, request credentials during composition, activate providers, or deliver the model-usage audit outbox.
+- The returned runtime is explicitly `NON_ACTIVATABLE`. It has no ToolBroker, tool adapters, secret gateway or ToolAuditSink. ToolBroker remains blocked by EC-08 cross-domain acceptance; this work does not infer D01/D04/D05/Foundation/Architecture-Security approval.
+- **Validation state:** implementation and unit tests are on branch `tia/postgres-agent-runtime-composition`; PR/CI results are pending. Do not describe this candidate as implemented on main, operationally accepted or production-ready until exact-head CI passes and the PR is merged.
+- **Known remaining gap:** model-usage audit outbox delivery is not composed by this candidate; it remains explicitly unconfigured. No production worker activation is authorized.

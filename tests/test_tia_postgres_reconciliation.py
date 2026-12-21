@@ -451,6 +451,66 @@ class PostgreSQLTIAReconciliationTests(unittest.TestCase):
             )
             self.assertEqual(cur.fetchone()[0], 1)
 
+    def test_overrun_settlement_commit_ack_loss_is_confirmed_without_duplicate_event(self):
+        case, approval = self._seed_overrun_case_and_approval()
+
+        class Revalidator:
+            def __init__(self, connection):
+                self.connection = connection
+                self.calls = 0
+
+            def revalidate(self, candidate, candidate_case):
+                self.calls += 1
+                return candidate == approval and candidate_case == case
+
+        uncertain_connection = CommitAckLossConnection(self.connection)
+        uncertain_revalidator = Revalidator(uncertain_connection)
+        uncertain_store = PostgreSQLTIAUsageOverrunStore(
+            uncertain_connection,
+            invocation_ledger=PostgreSQLTIAToolInvocationLedger(uncertain_connection),
+            usage_guard=PostgreSQLProviderUsageGuard(uncertain_connection),
+            foundation_approval_revalidator=uncertain_revalidator,
+        )
+
+        with self.assertRaisesRegex(ConnectionError, "COMMIT acknowledgement"):
+            asyncio.run(uncertain_store.settle_overrun(
+                case, approval, actor_role_id="tia.agent.finance",
+            ))
+
+        # The atomic transaction committed although its acknowledgement was lost.
+        self.assertEqual(uncertain_revalidator.calls, 1)
+        with self.connection.cursor() as cur:
+            cur.execute("SELECT status FROM provider_usage_reservations WHERE reservation_id='RSV-A'")
+            self.assertEqual(cur.fetchone()[0], "SETTLED")
+            cur.execute("SELECT status FROM tia_tool_invocations WHERE task_id='TASK-A'")
+            self.assertEqual(cur.fetchone()[0], "reconciled_result")
+            cur.execute("SELECT status,approval_digest,resolved_by FROM tia_provider_usage_overruns WHERE case_id='OVR-POSITIVE'")
+            self.assertEqual(cur.fetchone(), ("RESOLVED_SETTLED", "approval-digest", "tia.agent.finance"))
+            cur.execute(
+                "SELECT COUNT(*) FROM tia_reconciliation_audit_outbox "
+                "WHERE case_id='OVR-POSITIVE' AND action='OWNER_APPROVED_USAGE_OVERRUN'"
+            )
+            self.assertEqual(cur.fetchone()[0], 1)
+
+        # Retry against the real connection confirms the committed result without a second event.
+        retry_revalidator = Revalidator(self.connection)
+        retry_store = PostgreSQLTIAUsageOverrunStore(
+            self.connection, invocation_ledger=self.ledger, usage_guard=self.guard,
+            foundation_approval_revalidator=retry_revalidator,
+        )
+        self.assertEqual(
+            asyncio.run(retry_store.settle_overrun(case, approval, actor_role_id="tia.agent.finance")),
+            "reconciled_result",
+        )
+        self.assertEqual(retry_revalidator.calls, 0)
+        with self.connection.cursor() as cur:
+            cur.execute(
+                "SELECT COUNT(*) FROM tia_reconciliation_audit_outbox "
+                "WHERE case_id='OVR-POSITIVE' AND action='OWNER_APPROVED_USAGE_OVERRUN'"
+            )
+            self.assertEqual(cur.fetchone()[0], 1)
+
+
     def test_overrun_settlement_fails_closed_when_live_approval_revalidation_rejects(self):
         case, approval = self._seed_overrun_case_and_approval()
 

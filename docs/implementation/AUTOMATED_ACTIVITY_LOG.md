@@ -21751,3 +21751,14 @@
 - `00d0c3cf3002` docs(tia): checkpoint RLS architecture decision brief
 
 <!-- activity-event:push:00d0c3cf3002707cdc62363e237ba210df1f1021 -->
+
+## 2026-12-21T15:18:23.258Z — PR #1871 opened: docs(tia): prepare RLS runtime-role Architecture/Security decision brief
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 00d0c3cf3002707cdc62363e237ba210df1f1021
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5954909127:00d0c3cf3002707cdc62363e237ba210df1f1021 -->

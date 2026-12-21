@@ -461,7 +461,7 @@ class PostgreSQLGovernedWorkforceTaskClaimIntegrationTests(unittest.TestCase):
         usage_events = usage_guard.list_events(attempts[0].attempt_id)
         self.assertCountEqual(
             [event["event_type"] for event in usage_events],
-            ["invocation_reserved", "invocation_counted"],
+            ["reservation_created", "invocation_counted"],
         )
         outbox = self.connection.execute(
             """SELECT event_type,delivery_state FROM tia_model_usage_audit_outbox

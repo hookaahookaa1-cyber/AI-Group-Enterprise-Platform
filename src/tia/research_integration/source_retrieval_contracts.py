@@ -153,6 +153,68 @@ class AuthorizedHTTPRetrieval:
         ):
             raise ValueError("authorized retrieval limits do not match profile v1")
 
+    def to_payload(self) -> dict[str, object]:
+        return {
+            "source_id": self.source_id,
+            "source_version": self.source_version,
+            "scope": {
+                "group_id": self.scope.group_id,
+                "company_id": self.scope.company_id,
+                "business_id": self.scope.business_id,
+            },
+            "grant_id": self.grant_id,
+            "purpose": self.purpose,
+            "origin": self.origin,
+            "path_prefix": self.path_prefix,
+            "expires_at": self.expires_at,
+            "timeout_seconds": self.timeout_seconds,
+            "max_response_bytes": self.max_response_bytes,
+            "max_redirects": self.max_redirects,
+            "max_url_length": self.max_url_length,
+            "max_concurrency_per_source": self.max_concurrency_per_source,
+            "max_requests_per_minute": self.max_requests_per_minute,
+            "allowed_content_types": list(self.allowed_content_types),
+        }
+
+    @classmethod
+    def from_payload(cls, payload: object) -> "AuthorizedHTTPRetrieval":
+        if not isinstance(payload, dict):
+            raise TypeError("serialized D03 retrieval authority must be an object")
+        expected = {
+            "source_id", "source_version", "scope", "grant_id", "purpose",
+            "origin", "path_prefix", "expires_at", "timeout_seconds",
+            "max_response_bytes", "max_redirects", "max_url_length",
+            "max_concurrency_per_source", "max_requests_per_minute",
+            "allowed_content_types",
+        }
+        if set(payload) != expected:
+            raise ValueError("serialized D03 retrieval authority has an invalid shape")
+        scope_payload = payload["scope"]
+        if not isinstance(scope_payload, dict) or set(scope_payload) != {
+            "group_id", "company_id", "business_id",
+        }:
+            raise ValueError("serialized D03 retrieval scope is invalid")
+        content_types = payload["allowed_content_types"]
+        if not isinstance(content_types, list) or any(not isinstance(item, str) for item in content_types):
+            raise ValueError("serialized D03 content type policy is invalid")
+        return cls(
+            source_id=payload["source_id"],
+            source_version=payload["source_version"],
+            scope=Scope(**scope_payload),
+            grant_id=payload["grant_id"],
+            purpose=payload["purpose"],
+            origin=payload["origin"],
+            path_prefix=payload["path_prefix"],
+            expires_at=payload["expires_at"],
+            timeout_seconds=payload["timeout_seconds"],
+            max_response_bytes=payload["max_response_bytes"],
+            max_redirects=payload["max_redirects"],
+            max_url_length=payload["max_url_length"],
+            max_concurrency_per_source=payload["max_concurrency_per_source"],
+            max_requests_per_minute=payload["max_requests_per_minute"],
+            allowed_content_types=tuple(content_types),
+        )
+
     def allows_url(self, url: str) -> bool:
         if not isinstance(url, str) or len(url) > self.max_url_length:
             return False

@@ -1,11 +1,11 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 4.14 — TIA backend/runtime and RLS characterization checkpoint (2026-12-21)
+**Version:** 4.15 — TIA backend/runtime, RLS and invocation commit-recovery checkpoint (2026-12-21)
 **Baseline date:** 2026-12-08  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD at checkpoint:** `371f9e897f0cd9e5e750b53b69e56a76a5e3e935` (2026-12-21; PR #1872 merged; see latest checkpoint for live verification)
-**Latest application-code/test baseline:** `371f9e897f0cd9e5e750b53b69e56a76a5e3e935` (PR #1872 RLS all-table disposable PostgreSQL characterization; no production runtime activation)
+**Current main HEAD at checkpoint:** `b1d4e75bb046dbf8542a8705d33cf8f93f711054` (2026-12-21; PR #1874 merged; see latest checkpoint for live verification)
+**Latest application-code/test baseline:** `b1d4e75bb046dbf8542a8705d33cf8f93f711054` (PR #1874 PostgreSQL model-invocation COMMIT-ack-loss characterization; no production runtime activation)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
 **TIA production controls:** [#455](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/455)
@@ -4343,3 +4343,22 @@ Canonical session handoff: [Owner Execution Checkpoint 2026-12-21](OWNER_EXECUTI
 - The brief lays out two non-selected models: trusted owner/BYPASSRLS plus application authorization, or non-owner least-privilege role plus transaction-local Business context and RLS policies. It records tradeoffs, hierarchy-integrity implications from nonuniform company_id columns, migration-ledger role boundary and the exact Architecture/Security decisions required.
 - No role, grant, policy, GUC, schema or runtime change is made or approved. This is a design-review artifact only.
 - Next: obtain Architecture/Security disposition before implementing positive tenant policies or changing runtime role/context. Issue #1358 remains OPEN; full Agent Runtime remains NON_ACTIVATABLE.
+
+
+## 24.10 PR #1872 — RLS default-deny characterization across all thirteen TIA business tables — 21 December 2026
+
+- PR #1872 merged as `371f9e897f0cd9e5e750b53b69e56a76a5e3e935`.
+- Expanded disposable PostgreSQL RLS default-deny characterization to all thirteen TIA business relations. One synthetic row is seeded per relation as owner; catalog checks confirm RLS enabled and zero policies; a temporary NOLOGIN non-owner role is denied SELECT visibility, UPDATE, DELETE and INSERT for every relation.
+- Temporary role/grants are cleaned up. No policy, FORCE RLS, persistent role/grant, tenant context, migration, repository, runtime or production behavior changed.
+- Exact-head PostgreSQL Persistence Conformance `50833929423`: **584 passed**; Final Enterprise Batch Acceptance `50833929653`, DB2-L AST Census `50833929827`, and Project Activity Ledger runs `50833929594` / `50833884033`: SUCCESS.
+- This is default-deny semantic characterization only. Architecture/Security must still select and accept the runtime-role/trust model before positive tenant policies or runtime context changes.
+
+## 24.11 PR #1874 — model invocation COMMIT-acknowledgement loss characterization — 21 December 2026
+
+- PR #1874 merged as `b1d4e75bb046dbf8542a8705d33cf8f93f711054`.
+- Added a deterministic test-only connection proxy that allows PostgreSQL COMMIT to complete, then raises a simulated lost-acknowledgement error to the caller.
+- First-attempt creation case: exact task/idempotency lookup confirms exactly one durable `created` attempt and `attempt_created` history; a retry is blocked by `ModelInvocationReconciliationRequired`.
+- `execution_started` transition case: exact read-back confirms durable status and event history; replaying the transition or creating another attempt remains blocked.
+- Exact-head PostgreSQL Persistence Conformance `50839041257`: **586 passed**; Final Enterprise Batch Acceptance `50839041279`, DB2-L AST Census `50839041287`, and Project Activity Ledger runs `50839041197` / `50839014042`: SUCCESS.
+- Test-only. No production ledger behavior, schema, migration, runtime, provider or production activation changed. This establishes the current adapter's no-blind-retry behavior under two COMMIT-ack-loss points; it does not close all DB2-L recovery/transaction gates.
+- #1358 remains OPEN / GATED; PostgreSQL Agent Runtime remains NON_ACTIVATABLE.

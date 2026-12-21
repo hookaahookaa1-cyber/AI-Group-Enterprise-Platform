@@ -1,6 +1,6 @@
 # TIA Owner Execution Checkpoint — 21 December 2026
 
-**Snapshot:** 21 December 2026, refreshed after PR #1857 relay recovery checkpoint merge  
+**Snapshot:** 21 December 2026, refreshed after PR #1872 RLS all-table characterization merge  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
 **Default branch:** `main`  
 **Verified main HEAD after PR #1869:** `7c1180d0468cc2279bc87386cdf265ed8048f175`  

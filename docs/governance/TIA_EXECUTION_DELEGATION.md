@@ -70,3 +70,13 @@ At every new TIA session, start with `docs/implementation/TIA_AGENT_QUICK_START.
 This delegation is governed by TIA-DEC-2026-12-20-02, which clarifies the Owner-only human authority and integrated cross-functional interim execution model. It is not a replacement for the AI Group Owner/Chairman authority, higher-level specifications, DEC-AUTH-001..004, architecture decisions, W0/W1 or other phase gates. In a conflict, preserve the higher authority and surface the narrow conflict; do not silently rewrite a reserved decision.
 
 **Source decision:** TIA-DEC-2026-12-10-01, “Integrated Execution and Programming Delegation,” Owner-approved 10 December 2026.
+
+## 8. Production-oriented free tooling authority — 21 December 2026
+
+The Owner has confirmed that the delegated execution lead may introduce free production-grade requirements and tools progressively whenever they materially improve TIA's operational reliability or close a demonstrated acceptance gap. Do not defer useful production controls solely because the delivery is called an MVP.
+
+Within the existing project boundary, the execution lead may select, configure and integrate free/open-source, local or self-hosted tooling for testing, CI/CD, static/security analysis, observability, structured logging, backup/restore, failure injection, recovery drills, deployment validation and operational automation. This is approved under delegation when the tool is relevant, secure, maintainable, compatible with the architecture and license, and does not create a paid or external commitment.
+
+A nominally free service still requires Owner escalation if it needs a new third-party account or credential, transfers protected/sensitive data outside approved boundaries, creates binding terms or legal obligations, requires paid upgrades, or introduces material external production exposure. Present the alternatives and recommendation; continue local/self-hosted preparation that does not depend on the reserved action.
+
+Adopt tools incrementally: first identify the operational gap, prefer existing platform capabilities and free/local options, integrate at the correct architectural boundary, test failure and recovery behavior, and document what the tool does and does not prove. Tool installation alone is not production readiness.

@@ -23098,3 +23098,11 @@
 - Merge commit: 903585581186b1397343d8f87851d41da98caad6
 
 <!-- activity-event:pull_request:closed:5957249978:d01861488f9c6379b382df21d55e9a7cd83a82db -->
+
+## 2026-12-21T17:27:57.736Z — Push to refs/heads/test/tia-worker-cleanup-only-failure-2026-12-21: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `1beea0894083` test(tia): keep cleanup-only failure visible
+
+<!-- activity-event:push:1beea08940837502c4a7c0ea7bd12fbc1512b6be -->

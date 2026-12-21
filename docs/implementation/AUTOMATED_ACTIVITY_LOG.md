@@ -26914,3 +26914,11 @@
 - Merge commit: 1333b9b2ce65c9c60988ac0862ca5336b62c376b
 
 <!-- activity-event:pull_request:synchronize:5961732538:74fc5b3718986924ae93d0506dc868846ec143c0 -->
+
+## 2026-12-21T21:56:44.078Z — Push to refs/heads/feat/tia-reconciliation-incident-projection: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `75e41ebeada6` test(tia): assert create permission on idempotent incident confirmation
+
+<!-- activity-event:push:75e41ebeada6edf1ff09320f2c23df6b7dd02bbf -->

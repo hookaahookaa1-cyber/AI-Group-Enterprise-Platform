@@ -2,6 +2,7 @@
 import asyncio
 import os
 from datetime import datetime, timedelta, timezone
+from types import SimpleNamespace
 from contextlib import contextmanager
 from pathlib import Path
 import unittest
@@ -16,6 +17,7 @@ from tia.agents.contracts import AgentTaskEnvelope, AgentTaskResult, AgentTaskSt
 from tia.agents.task_store import AgentTaskConflict, AgentTaskLeaseError, StoredTaskState
 from tia.agents.postgres_task_store import PostgreSQLAgentTaskStore
 from tia.agents.worker import TIAAgentTaskWorker
+from tia.agents.recovery import AgentEffectClass, AgentExecutionPolicy
 from tia.agents.recovery import AgentEffectClass, AgentExecutionPolicy
 from dataclasses import replace
 
@@ -63,6 +65,7 @@ class PostgreSQLAgentTaskStoreTests(unittest.TestCase):
         with self.connection.cursor() as cur:
             cur.execute("TRUNCATE tia_agent_claim_supervisors,tia_agent_claim_intents,tia_agent_task_attempt_events,tia_agent_tasks CASCADE")
         self.connection.commit()
+        self.store.configure_workforce_candidate_resolution(None, required=False)
 
     def _result(self, task=None):
         task = task or self.task
@@ -83,10 +86,45 @@ class PostgreSQLAgentTaskStoreTests(unittest.TestCase):
             created_at=self.now,
             deadline_at=self.now + timedelta(minutes=5),
         )
+        policy = AgentExecutionPolicy(
+            policy_version="v1",
+            primary_worker_id="EMP-SUPERVISOR",
+            allowed_alternate_worker_ids=(),
+            allowed_role_ids=(task.role_id,),
+            effect_class=AgentEffectClass.READ_ONLY,
+        )
+        task = replace(task, execution_policy=policy)
+
+        class CapabilityPort:
+            def __init__(inner_self, connection):
+                inner_self.connection = connection
+
+            def reserve_task_slot(inner_self, *, employee_id, task_id, scope, updated_at):
+                return employee_id == "EMP-SUPERVISOR"
+
+            def release_task_slot(inner_self, task_id, *, updated_at):
+                return None
+
+        class Resolver:
+            def __init__(inner_self, connection):
+                inner_self.profile_repository = CapabilityPort(connection)
+                inner_self.foundation_workforce_port = SimpleNamespace(connection=connection)
+
+            def resolve(inner_self, requested_task, *, policy):
+                return SimpleNamespace(
+                    eligible_candidates=(SimpleNamespace(worker_id=policy.primary_worker_id),),
+                    rejected_candidates=(),
+                )
+
+        self.store.configure_workforce_candidate_resolution(Resolver(self.connection), required=True)
         self.store.enqueue(task, now=self.now)
 
         class Authorizer:
             async def authorize(self, requested_task, role):
+                raise AssertionError("policy-bound tasks require worker-specific authorization")
+
+            async def authorize_for_worker(self, requested_task, role, worker_id):
+                self.assertEqual(worker_id, "EMP-SUPERVISOR")
                 return frozenset(requested_task.requested_capabilities)
 
         class Executor:
@@ -108,8 +146,12 @@ class PostgreSQLAgentTaskStoreTests(unittest.TestCase):
                 self.assertIsNone(intent[2])
                 self.assertTrue(intent[3])
                 self.assertEqual(intent[4], "EMP-SUPERVISOR")
-                self.assertIsNone(context.worker_id)
-                self.assertIsNone(context.attempt_id)
+                self.assertEqual(context.worker_id, "EMP-SUPERVISOR")
+                self.assertTrue(context.attempt_id)
+                self.assertTrue(context.lease_validator.is_attempt_current(
+                    task.task_id, context.worker_id, context.attempt_id,
+                    context.fencing_generation,
+                ))
                 started = datetime.now(timezone.utc)
                 return AgentTaskResult(
                     task_id=context.task.task_id,

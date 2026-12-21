@@ -9,7 +9,7 @@ from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from enum import StrEnum
-from typing import Callable
+from typing import Callable, Protocol
 
 
 class NotificationStatus(StrEnum):
@@ -44,7 +44,7 @@ class InternalNotification:
 
 
 
-class InternalNotificationInboxPort:
+class InternalNotificationInboxPort(Protocol):
     """Repository contract shared by SQLite reference and PostgreSQL inbox stores."""
     def transaction(self): ...
     def create_incident_notification(self, **kwargs) -> InternalNotification: ...
@@ -285,7 +285,7 @@ class InternalNotificationService:
                  authorizer, role_membership_verifier, clock: Callable[[],str]):
         if any(x is None for x in (context_verifier,authorizer,role_membership_verifier)):
             raise ValueError("Trusted identity, authorization and role-membership ports are required")
-        self.inbox=inbox; self.db=inbox.db; self.context_verifier=context_verifier
+        self.inbox=inbox; self.context_verifier=context_verifier
         self.authorizer=authorizer; self.role_membership_verifier=role_membership_verifier
         self.clock=clock
 

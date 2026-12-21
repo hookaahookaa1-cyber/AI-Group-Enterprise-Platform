@@ -70,6 +70,20 @@ class InvalidIncidentTransition(IncidentRegistryError):
     pass
 
 
+from typing import Protocol
+
+
+class IncidentRegistryPort(Protocol):
+    def open_or_get(self, *, business_id: str, service_id: str, fingerprint: str,
+                    severity: IncidentSeverity, reason_code: str, incident_id: str | None = None,
+                    occurred_at: datetime | None = None, commit: bool = True,
+                    actor_id: str = "SYSTEM") -> tuple[Incident, bool]: ...
+    def get(self, incident_id: str, *, business_id: str) -> Incident: ...
+    def list_active(self, *, business_id: str, limit: int = 100) -> tuple[Incident, ...]: ...
+    def transition(self, incident_id: str, *, business_id: str, target: IncidentStatus,
+                   actor_id: str, reason_code: str, occurred_at: datetime | None = None) -> Incident: ...
+
+
 class SQLiteIncidentRegistry:
     _code = re.compile(r"^[A-Z][A-Z0-9_]{0,63}$")
     _fingerprint = re.compile(r"^[A-Za-z0-9_.:-]{1,160}$")

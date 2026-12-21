@@ -1841,6 +1841,7 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
         d03_connection = sqlite3.connect(":memory:")
         self.addCleanup(d03_connection.close)
         d03_repository = SQLiteResearchRepository(d03_connection)
+        d03_expected_scope = scope
         d03_audit_events = []
 
         class D03ContextVerifier:
@@ -1858,11 +1859,15 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
 
         class D03QualifiedReviewer:
             def is_qualified_reviewer(inner_self, employee_id, *, review_type, scope):
-                return employee_id == EMPLOYEE and review_type == "source_retrieval_grant" and scope == scope
+                return (
+                    employee_id == EMPLOYEE
+                    and review_type == "source_retrieval_grant"
+                    and scope == d03_expected_scope
+                )
 
         class D03ApprovalVerifier:
             def verify_approved_request(inner_self, approval_ref, *, task_id, scope):
-                return approval_ref == f"APR-{task_id}" and scope == scope
+                return approval_ref == f"APR-{task_id}" and scope == d03_expected_scope
 
         class D03AuditSink:
             def record_research_event(inner_self, **event):

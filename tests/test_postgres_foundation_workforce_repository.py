@@ -1956,7 +1956,7 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
         d03_repository.save("source", d03_reviewed_source, expected_version=1)
         d03_approved_source = replace(
             d03_reviewed_source, status=ResearchStatus.APPROVED,
-approval_ref="APR-SRC-POSTGRES-TEST", version=3,
+owner_approval_ref="APR-SRC-POSTGRES-TEST", version=3,
         )
         d03_repository.save("source", d03_approved_source, expected_version=2)
         grant = SourceRetrievalAuthorizationGrant(

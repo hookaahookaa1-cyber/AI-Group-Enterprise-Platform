@@ -24886,3 +24886,14 @@
 - `597654b420ae` fix(tia): validate canonical HTTPS origin and strict D03 limit types
 
 <!-- activity-event:push:597654b420ae151ba25fea4e7c5abb8c20201abd -->
+
+## 2026-12-21T19:38:06.491Z — PR #1897 synchronize: feat(tia): bind D03 grants to bounded website transport
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 597654b420ae151ba25fea4e7c5abb8c20201abd
+- Base: main
+- Merged: false
+- Merge commit: ced15c1ec8b9d0f9bd01d81dd85758879ccb6daa
+
+<!-- activity-event:pull_request:synchronize:5959421829:597654b420ae151ba25fea4e7c5abb8c20201abd -->

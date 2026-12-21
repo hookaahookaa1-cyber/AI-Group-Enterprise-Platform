@@ -201,3 +201,11 @@ Record exact branch, commit, changed paths, PR/issue, exact-head workflow run ID
 - PR #1864 isolates both PostgreSQL Trade Request test suites in unique schemas and binds the concurrent second connection to the same schema. PostgreSQL Persistence Conformance, Enterprise Batch Acceptance and DB2-L AST Census passed on the exact PR head.
 - Corrected DB2-L business repository evidence: eleven shared SQLite/PostgreSQL conformance files cover all twelve direct-SQLite business-domain modules; the central TIA migration test verifies the ordered plan and idempotency. See TIA_DB2L_COMPLETE_DIRECT_SQLITE_CONSUMER_INVENTORY_2026-12-21.md for the precise map and caveats.
 - Next: use the existing suite's results to identify concrete behavioral gaps and verify complete transaction/composition reachability. Do not create duplicate adapters or a duplicate conformance package. #1358 remains open; full Agent Runtime and production readiness remain unaccepted.
+
+
+## Latest merged continuation — PR #1865 (21 December 2026)
+
+- Verified main after PR #1865: 66af67ebd54582401ae6546d8497bd1b94d5135c (refresh live main before acting).
+- Corrected DB2-L business repository conformance map: eleven shared SQLite/PostgreSQL conformance files cover all twelve direct-SQLite business-domain modules; tests/test_tia_postgres_migrations.py covers ordered migration apply/verify/idempotency.
+- PR #1864 also isolated both PostgreSQL Trade Request test suites in unique schemas. Exact-head PostgreSQL Persistence Conformance and Enterprise Acceptance passed on PR #1864; PR #1865's Enterprise Acceptance and Activity Ledger checks passed.
+- Next: targeted gap analysis from actual conformance behavior and current composition/transaction reachability. Do not create duplicate adapters or conformance suites. #1358 remains open; full Agent Runtime and production readiness remain unaccepted.

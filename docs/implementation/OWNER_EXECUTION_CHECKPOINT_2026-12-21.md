@@ -452,3 +452,12 @@ Use separate labels: Designed / Implemented / Tested / Merged / Operationally Ac
 - Exact-head PostgreSQL Persistence Conformance run 50824628830: SUCCESS; Final Enterprise Batch Acceptance run 50824628945: SUCCESS; DB2-L AST Census run 50824628979: SUCCESS; Project Activity Ledger append-event runs 50824629000 and 50824557574: SUCCESS.
 - The broader test-tree review corrected Section 40/41's preliminary gap statement: shared SQLite/PostgreSQL conformance suites already exist for all twelve business-domain direct-SQLite modules (eleven conformance files because the analysis suite covers both commercial analysis and risk review), and tests/test_tia_postgres_migrations.py verifies the ordered business migration plan, verification and idempotency. The disposable PostgreSQL workflow runs these suites. This establishes existing test coverage, not complete behavioral parity or production acceptance.
 - Updated the DB2-L inventory with the precise suite-to-repository map and limitations. No duplicate adapter or parallel conformance package was created. PR #1864 changes test isolation only; no runtime/schema behavior changed. #1358 remains OPEN / GATED; Agent Runtime remains NON_ACTIVATABLE.
+
+
+## 43. PR #1865 merged — corrected DB2-L conformance map — 21 December 2026
+
+- **PR #1865 merged** as 66af67ebd54582401ae6546d8497bd1b94d5135c; current main at checkpoint is 66af67ebd54582401ae6546d8497bd1b94d5135c.
+- Corrected the complete direct-SQLite inventory: eleven shared SQLite/PostgreSQL conformance suites cover all twelve business-domain direct-SQLite modules, with commercial analysis and risk review sharing one suite. The ordered TIA migration-plan test covers apply/verify/idempotency. The exact per-repository mapping and limits are now recorded in TIA_DB2L_COMPLETE_DIRECT_SQLITE_CONSUMER_INVENTORY_2026-12-21.md.
+- Removed the obsolete recommendation to build a duplicate conformance package. Next: targeted gap analysis from existing conformance tests, transaction boundaries, schema verification and complete runtime reachability.
+- PR #1865 exact-head Final Enterprise Batch Acceptance run 50825249375: SUCCESS; Project Activity Ledger append-event runs 50825249092 and 50825229583: SUCCESS. PR #1865 was documentation-only; no runtime/schema behavior changed.
+- Issue #1358 received the corrected evidence and remains OPEN / GATED. Full Agent Runtime remains NON_ACTIVATABLE; EC-08 and W1/DB2-L/production gates remain open.

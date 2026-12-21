@@ -26811,3 +26811,11 @@
 - `09c5a2bfa6bf` test(tia): cover reconciliation incident projection and replay
 
 <!-- activity-event:push:09c5a2bfa6bf4ee4117236398e35e3a82f886250 -->
+
+## 2026-12-21T21:54:53.197Z — Push to refs/heads/feat/tia-reconciliation-incident-projection: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `7d9f553bde2e` test(tia): assert exact operational permissions during projection
+
+<!-- activity-event:push:7d9f553bde2e1aea9da47243617d2833a810c0cd -->

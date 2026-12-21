@@ -116,3 +116,13 @@ This closes a narrow test-coverage gap in the generic runner's cancellation/fina
 The factory-construction boundary remains distinct: if resource acquisition or composition fails before a runtime is returned, the factory must clean up the resources it acquired. The runner cannot close an object it never received. Once returned, the managed runtime's `close()` contract must release only resources owned by that runtime. The current `PostgreSQLTIAAgentRuntime` remains caller-composed and caller-owned; do not add a misleading close method or silently close injected shared connections.
 
 Section 4.1's managed production factory/connection-owner acceptance gap remains OPEN. No production source, schema, migration, credential, role, policy, scheduler, provider or activation behavior changed. DB2-L #1358 remains OPEN/GATED; full PostgreSQL Agent Runtime remains NON_ACTIVATABLE.
+
+
+
+## Addendum — PR #1885 primary-error preservation during worker cleanup (21 December 2026)
+
+PR #1885 merged as `826567f1a6e8bf3d12b7438a9294d7c93ba479b1`. The generic worker loop now preserves an already-active batch exception or `asyncio.CancelledError` if managed-runtime `close()` also raises an ordinary exception; the cleanup failure is logged separately. On a normal loop exit, a cleanup-only exception continues to propagate. Failure-injection tests cover both batch-error and cancellation precedence.
+
+Exact-head Portable Runtime (including lifecycle tests and OCI build), TIA Agent Runtime Tests, Final Enterprise Batch Acceptance, TIA DB2-L AST Census, W1 D05 AST Audit Producer Census and Project Activity Ledger all succeeded on `aaaffee2ff65bd317c2bdc75630e703be31cfabd`.
+
+This change preserves observability of the primary failure; it does not prove that cleanup succeeded or that resources were released when `close()` failed. The process supervisor, factory/runtime resource owner and operational recovery procedure must still own that residual condition. No PostgreSQL factory or connection-ownership behavior was added; Section 4.1 remains OPEN and DB2-L #1358 remains OPEN/GATED.

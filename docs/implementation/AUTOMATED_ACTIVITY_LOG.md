@@ -16951,3 +16951,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:tia/analysis-detail-workspace:fd34b7d000a093acc1788d81078ca3591a1dfb20 -->
+
+## 2026-12-21T02:26:50.423Z — Push to refs/heads/tia/analysis-detail-workspace: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ad00f541de50` TIA: type persisted analysis provenance and scoped read errors
+
+<!-- activity-event:push:ad00f541de50f74f938a6d6152802bcf948776b7 -->

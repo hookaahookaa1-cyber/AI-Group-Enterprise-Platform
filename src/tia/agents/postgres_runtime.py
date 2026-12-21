@@ -220,7 +220,9 @@ def build_postgres_tia_agent_runtime(
     incident, notification and workforce stores must share the exact caller-owned
     psycopg connection. The projector and its service objects are caller-composed
     so severity, recipient queue, context verification and scoped authorization
-    remain explicit. The runtime remains NON_ACTIVATABLE.
+    remain explicit. When the runner is injected, the managed loop must pass the
+    exact registered virtual-agent worker_id to every worker.run_once call; an
+    omitted identity fails closed. The runtime remains NON_ACTIVATABLE.
 
     All persistence participants must share the exact caller-owned psycopg
     connection. The capability repository and Foundation workforce port are

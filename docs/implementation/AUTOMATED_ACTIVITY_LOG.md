@@ -24554,3 +24554,11 @@
 - Merge commit: 795ed368773bcfdaf6c038809a630be788fa3b59
 
 <!-- activity-event:pull_request:synchronize:5959293351:01655724c361fd65797e809f40e2752afa2f663c -->
+
+## 2026-12-21T19:34:49.764Z — Push to refs/heads/feat/tia-d03-authorized-fetch-context-v1: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `01655724c361` fix(tia): require exact D03 source mode and rate metadata for transport authority
+
+<!-- activity-event:push:01655724c361fd65797e809f40e2752afa2f663c -->

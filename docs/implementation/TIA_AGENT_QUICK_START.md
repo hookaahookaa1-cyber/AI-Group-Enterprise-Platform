@@ -300,3 +300,13 @@ Record exact branch, commit, changed paths, PR/issue, exact-head workflow run ID
 - If factory construction fails before returning a runtime, cleanup of partially acquired resources belongs to that factory. The runner cannot close an object it never received. A returned managed runtime must close only resources it owns; do not add a fake `close()` to the caller-owned `PostgreSQLTIAAgentRuntime`.
 - No production factory, schema, migration, role, credential, policy, scheduler or activation was added. W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; #1358/#455 OPEN / GATED; full PostgreSQL Agent Runtime NON_ACTIVATABLE.
 - Next: continue bounded, non-activating lifecycle/failure evidence. Do not proceed to concrete production factory wiring before trusted Foundation identity, complete participant graph, accepted EC-08/RLS contracts, and explicit connection/pool ownership are proven and gated approvals exist.
+
+
+
+## Latest worker shutdown hardening — PR #1885 (21 December 2026)
+
+- PR #1885 merged as `826567f1a6e8bf3d12b7438a9294d7c93ba479b1`.
+- If worker batch execution or cancellation is already failing and managed-runtime `close()` raises an ordinary exception, the runner logs the cleanup failure and preserves the original batch exception/`CancelledError`. If shutdown is otherwise normal, cleanup-only failure still propagates.
+- Exact-head Portable Runtime (including lifecycle tests and OCI build), TIA Agent Runtime Tests, Enterprise Batch Acceptance, DB2-L AST Census, W1 D05 AST Census and Project Activity Ledger all succeeded.
+- This does not prove resource release when `close()` fails. The owner/supervisor must still treat cleanup failure as an operational fault. No production factory or PostgreSQL/Foundation connection ownership was introduced.
+- Next: add focused evidence that cleanup-only failure remains visible; keep all runtime composition, DB role, EC-08, relay scheduling and activation gates unchanged. W0 ACTIVE; W1 OPEN/BLOCKING W2; #1358/#455 OPEN/GATED; full PostgreSQL Agent Runtime NON_ACTIVATABLE.

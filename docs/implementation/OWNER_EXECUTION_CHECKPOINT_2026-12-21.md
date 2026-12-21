@@ -433,3 +433,13 @@ Use separate labels: Designed / Implemented / Tested / Merged / Operationally Ac
 - The twelve business-domain PG counterparts have uneven conformance evidence; dedicated PostgreSQL test modules were not identified for every offers/evidence/outreach/company/reporting/verification/risk repository. This is a coverage-verification gap, not a claim that implementations are defective.
 - Next bounded work: consolidated disposable-PostgreSQL repository conformance across the twelve domain repositories, reusing existing ports/codecs/migrations. Do not create duplicate adapters.
 - Complete dynamic/reflection/external-factory/deployment reachability, transaction-owner acceptance, EC-08 ToolBroker audit, Foundation/W1, hosted DB3 recovery and production gates remain open. #521, #1358, #455, #417 and #510 remain OPEN / GATED. Runtime remains NON_ACTIVATABLE.
+
+
+## 41. PR #1862 merged — complete direct-SQLite inventory — 21 December 2026
+
+- **PR #1862 merged** as `8c3fed02c5c29c4897842d576df6f3e9c4c25fd6`.
+- Added `docs/implementation/TIA_DB2L_COMPLETE_DIRECT_SQLITE_CONSUMER_INVENTORY_2026-12-21.md`, a bounded direct-import census of 21 `src/tia/` modules: 12 business-domain repositories and nine Agent/Runtime/tool-execution consumers.
+- Corrected the earlier eight-module Agent/Runtime subset by including `src/tia/discovery/tool_adapter.py` and its PostgreSQL adapter/test evidence. All 21 rows have a PostgreSQL counterpart in source; parity and test coverage remain uneven, particularly across business-domain repositories.
+- Updated the direct-SQLite classification, DB2-L current-main reconciliation, Master Execution Plan and Quick Start. Issue #1358 received a factual progress comment; it remains OPEN.
+- Exact-head Final Enterprise Batch Acceptance run `50822972302`: SUCCESS. Project Activity Ledger PR run `50822972157` and push run `50822947412`: SUCCESS. This increment was documentation/inventory only; no code/schema/runtime behavior changed.
+- **Next:** consolidated disposable-PostgreSQL conformance tests for the twelve existing business-domain repositories, reusing current adapters/ports/codecs/migrations. Full Agent Runtime, EC-08, W1/#521, DB2-L/#1358, production/#455, model routing/#417 and Group engine/#510 remain gated. No production activation or cutover is authorized.

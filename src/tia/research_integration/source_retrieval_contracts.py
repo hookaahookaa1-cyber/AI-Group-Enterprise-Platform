@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from enum import StrEnum
-from urllib.parse import urlsplit
+from urllib.parse import unquote, urlsplit
 
 from group_foundation.models import Scope
 from group_operating_systems.research.retrieval_policy import (
@@ -137,8 +137,13 @@ class AuthorizedHTTPRetrieval:
         parsed_origin = _origin(self.origin)
         if parsed_origin is None or self.origin.rstrip("/") != self.origin:
             raise ValueError("authorized retrieval origin must be a canonical HTTPS origin")
-        if not self.path_prefix.startswith("/") or "?" in self.path_prefix or "#" in self.path_prefix:
-            raise ValueError("authorized retrieval path boundary must be an absolute path")
+        if (
+            not self.path_prefix.startswith("/") or "?" in self.path_prefix or "#" in self.path_prefix
+            or "\\\\" in self.path_prefix
+            or any(ord(char) < 32 or ord(char) == 127 for char in self.path_prefix)
+            or any(token in self.path_prefix.lower() for token in ("%2f", "%5c", "%2e"))
+        ):
+            raise ValueError("authorized retrieval path boundary must be a normalized absolute path")
         if any(part in {".", ".."} for part in self.path_prefix.split("/")):
             raise ValueError("authorized retrieval path boundary cannot contain dot segments")
         if (
@@ -224,10 +229,14 @@ class AuthorizedHTTPRetrieval:
             path = parsed.path or "/"
         except (TypeError, ValueError):
             return False
-        prefix = self.path_prefix.rstrip("/") or "/"
+        normalized_path = _normalized_authorized_path(path)
+        normalized_prefix = _normalized_authorized_path(self.path_prefix)
+        if normalized_path is None or normalized_prefix is None:
+            return False
+        prefix = normalized_prefix.rstrip("/") or "/"
         return (
             candidate_origin == _origin(self.origin)
-            and (path == prefix or path.startswith(prefix.rstrip("/") + "/"))
+            and (normalized_path == prefix or normalized_path.startswith(prefix.rstrip("/") + "/"))
             and parsed.scheme == "https"
             and parsed.query == ""
             and parsed.fragment == ""
@@ -280,6 +289,23 @@ def build_authorized_http_retrieval(
         max_requests_per_minute=profile.MAX_REQUESTS_PER_MINUTE,
         allowed_content_types=profile.ALLOWED_CONTENT_TYPES,
     )
+
+
+def _normalized_authorized_path(path: str) -> str | None:
+    if not isinstance(path, str) or not path.startswith("/") or "\\" in path:
+        return None
+    try:
+        decoded = unquote(path, errors="strict")
+    except (UnicodeDecodeError, ValueError):
+        return None
+    if (
+        "\\" in decoded or "%" in decoded
+        or any(ord(char) < 32 or ord(char) == 127 for char in decoded)
+        or decoded.count("/") != path.count("/")
+        or any(segment in {".", ".."} for segment in decoded.split("/"))
+    ):
+        return None
+    return decoded
 
 
 @dataclass(frozen=True, slots=True)

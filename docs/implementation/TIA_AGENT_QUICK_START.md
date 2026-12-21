@@ -13,16 +13,15 @@
 
 **Do not restart a full project audit by default.** Do not read every architecture, department, source register, historical checkpoint or the full activity log unless the task depends on it, a conflict is found, or live evidence shows the checkpoint is stale/incomplete. Expand the review only to the smallest set of sources needed to resolve the actual dependency.
 
-## Current continuation snapshot — 21 December 2026 (PR #1818)
+## Current continuation delta — after PR #1861 and DB2-L inventory expansion (21 December 2026)
 
-- Current code baseline at checkpoint: `f17c0d3c9acca762ac7a27f46270775a0935ae10`; canonical handoff: [Owner Execution Checkpoint 2026-12-21](docs/implementation/OWNER_EXECUTION_CHECKPOINT_2026-12-21.md).
-- PRs #1815–#1818 are merged. Latest PR #1818 (`f17c0d3c9acca762ac7a27f46270775a0935ae10`) proves the target-bound adapter's PostgreSQL usage-guard lifecycle for pre-entry reservation release and ambiguous `OUTCOME_UNCERTAIN`.
-- PR #1817 adds provider-neutral `ModelUsageGuard`; the routed executor accepts PostgreSQL guard + PostgreSQL invocation ledger only when both share the exact same connection object. This removes a concrete SQLite type blocker but does not create a PostgreSQL Agent Runtime.
-- D03 grant revocation and encoded path traversal denial are covered by merged PRs #1815/#1816.
-- Backend remains NOT operationally accepted as a complete PostgreSQL Agent Runtime: `build_tia_agent_runtime` is still SQLite-bound; D03 persistence remains SQLite-backed; concrete production Foundation/TIA API/worker composition, shared transaction ownership and audit recovery remain unproven.
-- Open blockers: #510, #521, #1358, #455, #417. #521 and #1358 are the immediate shared Foundation / TIA runtime dependencies; #455 remains gated.
-- Next: refresh the DB2-L Agent Runtime composition matrix, PostgreSQL participant transaction-owner matrix and WP5 storage/audit inventory against current source; inventory direct SQLite consumers; then implement only the next dependency-safe PostgreSQL runtime slice.
-- Continue backend/AI Group integration; do not prioritize dashboard polish. No live retrieval/provider transfer, credentials, paid usage, production permission activation, deployment or production release is authorized.
+- Current verified main at resume: `8939e86df3b80dcb9d2f6366497aaf257b179602` (refresh live main before acting).
+- PRs #1860/#1861 merged: current-main DB2-L runtime reconciliation and Owner checkpoint refresh.
+- PR #1861's checkpoint append records the bounded PostgreSQL model-only runtime as IMPLEMENTED / TESTED, while the full #1358 Agent Runtime remains NOT ACCEPTED and NON_ACTIVATABLE.
+- The expanded direct-SQLite scan identifies 21 modules under `src/tia/`: 12 business-domain repositories and nine Agent/Runtime/tool-execution modules. The earlier eight-module Agent inventory omitted `src/tia/discovery/tool_adapter.py`. See `TIA_DB2L_COMPLETE_DIRECT_SQLITE_CONSUMER_INVENTORY_2026-12-21.md` for the row-by-row mapping and coverage limits.
+- PostgreSQL counterparts exist for all 21 modules, but test/conformance coverage is uneven across the business-domain repositories. Next bounded work is a consolidated disposable-PostgreSQL conformance package for the twelve existing domain adapters.
+- Open gates: W1/#521, DB2-L/#1358, production/#455, model routing/#417, AI Group engine/#510. EC-08 ToolBroker typed audit remains blocked on D01/D04/D05 and Foundation/Architecture-Security acceptance.
+- No live provider, paid usage, credentials, production worker/scheduler, external data transfer, ToolBroker effectful activation, deployment or cutover is authorized. Continue backend work; do not prioritize dashboard polish.
 
 
 ## 2. Mission and outcome

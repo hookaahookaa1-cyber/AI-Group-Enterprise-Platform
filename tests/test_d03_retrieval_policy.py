@@ -1,7 +1,6 @@
 """Conformance tests for D03 source-specific retrieval authorization."""
 import unittest
 from dataclasses import replace
-from dataclasses import replace
 
 from group_foundation.models import Scope
 from group_operating_systems.research.retrieval_policy import (

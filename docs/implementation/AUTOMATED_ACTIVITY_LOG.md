@@ -24979,3 +24979,14 @@
 - `8ac69aac5f5c` test(tia): authorize exact D03 approved-source policy read in Postgres journey
 
 <!-- activity-event:push:8ac69aac5f5c7cea1c123f37ff08a264d85c22c8 -->
+
+## 2026-12-21T19:40:06.920Z — PR #1897 synchronize: feat(tia): bind D03 grants to bounded website transport
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 8ac69aac5f5c7cea1c123f37ff08a264d85c22c8
+- Base: main
+- Merged: false
+- Merge commit: c71bbfaadbd1cd6d52e88b01d5eb2412dcdece83
+
+<!-- activity-event:pull_request:synchronize:5959421829:8ac69aac5f5c7cea1c123f37ff08a264d85c22c8 -->

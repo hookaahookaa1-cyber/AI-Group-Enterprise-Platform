@@ -472,3 +472,4 @@ All three PRs changed tests only; associated Final Enterprise Batch Acceptance, 
 These tests characterize specific TIA-owned PostgreSQL transaction recovery paths. They do not establish Foundation destination delivery, independent witness durability, complete cross-store transaction acceptance, production RLS isolation, complete PostgreSQL Agent Runtime composition or operational acceptance.
 
 **Execution boundary unchanged:** W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING W2; DB2-L #1358 and TIA production #455 remain OPEN / GATED; full PostgreSQL Agent Runtime remains NON_ACTIVATABLE. Continue the bounded DB2-L transaction/connection ownership and operational-recovery review. Keep EC-08 typed audit and the RLS runtime-role contract behind their explicit Architecture/Security and Foundation gates.
+undefined

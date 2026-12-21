@@ -169,6 +169,8 @@ class TIARequestToReportAcceptanceTests(unittest.TestCase):
         )
         website_fetcher = PinnedWebsiteHTTPFetcher(
             resolver=lambda _host: ("93.184.216.34",),
+            automated_retrieval_enabled=True,
+            activated_source_ids={"SRC-OP-ACCEPT-001"},
         )
         website_fetcher._request_once = lambda url, ip, *, deadline: (
             200, {"content-type": "text/html"}, b"<html>supplier</html>",

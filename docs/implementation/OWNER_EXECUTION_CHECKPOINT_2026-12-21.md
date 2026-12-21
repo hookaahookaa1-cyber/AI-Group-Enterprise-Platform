@@ -595,3 +595,16 @@ Use separate labels: Designed / Implemented / Tested / Merged / Operationally Ac
 - Test-only; no runtime source, schema, migration, credentials, roles, policies, scheduler, provider, deployment or activation behavior changed.
 - W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 and TIA Production #455 OPEN / GATED; full PostgreSQL Agent Runtime NON_ACTIVATABLE.
 - Next: continue non-activating failure-boundary review. Keep factory construction cleanup owned by the factory until it successfully returns a managed runtime; do not add a nominal `close()` to the caller-owned PostgreSQL composition or infer production factory readiness.
+
+
+
+## 57. PR #1885 merged — preserve primary worker failure when cleanup fails — 21 December 2026
+
+- **PR #1885 merged** as `826567f1a6e8bf3d12b7438a9294d7c93ba479b1`.
+- Corrected `run_worker_loop` cleanup precedence: when batch execution or task cancellation is already failing, a secondary ordinary exception from managed-runtime `close()` is logged and does not replace the primary exception. If the loop exits normally, a `close()` failure still propagates.
+- Added failure-injection tests for batch exception + cleanup exception and `CancelledError` + cleanup exception.
+- Exact-head commit `aaaffee2ff65bd317c2bdc75630e703be31cfabd`: TIA Portable Runtime SUCCESS (including lifecycle tests and OCI build); TIA Agent Runtime Tests SUCCESS; Final Enterprise Batch Acceptance SUCCESS; TIA DB2-L AST Census SUCCESS; W1 D05 AST Audit Producer Census SUCCESS; Project Activity Ledger SUCCESS.
+- This preserves the primary failure signal and logs secondary cleanup failure; it does not guarantee that a failed `close()` released resources. Operational escalation/forced process termination and resource-owner recovery remain separate concerns.
+- Bounded runner lifecycle change only. No concrete PostgreSQL factory, connection ownership, schema, migration, credential, role, policy, scheduler, provider or activation behavior changed.
+- W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 and TIA Production #455 OPEN / GATED; full PostgreSQL Agent Runtime NON_ACTIVATABLE.
+- Next: continue bounded worker shutdown/recovery review; explicitly test that a cleanup-only failure remains visible and do not infer resource release merely because cleanup was attempted.

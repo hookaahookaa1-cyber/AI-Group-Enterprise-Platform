@@ -1370,3 +1370,39 @@ PR #1912 is closed/merged. The `main` branch was independently fetched and confi
 - No source activation, live external HTTP, paid provider, credential change, deployment or production release occurred.
 
 W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 and TIA Production #455 OPEN / GATED; Full PostgreSQL Agent Runtime NON-ACTIVATABLE.
+
+
+## 69. PR #1914 merged — reconciliation incident projection recovery — 22 December 2026
+
+### Merge and exact-head validation
+
+- **PR #1914** (restart-safe reconciliation incident projection recovery) merged by squash as `e8d3cbf8607b215255f879c6a598d8ce149e1be1`.
+- Verified `main` HEAD equals the merge commit above; PR state is CLOSED / MERGED.
+- Final PR head: `4ce176a1af44fc0307684cf92c0f0e572fa3c30d`.
+- All six exact-head checks succeeded: Final Enterprise Batch Acceptance, TIA Agent Runtime, append-event / Project Activity Ledger, W1 D05 Census, DB2-L Census, and PostgreSQL Conformance.
+- Post-merge push-run inspection returned Project Activity Ledger run `50914401846` as QUEUED; no post-merge acceptance result is claimed from that run.
+
+### Delivered behavior
+
+- Adds `TIAIncidentProjectionRecoveryWorker`, which reads existing OPEN standard reconciliation cases for one exact Group/Company/Business scope and replays the existing Foundation-authenticated incident projector.
+- Resolves a fresh execution context for every case, delegates authentication and exact incident/read/notification permissions to `FoundationTIAIncidentProjectionInvoker`, and relies on existing stable incident/notification source identity for idempotent replay.
+- Failed cases remain OPEN and are eligible for the next scan; the worker does not create a second queue or mutable processed marker. Cancellation propagates. Usage-overrun cases are skipped and retain their separate approval/projection path.
+- This is a worker component only. It adds no scheduler, live context resolver, scope enumerator, runtime composition, persistence migration, deployment or activation.
+
+### Runtime lifecycle source audit and next dependency
+
+- The repository already has a portable lifecycle in `src/tia/agents/worker_runner.py`: configured factory, bounded `worker.run_once` batches, polling interval, SIGTERM/SIGINT stop handling and managed-runtime cleanup. `TIAAgentTaskWorker` explicitly leaves scheduling/process lifecycle to its caller. **Do not create a second scheduler or daemon**; the recovery pass should ultimately share this existing lifecycle.
+- No concrete non-test `AI_GROUP_TIA_WORKER_FACTORY`, trusted incident-projection context resolver, or Foundation-authorized Business-scope enumerator was found in the inspected source. The PostgreSQL runtime composition remains model-only / NON_ACTIVATABLE and does not compose the incident projector or recovery worker.
+- A concrete resolver cannot safely be inferred from the current case shape for policy-bound tasks: `ReconciliationCase` stores task ID and executor role but not the exact worker/attempt provenance; `FoundationTIAIncidentProjectionInvoker` requires a verified exact worker identity for policy-bound tasks. The provider adapter creates cases from the execution context but currently does not persist that worker/attempt identity. Do not synthesize it from a role or a mutable task's latest attempt without proving exact binding to the ambiguous invocation.
+- The recovery worker requires one exact scope per scan. The current Foundation workload-authorization port checks permissions for a supplied scope but does not enumerate the exact Business scopes authorized for a recovery principal. Do not enumerate every tenant from the reconciliation database and treat that as authorization.
+- PostgreSQL reconciliation `list_open(scope=...)` returns both standard reconciliation and usage-overrun cases; the worker correctly skips non-standard cases. Preserve this distinction.
+
+### Approved-under-delegation disposition and next implementation package
+
+1. Reuse the existing portable worker loop and its shutdown/cleanup contract; no parallel scheduler, queue or daemon.
+2. Before composition, bind each standard reconciliation case immutably to its originating execution identity: exact role plus the exact policy-bound worker and attempt when applicable. Update SQLite reference and PostgreSQL persistence consistently, with legacy/missing identity failing closed for policy-bound replay.
+3. Add an injected, trusted scope provider that yields only exact active Business scopes authorized for this recovery workload; do not infer authority from database visibility.
+4. Implement the context resolver from the immutable case/task binding, verify exact task/role/scope and worker identity, and reauthenticate immediately through Foundation for each replay.
+5. Compose the recovery pass into the existing worker lifecycle after the normal bounded task batch; test crash/restart, cancellation, repeated scans, wrong-scope denial, missing identity, and notification-failure replay. Keep PostgreSQL incident/inbox durability and cross-store outbox as separate acceptance gates.
+
+No source activation, live external HTTP, paid provider, credential change, deployment or production release occurred. W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 and TIA Production #455 OPEN / GATED; Full PostgreSQL Agent Runtime NON-ACTIVATABLE.

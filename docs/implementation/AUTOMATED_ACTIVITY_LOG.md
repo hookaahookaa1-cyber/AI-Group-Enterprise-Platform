@@ -25760,3 +25760,11 @@
 - `0d1a1201a4e3` test(d03): bind synthetic retrieval grants to policy verification receipt
 
 <!-- activity-event:push:0d1a1201a4e3f16520c6b73373075b5a6231b5e7 -->
+
+## 2026-12-21T20:53:09.223Z — Push to refs/heads/feat/d03-typed-source-policy-attestation-v1: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ac7eb633d0fb` test(d03): assert persisted grants retain policy receipt provenance
+
+<!-- activity-event:push:ac7eb633d0fb805f22a345e691e88bd89d517792 -->

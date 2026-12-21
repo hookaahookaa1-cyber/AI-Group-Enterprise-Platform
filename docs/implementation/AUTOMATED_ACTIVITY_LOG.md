@@ -25066,3 +25066,11 @@
 - `c77a0271bd84` feat(tia): require explicit source activation before automated HTTP
 
 <!-- activity-event:push:c77a0271bd84a00997f558a594dbd5f82e6e0c8f -->
+
+## 2026-12-21T19:43:23.382Z — Push to refs/heads/feat/tia-d03-explicit-source-activation-gate: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `8968939a2880` fix(tia): close unauthenticated direct HTTP fetch bypass
+
+<!-- activity-event:push:8968939a2880eb795caf43255e74e3a9ff37256a -->

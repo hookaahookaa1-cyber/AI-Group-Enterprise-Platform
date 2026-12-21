@@ -165,3 +165,14 @@ PR #1892 merged as `946fdcea04a3bfd91f35866a597c93ba1b300e1b`. Test-only Postgre
 Exact-head checks all succeeded: Final Enterprise Batch Acceptance `50864664925`, Project Activity Ledger `50864664904`, TIA DB2-L AST Census `50864664983`, and TIA PostgreSQL Persistence Conformance `50864664884`.
 
 **Evidence boundary:** the revalidator is synthetic test infrastructure, not the authoritative Foundation approval registry/verifier or production identity proof. This does not establish EC-08 typed audit acceptance, independent failure domains, backup/restore/RPO/RTO or production settlement readiness. No production behavior, schema, migration, role, RLS, policy, credential, provider, scheduler or activation change. Section 4.1 remains OPEN; #1358 remains OPEN/GATED; full runtime remains NON-ACTIVATABLE.
+
+
+## Addendum — PR #1893 COMMIT acknowledgement-loss conformance (21 December 2026)
+
+PR #1893 merged as `7e6da543995f360bed69830eb3983c91fc15c737`. Test-only coverage forces COMMIT acknowledgement loss during PostgreSQL usage-overrun settlement, verifies atomic committed state across reservation, invocation and overrun case plus exactly one TIA source outbox event, and verifies same-approval/actor retry confirms the result without repeated revalidation or duplicate event.
+
+Exact-head checks all succeeded: TIA DB2-L AST Census `50866329028`; Project Activity Ledger `50866328879`; Final Enterprise Batch Acceptance `50866328928`; TIA PostgreSQL Persistence Conformance `50866328971`.
+
+Evidence remains synthetic exact-connection revalidator conformance only. It does not prove Foundation destination delivery, independent witness durability, EC-08 typed audit acceptance, production approval identity or production relay operation. No production runtime, schema, role, RLS, policy, credential, provider, scheduler, deployment or activation change. Section 4.1 remains OPEN; #1358/#455 remain OPEN/GATED; full runtime remains NON-ACTIVATABLE.
+
+**Execution direction:** prioritize end-to-end MVP integration and operational blockers over further isolated conformance additions. Required next tracks are the real Foundation identity/audit/destination-delivery contract, Architecture/Security RLS and runtime-role decisions, and externally owned worker-factory/resource lifecycle. No speculative implementation or activation before its explicit gates are satisfied.

@@ -127,3 +127,11 @@ A separate security/operational gap now takes priority over further repository t
 ## 9. RLS/runtime-role characterization update — PR #1869
 
 A disposable PostgreSQL test now confirms default-deny behavior for a temporary NOLOGIN non-owner role with explicit table privileges when RLS is enabled and no policy exists. It confirms zero row visibility, zero UPDATE/DELETE effects, rejected INSERT and owner visibility. Exact-head PostgreSQL Persistence Conformance 50831085802 passed. This is not application-role or tenant-policy acceptance; see TIA_DB2L_POSTGRES_RLS_RUNTIME_ROLE_ACCEPTANCE_GAP_2026-12-21.md.
+
+## 10. PR #1872 RLS characterization follow-up — 21 December 2026
+
+- PR #1872 expanded the RLS default-deny test in `tests/test_tia_postgres_migrations.py` from one TIA business table to all thirteen RLS-enabled TIA business tables.
+- Each table receives one synthetic owner-seeded row. A temporary NOLOGIN non-owner role with explicit table privileges is then denied SELECT visibility, UPDATE, DELETE and INSERT across all thirteen; catalog assertions confirm RLS enabled and zero row policies. The test confirms owner visibility and removes temporary grants/role.
+- Exact-head PostgreSQL Persistence Conformance `50833929423`: **584 passed**. Final Enterprise Batch Acceptance `50833929653`, DB2-L AST Census `50833929827`, and Project Activity Ledger `50833929594` / `50833884033`: SUCCESS.
+- PR #1872 merged as `371f9e897f0cd9e5e750b53b69e56a76a5e3e935`. This remains default-deny semantic characterization only; no app-role/tenant policy was selected and no production behavior changed.
+- Existing repository-level conformance coverage remains eleven shared SQLite/PostgreSQL suites across twelve business-domain modules. RLS runtime-role acceptance is a separate Architecture/Security gate.

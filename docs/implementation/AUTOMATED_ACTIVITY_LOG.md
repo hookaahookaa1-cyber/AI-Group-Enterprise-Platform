@@ -23454,3 +23454,13 @@
 - Merge commit: 904e42ec33258ccda6160a3185170b91a2d4560c
 
 <!-- activity-event:pull_request:closed:5957799555:12b33d92e642d9cbd1a2d9f76b51adf2ee84c77d -->
+
+## 2026-12-21T18:00:27.343Z — Issue #1358 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/1358#issuecomment-7921651558
+- First line: DB2-L outer worker-factory resource ownership audit completed (21 Dec 2026), documented in PR #1891 (merged as `904e42ec33258ccda6160a3185170b91a2d4560c`). Bounded source review confirms `worker_runner.main` calls a synchronous configured f
+
+<!-- activity-event:comment:7921651558 -->

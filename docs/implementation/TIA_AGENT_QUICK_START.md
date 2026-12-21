@@ -342,3 +342,13 @@ Record exact branch, commit, changed paths, PR/issue, exact-head workflow run ID
 - Future contract: register cleanup immediately per acquisition; reverse-order unwind on construction failure; distinguish pool close from connection check-in; preserve primary error/cancellation; transfer ownership once to a managed wrapper whose close releases only its own resources.
 - No speculative factory/helper or runtime/security change was added. W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; #1358/#455 OPEN / GATED; full PostgreSQL Agent Runtime NON-ACTIVATABLE.
 - Resume from Owner checkpoint Section 60 and the DB2-L transaction ownership review addendum. Do not implement the concrete factory until the required Foundation and Architecture/Security contracts are accepted.
+
+
+## Latest PostgreSQL usage-overrun settlement evidence — PR #1892 (21 December 2026)
+
+- PR #1892 merged as `946fdcea04a3bfd91f35866a597c93ba1b300e1b`.
+- PostgreSQL conformance tests cover positive atomic overrun settlement, exact-approval/actor idempotent retry, and fail-closed behavior when live approval revalidation rejects.
+- Exact-head Final Enterprise Batch Acceptance, Project Activity Ledger, TIA DB2-L AST Census and TIA PostgreSQL Persistence Conformance all succeeded.
+- The approval revalidator is a synthetic test double. This is TIA transaction evidence, not proof of Foundation's authoritative approval verifier, production identity, EC-08 typed audit or production readiness.
+- No production behavior/schema/role/RLS/policy/credential/provider/scheduler/deployment/activation change. W0 ACTIVE; W1 OPEN/BLOCKING W2; #1358/#455 OPEN/GATED; full PostgreSQL Agent Runtime NON_ACTIVATABLE.
+- Resume from Owner checkpoint Section 61 and the DB2-L review addendum. Continue only source-grounded, non-activating tests while Foundation identity/audit and Architecture/Security RLS decisions remain gated.

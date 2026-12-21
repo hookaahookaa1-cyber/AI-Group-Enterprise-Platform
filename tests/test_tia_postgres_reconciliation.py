@@ -186,10 +186,11 @@ class PostgreSQLTIAReconciliationTests(unittest.TestCase):
         case = self.standard_case(reservation)
         self.store.create_open(case)
         evidence = self.evidence(ReconciliationAction.SETTLE_CONFIRMED_RESULT)
+        uncertain_connection = CommitAckLossConnection(self.connection)
         uncertain_store = PostgreSQLTIAReconciliationStore(
-            CommitAckLossConnection(self.connection),
-            invocation_ledger=self.ledger,
-            usage_guard=self.guard,
+            uncertain_connection,
+            invocation_ledger=PostgreSQLTIAToolInvocationLedger(uncertain_connection),
+            usage_guard=PostgreSQLProviderUsageGuard(uncertain_connection),
         )
 
         with self.assertRaisesRegex(ConnectionError, "COMMIT acknowledgement"):

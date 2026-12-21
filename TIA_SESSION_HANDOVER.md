@@ -1244,3 +1244,19 @@ D03 remains the source-policy/grant authority through its application service. I
 Automated retrieval remains disabled by default; the PostgreSQL composition requires an explicitly supplied PostgreSQL shared limiter, global enablement and a source-ID allowlist. No source was activated, no external HTTP was used, and no production migration, credential, deployment or activation was performed.
 
 Next: continue the end-to-end D03-to-TIA authorization/policy evidence review and close only demonstrated gaps. Runtime-role RLS, production composition, source-specific approval/security review and explicit activation remain separate gates. W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 and TIA Production #455 OPEN / GATED; Full PostgreSQL Agent Runtime NON-ACTIVATABLE.
+
+
+## D03 source-policy verifier regression closure — PR #1902 (21 December 2026)
+
+PR #1902 merged to main as `d4f18d8dda85a98cea376ef88c9210a7d3cdb7e6`. The D03 Research Integration Contract Tests passed: 202 tests, including the new source-policy verifier lifecycle cases. Final Enterprise Batch Acceptance and TIA DB2-L AST Census also succeeded; Project Activity Ledger succeeded. The main branch was verified at the merge commit. No post-merge push workflow runs were returned at verification time.
+
+The grant-creation path already required a callable `source_policy_verifier.verify_source_policy` and revalidated the exact source locator, terms, license, access policy, robots policy, permitted use and retrieval mode before persisting a retrieval grant. The earlier lifecycle test used `object()` as that dependency, which did not exercise the actual contract. PR #1902 corrected the fixture with a deterministic synthetic verifier and added explicit tests that:
+- all exact source-policy inputs are passed to the verifier;
+- a negative verifier result denies grant persistence; and
+- a missing verifier contract fails closed.
+
+This closes the test-fixture gap, not the operational implementation gap: the repository search found no concrete production `SourcePolicyVerifier` implementation (only the injected service port and test doubles). A production deployment must supply a trusted verifier implementation; the D03 service correctly denies grant creation when it is missing. Do not treat synthetic verifier tests as real terms/license/robots validation.
+
+No source was activated, no live policy documents or external HTTP were accessed, and no production deployment or schema migration occurred. Existing statuses remain unchanged: W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 and TIA Production #455 OPEN / GATED; Full PostgreSQL Agent Runtime NON-ACTIVATABLE.
+
+Next engineering focus: define and integrate the production-grade source-policy verification port/evidence contract (including provenance, freshness, scope and independent review) without weakening the fail-closed behavior. It must remain synthetic/local in tests until separately approved for any live source verification.

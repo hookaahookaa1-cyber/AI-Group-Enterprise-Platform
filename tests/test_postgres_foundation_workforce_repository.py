@@ -1945,6 +1945,10 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
         d03_service.create_source_retrieval_grant(
             context, grant, correlation_id="tia-postgres-journey-grant-create",
         )
+        self.assertEqual(
+            "research.source.retrieval_grant.created",
+            d03_audit_events[-1]["action"],
+        )
 
         project_links = PostgreSQLResearchProjectLinkRepository(self.connection)
         composition = build_postgres_tia_composition(
@@ -2066,6 +2070,10 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
             source_version=1,
         )
         self.assertTrue(evidence)
+        self.assertIn(
+            "research.source.retrieval_grant.read",
+            {event["action"] for event in d03_audit_events},
+        )
         assert_connection_idle("after website evidence capture")
         legal_evidence = next(item for item in evidence if item.claim_key == "legal_identity")
         export_evidence = next(item for item in evidence if item.claim_key == "export_activity")

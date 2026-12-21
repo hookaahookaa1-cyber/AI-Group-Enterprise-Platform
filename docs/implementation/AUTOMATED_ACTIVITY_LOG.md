@@ -25469,3 +25469,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5960475748:1176c212c6c7715e5beba1b8db99a29fa59c4edd -->
+
+## 2026-12-21T20:40:38.429Z — Push to refs/heads/feat/tia-shared-retrieval-limiter-v1: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `7a732362db91` fix(tia): strictly validate in-memory retrieval limit types
+
+<!-- activity-event:push:7a732362db91fab094ba8f66573c86723f1fd12a -->

@@ -176,3 +176,12 @@ Exact-head checks all succeeded: TIA DB2-L AST Census `50866329028`; Project Act
 Evidence remains synthetic exact-connection revalidator conformance only. It does not prove Foundation destination delivery, independent witness durability, EC-08 typed audit acceptance, production approval identity or production relay operation. No production runtime, schema, role, RLS, policy, credential, provider, scheduler, deployment or activation change. Section 4.1 remains OPEN; #1358/#455 remain OPEN/GATED; full runtime remains NON-ACTIVATABLE.
 
 **Execution direction:** prioritize end-to-end MVP integration and operational blockers over further isolated conformance additions. Required next tracks are the real Foundation identity/audit/destination-delivery contract, Architecture/Security RLS and runtime-role decisions, and externally owned worker-factory/resource lifecycle. No speculative implementation or activation before its explicit gates are satisfied.
+
+
+## Addendum — EC-08 ToolBroker typed-audit integration blocker (21 December 2026)
+
+Current-main review confirms `FoundationRegistryToolAuditSink` still uses legacy `append_audit`, allocates a fresh UUID on each call, collapses exact scope into one `scope_key`, stores metadata in free-form `reason`, and returns no typed append receipt or exact read-back. `FoundationAuditAppendPort` exists as a provider-neutral contract, but the current PostgreSQL Foundation audit store does not implement it; the SQLite reference adapter's separate table is not the authoritative PostgreSQL audit store.
+
+The EC-08 D05 decision classifies `tia.tool.invoke` and identifies the ToolBroker role-ID versus application employee-ID actor distinction, but does not select the producer's stable event identity/preimage, immutable projection, actor binding or cross-domain transaction mapping. The existing typed-port gap review explicitly bars a speculative adapter/parallel table before producer-specific D02, D04, D01 and Foundation/Architecture-Security acceptance.
+
+The proposed dependency order is recorded on #521 comment `7922422037`: D02 producer identity/projection and typed API mapping; D04 minimization/provenance/retention; D01 UNKNOWN/CONFLICT hold and quarantine; D05 actor/scope attribution; Foundation + Architecture/Security authoritative PostgreSQL store, exact primary lookup and UoW ownership; then one integrated adapter + TIA sink migration with PostgreSQL failure/recovery conformance. No source/schema/runtime change was made. W1 remains OPEN/BLOCKING W2; #1358/#455 remain OPEN/GATED.

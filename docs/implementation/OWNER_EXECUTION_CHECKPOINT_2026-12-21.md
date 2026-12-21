@@ -1,9 +1,9 @@
 # TIA Owner Execution Checkpoint — 21 December 2026
 
-**Snapshot:** 21 December 2026, refreshed after PR #1840 PostgreSQL worker lifecycle integration  
+**Snapshot:** 21 December 2026, refreshed after PR #1842 routed-model PostgreSQL integration  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
 **Default branch:** `main`  
-**Verified main HEAD:** `f3ec4a9089dacbbc334c889444955ecdc051820c`  
+**Verified main HEAD:** `f4d674a820f8daeff4c524e6cc8e5b4acb69f5ae`  
 **Authority:** TIA-DEC-2026-12-20-02; TIA-DEC-2026-12-10-01; TIA-DEC-2026-12-20-04; DEC-AUTH-001..004 and other applicable Owner decisions.
 
 ## 1. Resume here first
@@ -295,4 +295,16 @@ Use separate labels: Designed / Implemented / Tested / Merged / Operationally Ac
 - No real credential, live model/provider, external side effect, ToolBroker or production worker loop is used. Runtime remains `NON_ACTIVATABLE`.
 - Exact-head checks all succeeded: TIA PostgreSQL Persistence Conformance `50814437016`; Final Enterprise Batch Acceptance `50814437205`; TIA DB2-L AST Census `50814436864`; Project Activity Ledger `50814436822`.
 - The first integration run exposed a test assertion that expected IDLE before the caller committed a read transaction; the test now explicitly commits its caller-owned read Unit-of-Work and then asserts IDLE. The successful exact-head run includes this correction.
-- **Next safe step:** add a synthetic routed-model integration path that exercises actual PostgreSQL model invocation lifecycle and Business-scoped usage reservation/outbox creation within the composed worker, without contacting any live provider. Keep relay delivery separately opt-in and no production activation. EC-08 ToolBroker audit remains blocked pending its cross-domain gates.
+- **Next safe step:** strengthen failure/recovery coverage for the composed routed-model path (reservation failure, pre-entry release, ambiguous provider outcome, and outbox delivery/reconciliation) using synthetic adapters and no live provider. Keep relay delivery separately opt-in and no production activation. EC-08 ToolBroker audit remains blocked pending its cross-domain gates.
+
+
+## 27. PR #1842 merged — synthetic routed-model and usage lifecycle integration — 21 December 2026
+
+- **PR #1842 merged** as `f4d674a820f8daeff4c524e6cc8e5b4acb69f5ae`.
+- Added a disposable PostgreSQL integration test that composes the real PostgreSQL worker with `RoutedLLMRoleExecutor`, a synthetic in-process model adapter, the PostgreSQL model invocation ledger and Business-scoped model usage guard.
+- The test exercises exact worker/task/attempt fencing, synthetic Foundation workload authentication and capability authorization, model invocation creation/start/completion, quota reservation and counting, and durable model-usage lifecycle/outbox events.
+- It verifies the reservation reaches `COUNTED`, Business quota is committed, both source events are present in the outbox as `PENDING` when no separate Foundation audit repository is injected, and the runtime remains `NON_ACTIVATABLE` without ToolBroker.
+- No live model/provider, credentials, network, external side effect, or production worker loop is used. The existing optional FND-079 relay remains opt-in and separate from EC-08 ToolBroker typed audit.
+- Exact-head checks all succeeded: TIA PostgreSQL Persistence Conformance `50815666331`; Final Enterprise Batch Acceptance `50815666379`; TIA DB2-L AST Census `50815666658`; Project Activity Ledger `50815666278`.
+- Two initial test runs exposed assertion expectation mismatches (first the canonical source event name `reservation_created`, then the corresponding outbox event name). Both expectations were corrected to match the existing persistence contract; the successful exact-head run includes the corrections.
+- **Remaining execution:** add deterministic failure/recovery tests across model usage reservation, pre-entry release, ambiguous provider outcome and outbox relay confirmation/quarantine using synthetic adapters. Do not activate a real provider, transfer external data, enable paid usage, or deploy. EC-08 ToolBroker gates remain separate and closed.

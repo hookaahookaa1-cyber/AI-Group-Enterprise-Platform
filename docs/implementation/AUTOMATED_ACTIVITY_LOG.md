@@ -24706,3 +24706,14 @@
 - `a24ad37ab803` feat(tia): require D03 source policy and grant reads in PostgreSQL composition
 
 <!-- activity-event:push:a24ad37ab8030517191517cc8540943d1d9cba5d -->
+
+## 2026-12-21T19:35:55.991Z — PR #1896 synchronize: feat(tia): bind D03 grants to bounded website transport
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: a24ad37ab8030517191517cc8540943d1d9cba5d
+- Base: main
+- Merged: false
+- Merge commit: 8318e9a032232fc2ebd20307b1076f345733ad91
+
+<!-- activity-event:pull_request:synchronize:5959293351:a24ad37ab8030517191517cc8540943d1d9cba5d -->

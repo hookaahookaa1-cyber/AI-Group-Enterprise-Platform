@@ -25082,3 +25082,11 @@
 - `fde4c12b2e92` test(tia): prove automated HTTP remains disabled until explicit source activation
 
 <!-- activity-event:push:fde4c12b2e92857b6f3098b2fc58104c63851e31 -->
+
+## 2026-12-21T19:43:57.337Z — Push to refs/heads/feat/tia-d03-explicit-source-activation-gate: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `23b881b35531` test(tia): explicitly activate synthetic source for private DNS rejection test
+
+<!-- activity-event:push:23b881b3553177eee52749d64eaca5b26661e327 -->

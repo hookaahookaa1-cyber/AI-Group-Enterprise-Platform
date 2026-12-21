@@ -97,6 +97,7 @@ This establishes existing test execution coverage, not exhaustive semantic parit
 4. The PostgreSQL Discovery Tool Adapter has a separate destination/ToolBroker integration test path, but it does not make the legacy `FoundationRegistryToolAuditSink` conform to EC-08. That sink still lacks the approved typed append receipt and exact read-back contract.
 5. The FND-079 model-usage relay uses a separate Foundation connection and append-or-confirm recovery. It is a distinct outbox protocol; it does not establish cross-store atomicity or independent infrastructure failure domains.
 6. No direct-SQLite import scan can prove that indirect consumers, dynamically loaded modules, external factories or deployment manifests do not instantiate SQLite.
+7. **RLS/runtime database-role acceptance remains UNKNOWN:** TIA migration enables RLS on thirteen business tables and the shared migration ledger, but the bounded repository search found no CREATE POLICY or FORCE ROW LEVEL SECURITY declarations. The migration test verifies catalog flags only; it does not exercise a non-owner app role. The HTTP composition enforces shared connection identity but does not establish database role or tenant session context. See TIA_DB2L_POSTGRES_RLS_RUNTIME_ROLE_ACCEPTANCE_GAP_2026-12-21.md. This is not a live deployment defect claim.
 
 ## 7. Revised DB2-L disposition
 
@@ -105,6 +106,7 @@ This establishes existing test execution coverage, not exhaustive semantic parit
 - **PostgreSQL adapter existence:** established for the listed rows by source. Adapter existence is not parity, composition, migration, operational or production acceptance.
 - **Complete Agent Runtime:** NOT IMPLEMENTED / NOT ACCEPTED. The model-only factory is IMPLEMENTED / TESTED but excludes ToolBroker/EC-08 and reconciliation/overrun composition.
 - **Transaction-owner inventory:** PARTIAL. Exact same-connection rules are proven for selected composed slices; the full set of repository, Foundation, approval, audit and deployment boundaries is not accepted.
+- **RLS/runtime role:** UNKNOWN / NOT ACCEPTED. RLS-enabled catalog flags do not prove tenant policy enforcement; the production app role, BYPASSRLS posture, tenant-context lifecycle and policy matrix require Architecture/Security acceptance.
 - **Production readiness:** NOT ESTABLISHED. W1/#521, DB2-L/#1358, production/#455, model routing/#417 and AI Group engine/#510 remain open/gated.
 
 ## 8. Recommended next engineering increment
@@ -116,5 +118,7 @@ Do not create another PostgreSQL adapter or duplicate conformance package. The e
 - do not infer full parity from the green shared suite.
 
 The exact-head PR #1864 PostgreSQL Persistence Conformance run `50824628830` passed after Trade Request test schema isolation. Keep the model-only Agent Runtime non-activatable, and keep ToolBroker/EC-08 implementation blocked until D01/D04/D05 plus Foundation/Architecture-Security accept the authoritative typed-audit contract.
+
+A separate security/operational gap now takes priority over further repository test duplication: obtain Architecture/Security disposition for the PostgreSQL app role and RLS trust boundary, as detailed in TIA_DB2L_POSTGRES_RLS_RUNTIME_ROLE_ACCEPTANCE_GAP_2026-12-21.md. Do not add policies, grants or runtime tenant-context behavior before the role and policy contract is accepted.
 
 **Conclusion:** the prior eight-module direct-SQLite Agent inventory was a useful subset, not the complete TIA direct-SQLite inventory. The expanded bounded census finds 21 modules, including nine Agent/Runtime/tool execution consumers. PostgreSQL counterparts exist for all rows, but the remaining issue is parity/conformance, complete composition, transaction ownership and operational acceptance—not simply the absence of adapter files.

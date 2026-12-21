@@ -323,20 +323,19 @@ class _ProviderUsageAdapter:
                 )
             executor_worker_id = executor_attempt_id = None
         else:
-            if (
-                not context.worker_identity_verified
-                or not isinstance(context.worker_id, str) or not context.worker_id.strip()
-                or not isinstance(context.attempt_id, str) or not context.attempt_id.strip()
-                or context.worker_id not in (
+            # Preserve the durable UNKNOWN case even if provenance is missing;
+            # the recovery resolver and Foundation invoker will fail closed.
+            identity_is_bound = (
+                context.worker_identity_verified
+                and isinstance(context.worker_id, str) and bool(context.worker_id.strip())
+                and isinstance(context.attempt_id, str) and bool(context.attempt_id.strip())
+                and context.worker_id in (
                     policy.primary_worker_id, *policy.allowed_alternate_worker_ids,
                 )
-                or context.role.role_id not in policy.allowed_role_ids
-            ):
-                raise GovernedProviderAdapterError(
-                    "Policy-bound reconciliation requires the exact verified worker and attempt identity"
-                )
-            executor_worker_id = context.worker_id
-            executor_attempt_id = context.attempt_id
+                and context.role.role_id in policy.allowed_role_ids
+            )
+            executor_worker_id = context.worker_id if identity_is_bound else None
+            executor_attempt_id = context.attempt_id if identity_is_bound else None
         case = ReconciliationCase(
             case_id=f"tia-reconciliation:{case_digest}",
             scope=context.task.scope,

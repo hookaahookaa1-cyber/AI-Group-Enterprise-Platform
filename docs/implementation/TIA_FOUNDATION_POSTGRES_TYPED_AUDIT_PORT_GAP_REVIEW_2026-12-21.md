@@ -105,3 +105,13 @@ This review changes no code, schema, migration, producer behavior, permission, c
 - D01 operational ownership, queue/escalation, exact UNKNOWN resolution, restart recovery and cached READ_ONLY replay interaction remain open.
 - The provider-neutral `FoundationAuditAppendPort` contract exists, but no PostgreSQL implementation is present. The legacy PostgreSQL audit repository is not that port; the legacy TIA sink remains non-conformant.
 - No adapter/schema/runtime change is authorized before D04/D05/D01 and Foundation + Architecture/Security acceptance. #521, #1358 and #455 remain OPEN / gated.
+
+
+## 7. Current-main update — Owner D02 selection and PR #1830 merge (21 December 2026)
+
+- Owner D02 selection TIA-DEC-2026-12-21-05 is merged (#1829); exact eight-row ToolBroker source mapping is merged in PR #1830 (`baffda7fe0cf97af8aaaea8055ffbc88fd541aec`).
+- Cross-domain review handoff is consolidated in `docs/implementation/EC08_CROSS_DOMAIN_ACCEPTANCE_PACKAGE_2026-12-21.md`.
+- Existing D04 EC-08 disposition is ACCEPT-WITH-CONDITIONS for records/provenance only; existing D05 FND-061 disposition is APPROVE-WITH-CONDITIONS for actor/effect row policy. Neither is a new schema/API/runtime approval.
+- D01 operational ownership, queue/escalation, exact UNKNOWN resolution, restart recovery and cached READ_ONLY replay interaction remain open.
+- Provider-neutral `FoundationAuditAppendPort` exists, but no PostgreSQL implementation is present. The legacy PostgreSQL audit repository is not that port; the legacy TIA sink remains non-conformant.
+- No adapter/schema/runtime change is authorized before D04/D05/D01 and Foundation + Architecture/Security acceptance. #521, #1358 and #455 remain OPEN / gated.

@@ -173,6 +173,59 @@ class WorkerLifecycleTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(RuntimeConfigurationError):
             validate_managed_runtime(SimpleNamespace(worker=SimpleNamespace(run_once=lambda **_: None)))
 
+    async def test_direct_worker_loop_closes_runtime_when_contract_is_invalid(self):
+        class PartialRuntime:
+            def __init__(self):
+                self.closed = False
+
+            async def close(self):
+                await asyncio.sleep(0)
+                self.closed = True
+
+        runtime = PartialRuntime()
+        with self.assertRaisesRegex(RuntimeConfigurationError, "worker.run_once"):
+            await run_worker_loop(
+                runtime, asyncio.Event(), worker_id="worker-test",
+                batch_size=1, poll_seconds=0.1,
+            )
+        self.assertTrue(runtime.closed)
+
+    async def test_invalid_runtime_cleanup_failure_preserves_contract_error(self):
+        class PartialRuntime:
+            def close(self):
+                raise RuntimeError("synthetic cleanup failure")
+
+        with self.assertLogs("tia.worker", level="ERROR") as captured:
+            with self.assertRaisesRegex(RuntimeConfigurationError, "worker.run_once"):
+                await run_worker_loop(
+                    PartialRuntime(), asyncio.Event(), worker_id="worker-test",
+                    batch_size=1, poll_seconds=0.1,
+                )
+        self.assertTrue(any("cleanup failed" in line for line in captured.output))
+
+    async def test_worker_loop_awaits_async_close(self):
+        stop = asyncio.Event()
+
+        class FakeWorker:
+            async def run_once(self, **_):
+                stop.set()
+                return SimpleNamespace(claimed=0, succeeded=0, retried=0, dead_lettered=0)
+
+        class Managed:
+            def __init__(self):
+                self.worker = FakeWorker()
+                self.closed = False
+
+            async def close(self):
+                await asyncio.sleep(0)
+                self.closed = True
+
+        runtime = Managed()
+        await run_worker_loop(
+            runtime, stop, worker_id="worker-test", batch_size=1, poll_seconds=0.1,
+        )
+        self.assertTrue(runtime.closed)
+
     async def test_worker_factory_contract_failure_closes_partial_runtime(self):
         from tia.agents import worker_runner
 

@@ -16975,3 +16975,14 @@
 - `a9e8da3d913a` TIA: cover persisted analysis detail and UNKNOWN provenance in dashboard
 
 <!-- activity-event:push:a9e8da3d913a0f94845b32e6356bca8e358f6eb7 -->
+
+## 2026-12-21T02:27:16.741Z — PR #1810 opened: TIA: expose saved commercial analysis details and provenance
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: a9e8da3d913a0f94845b32e6356bca8e358f6eb7
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5943885224:a9e8da3d913a0f94845b32e6356bca8e358f6eb7 -->

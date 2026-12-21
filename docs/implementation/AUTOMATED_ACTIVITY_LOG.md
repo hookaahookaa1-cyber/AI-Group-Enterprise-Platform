@@ -21826,3 +21826,14 @@
 - `fc582056ffae` test(tia): characterize RLS default-deny across all business tables
 
 <!-- activity-event:push:fc582056ffae57d7ab5fa32b66a49228f395ecc1 -->
+
+## 2026-12-21T15:26:58.014Z — PR #1872 opened: test(tia): characterize RLS default-deny across all business tables
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: fc582056ffae57d7ab5fa32b66a49228f395ecc1
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5955071482:fc582056ffae57d7ab5fa32b66a49228f395ecc1 -->

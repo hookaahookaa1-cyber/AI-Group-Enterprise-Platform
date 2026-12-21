@@ -19096,3 +19096,11 @@
 - Head: 337d0b95cca4bf576580e59d2f2e47d59c2ab1e4
 
 <!-- activity-event:push:337d0b95cca4bf576580e59d2f2e47d59c2ab1e4 -->
+
+## 2026-12-21T13:38:57.524Z — Push to refs/heads/tia/postgres-model-usage-relay-composition: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `9682d43ead70` test(tia): cover opt-in PostgreSQL model usage relay
+
+<!-- activity-event:push:9682d43ead70100289065466ce54d2765dfa9656 -->

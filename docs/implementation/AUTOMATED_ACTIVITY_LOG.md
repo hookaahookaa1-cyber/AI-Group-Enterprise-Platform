@@ -556,3 +556,11 @@
 - `7db1f08cdc64` feat(tia): wire Foundation-scoped incident recovery
 
 <!-- activity-event:push:7db1f08cdc64025dbe3fdfaaa2b93bcb28a1b8e4 -->
+
+## 2026-12-21T22:40:15.023Z — Push to refs/heads/feat/tia-authorized-recovery-scope-runner: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `0a8e50a32a06` feat(tia): add Foundation-authorized recovery scope runner
+
+<!-- activity-event:push:0a8e50a32a061b9bebf11c9b54d40c6af9f6af31 -->

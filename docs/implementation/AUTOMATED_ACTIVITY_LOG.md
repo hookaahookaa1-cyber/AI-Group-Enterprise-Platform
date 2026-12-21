@@ -18985,3 +18985,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5953004989:cdac6e48db6bca531f9c83d2586a6bf4786975c1 -->
+
+## 2026-12-21T13:35:49.620Z — Push to refs/heads/tia/postgres-agent-runtime-composition: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `cdac6e48db6b` docs(tia): specify PostgreSQL worker runtime boundary
+
+<!-- activity-event:push:cdac6e48db6bca531f9c83d2586a6bf4786975c1 -->

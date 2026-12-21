@@ -297,10 +297,27 @@ export type TIAAnalysisResult = {
   missing_components: string[]; gross_margin_per_tonne: string | null;
   gross_margin_percent: string | null; assumptions: string[]; excluded_costs: string[];
 };
+export type TIAAnalysisInputProvenance = {
+  provenance_id: string; analysis_id: string; offer_id: string; input_key: string;
+  input_kind: string; value_state: "source_stated" | "assumption" | "unknown" | "not_applicable";
+  value_text: string | null; unit: string | null; currency: string | null; base_currency: string | null;
+  source_reference: string | null; source_evidence_ids: string[];
+  source_observed_at: string | null; collected_at: string | null; valid_until: string | null;
+  provider: string | null; assumption_rationale: string | null; recorded_by: string; recorded_at: string;
+};
+export type TIAAnalysisScenarioSnapshot = {
+  offer_id: string; offer_source_evidence_ids: string[]; offer_price_per_tonne: string;
+  offer_currency: string; offer_fx_rate_to_base: string; required_component_keys: string[];
+  cost_components: { key: string; amount_per_tonne: string; currency: string; fx_rate_to_base: string }[];
+  selling_price_per_tonne: string | null; selling_price_currency: string | null;
+  selling_price_fx_rate_to_base: string | null; assumptions: string[]; excluded_costs: string[];
+};
 export type TIAAnalysisRecord = {
   analysis_id: string; request_id: string;
   scope: { group_id: string; company_id: string | null; business_id: string };
   base_currency: string; analyst_id: string; analyzed_at: string;
+  input_provenance: TIAAnalysisInputProvenance[];
+  scenario_snapshots: TIAAnalysisScenarioSnapshot[];
   results: TIAAnalysisResult[]; ranked_offer_ids: string[]; ranking_complete: boolean;
 };
 export type TIARiskReviewInput = {
@@ -343,6 +360,12 @@ export const tiaOfferAnalysisApi = {
   readAnalysis: (analysisId: string, businessId: string) =>
     get<TIAAnalysisRecord>(
       `/api/v1/tia/analyses/${encodeURIComponent(analysisId)}?business_id=${encodeURIComponent(businessId)}`,
+      {
+        401: "Sign in with an authorized Foundation session to read a saved commercial analysis.",
+        403: "The current session is not authorized to read this analysis in the selected Business scope.",
+        404: "The analysis was not found in the selected Business scope.",
+        503: "The TIA analysis read service is unavailable. No analysis data was returned.",
+      },
     ),
   recordRiskReview: (offerId: string, businessId: string, payload: TIARiskReviewInput) =>
     post<TIARiskReviewRecord>(

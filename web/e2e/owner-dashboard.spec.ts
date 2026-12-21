@@ -363,6 +363,38 @@ test("runs counterparty evidence, verification and RFQ approval handoff without 
       }),
     });
   });
+  await page.route("**/api/v1/tia/analyses/ANL-COMM-1?business_id=BUS-1", route =>
+    route.fulfill({
+      status: 200, contentType: "application/json",
+      body: JSON.stringify({
+        analysis_id: "ANL-COMM-1", request_id: "REQ-COMM-1",
+        scope: { group_id: "GRP-1", company_id: "CO-1", business_id: "BUS-1" },
+        base_currency: "USD", analyst_id: "fixture", analyzed_at: "2026-12-16T10:00:00Z",
+        input_provenance: [{
+          provenance_id: "AIP-FREIGHT-1", analysis_id: "ANL-COMM-1", offer_id: "OFR-COMM-1",
+          input_key: "freight", input_kind: "freight", value_state: "unknown", value_text: null,
+          unit: "per_tonne", currency: "USD", base_currency: "USD", source_reference: null,
+          source_evidence_ids: [], source_observed_at: null, collected_at: null, valid_until: null,
+          provider: null, assumption_rationale: null, recorded_by: "fixture", recorded_at: "2026-12-16T10:00:00Z",
+        }],
+        scenario_snapshots: [{
+          offer_id: "OFR-COMM-1", offer_source_evidence_ids: ["EVD-COMM-1"],
+          offer_price_per_tonne: "900", offer_currency: "USD", offer_fx_rate_to_base: "1",
+          required_component_keys: ["freight", "insurance"], cost_components: [],
+          selling_price_per_tonne: null, selling_price_currency: null, selling_price_fx_rate_to_base: null,
+          assumptions: ["Synthetic FX assumption"], excluded_costs: ["Customs not supplied"],
+        }],
+        results: [{
+          offer_id: "OFR-COMM-1", base_currency: "USD", status: "incomplete",
+          base_price_per_tonne: "900", additional_costs_per_tonne: "0",
+          total_landed_cost_per_tonne: null, missing_components: ["freight", "insurance"],
+          gross_margin_per_tonne: null, gross_margin_percent: null,
+          assumptions: ["Synthetic FX assumption"], excluded_costs: ["Customs not supplied"],
+        }],
+        ranked_offer_ids: [], ranking_complete: false,
+      }),
+    }),
+  );
   await page.route("**/api/v1/tia/analyses?request_id=REQ-COMM-1&business_id=BUS-1", route =>
     route.fulfill({
       status: 201, contentType: "application/json",
@@ -457,6 +489,11 @@ test("runs counterparty evidence, verification and RFQ approval handoff without 
   await page.getByRole("button", { name: "Record analysis" }).click();
   await expect(page.getByText(/Commercial analysis recorded: ANL-COMM-1/)).toBeVisible();
   await expect(page.getByText(/INCOMPLETE/)).toBeVisible();
+  await page.getByRole("button", { name: "Open saved analysis" }).click();
+  await expect(page.getByText("AIP-FREIGHT-1")).toBeVisible();
+  await expect(page.getByText("UNKNOWN — no value recorded")).toBeVisible();
+  await expect(page.getByText("Offer evidence references: EVD-COMM-1")).toBeVisible();
+  await expect(page.getByText(/Lineage references are preserved as supplied/)).toBeVisible();
 
   await page.getByLabel("Rationale", { exact: true }).last().fill("Synthetic review; independent supplier confirmation remains outstanding.");
   await page.getByRole("button", { name: "Record risk review" }).click();

@@ -114,7 +114,10 @@ export default function TIAOfferAnalysisWorkflow(props: Props) {
         assumptions: split(assumptions), excluded_costs: split(excludedCosts),
       });
       setAnalysis(item);
-      setNotice(`Commercial analysis recorded: ${item.analysis_id}. Missing cost inputs remain explicit.`);
+      setAnalysisLookupId(item.analysis_id);
+      setSavedAnalysis(null);
+      setReadError("");
+      setNotice(`Commercial analysis recorded: ${item.analysis_id}. Use Open saved analysis to verify persisted details under the separate read permission.`);
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Unable to record commercial analysis.");
     } finally { setLoading(false); }
@@ -151,6 +154,27 @@ export default function TIAOfferAnalysisWorkflow(props: Props) {
 
   const selectedOffer = offers.find(item => item.offer_id === selectedOfferId);
   const result = analysis?.results.find(item => item.offer_id === selectedOfferId);
+  const [analysisLookupId, setAnalysisLookupId] = useState("");
+  const [savedAnalysis, setSavedAnalysis] = useState<TIAAnalysisRecord | null>(null);
+  const [readLoading, setReadLoading] = useState(false);
+  const [readError, setReadError] = useState("");
+
+  async function openSavedAnalysis(event?: FormEvent) {
+    event?.preventDefault();
+    const id = analysisLookupId.trim();
+    if (!id) return;
+    setReadLoading(true); setReadError(""); setSavedAnalysis(null);
+    try {
+      const record = await tiaOfferAnalysisApi.readAnalysis(id, props.businessId);
+      if (record.scope.business_id !== props.businessId || record.request_id !== props.requestId) {
+        throw new Error("The returned analysis does not match the currently selected request and Business scope.");
+      }
+      setSavedAnalysis(record);
+      setNotice(`Saved analysis opened: ${record.analysis_id}.`);
+    } catch (reason) {
+      setReadError(reason instanceof Error ? reason.message : "Unable to read the saved commercial analysis.");
+    } finally { setReadLoading(false); }
+  }
 
   return <section className="tia-offer-workflow">
     <div className="section-heading"><div><h2>Offer intake & commercial evaluation</h2><p>Structured manual capture, explicit assumptions and evidence-linked review.</p></div><button className="text-button" onClick={() => void refreshOffers()} disabled={loading}>Refresh offers</button></div>
@@ -207,6 +231,54 @@ export default function TIAOfferAnalysisWorkflow(props: Props) {
         <button className="refresh" type="submit" disabled={loading || !selectedOffer || !baseCurrency.trim() || !offerFx.trim()}>Record analysis</button>
       </form>
       {result && <div className="tia-rfq-state"><div><b>Analysis {analysis?.analysis_id} · {result.status}</b><small>Base offer: {result.base_price_per_tonne} {result.base_currency}/tonne · Additional costs: {result.additional_costs_per_tonne}</small><small>Landed cost: {result.total_landed_cost_per_tonne ?? "INCOMPLETE"} · Gross margin: {result.gross_margin_per_tonne ?? "Not calculated"} {result.gross_margin_percent ? `(${result.gross_margin_percent}%)` : ""}</small><small>Missing inputs: {result.missing_components.join(", ") || "None"} · Excluded: {result.excluded_costs.join("; ")}</small></div></div>}
+    </div>
+
+    <div className="tia-detail tia-analysis-detail">
+      <div className="section-heading"><div><h2>Saved analysis & input provenance</h2><p>Open a persisted analysis by ID. Foundation enforces the distinct analysis-read permission and exact Business scope.</p></div></div>
+      <form className="tia-intake-form" onSubmit={openSavedAnalysis}>
+        <label>Analysis ID<input value={analysisLookupId} onChange={event => { setAnalysisLookupId(event.target.value); setSavedAnalysis(null); setReadError(""); }} required maxLength={128} placeholder="ANL-…" /></label>
+        <button className="refresh" type="submit" disabled={readLoading || !analysisLookupId.trim()}>{readLoading ? "Opening…" : "Open saved analysis"}</button>
+      </form>
+      {readError && <div className="error" role="alert"><b>Saved analysis unavailable</b><span>{readError}</span></div>}
+      {savedAnalysis && <div className="tia-analysis-saved" aria-live="polite">
+        <div className="tia-rfq-state"><div>
+          <b>{savedAnalysis.analysis_id} · {savedAnalysis.request_id}</b>
+          <small>Business: {savedAnalysis.scope.business_id} · Analyst: {savedAnalysis.analyst_id}</small>
+          <small>Analyzed: {new Date(savedAnalysis.analyzed_at).toLocaleString()} · Base currency: {savedAnalysis.base_currency}</small>
+          <small>Ranking: {savedAnalysis.ranking_complete ? "Complete" : "Incomplete"} · Ranked offers: {savedAnalysis.ranked_offer_ids.join(", ") || "None"}</small>
+        </div></div>
+        <h3>Persisted scenario snapshots</h3>
+        {!savedAnalysis.scenario_snapshots.length ? <div className="empty">No scenario snapshots were returned.</div> :
+          savedAnalysis.scenario_snapshots.map(snapshot => <article className="tia-evidence-item" key={snapshot.offer_id}>
+            <span><b>{snapshot.offer_id} · {snapshot.offer_price_per_tonne} {snapshot.offer_currency}/tonne</b>
+              <small>Offer FX to {savedAnalysis.base_currency}: {snapshot.offer_fx_rate_to_base}</small>
+              <small>Required components: {snapshot.required_component_keys.join(", ") || "None specified"}</small>
+              <small>Cost inputs: {snapshot.cost_components.map(item => `${item.key}: ${item.amount_per_tonne} ${item.currency} (FX ${item.fx_rate_to_base})`).join("; ") || "None recorded"}</small>
+              <small>Selling price: {snapshot.selling_price_per_tonne ?? "Not supplied"} {snapshot.selling_price_currency ?? ""}</small>
+              <small>Offer evidence references: {snapshot.offer_source_evidence_ids.join(", ") || "None recorded"}</small>
+              <small>Assumptions: {snapshot.assumptions.join("; ") || "None recorded"} · Excluded: {snapshot.excluded_costs.join("; ") || "None recorded"}</small>
+            </span>
+          </article>)}
+        <h3>Input provenance</h3>
+        {!savedAnalysis.input_provenance.length ? <div className="empty">No input provenance records were returned for this analysis.</div> :
+          <div className="tia-evidence-list">{savedAnalysis.input_provenance.map(item => <article className="tia-evidence-item" key={item.provenance_id}>
+            <span><b>{item.input_key} · {item.value_state.replaceAll("_", " ")}</b>
+              <small>{item.provenance_id} · {item.input_kind} · Offer {item.offer_id}</small>
+              <small>Value: {item.value_text ?? (item.value_state === "unknown" ? "UNKNOWN — no value recorded" : item.value_state === "not_applicable" ? "NOT APPLICABLE — no value recorded" : "No value recorded")}{item.unit ? ` ${item.unit}` : ""}{item.currency ? ` · ${item.currency}` : ""}{item.base_currency ? ` → ${item.base_currency}` : ""}</small>
+              <small>Source reference: {item.source_reference || "None recorded"} · Evidence IDs: {item.source_evidence_ids.join(", ") || "None"}</small>
+              <small>Observed: {item.source_observed_at || "Not supplied"} · Collected: {item.collected_at || "Not supplied"} · Valid until: {item.valid_until || "Not supplied"}</small>
+              <small>Assumption rationale: {item.assumption_rationale || "Not applicable / not supplied"} · Recorded by: {item.recorded_by} · {new Date(item.recorded_at).toLocaleString()}</small>
+              <small>Lineage references are preserved as supplied; this view does not independently verify source authenticity or evidence validity.</small>
+            </span>
+          </article>)}</div>}
+        <h3>Persisted calculated results</h3>
+        <div className="tia-evidence-list">{savedAnalysis.results.map(item => <article className="tia-evidence-item" key={item.offer_id}>
+          <span><b>{item.offer_id} · {item.status}</b>
+            <small>Landed cost: {item.total_landed_cost_per_tonne ?? "INCOMPLETE"} {item.base_currency}/tonne · Margin: {item.gross_margin_per_tonne ?? "Not calculated"}</small>
+            <small>Missing components: {item.missing_components.join(", ") || "None"} · Assumptions: {item.assumptions.join("; ") || "None"}</small>
+          </span>
+        </article>)}</div>
+      </div>}
     </div>
 
     <div className="tia-detail">

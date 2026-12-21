@@ -25346,3 +25346,11 @@
 - `07188e491ee3` test(tia): inject deterministic limiter into synthetic retrieval fixtures
 
 <!-- activity-event:push:07188e491ee37b20ab3798926d082ef321274438 -->
+
+## 2026-12-21T20:38:13.064Z — Push to refs/heads/feat/tia-shared-retrieval-limiter-v1: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `341e718ed8b0` test(tia): cover shared limiter requirement and reservation budgets
+
+<!-- activity-event:push:341e718ed8b070ec3ed30c6b7d3cc387751570f0 -->

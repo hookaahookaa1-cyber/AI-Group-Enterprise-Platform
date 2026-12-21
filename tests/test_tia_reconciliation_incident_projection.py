@@ -128,7 +128,8 @@ class TIAReconciliationIncidentProjectionTests(unittest.TestCase):
             [
                 "operations.incident.read", "operations.incident.create",
                 "operations.notification.create",
-                "operations.incident.read", "operations.notification.create",
+                "operations.incident.read", "operations.incident.create",
+                "operations.notification.create",
             ],
         )
 

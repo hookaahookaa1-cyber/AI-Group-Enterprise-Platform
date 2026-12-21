@@ -1135,3 +1135,11 @@ Current source has portable `ai-group-api` and `ai-group-tia-worker` launchers, 
 - Both PRs changed tests only. No production runtime, schema, migration, provider, role, audit contract or activation behavior changed.
 - Resume from `docs/implementation/TIA_AGENT_QUICK_START.md` and `docs/implementation/OWNER_EXECUTION_CHECKPOINT_2026-12-21.md` Sections 51–52.
 - Next: continue the bounded DB2-L transaction/recovery and operational-acceptance gap review. Keep EC-08 typed audit and PostgreSQL RLS runtime-role changes behind their explicit gates. W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; #1358 and #455 OPEN / GATED; full PostgreSQL Agent Runtime NON_ACTIVATABLE.
+
+
+## Latest TIA continuation — PR #1879 merged (21 December 2026)
+
+- PR #1879 merged as `5262eac0d587bd0d073bddbcb48a44d10f191bfe`: test-only PostgreSQL reconciliation audit outbox source-ACK COMMIT-loss characterization. Exact-head PostgreSQL conformance **590 passed**; Enterprise Batch, DB2-L AST Census and Project Activity Ledger succeeded.
+- Lost source-ACK response is recovered through exact pending/health read-back; repeating the same source acknowledgement is a no-op. This is not proof of Foundation destination delivery or independent witness durability.
+- Resume from `docs/implementation/TIA_AGENT_QUICK_START.md`, Owner checkpoint Section 53 and DB2-L inventory Section 14.
+- Continue bounded DB2-L transaction/recovery and operational-acceptance review. Keep EC-08 typed audit and RLS runtime-role changes behind explicit gates. W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; #1358/#455 OPEN / GATED; full PostgreSQL Agent Runtime NON_ACTIVATABLE.

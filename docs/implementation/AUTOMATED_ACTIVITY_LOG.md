@@ -24161,3 +24161,14 @@
 - `2564a88ff47f` test(tia): keep parser adapter rejection behind valid typed grant
 
 <!-- activity-event:push:2564a88ff47fbc37ccf35111ebe8ed0f126b3af8 -->
+
+## 2026-12-21T19:30:00.699Z — PR #1896 opened: feat(tia): bind D03 grants to bounded website transport
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 2564a88ff47fbc37ccf35111ebe8ed0f126b3af8
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5959293351:2564a88ff47fbc37ccf35111ebe8ed0f126b3af8 -->

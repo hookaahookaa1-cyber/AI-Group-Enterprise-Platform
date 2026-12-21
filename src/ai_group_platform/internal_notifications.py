@@ -281,7 +281,7 @@ class InternalNotificationService:
                  "acknowledge":"operations.notification.acknowledge",
                  "resolve":"operations.notification.resolve"}
 
-    def __init__(self, *, inbox: SQLiteInternalNotificationInbox, context_verifier,
+    def __init__(self, *, inbox: InternalNotificationInboxPort, context_verifier,
                  authorizer, role_membership_verifier, clock: Callable[[],str]):
         if any(x is None for x in (context_verifier,authorizer,role_membership_verifier)):
             raise ValueError("Trusted identity, authorization and role-membership ports are required")
@@ -325,7 +325,7 @@ class InternalNotificationService:
         if not isinstance(occurred_at,datetime) or occurred_at.tzinfo is None or occurred_at.utcoffset() is None:
             raise ValueError("Source occurrence time must be timezone-aware")
         instant=occurred_at.astimezone(timezone.utc)
-        source_material = "\\0".join((scope.group_id, scope.company_id, scope.business_id, source_type, source_event_id))
+        source_material = "\0".join((scope.group_id, scope.company_id, scope.business_id, source_type, source_event_id))
         source_digest = hashlib.sha256(source_material.encode("utf-8")).hexdigest()
         stable_source_id="TIA-"+source_digest
         if incident_id != "INC-TIA-" + source_digest:

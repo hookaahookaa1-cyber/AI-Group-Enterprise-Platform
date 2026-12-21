@@ -1,5 +1,6 @@
 """PostgreSQL 17 conformance for shared TIA reconciliation/overrun transactions."""
 import asyncio
+import hashlib
 import os
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
@@ -27,6 +28,40 @@ from tia.agents.usage_overrun import (
 
 
 DSN = os.environ.get("TIA_POSTGRES_DSN")
+
+
+class CommitAckLossTransaction:
+    """Commit the transaction, then simulate loss of its acknowledgement."""
+
+    def __init__(self, connection, owner):
+        self.connection = connection
+        self.owner = owner
+        self.transaction = None
+
+    def __enter__(self):
+        self.transaction = self.connection.transaction()
+        return self.transaction.__enter__()
+
+    def __exit__(self, exc_type, exc, traceback):
+        result = self.transaction.__exit__(exc_type, exc, traceback)
+        if exc_type is None and self.owner.drop_next_commit_ack:
+            self.owner.drop_next_commit_ack = False
+            raise ConnectionError("injected loss of PostgreSQL COMMIT acknowledgement")
+        return result
+
+
+class CommitAckLossConnection:
+    """Narrow test proxy for post-COMMIT acknowledgement loss."""
+
+    def __init__(self, connection):
+        self.connection = connection
+        self.drop_next_commit_ack = True
+
+    def cursor(self, *args, **kwargs):
+        return self.connection.cursor(*args, **kwargs)
+
+    def transaction(self):
+        return CommitAckLossTransaction(self.connection, self)
 
 
 @unittest.skipUnless(DSN and psycopg, "requires psycopg and disposable TIA_POSTGRES_DSN")
@@ -143,6 +178,62 @@ class PostgreSQLTIAReconciliationTests(unittest.TestCase):
             actor_role_id="tia.agent.research",
         ))
         self.assertEqual(retry, result)
+
+
+    def test_resolution_commit_ack_loss_preserves_all_three_records_and_one_outbox_event(self):
+        self.seed_invocation()
+        reservation = self.seed_reservation()
+        case = self.standard_case(reservation)
+        self.store.create_open(case)
+        evidence = self.evidence(ReconciliationAction.SETTLE_CONFIRMED_RESULT)
+        uncertain_connection = CommitAckLossConnection(self.connection)
+        uncertain_store = PostgreSQLTIAReconciliationStore(
+            uncertain_connection,
+            invocation_ledger=PostgreSQLTIAToolInvocationLedger(uncertain_connection),
+            usage_guard=PostgreSQLProviderUsageGuard(uncertain_connection),
+        )
+
+        with self.assertRaisesRegex(ConnectionError, "COMMIT acknowledgement"):
+            asyncio.run(uncertain_store.settle_both(
+                case, evidence, actor_role_id="tia.agent.research",
+            ))
+
+        # The one PostgreSQL transaction committed even though its ACK was lost.
+        stored_case = asyncio.run(self.store.get("CASE-A", scope=self.scope))
+        self.assertEqual(stored_case.status, ReconciliationStatus.RESOLVED_SETTLED)
+        self.assertEqual(
+            self.guard.get_reservation("RSV-A", business_id="BUS-A").status,
+            UsageReservationStatus.SETTLED,
+        )
+        with self.connection.cursor() as cur:
+            cur.execute(
+                "SELECT status FROM tia_tool_invocations WHERE task_id=%s AND tool_ref=%s AND idempotency_key=%s",
+                ("TASK-A", "tool-contract-v1", "attempt-A"),
+            )
+            self.assertEqual(cur.fetchone()[0], "reconciled_result")
+            cur.execute(
+                "SELECT event_id,action,outcome,evidence_digest FROM tia_reconciliation_audit_outbox WHERE case_id=%s",
+                ("CASE-A",),
+            )
+            outbox = cur.fetchall()
+        expected_event_id = hashlib.sha256(
+            f"CASE-A|{ReconciliationAction.SETTLE_CONFIRMED_RESULT.value}|{evidence.evidence_digest}".encode()
+        ).hexdigest()
+        self.assertEqual(
+            outbox,
+            [(expected_event_id, ReconciliationAction.SETTLE_CONFIRMED_RESULT.value,
+              ReconciliationStatus.RESOLVED_SETTLED.value, evidence.evidence_digest)],
+        )
+
+        # Exact same decision/evidence is idempotently confirmed; no second event.
+        retry = asyncio.run(self.store.settle_both(
+            case, evidence, actor_role_id="tia.agent.research",
+        ))
+        self.assertEqual(retry.invocation_status, "reconciled_result")
+        self.assertEqual(retry.usage_status, "SETTLED")
+        with self.connection.cursor() as cur:
+            cur.execute("SELECT COUNT(*) FROM tia_reconciliation_audit_outbox WHERE case_id=%s", ("CASE-A",))
+            self.assertEqual(cur.fetchone()[0], 1)
 
     def test_confirmed_non_execution_releases_usage_and_sets_explicit_invocation_state(self):
         self.seed_invocation()

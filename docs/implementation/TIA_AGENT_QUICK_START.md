@@ -310,3 +310,14 @@ Record exact branch, commit, changed paths, PR/issue, exact-head workflow run ID
 - Exact-head Portable Runtime (including lifecycle tests and OCI build), TIA Agent Runtime Tests, Enterprise Batch Acceptance, DB2-L AST Census, W1 D05 AST Census and Project Activity Ledger all succeeded.
 - This does not prove resource release when `close()` fails. The owner/supervisor must still treat cleanup failure as an operational fault. No production factory or PostgreSQL/Foundation connection ownership was introduced.
 - Next: add focused evidence that cleanup-only failure remains visible; keep all runtime composition, DB role, EC-08, relay scheduling and activation gates unchanged. W0 ACTIVE; W1 OPEN/BLOCKING W2; #1358/#455 OPEN/GATED; full PostgreSQL Agent Runtime NON_ACTIVATABLE.
+
+
+
+## Latest cleanup-only failure evidence — PR #1887 (21 December 2026)
+
+- PR #1887 merged as `08f5346f7a977114a7f12e7755c0b41c758b2e8b`.
+- Test proves that a `close()` exception propagates when worker execution otherwise exits normally.
+- Together with PR #1885, tests now cover both sides: preserve a primary batch error/cancellation if cleanup also fails; surface cleanup failure when it is the only failure.
+- Exact-head TIA Portable Runtime/OCI build, DB2-L AST Census, Project Activity Ledger and Final Enterprise Batch Acceptance all succeeded.
+- This does not prove resource release after failed close or establish production supervisor escalation/resource ownership.
+- Next: continue non-activating factory-construction failure/resource-acquisition review; keep partial factory cleanup distinct from returned-runtime cleanup. W0 ACTIVE; W1 OPEN/BLOCKING W2; #1358/#455 OPEN/GATED; full PostgreSQL Agent Runtime NON_ACTIVATABLE.

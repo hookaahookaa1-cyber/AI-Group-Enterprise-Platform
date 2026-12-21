@@ -608,3 +608,16 @@ Use separate labels: Designed / Implemented / Tested / Merged / Operationally Ac
 - Bounded runner lifecycle change only. No concrete PostgreSQL factory, connection ownership, schema, migration, credential, role, policy, scheduler, provider or activation behavior changed.
 - W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 and TIA Production #455 OPEN / GATED; full PostgreSQL Agent Runtime NON_ACTIVATABLE.
 - Next: continue bounded worker shutdown/recovery review; explicitly test that a cleanup-only failure remains visible and do not infer resource release merely because cleanup was attempted.
+
+
+
+## 58. PR #1887 merged — cleanup-only failure remains visible — 21 December 2026
+
+- **PR #1887 merged** as `08f5346f7a977114a7f12e7755c0b41c758b2e8b`.
+- Added a test-only case in `tests/test_portable_runtime.py`: the worker completes a normal batch and requests loop stop, but managed-runtime `close()` raises; the exact cleanup-only exception must propagate to the caller.
+- Exact-head commit `1beea08940837502c4a7c0ea7bd12fbc1512b6be`: TIA Portable Runtime SUCCESS (including lifecycle tests and OCI build); TIA DB2-L AST Census SUCCESS; Project Activity Ledger SUCCESS; Final Enterprise Batch Acceptance SUCCESS.
+- Together with PR #1885, the bounded contract is characterized on both sides: cleanup failure does not mask a primary batch failure/cancellation, and cleanup failure remains visible when no primary failure exists.
+- This does not prove that resources were released when close failed, nor does it establish supervisor escalation, factory resource acquisition/rollback, PostgreSQL/Foundation connection ownership or production readiness.
+- Test-only; no production runtime, schema, migration, credentials, roles, policies, scheduler, provider or activation behavior changed.
+- W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 and TIA Production #455 OPEN / GATED; full PostgreSQL Agent Runtime NON_ACTIVATABLE.
+- Next: continue non-activating review of worker factory construction failure and resource acquisition boundaries; keep factory-owned partial cleanup separate from runner-owned returned-runtime cleanup.

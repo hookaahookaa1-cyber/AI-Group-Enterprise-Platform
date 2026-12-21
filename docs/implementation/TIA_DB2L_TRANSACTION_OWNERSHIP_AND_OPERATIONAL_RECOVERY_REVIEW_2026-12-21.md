@@ -126,3 +126,13 @@ PR #1885 merged as `826567f1a6e8bf3d12b7438a9294d7c93ba479b1`. The generic worke
 Exact-head Portable Runtime (including lifecycle tests and OCI build), TIA Agent Runtime Tests, Final Enterprise Batch Acceptance, TIA DB2-L AST Census, W1 D05 AST Audit Producer Census and Project Activity Ledger all succeeded on `aaaffee2ff65bd317c2bdc75630e703be31cfabd`.
 
 This change preserves observability of the primary failure; it does not prove that cleanup succeeded or that resources were released when `close()` failed. The process supervisor, factory/runtime resource owner and operational recovery procedure must still own that residual condition. No PostgreSQL factory or connection-ownership behavior was added; Section 4.1 remains OPEN and DB2-L #1358 remains OPEN/GATED.
+
+
+
+## Addendum — PR #1887 cleanup-only failure visibility (21 December 2026)
+
+PR #1887 merged as `08f5346f7a977114a7f12e7755c0b41c758b2e8b`. A test-only case verifies that when a worker batch completes normally and the stop condition is reached, an exception raised by managed-runtime `close()` is propagated. This complements PR #1885's preservation of a primary batch exception or cancellation when cleanup also fails.
+
+Exact-head TIA Portable Runtime (including lifecycle tests and OCI build), DB2-L AST Census, Project Activity Ledger and Final Enterprise Batch Acceptance all succeeded on `1beea08940837502c4a7c0ea7bd12fbc1512b6be`.
+
+The runner now has focused evidence for both cleanup-error precedence branches, but an exception being surfaced is not evidence that the underlying resource was released. The process supervisor and resource owner still need an operational response to cleanup failure. Factory construction failures before runtime return remain the factory's cleanup responsibility. No production factory, database resource ownership or activation behavior was added; Section 4.1 remains OPEN and DB2-L #1358 remains OPEN/GATED.

@@ -1,0 +1,44 @@
+# TIA PostgreSQL Worker Runtime Composition — 21 December 2026
+
+## Purpose
+
+Provide the missing PostgreSQL composition seam for the TIA task worker without prematurely composing the ToolBroker path or claiming production readiness.
+
+## Composition boundary
+
+`build_postgres_tia_agent_runtime` accepts caller-created PostgreSQL participants and composes:
+
+- `PostgreSQLAgentTaskStore`
+- `PostgreSQLFoundationWorkforcePort`
+- `PostgreSQLAgentCapabilityRepository`
+- `PostgreSQLModelInvocationLedger`
+- `PostgreSQLModelUsageGuard`
+- Existing Foundation workload authorization and credential-provider ports
+- Existing routed model executor
+- `TIAAgentTaskWorker`
+
+The composition configures mandatory governed workforce candidate resolution. The Foundation workforce port verifies exact Group/Company/Business assignment and the capability repository remains Group-scoped, consistent with the existing workforce contract.
+
+## Atomicity and ownership
+
+All persistence participants must share the exact same caller-owned psycopg connection. The routed executor must share the exact model invocation ledger and model usage guard supplied to the composition. This is an identity check on the Python connection object, not an assertion of global atomicity across separate Foundation sessions, provider effects or audit delivery.
+
+The factory does not create connections, run migrations, commit caller transactions, start a process, or close caller-owned resources. Capability repository migrations remain owned by the established migration runner and must be applied/verified before composition.
+
+## Explicit exclusions
+
+- No ToolBroker, tool registry, adapters, secret gateway, or ToolAuditSink.
+- No Foundation typed ToolBroker audit adapter or parallel audit table.
+- No live provider account, credentials, paid tier, external transfer, external correspondence or side-effecting action.
+- No model-usage outbox delivery. The outbox remains durable/pending; delivery requires a separately supplied and accepted Foundation audit path.
+- No worker loop, deployment, activation or production release.
+
+EC-08 cross-domain acceptance remains a hard gate for the ToolBroker path. This worker-only composition does not resolve D01 UNKNOWN operations, D04 field/provenance policy, D05 actor/effect/witness conditions, or Foundation/Architecture-Security acceptance.
+
+## Fail-closed behavior
+
+The composition rejects missing/wrong PostgreSQL participant types, split connection objects, split executor/ledger/guard instances, incomplete Foundation workforce ports, missing Foundation authorization/credential ports, and invalid alternate-claim flags. Credentials are not requested at composition time; authorization remains per-task in the existing worker/authorizer flow.
+
+## Validation
+
+Focused tests cover successful dependency wiring without SQL or credential access, rejection of split model-ledger connections, and rejection of a split Foundation workforce connection. These tests establish composition boundaries only; PostgreSQL behavioral integration, failure/recovery conformance, audit-outbox delivery, operational acceptance and production readiness remain separate gates.

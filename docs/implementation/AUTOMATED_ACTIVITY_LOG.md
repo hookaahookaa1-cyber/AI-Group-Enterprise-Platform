@@ -25680,3 +25680,11 @@
 - `118948bb1790` test(d03): return typed source policy evidence from verifier
 
 <!-- activity-event:push:118948bb179080b675351770a04a04b8769160a8 -->
+
+## 2026-12-21T20:52:05.302Z — Push to refs/heads/feat/d03-typed-source-policy-attestation-v1: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a2acd085bc20` test(d03): use typed policy receipt in research workflow fixture
+
+<!-- activity-event:push:a2acd085bc200297eda9dbf96586e1f13f330ea8 -->

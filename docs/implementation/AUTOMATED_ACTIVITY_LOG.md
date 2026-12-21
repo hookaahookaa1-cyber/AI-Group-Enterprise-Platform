@@ -17867,3 +17867,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:50720432377:1:success -->
+
+## 2026-12-21T03:21:57.976Z — Push to refs/heads/test/tia-postgres-worker-supervisor-claim-integration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `cf1d74cdae20` test(tia): include worker and task state in integration failure
+
+<!-- activity-event:push:cf1d74cdae202fea2603d38cddaa14e93acd5006 -->

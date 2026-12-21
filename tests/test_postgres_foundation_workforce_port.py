@@ -161,6 +161,9 @@ class PostgreSQLFoundationWorkforcePortTests(unittest.TestCase):
                     scope=Scope("GRP-001", company_id="CO-001", business_id="BUS-001"),
                     allowed_role_ids=("ROLE-001",),
                 ))
+                self.assertEqual(
+                    self.port.list_active_business_scopes("EMP-001", role_id="ROLE-001"), (),
+                )
                 raise RuntimeError("force caller rollback")
         self.assertTrue(self.port.has_active_assignment(
             "EMP-001",

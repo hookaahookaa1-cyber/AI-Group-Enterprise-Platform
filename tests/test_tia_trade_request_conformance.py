@@ -6,6 +6,7 @@ import sqlite3
 import unittest
 from dataclasses import replace
 from pathlib import Path
+from uuid import uuid4
 
 from group_foundation.models import Scope
 from tia.requests import (
@@ -110,17 +111,20 @@ class SQLiteTradeRequestConformanceTests(TradeRequestRepositoryConformance, unit
 @unittest.skipUnless(DSN and psycopg, "requires disposable PostgreSQL and TIA_POSTGRES_DSN")
 class PostgreSQLTradeRequestConformanceTests(TradeRequestRepositoryConformance, unittest.TestCase):
     def setUp(self):
+        self.schema = "tia_trade_request_conformance_" + uuid4().hex
+        with psycopg.connect(DSN) as admin:
+            admin.execute(f'CREATE SCHEMA "{self.schema}"')
         self.connection = psycopg.connect(DSN)
+        self.connection.execute(f'SET search_path TO "{self.schema}"')
+        self.connection.commit()
         migration = Path("db/migrations/tia/0001_create_trade_requests.sql").read_text()
         with self.connection.cursor() as cur:
-            cur.execute("DROP TABLE IF EXISTS tia_trade_requests")
             cur.execute(migration)
         self.connection.commit()
         self.repository = PostgreSQLTradeRequestRepository(self.connection)
 
     def tearDown(self):
         self.connection.rollback()
-        with self.connection.cursor() as cur:
-            cur.execute("DROP TABLE IF EXISTS tia_trade_requests")
-        self.connection.commit()
         self.connection.close()
+        with psycopg.connect(DSN) as admin:
+            admin.execute(f'DROP SCHEMA IF EXISTS "{self.schema}" CASCADE')

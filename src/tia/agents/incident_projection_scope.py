@@ -107,7 +107,7 @@ class TIAIncidentProjectionRecoveryRunner:
             getattr(scope_provider, "is_currently_authorized", None)
         ):
             raise TypeError("an exact Foundation-backed scope provider is required")
-        if not isinstance(recovery_worker, TIAIncidentProjectionRecoveryWorker):
+        if not callable(getattr(recovery_worker, "run_once", None)):
             raise TypeError("a TIAIncidentProjectionRecoveryWorker is required")
         self.scope_provider = scope_provider
         self.recovery_worker = recovery_worker

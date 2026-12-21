@@ -826,3 +826,15 @@ SQLite remains reference persistence. PostgreSQL authoritative incident/inbox pe
 4. Add process-kill/restart and failure-injection acceptance tests across reconciliation case → incident → notification.
 
 Statuses unchanged: W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 and TIA Production #455 OPEN / GATED; Full PostgreSQL Agent Runtime NON-ACTIVATABLE.
+
+
+## Latest verified continuation — PR #1912 merged (21 December 2026)
+
+- **Current `main`:** `caf3124316f2ccf61a74f2b3f17ed40707932161`.
+- **PR #1912:** merged. Exact PR head `b0ffff67129ad164bc51f9fd954f0b00639638a0`; merge commit `caf3124316f2ccf61a74f2b3f17ed40707932161`.
+- **Exact-head CI:** all eight runs succeeded: TIA PostgreSQL Persistence Conformance, TIA Agent Runtime Tests, TIA DB2-L AST Census, TIA Governed Provider Integration Tests, Project Activity Ledger, W1 D05 AST Audit Producer Census, TIA Reconciliation Tests, and Final Enterprise Batch Acceptance Tests.
+- **Delivered:** Foundation-authenticated `FoundationTIAIncidentProjectionInvoker`; exact task/case/role/scope checks; fixed incident/notification permissions; short-lived trusted session revoked after invocation; optional provider-adapter composition hook after durable OPEN reconciliation-case creation.
+- **Failure behavior:** a failed projection leaves the durable reconciliation case available. No scheduled retry worker or process-restart recovery is included yet. Overrun cases are not projected by this port.
+- **Not established:** live Foundation credentials/grants, severity/queue configuration, runtime auto-composition, PostgreSQL authoritative incident/inbox persistence, cross-store atomicity/outbox, restart recovery, external alert delivery, human acknowledgement, or production readiness. SQLite remains reference persistence.
+- **Next implementation package:** build idempotent recovery/replay by enumerating eligible durable reconciliation cases under authorized scope, preserving original case/source identity and timestamps and never repeating provider execution. Follow with a source-grounded PostgreSQL incident/inbox transaction/outbox design and crash/restart conformance using existing contracts; do not create a speculative parallel queue/table.
+- No source activation, live external HTTP, paid provider, credential change, deployment or production release occurred. Statuses unchanged: W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 and TIA Production #455 OPEN / GATED; Full PostgreSQL Agent Runtime NON-ACTIVATABLE.

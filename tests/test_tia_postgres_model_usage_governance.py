@@ -15,6 +15,8 @@ from tia.agents.model_usage_governance import (
     ModelUsageControlError, ModelUsageDuplicateAttempt, ModelUsagePolicy,
     ModelUsageQuotaExceeded, ModelUsageReservationStatus,
 )
+from tia.agents.postgres_model_invocation_ledger import PostgreSQLModelInvocationLedger
+from tia.agents.model_provider_registry import RoutedLLMRoleExecutor
 from tia.agents.postgres_model_usage_governance import PostgreSQLModelUsageGuard
 
 
@@ -143,6 +145,28 @@ class PostgreSQLModelUsageGuardTests(unittest.TestCase):
             results = tuple(pool.map(run, ("a", "b")))
         self.assertEqual(sum(item is not None for item in results), 1)
         self.assertEqual(self.guard.snapshot("POLICY-A", business_id="BUSINESS-A").invocations_committed, 1)
+
+    def test_routed_executor_accepts_postgres_guard_on_exact_invocation_connection(self):
+        ledger = PostgreSQLModelInvocationLedger(self.connection)
+        executor = RoutedLLMRoleExecutor(
+            router=object(), registry=object(), validator=object(), prompts=object(),
+            invocation_ledger=ledger, model_usage_guard=self.guard,
+            model_usage_policy_ids={},
+        )
+        self.assertIs(executor.model_usage_guard, self.guard)
+        self.assertIs(ledger.connection, self.guard.connection)
+
+        other_connection = psycopg.connect(DSN)
+        try:
+            other_guard = PostgreSQLModelUsageGuard(other_connection)
+            with self.assertRaisesRegex(ValueError, "exact database connection"):
+                RoutedLLMRoleExecutor(
+                    router=object(), registry=object(), validator=object(), prompts=object(),
+                    invocation_ledger=ledger, model_usage_guard=other_guard,
+                    model_usage_policy_ids={},
+                )
+        finally:
+            other_connection.close()
 
     def test_event_history_is_append_only(self):
         item = self.reserve()

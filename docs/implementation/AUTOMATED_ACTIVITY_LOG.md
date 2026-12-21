@@ -24780,3 +24780,11 @@
 - Merge commit: 0995b6718b371d3ea3485ff9a55205e5b7204b19
 
 <!-- activity-event:pull_request:synchronize:5959293351:efa8209348ff64b7f1091a018aea5339874d20a7 -->
+
+## 2026-12-21T19:37:12.222Z — Push to refs/heads/feat/tia-d03-authorized-fetch-context-v1: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `4f8e9f8dffbc` fix(tia): preserve explicit missing grant read diagnostic
+
+<!-- activity-event:push:4f8e9f8dffbce53f2fa106a34f7e0a4f2c3854cb -->

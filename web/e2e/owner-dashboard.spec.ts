@@ -501,7 +501,7 @@ test("runs counterparty evidence, verification and RFQ approval handoff without 
     { times: 1 },
   );
   await page.getByRole("button", { name: "Open saved analysis" }).click();
-  await expect(page.getByRole("alert")).toContainText("not authorized to read this analysis");
+  await expect(page.locator(".tia-analysis-detail").getByRole("alert")).toContainText("not authorized to read this analysis");
   await expect(page.getByText("AIP-FREIGHT-1")).toHaveCount(0);
 
   await page.getByLabel("Rationale", { exact: true }).last().fill("Synthetic review; independent supplier confirmation remains outstanding.");

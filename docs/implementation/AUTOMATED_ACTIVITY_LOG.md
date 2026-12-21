@@ -722,3 +722,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:50917327719:1:success -->
+
+## 2026-12-21T22:45:06.735Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `8f5c99944213` feat(tia): run recovery in the existing Foundation-scoped worker loop (#1918)
+
+<!-- activity-event:push:8f5c999442133d1713bca9a017be5f66d8bdcc48 -->

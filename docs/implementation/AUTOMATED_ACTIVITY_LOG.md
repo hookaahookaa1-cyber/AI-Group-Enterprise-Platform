@@ -16959,3 +16959,11 @@
 - `ad00f541de50` TIA: type persisted analysis provenance and scoped read errors
 
 <!-- activity-event:push:ad00f541de50f74f938a6d6152802bcf948776b7 -->
+
+## 2026-12-21T02:26:52.193Z — Push to refs/heads/tia/analysis-detail-workspace: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `52e5dfee0ea4` TIA: add saved commercial analysis detail and provenance view
+
+<!-- activity-event:push:52e5dfee0ea4677f0f186389d889abe075d692d1 -->

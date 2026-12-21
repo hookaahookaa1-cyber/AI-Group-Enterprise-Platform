@@ -24199,3 +24199,14 @@
 - `f789d033c000` fix(tia): verify requested D03 source identity against grant
 
 <!-- activity-event:push:f789d033c000f45a84db83737c884cfa42e5af02 -->
+
+## 2026-12-21T19:30:24.448Z — PR #1896 synchronize: feat(tia): bind D03 grants to bounded website transport
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: f789d033c000f45a84db83737c884cfa42e5af02
+- Base: main
+- Merged: false
+- Merge commit: 9a288b875d5b3909e88b03ec1d62c8ea990917b6
+
+<!-- activity-event:pull_request:synchronize:5959293351:f789d033c000f45a84db83737c884cfa42e5af02 -->

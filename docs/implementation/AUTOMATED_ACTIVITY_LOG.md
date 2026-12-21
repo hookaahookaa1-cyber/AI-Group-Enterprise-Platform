@@ -23835,3 +23835,11 @@
 - `df85ccfc3c30` feat(d03): define closed source retrieval mode vocabulary
 
 <!-- activity-event:push:df85ccfc3c30082c2297170b6b51fd525e032a2e -->
+
+## 2026-12-21T18:57:36.617Z — Push to refs/heads/feat/tia-d03-retrieval-contract-v1: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `c0e6e4babccf` feat(d03): bind retrieval grants to automated mode and source path
+
+<!-- activity-event:push:c0e6e4babccfc17dbdca1b4f2342f7a46a38a751 -->

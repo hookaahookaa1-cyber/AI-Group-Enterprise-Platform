@@ -91,5 +91,96 @@ class TIABusinessPostgresMigrationTests(unittest.TestCase):
             self.assertEqual(cur.fetchone(), (None, None))
 
 
+    def test_rls_default_denies_non_owner_role_without_policy(self):
+        """Characterize PostgreSQL's default-deny behavior; do not create a policy."""
+        role = "tia_rls_probe_" + uuid4().hex
+        probe = None
+        self.connection.execute(f'CREATE ROLE "{role}" NOLOGIN')
+        self.connection.execute(
+            f'GRANT USAGE ON SCHEMA "{self.schema}" TO "{role}"'
+        )
+        self.connection.execute(
+            f'GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE tia_trade_requests TO "{role}"'
+        )
+        self.connection.execute(
+            """
+            INSERT INTO tia_trade_requests
+                (request_id, group_id, company_id, business_id, status, version, record_json)
+            VALUES (%s, %s, %s, %s, %s, %s, %s)
+            """,
+            ("REQ-RLS-PROBE", "GRP-001", "CO-001", "BUS-001", "draft", 1, "{}"),
+        )
+        self.connection.commit()
+
+        try:
+            with self.connection.cursor() as cur:
+                cur.execute(
+                    "SELECT COUNT(*) FROM pg_policies "
+                    "WHERE schemaname = %s AND tablename = 'tia_trade_requests'",
+                    (self.schema,),
+                )
+                self.assertEqual(cur.fetchone()[0], 0)
+
+            probe = psycopg.connect(DSN)
+            probe.execute(f'SET search_path TO "{self.schema}"')
+            probe.commit()
+            probe.execute(f'SET ROLE "{role}"')
+            probe.commit()
+
+            self.assertEqual(
+                probe.execute(
+                    "SELECT COUNT(*) FROM tia_trade_requests "
+                    "WHERE request_id = 'REQ-RLS-PROBE'"
+                ).fetchone()[0],
+                0,
+                "a non-owner role with table SELECT privilege must not see rows without an RLS policy",
+            )
+            self.assertEqual(
+                probe.execute(
+                    "UPDATE tia_trade_requests SET status = 'closed' "
+                    "WHERE request_id = 'REQ-RLS-PROBE'"
+                ).rowcount,
+                0,
+            )
+            self.assertEqual(
+                probe.execute(
+                    "DELETE FROM tia_trade_requests WHERE request_id = 'REQ-RLS-PROBE'"
+                ).rowcount,
+                0,
+            )
+            with self.assertRaises(psycopg.errors.InsufficientPrivilege):
+                probe.execute(
+                    """
+                    INSERT INTO tia_trade_requests
+                        (request_id, group_id, company_id, business_id, status, version, record_json)
+                    VALUES ('REQ-RLS-DENIED', 'GRP-001', 'CO-001', 'BUS-001', 'draft', 1, '{}')
+                    """
+                )
+            probe.rollback()
+            probe.execute("RESET ROLE")
+            probe.commit()
+        finally:
+            if probe is not None:
+                probe.close()
+            self.connection.rollback()
+            self.connection.execute(
+                f'REVOKE ALL PRIVILEGES ON TABLE tia_trade_requests FROM "{role}"'
+            )
+            self.connection.execute(
+                f'REVOKE ALL PRIVILEGES ON SCHEMA "{self.schema}" FROM "{role}"'
+            )
+            self.connection.execute(f'DROP ROLE "{role}"')
+            self.connection.commit()
+
+        self.assertEqual(
+            self.connection.execute(
+                "SELECT COUNT(*) FROM tia_trade_requests WHERE request_id = %s",
+                ("REQ-RLS-PROBE",),
+            ).fetchone()[0],
+            1,
+            "the table owner should still see its own row, demonstrating the owner bypass case",
+        )
+
+
 if __name__ == "__main__":
     unittest.main()

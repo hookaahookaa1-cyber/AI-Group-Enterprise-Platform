@@ -169,3 +169,17 @@ A disposable PostgreSQL test now confirms default-deny behavior for a temporary 
 - The committed source `delivered_at` transition is confirmed through exact pending-outbox and health read-back after the caller-visible COMMIT acknowledgement is lost. Repeating the same acknowledgement is an idempotent no-op.
 - PR #1879 merged as `5262eac0d587bd0d073bddbcb48a44d10f191bfe`. Exact-head PostgreSQL Persistence Conformance: **590 passed**; Final Enterprise Batch Acceptance, DB2-L AST Census and Project Activity Ledger: SUCCESS.
 - This is TIA source-side outbox state only. It does not claim successful Foundation destination delivery, independent witness durability, EC-08 acceptance or production relay readiness.
+
+
+## 15. Transaction ownership and operational recovery review — 21 December 2026
+
+See `TIA_DB2L_TRANSACTION_OWNERSHIP_AND_OPERATIONAL_RECOVERY_REVIEW_2026-12-21.md` for the bounded current-source review across the PostgreSQL business composition, model-only worker composition, worker runner, FND-079 relay, reconciliation and fenced Discovery adapter.
+
+Key additions to the disposition:
+- The PostgreSQL model-only runtime is caller-resource-owned and does not expose `close()`; the worker runner requires a managed factory result with `worker.run_once` and `close()`. A concrete production factory/resource owner remains absent.
+- FND-079 source outbox and Foundation append remain separate transaction owners. Relay scheduling is opt-in; no production scheduler, health integration, alert transport or escalation ownership is established by the relay methods alone.
+- Quarantine is intentionally terminal and cannot be reset to PENDING by ordinary SQL. No automatic replay or release is authorized; same-identity resolution requires the applicable approved evidence/authorization procedure.
+- Distinct connection objects in a disposable shared database do not prove independent failure domains, backup/restore ordering or measured RPO/RTO.
+- Agent/Runtime migration ownership and the RLS application-role/tenant-context contract remain separate unaccepted gates.
+
+This is source/test review and documentation only. It does not close #1358 or authorize runtime, role, policy, scheduler, quarantine-release or production changes.

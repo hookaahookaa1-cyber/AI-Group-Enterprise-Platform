@@ -423,3 +423,13 @@ Use separate labels: Designed / Implemented / Tested / Merged / Operationally Ac
 - Recorded exclusions and remaining gaps: ToolBroker/EC-08, tool invocation and secret gateway, reconciliation/overrun composition, managed production worker factory/close lifecycle, trusted production credential issuer/verifier, independent Foundation/TIA failure domains, hosted backup/restore/RPO/RTO, and deployment/activation.
 - Exact-head documentation checks succeeded: Final Enterprise Batch Acceptance `50820804706`; Project Activity Ledger pull-request run `50820804707` and push run `50820782369`.
 - W1/#521, DB2-L/#1358, TIA production/#455, model routing/#417 and AI Group engine/#510 remain OPEN / GATED. Runtime remains `NON_ACTIVATABLE`; no production activation or deployment is authorized.
+
+
+## 40. DB2-L complete direct-SQLite inventory expansion — 21 December 2026
+
+- Created `docs/implementation/TIA_DB2L_COMPLETE_DIRECT_SQLITE_CONSUMER_INVENTORY_2026-12-21.md` from a bounded current-main source scan.
+- Identified 21 direct-SQLite modules under `src/tia/`: 12 business-domain repository modules and nine Agent/Runtime/tool-execution modules. Each maps to an existing PostgreSQL counterpart in source; this does not establish parity, runtime reachability or production acceptance.
+- Corrected the earlier eight-module Agent/Runtime subset: `src/tia/discovery/tool_adapter.py` is the ninth direct consumer and maps to `PostgreSQLDiscoveryCandidateToolAdapter`; disposable PostgreSQL integration coverage exists in `tests/test_tia_postgres_discovery_tool_adapter.py`.
+- The twelve business-domain PG counterparts have uneven conformance evidence; dedicated PostgreSQL test modules were not identified for every offers/evidence/outreach/company/reporting/verification/risk repository. This is a coverage-verification gap, not a claim that implementations are defective.
+- Next bounded work: consolidated disposable-PostgreSQL repository conformance across the twelve domain repositories, reusing existing ports/codecs/migrations. Do not create duplicate adapters.
+- Complete dynamic/reflection/external-factory/deployment reachability, transaction-owner acceptance, EC-08 ToolBroker audit, Foundation/W1, hosted DB3 recovery and production gates remain open. #521, #1358, #455, #417 and #510 remain OPEN / GATED. Runtime remains NON_ACTIVATABLE.

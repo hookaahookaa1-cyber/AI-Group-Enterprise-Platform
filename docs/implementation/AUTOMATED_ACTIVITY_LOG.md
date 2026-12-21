@@ -22949,3 +22949,11 @@
 - `f12d29556117` fix(tia): preserve worker failures when cleanup fails
 
 <!-- activity-event:push:f12d2955611765b9b25e0cd54aae99f46f74346b -->
+
+## 2026-12-21T17:24:52.275Z — Push to refs/heads/fix/tia-worker-cleanup-error-precedence-2026-12-21: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `aaaffee2ff65` test(tia): preserve primary worker errors on cleanup failure
+
+<!-- activity-event:push:aaaffee2ff65bd317c2bdc75630e703be31cfabd -->

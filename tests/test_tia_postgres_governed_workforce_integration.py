@@ -1,6 +1,8 @@
 """End-to-end PostgreSQL governed task-claim integration with real Foundation ports."""
+import asyncio
 import os
 from datetime import datetime, timedelta, timezone
+from types import SimpleNamespace
 from pathlib import Path
 import unittest
 from uuid import uuid4
@@ -22,10 +24,13 @@ from group_operating_systems.workforce.agent_models import (
 )
 from group_operating_systems.workforce.competency import ProficiencyLevel
 from group_operating_systems.workforce.postgres_agent_repository import PostgreSQLAgentCapabilityRepository
-from tia.agents.contracts import AgentTaskEnvelope
+from tia.agents.contracts import AgentTaskEnvelope, AgentTaskResult, AgentTaskStatus
 from tia.agents.postgres_foundation_workforce_port import PostgreSQLFoundationWorkforcePort
 from tia.agents.postgres_invocation_ledger import PostgreSQLTIAToolInvocationLedger
 from tia.agents.postgres_task_store import PostgreSQLAgentTaskStore
+from tia.agents.postgres_model_invocation_ledger import PostgreSQLModelInvocationLedger
+from tia.agents.postgres_model_usage_governance import PostgreSQLModelUsageGuard
+from tia.agents.postgres_runtime import build_postgres_tia_agent_runtime
 from tia.agents.recovery import AgentEffectClass, AgentExecutionPolicy
 from tia.agents.workforce_candidates import (
     FoundationExactWorkforceAssignmentVerifier,
@@ -56,6 +61,8 @@ class PostgreSQLGovernedWorkforceTaskClaimIntegrationTests(unittest.TestCase):
         self.capabilities = PostgreSQLAgentCapabilityRepository(self.connection)
         self.connection.execute(Path("db/migrations/tia/0012_create_tia_tool_invocations.sql").read_text())
         self.connection.execute(Path("db/migrations/tia/0013_create_tia_agent_tasks.sql").read_text())
+        self.connection.execute(Path("db/migrations/tia/0014_create_tia_model_invocations.sql").read_text())
+        self.connection.execute(Path("db/migrations/tia/0015_create_tia_model_usage_guard.sql").read_text())
         self.connection.commit()
 
         self.now = datetime.now(timezone.utc)
@@ -200,6 +207,104 @@ class PostgreSQLGovernedWorkforceTaskClaimIntegrationTests(unittest.TestCase):
             task.task_id, WORKER, lease.attempt_id, lease.fencing_generation,
             now=self.now + timedelta(seconds=2),
         ))
+        self.assertEqual(self.connection.info.transaction_status.name, "IDLE")
+
+
+    def test_composed_postgres_runtime_claims_authorizes_and_completes_governed_task(self):
+        task = self._task(task_id="TIA-PG-RUNTIME-EXEC-001")
+        self.assertTrue(self.task_store.enqueue(task, now=self.now))
+
+        model_ledger = PostgreSQLModelInvocationLedger(self.connection)
+        usage_guard = PostgreSQLModelUsageGuard(self.connection)
+
+        class SyntheticFoundationAuthorization:
+            def __init__(inner_self):
+                inner_self.authenticated = []
+                inner_self.checked = []
+
+            def authenticate_virtual_agent(inner_self, credential, *, role_id, scope):
+                if credential != "synthetic-workload-credential":
+                    raise AssertionError("unexpected synthetic credential")
+                if role_id != ROLE or scope != task.scope:
+                    raise AssertionError("Foundation authorization scope mismatch")
+                inner_self.authenticated.append((role_id, scope))
+                return SimpleNamespace(
+                    principal=SimpleNamespace(employee_id=WORKER),
+                    session_id=None,
+                )
+
+            def check_scope_access_as(inner_self, context, *, permission, scope):
+                if context.principal.employee_id != WORKER or permission != "candidate.create" or scope != task.scope:
+                    raise AssertionError("Foundation permission check mismatch")
+                inner_self.checked.append((permission, scope))
+
+            def revoke_current_session_as(inner_self, context, *, reason):
+                raise AssertionError("synthetic Foundation session should not be opened")
+
+        class SyntheticCredentials:
+            def __init__(inner_self):
+                inner_self.requests = []
+
+            def get_credential(inner_self, role_id):
+                raise AssertionError("policy-bound tasks must use worker-bound credentials")
+
+            def get_credential_for_worker(inner_self, worker_id, role_id):
+                inner_self.requests.append((worker_id, role_id))
+                return "synthetic-workload-credential"
+
+        class SyntheticExecutor:
+            def __init__(inner_self):
+                inner_self.invocation_ledger = model_ledger
+                inner_self.model_usage_guard = usage_guard
+
+            async def run(inner_self, context):
+                if context.worker_id != WORKER or context.task.task_id != task.task_id:
+                    raise AssertionError("worker execution context is not bound to the claimed task")
+                started = datetime.now(timezone.utc)
+                return AgentTaskResult(
+                    task_id=task.task_id,
+                    role_id=task.role_id,
+                    scope=task.scope,
+                    correlation_id=task.correlation_id,
+                    status=AgentTaskStatus.SUCCEEDED,
+                    output_contract=task.expected_output_contract,
+                    output_payload={"candidates": [{"candidate_id": "SYNTHETIC-CANDIDATE"}]},
+                    evidence_ids=("SYNTHETIC-EVIDENCE-001",),
+                    warnings=(),
+                    started_at=started,
+                    finished_at=started + timedelta(milliseconds=1),
+                    usage_metadata={"test_executor": "synthetic"},
+                )
+
+        foundation_authorization = SyntheticFoundationAuthorization()
+        credentials = SyntheticCredentials()
+        executor = SyntheticExecutor()
+        runtime = build_postgres_tia_agent_runtime(
+            self.connection,
+            store=self.task_store,
+            foundation_authorization=foundation_authorization,
+            credential_provider=credentials,
+            executor=executor,
+            model_invocation_ledger=model_ledger,
+            model_usage_guard=usage_guard,
+            capability_repository=self.capabilities,
+            foundation_workforce_port=self.workforce_port,
+        )
+
+        summary = asyncio.run(runtime.worker.run_once(limit=1, worker_id=WORKER))
+        stored = runtime.store.get(task.task_id)
+        self.assertEqual(summary.claimed, 1)
+        self.assertEqual(summary.succeeded, 1)
+        self.assertEqual(stored.state.value, "SUCCEEDED")
+        self.assertEqual(credentials.requests, [(WORKER, ROLE)])
+        self.assertEqual(len(foundation_authorization.authenticated), 1)
+        self.assertEqual(len(foundation_authorization.checked), 1)
+        self.assertEqual(self.capabilities.active_task_count(WORKER, task.scope), 0)
+        self.assertIs(runtime.worker.store, self.task_store)
+        self.assertIs(runtime.model_invocation_ledger.connection, self.connection)
+        self.assertIs(runtime.model_usage_guard.connection, self.connection)
+        self.assertEqual(runtime.activation_status, "NON_ACTIVATABLE")
+        self.assertFalse(hasattr(runtime, "tool_broker"))
         self.assertEqual(self.connection.info.transaction_status.name, "IDLE")
 
     def test_wrong_business_assignment_fails_closed_without_capacity_reservation(self):

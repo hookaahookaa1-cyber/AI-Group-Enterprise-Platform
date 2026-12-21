@@ -253,3 +253,16 @@ The portable worker runner still requires a factory result exposing both `worker
 - Synthetic PostgreSQL CI evidence is engineering/test evidence only; it does not self-accept W1, DB2-L, DB3, #455 or production readiness.
 
 **Updated disposition:** the model-only PostgreSQL Agent Runtime is IMPLEMENTED and TESTED. The full PostgreSQL Agent/Runtime, production factory, cross-domain operational acceptance and production readiness remain NOT ESTABLISHED / NOT ACCEPTED.
+
+
+## Current-main addendum — complete direct-SQLite inventory, 21 December 2026
+
+The bounded direct-import scan found 21 modules under `src/tia/`, expanding the earlier eight-module Agent/Runtime subset:
+- 12 business-domain repository modules (commercial/risk/operational analysis, offers, evidence, outreach, requests, companies, reporting, discovery, verification and D03 link references).
+- Nine Agent/Runtime/tool-execution modules, including the previously omitted `src/tia/discovery/tool_adapter.py`.
+
+A PostgreSQL counterpart exists in source for all 21. This does not establish adapter parity or production use. The model-only `build_postgres_tia_agent_runtime` remains partial and non-activatable; ToolBroker/EC-08, reconciliation/overrun composition, and managed worker lifecycle are not part of that factory. The FND-079 relay is distinct from EC-08 typed ToolBroker audit.
+
+The complete row-by-row mapping, test-tree evidence and explicit scan limitations are in `TIA_DB2L_COMPLETE_DIRECT_SQLITE_CONSUMER_INVENTORY_2026-12-21.md`. The identified PostgreSQL conformance tests are not comprehensive across all twelve business-domain repositories; the next dependency-safe increment is a consolidated disposable-PostgreSQL conformance suite for those existing adapters, not new duplicate adapters.
+
+**Updated disposition:** direct SQLite imports boundedly inventoried (21); indirect/dynamic/deployment reachability remains open; adapter parity and complete transaction-owner acceptance remain partial; full DB2-L and production readiness remain NOT ACCEPTED.

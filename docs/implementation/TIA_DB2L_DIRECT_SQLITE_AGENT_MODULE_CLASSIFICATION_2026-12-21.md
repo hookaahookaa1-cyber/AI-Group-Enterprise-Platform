@@ -62,3 +62,10 @@ This does **not** replace `build_tia_agent_runtime` or make it PostgreSQL-backed
 - Production credentials, live provider, independent Foundation/TIA failure domains, hosted DB3 backup/restore/RPO/RTO and production activation: NOT ESTABLISHED / NOT AUTHORIZED.
 
 The exact current-main evidence and remaining gates are recorded in `TIA_DB2L_AGENT_RUNTIME_COMPOSITION_MATRIX_2026-12-18.md` and `TIA_DB2L_CURRENT_MAIN_DELTA_RECONCILIATION_2026-12-18.md` current-main addenda. Do not infer full DB2-L acceptance from the model-only integration tests.
+
+
+## Expanded repository-wide direct-SQLite inventory — 21 December 2026
+
+The earlier table is the eight-module Agent/Runtime subset. The current bounded scan found 21 direct-SQLite imports across `src/tia/`: 12 business-domain repository modules and nine Agent/Runtime/tool-execution modules. The ninth Agent/Runtime row is `src/tia/discovery/tool_adapter.py`, whose PostgreSQL counterpart is `src/tia/discovery/postgres_tool_adapter.py::PostgreSQLDiscoveryCandidateToolAdapter`. The complete 21-row mapping, current PostgreSQL counterpart, test evidence and limitations are in `TIA_DB2L_COMPLETE_DIRECT_SQLITE_CONSUMER_INVENTORY_2026-12-21.md`.
+
+This expands the source inventory only. It does not establish complete dynamic/reachability coverage, adapter parity, full Agent Runtime composition or production acceptance. All 21 rows have a PostgreSQL counterpart in source, but test/conformance coverage is uneven; `src/tia/agents/runtime.py` maps only partially to the model-only non-activatable PostgreSQL runtime.

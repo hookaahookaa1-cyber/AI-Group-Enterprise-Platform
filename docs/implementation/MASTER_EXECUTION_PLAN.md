@@ -4269,3 +4269,13 @@ Canonical session handoff: [Owner Execution Checkpoint 2026-12-21](OWNER_EXECUTI
 - Next: refresh the DB2-L Agent Runtime composition matrix, PostgreSQL participant transaction-owner matrix and WP5 storage/audit inventory against current source; inventory direct SQLite consumers; then implement only the next dependency-safe PostgreSQL runtime slice.
 - Continue backend/AI Group integration; do not prioritize dashboard polish. No live retrieval/provider transfer, credentials, paid usage, production permission activation, deployment or production release is authorized.
 
+
+
+## 24.1 DB2-L direct-SQLite inventory expansion — 21 December 2026
+
+- PR work package `tia/db2l-complete-sqlite-consumer-inventory-20261221` records a bounded source census of 21 direct-SQLite modules under `src/tia/`: 12 business-domain repository modules and nine Agent/Runtime/tool-execution modules.
+- All 21 modules map to a PostgreSQL counterpart in source. This is not a parity or production-readiness claim. The earlier eight-module Agent/Runtime classification omitted `src/tia/discovery/tool_adapter.py`; it is now recorded as the ninth direct consumer with its PostgreSQL adapter and disposable integration test.
+- The full mapping, identified test modules, composition boundaries and explicit limitations are in `docs/implementation/TIA_DB2L_COMPLETE_DIRECT_SQLITE_CONSUMER_INVENTORY_2026-12-21.md`.
+- **Revised DB2-L inventory disposition:** direct imports boundedly inventoried; dynamic/reflection/external-factory/deployment reachability remains unproven. PostgreSQL repository parity coverage is uneven, particularly across the twelve business-domain repositories. The complete Agent Runtime remains NOT IMPLEMENTED / NOT ACCEPTED; the model-only runtime is IMPLEMENTED / TESTED and NON_ACTIVATABLE.
+- **Next dependency-safe increment:** implement a consolidated disposable-PostgreSQL conformance package for the twelve business-domain repositories, reusing existing ports/codecs/migrations; cover round-trip fidelity, exact scope isolation, uniqueness, CAS/versioning, caller-owned transaction rollback/commit and migration idempotency. Do not create duplicate adapters where a PostgreSQL counterpart already exists.
+- EC-08 ToolBroker typed-audit implementation remains blocked on D01/D04/D05 and Foundation/Architecture-Security acceptance. W1/#521, DB2-L/#1358, production/#455, model routing/#417 and AI Group engine/#510 remain open/gated. No provider activation, credentials, paid usage, production worker, scheduler, deployment or cutover is authorized.

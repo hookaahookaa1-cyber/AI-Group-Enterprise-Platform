@@ -213,10 +213,45 @@ class RetrievalGrantLifecycleTests(unittest.TestCase):
         self.service.source_policy_verifier = SourcePolicyVerifier(accepted=False)
         with self.assertRaisesRegex(
             ResearchServiceError,
-            "source terms, license, access and robots policy are not currently verified",
+            "source policy receipt is unverified, stale, incomplete or mismatched",
         ):
             self.service.create_source_retrieval_grant(
                 actor(), self.grant(), correlation_id="policy-verifier-negative",
+            )
+        self.assertIsNone(
+            self.repository.get_retrieval_grant("GRANT-1", scope=self.scope)
+        )
+
+    def test_grant_creation_rejects_legacy_boolean_verifier_result(self):
+        class LegacyBooleanVerifier:
+            def verify_source_policy(inner_self, *args, **kwargs):
+                return True
+
+        self.service.source_policy_verifier = LegacyBooleanVerifier()
+        with self.assertRaisesRegex(
+            ResearchServiceError,
+            "must return a typed verification receipt",
+        ):
+            self.service.create_source_retrieval_grant(
+                actor(), self.grant(), correlation_id="policy-verifier-legacy-bool",
+            )
+        self.assertIsNone(
+            self.repository.get_retrieval_grant("GRANT-1", scope=self.scope)
+        )
+
+    def test_grant_creation_rejects_receipt_bound_to_another_source_version(self):
+        class WrongVersionVerifier(SourcePolicyVerifier):
+            def verify_source_policy(inner_self, *args, **kwargs):
+                receipt = super().verify_source_policy(*args, **kwargs)
+                return replace(receipt, source_version=receipt.source_version + 1)
+
+        self.service.source_policy_verifier = WrongVersionVerifier()
+        with self.assertRaisesRegex(
+            ResearchServiceError,
+            "source policy receipt is unverified, stale, incomplete or mismatched",
+        ):
+            self.service.create_source_retrieval_grant(
+                actor(), self.grant(), correlation_id="policy-verifier-wrong-version",
             )
         self.assertIsNone(
             self.repository.get_retrieval_grant("GRANT-1", scope=self.scope)

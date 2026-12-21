@@ -143,14 +143,14 @@ def _normalized_retrieval_path(path: str) -> str | None:
     Compare one decoded representation and reject ambiguous/double-encoded
     paths before an authorization can be granted.
     """
-    if not isinstance(path, str) or not path.startswith("/") or "\\\\" in path:
+    if not isinstance(path, str) or not path.startswith("/") or "\\" in path:
         return None
     try:
         decoded = unquote(path, errors="strict")
     except (UnicodeDecodeError, ValueError):
         return None
     if (
-        "\\\\" in decoded
+        "\\" in decoded
         or "%" in decoded
         or any(ord(char) < 32 or ord(char) == 127 for char in decoded)
         or decoded.count("/") != path.count("/")

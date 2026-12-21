@@ -321,3 +321,14 @@ Record exact branch, commit, changed paths, PR/issue, exact-head workflow run ID
 - Exact-head TIA Portable Runtime/OCI build, DB2-L AST Census, Project Activity Ledger and Final Enterprise Batch Acceptance all succeeded.
 - This does not prove resource release after failed close or establish production supervisor escalation/resource ownership.
 - Next: continue non-activating factory-construction failure/resource-acquisition review; keep partial factory cleanup distinct from returned-runtime cleanup. W0 ACTIVE; W1 OPEN/BLOCKING W2; #1358/#455 OPEN/GATED; full PostgreSQL Agent Runtime NON_ACTIVATABLE.
+
+
+## Latest runtime factory construction evidence — PR #1889 (21 December 2026)
+
+- PR #1889 merged as `8b98902e26bcfa26a4c383238b449eb03045d594`.
+- The model-only PostgreSQL composition helper now defers mutation of its injected task store until all other composition validation/construction succeeds.
+- Two failure-injection tests prove that invalid optional Foundation relay configuration leaves the task store's resolver and policy flags unchanged.
+- Exact-head TIA Agent Runtime, PostgreSQL Persistence, Final Enterprise Batch, DB2-L AST Census, W1 D05 Census and Project Activity Ledger all succeeded.
+- The failure was partial in-memory mutation, not an opened connection leak. The helper uses caller-owned connections and injected adapters; it does not acquire/close them. A future outer factory must clean up resources it acquires if it fails before returning the managed runtime. The runner cannot close an object it never receives.
+- No production worker factory or runtime activation was added. W0 ACTIVE; W1 OPEN/BLOCKING W2; #1358/#455 OPEN/GATED; full PostgreSQL Agent Runtime NON_ACTIVATABLE.
+- Next: document and test the future factory's explicit acquisition/rollback owner contract without introducing unapproved production wiring.

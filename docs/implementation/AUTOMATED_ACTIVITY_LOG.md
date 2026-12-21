@@ -18787,3 +18787,14 @@
 - `3102caf96f10` docs(tia): reconcile Foundation audit gap review after D02 selection
 
 <!-- activity-event:push:3102caf96f10742fc75642a93716dcd242331909 -->
+
+## 2026-12-21T05:11:03.533Z — PR #1831 opened: docs(tia): consolidate EC-08 cross-domain acceptance gates
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 3102caf96f10742fc75642a93716dcd242331909
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5945561236:3102caf96f10742fc75642a93716dcd242331909 -->

@@ -21900,3 +21900,11 @@
 - `d1389d80bfba` docs(tia): checkpoint PR 1872 all-table RLS characterization
 
 <!-- activity-event:push:d1389d80bfbafccdc864da00285e1e89ccc1dd3e -->
+
+## 2026-12-21T15:29:39.311Z — Push to refs/heads/docs/tia-checkpoint-pr1872-rls-all-tables-20261221: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `e3a96701b540` docs(tia): record PR 1872 RLS all-table evidence
+
+<!-- activity-event:push:e3a96701b540a34e78c7e6bab1e28887a4c7ae5a -->

@@ -25168,3 +25168,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:50883790261:1:success -->
+
+## 2026-12-21T19:46:16.293Z — Push to refs/heads/feat/tia-d03-explicit-source-activation-gate: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `1df8dd64196e` test(tia): explicitly activate synthetic source in governed fetch test
+
+<!-- activity-event:push:1df8dd64196e2474fb58c28941e9f1420a2b0400 -->

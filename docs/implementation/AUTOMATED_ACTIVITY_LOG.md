@@ -25886,3 +25886,11 @@
 - `82d8b5d576da` test(d03): bind policy receipt on retrieval grant fixtures
 
 <!-- activity-event:push:82d8b5d576daea099f3c75952cb48a22fc4ae0e3 -->
+
+## 2026-12-21T20:56:42.191Z — Push to refs/heads/feat/d03-typed-source-policy-attestation-v1: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `9b16b20df7fe` test(d03): prove caller policy enums cannot override trusted receipt
+
+<!-- activity-event:push:9b16b20df7fe4cc9b3ea66835394b9c04f602a63 -->

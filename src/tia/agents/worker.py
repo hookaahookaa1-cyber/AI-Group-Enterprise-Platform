@@ -74,6 +74,8 @@ class TIAAgentTaskWorker:
             raise ValueError("retry_delay_seconds must be a non-negative integer")
         if worker_id is not None and (not isinstance(worker_id, str) or not worker_id.strip()):
             raise ValueError("worker_id must be non-empty text when supplied")
+        if self.incident_projection_recovery_runner is not None and worker_id is None:
+            raise RuntimeError("incident recovery requires the exact worker_id supplied by the managed worker loop")
         claim_time = now or self.clock()
         if supervisor_id is not None and limit != 1:
             raise ValueError("durable supervisor claim intents currently support exactly one lease per run")
@@ -195,8 +197,6 @@ class TIAAgentTaskWorker:
                     completed_other += 1
         recovery = None
         if self.incident_projection_recovery_runner is not None:
-            if worker_id is None:
-                raise RuntimeError("incident recovery requires the exact worker_id supplied by the managed worker loop")
             recovery = await self.incident_projection_recovery_runner.run_once(worker_id=worker_id)
         return AgentTaskWorkerRun(
             claimed=len(leases), succeeded=succeeded,

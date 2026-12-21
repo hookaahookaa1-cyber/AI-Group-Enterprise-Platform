@@ -263,6 +263,7 @@ class PostgreSQLTIACompositionTests(unittest.TestCase):
         )
         d03_service = SimpleNamespace(
             list_approved_sources=lambda *args, **kwargs: None,
+            read_approved_source=lambda *args, **kwargs: None,
             read_active_project=lambda *args, **kwargs: None,
             list_project_evidence=lambda *args, **kwargs: None,
             read_source_retrieval_grant=lambda *args, **kwargs: None,

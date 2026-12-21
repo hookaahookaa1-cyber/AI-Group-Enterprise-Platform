@@ -25370,3 +25370,11 @@
 - `b9519cfd42fb` feat(tia): wire shared PostgreSQL retrieval limiter into opt-in composition
 
 <!-- activity-event:push:b9519cfd42fb1a17b950976e85ad9500d2c5c39c -->
+
+## 2026-12-21T20:38:56.131Z — Push to refs/heads/feat/tia-shared-retrieval-limiter-v1: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ebc608d08e45` feat(tia): export shared retrieval limiter and isolated migration API
+
+<!-- activity-event:push:ebc608d08e459c170cd38f010ad7f3e7ca760e46 -->

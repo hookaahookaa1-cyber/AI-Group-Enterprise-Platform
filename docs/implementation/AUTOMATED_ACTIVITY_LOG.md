@@ -21507,3 +21507,11 @@
 - `9c4cdb63882c` test(tia): characterize postgres RLS default deny for non-owner
 
 <!-- activity-event:push:9c4cdb63882cb0828005918b34556c2e7d11fb42 -->
+
+## 2026-12-21T15:10:52.022Z — Push to refs/heads/test/tia-postgres-rls-nonowner-default-deny-20261221: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f88bc920cc65` docs(tia): record RLS default-deny characterization
+
+<!-- activity-event:push:f88bc920cc65e0f8e26c46fb6a20df5557a4d7aa -->

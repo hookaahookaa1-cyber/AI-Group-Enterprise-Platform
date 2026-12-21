@@ -21531,3 +21531,14 @@
 - `4d64cd8cd2ea` docs(tia): checkpoint RLS default-deny characterization
 
 <!-- activity-event:push:4d64cd8cd2ea606cc5b5578e0ce6c57bae282a0f -->
+
+## 2026-12-21T15:11:22.971Z — PR #1869 opened: test(tia): characterize PostgreSQL RLS default-deny for non-owner
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 53069c84005ce1e8326d7d5805e56c730ade8dbe
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5954775343:53069c84005ce1e8326d7d5805e56c730ade8dbe -->

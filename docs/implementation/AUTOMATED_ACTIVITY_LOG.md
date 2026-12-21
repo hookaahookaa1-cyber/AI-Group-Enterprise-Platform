@@ -25206,3 +25206,14 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5959565430:1df8dd64196e2474fb58c28941e9f1420a2b0400 -->
+
+## 2026-12-21T19:47:14.982Z — PR #1899 closed: fix(tia): gate D03 automated HTTP behind explicit source activation
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 1df8dd64196e2474fb58c28941e9f1420a2b0400
+- Base: main
+- Merged: false
+- Merge commit: a4c19d64abffd9a084989645ef03561496226751
+
+<!-- activity-event:pull_request:closed:5959542734:1df8dd64196e2474fb58c28941e9f1420a2b0400 -->

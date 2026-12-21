@@ -41,7 +41,14 @@ class InMemoryRetrievalReservationLimiter:
     def reserve(
         self, source_id: str, *, max_concurrency: int, max_requests_per_minute: int,
     ) -> str:
-        if not source_id or max_concurrency != 1 or not 1 <= max_requests_per_minute <= 10:
+        if (
+            not isinstance(source_id, str) or not source_id or len(source_id) > 256
+            or isinstance(max_concurrency, bool) or not isinstance(max_concurrency, int)
+            or max_concurrency != 1
+            or isinstance(max_requests_per_minute, bool)
+            or not isinstance(max_requests_per_minute, int)
+            or not 1 <= max_requests_per_minute <= 10
+        ):
             raise ValueError("invalid D03 source retrieval limits")
         now = self._clock()
         with self._lock:

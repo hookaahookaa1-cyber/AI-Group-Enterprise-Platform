@@ -18674,3 +18674,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:tia/ec08-d02-source-mapping-owner-selected:0360a1d1763a00e9c4a990e1cb6190b217c47d5f -->
+
+## 2026-12-21T05:07:52.966Z — Push to refs/heads/tia/ec08-d02-source-mapping-owner-selected: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `e84864db3257` docs(tia): map Owner-selected EC-08 source transitions
+
+<!-- activity-event:push:e84864db3257d7d5a05cd45db85ea4ce42b50070 -->

@@ -30,15 +30,15 @@ The factory does not create connections, run migrations, commit caller transacti
 - No ToolBroker, tool registry, adapters, secret gateway, or ToolAuditSink.
 - No Foundation typed ToolBroker audit adapter or parallel audit table.
 - No live provider account, credentials, paid tier, external transfer, external correspondence or side-effecting action.
-- No model-usage outbox delivery. The outbox remains durable/pending; delivery requires a separately supplied and accepted Foundation audit path.
+- Model-usage outbox delivery is opt-in. When a separate Foundation audit repository is injected on a distinct authoritative connection, the existing FND-079 `PostgreSQLModelUsageAuditOutboxRelay` is composed. Without that repository, the outbox remains durable/pending. The relay's append-or-confirm/quarantine semantics are separately tested in `tests/test_tia_postgres_model_usage_audit.py`.
 - No worker loop, deployment, activation or production release.
 
 EC-08 cross-domain acceptance remains a hard gate for the ToolBroker path. This worker-only composition does not resolve D01 UNKNOWN operations, D04 field/provenance policy, D05 actor/effect/witness conditions, or Foundation/Architecture-Security acceptance.
 
 ## Fail-closed behavior
 
-The composition rejects missing/wrong PostgreSQL participant types, split connection objects, split executor/ledger/guard instances, incomplete Foundation workforce ports, missing Foundation authorization/credential ports, and invalid alternate-claim flags. Credentials are not requested at composition time; authorization remains per-task in the existing worker/authorizer flow.
+The composition rejects missing/wrong PostgreSQL participant types, split source connection objects, a Foundation audit repository that reuses the source connection, split executor/ledger/guard instances, incomplete Foundation workforce ports, missing Foundation authorization/credential ports, and invalid alternate-claim flags. Credentials are not requested at composition time; authorization remains per-task in the existing worker/authorizer flow.
 
 ## Validation
 
-Focused tests cover successful dependency wiring without SQL or credential access, rejection of split model-ledger connections, and rejection of a split Foundation workforce connection. These tests establish composition boundaries only; PostgreSQL behavioral integration, failure/recovery conformance, audit-outbox delivery, operational acceptance and production readiness remain separate gates.
+Focused tests cover successful dependency wiring without SQL or credential access, opt-in relay construction only with a separate Foundation connection, rejection of a Foundation audit repository on the source connection, rejection of split model-ledger connections, and rejection of a split Foundation workforce connection. These tests establish composition boundaries only; PostgreSQL behavioral integration, failure/recovery conformance, audit-outbox delivery, operational acceptance and production readiness remain separate gates.

@@ -22941,3 +22941,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:fix/tia-worker-cleanup-error-precedence-2026-12-21:de8f63937177f412ffec0369f1d6a5511a2ce046 -->
+
+## 2026-12-21T17:24:48.814Z — Push to refs/heads/fix/tia-worker-cleanup-error-precedence-2026-12-21: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f12d29556117` fix(tia): preserve worker failures when cleanup fails
+
+<!-- activity-event:push:f12d2955611765b9b25e0cd54aae99f46f74346b -->

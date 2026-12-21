@@ -43,6 +43,8 @@ class PinnedWebsiteHTTPTests(unittest.TestCase):
         self.assertFalse(policy.allows_url("http://example.com/public/item"))
         self.assertFalse(policy.allows_url("https://example.com/private/item"))
         self.assertFalse(policy.allows_url("https://example.com/publicity/item"))
+        self.assertFalse(policy.allows_url("https://example.com/public/%2e%2e/private"))
+        self.assertFalse(policy.allows_url("https://example.com/public/../private"))
         self.assertTrue(policy.allows_url("https://example.com/public/item"))
 
     def test_d03_redirect_cannot_escape_approved_path_boundary(self):

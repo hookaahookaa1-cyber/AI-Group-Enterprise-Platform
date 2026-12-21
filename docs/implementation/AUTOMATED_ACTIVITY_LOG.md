@@ -17407,3 +17407,11 @@
 - `5c5c65fbaf77` D03: normalize request paths before grant authorization
 
 <!-- activity-event:push:5c5c65fbaf77ea4911fa72ee69922a03a346d105 -->
+
+## 2026-12-21T02:56:08.561Z — Push to refs/heads/tia/harden-d03-request-path-normalization: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ef87e475fd8f` D03: reject encoded path traversal in retrieval grants
+
+<!-- activity-event:push:ef87e475fd8f9ce34ca6d8e8eb177fbe56c3cbd4 -->

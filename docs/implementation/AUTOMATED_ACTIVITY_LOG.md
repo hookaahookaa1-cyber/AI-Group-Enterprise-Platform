@@ -23087,3 +23087,14 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5957272369:1beea08940837502c4a7c0ea7bd12fbc1512b6be -->
+
+## 2026-12-21T17:27:53.759Z — PR #1886 closed: docs(tia): record worker cleanup error precedence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: d01861488f9c6379b382df21d55e9a7cd83a82db
+- Base: main
+- Merged: true
+- Merge commit: 903585581186b1397343d8f87851d41da98caad6
+
+<!-- activity-event:pull_request:closed:5957249978:d01861488f9c6379b382df21d55e9a7cd83a82db -->

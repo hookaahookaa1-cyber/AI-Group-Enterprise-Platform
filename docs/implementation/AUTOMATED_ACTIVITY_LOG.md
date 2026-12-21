@@ -26096,3 +26096,14 @@
 - `b15bf0bc7508` feat(d03): require typed source policy attestation for retrieval grants (#1903)
 
 <!-- activity-event:push:b15bf0bc75088f84728b7b4ffbd985e6f7a4df63 -->
+
+## 2026-12-21T21:06:44.366Z — PR #1903 closed: feat(d03): require typed source policy attestation for retrieval grants
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: c5a4275388be9a590d0d8d1370377add7031baed
+- Base: main
+- Merged: true
+- Merge commit: b15bf0bc75088f84728b7b4ffbd985e6f7a4df63
+
+<!-- activity-event:pull_request:closed:5960720235:c5a4275388be9a590d0d8d1370377add7031baed -->

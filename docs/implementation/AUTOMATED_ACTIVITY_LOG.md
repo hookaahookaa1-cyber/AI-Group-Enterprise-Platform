@@ -18579,3 +18579,11 @@
 - `843b463627f4` docs(tia): refresh checkpoint with Owner EC-08 D02 approval
 
 <!-- activity-event:push:843b463627f4375a3a0870ed113e5f845ce6ebf4 -->
+
+## 2026-12-21T05:05:25.883Z — Push to refs/heads/tia/ec08-d02-owner-approval-9-decisions: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `2fd25fe87113` docs(governance): record EC-08 D02 Owner selection
+
+<!-- activity-event:push:2fd25fe871136ac195f2e9634a83cd2a273520c4 -->

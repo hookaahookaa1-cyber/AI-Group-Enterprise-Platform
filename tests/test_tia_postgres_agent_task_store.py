@@ -95,7 +95,7 @@ class PostgreSQLAgentTaskStoreTests(unittest.TestCase):
                 # before it enters task execution.
                 with psycopg.connect(DSN) as observer:
                     intent = observer.execute(
-                        """SELECT i.state,i.task_id,i.claim_token,s.current_claim_intent_id
+                        """SELECT i.state,i.task_id,i.claim_token,s.current_claim_intent_id,i.worker_id
                            FROM tia_agent_claim_intents i
                            JOIN tia_agent_claim_supervisors s
                              ON s.current_claim_intent_id=i.claim_intent_id
@@ -107,6 +107,9 @@ class PostgreSQLAgentTaskStoreTests(unittest.TestCase):
                 self.assertEqual(intent[1], task.task_id)
                 self.assertIsNone(intent[2])
                 self.assertTrue(intent[3])
+                self.assertEqual(intent[4], "EMP-SUPERVISOR")
+                self.assertIsNone(context.worker_id)
+                self.assertIsNone(context.attempt_id)
                 started = datetime.now(timezone.utc)
                 return AgentTaskResult(
                     task_id=context.task.task_id,
@@ -126,7 +129,7 @@ class PostgreSQLAgentTaskStoreTests(unittest.TestCase):
             clock=lambda: self.now,
         )
         result = asyncio.run(worker.run_once(
-            worker_id=None,
+            worker_id="EMP-SUPERVISOR",
             supervisor_id="supervisor-postgres-worker-integration",
             now=self.now,
         ))

@@ -25816,3 +25816,11 @@
 - `a6b2c1fd890d` feat(d03): export retrieval authorization contract version
 
 <!-- activity-event:push:a6b2c1fd890ddb276a86c51485e72c48abd4860d -->
+
+## 2026-12-21T20:54:49.896Z — Push to refs/heads/feat/d03-typed-source-policy-attestation-v1: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `5b5e240a5b52` style(d03): remove unused policy enum import from service
+
+<!-- activity-event:push:5b5e240a5b520810950a4797355f1acec17b35e4 -->

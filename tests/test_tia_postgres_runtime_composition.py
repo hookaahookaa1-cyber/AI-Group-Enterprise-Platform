@@ -166,6 +166,51 @@ class PostgreSQLRuntimeCompositionTests(unittest.TestCase):
                 foundation_audit_repository=repository,
             )
 
+    def test_failed_optional_relay_validation_does_not_mutate_injected_store(self):
+        connection, store, ledger, guard, profiles, workforce, executor = build_dependencies()
+        repository = FakeFoundationAuditRepository(FakeConnection())
+        repository.lookup_audit_event = None
+
+        with self.assertRaisesRegex(ValueError, "exact event-ID lookup"):
+            build_postgres_tia_agent_runtime(
+                connection,
+                store=store,
+                foundation_authorization=FakeFoundationAuthorization(),
+                credential_provider=FakeCredentials(),
+                executor=executor,
+                model_invocation_ledger=ledger,
+                model_usage_guard=guard,
+                capability_repository=profiles,
+                foundation_workforce_port=workforce,
+                foundation_audit_repository=repository,
+            )
+
+        self.assertIsNone(store.workforce_candidate_resolver)
+        self.assertFalse(store.require_governed_candidate_resolution)
+        self.assertFalse(store.allow_initial_alternate_claims)
+
+    def test_rejects_foundation_audit_repository_on_source_connection_without_mutation(self):
+        connection, store, ledger, guard, profiles, workforce, executor = build_dependencies()
+        repository = FakeFoundationAuditRepository(connection)
+
+        with self.assertRaisesRegex(ValueError, "separate authoritative connection"):
+            build_postgres_tia_agent_runtime(
+                connection,
+                store=store,
+                foundation_authorization=FakeFoundationAuthorization(),
+                credential_provider=FakeCredentials(),
+                executor=executor,
+                model_invocation_ledger=ledger,
+                model_usage_guard=guard,
+                capability_repository=profiles,
+                foundation_workforce_port=workforce,
+                foundation_audit_repository=repository,
+            )
+
+        self.assertIsNone(store.workforce_candidate_resolver)
+        self.assertFalse(store.require_governed_candidate_resolution)
+        self.assertFalse(store.allow_initial_alternate_claims)
+
     def test_rejects_split_model_ledger_connection(self):
         connection, store, ledger, guard, profiles, workforce, executor = build_dependencies()
         other = PostgreSQLModelInvocationLedger.__new__(PostgreSQLModelInvocationLedger)

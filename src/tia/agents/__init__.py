@@ -42,7 +42,7 @@ from .invocation_ledger import (
     SQLiteTIAToolInvocationLedger, ToolIdempotencyConflict,
     ToolInvocationLedger, ToolInvocationLeaseFenceRejected, ToolReconciliationRequired,
 )
-from .reconciliation import (
+from .operational_incidents import (\n    TIAIncidentProjection, TIAIncidentProjectionError,\n    TIAReconciliationIncidentProjector,\n)\nfrom .reconciliation import (
     CoordinatedResolution, NoExecutionEvidence, ProviderResultEvidence,
     ReconciliationAction, ReconciliationCase, ReconciliationDenied,
     ReconciliationEvidenceRejected, ReconciliationPartialFailure,
@@ -79,7 +79,7 @@ __all__ = [
     "ToolAccessDenied", "ToolAdapter", "ToolApprovalVerifier", "ToolAuditSink",
     "ToolBroker", "ToolBrokerError", "ToolCallResult", "ToolEffect", "ToolRegistry", "ToolSpec",
     "FoundationRegistryToolAuditSink",
-    "ReconciliationStoreConflict", "SQLiteTIAReconciliationStore",
+    "TIAIncidentProjection", "TIAIncidentProjectionError", "TIAReconciliationIncidentProjector",\n    "ReconciliationStoreConflict", "SQLiteTIAReconciliationStore",
     "CoordinatedResolution", "NoExecutionEvidence", "ProviderResultEvidence",
     "ReconciliationAction", "ReconciliationCase", "ReconciliationDenied",
     "ReconciliationEvidenceRejected", "ReconciliationPartialFailure",

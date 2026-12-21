@@ -443,3 +443,12 @@ Use separate labels: Designed / Implemented / Tested / Merged / Operationally Ac
 - Updated the direct-SQLite classification, DB2-L current-main reconciliation, Master Execution Plan and Quick Start. Issue #1358 received a factual progress comment; it remains OPEN.
 - Exact-head Final Enterprise Batch Acceptance run `50822972302`: SUCCESS. Project Activity Ledger PR run `50822972157` and push run `50822947412`: SUCCESS. This increment was documentation/inventory only; no code/schema/runtime behavior changed.
 - **Next:** consolidated disposable-PostgreSQL conformance tests for the twelve existing business-domain repositories, reusing current adapters/ports/codecs/migrations. Full Agent Runtime, EC-08, W1/#521, DB2-L/#1358, production/#455, model routing/#417 and Group engine/#510 remain gated. No production activation or cutover is authorized.
+
+
+## 42. PR #1864 merged — PostgreSQL request-test schema isolation and conformance evidence correction — 21 December 2026
+
+- **PR #1864 merged** as 9b1eb2547539fa157995df9a0475c9fbfb235f1b.
+- Hardened tests/test_tia_trade_request_conformance.py and tests/test_tia_postgres_repository.py: each PostgreSQL suite now creates and drops its own UUID-named schema instead of dropping/truncating tia_trade_requests in the database default schema. The independent writer connection now uses the same isolated schema.
+- Exact-head PostgreSQL Persistence Conformance run 50824628830: SUCCESS; Final Enterprise Batch Acceptance run 50824628945: SUCCESS; DB2-L AST Census run 50824628979: SUCCESS; Project Activity Ledger append-event runs 50824629000 and 50824557574: SUCCESS.
+- The broader test-tree review corrected Section 40/41's preliminary gap statement: shared SQLite/PostgreSQL conformance suites already exist for all twelve business-domain direct-SQLite modules (eleven conformance files because the analysis suite covers both commercial analysis and risk review), and tests/test_tia_postgres_migrations.py verifies the ordered business migration plan, verification and idempotency. The disposable PostgreSQL workflow runs these suites. This establishes existing test coverage, not complete behavioral parity or production acceptance.
+- Updated the DB2-L inventory with the precise suite-to-repository map and limitations. No duplicate adapter or parallel conformance package was created. PR #1864 changes test isolation only; no runtime/schema behavior changed. #1358 remains OPEN / GATED; Agent Runtime remains NON_ACTIVATABLE.

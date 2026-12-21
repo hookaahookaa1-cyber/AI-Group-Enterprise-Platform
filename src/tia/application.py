@@ -705,6 +705,25 @@ class TIAApplication:
             def authorize_exact_d03_grant(counterparty, trusted_context):
                 if self.research_read_port is None:
                     raise TIAResearchIntegrationError("D03 Research read port is not configured")
+                source_reader = getattr(self.research_read_port, "read_approved_source", None)
+                if not callable(source_reader):
+                    raise TIAResearchIntegrationError("D03 exact approved-source policy read is not supported")
+                source_page = source_reader(
+                    trusted_context,
+                    scope=counterparty.scope,
+                    source_id=source_id,
+                    expected_source_version=source_version,
+                    purpose=TIA_WEBSITE_INSPECTION_PURPOSE,
+                    correlation_id=f"tia-website-source-policy:{uuid4().hex}",
+                )
+                if (
+                    getattr(getattr(source_page, "outcome", None), "value", None) != "complete"
+                    or len(getattr(source_page, "items", ())) != 1
+                ):
+                    raise TIAResearchIntegrationError(
+                        "Exact D03 approved-source policy metadata is incomplete or unavailable"
+                    )
+                metadata = source_page.items[0]
                 reader = getattr(self.research_read_port, "read_source_retrieval_grant", None)
                 if not callable(reader):
                     raise TIAResearchIntegrationError("D03 retrieval grant read is not supported")
@@ -720,6 +739,7 @@ class TIAApplication:
                 if grant is None:
                     raise TIAResearchIntegrationError("Exact D03 retrieval grant was not found")
                 return build_authorized_http_retrieval(
+                    metadata,
                     grant,
                     source_id=source_id,
                     source_version=source_version,

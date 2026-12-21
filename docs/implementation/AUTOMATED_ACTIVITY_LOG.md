@@ -22617,3 +22617,11 @@
 - `925b5de2681b` fix(tia): clean up invalid runtime in worker loop
 
 <!-- activity-event:push:925b5de2681b480494a99fb0b14fc117e07613d8 -->
+
+## 2026-12-21T17:06:23.649Z — Push to refs/heads/fix/tia-worker-runner-invalid-runtime-cleanup-2026-12-21: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `9ee86d8f881e` test(tia): cover async and rejected worker cleanup
+
+<!-- activity-event:push:9ee86d8f881e5d694623e3e6a24f4efb8eb63e7f -->

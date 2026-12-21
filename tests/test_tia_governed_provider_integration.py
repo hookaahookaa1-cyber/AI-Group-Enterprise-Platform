@@ -521,7 +521,10 @@ class GovernedProviderIntegrationTests(unittest.TestCase):
         provider = FakeWebsiteProvider()
         registry = TIAProviderRegistry()
         register(registry, ProviderKind.WEBSITE_INSPECTION, "fake-parser", provider, "public_website_inspection")
-        fetcher = PinnedWebsiteHTTPFetcher(resolver=lambda _host: ("127.0.0.1",))
+        fetcher = PinnedWebsiteHTTPFetcher(
+            resolver=lambda _host: ("127.0.0.1",), automated_retrieval_enabled=True,
+            activated_source_ids={"SRC-TEST"},
+        )
         fetcher._request_once = lambda url, ip, *, deadline: self.fail(
             "unsafe destinations must be rejected before connecting"
         )

@@ -25998,3 +25998,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:50897966428:1:failure -->
+
+## 2026-12-21T21:01:39.553Z — Push to refs/heads/feat/d03-typed-source-policy-attestation-v1: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `682e44668dd5` test(tia): correct D03 source approval metadata fixture
+
+<!-- activity-event:push:682e44668dd53f3ab8fffde353f18cc715894b4b -->

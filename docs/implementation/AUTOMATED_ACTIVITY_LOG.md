@@ -19104,3 +19104,11 @@
 - `9682d43ead70` test(tia): cover opt-in PostgreSQL model usage relay
 
 <!-- activity-event:push:9682d43ead70100289065466ce54d2765dfa9656 -->
+
+## 2026-12-21T13:39:02.286Z — Push to refs/heads/tia/postgres-model-usage-relay-composition: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `15bf288da21a` docs(tia): document opt-in model usage relay boundary
+
+<!-- activity-event:push:15bf288da21a01676fc57569b1e4fbcd77bbaf27 -->

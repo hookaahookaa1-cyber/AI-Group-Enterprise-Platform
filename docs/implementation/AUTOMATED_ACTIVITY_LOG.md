@@ -21762,3 +21762,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5954909127:00d0c3cf3002707cdc62363e237ba210df1f1021 -->
+
+## 2026-12-21T15:18:32.362Z — Push to refs/heads/docs/tia-rls-runtime-role-architecture-decision-brief-20261221: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `7dbcbaf69ed8` docs(tia): checkpoint RLS architecture decision brief
+
+<!-- activity-event:push:7dbcbaf69ed8a005f40ac219b72b3daf02acfbc1 -->

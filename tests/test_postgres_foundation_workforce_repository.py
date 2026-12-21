@@ -1956,7 +1956,6 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
         d03_repository.save("source", d03_reviewed_source, expected_version=1)
         d03_approved_source = replace(
             d03_reviewed_source, status=ResearchStatus.APPROVED,
-            owner_policy_verification_ref="policy-verification://synthetic",
 approval_ref="APR-SRC-POSTGRES-TEST", version=3,
         )
         d03_repository.save("source", d03_approved_source, expected_version=2)
@@ -1968,6 +1967,7 @@ approval_ref="APR-SRC-POSTGRES-TEST", version=3,
             license_verification=PolicyVerification.VERIFIED,
             access_verification=PolicyVerification.VERIFIED,
             robots_verification=PolicyVerification.VERIFIED,
+            policy_verification_ref="policy-verification://synthetic",
             terms_ref="terms-v1", license_ref="license-v1",
             access_policy_ref="access-v1", robots_policy_ref="robots-v1",
             approval_ref="APR-GRANT-POSTGRES-TEST", approved_by=EMPLOYEE,

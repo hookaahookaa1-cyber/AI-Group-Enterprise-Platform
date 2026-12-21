@@ -315,6 +315,28 @@ class _ProviderUsageAdapter:
         case_digest = hashlib.sha256(
             f"{context.task.task_id}|{tool_ref}|{idempotency_key}".encode()
         ).hexdigest()
+        policy = context.task.execution_policy
+        if policy is None:
+            if context.worker_identity_verified or context.worker_id is not None or context.attempt_id is not None:
+                raise GovernedProviderAdapterError(
+                    "Ungoverned task cannot attach worker-bound reconciliation provenance"
+                )
+            executor_worker_id = executor_attempt_id = None
+        else:
+            if (
+                not context.worker_identity_verified
+                or not isinstance(context.worker_id, str) or not context.worker_id.strip()
+                or not isinstance(context.attempt_id, str) or not context.attempt_id.strip()
+                or context.worker_id not in (
+                    policy.primary_worker_id, *policy.allowed_alternate_worker_ids,
+                )
+                or context.role.role_id not in policy.allowed_role_ids
+            ):
+                raise GovernedProviderAdapterError(
+                    "Policy-bound reconciliation requires the exact verified worker and attempt identity"
+                )
+            executor_worker_id = context.worker_id
+            executor_attempt_id = context.attempt_id
         case = ReconciliationCase(
             case_id=f"tia-reconciliation:{case_digest}",
             scope=context.task.scope,
@@ -332,6 +354,8 @@ class _ProviderUsageAdapter:
             reserved_units=self.usage_binding.reserved_units,
             reserved_cost=self.usage_binding.reserved_cost,
             currency=self.usage_binding.currency,
+            executor_worker_id=executor_worker_id,
+            executor_attempt_id=executor_attempt_id,
         )
         self.reconciliation_case_store.create_open(case)
         if self.incident_projection_invoker is not None:

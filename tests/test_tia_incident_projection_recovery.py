@@ -121,5 +121,70 @@ class TIAIncidentProjectionRecoveryWorkerTests(unittest.IsolatedAsyncioTestCase)
             await worker.run_once(scope=SCOPE)
 
 
+
+
+class TIAReconciliationCaseExecutionContextResolverTests(unittest.IsolatedAsyncioTestCase):
+    async def test_resolves_exact_policy_bound_worker_and_attempt_from_case(self):
+        from tia.agents.incident_projection_context import TIAReconciliationCaseExecutionContextResolver
+        from tia.agents.recovery import AgentEffectClass, AgentExecutionPolicy
+        from tia.agents.contracts import AgentTaskEnvelope
+        from datetime import datetime, timedelta, timezone
+        from types import SimpleNamespace
+
+        task = AgentTaskEnvelope(
+            task_id="TASK-case-1", role_id="tia.agent.discovery",
+            scope=SCOPE, idempotency_key="task-key", requested_capabilities=("approved_source.search",),
+            input_contract="TIA.DiscoveryRequest.v1", payload={},
+            deadline_at=datetime.now(timezone.utc) + timedelta(minutes=5),
+            execution_policy=AgentExecutionPolicy(
+                policy_version="1", primary_worker_id="worker-1",
+                allowed_alternate_worker_ids=("worker-2",),
+                allowed_role_ids=("tia.agent.discovery",), max_same_worker_retries=1,
+                max_failovers=1, retry_backoff_seconds=(1,), effect_class=AgentEffectClass.READ_ONLY,
+            ),
+        )
+        case = make_case("case-1")
+        from dataclasses import replace
+        case = replace(case, executor_worker_id="worker-2", executor_attempt_id="attempt-7")
+        class Store:
+            def get(self, task_id):
+                self.task_id = task_id
+                return SimpleNamespace(task=task)
+        resolver = TIAReconciliationCaseExecutionContextResolver(Store())
+        context = await resolver.resolve(case)
+        self.assertEqual(context.worker_id, "worker-2")
+        self.assertEqual(context.attempt_id, "attempt-7")
+        self.assertTrue(context.worker_identity_verified)
+        self.assertEqual(context.task.task_id, case.task_id)
+
+    async def test_policy_bound_case_without_identity_fails_closed(self):
+        from tia.agents.incident_projection_context import TIAReconciliationCaseExecutionContextResolver
+        from tia.agents.recovery import AgentEffectClass, AgentExecutionPolicy
+        from tia.agents.contracts import AgentTaskEnvelope
+        from tia.agents.execution import AgentWorkerIdentityDenied
+        from datetime import datetime, timedelta, timezone
+        from types import SimpleNamespace
+
+        task = AgentTaskEnvelope(
+            task_id="TASK-case-1", role_id="tia.agent.discovery", scope=SCOPE,
+            idempotency_key="task-key", requested_capabilities=("approved_source.search",),
+            input_contract="TIA.DiscoveryRequest.v1", payload={},
+            deadline_at=datetime.now(timezone.utc) + timedelta(minutes=5),
+            execution_policy=AgentExecutionPolicy(
+                policy_version="1", primary_worker_id="worker-1",
+                allowed_alternate_worker_ids=(), allowed_role_ids=("tia.agent.discovery",),
+                max_same_worker_retries=1, max_failovers=0, retry_backoff_seconds=(1,),
+                effect_class=AgentEffectClass.READ_ONLY,
+            ),
+        )
+        case = make_case("case-1")
+        class Store:
+            def get(self, task_id):
+                return SimpleNamespace(task=task)
+        resolver = TIAReconciliationCaseExecutionContextResolver(Store())
+        with self.assertRaises(AgentWorkerIdentityDenied):
+            await resolver.resolve(case)
+
+
 if __name__ == "__main__":
     unittest.main()

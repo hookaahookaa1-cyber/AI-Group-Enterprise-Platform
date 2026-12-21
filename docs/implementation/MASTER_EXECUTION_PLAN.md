@@ -4286,3 +4286,11 @@ Canonical session handoff: [Owner Execution Checkpoint 2026-12-21](OWNER_EXECUTI
 - PR #1862 merged as `8c3fed02c5c29c4897842d576df6f3e9c4c25fd6`; exact-head Final Enterprise Batch Acceptance `50822972302` and Project Activity Ledger PR/push runs `50822972157` / `50822947412` succeeded.
 - The 21-module direct-SQLite inventory and nine-module Agent/Runtime correction are merged. Issue #1358 received the factual update and remains OPEN.
 - Next bounded work package: PostgreSQL conformance coverage for all twelve business-domain repositories, without creating duplicate adapters. Preserve the model-only runtime as NON_ACTIVATABLE and EC-08 as blocked on domain acceptance.
+
+
+## 24.3 PostgreSQL repository conformance evidence correction and request-test isolation — 21 December 2026
+
+- PR #1864 merged as 9b1eb2547539fa157995df9a0475c9fbfb235f1b; exact-head PostgreSQL Persistence Conformance 50824628830, Enterprise Batch Acceptance 50824628945, DB2-L AST Census 50824628979 and Project Activity Ledger append-event checks 50824629000 / 50824557574 succeeded.
+- The direct-SQLite inventory's prior statement that PostgreSQL conformance modules were missing for the twelve business-domain repositories was incorrect. Current source has eleven shared SQLite/PostgreSQL conformance modules covering all twelve modules: analysis/risk, operational assessment, offers, evidence, RFQ/outreach, trade requests, counterparties/companies, reporting, discovery, verification and D03 project links. tests/test_tia_postgres_migrations.py covers ordered apply/verify/idempotency. See the corrected test map in TIA_DB2L_COMPLETE_DIRECT_SQLITE_CONSUMER_INVENTORY_2026-12-21.md.
+- PR #1864 removes destructive default-schema table drops from the two Trade Request PostgreSQL test suites by using unique per-suite schemas; the concurrent second connection is explicitly bound to the same test schema.
+- This corrects the test-coverage inventory; it does not certify full parity, every Group/Company/Business isolation permutation, indirect runtime reachability, operational acceptance or production readiness. Continue with targeted gap analysis from actual conformance results rather than creating duplicate tests. Agent Runtime remains NON_ACTIVATABLE; EC-08 and W1/DB2-L production gates remain open.

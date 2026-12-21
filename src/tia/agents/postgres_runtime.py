@@ -305,7 +305,9 @@ def build_postgres_tia_agent_runtime(
             raise TypeError("PostgreSQL incident registry is required")
         if not isinstance(components.notification_inbox, PostgreSQLInternalNotificationInbox):
             raise TypeError("PostgreSQL notification inbox is required")
-        if not isinstance(components.projector.severity, IncidentSeverity) or not callable(
+        if not callable(getattr(components.projector, "project", None)):
+            raise TypeError("configured TIA incident projector is required")
+        if not isinstance(getattr(components.projector, "severity", None), IncidentSeverity) or not callable(
             getattr(components.projector, "clock", None)
         ):
             raise ValueError("incident severity and timezone-aware projector clock must be explicit")
@@ -356,7 +358,7 @@ def build_postgres_tia_agent_runtime(
             or not callable(getattr(membership, "is_member", None))
         ):
             raise ValueError("notification queue membership must use the exact Foundation workforce port")
-        if not membership.is_configured_queue(components.projector.recipient_role):
+        if not membership.is_configured_queue(getattr(components.projector, "recipient_role", None)):
             raise ValueError("projection recipient role must have an explicit configured queue mapping")
         if components.scope_provider.workforce_port is not workforce_port or components.scope_provider.worker_role_id != components.worker_role_id:
             raise ValueError("incident scope provider must use the exact workforce port and worker role")

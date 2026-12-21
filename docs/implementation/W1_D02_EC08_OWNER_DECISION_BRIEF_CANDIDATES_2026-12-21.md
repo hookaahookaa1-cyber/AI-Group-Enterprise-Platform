@@ -1,9 +1,9 @@
-# EC-08 D02 — Owner Decision Brief (candidate dispositions)
+# EC-08 D02 — Owner-Approved Decision Record
 
 **Date:** 21 December 2026  
 **Baseline:** `main` at `086ad5a1ddbee0ef29dd082b7c2b9eedd6eb2344`  
 **Status:** OWNER-APPROVED D02 SELECTION — 21 DECEMBER 2026 (BOUNDED; CROSS-DOMAIN GATES RETAINED)  
-**Authority:** Owner decision required for D02 selections; D04/D05/D01 and Foundation / Architecture-Security authorities retain their own decision scope.  
+**Authority:** Owner-selected D02 dispositions; D04/D05/D01 and Foundation / Architecture-Security authorities retain their own independent decision scope.  
 **Related:** `W1_D02_EC08_TOOLBROKER_SEMANTIC_TRANSITION_CONTRACT_PROPOSAL_2026-12-14.md`; `W1_D02_EC08_DECISION_DEPENDENCY_LEDGER_2026-12-18.md`; PR #1822; PR #1823.
 
 ## Purpose
@@ -55,7 +55,7 @@ No event identity algorithm, schema, migration, API, runtime behavior, permissio
 
 ## Source clarification — cached READ_ONLY replay after terminal append ambiguity
 
-**Evidence checked against the current ToolBroker source and existing tests; this section records behavior, not a D02 selection.**
+**Evidence checked against the current ToolBroker source and existing tests; this section records observed behavior and the boundary of the selected D02 dispositions.**
 
 - The ToolBroker records the invocation-ledger claim before attempting the `started` audit append. If that append call raises, the claim remains `started`; the adapter/secret gateway are not entered, and a same-identity retry is blocked pending reconciliation. This is consistent with the existing A3 claim-retention record.
 - After an adapter returns successfully, the broker completes the invocation-ledger row before attempting the terminal `completed` audit append. The EC-12 integration probe models append-then-raise: the operation remains `completed`, the adapter was called once, and the caller sees the terminal audit failure.

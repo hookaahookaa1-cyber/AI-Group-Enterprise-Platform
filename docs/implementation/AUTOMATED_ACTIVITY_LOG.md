@@ -861,3 +861,11 @@
 - `61ff5e25a25a` ci(platform): include TIA incident projection regressions
 
 <!-- activity-event:push:61ff5e25a25a9e817026cd832509d4d8e29c95d5 -->
+
+## 2026-12-21T22:53:03.954Z — Push to refs/heads/feat/platform-postgres-incident-notification-stores: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `c5c81449855f` ci(platform): include incident registry regression tests
+
+<!-- activity-event:push:c5c81449855f8951731d455a0b4fe08fbc95ae41 -->

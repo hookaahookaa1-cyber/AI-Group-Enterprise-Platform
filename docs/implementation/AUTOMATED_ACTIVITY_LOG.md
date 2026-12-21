@@ -25768,3 +25768,11 @@
 - `ac7eb633d0fb` test(d03): assert persisted grants retain policy receipt provenance
 
 <!-- activity-event:push:ac7eb633d0fb805f22a345e691e88bd89d517792 -->
+
+## 2026-12-21T20:53:15.090Z — Push to refs/heads/feat/d03-typed-source-policy-attestation-v1: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `12fabb33ee90` test(d03): import immutable grant replacement helper
+
+<!-- activity-event:push:12fabb33ee908a4ec36ee198bafe8aa4a6a66ba2 -->

@@ -44,7 +44,8 @@ class IncidentApplicationService:
         if not isinstance(occurred_at, datetime) or occurred_at.tzinfo is None or occurred_at.utcoffset() is None:
             raise ValueError("Source occurrence time must be timezone-aware")
         instant = occurred_at.astimezone(timezone.utc)
-        source_digest = sha256((source_type + "\0" + source_event_id).encode("utf-8")).hexdigest()
+        source_material = "\\0".join((scope.group_id, scope.company_id, scope.business_id, source_type, source_event_id))
+        source_digest = sha256(source_material.encode("utf-8")).hexdigest()
         incident_id = "INC-TIA-" + source_digest
         fingerprint = "tia-source:" + source_digest
         try:

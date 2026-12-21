@@ -1,0 +1,129 @@
+# TIA PostgreSQL RLS Runtime-Role — Architecture/Security Decision Brief
+
+**Date:** 21 December 2026  
+**Verified source baseline:** `a25f31cef0409e8286347268689da534a5f04143` (PR #1870)  
+**Related issue:** #1358  
+**Status:** EVIDENCE-BASED DECISION BRIEF — NO OPTION SELECTED / NO RUNTIME AUTHORIZATION
+
+## 1. Decision requested
+
+Architecture/Security must define the database trust boundary for the TIA PostgreSQL HTTP composition before any positive tenant-policy implementation or production role configuration.
+
+This brief presents the source facts and the two principal viable role models. It does not approve a database role, grant, policy, migration, tenant context, runtime behavior, production deployment or data access.
+
+## 2. Verified source and test facts
+
+### 2.1 TIA application authorization
+
+`src/tia/application.py::TIAApplication._authorize_business`:
+1. Resolves the requested Business through the supplied Foundation repository.
+2. Rejects when the Business is unavailable.
+3. Constructs the exact Group/Company/Business `Scope` from the authoritative Business record.
+4. Delegates the permission and exact Scope through the TIA authorization path to Foundation.
+
+This establishes an application authorization path. It does not itself install PostgreSQL row context or change the database role.
+
+### 2.2 PostgreSQL composition and transaction ownership
+
+`src/tia/postgres_runtime.py::build_postgres_tia_composition`:
+- Requires Foundation and all TIA business repositories to share the exact same caller-managed PostgreSQL connection.
+- Does not apply migrations, commit/rollback/close the connection, set a database role, or establish a tenant/session variable.
+- TIA PostgreSQL adapters are caller-transaction-managed. The composition does not provide a per-request transaction wrapper or a connection-pool reset contract.
+
+The request/worker transaction owner and context lifecycle must therefore be identified before transaction-local RLS context can be safely introduced.
+
+### 2.3 Business table scope columns
+
+The 13 relations protected by the current TIA business-security migration all have a relational `business_id` and `group_id`. The relational `company_id` projection is not uniform:
+
+| TIA table | Relational scope columns |
+|---|---|
+| `tia_trade_requests` | group_id, company_id (nullable), business_id |
+| `tia_counterparties` | group_id, company_id (nullable), business_id |
+| `tia_discovery_candidates` | group_id, business_id |
+| `tia_source_evidence` | group_id, business_id |
+| `tia_claim_assessments` | group_id, business_id |
+| `tia_supplier_offers` | group_id, business_id |
+| `tia_rfq_drafts` | group_id, business_id |
+| `tia_commercial_analyses` | group_id, business_id |
+| `tia_offer_risk_reviews` | group_id, business_id |
+| `tia_reports` | group_id, business_id |
+| `tia_operational_assessments` | group_id, business_id |
+| `tia_d03_research_project_links` | group_id, company_id, business_id |
+| `tia_verification_checks` | group_id, business_id |
+
+Thus `business_id` is the common relational discriminator across all 13 tables. A Business-only RLS predicate is technically expressible, but it does not by itself verify that the stored `group_id` (or any JSON-only Company scope) is consistent with the authoritative Business hierarchy. Architecture/Security and D02 must explicitly decide whether Business identity alone is the row boundary or whether composite hierarchy consistency must be enforced by relational constraints, policy joins, or validated write contracts.
+
+The shared `ai_group_schema_migrations` ledger is also RLS-enabled, but is platform migration metadata, not a tenant row set. Its intended reader/writer roles must be separately specified.
+
+### 2.4 Repository query behavior
+
+The PostgreSQL repositories commonly include explicit `business_id` predicates in scoped get/list operations and persist Group/Business identifiers on writes. Some repository methods are intentionally unscoped/internal (for example, lookup by primary key); application authorization and trusted call paths remain necessary. Repository predicates are not database-enforced RLS.
+
+### 2.5 Existing RLS migration and characterization
+
+- `src/tia/postgres_migrations.py` enables RLS on the 13 business tables and the migration ledger. The reviewed repository contains no `CREATE POLICY` or `FORCE ROW LEVEL SECURITY` declaration.
+- `tests/test_tia_postgres_migrations.py` now verifies the PostgreSQL default-deny baseline with a temporary NOLOGIN non-owner role granted schema USAGE and table SELECT/INSERT/UPDATE/DELETE. With no row policy, SELECT returns zero rows, UPDATE/DELETE affect zero rows, INSERT is rejected, and the table owner still sees its row.
+- Exact-head PR #1869 PostgreSQL Persistence Conformance run `50831085802`, Enterprise Acceptance `50831085804`, DB2-L Census `50831085797`, and Activity Ledger runs `50831085754` / `50831077903` succeeded. PR #1869 merged as `7c1180d0468cc2279bc87386cdf265ed8048f175`; checkpoint PR #1870 merged as `a25f31cef0409e8286347268689da534a5f04143`.
+
+This proves PostgreSQL behavior in disposable CI only. It does not reveal the role, grants, policies or connection settings used by any deployed environment.
+
+## 3. Principal runtime-role models
+
+### Model A — Trusted owner/service role; application-enforced scope
+
+- Runtime uses a tightly controlled service role that owns the TIA tables or has `BYPASSRLS`.
+- Foundation trusted-context authorization and TIA Business-scoped repository methods remain the primary row-access controls.
+- RLS default-deny continues to protect roles that are not the trusted service role (for example, a restricted Data API role).
+- Migration and application role may be the same or separate; this must be explicitly documented.
+
+**Benefits:** Minimal runtime changes; compatible with current caller-managed composition and query behavior.
+
+**Risks/limits:** RLS does not provide row isolation against the owner/BYPASSRLS runtime role. A missed or incorrectly scoped repository query is not stopped by the database. This is an application-trust model, not database-enforced tenant isolation.
+
+### Model B — Non-owner least-privilege application role; transaction-local tenant context
+
+- A separate migration/table-owner role prepares schema; the application role is non-owner and lacks `BYPASSRLS`.
+- After Foundation authorizes the exact Business Scope, the request transaction establishes a transaction-local Business context; RLS policies use that context for all TIA business tables.
+- Missing/empty context fails closed. Context is reset automatically at transaction end and cannot leak across pooled connection reuse.
+- The application role receives only required schema/table privileges; the migration ledger is not granted to ordinary runtime requests.
+
+**Benefits:** Database enforces a second Business-row boundary even when a repository query omits its explicit Business predicate.
+
+**Risks/limits:** Every read/write path must run inside a correctly owned transaction after authorization. The context-setting operation and all repository calls must share the same transaction/connection. A custom session variable set by the trusted application role is defense-in-depth against query mistakes, not protection against compromise of the application credential itself; the role can generally set its own custom variable. Hierarchy consistency (Group/Company/Business) still needs a deliberate relational contract because Company is absent from most table schemas.
+
+### Not selected here
+
+Neither model is approved. A hybrid or more constrained design may be proposed by Architecture/Security, but it must state its trust assumptions and prove behavior with exact roles and connection lifecycle.
+
+## 4. Required Architecture/Security decisions
+
+Before implementation, record explicit answers for:
+
+1. **Runtime identity:** exact PostgreSQL role(s), role ownership, superuser/BYPASSRLS flags, login status and credential custody for API, worker, migration, Data API and operations.
+2. **Trust model:** Model A, Model B or another explicit model; whether database-enforced Business isolation is a requirement or whether application authorization is the accepted boundary.
+3. **Tenant identity:** authoritative source for Group/Company/Business identifiers; whether Business ID is globally unique and sufficient as the RLS row discriminator.
+4. **Hierarchy integrity:** treatment of tables without relational company_id; whether Group/Company consistency is enforced by constraints, policies, trusted write validation or another accepted mechanism.
+5. **Transaction lifecycle:** per-request UoW owner, authorization-before-context ordering, context setting, commit/rollback, nested service calls, streaming responses, background workers, connection pooling and cleanup on error.
+6. **Policy matrix:** per-table SELECT/INSERT/UPDATE/DELETE rules, default-deny behavior, migration ledger access, maintenance and administrative exceptions.
+7. **Owner semantics:** whether `FORCE ROW LEVEL SECURITY` is needed, and how migrations, table owners, backup/restore and break-glass operations behave.
+8. **Evidence:** positive same-Business tests, negative cross-Business tests, wrong Group/Company hierarchy tests, missing-context tests, context-reset/reuse tests, and tests under the exact non-owner runtime role.
+9. **Operational controls:** grant/revoke lifecycle, role rotation, monitoring, incident response, policy migration rollback and release authority.
+
+## 5. Recommended validation sequence after decision
+
+1. Freeze the accepted role/policy contract and table-by-table matrix.
+2. Implement only the disposable-PostgreSQL test fixture for the selected role model.
+3. Prove missing-context default deny and same-Business allow behavior.
+4. Prove cross-Business denial and wrong Group/Company hierarchy handling.
+5. Prove context cannot survive commit, rollback, exception or pooled connection reuse.
+6. Exercise the complete TIA HTTP composition and Foundation authorization path under the exact non-owner role.
+7. Only after all gates pass, request separate approval for production role/grant/policy migration and deployment.
+
+## 6. Non-authorization and current status
+
+- No production DB or deployed role was inspected.
+- No credentials, live tenant data, role membership, grants or policies were accessed or changed.
+- No `CREATE POLICY`, `FORCE ROW LEVEL SECURITY`, role, grant, GUC, connection-pool or runtime change is approved.
+- The default-deny CI test is **TESTED**; application role selection and tenant isolation are **NOT ACCEPTED**.
+- Full PostgreSQL Agent Runtime remains **NON_ACTIVATABLE**. Issue #1358, W1/Foundation, EC-08 typed audit, DB2-L reachability and production release gates remain open.

@@ -26388,3 +26388,11 @@
 - `815433d404ef` feat(operations): add trusted idempotent notification creation
 
 <!-- activity-event:push:815433d404eff0dbc85184c77e1e5d38cd9d6011 -->
+
+## 2026-12-21T21:43:47.496Z — Push to refs/heads/feat/tia-trusted-incident-notification-creation: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `c95cfbe2f147` fix(operations): bind source identity to exact Business scope
+
+<!-- activity-event:push:c95cfbe2f1476fe761a04d4c9f52995493e88d36 -->

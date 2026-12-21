@@ -1,0 +1,156 @@
+import unittest
+from types import SimpleNamespace
+
+from tia.agents.postgres_model_invocation_ledger import PostgreSQLModelInvocationLedger
+from tia.agents.postgres_model_usage_governance import PostgreSQLModelUsageGuard
+from tia.agents.postgres_runtime import build_postgres_tia_agent_runtime
+from tia.agents.postgres_task_store import PostgreSQLAgentTaskStore
+from group_operating_systems.workforce.postgres_agent_repository import PostgreSQLAgentCapabilityRepository
+
+
+class FakeConnection:
+    def __init__(self):
+        self.info = SimpleNamespace(transaction_status=0)
+
+    def cursor(self):
+        raise AssertionError("composition must not issue SQL")
+
+    def transaction(self):
+        raise AssertionError("composition must not own transaction boundaries")
+
+
+class FakeWorkforcePort:
+    def __init__(self, connection):
+        self.connection = connection
+
+    def get_worker_directory_record(self, employee_id):
+        raise AssertionError("read only when a task is claimed")
+
+    def resolve_principal_ref(self, worker_id):
+        raise AssertionError("read only when a task is claimed")
+
+    def has_active_assignment(self, employee_id, *, scope, allowed_role_ids):
+        raise AssertionError("read only when a task is claimed")
+
+    def refresh_read_model(self):
+        return None
+
+
+class FakeCapabilityRepository:
+    def __init__(self, connection):
+        self.connection = connection
+
+    def get(self, employee_id):
+        raise AssertionError("read only when a task is claimed")
+
+    def active_task_count(self, employee_id, scope):
+        raise AssertionError("read only when a task is claimed")
+
+    def reserve_task_slot(self, **kwargs):
+        raise AssertionError("write only when a task is claimed")
+
+    def release_task_slot(self, task_id, **kwargs):
+        raise AssertionError("write only when a task completes")
+
+
+class FakeExecutor:
+    def __init__(self, ledger, guard):
+        self.invocation_ledger = ledger
+        self.model_usage_guard = guard
+
+
+class FakeFoundationAuthorization:
+    def authenticate_virtual_agent(self, credential, *, role_id, scope):
+        raise AssertionError("credentials must not be requested during composition")
+
+    def check_scope_access_as(self, context, *, permission, scope):
+        raise AssertionError("authorization occurs per task")
+
+    def revoke_current_session_as(self, context, *, reason):
+        raise AssertionError("authorization occurs per task")
+
+
+class FakeCredentials:
+    def get_credential(self, role_id):
+        raise AssertionError("credentials must not be requested during composition")
+
+    def get_credential_for_worker(self, worker_id, role_id):
+        raise AssertionError("credentials must not be requested during composition")
+
+
+def build_dependencies():
+    connection = FakeConnection()
+    store = PostgreSQLAgentTaskStore(connection)
+    ledger = PostgreSQLModelInvocationLedger.__new__(PostgreSQLModelInvocationLedger)
+    ledger._connection = connection
+    guard = PostgreSQLModelUsageGuard.__new__(PostgreSQLModelUsageGuard)
+    guard.connection = connection
+    profiles = PostgreSQLAgentCapabilityRepository.__new__(PostgreSQLAgentCapabilityRepository)
+    profiles._connection = connection
+    workforce = FakeWorkforcePort(connection)
+    executor = FakeExecutor(ledger, guard)
+    return connection, store, ledger, guard, profiles, workforce, executor
+
+
+class PostgreSQLRuntimeCompositionTests(unittest.TestCase):
+    def test_composes_worker_only_runtime_without_sql_or_credential_access(self):
+        connection, store, ledger, guard, profiles, workforce, executor = build_dependencies()
+        runtime = build_postgres_tia_agent_runtime(
+            connection,
+            store=store,
+            foundation_authorization=FakeFoundationAuthorization(),
+            credential_provider=FakeCredentials(),
+            executor=executor,
+            model_invocation_ledger=ledger,
+            model_usage_guard=guard,
+            capability_repository=profiles,
+            foundation_workforce_port=workforce,
+        )
+        self.assertIs(runtime.worker.store, store)
+        self.assertIs(runtime.worker.executor, executor)
+        self.assertIs(runtime.worker.authorizer, runtime.authorizer)
+        self.assertIs(runtime.store.workforce_candidate_resolver.foundation_workforce_port, workforce)
+        self.assertIs(runtime.store.workforce_candidate_resolver.profile_repository, profiles)
+        self.assertIs(runtime.model_invocation_ledger, ledger)
+        self.assertIs(runtime.model_usage_guard, guard)
+        self.assertEqual(runtime.activation_status, "NON_ACTIVATABLE")
+        self.assertFalse(runtime.model_usage_audit_delivery_configured)
+        self.assertFalse(hasattr(runtime, "tool_broker"))
+
+    def test_rejects_split_model_ledger_connection(self):
+        connection, store, ledger, guard, profiles, workforce, executor = build_dependencies()
+        other = PostgreSQLModelInvocationLedger.__new__(PostgreSQLModelInvocationLedger)
+        other._connection = FakeConnection()
+        executor.invocation_ledger = other
+        with self.assertRaisesRegex(ValueError, "exact model invocation ledger"):
+            build_postgres_tia_agent_runtime(
+                connection,
+                store=store,
+                foundation_authorization=FakeFoundationAuthorization(),
+                credential_provider=FakeCredentials(),
+                executor=executor,
+                model_invocation_ledger=ledger,
+                model_usage_guard=guard,
+                capability_repository=profiles,
+                foundation_workforce_port=workforce,
+            )
+
+    def test_rejects_split_workforce_connection(self):
+        connection, store, ledger, guard, profiles, workforce, executor = build_dependencies()
+        workforce.connection = FakeConnection()
+        with self.assertRaisesRegex(ValueError, "Foundation workforce port"):
+            build_postgres_tia_agent_runtime(
+                connection,
+                store=store,
+                foundation_authorization=FakeFoundationAuthorization(),
+                credential_provider=FakeCredentials(),
+                executor=executor,
+                model_invocation_ledger=ledger,
+                model_usage_guard=guard,
+                capability_repository=profiles,
+                foundation_workforce_port=workforce,
+            )
+
+
+if __name__ == "__main__":
+    unittest.main()

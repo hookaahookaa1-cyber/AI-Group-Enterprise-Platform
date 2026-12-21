@@ -26843,3 +26843,14 @@
 - `eee4601fe61f` chore(tia): remove unused incident projector import
 
 <!-- activity-event:push:eee4601fe61fe0416577cef6639980ddecc3055b -->
+
+## 2026-12-21T21:55:24.262Z — PR #1910 opened: feat(tia): project reconciliation cases into trusted incidents
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 4910b445a8b4c4463bcd3d92f8dbaae33bac32c1
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5961732538:4910b445a8b4c4463bcd3d92f8dbaae33bac32c1 -->

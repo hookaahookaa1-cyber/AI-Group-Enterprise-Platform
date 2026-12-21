@@ -299,6 +299,18 @@ def build_postgres_tia_agent_runtime(
         for actual, expected, label in exact_runtime_participants:
             if actual is not expected:
                 raise ValueError(f"incident projection components must share the exact runtime {label}")
+        if not isinstance(components.reconciliation_store, PostgreSQLTIAReconciliationStore):
+            raise TypeError("PostgreSQL TIA reconciliation store is required")
+        if not isinstance(components.incident_registry, PostgreSQLIncidentRegistry):
+            raise TypeError("PostgreSQL incident registry is required")
+        if not isinstance(components.notification_inbox, PostgreSQLInternalNotificationInbox):
+            raise TypeError("PostgreSQL notification inbox is required")
+        if not isinstance(components.projector.severity, IncidentSeverity) or not callable(
+            getattr(components.projector, "clock", None)
+        ):
+            raise ValueError("incident severity and timezone-aware projector clock must be explicit")
+        if not isinstance(components.worker_role_id, str) or not components.worker_role_id.startswith("tia.agent."):
+            raise ValueError("exact TIA recovery worker role ID is required")
         if components.reconciliation_store.connection is not connection:
             raise ValueError("reconciliation case store must use the exact runtime connection")
         if components.incident_registry.connection is not connection or components.notification_inbox.connection is not connection:

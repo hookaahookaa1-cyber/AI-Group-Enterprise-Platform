@@ -1,7 +1,8 @@
+"""Deterministic tests for pinned-IP website transport; no live network calls."""
 from tia.website_intelligence.postgres_retrieval_limiter import (
     InMemoryRetrievalReservationLimiter, RetrievalLimitExceeded,
 )
-"""Deterministic tests for pinned-IP website transport; no live network calls."""
+
 import unittest
 import time
 from unittest.mock import Mock, patch

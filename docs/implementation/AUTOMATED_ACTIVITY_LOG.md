@@ -24581,3 +24581,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:50881869274:1:cancelled -->
+
+## 2026-12-21T19:34:53.629Z — Push to refs/heads/feat/tia-d03-authorized-fetch-context-v1: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `566f01f78722` feat(tia): expose exact approved-source policy read through D03 port
+
+<!-- activity-event:push:566f01f787226a33a755c484eb08dfb324079c07 -->

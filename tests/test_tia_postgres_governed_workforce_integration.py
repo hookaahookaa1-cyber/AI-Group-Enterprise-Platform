@@ -545,6 +545,13 @@ class PostgreSQLGovernedWorkforceTaskClaimIntegrationTests(unittest.TestCase):
             [event.event_id for event in committed_before_recovery],
             [row[0] for row in pending_after_ack_loss],
         )
+        # Exact Foundation lookup is primary/read-only and requires the caller's
+        # prior read Unit-of-Work to be closed before relay reconstruction.
+        self.foundation_audit_connection.commit()
+        self.assertEqual(
+            self.foundation_audit_connection.info.transaction_status.name,
+            "IDLE",
+        )
         credential_requests_before_recovery = len(credentials.requests)
 
         self.connection.execute("DROP TRIGGER fail_composed_fnd079_source_ack ON tia_model_usage_audit_outbox")

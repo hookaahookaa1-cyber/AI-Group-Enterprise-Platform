@@ -147,3 +147,13 @@ Use separate labels: Designed / Implemented / Tested / Merged / Operationally Ac
 - Key safe gate recommendation: adapter entry requires authoritative start-event COMMITTED; REJECTED or UNKNOWN blocks entry. Once the adapter has been entered, terminal append ambiguity never authorizes replay.
 - D04/D05/D01 and Foundation / Architecture-Security acceptance remain separate prerequisites. No identity preimage, schema, API, runtime behavior or production activation is selected.
 - #521, #1358 and #455 remain OPEN / gated.
+
+
+## 14. PR #1824 merge and EC-08 decision boundary — 21 December 2026
+
+- PR #1824 merged successfully as `38d983c86aae435650282062199bfa89fe7343d8`. Exact-head Project Activity Ledger and Final Enterprise Batch Acceptance both completed successfully.
+- Verified `main` at this refresh: `38d983c86aae435650282062199bfa89fe7343d8`.
+- The candidate EC-08 Owner decision brief is now on main at `docs/implementation/W1_D02_EC08_OWNER_DECISION_BRIEF_CANDIDATES_2026-12-21.md`. It is recommendations-only, not an Owner decision or accepted D02 contract.
+- Reconfirmed open gates: #521, #1358 and #455 remain OPEN. No code/runtime/schema/API migration or production activation was authorized by PR #1824.
+- Next execution boundary: continue only dependency-free source verification and cross-functional preparation. Do not implement producer identity, event mapping, Foundation typed adapter, or runtime gating until Owner D02 selection and D04/D05/D01 plus Foundation / Architecture-Security acceptance are explicit.
+- Important proposed safety behavior remains candidate-only: adapter entry after authoritative start COMMITTED; REJECTED/UNKNOWN blocks entry; terminal audit ambiguity after adapter entry never authorizes replay. This is not yet an activated runtime contract.

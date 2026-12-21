@@ -163,3 +163,14 @@ Use separate labels: Designed / Implemented / Tested / Merged / Operationally Ac
 - **Current main:** `99fd5551aa395f87a1e5b0de68369e955fc784e7`.
 - **Next action:** resume the existing EC-08 decision matrix, not create another duplicate proposal. Owner selection of D02 dispositions remains outstanding; D04 field minimization, D05 actor/effect/scope, D01 UNKNOWN/quarantine/release, and Foundation + Architecture/Security acceptance of the authoritative PostgreSQL typed-audit API/receipt/read-back/transaction owner remain independent gates. Once accepted, implement one PostgreSQL adapter and exact conformance/recovery tests.
 - #521, #1358 and #455 remain OPEN / gated. No production activation, live provider use, paid usage, external transfer, deployment or production readiness is authorized.
+
+
+## 15. PR #1827 merge and immediate continuation point — 21 December 2026
+
+- **PR #1827 merged** as `a54f385ada696f57d691f832b7b0fe8f2774ee22`; current `main` at this checkpoint refresh is `a54f385ada696f57d691f832b7b0fe8f2774ee22`.
+- PR #1827 is a continuity-only update recording the PR #1824/#1826 EC-08 source clarification and preserving the distinction between (a) start-append ambiguity before adapter entry, (b) terminal-append ambiguity after successful execution, and (c) later cached READ_ONLY result reuse.
+- Exact PR #1827 head `b7857c1f0669a86d588d32e77f985b08b995023a`: Final Enterprise Batch Acceptance Tests run `50731980249` succeeded; Project Activity Ledger run `50731980259` succeeded. Both runs were verified against the exact PR head.
+- No runtime, schema, API, permission, identity, transaction, provider or production behavior changed.
+- **Immediate continuation:** do not create another EC-08 proposal. Resume the existing EC08-D02-01..09 matrix. The candidate brief remains recommendations only; Owner selection of producer source rows/event-vs-state-update and identity semantics is outstanding. D04 field/provenance, D05 actor/effect/scope, D01 UNKNOWN/quarantine/release, and Foundation + Architecture/Security acceptance remain separate gates.
+- Do not implement a speculative PostgreSQL Foundation typed-audit adapter or PostgreSQL Agent Runtime composition root before those contracts are accepted. Continue only dependency-free source verification and bounded conformance work; preserve #521, #1358 and #455 as OPEN / gated.
+- No production activation, live retrieval/provider use, paid usage, external transfer, credentials, deployment or production-readiness claim is authorized.

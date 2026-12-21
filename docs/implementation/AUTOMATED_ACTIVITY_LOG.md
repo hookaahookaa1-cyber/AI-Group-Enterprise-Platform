@@ -18384,3 +18384,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:50731575780:1:success -->
+
+## 2026-12-21T04:58:45.497Z — Push to refs/heads/tia/ec08-readonly-replay-ack-clarification: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `d1bf3c3223a1` docs(tia): clarify cached read-only replay audit boundary
+
+<!-- activity-event:push:d1bf3c3223a14a34178906a2a94628ee0891dd93 -->

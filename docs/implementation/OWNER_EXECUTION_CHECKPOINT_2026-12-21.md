@@ -1,9 +1,9 @@
 # TIA Owner Execution Checkpoint — 21 December 2026
 
-**Snapshot:** 21 December 2026, refreshed after PR #1820 merge  
+**Snapshot:** 21 December 2026, refreshed after PR #1822 merge  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
 **Default branch:** `main`  
-**Verified main HEAD:** `3128008f14cf6a10ef1f1d7a2fd6545e2c6155a9`  
+**Verified main HEAD:** `cc76556d24e7eecbe089c4d8b2d404988b2e5cfd`  
 **Authority:** TIA-DEC-2026-12-20-02; TIA-DEC-2026-12-10-01; TIA-DEC-2026-12-20-04; DEC-AUTH-001..004 and other applicable Owner decisions.
 
 ## 1. Resume here first
@@ -28,7 +28,7 @@ A new TIA conversation must:
 
 ## 3. Verified repository position
 
-- Current `main`: `f17c0d3c9acca762ac7a27f46270775a0935ae10`.
+- Current `main` at this checkpoint refresh: `cc76556d24e7eecbe089c4d8b2d404988b2e5cfd`.
 - PR #1815 merged: D03 grant revocation blocks website inspection before adapter side effects. Merge `78affd01d0ca6e6630370c5270f89d1b14095add`.
 - PR #1816 merged: D03 retrieval authorization rejects encoded path traversal. Merge `954080a2060da7409e8337f885f0c4a8304537ea`.
 - PR #1817 merged: provider-neutral `ModelUsageGuard` protocol; routed executor accepts SQLite/PostgreSQL guards while retaining exact connection-object identity with invocation ledger. Merge `555da93e197b07cc2c740591a99d12e57ecb1b65`.
@@ -123,3 +123,16 @@ Use separate labels: Designed / Implemented / Tested / Merged / Operationally Ac
 - **No runtime/schema change made:** EC-08 producer identity, transition/event mapping, immutable projection, actor/scope mapping, D01 UNKNOWN handling and cross-domain API/UoW acceptance remain open. FND-074 Company Factory identity decisions are not generalized to TIA ToolBroker.
 - **Next safe work:** finish the EC-08 producer-specific D02 decision set, reconcile D04/D05/D01, obtain Foundation + Architecture/Security acceptance, then implement one adapter against the authoritative Foundation audit system of record with exact PostgreSQL conformance/recovery tests.
 - #521, #1358 and #455 remain OPEN / gated; no production activation or readiness claim.
+
+
+## 12. EC-08 Foundation typed-audit gap and PR #1822 — 21 December 2026
+
+- **Current main:** `cc76556d24e7eecbe089c4d8b2d404988b2e5cfd`; PR #1822 merged as `cc76556d24e7eecbe089c4d8b2d404988b2e5cfd`.
+- PR #1822 documents the source-grounded gap between provider-neutral `FoundationAuditAppendPort`, the legacy PostgreSQL `AuditEvent` repository, SQLite reference adapter and TIA `FoundationRegistryToolAuditSink`. It is documentation-only; no runtime/schema/producer changes.
+- Exact PR #1822 head `2bee8f763a460dfa3a0bb8b637d0cf2f838f7719`: Final Enterprise Batch Acceptance **success**; Project Activity Ledger **success**. Merged after both completed successfully.
+- EC-08 D02 dependency ledger remains authoritative: generic append/ack semantics are selected for fresh cross-domain review only; producer-specific event rows, event-vs-state-update decisions, stable identity inputs/preimage, immutable projection, API/receipt mapping, UoW ownership and UNKNOWN/recovery remain open.
+- Revalidated ToolBroker source: `ToolAuditSink.record_attempt` still returns `None`; current producer attempts `started` before adapter entry and terminal outcomes after operation/ledger processing. The execution ledger and Foundation append state remain distinct. Existing fake-sink tests do not prove a PostgreSQL typed Foundation append path.
+- Critical edge: after a successful READ_ONLY operation and completed invocation-ledger record, a terminal audit acknowledgement can be lost. Current source/test behavior keeps execution completed and avoids a second adapter call, but the audit transition still lacks an accepted stable identity and authoritative exact lookup/recovery. Preserve this as a separate unresolved append state; do not infer it from the invocation ledger.
+- The detailed source-row proposal and 18-Dec dependency ledger already enumerate the EC-08 branches and blockers. Do not create a duplicate proposal or treat these observations as D02 decisions.
+- **Next action:** cross-functional D02 decision work on the existing EC-08 matrix, starting with exact in-scope ToolBroker source rows and event-vs-state-update disposition. Keep unresolved rows explicitly deferred with fail-closed stop rules; no identity algorithm or schema mapping is to be invented by implementation.
+- #521, #1358 and #455 remain OPEN / gated. No production activation, live provider use, paid usage, external transfer or deployment authorized.

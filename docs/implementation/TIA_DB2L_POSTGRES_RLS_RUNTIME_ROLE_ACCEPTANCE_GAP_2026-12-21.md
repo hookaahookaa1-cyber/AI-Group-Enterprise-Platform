@@ -1,7 +1,7 @@
 # TIA DB2-L — PostgreSQL RLS and Runtime Database-Role Acceptance Gap
 
 **Snapshot:** 21 December 2026  
-**Verified main after PR #1869:** 7c1180d0468cc2279bc87386cdf265ed8048f175  
+**Verified main after PR #1872:** 371f9e897f0cd9e5e750b53b69e56a76a5e3e935  
 **Scope:** Static source and test review only. No database connection or production role inspection was performed.
 
 ## 1. Executive finding
@@ -97,3 +97,29 @@ No policy, role, grant, migration, runtime setting or production behavior is app
 - No runtime or schema behavior changed.
 - The twelve business-domain repository conformance suites remain useful for repository-port behavior, but do not close this RLS/runtime-role gate.
 - The complete PostgreSQL Agent Runtime remains NON_ACTIVATABLE; EC-08 typed audit, W1/Foundation, DB2-L reachability, hosted recovery and production release gates remain open.
+
+## 7. All-thirteen-table default-deny characterization — PR #1872
+
+The disposable PostgreSQL test `test_rls_default_denies_non_owner_role_without_policy` was expanded to every TIA business relation:
+
+- `tia_trade_requests`
+- `tia_counterparties`
+- `tia_discovery_candidates`
+- `tia_source_evidence`
+- `tia_claim_assessments`
+- `tia_supplier_offers`
+- `tia_rfq_drafts`
+- `tia_commercial_analyses`
+- `tia_offer_risk_reviews`
+- `tia_reports`
+- `tia_operational_assessments`
+- `tia_d03_research_project_links`
+- `tia_verification_checks`
+
+For each table, the test inserts one synthetic row as owner, confirms RLS is enabled and no row policy exists, then under a temporary NOLOGIN non-owner role confirms zero row visibility, zero UPDATE/DELETE effects and rejected INSERT. Owner visibility is checked after role cleanup. The temporary role and privileges are revoked/dropped.
+
+**Exact-head PR #1872 evidence:** commit `fc582056ffae57d7ab5fa32b66a49228f395ecc1`; PostgreSQL Persistence Conformance `50833929423` — SUCCESS, **584 passed**; Final Enterprise Batch Acceptance `50833929653` — SUCCESS; DB2-L AST Census `50833929827` — SUCCESS; Project Activity Ledger `50833929594` and `50833884033` — SUCCESS. PR #1872 merged as `371f9e897f0cd9e5e750b53b69e56a76a5e3e935`.
+
+This is disposable PostgreSQL semantic characterization only. It does not select the production app role, create tenant policies, prove positive same-Business access, prove cross-Business policy isolation, or establish production role configuration. No persistent role/grant, policy, GUC, migration, repository, runtime or production behavior changed.
+
+**Next:** Architecture/Security must disposition the role/trust model, Business identity, Group/Company hierarchy integrity, transaction/pool lifecycle, per-table policy matrix, FORCE RLS/owner semantics and migration-ledger access. Until then, positive tenant-policy tests and runtime role/context changes remain blocked.

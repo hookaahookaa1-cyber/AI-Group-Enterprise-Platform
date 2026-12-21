@@ -327,12 +327,16 @@ def build_postgres_tia_agent_runtime(
             raise ValueError("Foundation invoker must use the exact projector and credential provider")
         if components.invoker.foundation is not foundation_authorization:
             raise ValueError("Foundation invoker must use the exact workload authorization port")
-        if getattr(components.projector.incident_service, "registry", None) is not components.incident_registry:
+        if not callable(getattr(components.projector, "project", None)):
+            raise TypeError("configured TIA incident projector is required")
+        projector_incident_service = getattr(components.projector, "incident_service", None)
+        projector_notification_service = getattr(components.projector, "notification_service", None)
+        if getattr(projector_incident_service, "registry", None) is not components.incident_registry:
             raise ValueError("incident projector must use the exact PostgreSQL incident registry")
-        if getattr(components.projector.notification_service, "inbox", None) is not components.notification_inbox:
+        if getattr(projector_notification_service, "inbox", None) is not components.notification_inbox:
             raise ValueError("incident projector must use the exact PostgreSQL notification inbox")
-        incident_service = components.projector.incident_service
-        notification_service = components.projector.notification_service
+        incident_service = projector_incident_service
+        notification_service = projector_notification_service
         context_verifier = getattr(incident_service, "context_verifier", None)
         authorizer_port = getattr(incident_service, "authorizer", None)
         if (

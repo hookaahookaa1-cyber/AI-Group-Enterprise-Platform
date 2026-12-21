@@ -821,3 +821,11 @@
 - `155b8ac92328` fix(platform): preserve stable source digest for generic inbox
 
 <!-- activity-event:push:155b8ac92328cb7a711a6d16a8a3db71267cca2e -->
+
+## 2026-12-21T22:50:51.077Z — Push to refs/heads/feat/platform-postgres-incident-notification-stores: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `028e549cf808` test(platform): cover PostgreSQL incident and notification stores
+
+<!-- activity-event:push:028e549cf8089be5e2cb3cbdd026560aba1254bd -->

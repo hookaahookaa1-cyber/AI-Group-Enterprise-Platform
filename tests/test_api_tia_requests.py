@@ -180,7 +180,8 @@ class _D03ResearchReadPort:
             access_policy_ref="access-v1", robots_policy_ref="robots-v1",
             trust_tier="tier_1", reviewed_by="EMP-TIA-OWNER",
             reviewed_at="2026-12-01T00:00:00Z",
-            owner_approval_ref="approval-grant-1",
+            owner_policy_verification_ref="policy-verification://synthetic",
+approval_ref="approval-grant-1",
         ),))
 
     def read_source_retrieval_grant(

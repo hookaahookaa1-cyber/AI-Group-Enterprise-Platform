@@ -13,15 +13,15 @@
 
 **Do not restart a full project audit by default.** Do not read every architecture, department, source register, historical checkpoint or the full activity log unless the task depends on it, a conflict is found, or live evidence shows the checkpoint is stale/incomplete. Expand the review only to the smallest set of sources needed to resolve the actual dependency.
 
-## Current continuation delta — after PR #1861 and DB2-L inventory expansion (21 December 2026)
+## Current continuation delta — after PR #1872 (21 December 2026)
 
-- Current verified main at resume: `8939e86df3b80dcb9d2f6366497aaf257b179602` (refresh live main before acting).
-- PRs #1860/#1861 merged: current-main DB2-L runtime reconciliation and Owner checkpoint refresh.
-- PR #1861's checkpoint append records the bounded PostgreSQL model-only runtime as IMPLEMENTED / TESTED, while the full #1358 Agent Runtime remains NOT ACCEPTED and NON_ACTIVATABLE.
-- The expanded direct-SQLite scan identifies 21 modules under `src/tia/`: 12 business-domain repositories and nine Agent/Runtime/tool-execution modules. The earlier eight-module Agent inventory omitted `src/tia/discovery/tool_adapter.py`. See `TIA_DB2L_COMPLETE_DIRECT_SQLITE_CONSUMER_INVENTORY_2026-12-21.md` for the row-by-row mapping and coverage limits.
-- PostgreSQL counterparts exist for all 21 modules, but test/conformance coverage is uneven across the business-domain repositories. Next bounded work is a consolidated disposable-PostgreSQL conformance package for the twelve existing domain adapters.
-- Open gates: W1/#521, DB2-L/#1358, production/#455, model routing/#417, AI Group engine/#510. EC-08 ToolBroker typed audit remains blocked on D01/D04/D05 and Foundation/Architecture-Security acceptance.
-- No live provider, paid usage, credentials, production worker/scheduler, external data transfer, ToolBroker effectful activation, deployment or cutover is authorized. Continue backend work; do not prioritize dashboard polish.
+- Verified main at resume: `371f9e897f0cd9e5e750b53b69e56a76a5e3e935` (refresh live main before acting).
+- The bounded direct-SQLite census identifies 21 TIA modules: 12 business-domain repositories and nine Agent/Runtime/tool-execution consumers. PostgreSQL counterparts exist for all 21, but the PostgreSQL Agent Runtime counterpart is only partial/model-only and remains non-activatable.
+- Eleven existing shared SQLite/PostgreSQL conformance suites cover all twelve business-domain modules; the central migration test covers ordered apply/verify/idempotency. Do not duplicate this coverage.
+- PR #1872 expands disposable PostgreSQL default-deny characterization to all thirteen RLS-enabled TIA business tables. Exact-head PostgreSQL Persistence Conformance passed **584 tests**; Final Enterprise Batch Acceptance, DB2-L AST Census and Project Activity Ledger checks also passed.
+- Architecture/Security disposition remains required for the PostgreSQL runtime-role/trust-boundary brief before positive tenant policies or runtime tenant context. No policy/role/grant/runtime change is authorized by the characterization.
+- Open gates: W1/#521, DB2-L/#1358, production/#455, model routing/#417 and AI Group engine/#510. EC-08 typed audit and full Agent Runtime remain gated.
+- No paid usage, provider credentials, live external retrieval/transfer, external correspondence, production worker/scheduler, deployment or release is authorized. Continue backend/AI Group integration; do not prioritize dashboard polish.
 
 
 ## 2. Mission and outcome

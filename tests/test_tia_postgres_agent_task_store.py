@@ -18,7 +18,6 @@ from tia.agents.task_store import AgentTaskConflict, AgentTaskLeaseError, Stored
 from tia.agents.postgres_task_store import PostgreSQLAgentTaskStore
 from tia.agents.worker import TIAAgentTaskWorker
 from tia.agents.recovery import AgentEffectClass, AgentExecutionPolicy
-from tia.agents.recovery import AgentEffectClass, AgentExecutionPolicy
 from dataclasses import replace
 
 
@@ -123,8 +122,9 @@ class PostgreSQLAgentTaskStoreTests(unittest.TestCase):
             async def authorize(self, requested_task, role):
                 raise AssertionError("policy-bound tasks require worker-specific authorization")
 
-            async def authorize_for_worker(self, requested_task, role, worker_id):
-                self.assertEqual(worker_id, "EMP-SUPERVISOR")
+            async def authorize_for_worker(inner_self, requested_task, role, worker_id):
+                if worker_id != "EMP-SUPERVISOR":
+                    raise AssertionError("worker authorization must use the exact assigned employee")
                 return frozenset(requested_task.requested_capabilities)
 
         class Executor:

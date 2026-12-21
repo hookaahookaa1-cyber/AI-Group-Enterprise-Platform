@@ -23443,3 +23443,14 @@
 - `904e42ec3325` docs(tia): record outer worker factory resource ownership contract (#1891)
 
 <!-- activity-event:push:904e42ec33258ccda6160a3185170b91a2d4560c -->
+
+## 2026-12-21T18:00:15.483Z — PR #1891 closed: docs(tia): record outer worker factory resource ownership contract
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 12b33d92e642d9cbd1a2d9f76b51adf2ee84c77d
+- Base: main
+- Merged: true
+- Merge commit: 904e42ec33258ccda6160a3185170b91a2d4560c
+
+<!-- activity-event:pull_request:closed:5957799555:12b33d92e642d9cbd1a2d9f76b51adf2ee84c77d -->

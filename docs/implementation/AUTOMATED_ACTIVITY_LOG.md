@@ -25976,3 +25976,14 @@
 - `509dc1483e24` test(tia): expose website inspection failure boundary in API acceptance
 
 <!-- activity-event:push:509dc1483e24eec06a153aee0b3e168710af8cc8 -->
+
+## 2026-12-21T21:00:40.799Z — PR #1903 synchronize: feat(d03): require typed source policy attestation for retrieval grants
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 509dc1483e24eec06a153aee0b3e168710af8cc8
+- Base: main
+- Merged: false
+- Merge commit: bcbc347953162462d2589dd7330fdb926219f417
+
+<!-- activity-event:pull_request:synchronize:5960720235:509dc1483e24eec06a153aee0b3e168710af8cc8 -->

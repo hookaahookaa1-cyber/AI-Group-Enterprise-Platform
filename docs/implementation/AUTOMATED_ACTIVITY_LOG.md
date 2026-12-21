@@ -18587,3 +18587,11 @@
 - `2fd25fe87113` docs(governance): record EC-08 D02 Owner selection
 
 <!-- activity-event:push:2fd25fe871136ac195f2e9634a83cd2a273520c4 -->
+
+## 2026-12-21T05:05:36.492Z — Push to refs/heads/tia/ec08-d02-owner-approval-9-decisions: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b5c63b700d00` docs(tia): clarify EC-08 D02 owner-approved decision record
+
+<!-- activity-event:push:b5c63b700d00f77db669cac5499f7b5b04e0c872 -->

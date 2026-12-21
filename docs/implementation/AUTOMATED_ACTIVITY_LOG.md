@@ -23076,3 +23076,14 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:test/tia-worker-cleanup-only-failure-2026-12-21:903585581186b1397343d8f87851d41da98caad6 -->
+
+## 2026-12-21T17:27:53.581Z — PR #1887 opened: test(tia): keep cleanup-only failure visible
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 1beea08940837502c4a7c0ea7bd12fbc1512b6be
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5957272369:1beea08940837502c4a7c0ea7bd12fbc1512b6be -->

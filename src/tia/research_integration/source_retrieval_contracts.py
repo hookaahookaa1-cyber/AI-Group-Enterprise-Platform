@@ -177,6 +177,9 @@ class AuthorizedHTTPRetrieval:
 def build_authorized_http_retrieval(
     grant: SourceRetrievalAuthorizationGrant,
     *,
+    source_id: str,
+    source_version: int,
+    scope: Scope,
     purpose: str,
     request_url: str,
     now: str,
@@ -188,9 +191,9 @@ def build_authorized_http_retrieval(
     """
     result = evaluate_source_retrieval_authorization(
         grant,
-        source_id=grant.source_id,
-        source_version=grant.source_version,
-        scope=grant.scope,
+        source_id=source_id,
+        source_version=source_version,
+        scope=scope,
         purpose=purpose,
         request_url=request_url,
         now=now,

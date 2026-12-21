@@ -340,6 +340,27 @@ class WorkerLifecycleTests(unittest.IsolatedAsyncioTestCase):
                 await task
         self.assertTrue(any("cleanup failed" in line for line in captured.output))
 
+    async def test_worker_close_failure_is_visible_when_no_primary_error_exists(self):
+        stop = asyncio.Event()
+
+        class FakeWorker:
+            async def run_once(self, **_):
+                stop.set()
+                return SimpleNamespace(claimed=0, succeeded=0, retried=0, dead_lettered=0)
+
+        class Managed:
+            def __init__(self):
+                self.worker = FakeWorker()
+
+            async def close(self):
+                raise RuntimeError("cleanup-only failure")
+
+        with self.assertRaisesRegex(RuntimeError, "cleanup-only failure"):
+            await run_worker_loop(
+                Managed(), stop, worker_id="worker-test",
+                batch_size=1, poll_seconds=0.1,
+            )
+
     async def test_worker_resources_close_when_batch_fails(self):
         class FakeWorker:
             async def run_once(self, **_):

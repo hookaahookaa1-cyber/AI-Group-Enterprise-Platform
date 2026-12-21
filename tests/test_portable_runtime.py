@@ -291,6 +291,55 @@ class WorkerLifecycleTests(unittest.IsolatedAsyncioTestCase):
             await task
         self.assertTrue(runtime.closed)
 
+    async def test_worker_close_failure_does_not_mask_batch_failure(self):
+        class FakeWorker:
+            async def run_once(self, **_):
+                raise ValueError("primary batch failure")
+
+        class Managed:
+            def __init__(self):
+                self.worker = FakeWorker()
+
+            async def close(self):
+                raise RuntimeError("secondary cleanup failure")
+
+        with self.assertLogs("tia.worker", level="ERROR") as captured:
+            with self.assertRaisesRegex(ValueError, "primary batch failure"):
+                await run_worker_loop(
+                    Managed(), asyncio.Event(), worker_id="worker-test",
+                    batch_size=1, poll_seconds=0.1,
+                )
+        self.assertTrue(any("cleanup failed" in line for line in captured.output))
+
+    async def test_worker_close_failure_does_not_mask_cancellation(self):
+        entered = asyncio.Event()
+        never_finish = asyncio.Event()
+
+        class FakeWorker:
+            async def run_once(self, **_):
+                entered.set()
+                await never_finish.wait()
+
+        class Managed:
+            def __init__(self):
+                self.worker = FakeWorker()
+
+            async def close(self):
+                raise RuntimeError("secondary cleanup failure")
+
+        task = asyncio.create_task(
+            run_worker_loop(
+                Managed(), asyncio.Event(), worker_id="worker-test",
+                batch_size=1, poll_seconds=0.1,
+            )
+        )
+        await entered.wait()
+        task.cancel()
+        with self.assertLogs("tia.worker", level="ERROR") as captured:
+            with self.assertRaises(asyncio.CancelledError):
+                await task
+        self.assertTrue(any("cleanup failed" in line for line in captured.output))
+
     async def test_worker_resources_close_when_batch_fails(self):
         class FakeWorker:
             async def run_once(self, **_):

@@ -131,3 +131,34 @@ class PostgreSQLFoundationWorkforcePort:
                  role_ids, statuses),
             ).fetchone()[0]
         return int(count) == 1
+
+
+    def list_active_business_scopes(
+        self, employee_id: str, *, role_id: str,
+    ) -> tuple[Scope, ...]:
+        """Enumerate exact Business scopes with one active assignment for this employee/role."""
+        if not isinstance(employee_id, str) or not employee_id.strip():
+            raise ValueError("employee_id must be non-empty text")
+        if not isinstance(role_id, str) or not role_id.strip():
+            raise ValueError("role_id must be non-empty text")
+        statuses = [status.value for status in self.ACTIVE_ASSIGNMENT_STATUSES]
+        with self._read_transaction():
+            rows = self._connection.execute(
+                """SELECT a.group_id,a.company_id,a.business_id
+                   FROM assignments a
+                   JOIN employees e ON e.employee_id=a.employee_id
+                   JOIN groups g ON g.group_id=a.group_id
+                   JOIN companies c
+                     ON c.company_id=a.company_id AND c.group_id=a.group_id
+                   JOIN businesses b
+                     ON b.business_id=a.business_id
+                    AND b.company_id=a.company_id
+                    AND b.group_id=a.group_id
+                   JOIN job_roles r ON r.role_id=a.role_id
+                   WHERE a.employee_id=%s AND a.role_id=%s AND a.status=ANY(%s)
+                   GROUP BY a.group_id,a.company_id,a.business_id
+                   HAVING COUNT(*)=1
+                   ORDER BY a.group_id,a.company_id,a.business_id""",
+                (employee_id, role_id, statuses),
+            ).fetchall()
+        return tuple(Scope(row[0], row[1], row[2]) for row in rows)

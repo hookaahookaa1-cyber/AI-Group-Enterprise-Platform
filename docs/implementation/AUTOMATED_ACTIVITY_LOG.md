@@ -17480,3 +17480,14 @@
 - Merge commit: e2bac77d7b084099d60e7c7c94c91f5ede5a060b
 
 <!-- activity-event:pull_request:synchronize:5944179529:5d785a922afadf8b8f9387768df3cb29515a5c0a -->
+
+## 2026-12-21T02:58:00.324Z — PR #1816 edited: D03: reject encoded path traversal in retrieval authorization
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 5d785a922afadf8b8f9387768df3cb29515a5c0a
+- Base: main
+- Merged: false
+- Merge commit: 5b7e82c3a3bd2919ac7c30d47a3df3e0219c8d6f
+
+<!-- activity-event:pull_request:edited:5944179529:5d785a922afadf8b8f9387768df3cb29515a5c0a -->

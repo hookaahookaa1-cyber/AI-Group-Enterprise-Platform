@@ -660,3 +660,11 @@
 - `1c821d065677` fix(tia): validate recovery scope worker identity
 
 <!-- activity-event:push:1c821d065677502d0e62fd4e9cd78e0280771a38 -->
+
+## 2026-12-21T22:42:43.768Z — Push to refs/heads/feat/tia-authorized-recovery-scope-runner: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f3bcf214fd38` feat(tia): allow reference runtime recovery composition
+
+<!-- activity-event:push:f3bcf214fd38a246e8b2cf8d182098dfc484c185 -->

@@ -636,3 +636,11 @@
 - `1cf0acf6ec5f` fix(tia): validate recovery identity before claiming tasks
 
 <!-- activity-event:push:1cf0acf6ec5fb248d6dc91b91ef043491f4f4626 -->
+
+## 2026-12-21T22:41:41.240Z — Push to refs/heads/feat/tia-authorized-recovery-scope-runner: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `5eabc1056948` test(tia): verify scope enumeration joins caller transaction
+
+<!-- activity-event:push:5eabc1056948db8def1444e919defab20c734729 -->

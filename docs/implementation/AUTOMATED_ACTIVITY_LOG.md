@@ -297,3 +297,11 @@
 - `80c92db6e54a` feat(tia): bind reconciliation recovery to execution identity
 
 <!-- activity-event:push:80c92db6e54aff5bcc075456c8cf1aeed00a5704 -->
+
+## 2026-12-21T22:32:07.200Z — Push to refs/heads/feat/tia-reconciliation-execution-provenance: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `787dce8bb42a` test(tia): cover immutable recovery execution provenance
+
+<!-- activity-event:push:787dce8bb42a94f6769a1057d085f023c8b4edd1 -->

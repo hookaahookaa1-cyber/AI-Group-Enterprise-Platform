@@ -644,3 +644,11 @@
 - `5eabc1056948` test(tia): verify scope enumeration joins caller transaction
 
 <!-- activity-event:push:5eabc1056948db8def1444e919defab20c734729 -->
+
+## 2026-12-21T22:41:46.518Z — Push to refs/heads/feat/tia-authorized-recovery-scope-runner: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f5b6048a3376` test(tia): require recovery identity before task claim
+
+<!-- activity-event:push:f5b6048a33767910b5b3ca476226b4482e4099a9 -->

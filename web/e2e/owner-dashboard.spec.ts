@@ -495,6 +495,15 @@ test("runs counterparty evidence, verification and RFQ approval handoff without 
   await expect(page.getByText("Offer evidence references: EVD-COMM-1")).toBeVisible();
   await expect(page.getByText(/Lineage references are preserved as supplied/)).toBeVisible();
 
+  // A later authorization denial must clear any previously displayed record.
+  await page.route("**/api/v1/tia/analyses/ANL-COMM-1?business_id=BUS-1", route =>
+    route.fulfill({ status: 403, contentType: "application/json", body: JSON.stringify({ detail: "tia_access_denied" }) }),
+    { times: 1 },
+  );
+  await page.getByRole("button", { name: "Open saved analysis" }).click();
+  await expect(page.locator(".tia-analysis-detail").getByRole("alert")).toContainText("not authorized to read this analysis");
+  await expect(page.getByText("AIP-FREIGHT-1")).toHaveCount(0);
+
   await page.getByLabel("Rationale", { exact: true }).last().fill("Synthetic review; independent supplier confirmation remains outstanding.");
   await page.getByRole("button", { name: "Record risk review" }).click();
   await expect(page.getByText(/Manual risk review recorded: RSK-COMM-1/)).toBeVisible();

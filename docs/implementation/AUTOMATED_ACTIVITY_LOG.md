@@ -2152,3 +2152,11 @@
 - `349916947d45` fix(tia): compose reconciliation with provider usage stores
 
 <!-- activity-event:push:349916947d45603d201054ea6f4a2696ff3bba25 -->
+
+## 2026-12-22T01:42:21.026Z — Push to refs/heads/fix/tia-postgres-recovery-store-dependencies: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `d35f33bdfb8d` test(tia): enforce provider reconciliation dependencies
+
+<!-- activity-event:push:d35f33bdfb8d83ed88a9024f9a533639202999ab -->

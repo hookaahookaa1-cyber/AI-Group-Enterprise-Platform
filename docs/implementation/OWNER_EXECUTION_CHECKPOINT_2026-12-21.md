@@ -1261,3 +1261,19 @@ Statuses unchanged: W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 a
 - Added a CP-24 provider drill template covering Owner authorization, provider topology, identity separation, backup/restore/failover, anchor continuity, observed RPO/RTO against pre-approved targets and evidence retention.
 - Synthetic tests/template only: no provider selected, no real provider drill, and no RPO/RTO result. Exact-head CI and merge pending.
 - Full PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`; EC-08 cross-domain acceptance remains open.
+
+
+## 27. PostgreSQL incident projection recovery — PR #1984
+
+- Merged as `6f959f542ee6212b14d64cf5a68c0d1f7927f57c`; stale PR #1929 was closed as superseded after its test was ported to current main.
+- Disposable PostgreSQL test injects notification transaction failure after incident commit, then proves retry creates exactly one notification linked to the same incident identity. The reconciliation case remains OPEN and the original `outcome_unknown` invocation remains unchanged; no provider re-execution occurs.
+- Exact-head PostgreSQL Persistence Conformance, Final Enterprise Batch Acceptance, DB2-L AST Census and Project Activity Ledger all succeeded.
+- This is controlled integration-test evidence, not live Foundation authorization, queue delivery or operational staffing.
+
+## 28. PostgreSQL ToolBroker graph composed into Agent Runtime — PR #1985
+
+- Merged as `aeccab5b7fe961fa5acd3f30730e28ed2a246448`.
+- Runtime may now receive optional `PostgreSQLTIAToolBrokerComponents` and exposes the typed ToolBroker surface. It requires the exact runtime PostgreSQL connection and same `FoundationAgentCapabilityAuthorizer` instance for Worker and ToolBroker.
+- When incident projection is enabled, its reconciliation store must share the exact ToolBroker invocation ledger. This prevents parallel invocation state.
+- Exact-head TIA Agent Runtime, PostgreSQL Persistence Conformance, Final Enterprise Batch Acceptance, W1 D05 AST Census, DB2-L AST Census and Project Activity Ledger all succeeded.
+- Optional composition only; caller owns all connections/schema/adapters/ports. Full worker runner resource cleanup contract, live Foundation workload identity, durable independent Witness provider, W1/#521 and DB2-L/#1358 acceptance remain open. Runtime remains `NON_ACTIVATABLE`.

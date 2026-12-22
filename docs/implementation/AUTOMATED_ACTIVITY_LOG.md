@@ -3732,3 +3732,11 @@
 - `f3c1c8d83d03` feat(tia): add immutable ToolBroker audit source outbox
 
 <!-- activity-event:push:f3c1c8d83d036338518ae6e8d2a570e375e1042a -->
+
+## 2026-12-22T02:42:15.443Z — Push to refs/heads/feat/tia-postgres-tool-audit-outbox: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `5d5e90d7c324` fix(tia): tighten outbox terminal state constraints
+
+<!-- activity-event:push:5d5e90d7c3243754c405340e1b8e7637d1d53bba -->

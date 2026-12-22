@@ -19,15 +19,15 @@ from group_foundation.audit_contract import (
 
 
 TIA_TOOL_AUDIT_SOURCE_SYSTEM = "tia.tool_broker"
-TIA_TOOL_AUDIT_EVENT_NAMES = frozenset({
-    "tia.tool.invoke.not_executed_destination_fence_unavailable",
-    "tia.tool.invoke.not_executed_fence_unavailable",
-    "tia.tool.invoke.not_executed_stale_lease",
-    "tia.tool.invoke.idempotent_replay",
-    "tia.tool.invoke.started",
-    "tia.tool.invoke.not_executed_before_provider",
-    "tia.tool.invoke.outcome_unknown",
-    "tia.tool.invoke.completed",
+TIA_TOOL_AUDIT_OUTCOMES = frozenset({
+    "not_executed_destination_fence_unavailable",
+    "not_executed_fence_unavailable",
+    "not_executed_stale_lease",
+    "idempotent_replay",
+    "started",
+    "not_executed_before_provider",
+    "outcome_unknown",
+    "completed",
 })
 
 _QUARANTINE_CODES = frozenset({
@@ -131,8 +131,10 @@ class PostgreSQLTIAToolAuditOutbox:
             raise TypeError("envelope must be a FoundationAuditEnvelopeV1")
         if envelope.source_system != TIA_TOOL_AUDIT_SOURCE_SYSTEM:
             raise ValueError("source_system is not the TIA ToolBroker source")
-        if envelope.producer_event_name not in TIA_TOOL_AUDIT_EVENT_NAMES:
-            raise ValueError("producer_event_name is not a selected ToolBroker transition")
+        if envelope.producer_event_name != "tia.tool.invoke":
+            raise ValueError("producer_event_name must be the fixed TIA producer action")
+        if envelope.outcome not in TIA_TOOL_AUDIT_OUTCOMES:
+            raise ValueError("outcome is not one of the eight D02-selected semantic rows")
         key_hash = transition_key_sha256(transition_key)
         expected_event_id = source_event_id_for_transition_key(transition_key)
         if envelope.source_event_id != expected_event_id:

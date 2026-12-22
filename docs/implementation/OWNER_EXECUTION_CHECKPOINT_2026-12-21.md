@@ -1240,3 +1240,13 @@ Statuses unchanged: W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 a
 - Scope boundary: in-memory/reference behavior only. No durable provider restore, independent anchor, failover, anti-rollback or provider conformance is proven.
 - Next: synthetic restore/anchor fault model for CP-14–CP-18/CP-23/CP-24, with explicit non-provider status; concrete provider drills only after Owner authorization.
 - Full PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`; EC-08 cross-domain acceptance remains open.
+
+
+## 25. EC-08 synthetic restore/anchor fault model — 22 December 2026
+
+- PR #1982 merged as `fbbb08340f14082048891aab409ac1f40ac3be2a`.
+- Added synthetic-only restore/anchor tests for CP-14/15/16, CP-17, CP-18 and CP-23: restore one/both local domains behind the anchor, anchor unavailability, divergent heads, competing anchor CAS and refusal to roll back/rewrite the same generation.
+- Exact PR-head CI: **368 TIA Agent Runtime tests passed**; Final Enterprise Batch Acceptance, TIA DB2-L AST Census and Project Activity Ledger all succeeded.
+- This is a deterministic model, not proof of real backup/restore, failover, independent administration, anchor custody, RPO/RTO or CP-24 provider drills.
+- Next: deterministic model coverage for CP-19–CP-22 and CP-24 evidence-template definition. Provider-level tests remain gated on Owner-authorized infrastructure.
+- Full PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`; EC-08 cross-domain acceptance remains open.

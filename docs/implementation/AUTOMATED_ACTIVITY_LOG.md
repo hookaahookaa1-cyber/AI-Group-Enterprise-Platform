@@ -7639,3 +7639,14 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5982488473:d89179b0baf792b834f32f82881ffcea6375b269 -->
+
+## 2026-12-22T17:40:55.943Z — PR #1977 closed: docs(tia): record checkpoint key and readback hardening
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: f9586d499e6d70bb0d44775e94aae69b9c85d939
+- Base: main
+- Merged: true
+- Merge commit: e6c07ec702503a573784dd59133d820f62092dde
+
+<!-- activity-event:pull_request:closed:5982455836:f9586d499e6d70bb0d44775e94aae69b9c85d939 -->

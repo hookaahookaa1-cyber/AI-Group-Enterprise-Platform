@@ -27,7 +27,7 @@ The witness intent binds:
 - Exact stream ID: `tia.ec08.tool-invoke.v1`.
 - Exact source event ID and complete `FoundationAuditEnvelopeV1.canonical_immutable_content()`.
 - Sequence, previous hash and event hash.
-- Witness protocol version and state.
+- Monotonic witness-record revision and state (PREPARED v1, COMMITTED v2). The protocol/schema version is fixed separately by `TIA_AUDIT_WITNESS_VERSION = 1`.
 
 The source event identity remains the TIA outbox identity. The witness layer never mints a replacement Foundation event ID or rewrites the source envelope. The store adapter contract requires linearizable exact intent/head reads, durable compare-and-set PREPARE, durable COMMITTED finalization with atomic head advancement, and complete enumeration of unresolved PREPARED intents for the requested stream. The current reference store demonstrates semantics only.
 

@@ -234,6 +234,8 @@ class TIAWitnessCheckpointCoordinator:
                 epoch=candidate.epoch, sequence=candidate.sequence,
                 purpose="tia-ec08-checkpoint-signing",
             )
+            if candidate.signing_key_id != ed25519_key_id(checkpoint_key):
+                raise TIAWitnessCheckpointConflict("checkpoint signing key ID does not match the delegated verification key")
             verify_record(checkpoint_key, candidate.body(), candidate.signature, TIAProofDomain.CHECKPOINT)
         except (TIAWitnessTrustPolicyError, TIAWitnessHistoryProofError, TIAProofVerificationError) as exc:
             raise TIAWitnessCheckpointConflict("TIA history/checkpoint signature or trust policy verification failed") from exc
@@ -291,8 +293,10 @@ class TIAWitnessCheckpointCoordinator:
             raise TIAWitnessCheckpointConflict("checkpoint CAS resolved to a conflicting or rolled-back head")
         except Exception as exc:
             raise TIAWitnessCheckpointConflict("trusted checkpoint CAS failed") from exc
-        if result != candidate or self.store.read_checkpoint(
-            expected.scope_ref, expected.stream_id,
-        ) != candidate.trusted_checkpoint():
+        try:
+            read_back = self.store.read_checkpoint(expected.scope_ref, expected.stream_id)
+        except Exception as exc:
+            raise TIAWitnessCheckpointUnavailable("checkpoint CAS succeeded or may have succeeded but exact read-back is unavailable") from exc
+        if result != candidate or read_back != candidate.trusted_checkpoint():
             raise TIAWitnessCheckpointUnavailable("checkpoint CAS lacks exact read-after-write verification")
         return result

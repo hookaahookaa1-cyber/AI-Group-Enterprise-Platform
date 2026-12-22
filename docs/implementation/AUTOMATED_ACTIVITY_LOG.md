@@ -7064,3 +7064,11 @@
 - `8c5045d7746d` ci(tia): run witness key trust policy conformance
 
 <!-- activity-event:push:8c5045d7746df3c1898e5a3694e18dba506ed387 -->
+
+## 2026-12-22T15:41:33.441Z — Push to refs/heads/feat/tia-witness-trust-delegation-policy: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `c5935fad0c85` docs(tia): specify root-signed witness trust policy
+
+<!-- activity-event:push:c5935fad0c856c8015e57dca28074f4358309336 -->

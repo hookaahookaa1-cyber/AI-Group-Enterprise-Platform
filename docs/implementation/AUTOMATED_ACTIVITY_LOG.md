@@ -7628,3 +7628,14 @@
 - `d89179b0baf7` test(tia): preserve full checkpoint store port in readback fixture
 
 <!-- activity-event:push:d89179b0baf792b834f32f82881ffcea6375b269 -->
+
+## 2026-12-22T17:40:36.837Z — PR #1978 opened: feat(tia): persist root-authorized epoch transitions in checkpoint CAS
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: d89179b0baf792b834f32f82881ffcea6375b269
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5982488473:d89179b0baf792b834f32f82881ffcea6375b269 -->

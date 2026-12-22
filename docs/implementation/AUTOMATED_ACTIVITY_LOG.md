@@ -7907,3 +7907,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:51140424080:1:cancelled -->
+
+## 2026-12-22T18:48:48.877Z — Push to refs/heads/feat/tia-ec08-checkpoint-fault-harness: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `0eeed6887983` test(tia): cover epoch transition fault recovery
+
+<!-- activity-event:push:0eeed68879839986a6b03484bb9a619d7b81f4f8 -->

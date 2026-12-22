@@ -1515,12 +1515,14 @@ Latest verified merged code baseline: `3f1233d20267d8c1b3368e90b2cf999f666d24e6`
 
 ### Next implementation package
 
-1. Complete the EC-08 immutable-envelope projection against D04's conditional minimization fields and D05's actor/effect/scope/witness constraints; preserve role-only attribution as UNKNOWN / NOT_PROVABLE.
-2. Reconcile the new durable source-transition intent design with the existing Foundation `audit_events` system of record, legacy readers, exact primary lookup and transaction owner. Extend the same authoritative store only if the accepted contract proves no namespace/content loss; do not create a parallel Foundation audit table.
-3. After D04/D05 and Foundation/Architecture-Security contract acceptance, implement the source intent/outbox, PostgreSQL `FoundationAuditAppendPort` adapter and ToolBroker sink migration together with exact-head PostgreSQL ambiguity/restart tests.
-4. Keep the accepted Owner-only interim operations and cached READ_ONLY Option A as policy inputs; do not change runtime behavior until the typed contract is accepted.
+1. Reconcile the candidate immutable-envelope projection in `D02_EC08_TIA_IMMUTABLE_ENVELOPE_PROJECTION_2026-12-22.md` with D04's conditional field minimization and D05's actor/effect/scope/witness conditions.
+2. Close the actor provenance gap: the current execution context carries worker/role and a verification flag, but not a separately typed Foundation principal/employee provenance receipt. Preserve role-only as UNKNOWN / NOT_PROVABLE.
+3. Close the exact-scope provenance gap without widening the D04-approved opaque source value or inferring ancestry; any historical scope proof must be separately trusted and versioned.
+4. Reconcile the Foundation same-store additive migration/compatibility contract, including collision-safe source namespace identity, full canonical immutable content, legacy readers and exact primary lookup.
+5. Only after D04/D05 and Foundation/Architecture-Security acceptance, implement the source intent/outbox, PostgreSQL `FoundationAuditAppendPort` adapter and ToolBroker sink migration together with exact-head PostgreSQL ambiguity/restart tests.
+6. Keep the accepted Owner-only interim operations and cached READ_ONLY Option A as policy inputs; do not change runtime behavior until the typed contract is accepted.
 
-Latest verified code baseline remains PR #1932 merge `560e4418d048f5dcf3562367fa5656821fda60a8`; latest documentation disposition is PR #1936 merge `0b2e90a71d54c922a25e4cac00920d1cb29bcc75`. W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 and TIA Production #455 OPEN / GATED; Full PostgreSQL Agent Runtime NON-ACTIVATABLE.
+Latest verified code baseline remains PR #1932 merge `560e4418d048f5dcf3562367fa5656821fda60a8`; latest documentation design baseline is PR #1937 merge `7a4878d12a5bb4e7eea09bba2084173c18cc6c7f`. W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 and TIA Production #455 OPEN / GATED; Full PostgreSQL Agent Runtime NON-ACTIVATABLE.
 
 
 ## 75. PR #1936 and EC-08 source-transition identity design — 22 December 2026
@@ -1532,4 +1534,15 @@ Latest verified code baseline remains PR #1932 merge `560e4418d048f5dcf3562367fa
 - The source-side outbox is only a delivery-intent/recovery mechanism, not a second audit history or system of record. Foundation remains the single authoritative audit store; no parallel Foundation audit table is proposed.
 - This is internal design direction only. D04 field projection/bounds/lifecycle, D05 actor/effect/scope/witness, Foundation same-store schema/API/read-back/completeness/UoW, and Architecture/Security acceptance remain open. No code/schema/runtime changes or production authorization.
 - Next: finalize the immutable envelope and same-store migration contract, then implement the single integrated adapter/sink package only after the required acceptance gates.
+
+
+
+## 76. EC-08 immutable envelope projection — 22 December 2026
+
+- Added `D02_EC08_TIA_IMMUTABLE_ENVELOPE_PROJECTION_2026-12-22.md` as a source-grounded candidate mapping for the existing `FoundationAuditEnvelopeV1`.
+- Candidate projection preserves task ID once as `resource_id`, exact opaque source scope as `scope_ref`, the eight selected source outcomes, source occurrence time frozen with the durable intent, and correlation as correlation only.
+- Candidate provenance retains canonical `tool_id`, exact contract-qualified `tool_ref` where required for the invocation-ledger join, `idempotency_key` as an operation reference, governed `attempt_id`, and only verified `approval_ref`. It recommends omitting duplicate `payload_digest` by default because the invocation ledger/verified approval record already binds it; reintroduce only on a proven independent need and D04 acceptance.
+- D05 remains conditional: policy-bound worker identity needs a typed Foundation principal/employee provenance receipt not currently carried by `AgentExecutionContext`; role-only actor remains UNKNOWN / NOT_PROVABLE. Exact scope ancestry also remains UNKNOWN / NOT_PROVABLE absent a trusted historical proof.
+- Foundation direction remains one authoritative `audit_events` store with additive compatibility migration only after acceptance; no parallel Foundation audit table.
+- No code/schema/runtime changes or D04/D05/Foundation/Architecture-Security acceptance are claimed. Next: reconcile the candidate fields and close the identity/scope proof gaps before implementation.
 

@@ -139,3 +139,17 @@ The internal technical design direction is recorded in `D02_EC08_TIA_SOURCE_TRAN
 
 This is an internal design direction, not a D02 cross-domain acceptance or implementation authorization. D04 final fields/bounds/lifecycle, D05 actor/effect/scope/witness, Foundation same-store API/schema/receipt/primary-read/completeness/UoW/failure-domain, and Architecture/Security acceptance remain open. The next package must finalize the immutable envelope and same-store compatibility/migration contract before code changes.
 
+
+
+## 10. Candidate immutable envelope projection — 22 December 2026
+
+The source-grounded candidate is recorded in `D02_EC08_TIA_IMMUTABLE_ENVELOPE_PROJECTION_2026-12-22.md`. It maps the eight selected ToolBroker rows to the provider-neutral `FoundationAuditEnvelopeV1` while preserving D04/D05 limits:
+
+- Fixed `source_system="tia.tool_broker"`, durable versioned intent ID, and fixed producer action `tia.tool.invoke`.
+- Preserve task ID once as `resource_id`; preserve the exact opaque source scope as `scope_ref` without reconstructing ancestry; preserve source-native outcome, frozen source occurrence time and correlation-only semantics.
+- Use a trusted actor/effect policy reference. Policy-bound worker identity requires a separately typed Foundation principal/employee provenance receipt that the current `AgentExecutionContext` does not yet carry. Role-only actor remains UNKNOWN / NOT_PROVABLE.
+- Candidate references: canonical `tool_id`, exact contract-qualified `tool_ref` where needed for ledger reconciliation, `idempotency_key`, governed `attempt_id`, and verified `approval_ref` only. Recommend omit duplicate `payload_digest` by default because the invocation ledger/verified approval record already binds it; any separate need must be proven and accepted by D04.
+- Keep Foundation's existing `audit_events` as the single authoritative system of record. A backward-compatible additive migration and full canonical immutable content column are the preferred direction only if Foundation/Architecture-Security accept compatibility and uniqueness proof. No parallel Foundation audit table.
+
+This is an internal candidate, not D04/D05/ Foundation/Architecture-Security acceptance. No code/schema/runtime changes. Remaining: actor provenance, exact scope proof, reference grammar/bounds/lifecycle, same-store migration/API, transaction ownership, exact primary lookup and completeness/failure-domain acceptance.
+

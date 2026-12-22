@@ -2144,3 +2144,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:fix/tia-postgres-recovery-store-dependencies:f0e7855a5150ac1da370255707c5790197c9ff51 -->
+
+## 2026-12-22T01:42:14.868Z — Push to refs/heads/fix/tia-postgres-recovery-store-dependencies: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `349916947d45` fix(tia): compose reconciliation with provider usage stores
+
+<!-- activity-event:push:349916947d45603d201054ea6f4a2696ff3bba25 -->

@@ -1797,4 +1797,21 @@ Latest verified code baseline remains PR #1932 merge `560e4418d048f5dcf3562367fa
 - CP-21 is explicitly not modeled against the current provider-neutral checkpoint port: it has no caller transaction or connection ownership API. No synthetic transaction interface was invented. Any future adapter must declare transaction support/limitations and prove caller ownership where supported.
 - Added CP-24 real-provider drill evidence template: explicit Owner authorization, topology and role separation, backup/restore/failover evidence, anchor continuity, observed RPO/RTO against pre-approved targets, and retained evidence.
 - These are synthetic contract tests and a template only; no provider was selected, no provider drill was run, and no RPO/RTO result exists. Existing TIA Agent Runtime workflow already explicitly discovers the model test module.
-- Pending exact-head CI and merge. Full PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`; EC-08 cross-domain acceptance remains open.
+- PR #1983 merged as `dbd37ffdd6aa011f3e60b4d044909eea4812b4ec`. Exact-head TIA Agent Runtime, Final Enterprise Batch Acceptance, DB2-L AST Census and Project Activity Ledger all succeeded. PostgreSQL provider-level CP-24 drill remains unrun. Full PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`; EC-08 cross-domain acceptance remains open.
+
+
+## 100. PostgreSQL incident projection recovery integration — PR #1984
+
+- PR #1984 merged as `6f959f542ee6212b14d64cf5a68c0d1f7927f57c`.
+- Ported the PostgreSQL incident-projection recovery test from stale PR #1929 onto current main; PR #1929 was closed as superseded rather than merging its 59-commit-diverged branch.
+- Disposable PostgreSQL test exercises the actual `TIAReconciliationIncidentProjector`, Foundation-authenticated invoker, Incident Registry and Notification Inbox. A notification transaction failure after incident commit is retried with stable incident/notification identity and no duplicate; reconciliation remains OPEN and the original `outcome_unknown` tool invocation is unchanged.
+- Exact-head checks: PostgreSQL Persistence Conformance, Final Enterprise Batch Acceptance, DB2-L AST Census and Project Activity Ledger all succeeded.
+- Test doubles only for Foundation identity/authorization/queue membership. No live credentials, external notification delivery, worker daemon or runtime activation.
+
+## 101. PostgreSQL Agent Runtime now accepts the typed ToolBroker graph — PR #1985
+
+- PR #1985 merged as `aeccab5b7fe961fa5acd3f30730e28ed2a246448`.
+- `PostgreSQLTIAAgentRuntime` now optionally exposes `tool_broker` / `tool_broker_components`, matching the reference runtime surface. It accepts the typed EC-08 ToolBroker graph only when it shares the exact caller-owned PostgreSQL connection and the exact same `FoundationAgentCapabilityAuthorizer` instance as the worker.
+- If incident projection/reconciliation is also composed, it must share the exact ToolBroker invocation ledger; this prevents split tool-effect identity/state.
+- Exact-head checks: TIA Agent Runtime, PostgreSQL Persistence Conformance, Final Enterprise Batch Acceptance, W1 D05 AST Census, DB2-L AST Census and Project Activity Ledger all succeeded.
+- This is optional graph composition, not automatic activation. The caller still supplies schema, connection, adapters, Foundation typed append port and optional witness store. `NON_ACTIVATABLE` remains; no live Foundation service, independent production witness, deployment or external effect was activated. The worker-runner managed `close()`/resource-owner contract, Foundation W1 acceptance and full DB2-L transaction/consumer acceptance remain open.

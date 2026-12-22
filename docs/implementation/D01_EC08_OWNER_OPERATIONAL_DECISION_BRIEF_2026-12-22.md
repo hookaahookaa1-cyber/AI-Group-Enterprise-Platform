@@ -2,7 +2,7 @@
 
 **Date:** 22 December 2026  
 **Baseline:** `main` after PR #1933, code baseline `560e4418d048f5dcf3562367fa5656821fda60a8`  
-**Status:** OWNER DECISION REQUEST / NOT D01 ACCEPTANCE / NO RUNTIME AUTHORIZATION  
+**Status:** OWNER INTERIM DISPOSITION ACCEPTED / NOT D01 ACCEPTANCE / NO RUNTIME AUTHORIZATION  
 **Related:** #521, #1358, #455; `EC08_CROSS_DOMAIN_ACCEPTANCE_PACKAGE_2026-12-21.md`; `TIA_D01_UNKNOWN_OPERATIONS_CURRENT_MAIN_CLOSURE_MATRIX_2026-12-18.md`; D02 Owner decision `TIA-DEC-2026-12-21-05`.
 
 ## 1. Purpose and decision boundary
@@ -101,15 +101,15 @@ Adopt the Owner-only interim operating model in §3, with Option A in §4 as the
 
 This would resolve the immediate ambiguity about who receives an UNKNOWN case without inventing a staffed queue, SLA or external alert service. It would **not** close all D01 requirements: D04 lifecycle/retention, exact typed audit receipt/read-back, Foundation transaction/failure-domain acceptance, live alert delivery, restore drills and independent assurance remain separate gates.
 
-## 6. Owner decision requested
+## 6. Owner decision — ACCEPTED 22 December 2026
 
-Please choose:
+The Owner explicitly approved both recommended interim dispositions in the project conversation on 22 December 2026:
 
-1. **Ownership/operations:** approve the temporary Owner-only model in §3 (no staffed queue, no external alert transport, no numeric SLA; Owner is the sole human case owner), or require a named staffed operator/queue and specify who owns it.
-2. **Cached READ_ONLY replay:** approve Option A or Option B in §4.
+1. **Ownership/operations — ACCEPTED:** adopt the temporary Owner-only fail-closed model in §3. The Owner is the sole human operational case owner. No staffed queue, external alert transport, numeric SLA or on-call coverage is assumed or created.
+2. **Cached READ_ONLY replay — OPTION A ACCEPTED:** after fresh exact-actor/scope authorization, permit retrieval of only the already-cached result of the completed READ_ONLY invocation; do not re-enter the adapter or repeat the provider effect; record a distinct replay observation with its own stable identity; keep the prior terminal append UNKNOWN until that same append identity is resolved through authoritative evidence.
 
-Until the Owner decides, keep UNKNOWN open, do not alter runtime behavior, and do not claim D01 operational acceptance.
+This is an accepted **interim Owner operating disposition**. It is not independent D01 acceptance, Foundation acceptance, Architecture/Security acceptance, or authorization to activate runtime behavior. The selected policy must still be reconciled with the final EC-08 typed-audit contract and required cross-domain acceptances before implementation/activation. Until then, the running system's behavior remains unchanged and UNKNOWN remains open under the existing fail-closed behavior.
 
 ## 7. Explicit non-authorization
 
-This brief changes no code, schema, API, permission, credential, provider, retention rule, notification transport, external commitment, deployment or production state. It does not close #521, #1358 or #455. Full PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`.
+This brief records the Owner's interim operating disposition only; it changes no code, schema, API, permission, credential, provider, retention rule, notification transport, external commitment, deployment or production state. It does not close #521, #1358 or #455. Full PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`.

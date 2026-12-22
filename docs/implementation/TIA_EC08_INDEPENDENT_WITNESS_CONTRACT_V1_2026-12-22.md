@@ -79,3 +79,12 @@ The current reference implementation and tests establish contract ordering and s
 - A concrete production adapter, production provider, keys, trust root, retention, operational coverage or live Foundation service.
 
 Those remain separate architecture/security/Owner production decisions. Full PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`. No deployment, external service or production release is authorized by Option B acceptance.
+
+
+## 7. Exact D05 coordinator allowlist — PR #1964
+
+PR #1964 merged as `86a7caf35c3b8643d1a62bc41b730da8ee6a90ac`.
+
+The coordinator itself now enforces the exact finite WITNESS_REQUIRED policy references (INTERNAL_WRITE and EXTERNAL_SIDE_EFFECT), fixed source system `tia.tool_broker`, fixed producer action `tia.tool.invoke`, the eight D02-selected outcomes and `actor_kind=worker`. It does not accept a role actor or a lookalike/malformed policy reference, even when called outside the PostgreSQL outbox relay.
+
+The TIA Agent Runtime suite now includes the witness coordinator and PostgreSQL ToolBroker composition tests. Exact-head validation passed 305 unit tests plus Final Enterprise Batch Acceptance, W1 D05 AST Census, DB2-L AST Census and Project Activity Ledger.

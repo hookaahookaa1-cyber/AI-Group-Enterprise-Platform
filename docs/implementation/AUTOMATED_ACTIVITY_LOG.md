@@ -5941,3 +5941,11 @@
 - Merge commit: b47fc48ef817586a188064c46f3e0238cf74a792
 
 <!-- activity-event:pull_request:synchronize:5978066136:638682a650cddab1c3ceabc2d91afe51c2efd6db -->
+
+## 2026-12-22T14:19:51.102Z — Push to refs/heads/feat/tia-independent-witness-contract: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `74975f5ba2a7` test(tia): apply witness quarantine migration in PostgreSQL fixtures
+
+<!-- activity-event:push:74975f5ba2a724052a809141bc00080f909909f6 -->

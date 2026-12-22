@@ -7785,3 +7785,14 @@
 - `560270f109ec` docs(tia): define durable checkpoint provider conformance
 
 <!-- activity-event:push:560270f109ec2ca1c104c2a01a0905626b3c90f5 -->
+
+## 2026-12-22T18:44:52.904Z — PR #1980 opened: docs(tia): define durable checkpoint provider conformance
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 560270f109ec2ca1c104c2a01a0905626b3c90f5
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5983786180:560270f109ec2ca1c104c2a01a0905626b3c90f5 -->

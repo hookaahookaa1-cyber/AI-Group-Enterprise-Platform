@@ -9122,3 +9122,14 @@
 - `037baaa6b30f` test(tia): keep landed-cost ranking incomplete when costs are missing
 
 <!-- activity-event:push:037baaa6b30f8d6f31912e536d9d07f2b87addb4 -->
+
+## 2026-12-22T22:14:18.300Z — PR #1991 synchronize: test(tia): add PostgreSQL request-to-report vertical slice
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 037baaa6b30f8d6f31912e536d9d07f2b87addb4
+- Base: main
+- Merged: false
+- Merge commit: f3c1a7e4204a452b4d36013dc0de508cf7005669
+
+<!-- activity-event:pull_request:synchronize:5985382704:037baaa6b30f8d6f31912e536d9d07f2b87addb4 -->

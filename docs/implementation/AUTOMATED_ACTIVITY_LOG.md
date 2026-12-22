@@ -5205,3 +5205,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5971853869:360aa0809d71afb0dd972c1ef6e9b63c9a00a319 -->
+
+## 2026-12-22T09:05:48.708Z — Push to refs/heads/feat/tia-foundation-exact-readback-recovery: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `85adfb69a0dd` test(tia): exercise full ToolBroker journey against PostgreSQL Foundation store
+
+<!-- activity-event:push:85adfb69a0ddc553925b171829bc7f8047cf81ec -->

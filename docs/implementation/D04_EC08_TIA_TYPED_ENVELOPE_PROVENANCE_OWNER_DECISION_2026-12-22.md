@@ -89,3 +89,12 @@ This accepted field selection authorizes implementation and conformance testing 
 - Disposable PostgreSQL integration tests cover the full ToolBroker start → Foundation COMMITTED → Discovery adapter → atomic completed intent → Foundation COMMITTED journey and a fail-closed UNKNOWN read-back path that prevents adapter entry.
 - Exact-head PostgreSQL conformance, TIA runtime, enterprise batch acceptance and census/ledger workflows passed.
 - This is test-port contract conformance, not live Foundation service proof. Authoritative primary lookup semantics, complete-absence evidence, witness durability, restore/failure domain and cross-domain acceptance remain open.
+
+
+
+## 10. Real PostgreSQL Foundation store integration — 22 December 2026
+
+- PR #1958 merged as `57a70944804e02af7205fd2d916d95f1c24acfc8`.
+- Full ToolBroker → TIA PostgreSQL source outbox → real PostgreSQL Foundation typed audit store → exact read-back → Discovery Candidate destination is now covered in a disposable isolated-schema integration test.
+- Both `started` and `completed` events are delivered and confirmed as exact matches. The deterministic fault-injection suite separately covers acknowledgement loss, delayed read-back, conflict and UNKNOWN fail-closed behavior.
+- This is PostgreSQL adapter integration evidence, not independent failure-domain, live service, restore/failover, witness or production acceptance.

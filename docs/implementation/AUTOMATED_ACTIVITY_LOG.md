@@ -8561,3 +8561,11 @@
 - `6c01368a2fe7` test(tia): verify shared ToolBroker runtime composition
 
 <!-- activity-event:push:6c01368a2fe7a792062362b9b550bb07d0805eb0 -->
+
+## 2026-12-22T19:23:56.296Z — Push to refs/heads/test/tia-postgres-incident-projector-recovery-main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `2930a30483e2` test(tia): include revocable session in incident projection fixture
+
+<!-- activity-event:push:2930a30483e2c76539b0888d7e254ce3865522c6 -->

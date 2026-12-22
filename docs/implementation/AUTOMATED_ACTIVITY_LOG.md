@@ -6351,3 +6351,11 @@
 - `e9dc7e9c300a` fix(tia): enforce exact D05 witness event allowlist
 
 <!-- activity-event:push:e9dc7e9c300a708b94cc810c4961ee3efaaf0841 -->
+
+## 2026-12-22T14:28:44.594Z — Push to refs/heads/fix/tia-witness-policy-allowlist: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `0c0e89df4cd7` test(tia): enforce exact witness policy and worker actor class
+
+<!-- activity-event:push:0c0e89df4cd729591ff10e2f08ff00734f55437a -->

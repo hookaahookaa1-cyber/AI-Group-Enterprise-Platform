@@ -10,8 +10,9 @@
 - Source map/dependency ledger merged in PR #1830 (merge `baffda7fe0cf97af8aaaea8055ffbc88fd541aec`).
 - Included rows: `not_executed_destination_fence_unavailable`, `not_executed_fence_unavailable`, `not_executed_stale_lease`, `idempotent_replay` (cached READ_ONLY observation), `started`, `not_executed_before_provider`, `outcome_unknown`, `completed`.
 - Deferred: generic pre-entry validation denials and invocation claim-conflict/reconciliation branches.
-- Current TIA sink remains non-conformant: legacy `append_audit -> None`, random event ID per call, no typed receipt/exact lookup, collapsed scope key, structured metadata in free-form `reason`.
-- `src/group_foundation/audit_contract.py` defines provider-neutral envelope/receipt/lookup types and transaction semantics, but no PostgreSQL implementation of `FoundationAuditAppendPort` exists. The PostgreSQL legacy repository is not that port. SQLite reference adapter uses a separate non-authoritative table.
+- The current `FoundationRegistryToolAuditSink` used by ToolBroker remains non-conformant: it calls legacy `append_audit -> None`, creates an event ID per call, has no typed receipt/exact lookup, and projects structured metadata into free-form `reason`.
+- PR #1942 implements `FoundationAuditAppendPort` on the existing PostgreSQL `audit_events` table; PR #1944 adds a separate TIA source outbox and typed Foundation relay. PRs #1945–#1946 align exact D02 outcome values and the fixed producer action.
+- These components are **not yet wired** into `PostgreSQLTIAToolInvocationLedger` or ToolBroker. The source transition and outbox intent are not yet committed atomically, and the current ToolBroker still uses its legacy sink. The PostgreSQL typed port/outbox code is not a production activation.
 
 ## 2. Existing D04/D05 dispositions — carry forward, do not reopen
 
@@ -179,9 +180,9 @@ PR #1940 merged as `38c82f7f1cc97bf63873e6a90ab5c7510891eb1d`.
 
 - The policy-bound Foundation authorizer now returns a typed `AgentActorProvenance` containing distinct principal ID, principal type, employee ID, worker ID, role ID, exact task Scope and Foundation authentication timestamp.
 - The execution service checks exact worker/employee, role and scope equality before propagating the proof to `AgentExecutionContext`.
-- Incomplete provenance fails closed; the temporary Foundation session is revoked. Existing custom authorizers retain the fallback without fabricated proof. Role-only actor remains UNKNOWN / NOT_PROVABLE.
+- If the Foundation port omits typed principal/authentication facts, authorization may still succeed under existing worker checks, but no actor proof is fabricated or exposed; the temporary Foundation session is still revoked. Role-only actor remains UNKNOWN / NOT_PROVABLE.
 - Exact-head TIA Runtime (287 tests), Final Enterprise Batch Acceptance including D01-D09, W1 D05 AST Census, DB2-L AST Census and Project Activity Ledger all succeeded.
-- The ToolBroker audit sink and Foundation typed envelope are not yet wired to this object; D04 reference grammar and D05 cross-domain acceptance remain open. No schema/runtime activation.
+- The typed Foundation port and TIA source outbox exist in code, but the ToolBroker event builder/ledger integration is not yet wired. D04 reference grammar and D05 cross-domain acceptance remain open. No production schema migration or runtime activation.
 
 
 
@@ -193,6 +194,38 @@ PR #1942 merged as `76d015021540a5a7f82fe676cc0202c9cdda6cc8`.
 - Introduced migration component `group_foundation.audit_events.typed_contract` with nullable `source_system`, `source_event_id`, `schema_version` and full canonical `immutable_content BYTEA`; old v1 history/checksum remains untouched; no parallel audit table.
 - Source-pair uniqueness, all-or-none typed columns, domain-separated length-framed compatibility `event_id`, full-content comparison, primary-only advisory-locked exact reads, commit-ack recovery and caller-owned transaction resolution are implemented.
 - Legacy methods/readers remain; typed legacy projection uses empty `reason`. The complete export/reader census and final D04 acceptance remain open.
-- Exact-head PostgreSQL conformance passed **675 tests**. TIA Runtime, Final Enterprise Batch Acceptance including D01-D09, W1 D05 AST Census, TIA DB2-L AST Census and Project Activity Ledger all succeeded.
+- The original PR #1942 exact-head PostgreSQL conformance passed **675 existing tests**. Its workflow did not yet include the newly added ToolBroker outbox test module; PR #1945 fixes that coverage gap. TIA Runtime, Final Enterprise Batch Acceptance including D01-D09, W1 D05 AST Census, TIA DB2-L AST Census and Project Activity Ledger all succeeded.
 - No production DB migration or TIA ToolBroker/source-outbox integration occurred. No external delivery, witness activation, deployment or production release. D04/D05 and Foundation/Architecture-Security cross-domain acceptance, restore/failover and independent assurance remain open.
+
+
+
+## 14. TIA source outbox and Foundation relay — PR #1944 — 22 December 2026
+
+PR #1944 merged as `8c204f56ccc6d774459b42c0a9f9699f1ae33cf2`.
+
+- Added one PostgreSQL `tia_tool_audit_outbox` for the eight selected ToolBroker semantic rows, storing the exact canonical envelope bytes as an immutable source preimage.
+- The source event identity is derived from a domain-separated, length-framed transition-key SHA-256 digest mapped through UUIDv5 to `tia.tool.invoke:v1:<intent_uuid>`; the raw transition key is not stored.
+- Delivery state is separate from business-effect state: PENDING → DELIVERED or QUARANTINED. The database guards source immutability, monotonic attempt metadata, terminal delivery state and delete prohibition.
+- The Foundation relay uses a session-level advisory lock, does not hold a TIA transaction across Foundation I/O, and acknowledges only an exact typed `COMMITTED` receipt. Conflict, rejection and UNKNOWN are quarantined using bounded codes.
+- The first PR #1944 PostgreSQL run passed 675 tests but did not include the new outbox module because the workflow had an explicit test list that omitted it. Do not count that run as outbox-specific conformance; see PR #1945.
+- The outbox is not yet integrated atomically with invocation-ledger transitions or ToolBroker. No production migration or runtime activation.
+
+## 15. Exact D02 outcome selection and PostgreSQL workflow coverage — PR #1945 — 22 December 2026
+
+PR #1945 merged as `659257eac8f6f2cd1ab4219626ab7b30a0ee5c30`.
+
+- Aligns the source outbox's allowed `outcome` values to exactly the eight Owner-selected rows: `not_executed_destination_fence_unavailable`, `not_executed_fence_unavailable`, `not_executed_stale_lease`, `idempotent_replay`, `started`, `not_executed_before_provider`, `outcome_unknown`, and `completed`.
+- Generic pre-entry validation denials and invocation claim-conflict/reconciliation branches remain deferred exactly as D02 selected.
+- Adds the new outbox test module and source adapter paths to the PostgreSQL conformance workflow's explicit path filters and test command.
+- Exact-head PostgreSQL Conformance passed **687 tests**, including the outbox tests. TIA Runtime, Final Enterprise Batch Acceptance including D01-D09, W1 D05 AST Census, DB2-L AST Census and Project Activity Ledger succeeded.
+
+## 16. Fixed EC-08 producer action / outcome separation — PR #1946 — 22 December 2026
+
+PR #1946 merged as `bb884f6a72a85b87111dd6e1015848a6786d839a`.
+
+- The Foundation envelope keeps `producer_event_name="tia.tool.invoke"` fixed to the accepted producer action.
+- The selected semantic transition row is carried in `outcome`; no per-outcome producer action names are invented.
+- Tests reject an invented producer action and outcomes outside the exact eight-row allowlist.
+- Exact-head PostgreSQL Conformance again passed **687 tests**; TIA Runtime, Final Enterprise Batch Acceptance including D01-D09, W1 D05 AST Census, DB2-L AST Census and Project Activity Ledger succeeded.
+- The typed Foundation port and source outbox remain unconnected to `PostgreSQLTIAToolInvocationLedger` and ToolBroker. Source-transition atomicity, final D04/D05 mapping, Foundation/Architecture-Security acceptance, restore/failover and witness boundaries remain open. No production migration, external delivery, deployment or runtime activation occurred.
 

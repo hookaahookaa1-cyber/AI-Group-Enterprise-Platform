@@ -5686,3 +5686,14 @@
 - `fa0a22c3accc` docs(tia): update handover with witness bridge decision boundary
 
 <!-- activity-event:push:fa0a22c3accc4ea02fb055b437c22f1eadcbc016 -->
+
+## 2026-12-22T09:23:42.999Z — PR #1961 opened: docs(tia): record Owner decision boundary for witness bridge
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: fa0a22c3accc4ea02fb055b437c22f1eadcbc016
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5972209295:fa0a22c3accc4ea02fb055b437c22f1eadcbc016 -->

@@ -2,7 +2,7 @@
 
 **Date:** 22 December 2026  
 **Scope:** `tia.tool.invoke`, eight Owner-selected immutable semantic rows  
-**Status:** FIELD-MAPPING RECOMMENDATION / FOUNDATION PORT + SOURCE OUTBOX IMPLEMENTED / TOOLBROKER MAPPING NOT WIRED / D04-D05 ACCEPTANCE OPEN  
+**Status:** FOUNDATION PORT + SOURCE OUTBOX IMPLEMENTED / TOOLBROKER TYPED MAPPING + D05 GATE IMPLEMENTED / TIA WITNESS CONTRACT IMPLEMENTED / PRODUCTION WITNESS ADAPTER NOT SELECTED / D04-D05 CROSS-DOMAIN ACCEPTANCE OPEN  
 **Related:** `D02_EC08_TIA_SOURCE_TRANSITION_IDENTITY_DESIGN_2026-12-22.md`; D04-W1-EC08-002; D05-W1-FND061-001; `EC08_CROSS_DOMAIN_ACCEPTANCE_PACKAGE_2026-12-21.md`.
 
 ## 1. Purpose
@@ -148,3 +148,14 @@ PR #1959 implements the `policy_class_ref` mapping using only trusted ToolSpec e
 | `D05-W1-FND061-001/UNKNOWN_NOT_PROVABLE/ROLE_ONLY` | Role-only actor form | Preserve the role actor without treating it as a human; not accepted for EC-08 attributable-actor closure. |
 
 The reference is derived from the registered ToolSpec and verified execution provenance, never caller payload. No independent witness adapter is configured. WITNESS_REQUIRED remains deliberately non-activatable until the separately durable witness contract and receipt/recovery proof are implemented.
+
+
+## 9. TIA-owned witness contract implementation — 22 December 2026
+
+- Owner accepted Option B in `D02_EC08_TIA_INDEPENDENT_WITNESS_BRIDGE_OWNER_DECISION_2026-12-22.md`.
+- PR #1962 merged as `0aea4ba49c5543fab04640beedb57212798bffe3`.
+- The TIA-owned `TIAAuditWitnessStore`, intent/receipt records and coordinator are implemented in `src/tia/agents/audit_witness.py`. They do not import or reuse Group Tool EC-10 witness event types, identities, stream or stores.
+- WITNESS_REQUIRED relay path now orders PREPARED TIA witness → exact Foundation append/read-back → COMMITTED TIA witness receipt → TIA source outbox DELIVERED. If no caller-supplied witness store exists, Foundation is not appended and the event stays PENDING; adapter entry remains blocked.
+- Migration 0021 adds the bounded `TIA_WITNESS_CONFLICT` terminal quarantine code. READ_ONLY remains Foundation-only.
+- Exact-head CI passed: 297 TIA Agent Runtime unit tests, TIA PostgreSQL Persistence Conformance, Final Enterprise Batch Acceptance, W1 D05 AST Census, DB2-L AST Census and Project Activity Ledger.
+- The in-memory adapter is test-only. No durable independent provider, cryptographic receipt authenticity, authenticated complete-history proof, trusted checkpoint/anti-rollback, restore/failover or production operations have been established. Full PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`.

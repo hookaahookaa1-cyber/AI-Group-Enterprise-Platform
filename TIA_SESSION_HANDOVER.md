@@ -1486,3 +1486,20 @@ Latest verified code baseline: `861fb48d7fbc3c0afe6fc8cde6ea04997223c3fb`. W0 AC
 3. Continue the full composed PostgreSQL runtime acceptance only after the focused authorization/revocation test; preserve explicit severity/recipient configuration and `NON_ACTIVATABLE` status.
 
 W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 and TIA Production #455 OPEN / GATED; Full PostgreSQL Agent Runtime NON-ACTIVATABLE.
+
+
+## 73. PR #1925 merged — Foundation assignment revocation during recovery — 22 December 2026
+
+- PR #1925 (`test(tia): reject recovery after Foundation assignment revocation`) merged by squash as `3f1233d20267d8c1b3368e90b2cf999f666d24e6`; exact tested head `7674ee553651e77f2e87850ad3324acae3d3d7d7`.
+- All four exact-head checks succeeded: TIA DB2-L AST Census (`50945222833`), TIA Agent Runtime Tests (`50945222839`), Project Activity Ledger (`50945222855`), Final Enterprise Batch Acceptance Tests (`50945222976`).
+- Adds an integrated controlled test using the Foundation-backed Business-scope provider, recovery runner, recovery worker and Foundation incident-projection invoker. After recovery-scope enumeration/revalidation, the controlled workforce port revokes the originating executor's scoped authorization before per-case projection. Fresh context resolution occurs; the Foundation authorization test double denies the exact-scope permission check; the temporary session is revoked; the case remains OPEN; and the projector is not called (no incident or notification is created).
+- This is an authorization-contract/revocation integration test with controlled Foundation/workforce test doubles. It does not connect to a live Foundation database, credentials or production assignments. It does not activate runtime or external delivery.
+- PR #1924 handover/checkpoint refresh merged as `6c7e039c1bfde2a2b825dc50a1094c452e42a3bb`; its Project Activity Ledger and Final Enterprise Batch Acceptance checks succeeded.
+
+### Next implementation package
+
+1. Expand the same revocation proof to the disposable-PostgreSQL composed runtime: persist a standard OPEN case with immutable originating identity, enumerate the recovery worker's authorized scope, revoke the originating executor's Foundation assignment before per-case authorization, and verify no incident/notification write while the case remains OPEN.
+2. Keep authorization revocation and PostgreSQL restart replay as distinct failure modes and assert both against the same stable reconciliation/source identity.
+3. After those proofs, reassess remaining runtime integration and cross-store audit/outbox gaps. Do not infer production acceptance from synthetic authorization tests or PostgreSQL conformance alone.
+
+Latest verified merged code baseline: `3f1233d20267d8c1b3368e90b2cf999f666d24e6`. W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 and TIA Production #455 OPEN / GATED; Full PostgreSQL Agent Runtime NON-ACTIVATABLE.

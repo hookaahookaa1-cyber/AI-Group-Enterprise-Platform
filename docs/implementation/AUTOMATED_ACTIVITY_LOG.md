@@ -8300,3 +8300,14 @@
 - `254b1f5cb4a3` docs(tia): clarify CP-19 synthetic completeness model boundary
 
 <!-- activity-event:push:254b1f5cb4a3691421de069a2a29970d7f1ced56 -->
+
+## 2026-12-22T19:10:01.259Z — PR #1983 synchronize: test(tia): cover EC-08 CP-19 to CP-22 failure models
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 254b1f5cb4a3691421de069a2a29970d7f1ced56
+- Base: main
+- Merged: false
+- Merge commit: b646371eb263d8b36c8585b35e500272db39c829
+
+<!-- activity-event:pull_request:synchronize:5984245525:254b1f5cb4a3691421de069a2a29970d7f1ced56 -->

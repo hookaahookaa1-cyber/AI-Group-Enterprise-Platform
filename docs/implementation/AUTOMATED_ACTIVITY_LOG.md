@@ -3442,3 +3442,11 @@
 - `825832d24448` test(foundation): resolve staged typed receipt after store restart
 
 <!-- activity-event:push:825832d24448354c73bd2c745bd4c1fb44791534 -->
+
+## 2026-12-22T02:26:18.630Z — Push to refs/heads/feat/foundation-postgres-typed-audit-port: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b6bc0247a899` fix(foundation): preserve unknown on event-id collision lookup failure
+
+<!-- activity-event:push:b6bc0247a899240248177f932e81a4d4281964fd -->

@@ -40,6 +40,7 @@ from .postgres_model_invocation_ledger import PostgreSQLModelInvocationLedger
 from .postgres_model_usage_audit import PostgreSQLModelUsageAuditOutboxRelay
 from .postgres_model_usage_governance import PostgreSQLModelUsageGuard
 from .postgres_reconciliation import PostgreSQLTIAReconciliationStore
+from .postgres_tool_broker import PostgreSQLTIAToolBrokerComponents
 from .postgres_task_store import PostgreSQLAgentTaskStore
 from .worker import TIAAgentTaskWorker
 from .workforce_candidates import (
@@ -203,7 +204,16 @@ class PostgreSQLTIAAgentRuntime:
     capability_repository: PostgreSQLAgentCapabilityRepository
     model_usage_audit_relay: PostgreSQLModelUsageAuditOutboxRelay | None = None
     incident_projection_components: PostgreSQLTIAIncidentProjectionComponents | None = None
+    tool_broker_components: PostgreSQLTIAToolBrokerComponents | None = None
     activation_status: str = "NON_ACTIVATABLE"
+
+    @property
+    def tool_broker(self):
+        return self.tool_broker_components.broker if self.tool_broker_components is not None else None
+
+    @property
+    def tool_audit_delivery_configured(self) -> bool:
+        return self.tool_broker_components is not None
 
     @property
     def model_usage_audit_delivery_configured(self) -> bool:
@@ -229,6 +239,8 @@ def build_postgres_tia_agent_runtime(
     foundation_audit_repository: Any | None = None,
     allow_initial_alternate_claims: bool = False,
     incident_projection_components: PostgreSQLTIAIncidentProjectionComponents | None = None,
+    foundation_agent_authorizer: FoundationAgentCapabilityAuthorizer | None = None,
+    tool_broker_components: PostgreSQLTIAToolBrokerComponents | None = None,
 ) -> PostgreSQLTIAAgentRuntime:
     """Compose the PostgreSQL TIA worker and optional Foundation-scoped recovery loop.
 
@@ -246,9 +258,10 @@ def build_postgres_tia_agent_runtime(
     connection. The capability repository and Foundation workforce port are
     injected so this function does not apply migrations or create schema.
     Model usage is guarded and durably outboxed by the injected routed executor;
-    delivery is opt-in: when a separate Foundation audit repository is injected,
-    the existing FND-079 model-usage relay is composed over a distinct connection.
-    This is not the EC-08 ToolBroker typed-audit port.
+    delivery is opt-in through the separate FND-079 relay. The EC-08 ToolBroker
+    typed-audit graph may also be injected, but it must share this exact worker
+    authorizer and connection. If incident projection is enabled, its reconciliation
+    store must share the ToolBroker's exact invocation ledger.
     """
     if connection is None or not callable(getattr(connection, "cursor", None)):
         raise TypeError("a caller-managed psycopg connection is required")
@@ -276,6 +289,20 @@ def build_postgres_tia_agent_runtime(
         raise TypeError("allow_initial_alternate_claims must be boolean")
     if foundation_authorization is None or credential_provider is None:
         raise ValueError("Foundation workload authorization and credential provider are required")
+    if foundation_agent_authorizer is not None:
+        if not isinstance(foundation_agent_authorizer, FoundationAgentCapabilityAuthorizer):
+            raise TypeError("FoundationAgentCapabilityAuthorizer is required")
+        if foundation_agent_authorizer.foundation is not foundation_authorization:
+            raise ValueError("injected Foundation agent authorizer must use the exact workload authorization port")
+        if foundation_agent_authorizer.credential_provider is not credential_provider:
+            raise ValueError("injected Foundation agent authorizer must use the exact credential provider")
+    if tool_broker_components is not None:
+        if not isinstance(tool_broker_components, PostgreSQLTIAToolBrokerComponents):
+            raise TypeError("PostgreSQLTIAToolBrokerComponents is required")
+        if tool_broker_components.connection is not connection:
+            raise ValueError("PostgreSQL ToolBroker must use the exact runtime connection")
+        if not isinstance(tool_broker_components.invocation_ledger, PostgreSQLTIAToolInvocationLedger):
+            raise TypeError("PostgreSQL ToolBroker invocation ledger is required")
 
     if incident_projection_components is not None and not isinstance(
         incident_projection_components, PostgreSQLTIAIncidentProjectionComponents
@@ -330,6 +357,10 @@ def build_postgres_tia_agent_runtime(
             raise ValueError("exact TIA recovery worker role ID is required")
         if components.tool_invocation_ledger.connection is not connection:
             raise ValueError("TIA tool invocation ledger must use the exact runtime connection")
+        if tool_broker_components is not None and (
+            components.tool_invocation_ledger is not tool_broker_components.invocation_ledger
+        ):
+            raise ValueError("incident reconciliation must share the exact ToolBroker invocation ledger")
         if components.provider_usage_guard.connection is not connection:
             raise ValueError("provider usage guard must use the exact runtime connection")
         if components.reconciliation_store.connection is not connection:
@@ -395,11 +426,15 @@ def build_postgres_tia_agent_runtime(
         profile_repository=capability_repository,
         matching_engine=AgentCapabilityMatchingEngine(),
     )
-    authorizer = FoundationAgentCapabilityAuthorizer(
+    authorizer = foundation_agent_authorizer or FoundationAgentCapabilityAuthorizer(
         foundation_authorization,
         credential_provider=credential_provider,
         capability_permissions=capability_permissions,
     )
+    if tool_broker_components is not None and (
+        tool_broker_components.broker.capability_authorizer is not authorizer
+    ):
+        raise ValueError("PostgreSQL ToolBroker must use the exact runtime Foundation agent authorizer")
     worker = TIAAgentTaskWorker(
         store,
         authorizer=authorizer,
@@ -443,4 +478,5 @@ def build_postgres_tia_agent_runtime(
         capability_repository=capability_repository,
         model_usage_audit_relay=model_usage_audit_relay,
         incident_projection_components=incident_projection_components,
+        tool_broker_components=tool_broker_components,
     )

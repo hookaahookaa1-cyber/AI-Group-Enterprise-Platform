@@ -2106,3 +2106,14 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5965052065:b25d193d9be13c3da14ed887cd7efcada3313bf0 -->
+
+## 2026-12-22T01:39:11.905Z — PR #1930 closed: docs(tia): refresh handover after PostgreSQL recovery proofs
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: c8a0624c4b057e5d59449484dad8e2f3dc73c71e
+- Base: main
+- Merged: true
+- Merge commit: f0e7855a5150ac1da370255707c5790197c9ff51
+
+<!-- activity-event:pull_request:closed:5965031539:c8a0624c4b057e5d59449484dad8e2f3dc73c71e -->

@@ -91,9 +91,9 @@ class PostgreSQLGovernedWorkforceTaskClaimIntegrationTests(unittest.TestCase):
         self.connection.execute(Path("db/migrations/tia/0014_create_tia_model_invocations.sql").read_text())
         self.connection.execute(Path("db/migrations/tia/0015_create_tia_model_usage_guard.sql").read_text())
         self.connection.execute(Path("db/migrations/tia/0016_fnd079_audit_outbox_quarantine_and_immutability.sql").read_text())
+        self.connection.execute(Path("db/migrations/platform/0001_create_provider_usage.sql").read_text())
         self.connection.execute(Path("db/migrations/tia/0016_create_tia_reconciliation.sql").read_text())
         self.connection.execute(Path("db/migrations/tia/0019_add_reconciliation_execution_identity.sql").read_text())
-        self.connection.execute(Path("db/migrations/platform/0001_create_provider_usage.sql").read_text())
         self.connection.execute(Path("db/migrations/platform/0002_create_incident_notification_stores.sql").read_text())
         self.connection.commit()
 

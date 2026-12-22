@@ -874,6 +874,7 @@ class PostgreSQLTIAReconciliationTests(unittest.TestCase):
         context = TrustedRequestContext(
             TrustedPrincipal("principal-ops", "EMP-OPS", "https://id.example", "ops-subject"),
             "2026-12-22T00:00:00+00:00", "test-fixture",
+            session_id="session-ops",
         )
 
         class FoundationPort:

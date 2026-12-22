@@ -5454,3 +5454,11 @@
 - `4a3c4fe54ecb` test(tia): bind authenticated worker provenance in PostgreSQL ToolBroker context
 
 <!-- activity-event:push:4a3c4fe54ecbee783ec6e851e81b115bf8f70e6a -->
+
+## 2026-12-22T09:15:17.806Z — Push to refs/heads/feat/tia-d05-effect-witness-gate: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `907f3627ccd6` fix(tia): validate finite D05 actor-effect policy references
+
+<!-- activity-event:push:907f3627ccd63d35f22273af3a4008a0187cb0ca -->

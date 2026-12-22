@@ -668,7 +668,8 @@ class PostgreSQLTIAReconciliationTests(unittest.TestCase):
             self.assertEqual(cur.fetchone(), ("outcome_unknown", 1))
 
         third_report = asyncio.run(restarted_worker.run_once(scope=self.scope))
-        self.assertEqual(third_report.projected_case_ids, ("CASE-A",))
+        self.assertEqual(third_report.projected_case_ids, ())
+        self.assertEqual(third_report.failed_case_ids, ())
         self.assertEqual(len(restarted_incidents.list_active(business_id="BUS-A")), 1)
         self.assertEqual(len(restarted_inbox.list_inbox(
             business_id="BUS-A", group_id="GROUP-A", company_id="COMPANY-A",

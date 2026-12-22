@@ -154,6 +154,27 @@ class TIAAuditWitnessCoordinatorTests(unittest.TestCase):
         intent = self.store.read_intent(coordinator._intent_id(event()))
         self.assertEqual(intent.state, "PREPARED")
 
+    def test_external_side_effect_is_accepted_only_with_exact_worker_policy(self):
+        external = replace(
+            event(),
+            policy_class_ref="D05-W1-FND061-001/WITNESS_REQUIRED/EXTERNAL_SIDE_EFFECT",
+        )
+        receipt = self.coordinator.deliver(external)
+        self.assertEqual(receipt.state, "COMMITTED")
+
+    def test_malformed_witness_required_policy_is_rejected(self):
+        malformed = replace(
+            event(),
+            policy_class_ref="D05-W1-FND061-001/WITNESS_REQUIRED/UNRECOGNIZED",
+        )
+        with self.assertRaisesRegex(ValueError, "exact D05 worker-attributed"):
+            self.coordinator.deliver(malformed)
+
+    def test_role_actor_cannot_use_witness_required_worker_disposition(self):
+        role_actor = replace(event(), actor_kind="role", actor_ref="role:ROLE-1")
+        with self.assertRaisesRegex(ValueError, "exact D05 worker-attributed"):
+            self.coordinator.deliver(role_actor)
+
     def test_read_only_event_is_not_accepted_by_witness_coordinator(self):
         read_only = replace(
             event(),

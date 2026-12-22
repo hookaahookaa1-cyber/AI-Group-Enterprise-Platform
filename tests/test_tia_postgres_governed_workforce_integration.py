@@ -528,34 +528,29 @@ class PostgreSQLGovernedWorkforceTaskClaimIntegrationTests(unittest.TestCase):
         self.assertEqual(components.scope_provider.list_scopes(WORKER), (task.scope,))
         self.assertTrue(components.scope_provider.is_currently_authorized(WORKER, task.scope))
 
-        class CapturingResolver:
-            def __init__(inner_self, delegate):
-                inner_self.delegate = delegate
-                inner_self.error = None
+        resolver_error = [None]
+        invoker_error = [None]
+        original_resolve = components.recovery_worker.context_resolver.resolve
+        original_project = components.recovery_worker.invoker.project
 
-            async def resolve(inner_self, reconciliation_case):
-                try:
-                    return await inner_self.delegate.resolve(reconciliation_case)
-                except Exception as exc:
-                    inner_self.error = exc
-                    raise
+        async def capture_resolve(reconciliation_case):
+            try:
+                return await original_resolve(reconciliation_case)
+            except Exception as exc:
+                resolver_error[0] = exc
+                raise
 
-        class CapturingInvoker:
-            def __init__(inner_self, delegate):
-                inner_self.delegate = delegate
-                inner_self.error = None
+        def capture_project(execution_context, reconciliation_case):
+            try:
+                return original_project(execution_context, reconciliation_case)
+            except Exception as exc:
+                invoker_error[0] = exc
+                raise
 
-            def project(inner_self, execution_context, reconciliation_case):
-                try:
-                    return inner_self.delegate.project(execution_context, reconciliation_case)
-                except Exception as exc:
-                    inner_self.error = exc
-                    raise
-
-        resolver_probe = CapturingResolver(components.recovery_worker.context_resolver)
-        invoker_probe = CapturingInvoker(components.recovery_worker.invoker)
-        components.recovery_worker.context_resolver = resolver_probe
-        components.recovery_worker.invoker = invoker_probe
+        # Wrap methods, not dependency objects: the composed runner enforces
+        # exact resolver/invoker object identity.
+        components.recovery_worker.context_resolver.resolve = capture_resolve
+        components.recovery_worker.invoker.project = capture_project
         runtime = build_postgres_tia_agent_runtime(
             self.connection,
             store=self.task_store,
@@ -570,10 +565,10 @@ class PostgreSQLGovernedWorkforceTaskClaimIntegrationTests(unittest.TestCase):
         )
 
         summary = asyncio.run(runtime.worker.run_once(limit=1, worker_id=WORKER))
-        if resolver_probe.error is not None:
-            raise resolver_probe.error
-        if invoker_probe.error is not None:
-            raise invoker_probe.error
+        if resolver_error[0] is not None:
+            raise resolver_error[0]
+        if invoker_error[0] is not None:
+            raise invoker_error[0]
         self.assertEqual(summary.claimed, 0)
         self.assertEqual(summary.incident_projection_examined, 1)
         self.assertEqual(summary.incident_projection_projected, 1)

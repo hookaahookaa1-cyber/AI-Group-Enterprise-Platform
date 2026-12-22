@@ -159,3 +159,12 @@ PR #1969 merged as `fc493b6265569b2bb635374658360a9085dceb4e`. Exact-head valida
 - Epoch transition must be root-signed, bind the exact prior trusted checkpoint and advance exactly one epoch; the new epoch begins at sequence zero and carries the prior terminal hash.
 
 This is trust-policy verification, not trust bootstrap or custody. The root public key is supplied by the caller; no root private key, production key service, root pin distribution, durable revocation registry or checkpoint store is created. Epoch transition does not itself persist or advance a trusted checkpoint.
+
+
+## 12. Monotonic trusted-checkpoint CAS reference — implementation in progress
+
+`src/tia/agents/audit_witness_checkpoint.py` defines a TIA-owned checkpoint attestation, provider-neutral `TIAWitnessCheckpointStore` CAS port, coordinator and in-memory test adapter.
+
+The coordinator accepts only a `VerifiedTIAWitnessHistory` result and checks that its exact starting checkpoint matches the caller's expected current checkpoint. The candidate attestation binds scope, stream, epoch, terminal sequence/hash, verified manifest digest, prior checkpoint ID/sequence/hash, issue time and signing key ID. It resolves exactly one root-delegated key for `tia-ec08-checkpoint-signing`, verifies the Ed25519 checkpoint signature, and then requires an atomic store compare-and-set. Same-candidate retries are idempotent; unknown CAS responses are resolved by reading the same candidate head and exact stored attestation. Stale expected heads, same-sequence forks, rollback, gaps in the verified history binding, and conflicting checkpoint identities fail closed.
+
+The reference store is in-memory and test-only. The port contract requires a production adapter to provide durable atomic CAS, exact read-after-write, idempotency and an independent administrative/rollback domain. This PR does not create that adapter. The current reference only advances within the same epoch; root-signed epoch transition verification is implemented separately but not yet composed with checkpoint-store epoch advancement.

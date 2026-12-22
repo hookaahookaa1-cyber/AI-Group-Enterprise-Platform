@@ -2238,3 +2238,11 @@
 - `f477f575d557` test(tia): remove unused recovery test import
 
 <!-- activity-event:push:f477f575d5572f80a1851765f332d04a2efa553b -->
+
+## 2026-12-22T01:45:11.794Z — Push to refs/heads/fix/tia-postgres-recovery-store-dependencies: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `081581e1c505` test(w1): account for TIA recovery integration fixtures
+
+<!-- activity-event:push:081581e1c505970efb727512b9389973599147af -->

@@ -141,25 +141,6 @@ This is an interim Owner disposition, not independent D01 acceptance or Foundati
 
 PRs #1942 and #1944 add code and migration files; no production database migration was applied, no TIA ToolBroker sink was activated, and no external delivery, credential, provider behavior, deployment or production release occurred. This document does not close D01/D04/D05 or Foundation/Architecture-Security acceptance, and does not authorize runtime activation or gate closure.
 
-## 11. Explicit non-authorization
-
-This design changes no code, schema, API, permission, credentials, retention, external delivery, provider behavior, deployment or production state. It does not authorize a parallel Foundation audit table, production adapter, ToolBroker sink migration, runtime activation or gate closure.
-
-**Result:** the next engineering increment is to complete the D04/D05 envelope projection and Foundation same-store migration contract against this durable source-intent identity. Do not implement a speculative adapter or claim EC-08 conformance.
-
-
-## 12. PR #1944 — PostgreSQL TIA ToolBroker source outbox and Foundation relay — 22 December 2026
-
-- Merged as `8c204f56ccc6d774459b42c0a9f9699f1ae33cf2`.
-- Added `tia_tool_audit_outbox` in TIA migration `0020`, a single source outbox for all eight selected ToolBroker event classes.
-- Stores the exact canonical typed envelope as immutable bytes; the raw semantic transition key is not stored. Its domain-separated SHA-256 digest maps through UUIDv5 to a deterministic `tia.tool.invoke:v1:<intent_uuid>`.
-- Delivery state is independent from invocation/business state: PENDING → DELIVERED or QUARANTINED. The database protects the source preimage, terminal delivery metadata and deletion; attempt metadata is monotonic.
-- The relay uses a session-level advisory lock, does not hold a TIA transaction across Foundation I/O, and acknowledges only an exact Foundation `COMMITTED` receipt. Conflict, rejection and UNKNOWN are quarantined with bounded codes.
-- Exact-head PostgreSQL Conformance passed **675 tests**; TIA Runtime, Final Enterprise Batch Acceptance including D01-D09, W1 D05 AST Census, TIA DB2-L AST Census and Project Activity Ledger succeeded.
-- Not yet wired into `PostgreSQLTIAToolInvocationLedger` or `ToolBroker`; source-transition atomicity remains the next engineering task. No production migration or runtime activation.
-
-
-
 ## 12. PR #1944 — PostgreSQL TIA ToolBroker source outbox and Foundation relay — 22 December 2026
 
 - Merged as `8c204f56ccc6d774459b42c0a9f9699f1ae33cf2`.

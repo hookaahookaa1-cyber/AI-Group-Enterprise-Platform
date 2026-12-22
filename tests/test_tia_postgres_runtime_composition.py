@@ -8,6 +8,9 @@ from ai_group_platform.postgres_usage import PostgreSQLProviderUsageGuard
 from tia.agents.postgres_invocation_ledger import PostgreSQLTIAToolInvocationLedger
 from tia.agents.postgres_model_invocation_ledger import PostgreSQLModelInvocationLedger
 from tia.agents.postgres_model_usage_governance import PostgreSQLModelUsageGuard
+from tia.agents.foundation_authorizer import FoundationAgentCapabilityAuthorizer
+from tia.agents.postgres_tool_broker import build_postgres_tia_tool_broker
+from tia.agents.tool_broker import ToolRegistry, ToolSpec, ToolEffect
 from tia.agents.postgres_runtime import (
     build_postgres_tia_agent_runtime,
     build_postgres_tia_incident_projection_components,
@@ -194,8 +197,90 @@ class PostgreSQLRuntimeCompositionTests(unittest.TestCase):
         self.assertIs(runtime.model_usage_guard, guard)
         self.assertEqual(runtime.activation_status, "NON_ACTIVATABLE")
         self.assertFalse(runtime.model_usage_audit_delivery_configured)
-        self.assertFalse(hasattr(runtime, "tool_broker"))
+        self.assertIsNone(runtime.tool_broker)
+        self.assertFalse(runtime.tool_audit_delivery_configured)
 
+
+    def test_composes_typed_postgres_tool_broker_into_worker_runtime(self):
+        connection, store, ledger, guard, profiles, workforce, executor = build_dependencies()
+        foundation = FakeFoundationAuthorization()
+        credentials = FakeCredentials()
+        authorizer = FoundationAgentCapabilityAuthorizer(
+            foundation, credential_provider=credentials,
+        )
+
+        class AuditSink:
+            async def record_attempt(self, **event):
+                raise AssertionError("audit sink is used only during tool execution")
+
+        class FoundationAppendPort:
+            def append(self, envelope, *, transaction_ref=None):
+                raise AssertionError("Foundation append occurs only during relay execution")
+
+            def read_exact(self, envelope):
+                raise AssertionError("Foundation read-back occurs only during relay execution")
+
+        registry = ToolRegistry((
+            ToolSpec("tool.search", "approved_source.search", "SearchRequest", "SearchResult",
+                     effect=ToolEffect.READ_ONLY),
+        ))
+        broker_components = build_postgres_tia_tool_broker(
+            connection, registry, {"tool.search": object()},
+            capability_authorizer=authorizer,
+            audit_sink=AuditSink(),
+            foundation_append_port=FoundationAppendPort(),
+        )
+        runtime = build_postgres_tia_agent_runtime(
+            connection, store=store, foundation_authorization=foundation,
+            credential_provider=credentials, executor=executor,
+            model_invocation_ledger=ledger, model_usage_guard=guard,
+            capability_repository=profiles, foundation_workforce_port=workforce,
+            foundation_agent_authorizer=authorizer,
+            tool_broker_components=broker_components,
+        )
+        self.assertIs(runtime.tool_broker, broker_components.broker)
+        self.assertIs(runtime.tool_broker_components, broker_components)
+        self.assertIs(runtime.tool_broker.capability_authorizer, runtime.authorizer)
+        self.assertIs(runtime.tool_broker.invocation_ledger, broker_components.invocation_ledger)
+        self.assertIs(runtime.tool_broker.typed_audit_relay, broker_components.audit_relay)
+        self.assertTrue(runtime.tool_audit_delivery_configured)
+        self.assertEqual(runtime.activation_status, "NON_ACTIVATABLE")
+
+    def test_rejects_tool_broker_with_different_foundation_authorizer(self):
+        connection, store, ledger, guard, profiles, workforce, executor = build_dependencies()
+        foundation = FakeFoundationAuthorization()
+        credentials = FakeCredentials()
+        broker_authorizer = FoundationAgentCapabilityAuthorizer(
+            foundation, credential_provider=credentials,
+        )
+        other_authorizer = FoundationAgentCapabilityAuthorizer(
+            foundation, credential_provider=credentials,
+        )
+
+        class AuditSink:
+            async def record_attempt(self, **event): return None
+
+        class FoundationAppendPort:
+            def append(self, envelope, *, transaction_ref=None): return None
+            def read_exact(self, envelope): return None
+
+        broker_components = build_postgres_tia_tool_broker(
+            connection, ToolRegistry((ToolSpec(
+                "tool.search", "approved_source.search", "SearchRequest", "SearchResult",
+                effect=ToolEffect.READ_ONLY,
+            ),)), {"tool.search": object()},
+            capability_authorizer=broker_authorizer, audit_sink=AuditSink(),
+            foundation_append_port=FoundationAppendPort(),
+        )
+        with self.assertRaisesRegex(ValueError, "exact runtime Foundation agent authorizer"):
+            build_postgres_tia_agent_runtime(
+                connection, store=store, foundation_authorization=foundation,
+                credential_provider=credentials, executor=executor,
+                model_invocation_ledger=ledger, model_usage_guard=guard,
+                capability_repository=profiles, foundation_workforce_port=workforce,
+                foundation_agent_authorizer=other_authorizer,
+                tool_broker_components=broker_components,
+            )
 
     def test_composes_postgres_incident_recovery_into_existing_worker_without_activation(self):
         connection, store, ledger, guard, profiles, workforce, executor = build_dependencies()

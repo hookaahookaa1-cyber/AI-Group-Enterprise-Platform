@@ -8021,3 +8021,14 @@
 - `71c66c05b9ee` docs(tia): checkpoint EC08 fault harness status
 
 <!-- activity-event:push:71c66c05b9ee6fd235c2ed29603ea1cd7199e8f0 -->
+
+## 2026-12-22T18:53:40.554Z — PR #1981 closed: test(tia): add reusable checkpoint provider fault harness
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 9a36de468ec18c89abe5dfaecd4634202c52949b
+- Base: main
+- Merged: true
+- Merge commit: 767bde469a0d8cf3ea9cea73eafc0880ce3288f7
+
+<!-- activity-event:pull_request:closed:5983843806:9a36de468ec18c89abe5dfaecd4634202c52949b -->

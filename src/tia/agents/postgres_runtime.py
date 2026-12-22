@@ -14,6 +14,7 @@ from typing import Any, Mapping
 from ai_group_platform.incidents import IncidentSeverity
 from ai_group_platform.postgres_incidents import PostgreSQLIncidentRegistry
 from ai_group_platform.postgres_internal_notifications import PostgreSQLInternalNotificationInbox
+from ai_group_platform.postgres_usage import PostgreSQLProviderUsageGuard
 from group_operating_systems.workforce.agent_matching import AgentCapabilityMatchingEngine
 from group_operating_systems.workforce.postgres_agent_repository import (
     PostgreSQLAgentCapabilityRepository,
@@ -34,6 +35,7 @@ from .incident_projection_scope import (
     TIAIncidentProjectionRecoveryRunner,
 )
 from .postgres_foundation_workforce_port import PostgreSQLFoundationWorkforcePort
+from .postgres_invocation_ledger import PostgreSQLTIAToolInvocationLedger
 from .postgres_model_invocation_ledger import PostgreSQLModelInvocationLedger
 from .postgres_model_usage_audit import PostgreSQLModelUsageAuditOutboxRelay
 from .postgres_model_usage_governance import PostgreSQLModelUsageGuard
@@ -55,6 +57,8 @@ class PostgreSQLTIAIncidentProjectionComponents:
     task_store: PostgreSQLAgentTaskStore
     model_invocation_ledger: PostgreSQLModelInvocationLedger
     model_usage_guard: PostgreSQLModelUsageGuard
+    tool_invocation_ledger: PostgreSQLTIAToolInvocationLedger
+    provider_usage_guard: PostgreSQLProviderUsageGuard
     foundation_workforce_port: Any
     foundation_authorization: FoundationWorkloadAuthorizationPort
     credential_provider: AgentWorkloadCredentialProvider
@@ -76,6 +80,8 @@ def build_postgres_tia_incident_projection_components(
     task_store: PostgreSQLAgentTaskStore,
     model_invocation_ledger: PostgreSQLModelInvocationLedger,
     model_usage_guard: PostgreSQLModelUsageGuard,
+    tool_invocation_ledger: PostgreSQLTIAToolInvocationLedger,
+    provider_usage_guard: PostgreSQLProviderUsageGuard,
     foundation_workforce_port: Any,
     foundation_authorization: FoundationWorkloadAuthorizationPort,
     credential_provider: AgentWorkloadCredentialProvider,
@@ -98,6 +104,8 @@ def build_postgres_tia_incident_projection_components(
         (task_store, "task store"),
         (model_invocation_ledger, "model invocation ledger"),
         (model_usage_guard, "model usage guard"),
+        (tool_invocation_ledger, "TIA tool invocation ledger"),
+        (provider_usage_guard, "provider usage guard"),
         (foundation_workforce_port, "Foundation workforce port"),
         (incident_registry, "PostgreSQL incident registry"),
         (notification_inbox, "PostgreSQL notification inbox"),
@@ -105,6 +113,10 @@ def build_postgres_tia_incident_projection_components(
     for participant, label in exact_participants:
         if getattr(participant, "connection", None) is not connection:
             raise ValueError(f"{label} must use the exact PostgreSQL TIA connection")
+    if not isinstance(tool_invocation_ledger, PostgreSQLTIAToolInvocationLedger):
+        raise TypeError("a PostgreSQL TIA tool invocation ledger is required")
+    if not isinstance(provider_usage_guard, PostgreSQLProviderUsageGuard):
+        raise TypeError("a PostgreSQL provider usage guard is required")
     if not isinstance(incident_registry, PostgreSQLIncidentRegistry):
         raise TypeError("a PostgreSQLIncidentRegistry is required")
     if not isinstance(notification_inbox, PostgreSQLInternalNotificationInbox):
@@ -149,7 +161,7 @@ def build_postgres_tia_incident_projection_components(
         raise ValueError("Foundation workload authorization and credential provider are required")
 
     reconciliation_store = PostgreSQLTIAReconciliationStore(
-        connection, invocation_ledger=model_invocation_ledger, usage_guard=model_usage_guard,
+        connection, invocation_ledger=tool_invocation_ledger, usage_guard=provider_usage_guard,
     )
     context_resolver = TIAReconciliationCaseExecutionContextResolver(task_store)
     invoker = FoundationTIAIncidentProjectionInvoker(
@@ -167,6 +179,7 @@ def build_postgres_tia_incident_projection_components(
     return PostgreSQLTIAIncidentProjectionComponents(
         connection=connection, task_store=task_store,
         model_invocation_ledger=model_invocation_ledger, model_usage_guard=model_usage_guard,
+        tool_invocation_ledger=tool_invocation_ledger, provider_usage_guard=provider_usage_guard,
         foundation_workforce_port=foundation_workforce_port,
         foundation_authorization=foundation_authorization, credential_provider=credential_provider,
         reconciliation_store=reconciliation_store, incident_registry=incident_registry,
@@ -313,6 +326,10 @@ def build_postgres_tia_agent_runtime(
             raise ValueError("incident severity and timezone-aware projector clock must be explicit")
         if not isinstance(components.worker_role_id, str) or not components.worker_role_id.startswith("tia.agent."):
             raise ValueError("exact TIA recovery worker role ID is required")
+        if components.tool_invocation_ledger.connection is not connection:
+            raise ValueError("TIA tool invocation ledger must use the exact runtime connection")
+        if components.provider_usage_guard.connection is not connection:
+            raise ValueError("provider usage guard must use the exact runtime connection")
         if components.reconciliation_store.connection is not connection:
             raise ValueError("reconciliation case store must use the exact runtime connection")
         if components.incident_registry.connection is not connection or components.notification_inbox.connection is not connection:

@@ -2924,3 +2924,14 @@
 - `a591f9e06077` docs(tia): add EC-08 immutable envelope projection checkpoint
 
 <!-- activity-event:push:a591f9e06077f0548fa2e578fad278b86c1e6de0 -->
+
+## 2026-12-22T02:08:43.239Z — PR #1938 opened: docs(d02): map EC-08 immutable audit envelope
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 8ac588b76f8995776632e99705c717961eaa06fd
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5965466979:8ac588b76f8995776632e99705c717961eaa06fd -->

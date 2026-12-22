@@ -50,7 +50,7 @@ class TIAAuditWitnessProofPrimitiveTests(unittest.TestCase):
             canonicalize_json(b'{"value":NaN}')
 
     def test_rejects_unsafe_integer_nonfinite_float_and_unpaired_surrogate(self):
-        for record in ({"n": 1 << 60}, {"n": float("inf")}, {"s": "\\ud800"}):
+        for record in ({"n": 1 << 60}, {"n": float("inf")}, {"s": "\ud800"}):
             with self.subTest(record=record):
                 with self.assertRaises(TIAProofCanonicalizationError):
                     canonicalize_record(record)

@@ -1194,3 +1194,11 @@ Statuses unchanged: W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 a
 - PR #1972 merged as `f69d40490944c913019e3a2da130166803bb04fc`: signed checkpoint candidate, verified-history binding, delegated checkpoint-signing key and provider-neutral atomic CAS contract with in-memory test adapter.
 - Validation: #1971 338 TIA Agent Runtime tests + Final Enterprise Batch Acceptance + Project Activity Ledger; #1972 347 TIA Agent Runtime tests + Final Enterprise Batch Acceptance + W1 D05 AST Census + DB2-L AST Census + Project Activity Ledger.
 - No production root/key custody, durable revocation store, independent checkpoint service, production CAS/anti-rollback or epoch-transition persistence. Production remains NON_ACTIVATABLE.
+
+
+## 36. TIA checkpoint proof-boundary correction — 22 December 2026
+
+- PR #1974 merged as `9f9eb1c6fdd6953edec60306a4baaab3cd030236`.
+- Checkpoint coordinator now verifies signed manifest/pages itself using a root-delegated history-signing key, then verifies the candidate with a distinct checkpoint-signing key. No caller-constructible verified-history object is accepted as proof.
+- Exact-head CI passed 347 TIA Agent Runtime tests, Final Enterprise Batch Acceptance, W1 D05 AST Census, DB2-L AST Census and Project Activity Ledger.
+- Durable independent checkpoint provider, root trust bootstrap/custody and production anti-rollback remain open.

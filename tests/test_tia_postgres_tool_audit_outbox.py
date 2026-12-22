@@ -400,6 +400,38 @@ class PostgreSQLTIAToolAuditOutboxTests(unittest.TestCase):
             hashlib.sha256(event.canonical_immutable_content().encode("utf-8")).hexdigest(),
         )
 
+    def test_tia_witness_conflict_is_quarantined_with_bounded_migration_code(self):
+        key = "internal_write|TASK-WITNESS-CONFLICT|TOOL-1|IDEMPOTENCY-1"
+        event = replace(
+            self.envelope(key),
+            policy_class_ref="D05-W1-FND061-001/WITNESS_REQUIRED/INTERNAL_WRITE",
+        )
+        record = self.outbox.record(event, transition_key=key)
+        conflicting = replace(event, outcome="completed")
+        witness = InMemoryTIAAuditWitnessStore()
+
+        class ConflictFoundationPort:
+            def read_exact(self, expected):
+                return ExactEventLookupResult(
+                    expected.identity, ExactEventDisposition.FOUND_CONFLICT, conflicting,
+                )
+
+            def append(self, envelope):
+                raise AssertionError("Foundation conflict must block append")
+
+        foundation = ConflictFoundationPort()
+        coordinator = TIAAuditWitnessCoordinator(foundation, witness)
+        relay = PostgreSQLTIAFoundationAuditOutboxRelay(
+            self.outbox, foundation, witness_coordinator=coordinator,
+        )
+        result = relay.deliver_one(record.outbox_id)
+        self.assertEqual(result.delivery_state, TIAAuditOutboxState.QUARANTINED)
+        self.assertEqual(result.hold_code, "TIA_WITNESS_CONFLICT")
+        self.assertEqual(
+            self.outbox.get(record.outbox_id).hold_code,
+            "TIA_WITNESS_CONFLICT",
+        )
+
     def test_relay_requires_authoritative_exact_readback_port(self):
         class AppendOnlyPort:
             def append(self, envelope):

@@ -3094,3 +3094,14 @@
 - `7b18d1926f07` test(tia): reject mismatched Foundation actor provenance
 
 <!-- activity-event:push:7b18d1926f07af87862b2dd50ff19385c17d14d2 -->
+
+## 2026-12-22T02:13:39.933Z — PR #1940 opened: feat(tia): carry Foundation-authenticated worker provenance
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 2e8e73bce0c2d683c10ff115950fb4b77d3293a4
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5965536619:2e8e73bce0c2d683c10ff115950fb4b77d3293a4 -->

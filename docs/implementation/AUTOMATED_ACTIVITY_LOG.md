@@ -7915,3 +7915,14 @@
 - `0eeed6887983` test(tia): cover epoch transition fault recovery
 
 <!-- activity-event:push:0eeed68879839986a6b03484bb9a619d7b81f4f8 -->
+
+## 2026-12-22T18:48:56.969Z — PR #1981 edited: test(tia): add reusable checkpoint provider fault harness
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 0eeed68879839986a6b03484bb9a619d7b81f4f8
+- Base: main
+- Merged: false
+- Merge commit: 68daba5d2e0b76c8686981f2ed6ded8b06e3e444
+
+<!-- activity-event:pull_request:edited:5983843806:0eeed68879839986a6b03484bb9a619d7b81f4f8 -->

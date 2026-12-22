@@ -19,7 +19,10 @@ from tia.agents.audit_witness_proof import (
     sha256_digest,
     sign_record,
 )
-from tia.agents.audit_witness_trust import TIAWitnessKeyDelegation
+from tia.agents.audit_witness_trust import (
+    TIAWitnessEpochTransition,
+    TIAWitnessKeyDelegation,
+)
 from tia.agents.audit_witness_checkpoint import (
     InMemoryTIAWitnessCheckpointStore,
     TIAWitnessCheckpointAttestation,
@@ -210,6 +213,11 @@ class TIAWitnessCheckpointCoordinatorTests(unittest.TestCase):
             def advance_checkpoint(self, *, expected, candidate):
                 return self.inner.advance_checkpoint(expected=expected, candidate=candidate)
 
+            def advance_epoch(self, *, expected, transition, target):
+                return self.inner.advance_epoch(
+                    expected=expected, transition=transition, target=target,
+                )
+
         store = ReadbackFailureStore(self.store)
         coordinator = TIAWitnessCheckpointCoordinator(
             store, self.root_public, expected_root_key_id=self.root_id,
@@ -240,6 +248,71 @@ class TIAWitnessCheckpointCoordinatorTests(unittest.TestCase):
         )
         with self.assertRaises(TIAWitnessCheckpointConflict):
             self.store.advance_checkpoint(expected=self.expected, candidate=later)
+
+    def signed_epoch_transition(self, **changes):
+        unsigned = TIAWitnessEpochTransition(
+            schema_version=1, transition_id="TIA-EPOCH-2",
+            scope_ref=self.expected.scope_ref, stream_id=self.expected.stream_id,
+            prior_epoch=1, new_epoch=2,
+            prior_checkpoint_id=self.expected.checkpoint_id,
+            prior_sequence=self.expected.sequence, prior_hash=self.expected.event_hash,
+            new_epoch_start_sequence=0, new_epoch_start_hash=self.expected.event_hash,
+            reason_code="KEY_ROTATION", authority_id="TIA-ROOT-AUTHORITY",
+            effective_at="2026-12-22T16:00:00Z", root_key_id=self.root_id,
+            signature_algorithm="ed25519-v1", signature=b"",
+        )
+        unsigned = replace(unsigned, **changes)
+        return replace(
+            unsigned,
+            signature=sign_record(
+                self.root, unsigned.body(), TIAProofDomain.EPOCH_TRANSITION,
+            ),
+        )
+
+    def test_root_signed_epoch_transition_advances_exact_checkpoint(self):
+        transition = self.signed_epoch_transition()
+        result = self.coordinator.advance_epoch(self.expected, transition)
+        self.assertEqual(result.checkpoint_id, transition.transition_id)
+        self.assertEqual(result.epoch, 2)
+        self.assertEqual(result.sequence, 0)
+        self.assertEqual(result.event_hash, self.expected.event_hash)
+        self.assertEqual(
+            self.store.read_checkpoint(self.expected.scope_ref, self.expected.stream_id),
+            result,
+        )
+
+    def test_exact_epoch_transition_replay_is_idempotent(self):
+        transition = self.signed_epoch_transition()
+        first = self.coordinator.advance_epoch(self.expected, transition)
+        second = self.coordinator.advance_epoch(self.expected, transition)
+        self.assertEqual(first, second)
+
+    def test_lost_epoch_transition_response_resolves_same_transition(self):
+        self.store.lose_epoch_response_once = True
+        transition = self.signed_epoch_transition()
+        result = self.coordinator.advance_epoch(self.expected, transition)
+        self.assertEqual(result.checkpoint_id, transition.transition_id)
+        self.assertEqual(result.epoch, 2)
+
+    def test_epoch_transition_requires_exact_root_signed_prior_checkpoint(self):
+        for changes in (
+            {"prior_checkpoint_id": "OTHER"},
+            {"prior_sequence": 0},
+            {"prior_hash": "b" * 64},
+            {"new_epoch": 3},
+            {"new_epoch_start_sequence": 1},
+            {"new_epoch_start_hash": "b" * 64},
+            {"root_key_id": "OTHER-ROOT"},
+        ):
+            with self.subTest(changes=changes):
+                transition = self.signed_epoch_transition(**changes)
+                with self.assertRaises(TIAWitnessCheckpointConflict):
+                    self.coordinator.advance_epoch(self.expected, transition)
+
+    def test_epoch_transition_signature_is_verified(self):
+        transition = replace(self.signed_epoch_transition(), signature=b"x" * 64)
+        with self.assertRaises(TIAWitnessCheckpointConflict):
+            self.coordinator.advance_epoch(self.expected, transition)
 
     def test_store_rejects_rollback_and_same_sequence_fork(self):
         self.advance()

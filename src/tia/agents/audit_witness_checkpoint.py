@@ -25,10 +25,12 @@ from .audit_witness_proof import (
     verify_record,
 )
 from .audit_witness_trust import (
+    TIAWitnessEpochTransition,
     TIAWitnessKeyDelegation,
     TIAWitnessKeyRevocation,
     TIAWitnessTrustPolicyError,
     resolve_delegated_key,
+    verify_epoch_transition,
 )
 
 
@@ -95,6 +97,11 @@ class TIAWitnessCheckpointStore(Protocol):
         self, *, expected: TIAWitnessTrustedCheckpoint,
         candidate: TIAWitnessCheckpointAttestation,
     ) -> TIAWitnessCheckpointAttestation: ...
+    def advance_epoch(
+        self, *, expected: TIAWitnessTrustedCheckpoint,
+        transition: TIAWitnessEpochTransition,
+        target: TIAWitnessTrustedCheckpoint,
+    ) -> TIAWitnessTrustedCheckpoint: ...
 
 
 def _validate_attestation(candidate: TIAWitnessCheckpointAttestation) -> None:
@@ -143,7 +150,9 @@ class InMemoryTIAWitnessCheckpointStore:
         self._lock = threading.RLock()
         self._current = initial
         self._attestations: dict[str, TIAWitnessCheckpointAttestation] = {}
+        self._transitions: dict[str, tuple[TIAWitnessEpochTransition, TIAWitnessTrustedCheckpoint]] = {}
         self.lose_advance_response_once = False
+        self.lose_epoch_response_once = False
 
     def read_checkpoint(self, scope_ref: str, stream_id: str) -> TIAWitnessTrustedCheckpoint:
         with self._lock:
@@ -185,6 +194,43 @@ class InMemoryTIAWitnessCheckpointStore:
                 raise TimeoutError("simulated lost checkpoint CAS response")
             return candidate
 
+    def advance_epoch(
+        self, *, expected: TIAWitnessTrustedCheckpoint,
+        transition: TIAWitnessEpochTransition,
+        target: TIAWitnessTrustedCheckpoint,
+    ) -> TIAWitnessTrustedCheckpoint:
+        with self._lock:
+            existing = self._transitions.get(transition.transition_id)
+            if existing is not None:
+                if existing != (transition, target):
+                    raise TIAWitnessCheckpointConflict("epoch transition ID is bound to different immutable content")
+                if self._current == target:
+                    return target
+                raise TIAWitnessCheckpointConflict("epoch transition is retained but no longer current")
+            if self._current != expected:
+                raise TIAWitnessCheckpointConflict("epoch transition compare-and-set failed")
+            if (
+                target.scope_ref != expected.scope_ref
+                or target.stream_id != expected.stream_id
+                or target.epoch != expected.epoch + 1
+                or target.sequence != 0
+                or target.event_hash != expected.event_hash
+                or target.checkpoint_id != transition.transition_id
+                or transition.scope_ref != expected.scope_ref
+                or transition.stream_id != expected.stream_id
+                or transition.prior_epoch != expected.epoch
+                or transition.prior_checkpoint_id != expected.checkpoint_id
+                or transition.prior_sequence != expected.sequence
+                or transition.prior_hash != expected.event_hash
+            ):
+                raise TIAWitnessCheckpointConflict("epoch transition target does not bind exact prior checkpoint")
+            self._transitions[transition.transition_id] = (transition, target)
+            self._current = target
+            if self.lose_epoch_response_once:
+                self.lose_epoch_response_once = False
+                raise TimeoutError("simulated lost epoch-transition CAS response")
+            return target
+
 
 class TIAWitnessCheckpointCoordinator:
     def __init__(
@@ -196,10 +242,11 @@ class TIAWitnessCheckpointCoordinator:
         delegations: tuple[TIAWitnessKeyDelegation, ...],
         revocations: tuple[TIAWitnessKeyRevocation, ...] = (),
     ) -> None:
-        if not callable(getattr(store, "read_checkpoint", None)) or not callable(
-            getattr(store, "advance_checkpoint", None)
+        if any(
+            not callable(getattr(store, name, None))
+            for name in ("read_checkpoint", "advance_checkpoint", "advance_epoch")
         ):
-            raise TypeError("TIA checkpoint store must implement exact read and CAS")
+            raise TypeError("TIA checkpoint store must implement exact read, checkpoint CAS and epoch-transition CAS")
         self.store = store
         self.root_public_key = root_public_key
         self.expected_root_key_id = expected_root_key_id
@@ -299,4 +346,60 @@ class TIAWitnessCheckpointCoordinator:
             raise TIAWitnessCheckpointUnavailable("checkpoint CAS succeeded or may have succeeded but exact read-back is unavailable") from exc
         if result != candidate or read_back != candidate.trusted_checkpoint():
             raise TIAWitnessCheckpointUnavailable("checkpoint CAS lacks exact read-after-write verification")
+
+        return result
+
+    def advance_epoch(
+        self,
+        expected: TIAWitnessTrustedCheckpoint,
+        transition: TIAWitnessEpochTransition,
+    ) -> TIAWitnessTrustedCheckpoint:
+        try:
+            target = verify_epoch_transition(
+                transition, self.root_public_key,
+                expected_root_key_id=self.expected_root_key_id,
+                trusted_prior_checkpoint=expected,
+            )
+        except TIAWitnessTrustPolicyError as exc:
+            raise TIAWitnessCheckpointConflict("TIA root-signed epoch transition verification failed") from exc
+        try:
+            current = self.store.read_checkpoint(expected.scope_ref, expected.stream_id)
+        except Exception as exc:
+            raise TIAWitnessCheckpointUnavailable("trusted checkpoint read is unavailable before epoch transition") from exc
+        if current == target:
+            try:
+                return self.store.advance_epoch(
+                    expected=expected, transition=transition, target=target,
+                )
+            except Exception as exc:
+                raise TIAWitnessCheckpointConflict("current epoch head lacks exact retained transition") from exc
+        if current != expected:
+            raise TIAWitnessCheckpointConflict("stored checkpoint is stale, ahead, forked or rolled back before epoch transition")
+        try:
+            result = self.store.advance_epoch(
+                expected=expected, transition=transition, target=target,
+            )
+        except (ConnectionError, TimeoutError):
+            try:
+                resolved = self.store.read_checkpoint(expected.scope_ref, expected.stream_id)
+            except Exception as exc:
+                raise TIAWitnessCheckpointUnavailable("epoch-transition CAS outcome remains UNKNOWN") from exc
+            if resolved == target:
+                try:
+                    return self.store.advance_epoch(
+                        expected=expected, transition=transition, target=target,
+                    )
+                except Exception as exc:
+                    raise TIAWitnessCheckpointUnavailable("epoch advanced but exact transition cannot be resolved") from exc
+            if resolved == expected:
+                raise TIAWitnessCheckpointUnavailable("epoch-transition CAS outcome remains UNKNOWN")
+            raise TIAWitnessCheckpointConflict("epoch-transition CAS resolved to a conflicting or rolled-back head")
+        except Exception as exc:
+            raise TIAWitnessCheckpointConflict("trusted epoch-transition CAS failed") from exc
+        try:
+            read_back = self.store.read_checkpoint(expected.scope_ref, expected.stream_id)
+        except Exception as exc:
+            raise TIAWitnessCheckpointUnavailable("epoch transition may have committed but exact read-back is unavailable") from exc
+        if result != target or read_back != target:
+            raise TIAWitnessCheckpointUnavailable("epoch transition lacks exact read-after-write verification")
         return result

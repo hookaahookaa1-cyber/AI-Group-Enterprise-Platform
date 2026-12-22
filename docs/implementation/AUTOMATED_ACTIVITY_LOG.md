@@ -8048,3 +8048,11 @@
 - `0066545febb2` test(tia): model fail-closed restore and anchor scenarios
 
 <!-- activity-event:push:0066545febb26cf51024ee35770d8d34cca0a7f4 -->
+
+## 2026-12-22T18:54:10.935Z — Push to refs/heads/feat/tia-ec08-restore-anchor-fault-model: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `0484d81c4085` ci(tia): include synthetic restore anchor model tests
+
+<!-- activity-event:push:0484d81c4085c31d5f8373a4040bd860511c4afb -->

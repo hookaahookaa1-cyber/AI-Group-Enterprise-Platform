@@ -108,6 +108,7 @@ class PostgreSQLDiscoveryCandidateToolAdapterTests(unittest.TestCase):
             "db/migrations/tia/0012_create_tia_tool_invocations.sql",
             "db/migrations/tia/0013_create_tia_agent_tasks.sql",
             "db/migrations/tia/0020_create_tia_tool_audit_outbox.sql",
+            "db/migrations/tia/0021_allow_tia_witness_conflict_quarantine.sql",
         ):
             cls.connection.execute(Path(migration_path).read_text())
         cls.connection.commit()

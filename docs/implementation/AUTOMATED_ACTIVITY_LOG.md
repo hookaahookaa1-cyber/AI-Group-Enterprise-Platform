@@ -2827,3 +2827,11 @@
 - `dc02ce5bc98d` docs(d02): define EC-08 durable source transition identity
 
 <!-- activity-event:push:dc02ce5bc98d32e1a8dd292a87352c97942aede7 -->
+
+## 2026-12-22T02:06:05.055Z — Push to refs/heads/docs/d02-ec08-source-transition-identity: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `973eea16f522` docs(tia): record EC-08 identity design and Owner disposition
+
+<!-- activity-event:push:973eea16f5223ee7955f368604b2408f5cba2d90 -->

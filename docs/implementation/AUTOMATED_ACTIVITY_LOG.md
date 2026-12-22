@@ -3132,3 +3132,14 @@
 - `07911497e08d` test(tia): fail closed on incomplete Foundation actor provenance
 
 <!-- activity-event:push:07911497e08d90efcfdf39507188e6d07461b85d -->
+
+## 2026-12-22T02:14:32.990Z — PR #1940 synchronize: feat(tia): carry Foundation-authenticated worker provenance
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 07911497e08d90efcfdf39507188e6d07461b85d
+- Base: main
+- Merged: false
+- Merge commit: 9b1a9f5c5cb3df8467280334818232fd3d5786e2
+
+<!-- activity-event:pull_request:synchronize:5965536619:07911497e08d90efcfdf39507188e6d07461b85d -->

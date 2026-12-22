@@ -148,7 +148,7 @@ class PostgreSQLTIAReconciliationTests(unittest.TestCase):
         return self.guard.reserve(
             policy_id="POLICY-A", business_id="BUS-A", idempotency_key=key,
             units=units, reserved_cost=Decimal("0"), currency="USD",
-            occurred_at=projection_time, reservation_id=reservation,
+            occurred_at=self.now, reservation_id=reservation,
         )
 
     def standard_case(self, reservation):

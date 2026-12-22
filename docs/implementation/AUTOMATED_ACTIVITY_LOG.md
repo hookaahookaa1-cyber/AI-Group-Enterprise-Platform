@@ -6924,3 +6924,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:51097670293:1:success -->
+
+## 2026-12-22T15:36:48.605Z — PR #1969 closed: feat(tia): verify signed EC-08 witness history manifests
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: a2c729b7d5623cc8c425686268cb9729822d56fa
+- Base: main
+- Merged: true
+- Merge commit: fc493b6265569b2bb635374658360a9085dceb4e
+
+<!-- activity-event:pull_request:closed:5979817288:a2c729b7d5623cc8c425686268cb9729822d56fa -->

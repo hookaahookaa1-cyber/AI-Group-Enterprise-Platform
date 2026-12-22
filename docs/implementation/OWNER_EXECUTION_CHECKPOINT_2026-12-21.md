@@ -1202,3 +1202,11 @@ Statuses unchanged: W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 a
 - Checkpoint coordinator now verifies signed manifest/pages itself using a root-delegated history-signing key, then verifies the candidate with a distinct checkpoint-signing key. No caller-constructible verified-history object is accepted as proof.
 - Exact-head CI passed 347 TIA Agent Runtime tests, Final Enterprise Batch Acceptance, W1 D05 AST Census, DB2-L AST Census and Project Activity Ledger.
 - Durable independent checkpoint provider, root trust bootstrap/custody and production anti-rollback remain open.
+
+
+## 37. EC-08 checkpoint key identity/read-back hardening — 22 December 2026
+
+- PR #1976 merged as `447ac590e96dcc29b3790ba987c50c430b0b0904`.
+- The attested checkpoint key ID must match the exact delegated verifier key. Post-CAS read-back outage is typed UNKNOWN.
+- Validation: 349 TIA Agent Runtime tests + TIA DB2-L AST Census + W1 D05 AST Census + Final Enterprise Batch Acceptance + Project Activity Ledger; all passed.
+- Production independent checkpoint provider, root custody and durable anti-rollback remain open.

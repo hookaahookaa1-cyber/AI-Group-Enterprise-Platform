@@ -1777,3 +1777,13 @@ Latest verified code baseline remains PR #1932 merge `560e4418d048f5dcf3562367fa
 - Exact PR-head validation on commit `9a36de468ec18c89abe5dfaecd4634202c52949b`: TIA Agent Runtime **361 tests passed**; Final Enterprise Batch Acceptance **SUCCESS**; TIA DB2-L AST Census **SUCCESS**; Project Activity Ledger **SUCCESS**.
 - These are deterministic reference-store/harness tests only. They do not prove durable provider storage, independent monotonic anchor, restore/failover safety, or anti-rollback.
 - Next safe work: build a separately labeled synthetic restore/anchor fault model and map its assertions to CP-14–CP-18/CP-23/CP-24. Actual provider-level drills remain gated on Owner-authorized provider selection and credentials. Full PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`; EC-08 cross-domain acceptance remains open.
+
+
+## 98. Synthetic EC-08 restore/anchor fault model merged — PR #1982
+
+- PR #1982 merged as `fbbb08340f14082048891aab409ac1f40ac3be2a`.
+- Added a clearly labeled synthetic model for independent monotonic-anchor reconciliation; it is not a production adapter or provider proof.
+- Tests model CP-14 witness-history restore rollback, CP-15 checkpoint restore rollback, CP-16 joint rollback, CP-17 anchor unavailability, CP-18 divergent heads/competing successors, and CP-23 anchor rollback or same-generation rewrite attempts.
+- Exact PR-head validation on `1424aec0a6a5255010a8d6cf9fddef0eaf1bfcd9`: TIA Agent Runtime **368 tests passed**; Final Enterprise Batch Acceptance **SUCCESS**; TIA DB2-L AST Census **SUCCESS**; Project Activity Ledger **SUCCESS**.
+- These tests validate the synthetic failure model only. No real provider restore/failover, independent administrative credentials, anchor custody, RPO/RTO, or CP-24 drill has been performed.
+- Next safe work: continue deterministic coverage for CP-19–CP-22 and define the CP-24 evidence template without claiming provider conformance. Concrete infrastructure drills remain gated on Owner authorization. Full PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`; EC-08 cross-domain acceptance remains open.

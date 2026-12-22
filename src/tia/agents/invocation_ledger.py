@@ -166,14 +166,14 @@ class SQLiteTIAToolInvocationLedger:
         allow_completed_replay, lease_validator, fencing_generation, worker_id, attempt_id,
         audit_intent=None, replay_audit_intent=None,
     ):
-        if audit_intent is not None or replay_audit_intent is not None:
-            raise NotImplementedError("SQLite reference ledger does not persist typed Foundation audit intents")
         """Atomically validate a task lease and claim the sole effect record.
 
         The task store and invocation ledger must share this exact SQLite
         connection. The lock covers the lease read and invocation claim only;
         downstream adapter execution remains outside the transaction.
         """
+        if audit_intent is not None or replay_audit_intent is not None:
+            raise NotImplementedError("SQLite reference ledger does not persist typed Foundation audit intents")
         validator_connection = getattr(lease_validator, "connection", None)
         if validator_connection is None:
             validator_connection = getattr(lease_validator, "db", None)
@@ -225,8 +225,6 @@ class SQLiteTIAToolInvocationLedger:
     def mark_unknown(
         self, *, task_id, tool_ref, idempotency_key, audit_intent=None,
     ) -> UnknownTransitionResult:
-        if audit_intent is not None:
-            raise NotImplementedError("SQLite reference ledger does not persist typed Foundation audit intents")
         """Prove this exact invocation entered UNKNOWN, without repeating effects.
 
         A zero-row update is accepted only when exact-key read-back proves the
@@ -234,6 +232,8 @@ class SQLiteTIAToolInvocationLedger:
         is lost, read back after the transaction context exits; an UNKNOWN row
         proves state but does not authorize repeating downstream effects.
         """
+        if audit_intent is not None:
+            raise NotImplementedError("SQLite reference ledger does not persist typed Foundation audit intents")
         try:
             with self.connection:
                 cursor = self.connection.execute(

@@ -1286,3 +1286,11 @@ Statuses unchanged: W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 a
 - Requires an explicit caller cleanup callback; no implicit close of injected connections/resources. Sync and awaitable callbacks are supported; repeated close is idempotent.
 - Exact-head TIA Agent Runtime, PostgreSQL Persistence Conformance, Final Enterprise Batch Acceptance, W1 D05 AST Audit Producer Census, DB2-L AST Census and Project Activity Ledger succeeded.
 - The host/deployment factory still must define and test actual ownership and cleanup ordering for its resources. No production runtime activation, live credentials, external effects or deployment. Full DB2-L/W1/#521/#455 gates remain open.
+
+## 30. PR #1989 — unified PostgreSQL Agent Runtime composition conformance
+
+- Merged: `d417d9344b7fd35afd31dacc624e7f8381fb290f`.
+- Added a composition-level test for the PostgreSQL worker + typed EC-08 ToolBroker + incident/reconciliation recovery graph.
+- Verified exact shared Foundation agent authorizer, caller-owned connection identity, and shared ToolBroker invocation ledger for reconciliation. The composition remains `NON_ACTIVATABLE`.
+- Exact-head TIA Agent Runtime, PostgreSQL Persistence Conformance, DB2-L AST Census, Final Enterprise Batch Acceptance, and Project Activity Ledger all succeeded.
+- Construction-only test; no live Foundation operation, provider effect, migration, deployment, or production activation. Production host resource ownership/cleanup, live identity, independent witness, RLS app-role acceptance, cross-domain acceptance and operational recovery remain open.

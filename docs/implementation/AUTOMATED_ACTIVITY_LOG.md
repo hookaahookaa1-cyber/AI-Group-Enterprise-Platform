@@ -8262,3 +8262,14 @@
 - `659a25d9716e` fix(tia): define synthetic CP-19 to CP-22 model fixtures
 
 <!-- activity-event:push:659a25d9716e8fa17f9c7a21470d9b3ed16fb843 -->
+
+## 2026-12-22T19:09:34.413Z — PR #1983 synchronize: test(tia): cover EC-08 CP-19 to CP-22 failure models
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 659a25d9716e8fa17f9c7a21470d9b3ed16fb843
+- Base: main
+- Merged: false
+- Merge commit: 5f44c0e6a933c8537e3579ca5774ab11d2838957
+
+<!-- activity-event:pull_request:synchronize:5984245525:659a25d9716e8fa17f9c7a21470d9b3ed16fb843 -->

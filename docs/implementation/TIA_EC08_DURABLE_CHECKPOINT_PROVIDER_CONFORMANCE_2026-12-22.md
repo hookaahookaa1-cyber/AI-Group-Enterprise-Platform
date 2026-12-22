@@ -125,3 +125,36 @@ Current code supplies the provider-neutral checkpoint protocol and test-only in-
 The next safe engineering work is to turn CP-01–CP-24 into a reusable adapter conformance suite and deterministic fault harness, then run it against a future approved provider. Do not add a same-database PostgreSQL adapter and label it independent. Do not provision a provider, create credentials, spend funds, deploy, or activate runtime without the reserved authorization.
 
 **Current status remains:** Full PostgreSQL Agent Runtime `NON_ACTIVATABLE`; EC-08 cross-domain acceptance open; no production witness or checkpoint provider configured.
+
+
+## 9. Synthetic coverage disposition and CP-24 provider drill record
+
+### CP-19–CP-22 reference-model disposition
+
+- **CP-19:** Synthetic history-range model rejects an omitted sequence suffix even when the returned local head claims to be current. A real provider must additionally prove that the signed manifest and completeness authority cannot be truncated or replaced by the same compromised history domain.
+- **CP-20:** Synthetic trust-state model blocks checkpoint authorization when revocation state is unavailable, stale relative to the required trust version, or explicitly revokes the signing key. A production implementation must obtain the minimum trust version from an independently trusted policy/anchor and verify signed revocation evidence under the pinned root.
+- **CP-21:** **Not modeled against the current checkpoint port.** `TIAWitnessCheckpointStore` exposes read/CAS methods and has no transaction parameter or connection/transaction ownership contract. No transaction API is invented for the in-memory reference. A concrete provider adapter must declare whether caller-owned transactions are supported; if supported, it must prove abort leaves no committed checkpoint/receipt and does not commit or roll back the caller's transaction. If unsupported, the adapter must explicitly declare that limitation and the provider acceptance package must assess it.
+- **CP-22:** Synthetic read-back model rejects replica reads as proof of COMMITTED and keeps mismatching primary read-back UNKNOWN. A provider test must identify the actual authoritative primary endpoint and demonstrate read-after-write behavior across failover.
+
+These models are deterministic contract exercises only. They do not authenticate a real history service, revocation source, database primary, or provider.
+
+### CP-24 — mandatory real-provider drill record (template)
+
+No CP-24 drill has been run. Complete one record per approved environment and retain evidence in an Owner-authorized location.
+
+| Field | Required evidence |
+|---|---|
+| Authorization | Owner decision reference, approved scope, date and permitted test window |
+| Provider topology | Provider/service/version, region, primary/replica layout, witness/checkpoint/anchor/signing/backup domains |
+| Identity separation | Role matrix, effective administrators, credential boundaries and proof of independent anchor administration (no secret values) |
+| Baseline | Trusted scope/stream/epoch/checkpoint/sequence/hash/generation and provider version/commit identifiers |
+| Backup | Backup mechanism, consistency point, immutable retention controls and backup operator identity |
+| Failure injection | Exact restore/failover/split-brain scenario, actor, procedure and observed timestamps |
+| Recovery | Restored primary and replica identities, authoritative read-back, anchor comparison, same-identity UNKNOWN resolution |
+| Measurements | Observed RPO and RTO, units, measurement start/end definitions, data-loss window and service-unavailable interval |
+| Continuity | Proof that generation never regressed, omitted suffix was detected, no fork was accepted and no replacement identity was minted |
+| Result | PASS / FAIL / UNKNOWN per CP-14–CP-24, deviations and unresolved evidence |
+| Retained evidence | Immutable evidence location, access policy, retention period and integrity digest |
+| Operational ownership | Named accountable Owner/operator and escalation/recovery authority |
+
+**Acceptance rule:** RPO/RTO targets must be explicitly approved before the drill; do not infer targets or call an unmeasured drill successful. Any unavailable anchor, ambiguous primary, unproven credential separation, missing suffix, or unresolved identity remains UNKNOWN/FAIL-CLOSED. CP-24 is not accepted until evidence covers restore, failover, generation continuity, anchor independence and the approved RPO/RTO targets.

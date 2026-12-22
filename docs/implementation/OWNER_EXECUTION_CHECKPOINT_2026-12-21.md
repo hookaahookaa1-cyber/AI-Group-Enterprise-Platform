@@ -1,3 +1,5 @@
+> **AUTHORITATIVE CONTINUATION OVERRIDE — 22 December 2026, after PR #1982 and current PR #1983 branch work:** This checkpoint's original snapshot and several historical sections predate merged work; do not use their older claims that the ToolBroker outbox is unwired. PR #1948 connected the PostgreSQL ToolBroker invocation ledger and typed source audit outbox atomically; PR #1953 added the PostgreSQL ToolBroker composition factory. PRs #1955/#1958 cover exact Foundation primary read-back recovery and the actual Foundation audit store. PR #1959 adds D05 effect classification/Witness gate; #1962 adds the TIA-specific witness coordinator and migration 0021. PRs #1974/#1976/#1978 harden checkpoint verification, signing-key binding, UNKNOWN handling and monotonic epoch transition. PR #1980 defines provider-neutral CP-01..CP-24; #1981 adds deterministic CAS fault harness; #1982 adds synthetic restore/anchor model. PR #1983 adds synthetic CP-19/20/22, explicitly leaves CP-21 unmodeled because the current port has no transaction API, and defines CP-24 provider-drill evidence template. Its latest exact-head CI failure was a CP-22 fixture inconsistency (the test configured primary as current while expecting stale); latest branch commit corrects that fixture and awaits exact-head CI. The CP-24 drill has not run. None of these establish a real independent production witness, real provider restore/failover, Foundation cross-domain acceptance, or production readiness. W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING; DB2-L #1358 and TIA Production #455 OPEN / GATED; full PostgreSQL Agent Runtime NON_ACTIVATABLE. Next focus after #1983: integrated PostgreSQL Agent Runtime vertical slice and Foundation workload identity/transaction acceptance. No paid provider, credentials, live source retrieval/transfer, deployment, cutover or production release is authorized.
+
 # TIA Owner Execution Checkpoint — 22 December 2026
 
 **Snapshot:** 22 December 2026, after PR #1946 fixed EC-08 producer action/outcome contract  
@@ -1249,4 +1251,13 @@ Statuses unchanged: W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 a
 - Exact PR-head CI: **368 TIA Agent Runtime tests passed**; Final Enterprise Batch Acceptance, TIA DB2-L AST Census and Project Activity Ledger all succeeded.
 - This is a deterministic model, not proof of real backup/restore, failover, independent administration, anchor custody, RPO/RTO or CP-24 provider drills.
 - Next: deterministic model coverage for CP-19–CP-22 and CP-24 evidence-template definition. Provider-level tests remain gated on Owner-authorized infrastructure.
+- Full PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`; EC-08 cross-domain acceptance remains open.
+
+
+## 26. EC-08 CP-19–CP-22 synthetic coverage and CP-24 evidence template
+
+- Added synthetic CP-19 omitted-history-suffix detection against the trusted anchor; CP-20 stale/unavailable/revoked trust-state fail-closed behavior; CP-22 replica/stale read-back rejection.
+- CP-21 is documented as not modeled against the current checkpoint port because it exposes no caller-owned transaction API. No API was invented; any concrete adapter must state transaction support and prove ownership semantics where supported.
+- Added a CP-24 provider drill template covering Owner authorization, provider topology, identity separation, backup/restore/failover, anchor continuity, observed RPO/RTO against pre-approved targets and evidence retention.
+- Synthetic tests/template only: no provider selected, no real provider drill, and no RPO/RTO result. Exact-head CI and merge pending.
 - Full PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`; EC-08 cross-domain acceptance remains open.

@@ -42,3 +42,10 @@ The composition rejects missing/wrong PostgreSQL participant types, split source
 ## Validation
 
 Focused tests cover successful dependency wiring without SQL or credential access, opt-in relay construction only with a separate Foundation connection, rejection of a Foundation audit repository on the source connection, rejection of split model-ledger connections, and rejection of a split Foundation workforce connection. These tests establish composition boundaries only; PostgreSQL behavioral integration, failure/recovery conformance, audit-outbox delivery, operational acceptance and production readiness remain separate gates.
+
+
+## Companion ToolBroker typed-audit composition — 22 December 2026
+
+This worker-runtime composition remains intentionally separate and does not itself include ToolBroker. However, the statement above that no typed ToolBroker path exists is superseded by the separate merged builder `build_postgres_tia_tool_broker` in `src/tia/agents/postgres_tool_broker.py` (PR #1953). That companion builder composes the PostgreSQL invocation ledger, source audit outbox, typed Foundation relay, optional TIA witness coordinator and ToolBroker over one exact caller-owned connection; PR #1958 exercises its start/completion journey against the real Foundation PostgreSQL audit-store adapter in disposable schemas.
+
+The separation is intentional: the companion builder is not automatically wired into `build_postgres_tia_agent_runtime` or a production worker factory. It does not resolve #521 workload identity, full #1358 transaction ownership/consumer inventory, independent production witness custody, cross-domain acceptance or #455 operational controls. The full PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`.

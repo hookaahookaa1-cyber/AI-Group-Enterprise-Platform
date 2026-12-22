@@ -57,3 +57,16 @@ PR #1854 extends relay recovery by reconstructing the runtime/relay after the in
 ## Interpretation rule
 
 CI success and synthetic PostgreSQL integration prove the behavior of the tested code paths. They do not select infrastructure, create external permission, prove real provider trust, close Group/Foundation governance, constitute operational acceptance, or authorize production activation.
+
+
+## Current-main implementation correction — 22 December 2026 (PRs #1948–#1962)
+
+The earlier EC-08 row and statements above predate the following merged implementation and must not be read as saying the typed ToolBroker path is still unwired:
+
+- PR #1948 atomically persists selected typed source intents with PostgreSQL ToolBroker invocation-ledger transitions on one exact caller-owned connection.
+- PR #1953 adds `build_postgres_tia_tool_broker`, composing the invocation ledger, source outbox, typed Foundation relay and ToolBroker with explicit component identity checks.
+- PRs #1955/#1958 add exact Foundation read-back recovery and exercise the full started/completed ToolBroker journey against the actual `PostgreSQLFoundationAuditStore` in disposable PostgreSQL schemas.
+- PR #1959 enforces D05 effect classes: policy-bound READ_ONLY is Foundation-only; INTERNAL_WRITE/EXTERNAL_SIDE_EFFECT require the TIA witness; role-only identity remains UNKNOWN/NOT_PROVABLE.
+- PR #1962 adds the TIA-specific witness coordinator and typed contract. The in-memory witness store is test-only; no durable independent provider, signing custody, anti-rollback, complete-history, backup/restore or independent failure domain is proven.
+
+This is a bounded ToolBroker composition and integration journey, not the complete PostgreSQL Agent Runtime composition, live Foundation workload identity, cross-domain acceptance or production activation. The existing worker runtime builder remains a separate composition boundary and `NON_ACTIVATABLE`; #521, #1358, #455 and W1 remain open/gated. No production migration, live provider, credential, paid usage, external delivery or deployment is authorized.

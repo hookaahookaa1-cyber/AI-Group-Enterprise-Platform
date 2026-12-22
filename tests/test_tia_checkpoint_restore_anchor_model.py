@@ -101,6 +101,58 @@ class RestoreGuardModel:
         return trusted
 
 
+@dataclass(frozen=True)
+class HistorySliceModel:
+    """Synthetic signed-range result; completeness is checked against a trusted anchor."""
+    first_sequence: int
+    entries: tuple[tuple[int, str], ...]
+    reported_head: Head
+
+    def verify_complete_against(self, trusted: Head) -> None:
+        if self.reported_head != trusted:
+            raise RestoreConflict("history head differs from independently trusted anchor")
+        expected = self.first_sequence
+        for sequence, _event_hash in self.entries:
+            if sequence != expected:
+                raise RestoreConflict("authenticated history contains an omitted suffix or sequence gap")
+            expected += 1
+        if expected - 1 != trusted.sequence:
+            raise RestoreConflict("authenticated history does not reach trusted anchor sequence")
+        if not self.entries or self.entries[-1][1] != trusted.event_hash:
+            raise RestoreConflict("authenticated history terminal hash differs from trusted anchor")
+
+
+class TrustStateUnknown(RestoreUnknown):
+    """Revocation/trust source is unavailable or too stale to authorize new state."""
+
+
+@dataclass(frozen=True)
+class TrustStateSnapshotModel:
+    version: int
+    revoked_key_ids: frozenset[str]
+    available: bool = True
+
+    def require_fresh_key(self, key_id: str, *, minimum_version: int) -> None:
+        if not self.available or self.version < minimum_version:
+            raise TrustStateUnknown("revocation state is unavailable or stale")
+        if key_id in self.revoked_key_ids:
+            raise RestoreConflict("checkpoint signing key is revoked")
+
+
+class ReadBackModel:
+    """Synthetic primary/replica read model; replica reads are never authoritative."""
+    def __init__(self, primary: Head, replica: Head):
+        self.primary = primary
+        self.replica = replica
+
+    def require_exact_primary_readback(self, candidate: Head, *, source: str) -> Head:
+        if source != "primary":
+            raise RestoreUnknown("non-primary read-back cannot establish COMMITTED")
+        if self.primary != candidate:
+            raise RestoreUnknown("authoritative primary read-back does not match candidate")
+        return self.primary
+
+
 class TIAEC08SyntheticRestoreAnchorTests(unittest.TestCase):
     def setUp(self):
         self.old = Head(
@@ -177,6 +229,41 @@ class TIAEC08SyntheticRestoreAnchorTests(unittest.TestCase):
             thread.join(timeout=5)
         self.assertTrue(all(not thread.is_alive() for thread in threads))
         self.assertCountEqual(outcomes, ["committed", "conflict"])
+
+
+    def test_cp19_authenticated_history_omitted_suffix_is_rejected(self):
+        # The reported local head looks current, but sequence 8 is omitted.
+        truncated = HistorySliceModel(
+            first_sequence=5,
+            entries=((5, "x" * 64), (6, "y" * 64), (7, "z" * 64), (9, self.current.event_hash)),
+            reported_head=self.current,
+        )
+        with self.assertRaisesRegex(RestoreConflict, "omitted suffix"):
+            truncated.verify_complete_against(self.current)
+
+    def test_cp20_unavailable_or_stale_revocation_state_blocks_checkpoint(self):
+        unavailable = TrustStateSnapshotModel(version=9, revoked_key_ids=frozenset(), available=False)
+        stale = TrustStateSnapshotModel(version=4, revoked_key_ids=frozenset())
+        for snapshot in (unavailable, stale):
+            with self.subTest(snapshot=snapshot), self.assertRaises(TrustStateUnknown):
+                snapshot.require_fresh_key("history-key-1", minimum_version=9)
+
+    def test_cp20_revoked_key_cannot_authorize_checkpoint(self):
+        revoked = TrustStateSnapshotModel(version=9, revoked_key_ids=frozenset({"history-key-1"}))
+        with self.assertRaisesRegex(RestoreConflict, "revoked"):
+            revoked.require_fresh_key("history-key-1", minimum_version=9)
+
+    def test_cp22_stale_replica_read_cannot_establish_commit(self):
+        candidate = self.current
+        stale = ReadBackModel(primary=self.old, replica=self.old)
+        with self.assertRaisesRegex(RestoreUnknown, "non-primary"):
+            stale.require_exact_primary_readback(candidate, source="replica")
+        with self.assertRaisesRegex(RestoreUnknown, "does not match"):
+            stale.require_exact_primary_readback(candidate, source="primary")
+
+        # Only an exact authoritative primary read-back may establish COMMITTED.
+        stale.primary = candidate
+        self.assertEqual(stale.require_exact_primary_readback(candidate, source="primary"), candidate)
 
     def test_cp18_divergent_heads_are_quarantined_not_selected(self):
         divergent = Head(

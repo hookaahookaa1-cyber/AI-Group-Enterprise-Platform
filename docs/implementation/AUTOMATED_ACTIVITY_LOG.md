@@ -2689,3 +2689,14 @@
 - `af62ce4ece2b` docs(ec08): link Owner operational decision brief
 
 <!-- activity-event:push:af62ce4ece2b0a8ac16a78678e9ad49b2b5ad668 -->
+
+## 2026-12-22T01:59:30.207Z — PR #1935 opened: docs(tia): link D01 Owner operational decision
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: af62ce4ece2b0a8ac16a78678e9ad49b2b5ad668
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5965339960:af62ce4ece2b0a8ac16a78678e9ad49b2b5ad668 -->

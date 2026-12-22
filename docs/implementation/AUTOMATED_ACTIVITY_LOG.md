@@ -8417,3 +8417,11 @@
 - `175f6901e6ae` docs(tia): reconcile PostgreSQL gate status with EC-08 broker integration
 
 <!-- activity-event:push:175f6901e6aeef32543c0c6d3a484ffa9899627a -->
+
+## 2026-12-22T19:18:27.702Z — Push to refs/heads/test/tia-ec08-cp19-cp22-synthetic: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `9d08dee6442c` docs(tia): distinguish companion ToolBroker audit composition from worker runtime
+
+<!-- activity-event:push:9d08dee6442c70ed2b8fbe4d0bbb315d229352cc -->

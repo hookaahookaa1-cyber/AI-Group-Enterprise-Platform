@@ -641,7 +641,12 @@ class ToolBroker:
                     # The existing started claim is still non-replayable.
                     raise invocation_error from None
                 if self.typed_audit_relay is not None:
-                    self._deliver_typed_audit_intent(not_executed_intent)
+                    try:
+                        self._deliver_typed_audit_intent(not_executed_intent)
+                    except Exception:
+                        # The caller-visible pre-provider denial is preserved;
+                        # the durable source outbox retains the delivery gap.
+                        pass
                 else:
                     try:
                         await self.audit_sink.record_attempt(
@@ -650,17 +655,17 @@ class ToolBroker:
                     except Exception as audit_error:
                         try:
                             _logger.error(
-                            "TIA pre-provider denial terminal audit append was not acknowledged",
-                            extra={
-                                "failure_code": "tia_pre_provider_denial_audit_append_failed",
-                                "failure_type": type(audit_error).__name__,
+                                "TIA pre-provider denial terminal audit append was not acknowledged",
+                                extra={
+                                    "failure_code": "tia_pre_provider_denial_audit_append_failed",
+                                    "failure_type": type(audit_error).__name__,
                                 },
                             )
                         except Exception:
                             pass
                         # Keep the caller-visible denial; the ledger remains
-                    # non-replayable and the audit delivery gap stays explicit.
-                    raise invocation_error from None
+                        # non-replayable and the audit delivery gap stays explicit.
+                        raise invocation_error from None
                 raise
             if isinstance(invocation_error, ProviderInvocationNotStarted):
                 not_executed_intent = (

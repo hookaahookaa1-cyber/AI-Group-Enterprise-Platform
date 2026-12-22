@@ -4503,3 +4503,11 @@
 - `5bdcba1ff7dc` docs(ec08): add Owner decision brief for typed ToolBroker provenance
 
 <!-- activity-event:push:5bdcba1ff7dcb101b2d00af9af977f5ee2fef459 -->
+
+## 2026-12-22T08:33:21.022Z — Push to refs/heads/docs/ec08-d04-provenance-owner-decision: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `4b5c370f816e` docs(ec08): record atomic source intent integration and next decision
+
+<!-- activity-event:push:4b5c370f816ed8665fe604b831b0803bee2b6c5e -->

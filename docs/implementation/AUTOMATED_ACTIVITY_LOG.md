@@ -7620,3 +7620,11 @@
 - `07545917c84a` fix(tia): require epoch transition CAS on checkpoint store port
 
 <!-- activity-event:push:07545917c84a8578d8d14ccbb741cf64fb4cb2fb -->
+
+## 2026-12-22T17:40:24.552Z — Push to refs/heads/feat/tia-checkpoint-epoch-transition-cas: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `d89179b0baf7` test(tia): preserve full checkpoint store port in readback fixture
+
+<!-- activity-event:push:d89179b0baf792b834f32f82881ffcea6375b269 -->

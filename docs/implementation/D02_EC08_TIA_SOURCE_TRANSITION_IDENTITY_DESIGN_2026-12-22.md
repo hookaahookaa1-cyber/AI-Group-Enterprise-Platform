@@ -2,7 +2,7 @@
 
 **Date:** 22 December 2026  
 **Scope:** exact producer action `tia.tool.invoke`; the eight Owner-selected immutable semantic rows  
-**Status:** INTERNAL TECHNICAL DESIGN DIRECTION / CROSS-DOMAIN ACCEPTANCE REQUIRED / NO IMPLEMENTATION AUTHORIZATION  
+**Status:** FOUNDATION PORT + TIA SOURCE OUTBOX IMPLEMENTED / ENVELOPE MAPPING NOT WIRED TO TOOLBROKER / CROSS-DOMAIN ACCEPTANCE OPEN  
 **Related:** `W1_D02_EC08_DECISION_DEPENDENCY_LEDGER_2026-12-18.md`; `W1_D02_EC08_TOOLBROKER_SEMANTIC_TRANSITION_CONTRACT_PROPOSAL_2026-12-14.md`; `EC08_CROSS_DOMAIN_ACCEPTANCE_PACKAGE_2026-12-21.md`; `D01_EC08_OWNER_OPERATIONAL_DECISION_BRIEF_2026-12-22.md`.
 
 ## 1. Decision summary
@@ -11,6 +11,7 @@ Select a **durable source-transition intent ID** as the concrete producer identi
 
 - `source_system = "tia.tool_broker"`
 - `source_event_id = "tia.tool.invoke:v1:<intent_uuid>"`
+- `producer_event_name = "tia.tool.invoke"` remains the fixed Foundation producer action; the selected semantic transition is carried in the envelope `outcome` field, not by inventing per-outcome producer actions.
 - `intent_uuid` is deterministically derived once per semantic transition: a domain-separated, length-framed SHA-256 transition-key digest is mapped through UUIDv5 using the fixed URL namespace. The raw transition key is not persisted; only its digest is stored. Repeated delivery/recovery of the same transition therefore resolves to the same source identity.
 - The exact canonical immutable envelope and occurrence timestamp are persisted with that intent. A retry must not reconstruct them from current task state or generate a new timestamp.
 - Foundation identity remains the pair `(source_system, source_event_id)`; the versioned prefix is a readable namespace, not a substitute for the source-system field.
@@ -130,7 +131,7 @@ This is an interim Owner disposition, not independent D01 acceptance or Foundati
 ## 10. Implementation status and remaining closure
 
 1. PR #1942 implements the generic Foundation typed PostgreSQL append/read/resolve port on the existing `audit_events` table. No production database migration was applied.
-2. PR #1944 implements the PostgreSQL TIA source outbox and typed Foundation relay. PR #1945 aligns its allowlist with the exact eight D02-selected event classes; generic pre-entry denials and claim-conflict/reconciliation branches remain excluded.
+2. PR #1944 implements the PostgreSQL TIA source outbox and typed Foundation relay. PR #1945 adds the outbox tests to the PostgreSQL conformance workflow and aligns the allowed `outcome` values with the exact eight D02-selected rows. PR #1946 fixes the envelope contract: fixed `producer_event_name="tia.tool.invoke"`; selected row belongs in `outcome`.
 3. **Not yet implemented:** injection of the outbox into `PostgreSQLTIAToolInvocationLedger`; atomic outbox writes alongside the selected started/completed/unknown/not-executed transitions; and ToolBroker envelope construction/delivery integration. Until that wiring exists, source-transition atomicity is not proven and the current ToolBroker still uses its legacy audit sink.
 4. D01 interim Owner-only operations and cached READ_ONLY Option A are accepted, but this is not independent D01 operational acceptance.
 5. D04 field allowlist, size bounds, canonicalization/version lifecycle, retention, deletion, legal hold and export rules remain conditional/open.
@@ -148,7 +149,25 @@ PRs #1942 and #1944 add code and migration files; no production database migrati
 - The transition-key SHA-256 is domain-separated and length-framed; UUIDv5 maps the digest to `tia.tool.invoke:v1:<intent_uuid>`. The raw transition key is not stored.
 - Delivery state is independent from invocation/business state: PENDING → DELIVERED or QUARANTINED. The database protects the source preimage, terminal delivery metadata and deletion; attempt metadata is monotonic.
 - The relay uses a session-level advisory lock, does not hold a TIA transaction across Foundation I/O, and acknowledges only an exact Foundation `COMMITTED` receipt. Conflict, rejection and UNKNOWN are quarantined with bounded codes.
-- Exact-head PostgreSQL Conformance passed **675 tests**; TIA Runtime, Final Enterprise Batch Acceptance including D01-D09, W1 D05 AST Census, TIA DB2-L AST Census and Project Activity Ledger succeeded.
-- PR #1945 corrects the outbox allowlist to the exact eight selected rows: `not_executed_destination_fence_unavailable`, `not_executed_fence_unavailable`, `not_executed_stale_lease`, `idempotent_replay`, `started`, `not_executed_before_provider`, `outcome_unknown`, and `completed`. Generic pre-entry denials and claim-conflict/reconciliation branches remain deferred.
+- The original PR #1944 exact-head PostgreSQL Conformance run passed 675 tests, but its explicit test list did not yet include the new outbox module. That result is not counted as outbox-specific validation; PR #1945 closes this workflow-coverage gap.
 - Not yet wired into `PostgreSQLTIAToolInvocationLedger` or `ToolBroker`; source-transition atomicity remains the next engineering task. No production migration or runtime activation.
+
+
+
+## 13. PR #1945 — exact D02 outcome allowlist and PostgreSQL test coverage — 22 December 2026
+
+- Merged as `659257eac8f6f2cd1ab4219626ab7b30a0ee5c30`.
+- The outbox adapter accepts exactly the eight selected semantic outcomes: `not_executed_destination_fence_unavailable`, `not_executed_fence_unavailable`, `not_executed_stale_lease`, `idempotent_replay`, `started`, `not_executed_before_provider`, `outcome_unknown`, and `completed`.
+- Generic pre-entry denials and invocation claim-conflict/reconciliation branches remain excluded, matching D02.
+- Added `tests/test_tia_postgres_tool_audit_outbox.py` and the outbox module/source paths to the PostgreSQL conformance workflow's explicit path filters and test command.
+- Exact-head PostgreSQL Conformance passed **687 tests**, including all new outbox tests. TIA Runtime, Final Enterprise Batch Acceptance, W1 D05 AST Census, DB2-L AST Census and Project Activity Ledger succeeded.
+
+## 14. PR #1946 — fixed producer action / outcome separation — 22 December 2026
+
+- Merged as `bb884f6a72a85b87111dd6e1015848a6786d839a`.
+- The envelope keeps `producer_event_name="tia.tool.invoke"` fixed to the accepted Foundation producer action.
+- The eight selected semantic transition rows are carried in `outcome`; they are not separate producer action names.
+- Conformance tests reject an invented producer action and reject outcomes outside the exact eight-row allowlist.
+- Exact-head PostgreSQL Conformance passed **687 tests**; TIA Runtime, Final Enterprise Batch Acceptance, W1 D05 AST Census, DB2-L AST Census and Project Activity Ledger succeeded.
+- The outbox and Foundation port remain unconnected to `PostgreSQLTIAToolInvocationLedger` and `ToolBroker`; atomic source-transition integration is still next. No production migration or runtime activation.
 

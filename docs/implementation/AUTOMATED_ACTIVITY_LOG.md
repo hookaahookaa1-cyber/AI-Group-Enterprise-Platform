@@ -5097,3 +5097,11 @@
 - `1be54c94192f` test(tia): exercise typed ToolBroker relay on PostgreSQL journey
 
 <!-- activity-event:push:1be54c94192f95b195383ca2408999af49d2b038 -->
+
+## 2026-12-22T09:01:55.610Z — Push to refs/heads/feat/tia-foundation-exact-readback-recovery: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `c875a8ccb1c0` test(tia): update composition fake for required Foundation readback
+
+<!-- activity-event:push:c875a8ccb1c017ec637d1aae09d60bca487e2a05 -->

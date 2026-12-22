@@ -7750,3 +7750,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:51126302222:1:success -->
+
+## 2026-12-22T17:43:46.415Z — PR #1979 closed: docs(tia): record epoch transition checkpoint CAS
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 14f83ea254dbf6152a4f784c5ee17361d305f393
+- Base: main
+- Merged: true
+- Merge commit: 281f7d155075bce72c1d7d91cdcc5c4a549a8f04
+
+<!-- activity-event:pull_request:closed:5982530022:14f83ea254dbf6152a4f784c5ee17361d305f393 -->

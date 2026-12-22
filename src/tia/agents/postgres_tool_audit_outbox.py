@@ -389,7 +389,7 @@ class PostgreSQLTIAToolAuditOutbox:
     def record_attempt(self, outbox_id: str) -> TIAAuditOutboxRecord:
         self._require_idle(self._connection)
         with self._connection.transaction():
-            row = self._connection.execute(
+            self._connection.execute(
                 """UPDATE tia_tool_audit_outbox
                    SET attempt_count=attempt_count+1,last_attempt_at=now()
                    WHERE outbox_id=%s AND delivery_state='PENDING'

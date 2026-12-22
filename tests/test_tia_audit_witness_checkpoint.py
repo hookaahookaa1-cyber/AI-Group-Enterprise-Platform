@@ -25,6 +25,7 @@ from tia.agents.audit_witness_checkpoint import (
     TIAWitnessCheckpointAttestation,
     TIAWitnessCheckpointConflict,
     TIAWitnessCheckpointCoordinator,
+    TIAWitnessCheckpointUnavailable,
 )
 
 
@@ -214,7 +215,7 @@ class TIAWitnessCheckpointCoordinatorTests(unittest.TestCase):
             store, self.root_public, expected_root_key_id=self.root_id,
             delegations=self.delegations,
         )
-        with self.assertRaisesRegex(Exception, "exact read-back is unavailable"):
+        with self.assertRaisesRegex(TIAWitnessCheckpointUnavailable, "exact read-back is unavailable"):
             coordinator.advance(self.expected, self.candidate, self.manifest, self.pages)
 
     def test_invalid_checkpoint_signature_is_rejected(self):

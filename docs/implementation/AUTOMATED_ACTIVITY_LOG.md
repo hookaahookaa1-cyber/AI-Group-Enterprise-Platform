@@ -2551,3 +2551,11 @@
 - `e9bd8183eec4` docs(tia): refresh owner checkpoint after worker-loop proof
 
 <!-- activity-event:push:e9bd8183eec4d21b058174a9b36dfcba068843dc -->
+
+## 2026-12-22T01:55:28.462Z — Push to refs/heads/docs/tia-postgres-worker-loop-handover: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f92746905bc7` docs(foundation): record worker-loop recovery composition proof
+
+<!-- activity-event:push:f92746905bc7b827ca967ab9c052fdc98149f346 -->

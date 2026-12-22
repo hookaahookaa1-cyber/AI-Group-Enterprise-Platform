@@ -1481,3 +1481,14 @@
 - `af2d786930bb` fix(tia): use stable test clock in recovery invoker
 
 <!-- activity-event:push:af2d786930bb780af3f35d54a6b94edb9807bca0 -->
+
+## 2026-12-22T01:21:33.297Z — PR #1923 synchronize: test(tia): cover PostgreSQL incident projection restart recovery
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 0ce3f9f6f0e1d8588136e2c0b8ef3843ab416772
+- Base: main
+- Merged: false
+- Merge commit: d3688f8352ee8368b914d4ea707285c008ce8d53
+
+<!-- activity-event:pull_request:synchronize:5964806709:0ce3f9f6f0e1d8588136e2c0b8ef3843ab416772 -->

@@ -7669,3 +7669,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:51125867946:1:success -->
+
+## 2026-12-22T17:41:51.453Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a0dd9e1f7ea6` feat(tia): persist root-authorized epoch transitions in checkpoint CAS (#1978)
+
+<!-- activity-event:push:a0dd9e1f7ea60171067032b465f53c44eb4b3384 -->

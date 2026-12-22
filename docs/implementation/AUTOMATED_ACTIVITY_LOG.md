@@ -8333,3 +8333,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:51145226492:1:success -->
+
+## 2026-12-22T19:17:14.360Z — Push to refs/heads/test/tia-ec08-cp19-cp22-synthetic: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `dd8b3faf60fd` test(tia): correct CP-22 stale primary read model
+
+<!-- activity-event:push:dd8b3faf60fd6ff77af779db5991fdd04644426a -->

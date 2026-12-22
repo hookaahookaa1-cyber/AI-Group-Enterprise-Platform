@@ -3507,3 +3507,11 @@
 - Merge commit: f93af2c973f860da0ebdd25973304e6052762d34
 
 <!-- activity-event:pull_request:synchronize:5965723007:3a1f7950ead7c98f6957eceaa72b5251a582cf3b -->
+
+## 2026-12-22T02:31:28.737Z — Push to refs/heads/feat/foundation-postgres-typed-audit-port: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a6b6c976f2e5` fix(tia): keep unavailable actor provenance non-blocking and explicit
+
+<!-- activity-event:push:a6b6c976f2e5549509f0a6376641a96f574e4dfa -->

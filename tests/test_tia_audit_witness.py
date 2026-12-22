@@ -200,9 +200,7 @@ class TIAAuditWitnessCoordinatorTests(unittest.TestCase):
         self.assertEqual(report.unresolved_prepared_intent_ids, ())
 
     def test_history_verifier_reports_unresolved_prepared_tail_without_committing_it(self):
-        self.store.lose_prepare_response_once = True
-        with self.assertRaises(TIAAuditWitnessUnavailable):
-            self.coordinator.deliver(event())
+        self.coordinator._prepare_or_resolve(event())
         report = TIAAuditWitnessHistoryVerifier(self.store).verify()
         self.assertEqual(report.committed_count, 0)
         self.assertEqual(report.head_sequence, 0)

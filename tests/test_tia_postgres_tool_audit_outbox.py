@@ -318,24 +318,106 @@ class PostgreSQLTIAToolAuditOutboxTests(unittest.TestCase):
             foundation_connection.commit()
             foundation_connection.close()
 
-    def test_unknown_foundation_append_is_quarantined_without_replay_loop(self):
+    def test_unknown_foundation_append_stays_pending_until_exact_readback_resolves(self):
         key = "started|TASK-UNKNOWN|TOOL-1|IDEMPOTENCY-1"
-        record = self.outbox.record(self.envelope(key), transition_key=key)
+        event = self.envelope(key)
+        record = self.outbox.record(event, transition_key=key)
 
         class UnknownPort:
+            def __init__(self):
+                self.append_calls = 0
+                self.lookup_state = ExactEventDisposition.NOT_FOUND_COMPLETE
+
+            def read_exact(self, expected):
+                return __import__(
+                    "group_foundation.audit_contract", fromlist=["ExactEventLookupResult"],
+                ).ExactEventLookupResult(expected.identity, self.lookup_state)
+
             def append(self, envelope):
+                self.append_calls += 1
                 return FoundationAuditAppendReceipt.for_envelope(
                     envelope, AppendDisposition.UNKNOWN,
                 )
 
-        relay = PostgreSQLTIAFoundationAuditOutboxRelay(self.outbox, UnknownPort())
+        port = UnknownPort()
+        relay = PostgreSQLTIAFoundationAuditOutboxRelay(self.outbox, port)
+        first = relay.deliver_one(record.outbox_id)
+        self.assertEqual(first.delivery_state, TIAAuditOutboxState.PENDING)
+        self.assertEqual(first.hold_code, "FOUNDATION_OUTCOME_UNKNOWN")
+        self.assertEqual(port.append_calls, 1)
+
+        # The append outcome was unknown and the lookup could not yet prove
+        # presence or complete absence. A later exact match resolves the same ID.
+        port.lookup_state = ExactEventDisposition.FOUND_MATCH
+        port.read_exact = lambda expected: __import__(
+            "group_foundation.audit_contract", fromlist=["ExactEventLookupResult"],
+        ).ExactEventLookupResult(expected.identity, ExactEventDisposition.FOUND_MATCH, expected)
+        recovered = relay.deliver_one(record.outbox_id)
+        self.assertEqual(recovered.delivery_state, TIAAuditOutboxState.DELIVERED)
+        self.assertEqual(port.append_calls, 1)
+        self.assertEqual(self.outbox.get(record.outbox_id).attempt_count, 2)
+
+    def test_append_then_exception_is_confirmed_by_exact_readback_without_duplicate_append(self):
+        key = "started|TASK-ACK-LOSS|TOOL-1|IDEMPOTENCY-1"
+        event = self.envelope(key)
+        record = self.outbox.record(event, transition_key=key)
+
+        class AppendThenRaisePort:
+            def __init__(self):
+                self.stored = None
+                self.append_calls = 0
+
+            def read_exact(self, expected):
+                from group_foundation.audit_contract import ExactEventLookupResult
+                if self.stored is None:
+                    return ExactEventLookupResult(
+                        expected.identity, ExactEventDisposition.NOT_FOUND_COMPLETE,
+                    )
+                return ExactEventLookupResult(
+                    expected.identity, ExactEventDisposition.FOUND_MATCH, self.stored,
+                )
+
+            def append(self, envelope):
+                self.append_calls += 1
+                self.stored = envelope
+                raise ConnectionError("acknowledgement lost after commit")
+
+        port = AppendThenRaisePort()
+        relay = PostgreSQLTIAFoundationAuditOutboxRelay(self.outbox, port)
         result = relay.deliver_one(record.outbox_id)
+        self.assertEqual(result.delivery_state, TIAAuditOutboxState.DELIVERED)
+        self.assertEqual(port.append_calls, 1)
+        self.assertEqual(self.outbox.get(record.outbox_id).attempt_count, 1)
+
+    def test_exact_readback_conflict_quarantines_without_append(self):
+        key = "started|TASK-CONFLICT|TOOL-1|IDEMPOTENCY-1"
+        event = self.envelope(key)
+        record = self.outbox.record(event, transition_key=key)
+        conflicting = replace(event, correlation_id="attempt:OTHER")
+
+        class ConflictPort:
+            def __init__(self):
+                self.append_calls = 0
+
+            def read_exact(self, expected):
+                from group_foundation.audit_contract import ExactEventLookupResult
+                return ExactEventLookupResult(
+                    expected.identity, ExactEventDisposition.FOUND_CONFLICT, conflicting,
+                )
+
+            def append(self, envelope):
+                self.append_calls += 1
+                raise AssertionError("conflict must block append")
+
+        port = ConflictPort()
+        result = PostgreSQLTIAFoundationAuditOutboxRelay(
+            self.outbox, port,
+        ).deliver_one(record.outbox_id)
         self.assertEqual(result.delivery_state, TIAAuditOutboxState.QUARANTINED)
-        self.assertEqual(result.hold_code, "FOUNDATION_OUTCOME_UNKNOWN")
-        self.assertEqual(self.outbox.get(record.outbox_id).attempt_count, 1)
-        self.assertEqual(relay.deliver_one(record.outbox_id).delivery_state,
-                         TIAAuditOutboxState.QUARANTINED)
-        self.assertEqual(self.outbox.get(record.outbox_id).attempt_count, 1)
+        self.assertEqual(result.hold_code, "FOUNDATION_EVENT_CONFLICT")
+        self.assertEqual(port.append_calls, 0)
+
+
 
 
 if __name__ == "__main__":

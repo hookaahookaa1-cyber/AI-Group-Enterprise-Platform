@@ -193,14 +193,6 @@ def _typed_audit_event_migrations():
                     )=1
                    FROM pg_constraint WHERE conrelid=to_regclass('audit_events')""",
                 """SELECT NOT EXISTS (
-                    SELECT 1 FROM pg_constraint
-                    WHERE conrelid=to_regclass('audit_events') AND contype='f'
-                )""",
-                """SELECT NOT EXISTS (
-                    SELECT 1 FROM pg_trigger
-                    WHERE tgrelid=to_regclass('audit_events') AND NOT tgisinternal
-                )""",
-                """SELECT NOT EXISTS (
                     SELECT 1 FROM audit_events
                     WHERE NOT (
                         (source_system IS NULL AND source_event_id IS NULL

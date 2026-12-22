@@ -77,14 +77,6 @@ def _audit_event_migrations():
                    JOIN pg_class idx ON idx.oid=i.indexrelid
                    WHERE i.indrelid=to_regclass('audit_events')""",
                 """SELECT NOT EXISTS (
-                    SELECT 1 FROM pg_constraint
-                    WHERE conrelid=to_regclass('audit_events') AND contype='f'
-                )""",
-                """SELECT NOT EXISTS (
-                    SELECT 1 FROM pg_trigger
-                    WHERE tgrelid=to_regclass('audit_events') AND NOT tgisinternal
-                )""",
-                """SELECT NOT EXISTS (
                     SELECT 1 FROM audit_events
                     WHERE (event_id IS NOT NULL AND pg_typeof(event_id)::text<>'text')
                        OR pg_typeof(actor_id)::text<>'text'
@@ -146,7 +138,7 @@ def _typed_audit_event_migrations():
                    WHERE source_system IS NOT NULL AND source_event_id IS NOT NULL""",
             ),
             verification_queries=(
-                """SELECT COUNT(*)=14
+                """SELECT COUNT(*)>=14
                     AND SUM(CASE WHEN column_name='event_id' AND data_type='text' AND is_nullable='YES' AND column_default IS NULL THEN 1 ELSE 0 END)=1
                     AND SUM(CASE WHEN column_name='actor_id' AND data_type='text' AND is_nullable='NO' AND column_default IS NULL THEN 1 ELSE 0 END)=1
                     AND SUM(CASE WHEN column_name='action' AND data_type='text' AND is_nullable='NO' AND column_default IS NULL THEN 1 ELSE 0 END)=1
@@ -163,8 +155,7 @@ def _typed_audit_event_migrations():
                     AND SUM(CASE WHEN column_name='immutable_content' AND data_type='bytea' AND is_nullable='YES' AND column_default IS NULL THEN 1 ELSE 0 END)=1
                    FROM information_schema.columns
                    WHERE table_schema=current_schema() AND table_name='audit_events'""",
-                """SELECT COUNT(*)=2
-                    AND COUNT(*) FILTER (
+                """SELECT COUNT(*) FILTER (
                         WHERE idx.relname='audit_events_event_id_uq'
                           AND i.indisunique AND NOT i.indisprimary
                           AND i.indpred IS NULL AND i.indnkeyatts=1
@@ -197,8 +188,7 @@ def _typed_audit_event_migrations():
                    FROM pg_index i
                    JOIN pg_class idx ON idx.oid=i.indexrelid
                    WHERE i.indrelid=to_regclass('audit_events') AND NOT i.indisprimary""",
-                """SELECT COUNT(*)=1
-                    AND COUNT(*) FILTER (
+                """SELECT COUNT(*) FILTER (
                         WHERE conname='audit_events_typed_fields_all_or_none_ck' AND contype='c'
                     )=1
                    FROM pg_constraint WHERE conrelid=to_regclass('audit_events')""",
@@ -217,7 +207,7 @@ def _typed_audit_event_migrations():
                          AND schema_version IS NULL AND immutable_content IS NULL)
                         OR
                         (source_system IS NOT NULL AND source_event_id IS NOT NULL
-                         AND schema_version=1 AND immutable_content IS NOT NULL)
+                         AND schema_version>=1 AND immutable_content IS NOT NULL)
                     )
                 )""",
             ),

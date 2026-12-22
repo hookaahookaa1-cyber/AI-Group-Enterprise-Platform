@@ -6759,3 +6759,11 @@
 - `34da5f7d0a1a` test(tia): add JCS and Ed25519 proof vectors
 
 <!-- activity-event:push:34da5f7d0a1a9f80d9d40a2d2bc5d250e37836a4 -->
+
+## 2026-12-22T15:29:37.102Z — Push to refs/heads/feat/tia-authenticated-witness-proof-primitives: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `5194ebf28c7a` ci(tia): run authenticated proof primitive conformance
+
+<!-- activity-event:push:5194ebf28c7acb137e382c9c458a635593c2cb34 -->

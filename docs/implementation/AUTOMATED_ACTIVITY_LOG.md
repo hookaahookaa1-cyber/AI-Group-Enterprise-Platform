@@ -2355,3 +2355,14 @@
 - `07d39633df8e` test(tia): persist open case before worker recovery
 
 <!-- activity-event:push:07d39633df8ea088fe6f7ef5e643c40c1e12401a -->
+
+## 2026-12-22T01:47:21.440Z — PR #1932 synchronize: fix(tia): compose recovery with provider usage stores
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 07d39633df8ea088fe6f7ef5e643c40c1e12401a
+- Base: main
+- Merged: false
+- Merge commit: b8939e7bbc3f869677896f32fe7a4254a576a7f5
+
+<!-- activity-event:pull_request:synchronize:5965126037:07d39633df8ea088fe6f7ef5e643c40c1e12401a -->

@@ -3426,3 +3426,11 @@
 - `c80e997bde09` test(foundation): preserve immutable legacy migration history
 
 <!-- activity-event:push:c80e997bde095369a29059fc7a16710e419093e6 -->
+
+## 2026-12-22T02:25:03.052Z — Push to refs/heads/feat/foundation-postgres-typed-audit-port: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `221249375f63` test(foundation): reject invalid PostgreSQL envelope text
+
+<!-- activity-event:push:221249375f63c66bff3fbc7f3220ec1d494cd6c0 -->

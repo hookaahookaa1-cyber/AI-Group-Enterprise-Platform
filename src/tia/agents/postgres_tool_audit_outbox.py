@@ -12,6 +12,7 @@ from uuid import NAMESPACE_URL, uuid5
 
 from group_foundation.audit_contract import (
     AppendDisposition,
+    ExactEventDisposition,
     FoundationAuditAppendPort,
     FoundationAuditAppendReceipt,
     FoundationAuditEnvelopeV1,
@@ -502,6 +503,63 @@ class PostgreSQLTIAFoundationAuditOutboxRelay:
     def outbox(self):
         return self._outbox
 
+    def _read_exact(self, envelope: FoundationAuditEnvelopeV1):
+        try:
+            result = self._foundation.read_exact(envelope)
+        except Exception:
+            return None
+        if (
+            result is None
+            or getattr(result, "identity", None) != envelope.identity
+            or not isinstance(getattr(result, "disposition", None), ExactEventDisposition)
+        ):
+            return None
+        stored = getattr(result, "stored_envelope", None)
+        if result.disposition is ExactEventDisposition.FOUND_MATCH:
+            if (
+                not isinstance(stored, FoundationAuditEnvelopeV1)
+                or stored.identity != envelope.identity
+                or stored.canonical_immutable_content()
+                    != envelope.canonical_immutable_content()
+            ):
+                return "CONFLICT"
+            return "MATCH"
+        if result.disposition is ExactEventDisposition.FOUND_CONFLICT:
+            return "CONFLICT"
+        if result.disposition is ExactEventDisposition.NOT_FOUND_COMPLETE:
+            return "ABSENT"
+        return None
+
+    def _confirm_or_hold(
+        self, record: TIAAuditOutboxRecord,
+    ) -> TIAAuditOutboxRelayResult | None:
+        lookup = self._read_exact(record.envelope)
+        if lookup == "MATCH":
+            expected_hash = hashlib.sha256(
+                record.envelope.canonical_immutable_content().encode("utf-8")
+            ).hexdigest()
+            delivered = self._outbox.mark_delivered(
+                record.outbox_id, foundation_content_sha256=expected_hash,
+            )
+            return TIAAuditOutboxRelayResult(
+                delivered.outbox_id, delivered.delivery_state,
+            )
+        if lookup == "CONFLICT":
+            held = self._outbox.quarantine(
+                record.outbox_id, hold_code="FOUNDATION_EVENT_CONFLICT",
+            )
+            return TIAAuditOutboxRelayResult(
+                held.outbox_id, held.delivery_state, held.hold_code,
+            )
+        if lookup == "ABSENT":
+            return None
+        # UNKNOWN/unavailable read-back is not evidence of absence. Keep the
+        # source row PENDING so a later exact lookup can safely resolve it.
+        return TIAAuditOutboxRelayResult(
+            record.outbox_id, TIAAuditOutboxState.PENDING,
+            "FOUNDATION_READBACK_INCOMPLETE",
+        )
+
     def deliver_one(self, outbox_id: str) -> TIAAuditOutboxRelayResult:
         with self._outbox.delivery_lock(outbox_id) as acquired:
             record = self._outbox.get(outbox_id)
@@ -517,16 +575,22 @@ class PostgreSQLTIAFoundationAuditOutboxRelay:
                 return TIAAuditOutboxRelayResult(
                     record.outbox_id, record.delivery_state, record.hold_code,
                 )
+
+            # Exact primary read-back resolves prior lost acknowledgements before
+            # any new append attempt. Absence is the only permission to append.
+            confirmed = self._confirm_or_hold(record)
+            if confirmed is not None:
+                return confirmed
+
             expected_content = record.envelope.canonical_immutable_content()
             expected_hash = hashlib.sha256(expected_content.encode("utf-8")).hexdigest()
             try:
                 receipt = self._foundation.append(record.envelope)
             except Exception:
-                held = self._outbox.quarantine(
-                    outbox_id, hold_code="FOUNDATION_OUTCOME_UNKNOWN",
-                )
-                return TIAAuditOutboxRelayResult(
-                    held.outbox_id, held.delivery_state, held.hold_code,
+                # Append may have committed before its acknowledgement was lost.
+                return self._confirm_or_hold(record) or TIAAuditOutboxRelayResult(
+                    record.outbox_id, TIAAuditOutboxState.PENDING,
+                    "FOUNDATION_OUTCOME_UNKNOWN",
                 )
 
             if (
@@ -549,13 +613,28 @@ class PostgreSQLTIAFoundationAuditOutboxRelay:
                     delivered.outbox_id, delivered.delivery_state,
                 )
 
-            hold_code = {
-                AppendDisposition.CONFLICT: "FOUNDATION_EVENT_CONFLICT",
-                AppendDisposition.REJECTED: "FOUNDATION_APPEND_REJECTED",
-                AppendDisposition.UNKNOWN: "FOUNDATION_OUTCOME_UNKNOWN",
-                AppendDisposition.STAGED: "FOUNDATION_OUTCOME_UNKNOWN",
-            }[receipt.disposition]
-            held = self._outbox.quarantine(outbox_id, hold_code=hold_code)
+            if receipt.disposition in {
+                AppendDisposition.UNKNOWN, AppendDisposition.STAGED,
+            }:
+                return self._confirm_or_hold(record) or TIAAuditOutboxRelayResult(
+                    record.outbox_id, TIAAuditOutboxState.PENDING,
+                    "FOUNDATION_OUTCOME_UNKNOWN",
+                )
+
+            if receipt.disposition is AppendDisposition.CONFLICT:
+                confirmed = self._confirm_or_hold(record)
+                if confirmed is not None:
+                    return confirmed
+                held = self._outbox.quarantine(
+                    outbox_id, hold_code="FOUNDATION_EVENT_CONFLICT",
+                )
+                return TIAAuditOutboxRelayResult(
+                    held.outbox_id, held.delivery_state, held.hold_code,
+                )
+
+            held = self._outbox.quarantine(
+                outbox_id, hold_code="FOUNDATION_APPEND_REJECTED",
+            )
             return TIAAuditOutboxRelayResult(
                 held.outbox_id, held.delivery_state, held.hold_code,
             )

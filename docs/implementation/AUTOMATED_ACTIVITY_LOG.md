@@ -7796,3 +7796,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5983786180:560270f109ec2ca1c104c2a01a0905626b3c90f5 -->
+
+## 2026-12-22T18:45:00.002Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a1f6f3c2851c` docs(tia): define durable checkpoint provider conformance
+
+<!-- activity-event:push:a1f6f3c2851c839a94da7d18999cf167899bb599 -->

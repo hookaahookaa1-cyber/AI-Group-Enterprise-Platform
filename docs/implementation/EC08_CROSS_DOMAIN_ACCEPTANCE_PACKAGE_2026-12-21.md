@@ -183,3 +183,16 @@ PR #1940 merged as `38c82f7f1cc97bf63873e6a90ab5c7510891eb1d`.
 - Exact-head TIA Runtime (287 tests), Final Enterprise Batch Acceptance including D01-D09, W1 D05 AST Census, DB2-L AST Census and Project Activity Ledger all succeeded.
 - The ToolBroker audit sink and Foundation typed envelope are not yet wired to this object; D04 reference grammar and D05 cross-domain acceptance remain open. No schema/runtime activation.
 
+
+
+## 13. PostgreSQL Foundation typed audit port implementation — PR #1942 — 22 December 2026
+
+PR #1942 merged as `76d015021540a5a7f82fe676cc0202c9cdda6cc8`.
+
+- Implemented the generic typed append/read/resolve port on the existing Foundation `audit_events` table.
+- Introduced migration component `group_foundation.audit_events.typed_contract` with nullable `source_system`, `source_event_id`, `schema_version` and full canonical `immutable_content BYTEA`; old v1 history/checksum remains untouched; no parallel audit table.
+- Source-pair uniqueness, all-or-none typed columns, domain-separated length-framed compatibility `event_id`, full-content comparison, primary-only advisory-locked exact reads, commit-ack recovery and caller-owned transaction resolution are implemented.
+- Legacy methods/readers remain; typed legacy projection uses empty `reason`. The complete export/reader census and final D04 acceptance remain open.
+- Exact-head PostgreSQL conformance passed **675 tests**. TIA Runtime, Final Enterprise Batch Acceptance including D01-D09, W1 D05 AST Census, TIA DB2-L AST Census and Project Activity Ledger all succeeded.
+- No production DB migration or TIA ToolBroker/source-outbox integration occurred. No external delivery, witness activation, deployment or production release. D04/D05 and Foundation/Architecture-Security cross-domain acceptance, restore/failover and independent assurance remain open.
+

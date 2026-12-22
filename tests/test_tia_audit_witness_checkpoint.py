@@ -125,6 +125,14 @@ class TIAWitnessCheckpointCoordinatorTests(unittest.TestCase):
                 with self.assertRaises(TIAWitnessCheckpointConflict):
                     self.coordinator.advance(self.expected, candidate, self.history)
 
+    def test_checkpoint_requires_authenticated_complete_history_report(self):
+        untrusted = replace(self.history, authenticated=False)
+        with self.assertRaises(TIAWitnessCheckpointConflict):
+            self.coordinator.advance(self.expected, self.candidate, untrusted)
+        incomplete = replace(self.history, completeness_attested=False)
+        with self.assertRaises(TIAWitnessCheckpointConflict):
+            self.coordinator.advance(self.expected, self.candidate, incomplete)
+
     def test_invalid_checkpoint_signature_is_rejected(self):
         altered = replace(self.candidate, signature=b"x" * 64)
         with self.assertRaises(TIAWitnessCheckpointConflict):

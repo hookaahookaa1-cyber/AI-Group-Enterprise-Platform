@@ -128,3 +128,17 @@ The signature/hash preimage is the ASCII domain label, one zero byte, then exact
 Implementation: `src/tia/agents/audit_witness_proof.py`. It accepts injected Ed25519 keys only and never provisions or stores private key material. The optional `audit-proof` dependency extra supplies `cryptography` and `rfc8785`; the focused TIA workflow installs this extra and runs independent TIA proof vectors, including RFC 8785 serialization and RFC 8032 Ed25519 vectors.
 
 This is a delegated technical choice for reference conformance, not a production trust-root or signing-key custody decision. No root key, delegated signing key, KMS/HSM, provider, external service, key rotation authority, deployment or production witness is selected. Authenticated manifests/receipts, independently trusted checkpoint custody and anti-rollback remain to be implemented and tested.
+
+
+## 10. Signed history manifest/page/final-receipt reference verifier — implementation in progress
+
+`src/tia/agents/audit_witness_history.py` introduces TIA-owned manifest, page, committed-entry, trusted-start-checkpoint, final-receipt and verified-history records.
+
+The verifier requires the caller to supply:
+- the exact expected `scope_ref`, stream and epoch through a `TIAWitnessTrustedCheckpoint`;
+- the public key resolved through an independently trusted channel, plus its expected TIA key ID;
+- the complete page tuple pinned to the signed manifest.
+
+It verifies the Ed25519 manifest signature; exact starting-checkpoint binding; fixed JCS/SHA-256/Ed25519 profile; page count/order/unique IDs/cursor continuity; page digest chain and signed terminal root; exact scope/epoch/manifest binding; contiguous event sequence and previous-hash linkage; unique event and intent IDs; and final head/count agreement. Final receipts are separately verified for signature and exact intent/event/scope/stream/epoch/sequence/hash/manifest/checkpoint binding.
+
+The verifier's `authenticated` and `completeness_attested` flags mean the supplied signed manifest and all its declared pages verify relative to the caller-supplied trusted starting checkpoint. They do **not** establish that the signing key is independently trustworthy, that the provider's signed manifest is truthful about retained storage, or that the checkpoint itself is anti-rollback protected. The result keeps `anti_rollback_protected=false`. Root delegation/revocation, monotonic checkpoint CAS, provider snapshot/durability, independent storage/admin custody and restore/failover remain separate gates.

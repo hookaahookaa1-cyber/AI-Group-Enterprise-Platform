@@ -7450,3 +7450,11 @@
 - `4381a1ea62da` fix(tia): bind checkpoint key ID and classify readback uncertainty
 
 <!-- activity-event:push:4381a1ea62da4076c3b3496e3941a8ca2e73de1a -->
+
+## 2026-12-22T17:36:50.038Z — Push to refs/heads/fix/tia-checkpoint-key-id-and-readback-unknown: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `993d3327a66b` test(tia): cover delegated key ID and unknown readback
+
+<!-- activity-event:push:993d3327a66b19c43b9a4c12ca14488289025ccc -->

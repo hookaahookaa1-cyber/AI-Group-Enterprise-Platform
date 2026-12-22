@@ -7048,3 +7048,11 @@
 - `cb66a104621d` fix(tia): correct trust policy UTC timestamp validation regex
 
 <!-- activity-event:push:cb66a104621dea8e3a7f428c99f1f0b51ab8b368 -->
+
+## 2026-12-22T15:41:03.705Z — Push to refs/heads/feat/tia-witness-trust-delegation-policy: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `2b8e092b8444` test(tia): cover root-signed witness delegation and revocation
+
+<!-- activity-event:push:2b8e092b8444f4f0a13b1f5859065f75e1fe0823 -->

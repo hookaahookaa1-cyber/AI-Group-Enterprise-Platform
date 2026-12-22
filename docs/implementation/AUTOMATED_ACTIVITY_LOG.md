@@ -5073,3 +5073,11 @@
 - `fa83cf907ec0` fix(tia): require authoritative exact readback on Foundation port
 
 <!-- activity-event:push:fa83cf907ec0b6a016046431d6405cdcef3012f4 -->
+
+## 2026-12-22T09:01:04.779Z — Push to refs/heads/feat/tia-foundation-exact-readback-recovery: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `3613a64b085f` test(tia): cover exact readback recovery after ambiguous Foundation append
+
+<!-- activity-event:push:3613a64b085fcf9ffdf4573a4e8ab0c40e8d97be -->

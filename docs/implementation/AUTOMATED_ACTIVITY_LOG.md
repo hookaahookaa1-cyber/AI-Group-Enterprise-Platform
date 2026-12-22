@@ -7323,3 +7323,11 @@
 - `12806edfdcca` fix(tia): verify signed history inside checkpoint coordinator
 
 <!-- activity-event:push:12806edfdcca776616c8d8e618cd148213be0fad -->
+
+## 2026-12-22T15:51:03.007Z — Push to refs/heads/fix/tia-checkpoint-verifies-signed-history-internally: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `abbb3f497db8` test(tia): require checkpoint coordinator to verify signed history itself
+
+<!-- activity-event:push:abbb3f497db842a55ec9d3aa2a3bfc117660702c -->

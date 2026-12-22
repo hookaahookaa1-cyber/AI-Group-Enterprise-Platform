@@ -89,3 +89,11 @@ PR #1962 adds:
 Normative details are in `TIA_EC08_INDEPENDENT_WITNESS_CONTRACT_V1_2026-12-22.md`.
 
 **Production boundary remains unchanged:** `InMemoryTIAAuditWitnessStore` is test-only. No durable independent provider, cryptographic receipt authenticity, authenticated complete-history proof, trusted checkpoint/anti-rollback or restore/failover evidence is implemented. No provider is configured by default, so WITNESS_REQUIRED remains blocked unless a caller supplies a conforming adapter. Full PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`.
+
+
+## 7. Exact policy enforcement follow-up — PR #1964
+
+- PR #1964 merged as `86a7caf35c3b8643d1a62bc41b730da8ee6a90ac`.
+- The TIA coordinator independently enforces the exact two D05 WITNESS_REQUIRED references, fixed TIA source/action, the eight D02 outcomes and worker actor kind. A role actor or malformed reference is rejected.
+- Added tests for EXTERNAL_SIDE_EFFECT, malformed policy, role actor and optional ToolBroker witness composition. TIA Agent Runtime passed 305 tests; enterprise acceptance, W1 D05 AST Census, DB2-L AST Census and Project Activity Ledger passed.
+- This tightens the contract boundary only. It does not change the production-provider or independent-history proof gates.

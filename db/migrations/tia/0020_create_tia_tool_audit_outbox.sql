@@ -1,11 +1,12 @@
 -- TIA ToolBroker typed audit source outbox.
--- One immutable source-intent outbox for the eight D02-selected transitions:
+-- One immutable source-intent outbox for the fixed producer action tia.tool.invoke.
+-- The eight D02-selected semantic outcome values are:
 -- not_executed_destination_fence_unavailable, not_executed_fence_unavailable,
 -- not_executed_stale_lease, idempotent_replay, started,
 -- not_executed_before_provider, outcome_unknown, completed.
 -- Generic pre-entry denials and claim-conflict/reconciliation branches are deferred.
--- The Python adapter enforces the event-name allowlist; this table stores immutable
--- typed content and delivery state only.
+-- The Python adapter enforces the fixed producer action and outcome allowlist;
+-- this table stores immutable typed content and delivery state only.
 -- Delivery metadata is mutable only through the guarded state machine below.
 
 CREATE TABLE tia_tool_audit_outbox (

@@ -245,8 +245,10 @@ class TIAAuditWitnessCoordinator:
             actual != expected
             or intent.state not in {"PREPARED", "COMMITTED"}
             or type(intent.sequence) is not int or intent.sequence < 1
-            or type(intent.witness_version) is not int or intent.witness_version < 1
-            or len(intent.previous_hash) != 64 or len(intent.event_hash) != 64
+            or type(intent.witness_version) is not int
+            or intent.witness_version != (1 if intent.state == "PREPARED" else 2)
+            or not isinstance(intent.previous_hash, str) or len(intent.previous_hash) != 64
+            or not isinstance(intent.event_hash, str) or len(intent.event_hash) != 64
             or intent.event_hash != _event_hash(
                 stream_id=intent.stream_id, sequence=intent.sequence,
                 previous_hash=intent.previous_hash, envelope_json=intent.envelope_json,
@@ -370,9 +372,13 @@ class TIAAuditWitnessCoordinator:
             receipt.intent_id, receipt.stream_id, receipt.sequence, receipt.event_id,
             receipt.event_hash, receipt.envelope_sha256, receipt.state,
         )
+        expected_witness_version = (
+            intent.witness_version if intent.state == "COMMITTED"
+            else intent.witness_version + 1
+        )
         if (
             actual != expected or type(receipt.witness_version) is not int
-            or receipt.witness_version < 1
+            or receipt.witness_version != expected_witness_version
         ):
             raise TIAAuditWitnessUnavailable("TIA witness did not return the exact COMMITTED receipt")
         return receipt

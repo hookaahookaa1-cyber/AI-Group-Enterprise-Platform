@@ -160,25 +160,28 @@ class FoundationAgentCapabilityAuthorizer:
                     raise AgentWorkerIdentityDenied("Authenticated workload identity does not match the claimed worker")
                 if capture_actor_provenance:
                     principal = getattr(context, "principal", None)
-                    principal_id = getattr(principal, "identity_id", None)
-                    principal_type = getattr(principal, "principal_type", None)
+                    principal_id = getattr(principal, "principal_id", None)
                     employee_id = getattr(principal, "employee_id", None)
+                    authenticated_at_value = getattr(context, "authenticated_at", None)
                     if not all(
                         isinstance(value, str) and value.strip()
-                        for value in (principal_id, principal_type, employee_id)
+                        for value in (principal_id, employee_id, authenticated_at_value)
                     ):
                         raise AgentWorkerIdentityDenied(
                             "Foundation did not provide complete typed principal/employee provenance"
                         )
                     try:
+                        authenticated_at = datetime.fromisoformat(authenticated_at_value)
+                        # The authenticate_virtual_agent boundary verifies the registered
+                        # principal_type is virtual_agent before returning this context.
                         actor_provenance = AgentActorProvenance(
                             principal_id=principal_id,
-                            principal_type=principal_type,
+                            principal_type="virtual_agent",
                             employee_id=employee_id,
                             worker_id=worker_id,
                             role_id=role.role_id,
                             scope=task.scope,
-                            authenticated_at=datetime.now(timezone.utc),
+                            authenticated_at=authenticated_at,
                         )
                     except (TypeError, ValueError) as exc:
                         raise AgentWorkerIdentityDenied(

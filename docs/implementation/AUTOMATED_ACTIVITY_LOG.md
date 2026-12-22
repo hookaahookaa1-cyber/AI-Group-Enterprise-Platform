@@ -6031,3 +6031,11 @@
 - Merge commit: 7bab3f15e347a0eaa749b47416dec72c2ef092e1
 
 <!-- activity-event:pull_request:synchronize:5978066136:046d27b23ef5d23e65f7d98827f52529e60801aa -->
+
+## 2026-12-22T14:20:36.203Z — Push to refs/heads/feat/tia-independent-witness-contract: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `4417d8ae4c4b` docs(tia): clarify durable witness adapter contract and migration
+
+<!-- activity-event:push:4417d8ae4c4b09980861dad4dc51e73179b041c5 -->

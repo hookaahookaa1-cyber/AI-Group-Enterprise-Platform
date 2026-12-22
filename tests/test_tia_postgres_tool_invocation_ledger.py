@@ -12,6 +12,7 @@ except ImportError:  # pragma: no cover
     psycopg = None
 
 from group_foundation.models import Scope
+from group_foundation.audit_contract import FoundationAuditEnvelopeV1
 from tia.agents.invocation_ledger import (
     ToolIdempotencyConflict,
     ToolInvocationLeaseFenceRejected,
@@ -19,6 +20,11 @@ from tia.agents.invocation_ledger import (
     UnknownTransitionResult,
 )
 from tia.agents.postgres_invocation_ledger import PostgreSQLTIAToolInvocationLedger
+from tia.agents.postgres_tool_audit_outbox import (
+    PostgreSQLTIAToolAuditOutbox,
+    TIAAuditIntent,
+    source_event_id_for_transition_key,
+)
 from tia.agents.tool_broker import ToolCallResult
 
 
@@ -52,6 +58,9 @@ class CommitAckLossConnection:
         self.connection = connection
         self.drop_next_commit_ack = True
 
+    def __getattr__(self, name):
+        return getattr(self.connection, name)
+
     def cursor(self, *args, **kwargs):
         return self.connection.cursor(*args, **kwargs)
 
@@ -73,26 +82,67 @@ class PostgreSQLToolInvocationLedgerTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.connection = psycopg.connect(DSN)
-        migration = Path(
+        invocation_migration = Path(
             "db/migrations/tia/0012_create_tia_tool_invocations.sql"
         ).read_text()
+        outbox_migration = Path(
+            "db/migrations/tia/0020_create_tia_tool_audit_outbox.sql"
+        ).read_text()
         with cls.connection.cursor() as cur:
-            cur.execute("DROP TABLE IF EXISTS tia_tool_invocations")
-            cur.execute(migration)
+            cur.execute("DROP TABLE IF EXISTS tia_tool_audit_outbox CASCADE")
+            cur.execute("DROP TABLE IF EXISTS tia_tool_invocations CASCADE")
+            cur.execute(invocation_migration)
+            cur.execute(outbox_migration)
         cls.connection.commit()
-        cls.ledger = PostgreSQLTIAToolInvocationLedger(cls.connection)
+        cls.outbox = PostgreSQLTIAToolAuditOutbox(cls.connection)
+        cls.ledger = PostgreSQLTIAToolInvocationLedger(
+            cls.connection, audit_outbox=cls.outbox,
+        )
 
     @classmethod
     def tearDownClass(cls):
         with cls.connection.cursor() as cur:
-            cur.execute("DROP TABLE IF EXISTS tia_tool_invocations")
+            cur.execute("DROP TABLE IF EXISTS tia_tool_audit_outbox CASCADE")
+            cur.execute("DROP TABLE IF EXISTS tia_tool_invocations CASCADE")
+            cur.execute("DROP FUNCTION IF EXISTS tia_guard_tool_audit_outbox_insert() CASCADE")
+            cur.execute("DROP FUNCTION IF EXISTS tia_guard_tool_audit_outbox_update() CASCADE")
+            cur.execute("DROP FUNCTION IF EXISTS tia_reject_tool_audit_outbox_delete() CASCADE")
         cls.connection.commit()
         cls.connection.close()
 
     def setUp(self):
         with self.connection.cursor() as cur:
+            cur.execute("TRUNCATE TABLE tia_tool_audit_outbox")
             cur.execute("TRUNCATE TABLE tia_tool_invocations")
         self.connection.commit()
+
+    def _audit_intent(
+        self, outcome, *, task_id="TASK-1", tool_ref="tool.v1|input.v1|output.v1",
+        idempotency_key="KEY-1", observation_id=None, correlation_id="attempt:ATTEMPT-1",
+    ):
+        transition_key = "|".join((
+            outcome, task_id, tool_ref, idempotency_key,
+            observation_id or "single-transition",
+        ))
+        envelope = FoundationAuditEnvelopeV1(
+            source_system="tia.tool_broker",
+            source_event_id=source_event_id_for_transition_key(transition_key),
+            producer_event_name="tia.tool.invoke",
+            actor_ref="worker:WORKER-1",
+            actor_kind="worker",
+            scope_ref="business:BUS-1",
+            resource_type="tia_tool_invocation",
+            resource_id="tia-invocation:v1:TEST-1",
+            outcome=outcome,
+            occurred_at="2026-12-22T02:00:00+00:00",
+            correlation_id=correlation_id,
+            policy_class_ref="D05:READ_ONLY",
+            provenance_refs=(
+                f"task:{task_id}", f"tool:{tool_ref}", "worker:WORKER-1",
+                "role:ROLE-1", "business:BUS-1",
+            ),
+        )
+        return TIAAuditIntent(envelope=envelope, transition_key=transition_key)
 
     def _claim(self, *, scope=None, allow_completed_replay=False):
         return self.ledger.claim(

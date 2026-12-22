@@ -108,3 +108,23 @@ The next contract layer must introduce an authenticated checkpoint/attestation a
 
 
 PR #1966 merged as `6a6e8bd4e3c32ee6859327a38fc7d9068a86ea27`. Exact-head validation passed 310 TIA Agent Runtime tests, Final Enterprise Batch Acceptance, W1 D05 AST Census, DB2-L AST Census and Project Activity Ledger. The PREPARED-tail test verifies that an unresolved intent is reported without counting it as committed.
+
+
+## 9. TIA authenticated-proof reference profile — selected for conformance
+
+**Technical disposition:** select RFC 8785 JCS + SHA-256 domain-separated digests + Ed25519 signatures as the TIA EC-08 reference-conformance profile. This reuses the established standards/profile already used elsewhere in the repository, but not Group Tool event models, identities, streams, stores, receipts or trust records. TIA proof domains are separately namespaced:
+
+- `TIA-EC08/AUDIT-WITNESS/MANIFEST/v1`
+- `TIA-EC08/AUDIT-WITNESS/PAGE/v1`
+- `TIA-EC08/AUDIT-WITNESS/RECEIPT/v1`
+- `TIA-EC08/AUDIT-WITNESS/CHECKPOINT/v1`
+- `TIA-EC08/AUDIT-WITNESS/EPOCH-TRANSITION/v1`
+- `TIA-EC08/AUDIT-WITNESS/KEY-DELEGATION/v1`
+- `TIA-EC08/AUDIT-WITNESS/KEY-REVOCATION/v1`
+- `TIA-EC08/AUDIT-WITNESS/KEY-ID/v1`
+
+The signature/hash preimage is the ASCII domain label, one zero byte, then exact RFC 8785 canonical UTF-8 bytes. The canonicalizer rejects duplicate JSON members, non-finite values, unsafe integers, invalid surrogate content and Python-only values. Algorithms are fixed by the v1 domain enum; untrusted records cannot negotiate another algorithm.
+
+Implementation: `src/tia/agents/audit_witness_proof.py`. It accepts injected Ed25519 keys only and never provisions or stores private key material. The optional `audit-proof` dependency extra supplies `cryptography` and `rfc8785`; the focused TIA workflow installs this extra and runs independent TIA proof vectors, including RFC 8785 serialization and RFC 8032 Ed25519 vectors.
+
+This is a delegated technical choice for reference conformance, not a production trust-root or signing-key custody decision. No root key, delegated signing key, KMS/HSM, provider, external service, key rotation authority, deployment or production witness is selected. Authenticated manifests/receipts, independently trusted checkpoint custody and anti-rollback remain to be implemented and tested.

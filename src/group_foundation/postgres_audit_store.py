@@ -189,7 +189,16 @@ def _typed_audit_event_migrations():
                    JOIN pg_class idx ON idx.oid=i.indexrelid
                    WHERE i.indrelid=to_regclass('audit_events') AND NOT i.indisprimary""",
                 """SELECT COUNT(*) FILTER (
-                        WHERE conname='audit_events_typed_fields_all_or_none_ck' AND contype='c'
+                        WHERE conname='audit_events_typed_fields_all_or_none_ck'
+                          AND contype='c'
+                          AND pg_get_constraintdef(oid) LIKE '%source_system IS NULL%'
+                          AND pg_get_constraintdef(oid) LIKE '%source_event_id IS NULL%'
+                          AND pg_get_constraintdef(oid) LIKE '%schema_version IS NULL%'
+                          AND pg_get_constraintdef(oid) LIKE '%immutable_content IS NULL%'
+                          AND pg_get_constraintdef(oid) LIKE '%source_system IS NOT NULL%'
+                          AND pg_get_constraintdef(oid) LIKE '%source_event_id IS NOT NULL%'
+                          AND pg_get_constraintdef(oid) LIKE '%schema_version IS NOT NULL%'
+                          AND pg_get_constraintdef(oid) LIKE '%immutable_content IS NOT NULL%'
                     )=1
                    FROM pg_constraint WHERE conrelid=to_regclass('audit_events')""",
                 """SELECT NOT EXISTS (

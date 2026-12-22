@@ -1815,3 +1815,12 @@ Latest verified code baseline remains PR #1932 merge `560e4418d048f5dcf3562367fa
 - If incident projection/reconciliation is also composed, it must share the exact ToolBroker invocation ledger; this prevents split tool-effect identity/state.
 - Exact-head checks: TIA Agent Runtime, PostgreSQL Persistence Conformance, Final Enterprise Batch Acceptance, W1 D05 AST Census, DB2-L AST Census and Project Activity Ledger all succeeded.
 - This is optional graph composition, not automatic activation. The caller still supplies schema, connection, adapters, Foundation typed append port and optional witness store. `NON_ACTIVATABLE` remains; no live Foundation service, independent production witness, deployment or external effect was activated. The worker-runner managed `close()`/resource-owner contract, Foundation W1 acceptance and full DB2-L transaction/consumer acceptance remain open.
+
+
+## 102. Managed PostgreSQL Agent Runtime lifecycle adapter — PR #1987
+
+- PR #1987 merged as `22cc90657095a45a9a59a7a478c1ac4f018f24f5`.
+- Added `manage_postgres_tia_agent_runtime` / `ManagedPostgreSQLTIAAgentRuntime` to adapt the caller-composed runtime to the worker runner's `worker.run_once` + `close()` contract.
+- A cleanup callback is mandatory and explicit. The wrapper does not implicitly close caller-injected connections; it invokes only the caller-supplied resource cleanup action, supports sync/awaitable callbacks, and is idempotent.
+- Exact-head TIA Agent Runtime, PostgreSQL Persistence Conformance, Final Enterprise Batch Acceptance, W1 D05 AST Audit Producer Census, DB2-L AST Census and Project Activity Ledger all succeeded.
+- This closes the interface gap for a managed host wrapper, not production resource provisioning. The actual deployment factory must supply a correct owner callback for every resource it creates and preserve Foundation session, connection, adapter and credential cleanup ordering. Runtime remains `NON_ACTIVATABLE`.

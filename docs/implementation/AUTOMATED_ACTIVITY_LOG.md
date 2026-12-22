@@ -6835,3 +6835,14 @@
 - `c1481c10b65b` feat(tia): add isolated authenticated witness proof primitives (#1968)
 
 <!-- activity-event:push:c1481c10b65bc09106d0f812e01256b5af57ef7d -->
+
+## 2026-12-22T15:32:37.152Z — PR #1968 closed: feat(tia): add isolated authenticated witness proof primitives
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: b16e9198fb2b96715ce61791dda9963aa0f24658
+- Base: main
+- Merged: true
+- Merge commit: c1481c10b65bc09106d0f812e01256b5af57ef7d
+
+<!-- activity-event:pull_request:closed:5979697015:b16e9198fb2b96715ce61791dda9963aa0f24658 -->

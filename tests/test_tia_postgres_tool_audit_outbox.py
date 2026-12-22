@@ -17,6 +17,10 @@ from group_foundation.audit_contract import (
     FoundationAuditEnvelopeV1,
 )
 from group_foundation.postgres_audit_store import PostgreSQLFoundationAuditStore
+from tia.agents.audit_witness import (
+    InMemoryTIAAuditWitnessStore,
+    TIAAuditWitnessCoordinator,
+)
 from tia.agents.postgres_tool_audit_outbox import (
     PostgreSQLTIAFoundationAuditOutboxRelay,
     PostgreSQLTIAToolAuditOutbox,
@@ -340,6 +344,56 @@ class PostgreSQLTIAToolAuditOutboxTests(unittest.TestCase):
         self.assertEqual(again.delivery_state, TIAAuditOutboxState.PENDING)
         self.assertEqual(again.hold_code, "FOUNDATION_WITNESS_REQUIRED")
         self.assertEqual(port.append_calls, 1)
+
+    def test_witness_required_relay_acknowledges_only_after_tia_committed_receipt(self):
+        key = "internal_write|TASK-WITNESS-ACK|TOOL-1|IDEMPOTENCY-1"
+        event = replace(
+            self.envelope(key),
+            policy_class_ref="D05-W1-FND061-001/WITNESS_REQUIRED/INTERNAL_WRITE",
+        )
+        record = self.outbox.record(event, transition_key=key)
+        witness = InMemoryTIAAuditWitnessStore()
+
+        class OrderedFoundationPort:
+            def __init__(self):
+                self.stored = None
+                self.append_calls = 0
+
+            def read_exact(self, expected):
+                if self.stored is None:
+                    return ExactEventLookupResult(
+                        expected.identity, ExactEventDisposition.NOT_FOUND_COMPLETE,
+                    )
+                return ExactEventLookupResult(
+                    expected.identity, ExactEventDisposition.FOUND_MATCH, self.stored,
+                )
+
+            def append(self, envelope):
+                intent = witness.read_intent(
+                    f"tia.ec08.witness:v1:{envelope.source_event_id}",
+                )
+                if intent is None or intent.state != "PREPARED":
+                    raise AssertionError("Foundation append must follow TIA witness PREPARED")
+                self.append_calls += 1
+                self.stored = envelope
+                return FoundationAuditAppendReceipt.for_envelope(
+                    envelope, AppendDisposition.COMMITTED,
+                )
+
+        foundation = OrderedFoundationPort()
+        coordinator = TIAAuditWitnessCoordinator(foundation, witness)
+        relay = PostgreSQLTIAFoundationAuditOutboxRelay(
+            self.outbox, foundation, witness_coordinator=coordinator,
+        )
+        result = relay.deliver_one(record.outbox_id)
+        self.assertEqual(result.delivery_state, TIAAuditOutboxState.DELIVERED)
+        self.assertEqual(foundation.append_calls, 1)
+        intent = witness.read_intent(coordinator._intent_id(event))
+        self.assertEqual(intent.state, "COMMITTED")
+        self.assertEqual(
+            self.outbox.get(record.outbox_id).foundation_content_sha256,
+            hashlib.sha256(event.canonical_immutable_content().encode("utf-8")).hexdigest(),
+        )
 
     def test_relay_requires_authoritative_exact_readback_port(self):
         class AppendOnlyPort:

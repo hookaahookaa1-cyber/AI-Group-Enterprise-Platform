@@ -3942,3 +3942,14 @@
 - `dadb40311a8b` test(tia): include ToolBroker outbox in PostgreSQL conformance workflow
 
 <!-- activity-event:push:dadb40311a8b5d8d00c8be4cbf111817a7bc71dd -->
+
+## 2026-12-22T02:50:35.793Z — PR #1945 synchronize: fix(tia): align audit outbox with exact D02 event selection
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: dadb40311a8b5d8d00c8be4cbf111817a7bc71dd
+- Base: main
+- Merged: false
+- Merge commit: c6edfc2087287dfd2722206cda6d33371c46c7be
+
+<!-- activity-event:pull_request:synchronize:5966014663:dadb40311a8b5d8d00c8be4cbf111817a7bc71dd -->

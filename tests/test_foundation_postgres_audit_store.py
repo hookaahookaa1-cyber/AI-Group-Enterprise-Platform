@@ -296,6 +296,30 @@ class PostgreSQLFoundationAuditStoreTests(unittest.TestCase):
         self.assertIsNone(resolved.transaction_ref)
         self.assertEqual(store.read_exact(event).disposition, ExactEventDisposition.FOUND_MATCH)
 
+    def test_typed_staged_receipt_resolves_after_store_recreation(self):
+        store = PostgreSQLFoundationAuditStore(self.connection)
+        event = self.envelope()
+        with self.connection.transaction():
+            transaction_ref = store.current_transaction_ref()
+            receipt = store.append(event, transaction_ref=transaction_ref)
+            self.assertEqual(receipt.disposition, AppendDisposition.STAGED)
+        restarted_connection = psycopg.connect(DSN)
+        try:
+            restarted_connection.execute(f'SET search_path TO "{self.schema}"')
+            restarted_connection.commit()
+            restarted_store = PostgreSQLFoundationAuditStore(restarted_connection)
+            resolved = restarted_store.resolve_staged(
+                receipt, transaction_outcome=AppendDisposition.COMMITTED,
+            )
+            self.assertEqual(resolved.disposition, AppendDisposition.COMMITTED)
+            self.assertEqual(
+                restarted_store.read_exact(event).disposition,
+                ExactEventDisposition.FOUND_MATCH,
+            )
+        finally:
+            restarted_connection.rollback()
+            restarted_connection.close()
+
     def test_typed_append_inside_caller_transaction_rollback_resolves_rejected(self):
         store = PostgreSQLFoundationAuditStore(self.connection)
         event = self.envelope()

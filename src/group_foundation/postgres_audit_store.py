@@ -454,6 +454,19 @@ class PostgreSQLFoundationAuditStore:
         return int.from_bytes(hashlib.sha256(framed).digest()[:8], "big", signed=True)
 
     @staticmethod
+    def _typed_immutable_content(envelope: FoundationAuditEnvelopeV1) -> bytes:
+        text_values = (
+            envelope.source_system, envelope.source_event_id,
+            envelope.producer_event_name, envelope.actor_ref, envelope.actor_kind,
+            envelope.scope_ref, envelope.resource_type, envelope.resource_id,
+            envelope.outcome, envelope.occurred_at, envelope.correlation_id,
+            envelope.policy_class_ref or "", *envelope.provenance_refs,
+        )
+        if any("\\x00" in value for value in text_values):
+            raise ValueError("PostgreSQL text references cannot contain NUL")
+        return envelope.canonical_immutable_content().encode("utf-8")
+
+    @staticmethod
     def _decode_typed_envelope(content: bytes) -> FoundationAuditEnvelopeV1:
         payload = json.loads(bytes(content).decode("utf-8"))
         payload["provenance_refs"] = tuple(payload["provenance_refs"])
@@ -522,7 +535,7 @@ class PostgreSQLFoundationAuditStore:
             )
         disposition = (
             ExactEventDisposition.FOUND_MATCH
-            if bytes(immutable_content) == expected.canonical_immutable_content().encode("utf-8")
+            if bytes(immutable_content) == self._typed_immutable_content(expected)
             else ExactEventDisposition.FOUND_CONFLICT
         )
         return ExactEventLookupResult(expected.identity, disposition, stored)
@@ -547,7 +560,7 @@ class PostgreSQLFoundationAuditStore:
         return result
 
     def _insert_typed_envelope(self, envelope: FoundationAuditEnvelopeV1) -> None:
-        immutable_content = envelope.canonical_immutable_content().encode("utf-8")
+        immutable_content = self._typed_immutable_content(envelope)
         self._connection.execute(
             """INSERT INTO audit_events
                (event_id,actor_id,action,resource_type,resource_id,scope_key,
@@ -596,6 +609,13 @@ class PostgreSQLFoundationAuditStore:
         """Append one typed envelope, preserving standalone and caller-owned transaction semantics."""
         if not isinstance(envelope, FoundationAuditEnvelopeV1):
             raise TypeError("envelope must be a FoundationAuditEnvelopeV1")
+        try:
+            self._typed_immutable_content(envelope)
+            self._typed_legacy_event_id(envelope.identity)
+        except (UnicodeEncodeError, ValueError):
+            return FoundationAuditAppendReceipt.for_envelope(
+                envelope, AppendDisposition.REJECTED,
+            )
 
         if self._connection.info.transaction_status != 0:
             if not isinstance(transaction_ref, str) or not transaction_ref.strip():

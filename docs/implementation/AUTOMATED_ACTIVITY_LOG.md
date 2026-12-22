@@ -6894,3 +6894,11 @@
 - `53f14d030252` ci(tia): run signed witness history conformance tests
 
 <!-- activity-event:push:53f14d030252c4f519d07c2ce75022afd83122dc -->
+
+## 2026-12-22T15:35:28.676Z — Push to refs/heads/feat/tia-signed-witness-history-manifests: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a2c729b7d562` docs(tia): specify signed witness history verifier
+
+<!-- activity-event:push:a2c729b7d5623cc8c425686268cb9729822d56fa -->

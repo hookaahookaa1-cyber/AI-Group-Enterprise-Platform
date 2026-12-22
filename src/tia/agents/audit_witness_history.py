@@ -181,6 +181,8 @@ class VerifiedTIAWitnessHistory:
     stream_id: str
     epoch: int
     start_checkpoint_id: str
+    start_sequence: int
+    start_hash: str
     first_sequence: int
     last_sequence: int
     record_count: int
@@ -379,6 +381,7 @@ def verify_history(
     return VerifiedTIAWitnessHistory(
         scope_ref=manifest.scope_ref, stream_id=manifest.stream_id, epoch=manifest.epoch,
         start_checkpoint_id=manifest.start_checkpoint_id,
+        start_sequence=manifest.start_sequence, start_hash=manifest.start_hash,
         first_sequence=manifest.first_sequence, last_sequence=manifest.last_sequence,
         record_count=manifest.record_count, page_count=manifest.page_count,
         ordered_history_root=manifest.ordered_history_root,

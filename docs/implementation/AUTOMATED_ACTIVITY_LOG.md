@@ -4862,3 +4862,14 @@
 - `0bbe8c4dfd6a` docs(tia): record accepted provenance and typed relay handover
 
 <!-- activity-event:push:0bbe8c4dfd6a7d4dcecd77564af06e6c5441caa9 -->
+
+## 2026-12-22T08:47:10.807Z — PR #1952 opened: docs(tia): update handover after typed ToolBroker audit relay
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 0bbe8c4dfd6a7d4dcecd77564af06e6c5441caa9
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5971520277:0bbe8c4dfd6a7d4dcecd77564af06e6c5441caa9 -->

@@ -7315,3 +7315,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:fix/tia-checkpoint-verifies-signed-history-internally:6090eda6b2e1bbfd952f9b6d8613fb20033ea269 -->
+
+## 2026-12-22T15:50:37.560Z — Push to refs/heads/fix/tia-checkpoint-verifies-signed-history-internally: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `12806edfdcca` fix(tia): verify signed history inside checkpoint coordinator
+
+<!-- activity-event:push:12806edfdcca776616c8d8e618cd148213be0fad -->

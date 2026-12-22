@@ -4729,3 +4729,14 @@
 - `e0c053af24b6` test(tia): verify typed relay gates adapter and cached replay
 
 <!-- activity-event:push:e0c053af24b667c3d3d6e33f5ae16e6752474894 -->
+
+## 2026-12-22T08:42:22.562Z — PR #1951 opened: feat(tia): wire typed Foundation audit relay into ToolBroker
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: e0c053af24b667c3d3d6e33f5ae16e6752474894
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5971425687:e0c053af24b667c3d3d6e33f5ae16e6752474894 -->

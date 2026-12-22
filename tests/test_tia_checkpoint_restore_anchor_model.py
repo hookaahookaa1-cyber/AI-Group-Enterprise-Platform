@@ -209,7 +209,8 @@ class TIAEC08SyntheticRestoreAnchorTests(unittest.TestCase):
         with self.assertRaisesRegex(RestoreUnknown, "does not match"):
             stale.require_exact_primary_readback(candidate, source="primary")
         self.assertEqual(stale.require_exact_primary_readback(candidate, source="primary"), candidate)
-\n    def test_cp18_divergent_heads_are_quarantined_not_selected(self):
+
+    def test_cp18_divergent_heads_are_quarantined_not_selected(self):
         divergent = Head(
             self.current.scope_ref, self.current.stream_id, 1,
             "TIA-CHK-FORK", 9, "e" * 64, 8,

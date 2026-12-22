@@ -1170,3 +1170,11 @@ Statuses unchanged: W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 a
 - Tests verify external-side-effect policy, malformed policy, role-only rejection and optional caller-supplied witness composition.
 - Exact-head validation passed 305 TIA Agent Runtime tests, Final Enterprise Batch Acceptance, W1 D05 AST Census, DB2-L AST Census and Project Activity Ledger.
 - Provider, durable independent custody, authenticated receipt/full-history proof, checkpoint/anti-rollback and restore/failover remain open. Default runtime remains fail-closed and NON_ACTIVATABLE.
+
+
+## 33. TIA EC-08 full-history integrity verifier — 22 December 2026
+
+- PR #1966 merged as `6a6e8bd4e3c32ee6859327a38fc7d9068a86ea27`.
+- Added TIA witness full-history enumeration and verifier for canonical event content, D05 allowlist, identity, contiguous hash chain, PREPARED tail and exact head agreement.
+- Exact-head CI passed 310 TIA Agent Runtime tests, Final Enterprise Batch Acceptance, W1 D05 AST Census, DB2-L AST Census and Project Activity Ledger.
+- The report is intentionally local integrity only, not authenticated proof of completeness or anti-rollback. Independent checkpoint custody, signing/authentication, durable adapter, failure-domain and restore/failover evidence remain open. Production runtime remains NON_ACTIVATABLE.

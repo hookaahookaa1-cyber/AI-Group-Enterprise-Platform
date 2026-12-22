@@ -4800,3 +4800,11 @@
 - Merge commit: c6c62bb7b4475cd70f3674416f2d21b8c108c1db
 
 <!-- activity-event:pull_request:synchronize:5971425687:1985a37862be8175e2218baa5d6c408485c7dd7e -->
+
+## 2026-12-22T08:45:06.526Z — Push to refs/heads/feat/tia-toolbroker-typed-audit-wiring: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `1985a37862be` fix(tia): preserve caller denial on typed pre-provider audit hold
+
+<!-- activity-event:push:1985a37862be8175e2218baa5d6c408485c7dd7e -->

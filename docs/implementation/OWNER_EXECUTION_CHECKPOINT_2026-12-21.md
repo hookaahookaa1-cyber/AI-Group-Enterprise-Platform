@@ -1,10 +1,22 @@
 # TIA Owner Execution Checkpoint — 22 December 2026
 
-**Snapshot:** 22 December 2026, after PR #1921 PostgreSQL recovery runtime composition merge  
+**Snapshot:** 22 December 2026, after PR #1932 PostgreSQL recovery worker-loop integration merge  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
 **Default branch:** `main`  
-**Latest verified code baseline:** `fc5ce267bbba62e244e9a6f7e6c5809e6a21d071`  
+**Latest verified code baseline:** `560e4418d048f5dcf3562367fa5656821fda60a8`  
 **Authority:** TIA-DEC-2026-12-20-02; TIA-DEC-2026-12-10-01; TIA-DEC-2026-12-20-04; DEC-AUTH-001..004 and other applicable Owner decisions.
+
+## Current continuation snapshot — 22 December 2026 (after PR #1932)
+
+- Latest verified merged code baseline: `560e4418d048f5dcf3562367fa5656821fda60a8`.
+- PR #1921 composes PostgreSQL incident recovery into the existing worker runtime; PRs #1923, #1925 and #1927 prove restart replay and assignment-revocation safety with disposable PostgreSQL and controlled Foundation/workforce test dependencies.
+- PR #1932 separates TIA tool invocation/provider usage dependencies from model invocation/model usage dependencies, fixes PostgreSQL task-store standalone read transaction ownership, and proves the composed recovery journey through `TIAAgentTaskWorker.run_once` using actual PostgreSQL task, reconciliation, incident and notification stores plus Foundation workforce enumeration.
+- PR #1932 exact-head checks all succeeded: PostgreSQL Conformance run `50948646801`; TIA Runtime `50948646297`; DB2-L AST Census `50948646888`; W1 D05 Census `50948646634`; Project Activity Ledger `50948646316`; Final Enterprise Batch Acceptance `50948646376`.
+- The worker-loop integration uses controlled Foundation workload authorization and a synthetic role queue. It does not establish live Foundation authentication, external alert delivery, production runtime activation or production readiness.
+- Incident Registry and Notification Inbox remain separate transactions on one exact connection. A partial incident-success/notification-failure state is repaired by replaying the durable OPEN reconciliation case; no cross-store atomicity, second queue or processed marker is claimed.
+- Internal incident and notification action history are not EC-08 typed Foundation audit, independent witness durability or external delivery receipts. The runtime remains `NON_ACTIVATABLE`.
+- PR #1930 (handover refresh) merged as `f0e7855a5150ac1da370255707c5790197c9ff51`; PR #1931 (cross-store transaction/audit boundary register) merged as `50c153f4de6d01a30f146b3fab53cd4ac46fd1d2`.
+- W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 and TIA Production #455 OPEN / GATED; Full PostgreSQL Agent Runtime NON-ACTIVATABLE. No live source activation, paid provider usage, credential change, deployment or production release occurred.
 
 ## 1. Resume here first
 
@@ -28,7 +40,7 @@ A new TIA conversation must:
 
 ## 3. Verified repository position
 
-- Current `main` at the latest verified checkpoint refresh: `7c1180d0468cc2279bc87386cdf265ed8048f175`.
+- Current `main` at the latest verified checkpoint refresh: `560e4418d048f5dcf3562367fa5656821fda60a8`.
 - PR #1815 merged: D03 grant revocation blocks website inspection before adapter side effects. Merge `78affd01d0ca6e6630370c5270f89d1b14095add`.
 - PR #1816 merged: D03 retrieval authorization rejects encoded path traversal. Merge `954080a2060da7409e8337f885f0c4a8304537ea`.
 - PR #1817 merged: provider-neutral `ModelUsageGuard` protocol; routed executor accepts SQLite/PostgreSQL guards while retaining exact connection-object identity with invocation ledger. Merge `555da93e197b07cc2c740591a99d12e57ecb1b65`.
@@ -48,13 +60,14 @@ A new TIA conversation must:
 - D03 grant lifecycle and D03-backed authorization seam for TIA website inspection.
 - Revocation and URL-path traversal negative tests.
 - PostgreSQL TIA business composition helper and PostgreSQL model invocation/usage guard adapters.
+- Bounded PostgreSQL incident-recovery composition and worker-loop integration (PR #1932); it remains non-activatable and does not establish the full Foundation audit/runtime contract.
 - Provider-neutral usage guard protocol and target-bound lifecycle compatibility tests on PostgreSQL.
 - Existing portable API/worker launcher shells and test/reference runtime paths.
 
 ### Still not proven / not operationally accepted
 - No concrete production-reachable Foundation/TIA API or worker factory binding all trusted identity, active permissions/grants, PostgreSQL Agent/Runtime participants, model usage audit relay and durable audit recovery.
-- `build_tia_agent_runtime` remains SQLite-bound. PR #1817 removes one concrete-type blocker but does not build a PostgreSQL runtime composition root.
-- No accepted end-to-end PostgreSQL Agent Runtime transaction owner across task store, tool/model invocation ledgers, usage guard, audit outbox/relay, reconciliation/overrun, worker and Foundation.
+- The legacy `build_tia_agent_runtime` remains SQLite-bound. PR #1932 proves a bounded PostgreSQL recovery composition through the existing worker loop, but not a complete production-reachable PostgreSQL Agent Runtime factory.
+- No accepted end-to-end PostgreSQL Agent Runtime transaction owner across task store, tool/model invocation ledgers, provider/model usage guards, Foundation typed audit outbox/relay, reconciliation/overrun and live Foundation authorization. The PR #1932 worker-loop proof uses controlled Foundation authorization and queue policy.
 - D03 grant persistence remains SQLite-backed in the current implementation; no verified production D03 service composition root or PostgreSQL D03 grant repository.
 - No live HTTP retrieval, provider call, external data transfer, credentials, paid usage, production permission activation, deployment or production launch.
 - A passing synthetic test is not production readiness or operational acceptance.
@@ -70,11 +83,11 @@ A new TIA conversation must:
 
 ## 6. Next execution sequence
 
-1. **Completed partial refresh:** exact-head DB2-L AST census run 50718335561 (PR #1818 head 10c95fad33402279427b547ffc8385e3835bf038; merged code baseline f17c0d3c9acca762ac7a27f46270775a0935ae10) reports 387 source files, 379 test files, 413 consumer/indicator files, 82 source files importing SQLite across the scanned Group/TIA roots, and 8 direct SQLite-import modules under src/tia/agents/. This is a bounded static census, not a complete runtime dependency graph.
-2. **Completed:** source-grounded classification of all 8 direct-SQLite Agent/Runtime modules is recorded in `docs/implementation/TIA_DB2L_DIRECT_SQLITE_AGENT_MODULE_CLASSIFICATION_2026-12-21.md`. It identifies existing PostgreSQL counterparts, transaction boundaries and the one missing full composition root; it does not claim a complete indirect dependency graph.
-3. Continue Issue #521 Foundation workload identity, shared transaction/audit, typed append/read-back, UNKNOWN/quarantine and recovery dependencies. Do not implement a PostgreSQL Agent Runtime factory until its required Foundation contracts are accepted.
-4. Define the next dependency-safe PostgreSQL runtime slice only against accepted Foundation identity/authorization/transaction/audit contracts; do not create a speculative parallel runtime or duplicate launchers.
-5. Close DB2-L #1358 with evidence for actual composition, ownership, recovery and audit semantics; then re-evaluate TIA Production #455.
+1. **Completed:** PR #1932 proves the composed PostgreSQL incident-recovery path through `TIAAgentTaskWorker.run_once`, using actual PostgreSQL task/reconciliation/incident/notification stores and Foundation workforce enumeration. It also corrects the provider-usage vs model-usage composition boundary and closes standalone task-store read transactions.
+2. Continue the EC-08 typed-audit contract reconciliation: reconcile the accepted D02 source map with D04 minimization/provenance, D05 actor/effect/scope rules, and D01 UNKNOWN/quarantine/escalation/inspection/resolution/restart/cached-replay handling.
+3. Do not implement a PostgreSQL `FoundationAuditAppendPort` adapter or migrate the legacy `FoundationRegistryToolAuditSink` until the required Foundation and Architecture/Security contract acceptance is recorded. Keep incident lifecycle history, internal notification actions, external delivery receipts, independent witness durability and EC-08 audit as distinct records.
+4. After the audit contract is accepted, implement the smallest compatible PostgreSQL typed-audit append/read-back and recovery slice; retain idempotent source identity, failure recovery and independent-witness requirements. No live relay, external delivery or production activation is implied.
+5. Close DB2-L #1358 only with evidence for actual composition, ownership, recovery and audit semantics; then re-evaluate TIA Production #455.
 6. Keep the Owner Dashboard at integration/verification level only until backend capability is real and accepted.
 
 ## 7. Required status language
@@ -904,10 +917,11 @@ Statuses unchanged: W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 a
 
 ### Next engineering package
 
-1. Add disposable-PostgreSQL integration tests that execute the composed recovery runner through the worker loop.
-2. Inject incident-create success followed by notification-create failure, terminate/recreate the runtime, and prove replay uses the same durable reconciliation case and source identity without repeating provider execution or duplicating the incident.
-3. Verify per-case Foundation reauthentication, exact worker/attempt provenance, scope revocation between enumeration and processing, cancellation and failure reporting.
-4. Preserve explicit caller-owned severity/recipient configuration and `NON_ACTIVATABLE`; do not infer human queue staffing or activate production services.
+1. Reconcile D02/D04/D05/D01 decisions for EC-08 typed audit, including source identity, data minimization, actor/effect/scope, UNKNOWN ownership, quarantine, restart and cached replay.
+2. Record the required Foundation and Architecture/Security acceptance before coding the PostgreSQL typed-audit adapter or migrating the legacy sink.
+3. Then implement and test the minimal PostgreSQL `FoundationAuditAppendPort` append/read-back and recovery path, preserving independent witness and idempotent source delivery requirements.
+4. Keep TIA incident projection recovery unchanged: incident and notification remain separate transactions; the durable OPEN reconciliation case is the retry source.
+5. Preserve `NON_ACTIVATABLE`, explicit severity/recipient configuration and all Owner-reserved production gates.
 
 
 ## 10. PR #1923 — PostgreSQL incident projection restart recovery — 22 December 2026
@@ -940,3 +954,16 @@ Statuses unchanged: W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 a
 - Authorization/workforce use controlled test doubles; no live Foundation DB, credentials, production assignments, external provider or delivery. PostgreSQL persistence uses the disposable conformance database. This is not production acceptance.
 - Next: audit service/transaction composition and cross-store audit delivery boundaries against accepted Foundation/EC-08 contracts; do not invent a production composition or treat conformance as runtime activation.
 - Latest verified merged code baseline: `029165e63c03dd54cf8d81c3f59f3d6530a5f982`. W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 and TIA Production #455 OPEN / GATED; Full PostgreSQL Agent Runtime NON-ACTIVATABLE.
+
+
+## 13. PR #1932 — PostgreSQL recovery dependencies and worker-loop integration — 22 December 2026
+
+- PR #1932 merged by squash as `560e4418d048f5dcf3562367fa5656821fda60a8`; exact tested head `b25d33cd3342451fc4395f5659770c39629912b2`.
+- Exact-head workflows all succeeded: TIA PostgreSQL Persistence Conformance `50948646801`; TIA Agent Runtime `50948646297`; TIA DB2-L AST Census `50948646888`; W1 D05 Census `50948646634`; Project Activity Ledger `50948646316`; Final Enterprise Batch Acceptance `50948646376`.
+- Fixed a composition mismatch: PostgreSQL reconciliation now receives the PostgreSQL TIA tool-invocation ledger and Group provider-usage guard, not the unrelated model invocation ledger/model usage guard. Runtime composition verifies exact object identity and exact shared PostgreSQL connection.
+- Fixed PostgreSQL task-store `get` and `list_attempt_events`: standalone reads own and close a short transaction; reads inside an existing caller-owned transaction join it without committing the outer transaction. Added tests for both behaviors.
+- Added an end-to-end disposable-PostgreSQL worker-loop integration journey: an existing `NEEDS_REVIEW` task with an `outcome_unknown` provider invocation and durable OPEN reconciliation case is recovered through `TIAAgentTaskWorker.run_once`; actual PostgreSQL task/reconciliation/incident/notification stores and Foundation workforce enumeration are used.
+- Verified the incident and notification are created exactly once, temporary Foundation session is revoked, task remains `NEEDS_REVIEW`, provider invocation remains `outcome_unknown`, provider reservation remains `RESERVED`, and no provider execution occurs.
+- Foundation workload authorization and the synthetic recipient queue remain controlled test dependencies. No live Foundation credentials/database, external alert delivery, ToolBroker activation, independent audit witness, deployment or production release is established. Runtime remains `NON_ACTIVATABLE`.
+- Next: EC-08 typed-audit decision reconciliation and required cross-domain acceptance; only then consider the PostgreSQL typed-audit adapter and legacy sink migration.
+

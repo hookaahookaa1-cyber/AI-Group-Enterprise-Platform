@@ -1797,3 +1797,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:50945222976:1:success -->
+
+## 2026-12-22T01:31:30.380Z — PR #1925 closed: test(tia): reject recovery after Foundation assignment revocation
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 7674ee553651e77f2e87850ad3324acae3d3d7d7
+- Base: main
+- Merged: true
+- Merge commit: 3f1233d20267d8c1b3368e90b2cf999f666d24e6
+
+<!-- activity-event:pull_request:closed:5964930683:7674ee553651e77f2e87850ad3324acae3d3d7d7 -->

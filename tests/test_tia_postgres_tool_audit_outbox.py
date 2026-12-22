@@ -140,7 +140,7 @@ class PostgreSQLTIAToolAuditOutboxTests(unittest.TestCase):
         key = "completed|TASK-1|TOOL-1|IDEMPOTENCY-1"
         event = self.envelope(key, "completed")
         stored = self.outbox.record(event, transition_key=key)
-        conflict = replace(event, outcome="different-result")
+        conflict = replace(event, correlation_id="attempt:ATTEMPT-OTHER")
         with self.assertRaises(TIAAuditOutboxConflict):
             self.outbox.record(conflict, transition_key=key)
         self.assertEqual(self.outbox.get(stored.outbox_id).envelope.outcome, "completed")
@@ -171,7 +171,7 @@ class PostgreSQLTIAToolAuditOutboxTests(unittest.TestCase):
             "claim_conflict",
         ):
             key = f"deferred|{event_class}|TASK-1"
-            with self.assertRaisesRegex(ValueError, "selected ToolBroker transition"):
+            with self.assertRaisesRegex(ValueError, "eight D02-selected semantic rows"):
                 self.outbox.record(
                     self.envelope(key, event_class), transition_key=key,
                 )

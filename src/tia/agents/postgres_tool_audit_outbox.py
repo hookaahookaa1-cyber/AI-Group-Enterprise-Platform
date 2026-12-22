@@ -532,11 +532,25 @@ class PostgreSQLTIAFoundationAuditOutboxRelay:
             return "ABSENT"
         return None
 
+    @staticmethod
+    def _witness_required(envelope: FoundationAuditEnvelopeV1) -> bool:
+        return bool(
+            isinstance(envelope.policy_class_ref, str)
+            and "/WITNESS_REQUIRED/" in envelope.policy_class_ref
+        )
+
     def _confirm_or_hold(
         self, record: TIAAuditOutboxRecord,
     ) -> TIAAuditOutboxRelayResult | None:
         lookup = self._read_exact(record.envelope)
         if lookup == "MATCH":
+            if self._witness_required(record.envelope):
+                # Foundation-only confirmation is insufficient for D05
+                # WITNESS_REQUIRED effects. Keep the same source intent pending.
+                return TIAAuditOutboxRelayResult(
+                    record.outbox_id, TIAAuditOutboxState.PENDING,
+                    "FOUNDATION_WITNESS_REQUIRED",
+                )
             expected_hash = hashlib.sha256(
                 record.envelope.canonical_immutable_content().encode("utf-8")
             ).hexdigest()
@@ -608,6 +622,11 @@ class PostgreSQLTIAFoundationAuditOutboxRelay:
                 )
 
             if receipt.disposition is AppendDisposition.COMMITTED:
+                if self._witness_required(record.envelope):
+                    return TIAAuditOutboxRelayResult(
+                        record.outbox_id, TIAAuditOutboxState.PENDING,
+                        "FOUNDATION_WITNESS_REQUIRED",
+                    )
                 delivered = self._outbox.mark_delivered(
                     outbox_id, foundation_content_sha256=expected_hash,
                 )

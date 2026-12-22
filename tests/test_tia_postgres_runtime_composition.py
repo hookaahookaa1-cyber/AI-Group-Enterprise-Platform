@@ -158,7 +158,6 @@ def build_dependencies():
     ledger._connection = connection
     guard = PostgreSQLModelUsageGuard.__new__(PostgreSQLModelUsageGuard)
     guard.connection = connection
-    guard._connection = connection
     tool_ledger = PostgreSQLTIAToolInvocationLedger.__new__(PostgreSQLTIAToolInvocationLedger)
     tool_ledger._connection = connection
     provider_guard = PostgreSQLProviderUsageGuard.__new__(PostgreSQLProviderUsageGuard)

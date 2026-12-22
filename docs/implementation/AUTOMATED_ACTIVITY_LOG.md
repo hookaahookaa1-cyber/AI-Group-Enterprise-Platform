@@ -2854,3 +2854,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5965433676:fa6ce009091d21c861af87ce1eaf48450107bf98 -->
+
+## 2026-12-22T02:06:16.538Z — Push to refs/heads/docs/d02-ec08-source-transition-identity: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `fa6ce009091d` docs(ec08): add durable source identity design and owner disposition
+
+<!-- activity-event:push:fa6ce009091d21c861af87ce1eaf48450107bf98 -->

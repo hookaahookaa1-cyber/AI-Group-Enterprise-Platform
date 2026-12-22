@@ -676,43 +676,60 @@ class PostgreSQLAgentTaskStore:
         return read_current()
 
     def get(self, task_id):
-        with self._connection.cursor() as cur:
-            cur.execute("SELECT * FROM tia_agent_tasks WHERE task_id=%s", (task_id,))
-            row = cur.fetchone()
-            if row is None:
-                return None
-            names = [d.name for d in cur.description]
-        data = dict(zip(names, row))
-        task_raw = data["task_json"] if isinstance(data["task_json"], dict) else json.loads(data["task_json"])
-        result_raw = data["result_json"]
-        return StoredAgentTask(
-            task=_decode_task(json.dumps(task_raw, ensure_ascii=False)),
-            state=StoredTaskState(data["state"]), attempts=data["attempts"],
-            max_attempts=data["max_attempts"], available_at=data["available_at"],
-            created_at=data["created_at"], updated_at=data["updated_at"],
-            last_error=data["last_error"],
-            result=_decode_result(json.dumps(result_raw, ensure_ascii=False)) if result_raw else None,
-            selected_worker_id=data["selected_worker_id"], last_attempt_id=data["last_attempt_id"],
-        )
+        def read_current():
+            with self._connection.cursor() as cur:
+                cur.execute("SELECT * FROM tia_agent_tasks WHERE task_id=%s", (task_id,))
+                row = cur.fetchone()
+                if row is None:
+                    return None
+                names = [d.name for d in cur.description]
+            data = dict(zip(names, row))
+            task_raw = data["task_json"] if isinstance(data["task_json"], dict) else json.loads(data["task_json"])
+            result_raw = data["result_json"]
+            return StoredAgentTask(
+                task=_decode_task(json.dumps(task_raw, ensure_ascii=False)),
+                state=StoredTaskState(data["state"]), attempts=data["attempts"],
+                max_attempts=data["max_attempts"], available_at=data["available_at"],
+                created_at=data["created_at"], updated_at=data["updated_at"],
+                last_error=data["last_error"],
+                result=_decode_result(json.dumps(result_raw, ensure_ascii=False)) if result_raw else None,
+                selected_worker_id=data["selected_worker_id"], last_attempt_id=data["last_attempt_id"],
+            )
+
+        # A standalone read owns a short transaction; a read inside a caller
+        # unit-of-work joins it without committing or releasing the outer scope.
+        if self._connection.info.transaction_status == 0:
+            with self._connection.transaction():
+                return read_current()
+        return read_current()
 
     def list_attempt_events(self, task_id, *, attempt_id=None, limit=100):
         if not isinstance(task_id, str) or not task_id.strip():
             raise ValueError("task_id must be non-empty text")
         if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= 1000:
             raise ValueError("limit must be between 1 and 1000")
-        with self._connection.cursor() as cur:
-            if attempt_id is None:
-                cur.execute(
-                    """SELECT event_id,task_id,attempt_id,attempt_number,worker_id,
-                       fencing_generation,event_type,occurred_at,error_code,lease_expires_at
-                       FROM tia_agent_task_attempt_events WHERE task_id=%s
-                       ORDER BY occurred_at,event_id LIMIT %s""", (task_id, limit),
-                )
-            else:
-                cur.execute(
-                    """SELECT event_id,task_id,attempt_id,attempt_number,worker_id,
-                       fencing_generation,event_type,occurred_at,error_code,lease_expires_at
-                       FROM tia_agent_task_attempt_events WHERE task_id=%s AND attempt_id=%s
-                       ORDER BY occurred_at,event_id LIMIT %s""", (task_id, attempt_id, limit),
-                )
-            return tuple(AgentTaskAttemptEvent(*row) for row in cur.fetchall())
+
+        def read_current():
+            with self._connection.cursor() as cur:
+                if attempt_id is None:
+                    cur.execute(
+                        """SELECT event_id,task_id,attempt_id,attempt_number,worker_id,
+                           fencing_generation,event_type,occurred_at,error_code,lease_expires_at
+                           FROM tia_agent_task_attempt_events WHERE task_id=%s
+                           ORDER BY occurred_at,event_id LIMIT %s""", (task_id, limit),
+                    )
+                else:
+                    cur.execute(
+                        """SELECT event_id,task_id,attempt_id,attempt_number,worker_id,
+                           fencing_generation,event_type,occurred_at,error_code,lease_expires_at
+                           FROM tia_agent_task_attempt_events WHERE task_id=%s AND attempt_id=%s
+                           ORDER BY occurred_at,event_id LIMIT %s""", (task_id, attempt_id, limit),
+                    )
+                return tuple(AgentTaskAttemptEvent(*row) for row in cur.fetchall())
+
+        # Match get(): standalone reads close their implicit transaction while
+        # reads inside a caller-owned transaction leave that transaction intact.
+        if self._connection.info.transaction_status == 0:
+            with self._connection.transaction():
+                return read_current()
+        return read_current()

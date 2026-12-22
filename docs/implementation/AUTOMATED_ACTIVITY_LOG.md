@@ -1715,3 +1715,14 @@
 - `6ab5e0a0cb66` test(tia): reject recovery after executor assignment revocation
 
 <!-- activity-event:push:6ab5e0a0cb667e6f663503790d66b4205a113164 -->
+
+## 2026-12-22T01:30:00.562Z — PR #1925 opened: test(tia): reject recovery after Foundation assignment revocation
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 6ab5e0a0cb667e6f663503790d66b4205a113164
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5964930683:6ab5e0a0cb667e6f663503790d66b4205a113164 -->

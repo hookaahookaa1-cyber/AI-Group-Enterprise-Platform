@@ -214,6 +214,25 @@ class PostgreSQLAgentTaskStoreTests(unittest.TestCase):
         self.assertEqual(intent[1], task.task_id)
         self.assertIsNone(intent[2])
 
+    def test_standalone_reads_close_transactions_and_join_caller_unit_of_work(self):
+        self.store.enqueue(self.task, now=self.now)
+        stored = self.store.get(self.task.task_id)
+        self.assertIsNotNone(stored)
+        self.assertEqual(self.connection.info.transaction_status.name, "IDLE")
+
+        leases = self.store.claim(now=self.now)
+        self.assertEqual(len(leases), 1)
+        events = self.store.list_attempt_events(self.task.task_id)
+        self.assertTrue(events)
+        self.assertEqual(self.connection.info.transaction_status.name, "IDLE")
+
+        with self.connection.transaction():
+            self.assertIsNotNone(self.store.get(self.task.task_id))
+            self.assertEqual(self.connection.info.transaction_status.name, "INTRANS")
+            self.assertTrue(self.store.list_attempt_events(self.task.task_id))
+            self.assertEqual(self.connection.info.transaction_status.name, "INTRANS")
+        self.assertEqual(self.connection.info.transaction_status.name, "IDLE")
+
     def test_enqueue_idempotency_and_conflict(self):
         self.assertTrue(self.store.enqueue(self.task, now=self.now))
         self.assertFalse(self.store.enqueue(self.task, now=self.now))

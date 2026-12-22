@@ -1787,3 +1787,12 @@ Latest verified code baseline remains PR #1932 merge `560e4418d048f5dcf3562367fa
 - Exact PR-head validation on `1424aec0a6a5255010a8d6cf9fddef0eaf1bfcd9`: TIA Agent Runtime **368 tests passed**; Final Enterprise Batch Acceptance **SUCCESS**; TIA DB2-L AST Census **SUCCESS**; Project Activity Ledger **SUCCESS**.
 - These tests validate the synthetic failure model only. No real provider restore/failover, independent administrative credentials, anchor custody, RPO/RTO, or CP-24 drill has been performed.
 - Next safe work: continue deterministic coverage for CP-19–CP-22 and define the CP-24 evidence template without claiming provider conformance. Concrete infrastructure drills remain gated on Owner authorization. Full PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`; EC-08 cross-domain acceptance remains open.
+
+
+## 99. Synthetic EC-08 history/trust/read-back coverage — CP-19–CP-22
+
+- Branch work adds synthetic CP-19 omitted-history-suffix detection against the trusted anchor; CP-20 stale/unavailable/revoked trust-state fail-closed behavior; and CP-22 rejection of replica/stale read-back as COMMITTED.
+- CP-21 is explicitly not modeled against the current provider-neutral checkpoint port: it has no caller transaction or connection ownership API. No synthetic transaction interface was invented. Any future adapter must declare transaction support/limitations and prove caller ownership where supported.
+- Added CP-24 real-provider drill evidence template: explicit Owner authorization, topology and role separation, backup/restore/failover evidence, anchor continuity, observed RPO/RTO against pre-approved targets, and retained evidence.
+- These are synthetic contract tests and a template only; no provider was selected, no provider drill was run, and no RPO/RTO result exists. Existing TIA Agent Runtime workflow already explicitly discovers the model test module.
+- Pending exact-head CI and merge. Full PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`; EC-08 cross-domain acceptance remains open.

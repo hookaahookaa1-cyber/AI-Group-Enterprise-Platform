@@ -5635,3 +5635,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:51020804930:1:success -->
+
+## 2026-12-22T09:21:40.827Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `37d641f8b2b0` docs(tia): record D05 witness-required enforcement (#1960)
+
+<!-- activity-event:push:37d641f8b2b02480b156cea60ecfbf66a1dfa829 -->

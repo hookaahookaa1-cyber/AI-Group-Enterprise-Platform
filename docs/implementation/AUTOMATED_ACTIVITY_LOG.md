@@ -6767,3 +6767,11 @@
 - `5194ebf28c7a` ci(tia): run authenticated proof primitive conformance
 
 <!-- activity-event:push:5194ebf28c7acb137e382c9c458a635593c2cb34 -->
+
+## 2026-12-22T15:30:05.187Z — Push to refs/heads/feat/tia-authenticated-witness-proof-primitives: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b39dbe671be4` docs(tia): select isolated authenticated proof reference profile
+
+<!-- activity-event:push:b39dbe671be44b3de34e74e72e93a0d15eeb669d -->

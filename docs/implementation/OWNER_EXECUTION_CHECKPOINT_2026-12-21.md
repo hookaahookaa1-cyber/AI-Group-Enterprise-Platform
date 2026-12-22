@@ -1100,3 +1100,15 @@ Statuses unchanged: W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 a
 - Exact-head CI passed: TIA Agent Runtime, Final Enterprise Batch Acceptance, DB2-L AST Census, W1 D05 AST Census and Project Activity Ledger.
 - The factory is not automatically wired into `build_postgres_tia_agent_runtime`; runtime composition and production remain gated.
 - Next proof: actual PostgreSQL ToolBroker integration journey with synthetic Foundation append outcomes, process reconstruction and exact outbox/ledger assertions. Keep live Foundation read-back/complete-absence and independent witness durability as separate open gates.
+
+
+
+## 26. EC-08 exact Foundation read-back recovery and PostgreSQL ToolBroker journey — 22 December 2026
+
+- PR #1955 merged as `20f084d64375b3814098d2b925f80b78eaf7847d`.
+- Relay now requires typed append + authoritative exact read-back. It checks exact immutable event identity before append; after append exception or UNKNOWN/STAGED it resolves only through exact lookup. Match → DELIVERED; conflict → QUARANTINED; incomplete/UNKNOWN → PENDING; complete absence permits a later append using the same identity.
+- Added disposable PostgreSQL end-to-end ToolBroker integration using a deterministic Foundation test port. Proven: atomic invocation claim/source intent, Foundation COMMITTED before Discovery adapter entry, atomic terminal state/source intent and delivery, and fail-closed adapter suppression when exact read-back is UNKNOWN.
+- Append-then-ack-loss and later exact-match recovery are tested without duplicate append. Exact conflict is quarantined.
+- Exact-head workflows passed: TIA PostgreSQL Persistence Conformance, TIA Agent Runtime, Final Enterprise Batch Acceptance, DB2-L AST Census, W1 D05 AST Census and Project Activity Ledger.
+- Not proven: live Foundation primary read-back/complete-absence behavior, independent witness durability, Foundation transaction ownership/restore/failover, or production composition. The typed test port is not a live Foundation adapter. Runtime remains `NON_ACTIVATABLE`.
+- Next: close the real Foundation append/read-back adapter contract and failure-domain evidence, then prove witness-required path separately; keep Owner-only operational boundary and Option A provenance unchanged.

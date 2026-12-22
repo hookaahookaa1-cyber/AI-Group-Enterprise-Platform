@@ -8390,3 +8390,11 @@
 - `ab018b22deb8` docs(tia): reconcile handover with current EC-08 runtime work
 
 <!-- activity-event:push:ab018b22deb8d8755e11d0f9967e5c772d6125c9 -->
+
+## 2026-12-22T19:18:14.704Z — Push to refs/heads/test/tia-ec08-cp19-cp22-synthetic: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ce3beeaff606` docs(tia): reconcile EC-08 source design after ledger and broker integration
+
+<!-- activity-event:push:ce3beeaff60622b66fc3a12015d112d46897cf37 -->

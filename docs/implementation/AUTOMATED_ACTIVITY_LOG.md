@@ -1753,3 +1753,14 @@
 - `7674ee553651` test(tia): match canonical reconciliation status value
 
 <!-- activity-event:push:7674ee553651e77f2e87850ad3324acae3d3d7d7 -->
+
+## 2026-12-22T01:30:29.855Z — PR #1925 synchronize: test(tia): reject recovery after Foundation assignment revocation
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 7674ee553651e77f2e87850ad3324acae3d3d7d7
+- Base: main
+- Merged: false
+- Merge commit: a85a017f70033ce1bbb5731d654a08ca792edb90
+
+<!-- activity-event:pull_request:synchronize:5964930683:7674ee553651e77f2e87850ad3324acae3d3d7d7 -->

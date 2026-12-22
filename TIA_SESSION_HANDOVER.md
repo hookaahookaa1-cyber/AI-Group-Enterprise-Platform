@@ -1700,3 +1700,13 @@ Latest verified code baseline remains PR #1932 merge `560e4418d048f5dcf3562367fa
 - Added positive EXTERNAL_SIDE_EFFECT and negative malformed-policy/role-actor tests, plus optional witness-store composition coverage in PostgreSQL ToolBroker builder tests.
 - Exact-head TIA Agent Runtime passed 305 tests; Final Enterprise Batch Acceptance, W1 D05 AST Census, DB2-L AST Census and Project Activity Ledger passed.
 - No production witness provider or trust boundary is selected. Default composition remains fail-closed; test-only in-memory store is not durable/independent. Full PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`.
+
+
+## 90. TIA EC-08 full-history integrity verifier merged — 22 December 2026
+
+- PR #1966 merged as `6a6e8bd4e3c32ee6859327a38fc7d9068a86ea27`.
+- Added `list_intents(stream_id)` to the TIA witness store contract and `TIAAuditWitnessHistoryVerifier`.
+- Verifies canonical envelope JSON, exact D05 TIA source/action/policy/outcome/worker actor, stable source-event/intent identity, contiguous committed sequence/hash linkage, one optional PREPARED tail, and stream-head agreement.
+- Tests: complete two-event chain passes; PREPARED tail is reported but not committed; missing record, envelope/hash mutation and rollback-shaped head mismatch fail closed.
+- Exact-head checks passed: 310 TIA Agent Runtime tests, Final Enterprise Batch Acceptance, W1 D05 AST Census, DB2-L AST Census and Project Activity Ledger.
+- Report explicitly returns `authenticated=false`, `completeness_attested=false`, `anti_rollback_protected=false`. The adapter supplies both enumeration and head, so malicious omission plus a self-consistent older head is not detectable. No production adapter or external trust anchor is configured. Full PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`.

@@ -1632,3 +1632,13 @@ Latest verified code baseline remains PR #1932 merge `560e4418d048f5dcf3562367fa
 - Foundation integration in these tests is a deterministic typed test port; no live Foundation endpoint was invoked. This proves source PostgreSQL transaction/outbox integration and relay state handling against the contract, not real Foundation primary read-back/complete-absence consistency, independent witness durability, failure-domain/restore guarantees or production runtime composition.
 - Current unresolved lookup remains PENDING; the returned bounded hold code is not yet persisted as a separate pending-state field. Explicit conflict/rejection remains terminal quarantine.
 - Runtime builder remains unchanged and full PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`.
+
+
+
+## 84. Real PostgreSQL Foundation store end-to-end verification — 22 December 2026
+
+- PR #1958 merged as `57a70944804e02af7205fd2d916d95f1c24acfc8`.
+- Added a disposable PostgreSQL integration journey that composes the actual `PostgreSQLFoundationAuditStore` typed append/read-back implementation in a separate isolated Foundation schema with the TIA PostgreSQL ToolBroker composition factory.
+- One real PostgreSQL test journey now proves both start and completed source intents are delivered to the actual Foundation PostgreSQL audit store and independently read back as exact matches, while the Discovery Candidate destination and ToolBroker invocation complete.
+- Exact-head CI passed: TIA PostgreSQL Persistence Conformance, Final Enterprise Batch Acceptance, DB2-L AST Census and Project Activity Ledger.
+- This is actual PostgreSQL Foundation storage integration, but still a same-environment test with isolated schemas—not independent failure-domain durability, a production Foundation service, backup/restore/failover proof, or witness durability.

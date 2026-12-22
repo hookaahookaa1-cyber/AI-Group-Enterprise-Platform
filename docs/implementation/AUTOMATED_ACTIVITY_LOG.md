@@ -2843,3 +2843,14 @@
 - `d0e21dbbe0cc` docs(tia): update checkpoint with source identity design
 
 <!-- activity-event:push:d0e21dbbe0cca1e6a7cadcbc8b0f6dd2821e4e10 -->
+
+## 2026-12-22T02:06:16.391Z — PR #1937 opened: docs(d02): define EC-08 durable source transition identity
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: fa6ce009091d21c861af87ce1eaf48450107bf98
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5965433676:fa6ce009091d21c861af87ce1eaf48450107bf98 -->

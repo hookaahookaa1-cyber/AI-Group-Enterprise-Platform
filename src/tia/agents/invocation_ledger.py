@@ -13,6 +13,7 @@ from typing import Protocol, TYPE_CHECKING
 from group_foundation.models import Scope
 
 if TYPE_CHECKING:
+    from .postgres_tool_audit_outbox import TIAAuditIntent
     from .task_store import AgentTaskStore
     from .tool_broker import ToolCallResult
 
@@ -40,20 +41,30 @@ class ToolInvocationLedger(Protocol):
     def claim(
         self, *, task_id: str, scope: Scope, tool_ref: str,
         idempotency_key: str, payload_digest: str, allow_completed_replay: bool,
+        audit_intent: TIAAuditIntent | None = None,
+        replay_audit_intent: TIAAuditIntent | None = None,
     ) -> ToolCallResult | None: ...
     def claim_fenced(
         self, *, task_id: str, scope: Scope, tool_ref: str,
         idempotency_key: str, payload_digest: str, allow_completed_replay: bool,
         lease_validator: AgentTaskStore, fencing_generation: int, worker_id: str, attempt_id: str,
+        audit_intent: TIAAuditIntent | None = None,
+        replay_audit_intent: TIAAuditIntent | None = None,
     ) -> ToolCallResult | None:
         """Atomically validate a governed task lease and claim its effect record."""
         ...
-    def complete(self, *, task_id: str, tool_ref: str, idempotency_key: str,
-                 result: ToolCallResult) -> None: ...
+    def complete(
+        self, *, task_id: str, tool_ref: str, idempotency_key: str,
+        result: ToolCallResult, audit_intent: TIAAuditIntent | None = None,
+    ) -> None: ...
     def mark_unknown(
         self, *, task_id: str, tool_ref: str, idempotency_key: str,
+        audit_intent: TIAAuditIntent | None = None,
     ) -> UnknownTransitionResult: ...
-    def mark_not_executed(self, *, task_id: str, tool_ref: str, idempotency_key: str) -> None: ...
+    def mark_not_executed(
+        self, *, task_id: str, tool_ref: str, idempotency_key: str,
+        audit_intent: TIAAuditIntent | None = None,
+    ) -> None: ...
     def release_unstarted(self, *, task_id: str, tool_ref: str, idempotency_key: str) -> None: ...
 
 
@@ -139,8 +150,10 @@ class SQLiteTIAToolInvocationLedger:
 
     def claim(
         self, *, task_id, scope, tool_ref, idempotency_key, payload_digest,
-        allow_completed_replay,
+        allow_completed_replay, audit_intent=None, replay_audit_intent=None,
     ):
+        if audit_intent is not None or replay_audit_intent is not None:
+            raise NotImplementedError("SQLite reference ledger does not persist typed Foundation audit intents")
         with self.connection:
             return self._claim_in_transaction(
                 task_id=task_id, scope=scope, tool_ref=tool_ref,
@@ -151,7 +164,10 @@ class SQLiteTIAToolInvocationLedger:
     def claim_fenced(
         self, *, task_id, scope, tool_ref, idempotency_key, payload_digest,
         allow_completed_replay, lease_validator, fencing_generation, worker_id, attempt_id,
+        audit_intent=None, replay_audit_intent=None,
     ):
+        if audit_intent is not None or replay_audit_intent is not None:
+            raise NotImplementedError("SQLite reference ledger does not persist typed Foundation audit intents")
         """Atomically validate a task lease and claim the sole effect record.
 
         The task store and invocation ledger must share this exact SQLite
@@ -192,7 +208,9 @@ class SQLiteTIAToolInvocationLedger:
             self.connection.rollback()
             raise
 
-    def complete(self, *, task_id, tool_ref, idempotency_key, result):
+    def complete(self, *, task_id, tool_ref, idempotency_key, result, audit_intent=None):
+        if audit_intent is not None:
+            raise NotImplementedError("SQLite reference ledger does not persist typed Foundation audit intents")
         with self.connection:
             cursor = self.connection.execute(
                 """UPDATE tia_tool_invocations
@@ -204,7 +222,11 @@ class SQLiteTIAToolInvocationLedger:
             if cursor.rowcount != 1:
                 raise ToolReconciliationRequired("Invocation result could not be committed")
 
-    def mark_unknown(self, *, task_id, tool_ref, idempotency_key) -> UnknownTransitionResult:
+    def mark_unknown(
+        self, *, task_id, tool_ref, idempotency_key, audit_intent=None,
+    ) -> UnknownTransitionResult:
+        if audit_intent is not None:
+            raise NotImplementedError("SQLite reference ledger does not persist typed Foundation audit intents")
         """Prove this exact invocation entered UNKNOWN, without repeating effects.
 
         A zero-row update is accepted only when exact-key read-back proves the
@@ -257,7 +279,9 @@ class SQLiteTIAToolInvocationLedger:
                 return UnknownTransitionResult.ALREADY_UNKNOWN
             raise
 
-    def mark_not_executed(self, *, task_id, tool_ref, idempotency_key):
+    def mark_not_executed(self, *, task_id, tool_ref, idempotency_key, audit_intent=None):
+        if audit_intent is not None:
+            raise NotImplementedError("SQLite reference ledger does not persist typed Foundation audit intents")
         with self.connection:
             cursor=self.connection.execute(
                 """UPDATE tia_tool_invocations SET status='not_executed_before_provider'

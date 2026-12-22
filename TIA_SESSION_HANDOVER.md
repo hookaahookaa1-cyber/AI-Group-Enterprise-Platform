@@ -1727,3 +1727,12 @@ Latest verified code baseline remains PR #1932 merge `560e4418d048f5dcf3562367fa
 - PR #1972 merged as `f69d40490944c913019e3a2da130166803bb04fc`. Adds TIA signed checkpoint attestation, checkpoint-store CAS port/coordinator and in-memory test adapter. Candidate binds verified history manifest, exact prior checkpoint and terminal sequence/hash; checkpoint key must be delegated for `tia-ec08-checkpoint-signing`; same-candidate retries and unknown CAS responses resolve by stable identity.
 - Exact-head CI: 338 TIA Agent Runtime tests + enterprise acceptance for #1971; 347 TIA Agent Runtime tests + enterprise acceptance, W1 D05 AST Census, DB2-L AST Census and Project Activity Ledger for #1972.
 - In-memory checkpoint store is not independent/durable. No root trust bootstrap, production key custody, durable revocation feed, external checkpoint CAS, restore/rollback evidence or epoch-transition persistence adapter exists. Same-epoch CAS only. Full PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`.
+
+
+## 93. Checkpoint coordinator now verifies signed history itself — PR #1974
+
+- PR #1974 merged as `9f9eb1c6fdd6953edec60306a4baaab3cd030236`.
+- The checkpoint coordinator now takes the signed manifest/pages and internally resolves/verifies the exact delegated history-signing key and full history proof against the expected checkpoint. A caller cannot substitute a hand-constructed `VerifiedTIAWitnessHistory` result.
+- It then verifies the checkpoint candidate with a separate `tia-ec08-checkpoint-signing` delegation before CAS.
+- Exact-head validation passed 347 TIA Agent Runtime tests, Final Enterprise Batch Acceptance, W1 D05 AST Census, DB2-L AST Census and Project Activity Ledger.
+- No production key custody, independent checkpoint store, durable CAS or anti-rollback authority is implemented.

@@ -5613,3 +5613,14 @@
 - `c278f8ab7e7f` docs(tia): record D05 effect and witness gate evidence
 
 <!-- activity-event:push:c278f8ab7e7f396830c75857fc94b3daf0e1035b -->
+
+## 2026-12-22T09:20:39.445Z — PR #1960 opened: docs(tia): record D05 witness-required enforcement
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 4bd6227efcbe806f3e5e80524028cea50d306934
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5972153267:4bd6227efcbe806f3e5e80524028cea50d306934 -->

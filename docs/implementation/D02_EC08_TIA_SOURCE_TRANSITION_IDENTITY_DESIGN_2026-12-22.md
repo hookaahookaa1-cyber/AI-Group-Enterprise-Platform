@@ -2,7 +2,7 @@
 
 **Date:** 22 December 2026  
 **Scope:** exact producer action `tia.tool.invoke`; the eight Owner-selected immutable semantic rows  
-**Status:** FOUNDATION PORT + TIA SOURCE OUTBOX IMPLEMENTED / ENVELOPE MAPPING NOT WIRED TO TOOLBROKER / CROSS-DOMAIN ACCEPTANCE OPEN  
+**Status:** FOUNDATION PORT + SOURCE OUTBOX + POSTGRESQL INVOCATION LEDGER + TOOLBROKER COMPOSITION IMPLEMENTED / CROSS-DOMAIN ACCEPTANCE OPEN  
 **Related:** `W1_D02_EC08_DECISION_DEPENDENCY_LEDGER_2026-12-18.md`; `W1_D02_EC08_TOOLBROKER_SEMANTIC_TRANSITION_CONTRACT_PROPOSAL_2026-12-14.md`; `EC08_CROSS_DOMAIN_ACCEPTANCE_PACKAGE_2026-12-21.md`; `D01_EC08_OWNER_OPERATIONAL_DECISION_BRIEF_2026-12-22.md`.
 
 ## 1. Decision summary
@@ -46,7 +46,7 @@ Its responsibilities are limited to:
 
 It must not become a general audit-history query store, duplicate Foundation event journal, independent witness, operator queue or external notification service. The authoritative audit record remains Foundation's single accepted system of record. No new parallel Foundation audit table is proposed.
 
-The source outbox is necessary because the three selected fence-denial rows may precede a normal invocation claim and because multiple replay observations can share one invocation key. A single event-ID column on the invocation row cannot represent all eight rows without losing these distinctions. PR #1944 implements the outbox and typed Foundation relay; its `persist_in_current_transaction` seam is intended for the next atomic ledger integration.
+The source outbox is necessary because the three selected fence-denial rows may precede a normal invocation claim and because multiple replay observations can share one invocation key. A single event-ID column on the invocation row cannot represent all eight rows without losing these distinctions. PR #1944 implements the outbox and typed Foundation relay; PR #1948 injects it into `PostgreSQLTIAToolInvocationLedger` and commits selected invocation transitions and source intents atomically on the exact same caller-owned connection. PR #1953 composes that ledger/outbox/relay with ToolBroker through `build_postgres_tia_tool_broker`; PR #1962 adds the optional TIA witness coordinator.
 
 ## 4. Identity and immutable-retry rules
 
@@ -75,7 +75,7 @@ The UUID is an opaque durable source-intent key, not a claim that task or employ
 - Foundation append uses its own explicit transaction unless a genuinely shared caller-owned UoW is proven and accepted. The Foundation adapter must never silently commit a caller-owned transaction.
 - No cross-store atomicity is assumed between TIA invocation/outbox state, Foundation audit, reconciliation case, provider effect or usage settlement.
 
-PR #1944 implements caller-owned `persist_in_current_transaction` and standalone `record` operations with exact transition-key read-back after a lost commit acknowledgement. However, the outbox is not yet injected into `PostgreSQLTIAToolInvocationLedger`; source transition + outbox atomicity is therefore not yet achieved. Until the next integration package proves it, do not claim that claim/complete/unknown/not-executed state and outbox intent commit atomically.
+PR #1944 implements caller-owned `persist_in_current_transaction` and standalone `record` operations with exact transition-key read-back after a lost commit acknowledgement. PR #1948 then injects the outbox into `PostgreSQLTIAToolInvocationLedger` and persists typed intents in the same source transaction as selected claim, replay, completion and UNKNOWN transitions. PR #1953 supplies the explicit caller-owned PostgreSQL ToolBroker composition; PR #1958 exercises the full ToolBroker journey against the actual `PostgreSQLFoundationAuditStore` in disposable PostgreSQL. This proves bounded code/test integration, not production Foundation acceptance or full worker-runtime composition.
 
 ## 6. Selected rows and identity cardinality
 
@@ -135,7 +135,7 @@ This is an interim Owner disposition, not independent D01 acceptance or Foundati
 
 1. PR #1942 implements the generic Foundation typed PostgreSQL append/read/resolve port on the existing `audit_events` table. No production database migration was applied.
 2. PR #1944 implements the PostgreSQL TIA source outbox and typed Foundation relay. PR #1945 adds the outbox tests to the PostgreSQL conformance workflow and aligns the allowed `outcome` values with the exact eight D02-selected rows. PR #1946 fixes the envelope contract: fixed `producer_event_name="tia.tool.invoke"`; selected row belongs in `outcome`.
-3. **Not yet implemented:** injection of the outbox into `PostgreSQLTIAToolInvocationLedger`; atomic outbox writes alongside the selected started/completed/unknown/not-executed transitions; and ToolBroker envelope construction/delivery integration. Until that wiring exists, source-transition atomicity is not proven and the current ToolBroker still uses its legacy audit sink.
+3. PR #1948 implements exact-connection atomic outbox writes alongside selected invocation transitions; PR #1953 composes the invocation ledger, source outbox, typed Foundation relay and ToolBroker; PR #1958 verifies a disposable-PostgreSQL ToolBroker journey against the real Foundation audit-store adapter. The builder is caller-owned and opt-in; it does not automatically enter the worker runtime or authorize activation.
 4. D01 interim Owner-only operations and cached READ_ONLY Option A are accepted, but this is not independent D01 operational acceptance.
 5. D04 field allowlist, size bounds, canonicalization/version lifecycle, retention, deletion, legal hold and export rules remain conditional/open.
 6. D05 exact actor/effect enforcement and independent witness obligations remain cross-domain gates. Role-only attribution remains UNKNOWN / NOT_PROVABLE.
@@ -153,7 +153,7 @@ PRs #1942 and #1944 add code and migration files; no production database migrati
 - Delivery state is independent from invocation/business state: PENDING → DELIVERED or QUARANTINED. The database protects the source preimage, terminal delivery metadata and deletion; attempt metadata is monotonic.
 - The relay uses a session-level advisory lock, does not hold a TIA transaction across Foundation I/O, and acknowledges only an exact Foundation `COMMITTED` receipt. Conflict, rejection and UNKNOWN are quarantined with bounded codes.
 - The original PR #1944 exact-head PostgreSQL Conformance run passed 675 tests, but its explicit test list did not yet include the new outbox module. That result is not counted as outbox-specific validation; PR #1945 closes this workflow-coverage gap.
-- Not yet wired into `PostgreSQLTIAToolInvocationLedger` or `ToolBroker`; source-transition atomicity remains the next engineering task. No production migration or runtime activation.
+- At the time of PR #1944 merge, not yet wired into the invocation ledger or ToolBroker. Superseded by PR #1948 (atomic invocation/outbox transitions), PR #1953 (ToolBroker typed-audit composition) and PR #1958 (real Foundation PostgreSQL audit-store journey in disposable schemas). No production migration or runtime activation.
 
 
 
@@ -172,7 +172,7 @@ PRs #1942 and #1944 add code and migration files; no production database migrati
 - The eight selected semantic transition rows are carried in `outcome`; they are not separate producer action names.
 - Conformance tests reject an invented producer action and reject outcomes outside the exact eight-row allowlist.
 - Exact-head PostgreSQL Conformance passed **687 tests**; TIA Runtime, Final Enterprise Batch Acceptance, W1 D05 AST Census, DB2-L AST Census and Project Activity Ledger succeeded.
-- The outbox and Foundation port remain unconnected to `PostgreSQLTIAToolInvocationLedger` and `ToolBroker`; atomic source-transition integration is still next. No production migration or runtime activation.
+- PR #1948/#1953/#1958 subsequently complete bounded source-transition atomicity, ToolBroker typed-relay composition and disposable-PostgreSQL Foundation-store journey. No production migration, live Foundation service activation or worker-runtime activation.
 
 
 
@@ -183,6 +183,6 @@ PRs #1942 and #1944 add code and migration files; no production database migrati
 - Typed intents are persisted in the same transaction as `started` claim, cached READ_ONLY replay observation, `completed`, `not_executed_before_provider`, and `outcome_unknown` transitions. Repeated UNKNOWN and lost COMMIT acknowledgement require exact intent read-back/proof.
 - The SQLite reference ledger rejects typed intents explicitly. PostgreSQL tests cover atomicity/rollback, outbox conflict, fenced replay identity, exact connection ownership and commit-ack ambiguity.
 - Exact-head checks: PostgreSQL Conformance **695 passed**; TIA Runtime, Tool Broker, Provider Integration, Final Enterprise Batch Acceptance, D02-L/D05 census and Project Activity Ledger succeeded.
-- **Still not wired:** ToolBroker envelope construction and the typed Foundation relay path. The broker still uses its legacy sink. No adapter/provider call is allowed to be inferred from source-outbox persistence alone; the required start-event COMMITTED receipt before adapter entry must be implemented and tested.
+- PR #1953 wires the typed relay into the PostgreSQL ToolBroker builder; PR #1958 exercises the started/completed journey against the actual Foundation PostgreSQL audit store with exact read-back. PR #1959 enforces D05 effect-class behavior; PR #1962 integrates the optional TIA witness coordinator. The builder still requires caller-supplied dependencies and does not activate the full Agent Runtime. Adapter entry remains gated on the required exact Foundation COMMITTED receipt and, for WITNESS_REQUIRED effects, the exact committed TIA witness receipt.
 - D04 final provenance allowlist is not accepted. Owner decision brief: `D04_EC08_TIA_TYPED_ENVELOPE_PROVENANCE_OWNER_DECISION_2026-12-22.md`.
 - No production migration, external delivery activation, deployment or runtime release.

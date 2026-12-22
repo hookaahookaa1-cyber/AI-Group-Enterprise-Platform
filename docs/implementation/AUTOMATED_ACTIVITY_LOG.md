@@ -2486,3 +2486,14 @@
 - `b25d33cd3342` test(tia): cover task store read transaction ownership
 
 <!-- activity-event:push:b25d33cd3342451fc4395f5659770c39629912b2 -->
+
+## 2026-12-22T01:52:59.152Z — PR #1932 edited: fix(tia): compose recovery with provider usage stores
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: b25d33cd3342451fc4395f5659770c39629912b2
+- Base: main
+- Merged: false
+- Merge commit: 6fd5d01154cf081702a3e2746081791e9eaef156
+
+<!-- activity-event:pull_request:edited:5965126037:b25d33cd3342451fc4395f5659770c39629912b2 -->

@@ -3211,3 +3211,14 @@
 - `38c82f7f1cc9` feat(tia): carry Foundation-authenticated worker provenance (#1940)
 
 <!-- activity-event:push:38c82f7f1cc97bf63873e6a90ab5c7510891eb1d -->
+
+## 2026-12-22T02:16:53.236Z — PR #1940 closed: feat(tia): carry Foundation-authenticated worker provenance
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 8b3fc38bcc4198727853a02fb4a68405dc4ea8e6
+- Base: main
+- Merged: true
+- Merge commit: 38c82f7f1cc97bf63873e6a90ab5c7510891eb1d
+
+<!-- activity-event:pull_request:closed:5965536619:8b3fc38bcc4198727853a02fb4a68405dc4ea8e6 -->

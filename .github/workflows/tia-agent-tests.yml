@@ -1,4 +1,5 @@
 name: TIA Agent Runtime Tests
+# Includes TIA EC-08 independent witness coordinator conformance coverage.
 
 on:
   pull_request:

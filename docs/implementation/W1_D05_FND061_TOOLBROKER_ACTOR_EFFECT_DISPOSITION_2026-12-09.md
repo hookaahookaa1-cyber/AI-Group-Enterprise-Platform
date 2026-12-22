@@ -52,3 +52,12 @@ The role-only path remains a supported source/runtime branch; this decision does
 ## 5. Non-authorization
 
 This decision does not disable role-only runtime execution, approve a new actor schema, authorize a live witness mapping, external send, provider, credential/key custody, permission, retention/export, deployment or production operation. It does not close FND-061 D02 technical requirements, W1 or Issue #521.
+
+
+
+## 6. TIA typed audit implementation evidence — 22 December 2026
+
+- PR #1959 merged as `b17c94224add2ad1ebcb7b1edfaf4859ffaedae2`.
+- The TIA typed envelope now stores a finite `policy_class_ref` derived from registered ToolSpec effect and exact authenticated worker provenance. Role-only remains explicitly UNKNOWN / NOT_PROVABLE.
+- The typed relay now blocks adapter entry for policy-bound INTERNAL_WRITE and EXTERNAL_SIDE_EFFECT when no independent witness receipt path is configured; Foundation append/read-back alone is insufficient. READ_ONLY remains Foundation-only.
+- This implements the D05 classification and a fail-closed boundary; it does not implement or authorize a live witness adapter, independent durability, witness history proof or production operation.

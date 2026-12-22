@@ -8805,3 +8805,14 @@
 - `35a65e18e2ca` test(w1): account for reviewed runtime lifecycle test candidates
 
 <!-- activity-event:push:35a65e18e2ca8d57976a0c46090866c0feb2dd4a -->
+
+## 2026-12-22T19:29:16.668Z — PR #1987 synchronize: feat(tia): add managed PostgreSQL worker resource lifecycle
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 35a65e18e2ca8d57976a0c46090866c0feb2dd4a
+- Base: main
+- Merged: false
+- Merge commit: e5f4d90e7b7f7220d2fc8bc710d511c3a9313724
+
+<!-- activity-event:pull_request:synchronize:5984631122:35a65e18e2ca8d57976a0c46090866c0feb2dd4a -->

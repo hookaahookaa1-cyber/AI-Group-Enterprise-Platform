@@ -2192,3 +2192,11 @@
 - `93d0da4c73b0` docs(tia): clarify distinct reconciliation persistence ports
 
 <!-- activity-event:push:93d0da4c73b0904b1741e3d2171e556f98aa9765 -->
+
+## 2026-12-22T01:44:07.321Z — Push to refs/heads/fix/tia-postgres-recovery-store-dependencies: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `fa7025e3471e` test(tia): update all recovery composition call sites
+
+<!-- activity-event:push:fa7025e3471e1180399c74e46fd0e585fc85cdfa -->

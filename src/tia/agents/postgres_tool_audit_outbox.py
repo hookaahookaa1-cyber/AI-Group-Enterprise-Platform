@@ -58,6 +58,14 @@ class TIAAuditOutboxCorrupt(TIAAuditOutboxError):
 
 
 @dataclass(frozen=True, slots=True)
+class TIAAuditIntent:
+    """Immutable envelope plus semantic transition key for atomic ledger writes."""
+
+    envelope: FoundationAuditEnvelopeV1
+    transition_key: str
+
+
+@dataclass(frozen=True, slots=True)
 class TIAAuditOutboxRecord:
     outbox_id: str
     transition_key_sha256: str
@@ -221,6 +229,55 @@ class PostgreSQLTIAToolAuditOutbox:
         ):
             raise TIAAuditOutboxConflict("transition identity already binds different immutable content")
         return record
+
+    def persist_intent_in_current_transaction(
+        self, intent: TIAAuditIntent,
+    ) -> TIAAuditOutboxRecord:
+        if not isinstance(intent, TIAAuditIntent):
+            raise TypeError("intent must be a TIAAuditIntent")
+        return self.persist_in_current_transaction(
+            intent.envelope, transition_key=intent.transition_key,
+        )
+
+    def assert_intent_in_current_transaction(
+        self, intent: TIAAuditIntent,
+    ) -> TIAAuditOutboxRecord:
+        """Prove an earlier ledger transition committed its exact source intent."""
+        if not isinstance(intent, TIAAuditIntent):
+            raise TypeError("intent must be a TIAAuditIntent")
+        if self._connection.info.transaction_status == 0:
+            raise RuntimeError("assert_intent_in_current_transaction requires an active transaction")
+        key_hash, event_id, _ = self._validate_intent(
+            intent.envelope, intent.transition_key,
+        )
+        row = self._connection.execute(
+            f"""SELECT {self._COLUMNS} FROM tia_tool_audit_outbox
+                WHERE transition_key_sha256=%s FOR UPDATE""",
+            (key_hash,),
+        ).fetchone()
+        if row is None:
+            raise TIAAuditOutboxConflict("expected source intent is absent from the invocation transaction")
+        record = self._record_from_row(row)
+        if (
+            record.outbox_id != event_id
+            or record.envelope.identity != intent.envelope.identity
+            or record.envelope.canonical_immutable_content()
+                != intent.envelope.canonical_immutable_content()
+        ):
+            raise TIAAuditOutboxConflict("persisted source intent does not match the exact semantic transition")
+        return record
+
+    @staticmethod
+    def intent_matches_record(
+        intent: TIAAuditIntent, record: TIAAuditOutboxRecord | None,
+    ) -> bool:
+        return bool(
+            record is not None
+            and record.outbox_id == intent.envelope.source_event_id
+            and record.envelope.identity == intent.envelope.identity
+            and record.envelope.canonical_immutable_content()
+                == intent.envelope.canonical_immutable_content()
+        )
 
     def record(
         self,

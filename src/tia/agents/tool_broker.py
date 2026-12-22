@@ -607,7 +607,7 @@ class ToolBroker:
                 not_executed_intent = (
                     build_tia_tool_audit_intent(
                         context, spec, tool_ref=tool_ref, idempotency_key=idempotency_key,
-                        outcome="not_executed_before_provider", approval_ref=approval_ref,
+                        outcome="not_executed_stale_lease", approval_ref=approval_ref,
                     ) if self.typed_audit_relay is not None else None
                 )
                 transition_args = {"audit_intent": not_executed_intent} if not_executed_intent is not None else {}
@@ -662,17 +662,17 @@ class ToolBroker:
                             **audit_event, outcome="not_executed_before_provider",
                         )
                     except Exception as audit_error:
-                    try:
-                        _logger.error(
+                        try:
+                            _logger.error(
                             "TIA pre-provider denial terminal audit append was not acknowledged",
                             extra={
                                 "failure_code": "tia_pre_provider_denial_audit_append_failed",
                                 "failure_type": type(audit_error).__name__,
-                            },
-                        )
-                    except Exception:
-                        pass
-                    # Keep the caller-visible denial; the ledger remains
+                                },
+                            )
+                        except Exception:
+                            pass
+                        # Keep the caller-visible denial; the ledger remains
                     # non-replayable and the audit delivery gap stays explicit.
                     raise invocation_error from None
                 raise
@@ -762,6 +762,8 @@ class ToolBroker:
                 ) from None
             raise
 
+        if completed_intent is not None:
+            self._deliver_typed_audit_intent(completed_intent)
         if self.typed_audit_relay is None:
             try:
                 await self.audit_sink.record_attempt(**audit_event, outcome="completed")

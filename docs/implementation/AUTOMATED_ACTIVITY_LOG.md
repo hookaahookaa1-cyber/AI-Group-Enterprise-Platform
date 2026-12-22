@@ -7677,3 +7677,14 @@
 - `a0dd9e1f7ea6` feat(tia): persist root-authorized epoch transitions in checkpoint CAS (#1978)
 
 <!-- activity-event:push:a0dd9e1f7ea60171067032b465f53c44eb4b3384 -->
+
+## 2026-12-22T17:41:53.779Z — PR #1978 closed: feat(tia): persist root-authorized epoch transitions in checkpoint CAS
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: d89179b0baf792b834f32f82881ffcea6375b269
+- Base: main
+- Merged: true
+- Merge commit: a0dd9e1f7ea60171067032b465f53c44eb4b3384
+
+<!-- activity-event:pull_request:closed:5982488473:d89179b0baf792b834f32f82881ffcea6375b269 -->

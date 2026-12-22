@@ -6694,3 +6694,14 @@
 - `8ee29d001262` docs(tia): record merged full witness history verifier
 
 <!-- activity-event:push:8ee29d00126227d22004d6d35a233363ff08eb52 -->
+
+## 2026-12-22T15:25:49.838Z — PR #1967 opened: docs(tia): record EC-08 full witness history verification
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 8ee29d00126227d22004d6d35a233363ff08eb52
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5979602744:8ee29d00126227d22004d6d35a233363ff08eb52 -->

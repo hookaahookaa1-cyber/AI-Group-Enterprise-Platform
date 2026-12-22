@@ -3105,3 +3105,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5965536619:2e8e73bce0c2d683c10ff115950fb4b77d3293a4 -->
+
+## 2026-12-22T02:13:49.968Z — Push to refs/heads/feat/tia-foundation-worker-actor-provenance: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `2e8e73bce0c2` test(tia): preserve role-only actor provenance as unknown
+
+<!-- activity-event:push:2e8e73bce0c2d683c10ff115950fb4b77d3293a4 -->

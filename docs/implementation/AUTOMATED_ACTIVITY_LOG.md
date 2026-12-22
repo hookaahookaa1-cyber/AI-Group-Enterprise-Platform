@@ -6405,3 +6405,14 @@
 - `884c9b0eacf4` test(tia): exercise transaction-capability validation after cursor check
 
 <!-- activity-event:push:884c9b0eacf4401e43a3bfcc2a7924c615806153 -->
+
+## 2026-12-22T14:30:14.349Z — PR #1964 synchronize: fix(tia): enforce exact D05 policy in witness coordinator
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 884c9b0eacf4401e43a3bfcc2a7924c615806153
+- Base: main
+- Merged: false
+- Merge commit: 430c93ae9e2d4f5c46a0481ada9a73c2d73dc61c
+
+<!-- activity-event:pull_request:synchronize:5978345353:884c9b0eacf4401e43a3bfcc2a7924c615806153 -->

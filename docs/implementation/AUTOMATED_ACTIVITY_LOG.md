@@ -6902,3 +6902,14 @@
 - `a2c729b7d562` docs(tia): specify signed witness history verifier
 
 <!-- activity-event:push:a2c729b7d5623cc8c425686268cb9729822d56fa -->
+
+## 2026-12-22T15:35:58.283Z — PR #1969 opened: feat(tia): verify signed EC-08 witness history manifests
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: a2c729b7d5623cc8c425686268cb9729822d56fa
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5979817288:a2c729b7d5623cc8c425686268cb9729822d56fa -->

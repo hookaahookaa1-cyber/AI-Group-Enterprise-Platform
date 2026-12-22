@@ -6294,3 +6294,14 @@
 - `2b3e02b9ca65` docs(tia): finalize witness contract handover and checkpoint
 
 <!-- activity-event:push:2b3e02b9ca659527c1bfbc7ced0ebd63163225aa -->
+
+## 2026-12-22T14:27:07.477Z — PR #1963 opened: docs(tia): finalize EC-08 witness contract handover
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 2b3e02b9ca659527c1bfbc7ced0ebd63163225aa
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5978298299:2b3e02b9ca659527c1bfbc7ced0ebd63163225aa -->

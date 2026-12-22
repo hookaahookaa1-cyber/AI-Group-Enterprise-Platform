@@ -153,3 +153,21 @@ The source-grounded candidate is recorded in `D02_EC08_TIA_IMMUTABLE_ENVELOPE_PR
 
 This is an internal candidate, not D04/D05/ Foundation/Architecture-Security acceptance. No code/schema/runtime changes. Remaining: actor provenance, exact scope proof, reference grammar/bounds/lifecycle, same-store migration/API, transaction ownership, exact primary lookup and completeness/failure-domain acceptance.
 
+
+
+## 11. Foundation same-table typed migration compatibility — 22 December 2026
+
+The Foundation migration analysis is recorded in `D02_EC08_FOUNDATION_AUDIT_EVENTS_COMPATIBILITY_MIGRATION_DESIGN_2026-12-22.md`.
+
+The current `group_foundation.audit_events` v1 migration verifies an exact ten-column schema. The shared PostgreSQL migration runner re-verifies every applied migration on later `apply()`/`verify()`, and the recorded v1 checksum cannot be changed. Therefore, adding typed columns under the old migration component would break future verification; rewriting v1 would break migration history.
+
+Preferred internal direction:
+- retain the existing authoritative `audit_events` table and legacy columns;
+- add typed columns through a **new migration-component identity**, leaving the old v1 history/checksum untouched;
+- store source namespace, source event ID, schema version and full canonical immutable bytes on the same audit row;
+- retain legacy rows unchanged without fabricated backfill;
+- keep the legacy global `event_id` as a stable compatibility key, with the source pair and full immutable content authoritative;
+- do not create a parallel Foundation audit event table.
+
+This is not Foundation/Architecture-Security acceptance or schema authorization. The legacy consumer/export census (especially `reason`), exact identity uniqueness, transaction ownership, primary read-back/completeness, restore/failover, D04/D05 fields and production gates remain open. No code/schema/runtime changes.
+

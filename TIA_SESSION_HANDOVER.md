@@ -1515,14 +1515,13 @@ Latest verified merged code baseline: `3f1233d20267d8c1b3368e90b2cf999f666d24e6`
 
 ### Next implementation package
 
-1. Reconcile the candidate immutable-envelope projection in `D02_EC08_TIA_IMMUTABLE_ENVELOPE_PROJECTION_2026-12-22.md` with D04's conditional field minimization and D05's actor/effect/scope/witness conditions.
-2. Close the actor provenance gap: the current execution context carries worker/role and a verification flag, but not a separately typed Foundation principal/employee provenance receipt. Preserve role-only as UNKNOWN / NOT_PROVABLE.
-3. Close the exact-scope provenance gap without widening the D04-approved opaque source value or inferring ancestry; any historical scope proof must be separately trusted and versioned.
-4. Reconcile the Foundation same-store additive migration/compatibility contract, including collision-safe source namespace identity, full canonical immutable content, legacy readers and exact primary lookup.
-5. Only after D04/D05 and Foundation/Architecture-Security acceptance, implement the source intent/outbox, PostgreSQL `FoundationAuditAppendPort` adapter and ToolBroker sink migration together with exact-head PostgreSQL ambiguity/restart tests.
-6. Keep the accepted Owner-only interim operations and cached READ_ONLY Option A as policy inputs; do not change runtime behavior until the typed contract is accepted.
+1. Complete D04/D05 acceptance of the candidate immutable-envelope fields and the remaining worker/principal/employee/role and exact-scope provenance proof gaps.
+2. Use `D02_EC08_FOUNDATION_AUDIT_EVENTS_COMPATIBILITY_MIGRATION_DESIGN_2026-12-22.md` for the Foundation schema path: preserve the existing `audit_events` table, add typed columns under a new migration-component identity, retain the old v1 history/checksum unchanged, and avoid a parallel Foundation event table.
+3. Complete the legacy reader/writer/export inventory and prove that the typed row's legacy projection (especially `reason`) is compatible before schema work.
+4. After D04/D05 and Foundation/Architecture-Security acceptance, implement the source intent/outbox, the shared PostgreSQL `FoundationAuditAppendPort` adapter and ToolBroker sink migration with exact-head PostgreSQL append/commit-ambiguity/restart tests.
+5. Keep accepted Owner-only interim operations and cached READ_ONLY Option A as policy inputs; do not change runtime behavior until the typed contract is accepted.
 
-Latest verified code baseline remains PR #1932 merge `560e4418d048f5dcf3562367fa5656821fda60a8`; latest documentation design baseline is PR #1937 merge `7a4878d12a5bb4e7eea09bba2084173c18cc6c7f`. W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 and TIA Production #455 OPEN / GATED; Full PostgreSQL Agent Runtime NON-ACTIVATABLE.
+Latest verified code baseline remains PR #1932 merge `560e4418d048f5dcf3562367fa5656821fda60a8`; latest documentation design baseline is PR #1938 merge `23fd6e7083eb14cd569cf986f12814470186f886`. W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 and TIA Production #455 OPEN / GATED; Full PostgreSQL Agent Runtime NON-ACTIVATABLE.
 
 
 ## 75. PR #1936 and EC-08 source-transition identity design — 22 December 2026
@@ -1545,4 +1544,15 @@ Latest verified code baseline remains PR #1932 merge `560e4418d048f5dcf3562367fa
 - D05 remains conditional: policy-bound worker identity needs a typed Foundation principal/employee provenance receipt not currently carried by `AgentExecutionContext`; role-only actor remains UNKNOWN / NOT_PROVABLE. Exact scope ancestry also remains UNKNOWN / NOT_PROVABLE absent a trusted historical proof.
 - Foundation direction remains one authoritative `audit_events` store with additive compatibility migration only after acceptance; no parallel Foundation audit table.
 - No code/schema/runtime changes or D04/D05/Foundation/Architecture-Security acceptance are claimed. Next: reconcile the candidate fields and close the identity/scope proof gaps before implementation.
+
+
+
+## 77. Foundation audit_events typed compatibility migration analysis — 22 December 2026
+
+- Added `D02_EC08_FOUNDATION_AUDIT_EVENTS_COMPATIBILITY_MIGRATION_DESIGN_2026-12-22.md` after inspecting the actual PostgreSQL migration runner and Foundation audit migration.
+- Critical constraint: existing `group_foundation.audit_events` v1 verifies exactly ten columns; the migration runner re-verifies applied migrations on every later `apply()` and `verify()`, and applied checksums are immutable. Adding columns under that old component would make later verification fail; editing v1 would cause a checksum mismatch.
+- Preferred direction: preserve the same `audit_events` table and legacy columns, but introduce a new migration-component identity for the expanded typed schema. Update the Foundation store to use that component; retain the old migration history untouched. No parallel Foundation audit table.
+- Candidate typed columns: nullable `source_system`, `source_event_id`, `schema_version`, and full canonical `immutable_content BYTEA`, with all-or-none typed-field constraint and unique source identity pair. Legacy rows remain unchanged/unbackfilled.
+- Keep the legacy global `event_id` as a stable compatibility key derived from the namespaced identity pair; the source pair and full canonical bytes remain authoritative. Exact lookup stays primary-only and full-content.
+- This is a technical design only. Legacy reader/export compatibility (especially `reason`), D04/D05 fields, Foundation/Architecture-Security schema/UoW/restore acceptance and all production gates remain open. No code/schema changes.
 

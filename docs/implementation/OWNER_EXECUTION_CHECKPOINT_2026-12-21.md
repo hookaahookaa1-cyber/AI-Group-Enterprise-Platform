@@ -1013,3 +1013,13 @@ Statuses unchanged: W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 a
 - Foundation direction: additive compatibility migration to the same authoritative `audit_events` store only after acceptance; no parallel Foundation audit table.
 - No code/schema/runtime change or cross-domain acceptance is claimed. Next: resolve D04/D05 field acceptance and Foundation same-store API/migration contract before implementation.
 
+
+
+## 18. Foundation audit_events typed compatibility migration design — 22 December 2026
+
+- Added `D02_EC08_FOUNDATION_AUDIT_EVENTS_COMPATIBILITY_MIGRATION_DESIGN_2026-12-22.md`.
+- Source review found the old `group_foundation.audit_events` migration v1 verifies exactly ten columns, and `PostgresSchemaMigrationRunner` re-verifies applied migrations on every subsequent apply/verify. Its stored checksum is immutable; simply adding columns or editing v1 would break future verification/history.
+- Preferred design: retain the same `audit_events` table and legacy columns; use a new migration-component identity to add nullable source namespace/event ID/schema version/full canonical immutable bytes, preserve old migration history, and update the store constructor to use the new component. No parallel Foundation audit table.
+- Legacy rows remain unchanged and are not backfilled with invented identities. Typed rows keep the source identity pair and full canonical content; the legacy event_id is a stable compatibility key.
+- This is a design direction only. Legacy reader/export compatibility, `reason` behavior, D04/D05 field acceptance, Foundation/Architecture-Security transaction/read-back/restore acceptance remain open. No code/schema/runtime change.
+

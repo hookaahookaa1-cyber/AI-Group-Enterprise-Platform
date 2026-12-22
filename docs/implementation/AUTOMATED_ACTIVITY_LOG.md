@@ -2184,3 +2184,11 @@
 - `b3a52568a9be` test(tia): stop masking model guard interface mismatch
 
 <!-- activity-event:push:b3a52568a9be40e535686cff3185dce16f9fac6f -->
+
+## 2026-12-22T01:43:45.181Z — Push to refs/heads/fix/tia-postgres-recovery-store-dependencies: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `93d0da4c73b0` docs(tia): clarify distinct reconciliation persistence ports
+
+<!-- activity-event:push:93d0da4c73b0904b1741e3d2171e556f98aa9765 -->

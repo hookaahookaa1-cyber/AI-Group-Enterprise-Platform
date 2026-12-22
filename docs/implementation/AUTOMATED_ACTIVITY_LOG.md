@@ -7169,3 +7169,11 @@
 - `73bd050f1298` docs(tia): specify monotonic trusted checkpoint CAS
 
 <!-- activity-event:push:73bd050f12980fbae2e7cbb6f7d8477efb1130f1 -->
+
+## 2026-12-22T15:46:05.592Z — Push to refs/heads/feat/tia-monotonic-trusted-checkpoint-cas: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b93afa6d5162` fix(tia): require authenticated complete history before checkpoint advance
+
+<!-- activity-event:push:b93afa6d5162dfa346e87a94a0c53e0ad0872d93 -->

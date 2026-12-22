@@ -255,11 +255,14 @@ class TIAEC08SyntheticRestoreAnchorTests(unittest.TestCase):
 
     def test_cp22_stale_replica_read_cannot_establish_commit(self):
         candidate = self.current
-        stale = ReadBackModel(primary=candidate, replica=self.old)
+        stale = ReadBackModel(primary=self.old, replica=self.old)
         with self.assertRaisesRegex(RestoreUnknown, "non-primary"):
             stale.require_exact_primary_readback(candidate, source="replica")
         with self.assertRaisesRegex(RestoreUnknown, "does not match"):
             stale.require_exact_primary_readback(candidate, source="primary")
+
+        # Only an exact authoritative primary read-back may establish COMMITTED.
+        stale.primary = candidate
         self.assertEqual(stale.require_exact_primary_readback(candidate, source="primary"), candidate)
 
     def test_cp18_divergent_heads_are_quarantined_not_selected(self):

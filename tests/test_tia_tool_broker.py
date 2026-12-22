@@ -1745,7 +1745,8 @@ class ToolBrokerTests(unittest.TestCase):
                 return None
 
         class HeldRelay:
-            outbox = outbox
+            def __init__(self):
+                self.outbox = outbox
 
             def deliver_one(self, outbox_id):
                 return SimpleNamespace(
@@ -1788,7 +1789,8 @@ class ToolBrokerTests(unittest.TestCase):
                 return cached
 
         class TypedRelay:
-            outbox = outbox
+            def __init__(self):
+                self.outbox = outbox
 
             def deliver_one(self, outbox_id):
                 self.outbox_id = outbox_id

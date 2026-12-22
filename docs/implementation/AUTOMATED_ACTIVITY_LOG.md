@@ -8056,3 +8056,14 @@
 - `0484d81c4085` ci(tia): include synthetic restore anchor model tests
 
 <!-- activity-event:push:0484d81c4085c31d5f8373a4040bd860511c4afb -->
+
+## 2026-12-22T18:54:18.752Z — PR #1982 opened: test(tia): model fail-closed restore and anchor scenarios
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 0484d81c4085c31d5f8373a4040bd860511c4afb
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5983969020:0484d81c4085c31d5f8373a4040bd860511c4afb -->

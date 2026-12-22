@@ -4873,3 +4873,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5971520277:0bbe8c4dfd6a7d4dcecd77564af06e6c5441caa9 -->
+
+## 2026-12-22T08:47:17.314Z — Push to refs/heads/docs/tia-typed-toolbroker-relay-handover: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `d5bdb3cd942f` docs(tia): record accepted provenance and typed relay handover
+
+<!-- activity-event:push:d5bdb3cd942ffc04734dea95bd3963107638a50a -->

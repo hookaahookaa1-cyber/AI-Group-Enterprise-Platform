@@ -588,31 +588,58 @@ class ToolBroker:
                 secret_bytes = None
             if result.tool_id != spec.tool_id or result.output_contract != spec.output_contract:
                 raise ToolBrokerError("Tool adapter result does not match the declared output contract")
+            completed_intent = (
+                build_tia_tool_audit_intent(
+                    context, spec, tool_ref=tool_ref, idempotency_key=idempotency_key,
+                    outcome="completed", approval_ref=approval_ref,
+                ) if self.typed_audit_relay is not None else None
+            )
+            complete_args = {"audit_intent": completed_intent} if completed_intent is not None else {}
             self.invocation_ledger.complete(
                 task_id=context.task.task_id, tool_ref=tool_ref,
-                idempotency_key=idempotency_key, result=result,
+                idempotency_key=idempotency_key, result=result, **complete_args,
             )
+            if completed_intent is not None:
+                self._deliver_typed_audit_intent(completed_intent)
         except Exception as invocation_error:
             from ai_group_platform.provider_execution import ProviderInvocationNotStarted
             if isinstance(invocation_error, ToolLeaseFenceRejected):
-                self.invocation_ledger.mark_not_executed(
-                    task_id=context.task.task_id, tool_ref=tool_ref, idempotency_key=idempotency_key,
+                not_executed_intent = (
+                    build_tia_tool_audit_intent(
+                        context, spec, tool_ref=tool_ref, idempotency_key=idempotency_key,
+                        outcome="not_executed_before_provider", approval_ref=approval_ref,
+                    ) if self.typed_audit_relay is not None else None
                 )
-                try:
-                    await self.audit_sink.record_attempt(**audit_event, outcome="not_executed_stale_lease")
-                except Exception as audit_exc:
-                    raise ToolBrokerError(
-                        "Stale task lease prevented adapter entry, but terminal audit delivery is pending"
-                    ) from audit_exc
+                transition_args = {"audit_intent": not_executed_intent} if not_executed_intent is not None else {}
+                self.invocation_ledger.mark_not_executed(
+                    task_id=context.task.task_id, tool_ref=tool_ref,
+                    idempotency_key=idempotency_key, **transition_args,
+                )
+                if not_executed_intent is not None:
+                    self._deliver_typed_audit_intent(not_executed_intent)
+                else:
+                    try:
+                        await self.audit_sink.record_attempt(**audit_event, outcome="not_executed_stale_lease")
+                    except Exception as audit_exc:
+                        raise ToolBrokerError(
+                            "Stale task lease prevented adapter entry, but terminal audit delivery is pending"
+                        ) from audit_exc
                 raise
             if isinstance(invocation_error, ToolAdapterNotStarted):
                 # The trusted gateway proves it rejected the operation before
                 # the provider adapter was entered. Keep the caller's denial
                 # even if ledger/audit bookkeeping also fails.
                 try:
+                    not_executed_intent = (
+                        build_tia_tool_audit_intent(
+                            context, spec, tool_ref=tool_ref, idempotency_key=idempotency_key,
+                            outcome="not_executed_before_provider", approval_ref=approval_ref,
+                        ) if self.typed_audit_relay is not None else None
+                    )
+                    transition_args = {"audit_intent": not_executed_intent} if not_executed_intent is not None else {}
                     self.invocation_ledger.mark_not_executed(
                         task_id=context.task.task_id, tool_ref=tool_ref,
-                        idempotency_key=idempotency_key,
+                        idempotency_key=idempotency_key, **transition_args,
                     )
                 except Exception as state_error:
                     try:
@@ -627,11 +654,14 @@ class ToolBroker:
                         pass
                     # The existing started claim is still non-replayable.
                     raise invocation_error from None
-                try:
-                    await self.audit_sink.record_attempt(
-                        **audit_event, outcome="not_executed_before_provider",
-                    )
-                except Exception as audit_error:
+                if self.typed_audit_relay is not None:
+                    self._deliver_typed_audit_intent(not_executed_intent)
+                else:
+                    try:
+                        await self.audit_sink.record_attempt(
+                            **audit_event, outcome="not_executed_before_provider",
+                        )
+                    except Exception as audit_error:
                     try:
                         _logger.error(
                             "TIA pre-provider denial terminal audit append was not acknowledged",
@@ -647,17 +677,38 @@ class ToolBroker:
                     raise invocation_error from None
                 raise
             if isinstance(invocation_error, ProviderInvocationNotStarted):
-                self.invocation_ledger.mark_not_executed(task_id=context.task.task_id,tool_ref=tool_ref,idempotency_key=idempotency_key)
-                try:
-                    await self.audit_sink.record_attempt(**audit_event,outcome="not_executed_before_provider")
-                except Exception as audit_exc:
-                    raise ToolBrokerError("Provider was not invoked and usage was released, but terminal audit delivery is pending") from audit_exc
+                not_executed_intent = (
+                    build_tia_tool_audit_intent(
+                        context, spec, tool_ref=tool_ref, idempotency_key=idempotency_key,
+                        outcome="not_executed_before_provider", approval_ref=approval_ref,
+                    ) if self.typed_audit_relay is not None else None
+                )
+                transition_args = {"audit_intent": not_executed_intent} if not_executed_intent is not None else {}
+                self.invocation_ledger.mark_not_executed(
+                    task_id=context.task.task_id, tool_ref=tool_ref,
+                    idempotency_key=idempotency_key, **transition_args,
+                )
+                if not_executed_intent is not None:
+                    self._deliver_typed_audit_intent(not_executed_intent)
+                else:
+                    try:
+                        await self.audit_sink.record_attempt(**audit_event,outcome="not_executed_before_provider")
+                    except Exception as audit_exc:
+                        raise ToolBrokerError("Provider was not invoked and usage was released, but terminal audit delivery is pending") from audit_exc
                 raise
             # Once an adapter was entered, even a read-only request may have
             # incurred provider usage or an ambiguous remote outcome. Never
             # release its claim for automatic replay.
+            unknown_intent = (
+                build_tia_tool_audit_intent(
+                    context, spec, tool_ref=tool_ref, idempotency_key=idempotency_key,
+                    outcome="outcome_unknown", approval_ref=approval_ref,
+                ) if self.typed_audit_relay is not None else None
+            )
+            unknown_args = {"audit_intent": unknown_intent} if unknown_intent is not None else {}
             unknown_transition = self.invocation_ledger.mark_unknown(
-                task_id=context.task.task_id, tool_ref=tool_ref, idempotency_key=idempotency_key,
+                task_id=context.task.task_id, tool_ref=tool_ref,
+                idempotency_key=idempotency_key, **unknown_args,
             )
             if unknown_transition is not UnknownTransitionResult.TRANSITIONED:
                 # An already-UNKNOWN row proves state, not whether a prior
@@ -687,14 +738,21 @@ class ToolBroker:
             else:
                 hook_status = "NOT_CONFIGURED"
 
-            try:
-                await self.audit_sink.record_attempt(
-                    **audit_event, outcome="outcome_unknown",
-                )
-                audit_status = "ACKNOWLEDGED"
-            except Exception:
-                # The legacy sink has no typed commit receipt or exact read-back.
-                audit_status = "UNRESOLVED"
+            if unknown_intent is not None:
+                try:
+                    self._deliver_typed_audit_intent(unknown_intent)
+                    audit_status = "ACKNOWLEDGED"
+                except Exception:
+                    audit_status = "UNRESOLVED"
+            else:
+                try:
+                    await self.audit_sink.record_attempt(
+                        **audit_event, outcome="outcome_unknown",
+                    )
+                    audit_status = "ACKNOWLEDGED"
+                except Exception:
+                    # The legacy sink has no typed commit receipt or exact read-back.
+                    audit_status = "UNRESOLVED"
 
             if hook_status == "UNRESOLVED" or audit_status == "UNRESOLVED":
                 raise ToolBrokerError(
@@ -704,10 +762,11 @@ class ToolBroker:
                 ) from None
             raise
 
-        try:
-            await self.audit_sink.record_attempt(**audit_event, outcome="completed")
-        except Exception as exc:
-            raise ToolBrokerError(
-                "Tool result was committed but its final audit record failed; reconciliation is required"
-            ) from exc
+        if self.typed_audit_relay is None:
+            try:
+                await self.audit_sink.record_attempt(**audit_event, outcome="completed")
+            except Exception as exc:
+                raise ToolBrokerError(
+                    "Tool result was committed but its final audit record failed; reconciliation is required"
+                ) from exc
         return result

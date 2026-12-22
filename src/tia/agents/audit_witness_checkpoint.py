@@ -12,12 +12,16 @@ from datetime import datetime, timezone
 from typing import Protocol
 
 from .audit_witness_history import (
+    TIAWitnessHistoryManifest,
+    TIAWitnessHistoryPage,
+    TIAWitnessHistoryProofError,
     TIAWitnessTrustedCheckpoint,
-    VerifiedTIAWitnessHistory,
+    verify_history,
 )
 from .audit_witness_proof import (
     TIAProofDomain,
     TIAProofVerificationError,
+    ed25519_key_id,
     verify_record,
 )
 from .audit_witness_trust import (
@@ -206,23 +210,35 @@ class TIAWitnessCheckpointCoordinator:
         self,
         expected: TIAWitnessTrustedCheckpoint,
         candidate: TIAWitnessCheckpointAttestation,
-        history: VerifiedTIAWitnessHistory,
-    ) -> None:
+        manifest: TIAWitnessHistoryManifest,
+        pages: tuple[TIAWitnessHistoryPage, ...],
+    ):
         _validate_attestation(candidate)
+        try:
+            history_key = resolve_delegated_key(
+                self.delegations, self.revocations, self.root_public_key,
+                expected_root_key_id=self.expected_root_key_id,
+                scope_ref=expected.scope_ref, stream_id=expected.stream_id,
+                epoch=expected.epoch, sequence=manifest.last_sequence,
+                purpose="tia-ec08-history-signing",
+            )
+            history = verify_history(
+                manifest, pages, history_key,
+                expected_signing_key_id=ed25519_key_id(history_key),
+                trusted_start=expected,
+            )
+            checkpoint_key = resolve_delegated_key(
+                self.delegations, self.revocations, self.root_public_key,
+                expected_root_key_id=self.expected_root_key_id,
+                scope_ref=candidate.scope_ref, stream_id=candidate.stream_id,
+                epoch=candidate.epoch, sequence=candidate.sequence,
+                purpose="tia-ec08-checkpoint-signing",
+            )
+            verify_record(checkpoint_key, candidate.body(), candidate.signature, TIAProofDomain.CHECKPOINT)
+        except (TIAWitnessTrustPolicyError, TIAWitnessHistoryProofError, TIAProofVerificationError) as exc:
+            raise TIAWitnessCheckpointConflict("TIA history/checkpoint signature or trust policy verification failed") from exc
         if (
-            not isinstance(history, VerifiedTIAWitnessHistory)
-            or history.authenticated is not True
-            or history.completeness_attested is not True
-        ):
-            raise TIAWitnessCheckpointConflict("checkpoint advancement requires authenticated complete TIA history proof")
-        if (
-            history.scope_ref != expected.scope_ref
-            or history.stream_id != expected.stream_id
-            or history.epoch != expected.epoch
-            or history.start_checkpoint_id != expected.checkpoint_id
-            or history.start_sequence != expected.sequence
-            or history.start_hash != expected.event_hash
-            or candidate.scope_ref != history.scope_ref
+            candidate.scope_ref != history.scope_ref
             or candidate.stream_id != history.stream_id
             or candidate.epoch != history.epoch
             or candidate.sequence != history.last_sequence
@@ -233,26 +249,17 @@ class TIAWitnessCheckpointCoordinator:
             or candidate.previous_hash != expected.event_hash
             or candidate.sequence <= expected.sequence
         ):
-            raise TIAWitnessCheckpointConflict("candidate does not extend exact verified TIA history/checkpoint")
-        try:
-            key = resolve_delegated_key(
-                self.delegations, self.revocations, self.root_public_key,
-                expected_root_key_id=self.expected_root_key_id,
-                scope_ref=candidate.scope_ref, stream_id=candidate.stream_id,
-                epoch=candidate.epoch, sequence=candidate.sequence,
-                purpose="tia-ec08-checkpoint-signing",
-            )
-            verify_record(key, candidate.body(), candidate.signature, TIAProofDomain.CHECKPOINT)
-        except (TIAWitnessTrustPolicyError, TIAProofVerificationError) as exc:
-            raise TIAWitnessCheckpointConflict("TIA checkpoint signature/trust policy verification failed") from exc
+            raise TIAWitnessCheckpointConflict("candidate does not extend exact signed TIA history/checkpoint")
+        return history
 
     def advance(
         self,
         expected: TIAWitnessTrustedCheckpoint,
         candidate: TIAWitnessCheckpointAttestation,
-        history: VerifiedTIAWitnessHistory,
+        manifest: TIAWitnessHistoryManifest,
+        pages: tuple[TIAWitnessHistoryPage, ...],
     ) -> TIAWitnessCheckpointAttestation:
-        self._verify_candidate(expected, candidate, history)
+        self._verify_candidate(expected, candidate, manifest, pages)
         try:
             current = self.store.read_checkpoint(expected.scope_ref, expected.stream_id)
         except Exception as exc:

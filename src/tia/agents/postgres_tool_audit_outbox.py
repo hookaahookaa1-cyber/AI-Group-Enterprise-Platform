@@ -20,6 +20,12 @@ from group_foundation.audit_contract import (
 
 
 TIA_TOOL_AUDIT_SOURCE_SYSTEM = "tia.tool_broker"
+TIA_TOOL_AUDIT_POLICY_CLASS_REFS = frozenset({
+    "D05-W1-FND061-001/FOUNDATION_ONLY/READ_ONLY",
+    "D05-W1-FND061-001/WITNESS_REQUIRED/INTERNAL_WRITE",
+    "D05-W1-FND061-001/WITNESS_REQUIRED/EXTERNAL_SIDE_EFFECT",
+    "D05-W1-FND061-001/UNKNOWN_NOT_PROVABLE/ROLE_ONLY",
+})
 TIA_TOOL_AUDIT_OUTCOMES = frozenset({
     "not_executed_destination_fence_unavailable",
     "not_executed_fence_unavailable",
@@ -144,6 +150,8 @@ class PostgreSQLTIAToolAuditOutbox:
             raise ValueError("producer_event_name must be the fixed TIA producer action")
         if envelope.outcome not in TIA_TOOL_AUDIT_OUTCOMES:
             raise ValueError("outcome is not one of the eight D02-selected semantic rows")
+        if envelope.policy_class_ref not in TIA_TOOL_AUDIT_POLICY_CLASS_REFS:
+            raise ValueError("policy_class_ref is not one of the exact D05 FND061 actor/effect dispositions")
         key_hash = transition_key_sha256(transition_key)
         expected_event_id = source_event_id_for_transition_key(transition_key)
         if envelope.source_event_id != expected_event_id:
@@ -532,11 +540,25 @@ class PostgreSQLTIAFoundationAuditOutboxRelay:
             return "ABSENT"
         return None
 
+    @staticmethod
+    def _witness_required(envelope: FoundationAuditEnvelopeV1) -> bool:
+        return bool(
+            isinstance(envelope.policy_class_ref, str)
+            and "/WITNESS_REQUIRED/" in envelope.policy_class_ref
+        )
+
     def _confirm_or_hold(
         self, record: TIAAuditOutboxRecord,
     ) -> TIAAuditOutboxRelayResult | None:
         lookup = self._read_exact(record.envelope)
         if lookup == "MATCH":
+            if self._witness_required(record.envelope):
+                # Foundation-only confirmation is insufficient for D05
+                # WITNESS_REQUIRED effects. Keep the same source intent pending.
+                return TIAAuditOutboxRelayResult(
+                    record.outbox_id, TIAAuditOutboxState.PENDING,
+                    "FOUNDATION_WITNESS_REQUIRED",
+                )
             expected_hash = hashlib.sha256(
                 record.envelope.canonical_immutable_content().encode("utf-8")
             ).hexdigest()
@@ -608,6 +630,11 @@ class PostgreSQLTIAFoundationAuditOutboxRelay:
                 )
 
             if receipt.disposition is AppendDisposition.COMMITTED:
+                if self._witness_required(record.envelope):
+                    return TIAAuditOutboxRelayResult(
+                        record.outbox_id, TIAAuditOutboxState.PENDING,
+                        "FOUNDATION_WITNESS_REQUIRED",
+                    )
                 delivered = self._outbox.mark_delivered(
                     outbox_id, foundation_content_sha256=expected_hash,
                 )

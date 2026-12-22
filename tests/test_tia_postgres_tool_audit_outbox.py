@@ -79,7 +79,7 @@ class PostgreSQLTIAToolAuditOutboxTests(unittest.TestCase):
             outcome=event_class,
             occurred_at="2026-12-22T02:00:00+00:00",
             correlation_id="attempt:ATTEMPT-1",
-            policy_class_ref="D05:READ_ONLY",
+            policy_class_ref="D05-W1-FND061-001/FOUNDATION_ONLY/READ_ONLY",
             provenance_refs=(
                 "task:TASK-1",
                 "tool:TOOL-1",
@@ -176,6 +176,12 @@ class PostgreSQLTIAToolAuditOutboxTests(unittest.TestCase):
                 self.outbox.record(
                     self.envelope(key, event_class), transition_key=key,
                 )
+
+    def test_unrecognized_d05_policy_reference_is_rejected(self):
+        key = "policy|TASK-1|TOOL-1|IDEMPOTENCY-1"
+        event = replace(self.envelope(key), policy_class_ref="D05:UNRECOGNIZED")
+        with self.assertRaisesRegex(ValueError, "exact D05 FND061"):
+            self.outbox.record(event, transition_key=key)
 
     def test_wrong_source_event_id_or_event_name_is_rejected(self):
         key = "started|TASK-1|TOOL-1|IDEMPOTENCY-1"
@@ -288,6 +294,52 @@ class PostgreSQLTIAToolAuditOutboxTests(unittest.TestCase):
         finally:
             second_connection.rollback()
             second_connection.close()
+
+    def test_foundation_commit_does_not_acknowledge_d05_witness_required_event(self):
+        key = "internal_write|TASK-WITNESS|TOOL-1|IDEMPOTENCY-1"
+        event = replace(
+            self.envelope(key),
+            policy_class_ref="D05-W1-FND061-001/WITNESS_REQUIRED/INTERNAL_WRITE",
+        )
+        record = self.outbox.record(event, transition_key=key)
+
+        class FoundationOnlyPort:
+            def __init__(self):
+                self.stored = None
+                self.append_calls = 0
+
+            def read_exact(self, expected):
+                if self.stored is None:
+                    return ExactEventLookupResult(
+                        expected.identity, ExactEventDisposition.NOT_FOUND_COMPLETE,
+                    )
+                return ExactEventLookupResult(
+                    expected.identity, ExactEventDisposition.FOUND_MATCH, self.stored,
+                )
+
+            def append(self, envelope):
+                self.append_calls += 1
+                self.stored = envelope
+                return FoundationAuditAppendReceipt.for_envelope(
+                    envelope, AppendDisposition.COMMITTED,
+                )
+
+        port = FoundationOnlyPort()
+        relay = PostgreSQLTIAFoundationAuditOutboxRelay(self.outbox, port)
+        result = relay.deliver_one(record.outbox_id)
+        self.assertEqual(result.delivery_state, TIAAuditOutboxState.PENDING)
+        self.assertEqual(result.hold_code, "FOUNDATION_WITNESS_REQUIRED")
+        self.assertEqual(port.append_calls, 1)
+        self.assertEqual(
+            self.outbox.get(record.outbox_id).delivery_state,
+            TIAAuditOutboxState.PENDING,
+        )
+        # Exact Foundation match on a later pass still cannot substitute for
+        # the independent witness receipt required by the D05 disposition.
+        again = relay.deliver_one(record.outbox_id)
+        self.assertEqual(again.delivery_state, TIAAuditOutboxState.PENDING)
+        self.assertEqual(again.hold_code, "FOUNDATION_WITNESS_REQUIRED")
+        self.assertEqual(port.append_calls, 1)
 
     def test_relay_requires_authoritative_exact_readback_port(self):
         class AppendOnlyPort:

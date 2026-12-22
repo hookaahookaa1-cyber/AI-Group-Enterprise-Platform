@@ -23,7 +23,7 @@ class TIAAuditIntentFactoryTests(unittest.TestCase):
             worker_identity_verified=False,
             actor_provenance=None,
         )
-        self.spec = SimpleNamespace(tool_id="tool.search")
+        self.spec = SimpleNamespace(tool_id="tool.search", effect="read_only")
 
     def test_builds_bounded_minimized_role_provenance(self):
         intent = build_tia_tool_audit_intent(
@@ -50,6 +50,7 @@ class TIAAuditIntentFactoryTests(unittest.TestCase):
             principal_id="PRINCIPAL-1", employee_id="WORKER-1",
             worker_id="WORKER-1", role_id="ROLE-1", scope=self.scope,
         )
+        self.context.task.execution_policy = SimpleNamespace()
         self.context.worker_id = "WORKER-1"
         self.context.worker_identity_verified = True
         self.context.actor_provenance = actor
@@ -80,6 +81,60 @@ class TIAAuditIntentFactoryTests(unittest.TestCase):
             idempotency_key="KEY-1", outcome="started",
         )
         self.assertIn("attempt_id:ATTEMPT-1", intent.envelope.provenance_refs)
+
+    def test_policy_bound_read_only_maps_to_foundation_only(self):
+        self.context.task.execution_policy = SimpleNamespace()
+        self.context.worker_id = "WORKER-1"
+        self.context.attempt_id = "ATTEMPT-1"
+        self.context.worker_identity_verified = True
+        self.context.actor_provenance = SimpleNamespace(
+            principal_id="PRINCIPAL-1", employee_id="WORKER-1",
+            worker_id="WORKER-1", role_id="ROLE-1", scope=self.scope,
+        )
+        intent = build_tia_tool_audit_intent(
+            self.context, self.spec, tool_ref="tool.search|input.v1|output.v1",
+            idempotency_key="KEY-1", outcome="started",
+        )
+        self.assertEqual(
+            intent.envelope.policy_class_ref,
+            "D05-W1-FND061-001/FOUNDATION_ONLY/READ_ONLY",
+        )
+
+    def test_policy_bound_internal_and_external_effects_require_witness(self):
+        self.context.task.execution_policy = SimpleNamespace()
+        self.context.worker_id = "WORKER-1"
+        self.context.attempt_id = "ATTEMPT-1"
+        self.context.worker_identity_verified = True
+        self.context.actor_provenance = SimpleNamespace(
+            principal_id="PRINCIPAL-1", employee_id="WORKER-1",
+            worker_id="WORKER-1", role_id="ROLE-1", scope=self.scope,
+        )
+        for effect, expected in (
+            ("internal_write", "D05-W1-FND061-001/WITNESS_REQUIRED/INTERNAL_WRITE"),
+            ("external_side_effect", "D05-W1-FND061-001/WITNESS_REQUIRED/EXTERNAL_SIDE_EFFECT"),
+        ):
+            self.spec.effect = effect
+            intent = build_tia_tool_audit_intent(
+                self.context, self.spec, tool_ref="tool.search|input.v1|output.v1",
+                idempotency_key="KEY-1", outcome="started",
+            )
+            self.assertEqual(intent.envelope.policy_class_ref, expected)
+
+    def test_role_only_actor_remains_unknown_for_every_effect(self):
+        self.context.task.execution_policy = None
+        self.context.worker_id = None
+        self.context.attempt_id = None
+        self.context.worker_identity_verified = False
+        self.context.actor_provenance = None
+        self.spec.effect = "external_side_effect"
+        intent = build_tia_tool_audit_intent(
+            self.context, self.spec, tool_ref="tool.search|input.v1|output.v1",
+            idempotency_key="KEY-1", outcome="started",
+        )
+        self.assertEqual(
+            intent.envelope.policy_class_ref,
+            "D05-W1-FND061-001/UNKNOWN_NOT_PROVABLE/ROLE_ONLY",
+        )
 
     def test_replay_observations_have_distinct_stable_source_identity(self):
         kwargs = dict(

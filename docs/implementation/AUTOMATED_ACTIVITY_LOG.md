@@ -6594,3 +6594,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5979531041:55b57caed8ce73d0a55593f9ce82cb1f590e8b89 -->
+
+## 2026-12-22T15:23:39.744Z — Push to refs/heads/feat/tia-witness-history-integrity-verifier: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `08f4b73ec27c` test(tia): verify prepared tail without conflating recovery
+
+<!-- activity-event:push:08f4b73ec27cc487b319c5a514f157420a73e729 -->

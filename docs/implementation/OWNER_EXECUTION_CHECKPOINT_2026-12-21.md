@@ -1112,3 +1112,12 @@ Statuses unchanged: W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 a
 - Exact-head workflows passed: TIA PostgreSQL Persistence Conformance, TIA Agent Runtime, Final Enterprise Batch Acceptance, DB2-L AST Census, W1 D05 AST Census and Project Activity Ledger.
 - Not proven: live Foundation primary read-back/complete-absence behavior, independent witness durability, Foundation transaction ownership/restore/failover, or production composition. The typed test port is not a live Foundation adapter. Runtime remains `NON_ACTIVATABLE`.
 - Next: close the real Foundation append/read-back adapter contract and failure-domain evidence, then prove witness-required path separately; keep Owner-only operational boundary and Option A provenance unchanged.
+
+
+
+## 27. Real PostgreSQL Foundation store full ToolBroker journey — 22 December 2026
+
+- PR #1958 merged as `57a70944804e02af7205fd2d916d95f1c24acfc8`.
+- Added an isolated-schema PostgreSQL end-to-end test using the real `PostgreSQLFoundationAuditStore`, not only a deterministic fake port. TIA start and completed audit intents are both delivered and independently read back as exact matches; the Discovery Candidate destination and invocation complete.
+- Exact-head TIA PostgreSQL Persistence Conformance, Final Enterprise Batch Acceptance, DB2-L AST Census and Project Activity Ledger passed.
+- This establishes the typed Foundation store contract against disposable PostgreSQL in CI. It does not establish independent failure domains, production service deployment, restore/failover or witness durability.

@@ -498,6 +498,10 @@ class PostgreSQLTIAFoundationAuditOutboxRelay:
         self._outbox = outbox
         self._foundation = foundation_append_port
 
+    @property
+    def outbox(self):
+        return self._outbox
+
     def deliver_one(self, outbox_id: str) -> TIAAuditOutboxRelayResult:
         with self._outbox.delivery_lock(outbox_id) as acquired:
             record = self._outbox.get(outbox_id)

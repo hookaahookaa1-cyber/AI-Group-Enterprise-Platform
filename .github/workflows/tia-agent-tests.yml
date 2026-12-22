@@ -12,6 +12,7 @@ on:
       - "tests/test_tia_audit_witness_proof.py"
       - "tests/test_tia_audit_witness_history.py"
       - "tests/test_tia_audit_witness_trust.py"
+      - "tests/test_tia_audit_witness_checkpoint.py"
       - "tests/test_tia_postgres_tool_broker.py"
       - "tests/test_tia_foundation_authorizer.py"
       - "tests/test_tia_foundation_incident_projection_invoker.py"
@@ -56,6 +57,7 @@ jobs:
             tests.test_tia_audit_witness_proof \
             tests.test_tia_audit_witness_history \
             tests.test_tia_audit_witness_trust \
+            tests.test_tia_audit_witness_checkpoint \
             tests.test_tia_audit_witness \
             tests.test_tia_postgres_tool_broker \
             tests.test_tia_model_provider_registry \

@@ -1121,3 +1121,14 @@ Statuses unchanged: W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 a
 - Added an isolated-schema PostgreSQL end-to-end test using the real `PostgreSQLFoundationAuditStore`, not only a deterministic fake port. TIA start and completed audit intents are both delivered and independently read back as exact matches; the Discovery Candidate destination and invocation complete.
 - Exact-head TIA PostgreSQL Persistence Conformance, Final Enterprise Batch Acceptance, DB2-L AST Census and Project Activity Ledger passed.
 - This establishes the typed Foundation store contract against disposable PostgreSQL in CI. It does not establish independent failure domains, production service deployment, restore/failover or witness durability.
+
+
+
+## 28. D05 effect-class classification and witness-required gate — 22 December 2026
+
+- PR #1959 merged as `b17c94224add2ad1ebcb7b1edfaf4859ffaedae2`.
+- `policy_class_ref` now binds the exact D05 FND061 decision from trusted ToolSpec effect + authenticated worker provenance, with a finite four-value allowlist. Role-only actor remains `UNKNOWN_NOT_PROVABLE/ROLE_ONLY`.
+- Typed relay refuses to treat Foundation append/read-back as sufficient for `WITNESS_REQUIRED`; source row stays PENDING and ToolBroker blocks adapter entry. READ_ONLY remains Foundation-only.
+- Tests cover READ_ONLY, INTERNAL_WRITE, EXTERNAL_SIDE_EFFECT, role-only unknown, outbox policy allowlist, PostgreSQL internal-write blocking and real PostgreSQL Foundation READ_ONLY journey.
+- Exact-head workflows passed: TIA PostgreSQL Persistence Conformance, TIA Agent Runtime, Final Enterprise Batch Acceptance, W1 D05 AST Census, DB2-L AST Census and Project Activity Ledger.
+- Independent durable witness adapter, authenticated witness receipt, history completeness and anti-rollback remain unimplemented. No WITNESS_REQUIRED execution can proceed through the typed relay until that separate proof path exists.

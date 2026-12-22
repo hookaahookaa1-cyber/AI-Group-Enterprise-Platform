@@ -244,3 +244,12 @@ PR #1946 merged as `bb884f6a72a85b87111dd6e1015848a6786d839a`.
 - PR #1958 merged as `57a70944804e02af7205fd2d916d95f1c24acfc8`.
 - TIA ToolBroker source outbox now has a disposable PostgreSQL end-to-end test against the actual `PostgreSQLFoundationAuditStore` typed append/read-back implementation, using a separate isolated schema. Start and completed events both return exact-match read-back and the Discovery Candidate destination completes.
 - This strengthens adapter/contract integration evidence only. It does not prove independent failure-domain durability, a separately deployed Foundation service, witness durability, production backup/restore/failover or cross-domain EC-08 acceptance.
+
+
+
+## 14. D05 effect-class reference and witness gate evidence — 22 December 2026
+
+- PR #1959 merged as `b17c94224add2ad1ebcb7b1edfaf4859ffaedae2`.
+- TIA typed audit now records exact D05 FND061 effect disposition in a finite immutable policy reference derived from trusted ToolSpec and verified worker provenance.
+- READ_ONLY can be acknowledged after Foundation exact append/read-back. INTERNAL_WRITE and EXTERNAL_SIDE_EFFECT remain PENDING and ToolBroker blocks adapter entry until an independent witness receipt path is available. Role-only remains UNKNOWN / NOT_PROVABLE and is not counted as attributable-actor closure.
+- This is fail-closed policy enforcement, not witness implementation or cross-domain acceptance. Durable witness, authenticated receipt, complete-history proof, independent checkpoint custody, restore/failover and production operations remain open.

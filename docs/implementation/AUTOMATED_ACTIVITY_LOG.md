@@ -7458,3 +7458,11 @@
 - `993d3327a66b` test(tia): cover delegated key ID and unknown readback
 
 <!-- activity-event:push:993d3327a66b19c43b9a4c12ca14488289025ccc -->
+
+## 2026-12-22T17:37:01.581Z — Push to refs/heads/fix/tia-checkpoint-key-id-and-readback-unknown: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ce2d2bca93ac` test(tia): assert typed unknown checkpoint readback failure
+
+<!-- activity-event:push:ce2d2bca93ac7613e9de05b2fabb20310854475b -->

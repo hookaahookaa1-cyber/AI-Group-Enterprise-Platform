@@ -1,5 +1,5 @@
 name: TIA Agent Runtime Tests
-# Includes TIA EC-08 independent witness coordinator conformance coverage.
+# Includes TIA EC-08 checkpoint fault and synthetic restore/anchor model coverage.
 
 on:
   pull_request:

@@ -247,6 +247,7 @@ class PostgreSQLFoundationAuditStore:
         if not callable(getattr(connection, "execute", None)) or not hasattr(connection, "info"):
             raise TypeError("a caller-managed psycopg connection is required")
         self._connection = connection
+        self._staged_by_transaction: dict[str, dict[tuple[str, str], int]] = {}
         from ai_group_platform.postgres_schema_migrations import PostgresSchemaMigrationRunner
 
         runner = PostgresSchemaMigrationRunner(connection)
@@ -456,6 +457,309 @@ class PostgreSQLFoundationAuditStore:
                 return AuditAppendReceipt(AuditAppendStatus.CONFLICT, event_id, fingerprint, "EVENT_ID_CONTENT_CONFLICT")
             return AuditAppendReceipt(AuditAppendStatus.UNKNOWN, event_id, fingerprint, "COMMIT_OUTCOME_UNKNOWN")
 
+
+    @staticmethod
+    def _typed_legacy_event_id(identity: tuple[str, str]) -> str:
+        """Map the namespaced identity pair to the legacy globally unique event_id."""
+        source_system = identity[0].encode("utf-8")
+        source_event_id = identity[1].encode("utf-8")
+        framed = (
+            b"foundation-audit-identity:v1\\0"
+            + len(source_system).to_bytes(8, "big") + source_system
+            + len(source_event_id).to_bytes(8, "big") + source_event_id
+        )
+        return "fnd-audit:v1:" + hashlib.sha256(framed).hexdigest()
+
+    @staticmethod
+    def _decode_typed_envelope(content: bytes) -> FoundationAuditEnvelopeV1:
+        payload = json.loads(bytes(content).decode("utf-8"))
+        payload["provenance_refs"] = tuple(payload["provenance_refs"])
+        return FoundationAuditEnvelopeV1(**payload)
+
+    def current_transaction_ref(self) -> str:
+        """Return a reference bound to this connection and its active PostgreSQL transaction."""
+        if self._connection.info.transaction_status == 0:
+            raise RuntimeError("a caller-owned PostgreSQL transaction must already be active")
+        xid = self._connection.execute(
+            "SELECT pg_current_xact_id()::text"
+        ).fetchone()[0]
+        return f"pg-uow:{id(self._connection)}:{xid}"
+
+    def _lookup_typed_envelope_in_current_transaction(
+        self, expected: FoundationAuditEnvelopeV1,
+    ) -> ExactEventLookupResult:
+        if not isinstance(expected, FoundationAuditEnvelopeV1):
+            raise TypeError("expected must be a FoundationAuditEnvelopeV1")
+        try:
+            if self._connection.execute("SELECT pg_is_in_recovery()").fetchone()[0]:
+                return ExactEventLookupResult(
+                    expected.identity, ExactEventDisposition.UNKNOWN,
+                )
+            row = self._connection.execute(
+                """SELECT event_id, schema_version, immutable_content
+                   FROM audit_events
+                   WHERE source_system=%s AND source_event_id=%s""",
+                expected.identity,
+            ).fetchone()
+        except Exception:
+            return ExactEventLookupResult(
+                expected.identity, ExactEventDisposition.UNKNOWN,
+            )
+        if row is None:
+            # The constructor verifies the source-pair unique index. On the
+            # authoritative primary, this exact-key absence is complete.
+            return ExactEventLookupResult(
+                expected.identity, ExactEventDisposition.NOT_FOUND_COMPLETE,
+            )
+        legacy_event_id, schema_version, immutable_content = row
+        if (
+            legacy_event_id != self._typed_legacy_event_id(expected.identity)
+            or schema_version != expected.schema_version
+            or immutable_content is None
+        ):
+            return ExactEventLookupResult(
+                expected.identity, ExactEventDisposition.UNKNOWN,
+            )
+        try:
+            stored = self._decode_typed_envelope(immutable_content)
+        except (TypeError, ValueError, UnicodeDecodeError, json.JSONDecodeError):
+            return ExactEventLookupResult(
+                expected.identity, ExactEventDisposition.UNKNOWN,
+            )
+        if stored.identity != expected.identity:
+            return ExactEventLookupResult(
+                expected.identity, ExactEventDisposition.UNKNOWN,
+            )
+        disposition = (
+            ExactEventDisposition.FOUND_MATCH
+            if bytes(immutable_content) == expected.canonical_immutable_content().encode("utf-8")
+            else ExactEventDisposition.FOUND_CONFLICT
+        )
+        return ExactEventLookupResult(expected.identity, disposition, stored)
+
+    def read_exact(
+        self, expected: FoundationAuditEnvelopeV1,
+    ) -> ExactEventLookupResult:
+        """Read one source-namespaced event from the authoritative primary."""
+        if not isinstance(expected, FoundationAuditEnvelopeV1):
+            raise TypeError("expected must be a FoundationAuditEnvelopeV1")
+        if self._connection.info.transaction_status != 0:
+            return ExactEventLookupResult(
+                expected.identity, ExactEventDisposition.UNKNOWN,
+            )
+        try:
+            with self._connection.transaction():
+                result = self._lookup_typed_envelope_in_current_transaction(expected)
+        except Exception:
+            return ExactEventLookupResult(
+                expected.identity, ExactEventDisposition.UNKNOWN,
+            )
+        return result
+
+    def _insert_typed_envelope(self, envelope: FoundationAuditEnvelopeV1) -> None:
+        immutable_content = envelope.canonical_immutable_content().encode("utf-8")
+        self._connection.execute(
+            """INSERT INTO audit_events
+               (event_id,actor_id,action,resource_type,resource_id,scope_key,
+                outcome,reason,occurred_at,correlation_id,
+                source_system,source_event_id,schema_version,immutable_content)
+               VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
+            (
+                self._typed_legacy_event_id(envelope.identity),
+                envelope.actor_ref,
+                envelope.producer_event_name,
+                envelope.resource_type,
+                envelope.resource_id,
+                envelope.scope_ref,
+                envelope.outcome,
+                "",
+                envelope.occurred_at,
+                envelope.correlation_id,
+                envelope.source_system,
+                envelope.source_event_id,
+                envelope.schema_version,
+                immutable_content,
+            ),
+        )
+
+    def _legacy_event_id_is_owned_by_another_identity(
+        self, envelope: FoundationAuditEnvelopeV1,
+    ) -> bool:
+        if self._connection.info.transaction_status != 0:
+            return False
+        try:
+            with self._connection.transaction():
+                row = self._connection.execute(
+                    "SELECT source_system,source_event_id FROM audit_events WHERE event_id=%s",
+                    (self._typed_legacy_event_id(envelope.identity),),
+                ).fetchone()
+        except Exception:
+            return False
+        return row is not None and (row[0], row[1]) != envelope.identity
+
+    def append(
+        self,
+        envelope: FoundationAuditEnvelopeV1,
+        *,
+        transaction_ref: str | None = None,
+    ) -> FoundationAuditAppendReceipt:
+        """Append one typed envelope, preserving standalone and caller-owned transaction semantics."""
+        if not isinstance(envelope, FoundationAuditEnvelopeV1):
+            raise TypeError("envelope must be a FoundationAuditEnvelopeV1")
+
+        if self._connection.info.transaction_status != 0:
+            if not isinstance(transaction_ref, str) or not transaction_ref.strip():
+                return FoundationAuditAppendReceipt.for_envelope(
+                    envelope, AppendDisposition.REJECTED,
+                )
+            try:
+                current_ref = self.current_transaction_ref()
+            except Exception:
+                return FoundationAuditAppendReceipt.for_envelope(
+                    envelope, AppendDisposition.UNKNOWN,
+                    transaction_ref=transaction_ref,
+                )
+            if current_ref != transaction_ref:
+                return FoundationAuditAppendReceipt.for_envelope(
+                    envelope, AppendDisposition.REJECTED,
+                )
+            lookup = self._lookup_typed_envelope_in_current_transaction(envelope)
+            if lookup.disposition is ExactEventDisposition.FOUND_CONFLICT:
+                return FoundationAuditAppendReceipt.for_envelope(
+                    envelope, AppendDisposition.CONFLICT,
+                )
+            if lookup.disposition is ExactEventDisposition.UNKNOWN:
+                return FoundationAuditAppendReceipt.for_envelope(
+                    envelope, AppendDisposition.UNKNOWN,
+                    transaction_ref=transaction_ref,
+                )
+            if lookup.disposition is ExactEventDisposition.FOUND_MATCH:
+                pending = self._staged_by_transaction.get(transaction_ref, {})
+                if envelope.identity not in pending:
+                    return FoundationAuditAppendReceipt.for_envelope(
+                        envelope, AppendDisposition.COMMITTED,
+                    )
+                pending[envelope.identity] += 1
+                return FoundationAuditAppendReceipt.for_envelope(
+                    envelope, AppendDisposition.STAGED,
+                    transaction_ref=transaction_ref,
+                )
+            try:
+                self._insert_typed_envelope(envelope)
+            except Exception:
+                pending = self._staged_by_transaction.setdefault(transaction_ref, {})
+                pending[envelope.identity] = pending.get(envelope.identity, 0) + 1
+                return FoundationAuditAppendReceipt.for_envelope(
+                    envelope, AppendDisposition.UNKNOWN,
+                    transaction_ref=transaction_ref,
+                )
+            pending = self._staged_by_transaction.setdefault(transaction_ref, {})
+            pending[envelope.identity] = pending.get(envelope.identity, 0) + 1
+            return FoundationAuditAppendReceipt.for_envelope(
+                envelope, AppendDisposition.STAGED,
+                transaction_ref=transaction_ref,
+            )
+
+        if transaction_ref is not None:
+            return FoundationAuditAppendReceipt.for_envelope(
+                envelope, AppendDisposition.REJECTED,
+            )
+
+        try:
+            with self._connection.transaction():
+                lookup = self._lookup_typed_envelope_in_current_transaction(envelope)
+                if lookup.disposition is ExactEventDisposition.FOUND_MATCH:
+                    disposition = AppendDisposition.COMMITTED
+                elif lookup.disposition is ExactEventDisposition.FOUND_CONFLICT:
+                    disposition = AppendDisposition.CONFLICT
+                elif lookup.disposition is ExactEventDisposition.UNKNOWN:
+                    disposition = AppendDisposition.UNKNOWN
+                else:
+                    self._insert_typed_envelope(envelope)
+                    verified = self._lookup_typed_envelope_in_current_transaction(envelope)
+                    if verified.disposition is not ExactEventDisposition.FOUND_MATCH:
+                        raise RuntimeError("Foundation typed audit append read-back was not exact")
+                    disposition = AppendDisposition.COMMITTED
+            return FoundationAuditAppendReceipt.for_envelope(envelope, disposition)
+        except Exception:
+            lookup = self.read_exact(envelope)
+            if lookup.disposition is ExactEventDisposition.FOUND_MATCH:
+                return FoundationAuditAppendReceipt.for_envelope(
+                    envelope, AppendDisposition.COMMITTED,
+                )
+            if lookup.disposition is ExactEventDisposition.FOUND_CONFLICT:
+                return FoundationAuditAppendReceipt.for_envelope(
+                    envelope, AppendDisposition.CONFLICT,
+                )
+            if lookup.disposition is ExactEventDisposition.NOT_FOUND_COMPLETE:
+                if self._legacy_event_id_is_owned_by_another_identity(envelope):
+                    return FoundationAuditAppendReceipt.for_envelope(
+                        envelope, AppendDisposition.CONFLICT,
+                    )
+                return FoundationAuditAppendReceipt.for_envelope(
+                    envelope, AppendDisposition.REJECTED,
+                )
+            return FoundationAuditAppendReceipt.for_envelope(
+                envelope, AppendDisposition.UNKNOWN,
+            )
+
+    def resolve_staged(
+        self,
+        receipt: FoundationAuditAppendReceipt,
+        *,
+        transaction_outcome: AppendDisposition,
+    ) -> FoundationAuditAppendReceipt:
+        """Resolve a caller-owned append only after its outer transaction has ended."""
+        if not isinstance(receipt, FoundationAuditAppendReceipt):
+            raise TypeError("receipt must be a FoundationAuditAppendReceipt")
+        if receipt.disposition not in {AppendDisposition.STAGED, AppendDisposition.UNKNOWN}:
+            raise ValueError("only a transaction-bound unresolved receipt can be resolved")
+        if receipt.transaction_ref is None:
+            raise ValueError("unresolved receipt must retain its transaction reference")
+        if transaction_outcome not in {
+            AppendDisposition.COMMITTED, AppendDisposition.REJECTED,
+            AppendDisposition.UNKNOWN,
+        }:
+            raise ValueError("transaction_outcome must be COMMITTED, REJECTED, or UNKNOWN")
+        if self._connection.info.transaction_status != 0:
+            return receipt
+
+        transaction_ref = receipt.transaction_ref
+        local_owners = [
+            ref for ref, identities in self._staged_by_transaction.items()
+            if receipt.identity in identities
+        ]
+        if local_owners and transaction_ref not in local_owners:
+            return receipt.resolve(AppendDisposition.UNKNOWN)
+        try:
+            expected = self._decode_typed_envelope(receipt.immutable_content.encode("utf-8"))
+        except (TypeError, ValueError, UnicodeDecodeError, json.JSONDecodeError):
+            return receipt.resolve(AppendDisposition.UNKNOWN)
+        if expected.identity != receipt.identity:
+            return receipt.resolve(AppendDisposition.UNKNOWN)
+
+        lookup = self.read_exact(expected)
+        if lookup.disposition is ExactEventDisposition.FOUND_MATCH:
+            if transaction_outcome is AppendDisposition.REJECTED:
+                return receipt.resolve(AppendDisposition.UNKNOWN)
+            resolved = receipt.resolve(AppendDisposition.COMMITTED)
+        elif lookup.disposition is ExactEventDisposition.FOUND_CONFLICT:
+            resolved = receipt.resolve(AppendDisposition.CONFLICT)
+        elif lookup.disposition is ExactEventDisposition.NOT_FOUND_COMPLETE:
+            if transaction_outcome is AppendDisposition.COMMITTED:
+                return receipt.resolve(AppendDisposition.UNKNOWN)
+            resolved = receipt.resolve(AppendDisposition.REJECTED)
+        else:
+            return receipt.resolve(AppendDisposition.UNKNOWN)
+
+        staged_identities = self._staged_by_transaction.get(transaction_ref)
+        if staged_identities is not None and receipt.identity in staged_identities:
+            staged_identities[receipt.identity] -= 1
+            if staged_identities[receipt.identity] <= 0:
+                del staged_identities[receipt.identity]
+            if not staged_identities:
+                self._staged_by_transaction.pop(transaction_ref, None)
+        return resolved
 
     def list_audit_events(
         self, *, correlation_id: str | None = None,

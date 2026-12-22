@@ -266,7 +266,7 @@ class FoundationRevocationDuringRecoveryTests(unittest.IsolatedAsyncioTestCase):
             ["authenticate", "authorize", "revoke"],
         )
         self.assertEqual(projector.calls, [])
-        self.assertEqual(reconciliation_case.status.value, "open")
+        self.assertEqual(reconciliation_case.status.value, "OPEN")
 
 
 

@@ -23,7 +23,7 @@ from group_foundation.audit_contract import (
 )
 from tia.agents.catalog import TIA_ROLE_CATALOG
 from tia.agents.contracts import AgentTaskEnvelope
-from tia.agents.execution import AgentExecutionContext
+from tia.agents.execution import AgentActorProvenance, AgentExecutionContext
 from tia.agents.invocation_ledger import ToolReconciliationRequired
 from tia.agents.postgres_invocation_ledger import PostgreSQLTIAToolInvocationLedger
 from tia.agents.postgres_tool_broker import build_postgres_tia_tool_broker
@@ -358,6 +358,11 @@ class PostgreSQLDiscoveryCandidateToolAdapterTests(unittest.TestCase):
             authorized_capabilities=frozenset({"candidate.create"}),
             fencing_generation=generation, lease_validator=store,
             worker_id=worker, attempt_id=attempt, worker_identity_verified=True,
+            actor_provenance=AgentActorProvenance(
+                principal_id=f"principal:{worker}", principal_type="virtual_agent",
+                employee_id=worker, worker_id=worker, role_id=task.role_id,
+                scope=task.scope, authenticated_at=self.now,
+            ),
         )
 
     def _broker(self, adapter, ledger, audit=None):

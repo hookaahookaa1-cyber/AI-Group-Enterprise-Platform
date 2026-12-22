@@ -581,7 +581,6 @@ class PostgreSQLTIAReconciliationTests(unittest.TestCase):
         inbox = PostgreSQLInternalNotificationInbox(self.connection)
         source_event_id = "TIA-RECON-CASE-A"
         projection_time = self.now
-        provider_execution_calls = 0
 
         class Resolver:
             async def resolve(self, candidate):
@@ -659,7 +658,13 @@ class PostgreSQLTIAReconciliationTests(unittest.TestCase):
         self.assertEqual(len(notifications), 1)
         self.assertEqual(notifications[0].source_event_id, source_event_id)
         self.assertEqual(notifications[0].incident_id, "INC-CASE-A")
-        self.assertEqual(provider_execution_calls, 0)
+        with self.connection.cursor() as cur:
+            cur.execute(
+                "SELECT status,COUNT(*) FROM tia_tool_invocations "
+                "WHERE task_id=%s AND tool_ref=%s AND idempotency_key=%s GROUP BY status",
+                ("TASK-A", "tool-contract-v1", "attempt-A"),
+            )
+            self.assertEqual(cur.fetchone(), ("outcome_unknown", 1))
 
         third_report = asyncio.run(restarted_worker.run_once(scope=self.scope))
         self.assertEqual(third_report.projected_case_ids, ("CASE-A",))

@@ -5705,3 +5705,14 @@
 - `db23491136dd` docs(tia): record Owner decision boundary for witness bridge (#1961)
 
 <!-- activity-event:push:db23491136dda5dc6b42bec06ab32ba9d341a89b -->
+
+## 2026-12-22T09:24:46.740Z — PR #1961 closed: docs(tia): record Owner decision boundary for witness bridge
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: fa0a22c3accc4ea02fb055b437c22f1eadcbc016
+- Base: main
+- Merged: true
+- Merge commit: db23491136dda5dc6b42bec06ab32ba9d341a89b
+
+<!-- activity-event:pull_request:closed:5972209295:fa0a22c3accc4ea02fb055b437c22f1eadcbc016 -->

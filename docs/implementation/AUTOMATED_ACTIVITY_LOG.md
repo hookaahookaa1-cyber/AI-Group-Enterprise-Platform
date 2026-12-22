@@ -2200,3 +2200,14 @@
 - `fa7025e3471e` test(tia): update all recovery composition call sites
 
 <!-- activity-event:push:fa7025e3471e1180399c74e46fd0e585fc85cdfa -->
+
+## 2026-12-22T01:44:20.839Z — PR #1932 opened: fix(tia): compose recovery with provider usage stores
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: f477f575d5572f80a1851765f332d04a2efa553b
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5965126037:f477f575d5572f80a1851765f332d04a2efa553b -->

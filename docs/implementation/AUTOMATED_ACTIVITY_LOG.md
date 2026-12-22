@@ -4530,3 +4530,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5971257183:c2d3978dc2b628203ce1d4dde270cb293eaf5c48 -->
+
+## 2026-12-22T08:33:37.742Z — Push to refs/heads/docs/ec08-d04-provenance-owner-decision: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `fc21b2c4170f` docs(ec08): record atomic source intent integration and next decision
+
+<!-- activity-event:push:fc21b2c4170f4ab7e28be55e079d91ba0e1a6c2b -->

@@ -530,7 +530,7 @@ class PostgreSQLFoundationAuditStore:
             )
         try:
             stored = self._decode_typed_envelope(immutable_content)
-        except (TypeError, ValueError, UnicodeDecodeError, json.JSONDecodeError):
+        except (TypeError, ValueError, KeyError, UnicodeDecodeError, json.JSONDecodeError):
             return ExactEventLookupResult(
                 expected.identity, ExactEventDisposition.UNKNOWN,
             )

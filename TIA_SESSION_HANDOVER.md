@@ -1503,3 +1503,20 @@ W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 and TIA Production #4
 3. After those proofs, reassess remaining runtime integration and cross-store audit/outbox gaps. Do not infer production acceptance from synthetic authorization tests or PostgreSQL conformance alone.
 
 Latest verified merged code baseline: `3f1233d20267d8c1b3368e90b2cf999f666d24e6`. W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 and TIA Production #455 OPEN / GATED; Full PostgreSQL Agent Runtime NON-ACTIVATABLE.
+
+
+## 74. PR #1927 merged — PostgreSQL case retention after Foundation revocation — 22 December 2026
+
+- PR #1927 (`test(tia): preserve PostgreSQL reconciliation on Foundation revocation`) merged by squash as `029165e63c03dd54cf8d81c3f59f3d6530a5f982`; exact tested head `aa25ecbf31ea8f826dfdd7c494cf78b1120a7af1`.
+- All four exact-head workflows succeeded: TIA PostgreSQL Persistence Conformance (`50945578685`), TIA DB2-L AST Census (`50945578719`), Final Enterprise Batch Acceptance Tests (`50945578704`), Project Activity Ledger (`50945578769`).
+- Disposable-PostgreSQL test exercises the real PostgreSQL reconciliation store, Incident Registry, Notification Inbox, Foundation-backed scope provider, recovery runner/worker and Foundation incident-projection invoker. The controlled workforce port revokes the originating executor assignment after recovery-scope enumeration and before case projection. The controlled Foundation authorization port rejects the exact-scope permission check and revokes its temporary session.
+- Assertions prove the durable reconciliation case remains OPEN, incident registry and notification inbox remain empty, projector is never invoked, and the original provider invocation remains `outcome_unknown` (no provider re-execution).
+- Foundation/workforce are controlled test doubles, not live Foundation DB/credentials/assignments. PostgreSQL persistence is real and disposable; this is not live runtime activation or production acceptance.
+
+### Next implementation package
+
+1. Audit whether the existing production incident/notification application-service composition has a single transaction/connection boundary consistent with the PostgreSQL adapters; do not infer cross-store atomicity.
+2. Add an end-to-end composed worker test only if it can use accepted task-store, workforce, Foundation verifier/authorizer and projector contracts without introducing speculative live identity or human queue configuration.
+3. Reconcile DB2-L #1358 and W1 dependencies against current evidence; preserve cross-store audit delivery/acknowledgement, EC-08 and production gates as separate blockers.
+
+Latest verified merged code baseline: `029165e63c03dd54cf8d81c3f59f3d6530a5f982`. W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 and TIA Production #455 OPEN / GATED; Full PostgreSQL Agent Runtime NON-ACTIVATABLE.

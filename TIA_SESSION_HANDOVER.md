@@ -1642,3 +1642,20 @@ Latest verified code baseline remains PR #1932 merge `560e4418d048f5dcf3562367fa
 - One real PostgreSQL test journey now proves both start and completed source intents are delivered to the actual Foundation PostgreSQL audit store and independently read back as exact matches, while the Discovery Candidate destination and ToolBroker invocation complete.
 - Exact-head CI passed: TIA PostgreSQL Persistence Conformance, Final Enterprise Batch Acceptance, DB2-L AST Census and Project Activity Ledger.
 - This is actual PostgreSQL Foundation storage integration, but still a same-environment test with isolated schemas—not independent failure-domain durability, a production Foundation service, backup/restore/failover proof, or witness durability.
+
+
+
+## 85. D05 actor/effect policy reference and witness-required fail-closed gate — 22 December 2026
+
+- PR #1959 merged as `b17c94224add2ad1ebcb7b1edfaf4859ffaedae2`.
+- TIA typed audit intent now derives `policy_class_ref` from the registered ToolSpec effect and exact authenticated worker provenance; no caller payload can set it.
+- Exact allowlist:
+  - `D05-W1-FND061-001/FOUNDATION_ONLY/READ_ONLY`
+  - `D05-W1-FND061-001/WITNESS_REQUIRED/INTERNAL_WRITE`
+  - `D05-W1-FND061-001/WITNESS_REQUIRED/EXTERNAL_SIDE_EFFECT`
+  - `D05-W1-FND061-001/UNKNOWN_NOT_PROVABLE/ROLE_ONLY`
+- Role-only attribution remains supported by the runtime and is explicitly marked UNKNOWN / NOT_PROVABLE; it is not accepted for EC-08 attributable-actor closure.
+- For WITNESS_REQUIRED policy-bound effects, Foundation COMMITTED/read-back alone no longer acknowledges the TIA source outbox. The exact event remains PENDING and ToolBroker blocks adapter entry. Repeated relay scans exact-read the same event and do not append a replacement or enter the adapter.
+- READ_ONLY continues through Foundation-only append/read-back. Real PostgreSQL Foundation integration tests verify exact worker actor provenance and the Foundation-only policy reference.
+- Exact-head CI passed: TIA PostgreSQL Persistence Conformance, TIA Agent Runtime, Final Enterprise Batch Acceptance, W1 D05 AST Census, DB2-L AST Census and Project Activity Ledger.
+- No independent durable witness adapter is selected or implemented. WITNESS_REQUIRED internal/external effects remain gated; this is deliberate, not a production-readiness claim. Full PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`.

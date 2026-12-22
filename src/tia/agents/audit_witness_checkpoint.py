@@ -210,6 +210,12 @@ class TIAWitnessCheckpointCoordinator:
     ) -> None:
         _validate_attestation(candidate)
         if (
+            not isinstance(history, VerifiedTIAWitnessHistory)
+            or history.authenticated is not True
+            or history.completeness_attested is not True
+        ):
+            raise TIAWitnessCheckpointConflict("checkpoint advancement requires authenticated complete TIA history proof")
+        if (
             history.scope_ref != expected.scope_ref
             or history.stream_id != expected.stream_id
             or history.epoch != expected.epoch

@@ -6367,3 +6367,14 @@
 - `fe23d0b62251` test(tia): verify optional TIA witness composition
 
 <!-- activity-event:push:fe23d0b62251f0fa0480616bb949ed123ad5dd3c -->
+
+## 2026-12-22T14:29:14.648Z — PR #1964 opened: fix(tia): enforce exact D05 policy in witness coordinator
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 19dfade012a365b66b0adbcb63c80ed4cba3de35
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5978345353:19dfade012a365b66b0adbcb63c80ed4cba3de35 -->

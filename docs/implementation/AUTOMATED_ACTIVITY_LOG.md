@@ -2835,3 +2835,11 @@
 - `973eea16f522` docs(tia): record EC-08 identity design and Owner disposition
 
 <!-- activity-event:push:973eea16f5223ee7955f368604b2408f5cba2d90 -->
+
+## 2026-12-22T02:06:08.508Z — Push to refs/heads/docs/d02-ec08-source-transition-identity: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `d0e21dbbe0cc` docs(tia): update checkpoint with source identity design
+
+<!-- activity-event:push:d0e21dbbe0cca1e6a7cadcbc8b0f6dd2821e4e10 -->

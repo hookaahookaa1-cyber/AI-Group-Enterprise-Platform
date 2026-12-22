@@ -3845,3 +3845,11 @@
 - `2ff4ccb4e294` docs(ec08): record implemented TIA ToolBroker source outbox
 
 <!-- activity-event:push:2ff4ccb4e2948a0035c52900f16f8bc1ba60015a -->
+
+## 2026-12-22T02:48:11.933Z — Push to refs/heads/fix/tia-tool-audit-selected-events: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `d50918269a45` fix(tia): align outbox event allowlist with D02 selection
+
+<!-- activity-event:push:d50918269a45fb648a1740d8530786bfeac08ff7 -->

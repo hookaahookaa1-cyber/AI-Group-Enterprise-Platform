@@ -300,5 +300,266 @@ class PostgreSQLToolInvocationLedgerTests(unittest.TestCase):
             self._claim(allow_completed_replay=False)
 
 
+    def test_claim_and_started_source_intent_commit_atomically(self):
+        intent = self._audit_intent("started")
+        self.ledger.claim(
+            task_id="TASK-1",
+            scope=Scope("GROUP-1", company_id="COMP-1", business_id="BUS-1"),
+            tool_ref="tool.v1|input.v1|output.v1",
+            idempotency_key="KEY-1",
+            payload_digest="a" * 64,
+            allow_completed_replay=False,
+            audit_intent=intent,
+        )
+        row = self.connection.execute(
+            """SELECT status FROM tia_tool_invocations
+               WHERE task_id=%s AND tool_ref=%s AND idempotency_key=%s""",
+            ("TASK-1", "tool.v1|input.v1|output.v1", "KEY-1"),
+        ).fetchone()
+        record = self.outbox.get_by_transition_key(intent.transition_key)
+        self.assertEqual(row, ("started",))
+        self.assertTrue(self.outbox.intent_matches_record(intent, record))
+        self.assertEqual(record.delivery_state.value, "PENDING")
+
+    def test_outbox_conflict_rolls_back_invocation_claim(self):
+        intent = self._audit_intent("started")
+        conflicting = self._audit_intent(
+            "started", correlation_id="attempt:DIFFERENT",
+        )
+        self.outbox.record(conflicting.envelope, transition_key=conflicting.transition_key)
+        with self.assertRaises(ToolReconciliationRequired):
+            self.ledger.claim(
+                task_id="TASK-1",
+                scope=Scope("GROUP-1", company_id="COMP-1", business_id="BUS-1"),
+                tool_ref="tool.v1|input.v1|output.v1",
+                idempotency_key="KEY-1",
+                payload_digest="a" * 64,
+                allow_completed_replay=False,
+                audit_intent=intent,
+            )
+        row = self.connection.execute(
+            """SELECT status FROM tia_tool_invocations
+               WHERE task_id=%s AND tool_ref=%s AND idempotency_key=%s""",
+            ("TASK-1", "tool.v1|input.v1|output.v1", "KEY-1"),
+        ).fetchone()
+        self.assertIsNone(row)
+        self.assertEqual(
+            self.outbox.get_by_transition_key(intent.transition_key).envelope.correlation_id,
+            "attempt:DIFFERENT",
+        )
+
+    def test_completed_transition_and_source_intent_commit_atomically(self):
+        started = self._audit_intent("started")
+        self.ledger.claim(
+            task_id="TASK-1",
+            scope=Scope("GROUP-1", company_id="COMP-1", business_id="BUS-1"),
+            tool_ref="tool.v1|input.v1|output.v1",
+            idempotency_key="KEY-1",
+            payload_digest="a" * 64,
+            allow_completed_replay=False,
+            audit_intent=started,
+        )
+        result = ToolCallResult(
+            tool_id="tool", output_contract="output.v1",
+            payload={"candidate_id": "C-1"}, evidence_ids=("E-1",), warnings=(),
+        )
+        completed = self._audit_intent("completed")
+        self.ledger.complete(
+            task_id="TASK-1", tool_ref="tool.v1|input.v1|output.v1",
+            idempotency_key="KEY-1", result=result, audit_intent=completed,
+        )
+        row = self.connection.execute(
+            """SELECT status,result_json FROM tia_tool_invocations
+               WHERE task_id=%s AND tool_ref=%s AND idempotency_key=%s""",
+            ("TASK-1", "tool.v1|input.v1|output.v1", "KEY-1"),
+        ).fetchone()
+        self.assertEqual(row[0], "completed")
+        self.assertEqual(row[1]["payload"]["candidate_id"], "C-1")
+        self.assertTrue(self.outbox.intent_matches_record(
+            completed, self.outbox.get_by_transition_key(completed.transition_key),
+        ))
+
+    def test_not_executed_transition_and_source_intent_commit_atomically(self):
+        started = self._audit_intent("started")
+        self.ledger.claim(
+            task_id="TASK-1",
+            scope=Scope("GROUP-1", company_id="COMP-1", business_id="BUS-1"),
+            tool_ref="tool.v1|input.v1|output.v1",
+            idempotency_key="KEY-1",
+            payload_digest="a" * 64,
+            allow_completed_replay=False,
+            audit_intent=started,
+        )
+        not_executed = self._audit_intent("not_executed_before_provider")
+        self.ledger.mark_not_executed(
+            task_id="TASK-1", tool_ref="tool.v1|input.v1|output.v1",
+            idempotency_key="KEY-1", audit_intent=not_executed,
+        )
+        row = self.connection.execute(
+            """SELECT status FROM tia_tool_invocations
+               WHERE task_id=%s AND tool_ref=%s AND idempotency_key=%s""",
+            ("TASK-1", "tool.v1|input.v1|output.v1", "KEY-1"),
+        ).fetchone()
+        self.assertEqual(row, ("not_executed_before_provider",))
+        self.assertTrue(self.outbox.intent_matches_record(
+            not_executed, self.outbox.get_by_transition_key(not_executed.transition_key),
+        ))
+
+    def test_unknown_transition_and_outbox_are_atomic_and_replay_is_exact(self):
+        started = self._audit_intent("started")
+        self.ledger.claim(
+            task_id="TASK-1",
+            scope=Scope("GROUP-1", company_id="COMP-1", business_id="BUS-1"),
+            tool_ref="tool.v1|input.v1|output.v1",
+            idempotency_key="KEY-1",
+            payload_digest="a" * 64,
+            allow_completed_replay=False,
+            audit_intent=started,
+        )
+        unknown = self._audit_intent("outcome_unknown")
+        self.assertEqual(
+            self.ledger.mark_unknown(
+                task_id="TASK-1", tool_ref="tool.v1|input.v1|output.v1",
+                idempotency_key="KEY-1", audit_intent=unknown,
+            ),
+            UnknownTransitionResult.TRANSITIONED,
+        )
+        self.assertEqual(
+            self.ledger.mark_unknown(
+                task_id="TASK-1", tool_ref="tool.v1|input.v1|output.v1",
+                idempotency_key="KEY-1", audit_intent=unknown,
+            ),
+            UnknownTransitionResult.ALREADY_UNKNOWN,
+        )
+        self.assertTrue(self.outbox.intent_matches_record(
+            unknown, self.outbox.get_by_transition_key(unknown.transition_key),
+        ))
+
+    def test_unknown_commit_ack_loss_requires_exact_outbox_readback(self):
+        started = self._audit_intent("started")
+        self.ledger.claim(
+            task_id="TASK-1",
+            scope=Scope("GROUP-1", company_id="COMP-1", business_id="BUS-1"),
+            tool_ref="tool.v1|input.v1|output.v1",
+            idempotency_key="KEY-1",
+            payload_digest="a" * 64,
+            allow_completed_replay=False,
+            audit_intent=started,
+        )
+        proxy = CommitAckLossConnection(self.connection)
+        proxy_outbox = PostgreSQLTIAToolAuditOutbox(proxy)
+        uncertain_ledger = PostgreSQLTIAToolInvocationLedger(
+            proxy, audit_outbox=proxy_outbox,
+        )
+        unknown = self._audit_intent("outcome_unknown")
+        result = uncertain_ledger.mark_unknown(
+            task_id="TASK-1", tool_ref="tool.v1|input.v1|output.v1",
+            idempotency_key="KEY-1", audit_intent=unknown,
+        )
+        self.assertEqual(result, UnknownTransitionResult.ALREADY_UNKNOWN)
+        self.assertTrue(self.outbox.intent_matches_record(
+            unknown, self.outbox.get_by_transition_key(unknown.transition_key),
+        ))
+
+    def test_claim_commit_ack_loss_commits_invocation_and_outbox_together(self):
+        proxy = CommitAckLossConnection(self.connection)
+        proxy_outbox = PostgreSQLTIAToolAuditOutbox(proxy)
+        uncertain_ledger = PostgreSQLTIAToolInvocationLedger(
+            proxy, audit_outbox=proxy_outbox,
+        )
+        started = self._audit_intent("started")
+        with self.assertRaisesRegex(ConnectionError, "COMMIT acknowledgement"):
+            uncertain_ledger.claim(
+                task_id="TASK-1",
+                scope=Scope("GROUP-1", company_id="COMP-1", business_id="BUS-1"),
+                tool_ref="tool.v1|input.v1|output.v1",
+                idempotency_key="KEY-1",
+                payload_digest="a" * 64,
+                allow_completed_replay=False,
+                audit_intent=started,
+            )
+        row = self.connection.execute(
+            """SELECT status FROM tia_tool_invocations
+               WHERE task_id=%s AND tool_ref=%s AND idempotency_key=%s""",
+            ("TASK-1", "tool.v1|input.v1|output.v1", "KEY-1"),
+        ).fetchone()
+        self.assertEqual(row, ("started",))
+        self.assertTrue(self.outbox.intent_matches_record(
+            started, self.outbox.get_by_transition_key(started.transition_key),
+        ))
+
+    def test_fenced_claim_and_cached_replay_persist_distinct_intents(self):
+        started = self._audit_intent("started")
+        validator = _LeaseValidator(self.connection, current=True)
+        self.assertIsNone(self.ledger.claim_fenced(
+            task_id="TASK-1",
+            scope=Scope("GROUP-1", company_id="COMP-1", business_id="BUS-1"),
+            tool_ref="tool.v1|input.v1|output.v1",
+            idempotency_key="KEY-1",
+            payload_digest="a" * 64,
+            allow_completed_replay=True,
+            lease_validator=validator, fencing_generation=3,
+            worker_id="WORKER-1", attempt_id="ATTEMPT-1",
+            audit_intent=started,
+        ))
+        result = ToolCallResult(
+            tool_id="tool", output_contract="output.v1",
+            payload={"candidate_id": "C-1"}, evidence_ids=("E-1",), warnings=(),
+        )
+        completed = self._audit_intent("completed")
+        self.ledger.complete(
+            task_id="TASK-1", tool_ref="tool.v1|input.v1|output.v1",
+            idempotency_key="KEY-1", result=result, audit_intent=completed,
+        )
+        replay = self._audit_intent(
+            "idempotent_replay", observation_id="REPLAY-OBS-1",
+        )
+        cached = self.ledger.claim_fenced(
+            task_id="TASK-1",
+            scope=Scope("GROUP-1", company_id="COMP-1", business_id="BUS-1"),
+            tool_ref="tool.v1|input.v1|output.v1",
+            idempotency_key="KEY-1",
+            payload_digest="a" * 64,
+            allow_completed_replay=True,
+            lease_validator=validator, fencing_generation=3,
+            worker_id="WORKER-1", attempt_id="ATTEMPT-1",
+            replay_audit_intent=replay,
+        )
+        self.assertEqual(cached, result)
+        self.assertTrue(self.outbox.intent_matches_record(
+            replay, self.outbox.get_by_transition_key(replay.transition_key),
+        ))
+        self.assertNotEqual(started.envelope.source_event_id, replay.envelope.source_event_id)
+
+    def test_ledger_requires_exact_shared_connection_and_outbox_for_intents(self):
+        other = psycopg.connect(DSN)
+        try:
+            other_outbox = PostgreSQLTIAToolAuditOutbox(other)
+            with self.assertRaisesRegex(ValueError, "exact connection object"):
+                PostgreSQLTIAToolInvocationLedger(
+                    self.connection, audit_outbox=other_outbox,
+                )
+        finally:
+            other.close()
+
+        no_outbox_ledger = PostgreSQLTIAToolInvocationLedger(self.connection)
+        intent = self._audit_intent("started")
+        with self.assertRaises(ToolReconciliationRequired):
+            no_outbox_ledger.claim(
+                task_id="TASK-1",
+                scope=Scope("GROUP-1", company_id="COMP-1", business_id="BUS-1"),
+                tool_ref="tool.v1|input.v1|output.v1",
+                idempotency_key="KEY-1",
+                payload_digest="a" * 64,
+                allow_completed_replay=False,
+                audit_intent=intent,
+            )
+        row = self.connection.execute(
+            """SELECT status FROM tia_tool_invocations
+               WHERE task_id=%s AND tool_ref=%s AND idempotency_key=%s""",
+            ("TASK-1", "tool.v1|input.v1|output.v1", "KEY-1"),
+        ).fetchone()
+        self.assertIsNone(row)
+
 if __name__ == "__main__":
     unittest.main()

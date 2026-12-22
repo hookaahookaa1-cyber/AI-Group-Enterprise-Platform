@@ -14,6 +14,7 @@ from tia.agents.audit_witness import (
     InMemoryTIAAuditWitnessStore,
     TIAAuditWitnessConflict,
     TIAAuditWitnessCoordinator,
+    TIAAuditWitnessHistoryVerifier,
     TIAAuditWitnessUnavailable,
 )
 
@@ -182,6 +183,61 @@ class TIAAuditWitnessCoordinatorTests(unittest.TestCase):
         )
         with self.assertRaisesRegex(ValueError, "WITNESS_REQUIRED"):
             self.coordinator.deliver(read_only)
+
+    def test_history_verifier_accepts_complete_committed_chain(self):
+        first = self.coordinator.deliver(event())
+        second = self.coordinator.deliver(
+            event("tia.tool.invoke:v1:00000000-0000-5000-8000-000000000002")
+        )
+        report = TIAAuditWitnessHistoryVerifier(self.store).verify()
+        self.assertTrue(report.integrity_verified)
+        self.assertFalse(report.authenticated)
+        self.assertFalse(report.completeness_attested)
+        self.assertFalse(report.anti_rollback_protected)
+        self.assertEqual(report.committed_count, 2)
+        self.assertEqual(report.head_sequence, second.sequence)
+        self.assertEqual(report.head_hash, second.event_hash)
+        self.assertEqual(report.unresolved_prepared_intent_ids, ())
+
+    def test_history_verifier_reports_unresolved_prepared_tail_without_committing_it(self):
+        self.store.lose_prepare_response_once = True
+        with self.assertRaises(TIAAuditWitnessUnavailable):
+            self.coordinator.deliver(event())
+        report = TIAAuditWitnessHistoryVerifier(self.store).verify()
+        self.assertEqual(report.committed_count, 0)
+        self.assertEqual(report.head_sequence, 0)
+        self.assertEqual(len(report.unresolved_prepared_intent_ids), 1)
+
+    def test_history_verifier_rejects_missing_committed_record(self):
+        self.coordinator.deliver(event())
+        class IncompleteStore:
+            def list_intents(inner, stream_id):
+                return ()
+            def read_head(inner, stream_id):
+                return self.store.read_head(stream_id)
+        with self.assertRaisesRegex(TIAAuditWitnessConflict, "incomplete"):
+            TIAAuditWitnessHistoryVerifier(IncompleteStore()).verify()
+
+    def test_history_verifier_rejects_mutated_envelope_or_hash(self):
+        self.coordinator.deliver(event())
+        class MutatedStore:
+            def list_intents(inner, stream_id):
+                item = self.store.list_intents(stream_id)[0]
+                return (replace(item, envelope_json=item.envelope_json.replace('"started"', '"completed"')),)
+            def read_head(inner, stream_id):
+                return self.store.read_head(stream_id)
+        with self.assertRaises(TIAAuditWitnessConflict):
+            TIAAuditWitnessHistoryVerifier(MutatedStore()).verify()
+
+    def test_history_verifier_rejects_head_rollback(self):
+        self.coordinator.deliver(event())
+        class RolledBackHeadStore:
+            def list_intents(inner, stream_id):
+                return self.store.list_intents(stream_id)
+            def read_head(inner, stream_id):
+                return (0, "0" * 64)
+        with self.assertRaisesRegex(TIAAuditWitnessConflict, "incomplete"):
+            TIAAuditWitnessHistoryVerifier(RolledBackHeadStore()).verify()
 
     def test_two_events_advance_one_tia_owned_hash_chain(self):
         first = self.coordinator.deliver(event())

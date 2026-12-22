@@ -4759,3 +4759,14 @@
 - `9e48db541b30` fix(tia): deliver completed typed audit intent exactly once
 
 <!-- activity-event:push:9e48db541b30bb77822970258ae6873b6f031d63 -->
+
+## 2026-12-22T08:43:37.449Z — PR #1951 synchronize: feat(tia): wire typed Foundation audit relay into ToolBroker
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 9e48db541b30bb77822970258ae6873b6f031d63
+- Base: main
+- Merged: false
+- Merge commit: 7cbfd8d90f3b1d8017f6f354f4e7acd7229e7305
+
+<!-- activity-event:pull_request:synchronize:5971425687:9e48db541b30bb77822970258ae6873b6f031d63 -->

@@ -111,15 +111,16 @@ No new numeric bounds, retention period, legal hold, deletion, export or histori
 
 ## 8. Foundation PostgreSQL system-of-record direction
 
-The current PostgreSQL Foundation store writes the legacy ten-column `audit_events` record and does not implement `FoundationAuditAppendPort`. The internal target is:
+PR #1942 implements the typed Foundation append/read/resolve port on the **same authoritative Foundation `audit_events` table**:
 
-1. Implement the new port against the **same authoritative Foundation audit system of record**.
-2. Preserve the legacy audit API/readers during a compatibility transition.
-3. Extend the existing `audit_events` representation additively only if the accepted Foundation design proves that it can persist the complete source-namespaced immutable envelope and exact lookup identity without loss.
-4. Do not create `foundation_audit_contract_events` or another parallel Foundation audit table as a production substitute.
-5. Exact primary lookup must compare the complete canonical immutable envelope and return `FOUND_MATCH`, `FOUND_CONFLICT`, `NOT_FOUND_COMPLETE` or `UNKNOWN` only when its authoritative completeness semantics are proven.
+1. Preserve the legacy audit API/readers during a compatibility transition.
+2. Add nullable `source_system`, `source_event_id`, `schema_version` and full canonical `immutable_content BYTEA` through the new migration-component identity; preserve the old exact-ten-column v1 migration history/checksum.
+3. Preserve legacy global `event_id` uniqueness through a domain-separated, length-framed SHA-256 compatibility mapping from the source identity pair.
+4. Use a partial unique source-pair index and all-or-none typed columns; exact primary lookup is protected by an identity-scoped transaction advisory lock.
+5. Compare full canonical immutable bytes. The adapter covers standalone commit-ack recovery and caller-owned STAGED/resolve semantics; incomplete lookup, replica uncertainty and unproven absence remain UNKNOWN.
+6. Do not create `foundation_audit_contract_events` or another parallel Foundation audit table.
 
-The exact migration shape, legacy projection, uniqueness constraints, compatibility/read-path behavior, restore/failover semantics and Foundation-owned transaction reference remain unselected pending Foundation + Architecture/Security review.
+This is code-level implementation only. No production database migration was applied. The exact migration, receipt, legacy projection, uniqueness, transaction, complete-absence, restore/failover and Foundation-owned transaction semantics still require Foundation + Architecture/Security acceptance.
 
 ## 9. D01 interim operating disposition carried forward
 

@@ -2916,3 +2916,11 @@
 - `8ac588b76f89` docs(ec08): add immutable envelope projection candidate
 
 <!-- activity-event:push:8ac588b76f8995776632e99705c717961eaa06fd -->
+
+## 2026-12-22T02:08:38.128Z — Push to refs/heads/docs/d02-ec08-envelope-projection: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a591f9e06077` docs(tia): add EC-08 immutable envelope projection checkpoint
+
+<!-- activity-event:push:a591f9e06077f0548fa2e578fad278b86c1e6de0 -->

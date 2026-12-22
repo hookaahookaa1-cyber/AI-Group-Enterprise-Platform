@@ -65,12 +65,27 @@ This decision does **not** select or activate a production witness provider, ind
 
 The existing witness-history proof proposal and production witness contract identify further requirements: authenticated receipt verification, complete committed-history enumeration, independently trusted monotonic checkpoint, anti-rollback, independent recovery source, restore/failover and operational evidence. A point-read COMMITTED receipt alone is not full production acceptance.
 
-## 5. Decision requested
+## 5. Owner decision — ACCEPTED
 
-Select the TIA witness contract direction:
+**Owner accepted Option B on 22 December 2026.**
 
-- **A** — reuse generic Group Tool witness port/types with a TIA-specific coordinator/mapping.
-- **B** — create a dedicated TIA witness port and TIA-specific envelope/coordinator. **Technical recommendation.**
-- **C** — retain the current WITNESS_REQUIRED gate and defer bridge/API work.
+- **A** — not selected.
+- **B** — **ACCEPTED:** create a dedicated TIA witness port, TIA-owned intent/receipt records, TIA canonical hash framing and TIA coordinator. Keep EC-10 Group Tool event identities, models, stream and stores separate.
+- **C** — not selected.
 
-Until this decision, current behavior remains unchanged: READ_ONLY may proceed after Foundation exact append/read-back; WITNESS_REQUIRED remains PENDING and blocks adapter entry; role-only remains UNKNOWN / NOT_PROVABLE for attributable-actor closure.
+This is approval of the TIA technical contract direction and implementation within the delegated project scope. It is not selection or activation of a production witness provider, trust root, key custody, independent database/account/region, retention, backup/restore or production deployment.
+
+## 6. Implementation evidence — PR #1962
+
+PR #1962 adds:
+
+- `src/tia/agents/audit_witness.py`: TIA-specific `TIAAuditWitnessIntent`, `TIAAuditWitnessReceipt`, `TIAAuditWitnessStore`, domain-separated v1 hash framing, reference store and `TIAAuditWitnessCoordinator`.
+- Coordinator lifecycle: PREPARED witness intent → exact Foundation append/read-back → COMMITTED witness receipt.
+- Same-identity recovery for lost prepare, Foundation append and finalize acknowledgements.
+- Optional caller-supplied witness-store composition in the PostgreSQL ToolBroker builder.
+- Relay source acknowledgement only after the exact TIA COMMITTED witness receipt; missing provider/unresolved state stays PENDING; typed witness conflicts quarantine.
+- Reference conformance tests and PostgreSQL relay integration coverage.
+
+Normative details are in `TIA_EC08_INDEPENDENT_WITNESS_CONTRACT_V1_2026-12-22.md`.
+
+**Production boundary remains unchanged:** `InMemoryTIAAuditWitnessStore` is test-only. No durable independent provider, cryptographic receipt authenticity, authenticated complete-history proof, trusted checkpoint/anti-rollback or restore/failover evidence is implemented. No provider is configured by default, so WITNESS_REQUIRED remains blocked unless a caller supplies a conforming adapter. Full PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`.

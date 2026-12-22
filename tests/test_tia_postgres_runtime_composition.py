@@ -223,6 +223,8 @@ class PostgreSQLRuntimeCompositionTests(unittest.TestCase):
         self.assertIs(runtime.worker.incident_projection_recovery_runner, components.runner)
         self.assertIs(runtime.incident_projection_components, components)
         self.assertIs(components.reconciliation_store.connection, connection)
+        self.assertIs(components.reconciliation_store.invocation_ledger, components.tool_invocation_ledger)
+        self.assertIs(components.reconciliation_store.usage_guard, components.provider_usage_guard)
         self.assertIs(components.tool_invocation_ledger.connection, connection)
         self.assertIs(components.provider_usage_guard.connection, connection)
         self.assertIs(components.incident_registry.connection, connection)

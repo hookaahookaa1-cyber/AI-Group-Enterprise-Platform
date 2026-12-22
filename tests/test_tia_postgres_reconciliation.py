@@ -608,16 +608,17 @@ class PostgreSQLTIAReconciliationTests(unittest.TestCase):
                 if self.interrupt:
                     self.interrupt = False
                     raise RuntimeError("injected interruption before notification persistence")
-                self.inbox.create_incident_notification(
-                    source_event_id=source_event_id,
-                    business_id=candidate.scope.business_id,
-                    group_id=candidate.scope.group_id,
-                    company_id=candidate.scope.company_id,
-                    incident_id=incident.incident_id,
-                    created_at=projection_time.isoformat(),
-                    recipient_role="D01_OPERATIONS_REVIEW",
-                    notification_type="TIA_OPERATIONAL_INCIDENT_OPENED",
-                )
+                with self.inbox.transaction():
+                    self.inbox.create_incident_notification(
+                        source_event_id=source_event_id,
+                        business_id=candidate.scope.business_id,
+                        group_id=candidate.scope.group_id,
+                        company_id=candidate.scope.company_id,
+                        incident_id=incident.incident_id,
+                        created_at=projection_time.isoformat(),
+                        recipient_role="D01_OPERATIONS_REVIEW",
+                        notification_type="TIA_OPERATIONAL_INCIDENT_OPENED",
+                    )
 
         first_worker = TIAIncidentProjectionRecoveryWorker(
             cases=self.store, context_resolver=Resolver(),

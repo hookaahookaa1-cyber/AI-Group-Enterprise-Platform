@@ -344,7 +344,7 @@ class PostgreSQLGovernedWorkforceTaskClaimIntegrationTests(unittest.TestCase):
         self.assertIs(runtime.model_invocation_ledger.connection, self.connection)
         self.assertIs(runtime.model_usage_guard.connection, self.connection)
         self.assertEqual(runtime.activation_status, "NON_ACTIVATABLE")
-        self.assertFalse(hasattr(runtime, "tool_broker"))
+        self.assertIsNone(runtime.tool_broker)
         # The caller owns the shared connection and explicitly closes the read UoW.
         self.connection.commit()
         self.assertEqual(self.connection.info.transaction_status.name, "IDLE")
@@ -886,7 +886,7 @@ class PostgreSQLGovernedWorkforceTaskClaimIntegrationTests(unittest.TestCase):
         )
         self.assertTrue(all('"schema":"tia.model_usage.audit.v1"' in event.reason for event in foundation_events))
         self.assertEqual(recovered_runtime.activation_status, "NON_ACTIVATABLE")
-        self.assertFalse(hasattr(recovered_runtime, "tool_broker"))
+        self.assertIsNone(recovered_runtime.tool_broker)
         self.assertEqual(self.capabilities.active_task_count(WORKER, task.scope), 0)
         self.connection.commit()
         self.assertEqual(self.connection.info.transaction_status.name, "IDLE")

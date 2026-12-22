@@ -4495,3 +4495,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:docs/ec08-d04-provenance-owner-decision:0c521f89df8dcde00bdaa8f0f4e9b56fe655deee -->
+
+## 2026-12-22T08:33:07.716Z — Push to refs/heads/docs/ec08-d04-provenance-owner-decision: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `5bdcba1ff7dc` docs(ec08): add Owner decision brief for typed ToolBroker provenance
+
+<!-- activity-event:push:5bdcba1ff7dcb101b2d00af9af977f5ee2fef459 -->

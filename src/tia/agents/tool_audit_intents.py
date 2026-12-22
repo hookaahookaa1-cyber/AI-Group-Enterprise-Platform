@@ -18,6 +18,7 @@ from .postgres_tool_audit_outbox import (
 _REFERENCE_VALUE = re.compile(r"^[A-Za-z0-9._~|/-]{1,128}$")
 _REFERENCE_LIMIT = 8
 _REFERENCE_TOTAL_BYTES = 1024
+_D05_FND061_POLICY_PREFIX = "D05-W1-FND061-001"
 
 
 def _reference(prefix: str, value: str) -> str:
@@ -51,6 +52,25 @@ def validate_tia_provenance_refs(refs: tuple[str, ...]) -> tuple[str, ...]:
     if total > _REFERENCE_TOTAL_BYTES:
         raise ValueError("TIA provenance references exceed the 1024-byte aggregate limit")
     return refs
+
+
+def _d05_policy_class_ref(context, spec, *, actor_is_exact: bool) -> str:
+    """Bind the exact D05 actor/effect disposition from trusted runtime inputs."""
+    if not actor_is_exact or context.task.execution_policy is None:
+        return f"{_D05_FND061_POLICY_PREFIX}/UNKNOWN_NOT_PROVABLE/ROLE_ONLY"
+    effect = getattr(spec, "effect", None)
+    effect_value = getattr(effect, "value", effect)
+    dispositions = {
+        "read_only": "FOUNDATION_ONLY",
+        "internal_write": "WITNESS_REQUIRED",
+        "external_side_effect": "WITNESS_REQUIRED",
+    }
+    if effect_value not in dispositions:
+        raise ValueError("ToolSpec effect is not one of the finite D05 FND061 classes")
+    return (
+        f"{_D05_FND061_POLICY_PREFIX}/"
+        f"{dispositions[effect_value]}/{effect_value.upper()}"
+    )
 
 
 def build_tia_tool_audit_intent(
@@ -111,6 +131,7 @@ def build_tia_tool_audit_intent(
         and actor.worker_id == context.worker_id
         and actor.employee_id == context.worker_id
         and context.worker_identity_verified is True
+        and context.task.execution_policy is not None
     )
     if actor_is_exact:
         actor_ref = f"worker:{actor.worker_id}"
@@ -151,7 +172,9 @@ def build_tia_tool_audit_intent(
         outcome=outcome,
         occurred_at=occurred_text,
         correlation_id=context.task.correlation_id,
-        policy_class_ref=None,
+        policy_class_ref=_d05_policy_class_ref(
+            context, spec, actor_is_exact=actor_is_exact,
+        ),
         provenance_refs=refs,
     )
     return TIAAuditIntent(envelope=envelope, transition_key=transition_key)

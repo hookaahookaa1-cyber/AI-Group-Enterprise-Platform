@@ -9,7 +9,7 @@ This factory performs no deployment or activation.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Any, Mapping
+from typing import Any, Callable, Mapping
 
 from ai_group_platform.incidents import IncidentSeverity
 from ai_group_platform.postgres_incidents import PostgreSQLIncidentRegistry
@@ -222,6 +222,51 @@ class PostgreSQLTIAAgentRuntime:
     @property
     def incident_projection_recovery_configured(self) -> bool:
         return self.incident_projection_components is not None
+
+
+@dataclass(slots=True)
+class ManagedPostgreSQLTIAAgentRuntime:
+    """Worker-runner adapter with an explicit caller-supplied resource cleanup action.
+
+    The underlying runtime and all connections remain caller-owned. This wrapper
+    only satisfies the managed worker lifecycle contract when the caller provides
+    the exact cleanup action for resources it created.
+    """
+
+    runtime: PostgreSQLTIAAgentRuntime
+    _close_resources: Callable[[], Any]
+    _closed: bool = False
+
+    @property
+    def worker(self) -> TIAAgentTaskWorker:
+        return self.runtime.worker
+
+    @property
+    def activation_status(self) -> str:
+        return self.runtime.activation_status
+
+    def close(self):
+        if self._closed:
+            return None
+        self._closed = True
+        return self._close_resources()
+
+
+def manage_postgres_tia_agent_runtime(
+    runtime: PostgreSQLTIAAgentRuntime,
+    *,
+    close_resources: Callable[[], Any],
+) -> ManagedPostgreSQLTIAAgentRuntime:
+    """Adapt a caller-composed runtime for worker_runner with explicit cleanup.
+
+    No connection is closed implicitly. The callback must release only resources
+    owned by the caller/factory and may be synchronous or awaitable.
+    """
+    if not isinstance(runtime, PostgreSQLTIAAgentRuntime):
+        raise TypeError("PostgreSQLTIAAgentRuntime is required")
+    if not callable(close_resources):
+        raise TypeError("an explicit caller resource cleanup callback is required")
+    return ManagedPostgreSQLTIAAgentRuntime(runtime, close_resources)
 
 
 def build_postgres_tia_agent_runtime(

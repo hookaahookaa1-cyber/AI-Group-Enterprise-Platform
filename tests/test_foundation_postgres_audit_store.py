@@ -373,6 +373,29 @@ class PostgreSQLFoundationAuditStoreTests(unittest.TestCase):
         self.assertEqual(second.disposition, AppendDisposition.COMMITTED)
         self.assertEqual(attempts["count"], 2)
 
+    def test_typed_exact_absence_is_unknown_while_same_identity_writer_is_uncommitted(self):
+        store = PostgreSQLFoundationAuditStore(self.connection)
+        reader_connection = psycopg.connect(DSN)
+        try:
+            reader_connection.execute(f'SET search_path TO "{self.schema}"')
+            reader_connection.execute("SET lock_timeout='100ms'")
+            reader_connection.commit()
+            reader_store = PostgreSQLFoundationAuditStore(reader_connection)
+            event = self.envelope()
+            with self.connection.transaction():
+                transaction_ref = store.current_transaction_ref()
+                staged = store.append(event, transaction_ref=transaction_ref)
+                self.assertEqual(staged.disposition, AppendDisposition.STAGED)
+                uncertain = reader_store.read_exact(event)
+                self.assertEqual(uncertain.disposition, ExactEventDisposition.UNKNOWN)
+            self.assertEqual(
+                reader_store.read_exact(event).disposition,
+                ExactEventDisposition.FOUND_MATCH,
+            )
+        finally:
+            reader_connection.rollback()
+            reader_connection.close()
+
     def test_typed_exact_read_rejects_replica_as_unknown(self):
         store = PostgreSQLFoundationAuditStore(self.connection)
         event = self.envelope()

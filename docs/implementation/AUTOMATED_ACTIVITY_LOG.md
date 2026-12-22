@@ -5670,3 +5670,11 @@
 - `2628ccfee4b0` docs(tia): prepare owner decision for independent witness bridge
 
 <!-- activity-event:push:2628ccfee4b08cfa0aaf5ddb3e433379ead8c8f9 -->
+
+## 2026-12-22T09:23:30.187Z — Push to refs/heads/docs/tia-witness-bridge-owner-decision: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `64cc83f4d078` docs(tia): update handover with witness bridge decision boundary
+
+<!-- activity-event:push:64cc83f4d078e873ce50be155d04565fba919781 -->

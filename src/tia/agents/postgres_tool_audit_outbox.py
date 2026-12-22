@@ -496,6 +496,8 @@ class PostgreSQLTIAFoundationAuditOutboxRelay:
     ):
         if not callable(getattr(foundation_append_port, "append", None)):
             raise TypeError("foundation_append_port must implement typed append")
+        if not callable(getattr(foundation_append_port, "read_exact", None)):
+            raise TypeError("foundation_append_port must implement authoritative exact read-back")
         self._outbox = outbox
         self._foundation = foundation_append_port
 

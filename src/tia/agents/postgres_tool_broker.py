@@ -6,6 +6,7 @@ from typing import Mapping, Any
 
 from group_foundation.audit_contract import FoundationAuditAppendPort
 
+from .audit_witness import TIAAuditWitnessCoordinator, TIAAuditWitnessStore
 from .postgres_invocation_ledger import PostgreSQLTIAToolInvocationLedger
 from .postgres_tool_audit_outbox import (
     PostgreSQLTIAFoundationAuditOutboxRelay,
@@ -30,6 +31,7 @@ class PostgreSQLTIAToolBrokerComponents:
     audit_outbox: PostgreSQLTIAToolAuditOutbox
     invocation_ledger: PostgreSQLTIAToolInvocationLedger
     audit_relay: PostgreSQLTIAFoundationAuditOutboxRelay
+    witness_coordinator: TIAAuditWitnessCoordinator | None
     broker: ToolBroker
 
     def __post_init__(self) -> None:
@@ -41,6 +43,8 @@ class PostgreSQLTIAToolBrokerComponents:
             raise ValueError("TIA invocation ledger must share the exact audit outbox")
         if self.audit_relay.outbox is not self.audit_outbox:
             raise ValueError("TIA Foundation relay must share the exact audit outbox")
+        if self.audit_relay.witness_coordinator is not self.witness_coordinator:
+            raise ValueError("TIA Foundation relay must use the exact composed TIA witness coordinator")
         if self.broker.invocation_ledger is not self.invocation_ledger:
             raise ValueError("ToolBroker must use the exact composed invocation ledger")
         if self.broker.typed_audit_relay is not self.audit_relay:
@@ -57,6 +61,7 @@ def build_postgres_tia_tool_broker(
     foundation_append_port: FoundationAuditAppendPort,
     approval_verifier: ToolApprovalVerifier | None = None,
     secret_gateway: TIASecretGateway | None = None,
+    witness_store: TIAAuditWitnessStore | None = None,
 ) -> PostgreSQLTIAToolBrokerComponents:
     """Compose typed ToolBroker auditing without opening, migrating or owning a DB.
 
@@ -74,7 +79,13 @@ def build_postgres_tia_tool_broker(
 
     outbox = PostgreSQLTIAToolAuditOutbox(connection)
     ledger = PostgreSQLTIAToolInvocationLedger(connection, audit_outbox=outbox)
-    relay = PostgreSQLTIAFoundationAuditOutboxRelay(outbox, foundation_append_port)
+    witness_coordinator = (
+        TIAAuditWitnessCoordinator(foundation_append_port, witness_store)
+        if witness_store is not None else None
+    )
+    relay = PostgreSQLTIAFoundationAuditOutboxRelay(
+        outbox, foundation_append_port, witness_coordinator=witness_coordinator,
+    )
     broker = ToolBroker(
         registry,
         adapters,
@@ -90,5 +101,6 @@ def build_postgres_tia_tool_broker(
         audit_outbox=outbox,
         invocation_ledger=ledger,
         audit_relay=relay,
+        witness_coordinator=witness_coordinator,
         broker=broker,
     )

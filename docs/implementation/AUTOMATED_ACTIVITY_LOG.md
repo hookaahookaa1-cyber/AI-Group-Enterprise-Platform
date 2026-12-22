@@ -1563,3 +1563,14 @@
 - `33f211e8e0ec` fix(tia): assert recovery replay becomes a no-op after notification commit
 
 <!-- activity-event:push:33f211e8e0ec604ed7caf5572363307a2f907359 -->
+
+## 2026-12-22T01:23:18.050Z — PR #1923 synchronize: test(tia): cover PostgreSQL incident projection restart recovery
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 33f211e8e0ec604ed7caf5572363307a2f907359
+- Base: main
+- Merged: false
+- Merge commit: 5147b441df2426467181bcfb0f87a862d8fe8d70
+
+<!-- activity-event:pull_request:synchronize:5964806709:33f211e8e0ec604ed7caf5572363307a2f907359 -->

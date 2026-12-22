@@ -1,0 +1,62 @@
+# EC-08 ToolBroker — Owner Decision Brief: Typed Envelope Provenance
+
+**Date:** 22 December 2026  
+**Status:** Owner decision requested; no runtime or ToolBroker projection change  
+**Scope:** Final D04 field allowlist for the eight D02-selected `tia.tool.invoke` semantic rows, with the D05 actor/effect constraints carried forward.
+
+## 1. Current verified implementation
+
+- PR #1948 merged as `0c521f89df8dcde00bdaa8f0f4e9b56fe655deee`.
+- `PostgreSQLTIAToolInvocationLedger` now accepts typed `TIAAuditIntent` values and persists them in the same PostgreSQL transaction as the matching invocation transition, requiring the exact same connection object as the source outbox.
+- Atomic paths covered: initial claim + `started`; cached READ_ONLY claim + distinct `idempotent_replay`; `completed`; `not_executed_before_provider`; and `outcome_unknown`.
+- Repeated UNKNOWN and lost COMMIT acknowledgement require exact source-intent proof. SQLite reference storage rejects typed intents rather than silently dropping them.
+- Exact-head PostgreSQL Conformance passed **695 tests**; TIA Runtime, Tool Broker, Provider Integration, Final Enterprise Batch Acceptance, D02-L, D05 and Project Activity Ledger checks succeeded.
+- The ToolBroker still uses its legacy sink. No ToolBroker envelope builder, relay-before-effect path or runtime injection was activated by PR #1948.
+
+## 2. Decision boundary
+
+The source identity algorithm and eight semantic outcomes are already selected as the internal technical direction. This brief does **not** ask to reopen those choices.
+
+The unresolved issue is the immutable envelope's `provenance_refs` allowlist. D04 accepted minimization only with conditions; it did not approve the final field set, syntax, byte limits or lifecycle. D05's actor/effect conditions remain conditional. The next ToolBroker mapping must not invent a broader metadata policy.
+
+## 3. Option A — bounded operational provenance (recommended)
+
+Accept the following versioned reference set for ToolBroker v1:
+
+| Reference | Rule |
+|---|---|
+| `tool_id:<canonical-registered-id>` | Required; taken only from the registered ToolSpec. |
+| `tool_ref:<exact-contract-qualified-ref>` | Required; exact ledger key, not reconstructed from an unversioned display ID. |
+| `idempotency_key:<opaque-key>` | Required; operation reference, not event identity. |
+| `attempt_id:<governed-attempt-id>` | Optional; include only for an exact policy-bound lease. |
+| `approval_ref:<verified-approval-id>` | Optional; include only after exact Foundation approval verification. |
+| `principal_ref:<authenticated-principal-id>` | Include only when typed Foundation actor provenance is present. |
+| `employee_ref:<employee-id>` | Include only when typed Foundation actor provenance is present and worker/employee equality was validated. |
+| `role_ref:<role-id>` | Include only from the exact execution context/provenance. |
+
+Additional rules:
+- Omit `payload_digest` by default; the invocation ledger and verified approval record already bind the payload. Reintroduce only with a separately proven need and D04 approval.
+- Policy-bound actor: `actor_ref=worker:<worker_id>`, `actor_kind=worker` only when the typed Foundation-authenticated provenance snapshot is present and matches the context. Preserve principal, employee and role as separate references; do not collapse them.
+- Without typed actor proof, preserve only truthful role attribution (`actor_ref=role:<role_id>`, `actor_kind=role`) and retain D05 status UNKNOWN / NOT_PROVABLE. Never infer a person from a role or worker-shaped string.
+- `scope_ref` preserves the exact source-native scope key; do not parse it or claim hierarchy proof. `resource_id` is task ID once. Correlation remains correlation only.
+- No raw payload, provider response, credentials, secrets, free-form exception text, stack trace or approval evidence content.
+
+**Benefit:** enables exact source reconciliation and preserves authenticated identity distinctions without duplicating payload data.  
+**Cost:** requires a bounded reference grammar and final per-reference byte limits, plus explicit retention/export treatment.
+
+## 4. Option B — minimal envelope only
+
+Use the typed envelope's fixed fields (actor, scope, task resource, outcome, occurrence time, correlation and policy reference) and keep `provenance_refs=()`.
+
+**Benefit:** smallest metadata footprint and avoids introducing a reference grammar now.  
+**Cost:** the Foundation event cannot directly expose the canonical tool/contract/idempotency linkage needed for practical cross-record reconciliation; the deterministic event ID remains opaque and the source outbox does not retain the raw transition key.
+
+## 5. Recommendation
+
+**Recommend Option A**, with the exact eight prefixes listed above and the exclusions/rules stated here. It gives the minimum useful operational linkage while retaining the existing minimization principle. Do not add `payload_digest`, scope ancestry proofs, or other fields by implication.
+
+After the Owner selects A or B, the Technical Lead can finalize the syntax/encoding, strict validation and byte limits as an implementation contract, then build the ToolBroker event factory and exact-head tests. Any later retention, legal-hold, deletion or export decision remains separate and is not silently settled by this field selection.
+
+## 6. No implied authorization
+
+This brief does not authorize production migration, Foundation external delivery, witness operation, credentials, live provider calls, deployment or runtime activation. The PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`. The accepted Owner-only interim operating model and cached READ_ONLY replay Option A remain unchanged.

@@ -11,11 +11,11 @@ Select a **durable source-transition intent ID** as the concrete producer identi
 
 - `source_system = "tia.tool_broker"`
 - `source_event_id = "tia.tool.invoke:v1:<intent_uuid>"`
-- `intent_uuid` is generated once for one semantic transition, persisted durably before the Foundation append attempt, and reused unchanged for append retry, exact lookup, process restart and recovery.
+- `intent_uuid` is deterministically derived once per semantic transition: a domain-separated, length-framed SHA-256 transition-key digest is mapped through UUIDv5 using the fixed URL namespace. The raw transition key is not persisted; only its digest is stored. Repeated delivery/recovery of the same transition therefore resolves to the same source identity.
 - The exact canonical immutable envelope and occurrence timestamp are persisted with that intent. A retry must not reconstruct them from current task state or generate a new timestamp.
 - Foundation identity remains the pair `(source_system, source_event_id)`; the versioned prefix is a readable namespace, not a substitute for the source-system field.
 
-This is preferred over deriving an event ID directly from task ID, attempt ID, idempotency key, correlation ID, payload digest or outcome. Those values describe the invocation or its provenance; none alone is a durable identity for every selected semantic transition. A deterministic hash of those values would also collapse repeated cached READ_ONLY observations unless another durable observation discriminator were added.
+The transition key is a semantic, versioned tuple rather than any one task/attempt/idempotency/correlation/payload/outcome field. It must include a fresh observation discriminator for every distinct cached READ_ONLY replay and every independently observed denial. This prevents repeated replay observations from collapsing to one identity while making retries of the same transition stable.
 
 The design is selected as the internal technical direction for further contract work. It is **not** a D02 cross-domain acceptance, D04 field approval, D05 actor/scope/witness approval, Foundation API/schema approval, or permission to change runtime behavior.
 
@@ -33,32 +33,32 @@ A source-owned durable intent supplies the missing identity and freezes the exac
 
 ## 3. Source outbox boundary
 
-Use one TIA source-side delivery-intent/outbox component for the selected rows. It is **not** a second audit system of record.
+PR #1944 implements one TIA source-side delivery-intent/outbox component, `tia_tool_audit_outbox`, for the selected rows. It is **not** a second audit system of record.
 
 Its responsibilities are limited to:
 
-1. Persist one intent ID, source event name, exact immutable envelope bytes, schema/canonicalization version, source occurrence timestamp and delivery state.
-2. Enforce uniqueness of the intent ID and immutable-content equality.
+1. Persist one deterministic intent ID, source event name, exact immutable envelope bytes, schema/canonicalization version, source occurrence timestamp and delivery state.
+2. Enforce uniqueness of the semantic transition digest and intent ID, plus immutable-content equality.
 3. Preserve the same intent through append acknowledgement loss, retry and process restart.
 4. Retain enough state to reconcile the same Foundation event by exact identity; never allocate a replacement ID for an unresolved intent.
 5. Keep source execution state, Foundation append state and delivery state as separate dimensions.
 
 It must not become a general audit-history query store, duplicate Foundation event journal, independent witness, operator queue or external notification service. The authoritative audit record remains Foundation's single accepted system of record. No new parallel Foundation audit table is proposed.
 
-The source outbox is necessary because the selected denial rows may precede the invocation ledger claim and because multiple replay observations can share one invocation key. A single event-ID column on the invocation row cannot represent all eight rows without losing these distinctions.
+The source outbox is necessary because the three selected fence-denial rows may precede a normal invocation claim and because multiple replay observations can share one invocation key. A single event-ID column on the invocation row cannot represent all eight rows without losing these distinctions. PR #1944 implements the outbox and typed Foundation relay; its `persist_in_current_transaction` seam is intended for the next atomic ledger integration.
 
 ## 4. Identity and immutable-retry rules
 
 | Property | Rule |
 |---|---|
 | Namespace | Fixed `source_system="tia.tool_broker"`; producer action remains `tia.tool.invoke`. |
-| Event ID | `tia.tool.invoke:v1:<intent_uuid>`, generated once and durably stored before append. |
+| Event ID | `tia.tool.invoke:v1:<intent_uuid>`, where UUIDv5 is derived from the domain-separated transition-key SHA-256 digest. |
 | Identity | Exact pair `(source_system, source_event_id)`. |
 | Immutable content | Persist the complete canonical envelope once; compare full content, not digest alone. |
 | Same ID + same content | Idempotent same-event retry/read-back. |
 | Same ID + different content | CONFLICT; quarantine for Owner resolution; never overwrite. |
-| New semantic transition | New intent ID. |
-| New cached READ_ONLY replay observation | New intent ID for that observation; link to the original invocation only through an approved provenance reference. |
+| New semantic transition | New transition key and deterministic intent ID. |
+| New cached READ_ONLY replay observation | Include a fresh observation discriminator in the transition key; link to the original invocation only through an approved provenance reference. |
 | Append retry / restart | Reuse the exact same intent ID, timestamp, canonicalization version and immutable bytes. |
 | Unknown lookup | Keep the intent UNKNOWN; no replacement ID and no provider/tool re-entry. |
 
@@ -74,7 +74,7 @@ The UUID is an opaque durable source-intent key, not a claim that task or employ
 - Foundation append uses its own explicit transaction unless a genuinely shared caller-owned UoW is proven and accepted. The Foundation adapter must never silently commit a caller-owned transaction.
 - No cross-store atomicity is assumed between TIA invocation/outbox state, Foundation audit, reconciliation case, provider effect or usage settlement.
 
-If source-intent persistence itself fails, do not attempt a Foundation append with an ephemeral ID. Preserve the known execution decision, expose a bounded audit-intent persistence failure/UNKNOWN dimension, and retain the existing fail-closed/no-replay rules. This failure path requires explicit tests before implementation.
+PR #1944 implements caller-owned `persist_in_current_transaction` and standalone `record` operations with exact transition-key read-back after a lost commit acknowledgement. However, the outbox is not yet injected into `PostgreSQLTIAToolInvocationLedger`; source transition + outbox atomicity is therefore not yet achieved. Until the next integration package proves it, do not claim that claim/complete/unknown/not-executed state and outbox intent commit atomically.
 
 ## 6. Selected rows and identity cardinality
 
@@ -127,14 +127,19 @@ The Owner accepted on 22 December 2026:
 
 This is an interim Owner disposition, not independent D01 acceptance or Foundation/Architecture-Security acceptance. It changes no runtime behavior. Any failure of the replay observation's own append must remain a separate append-UNKNOWN dimension; this design does not silently resolve it by the earlier terminal event.
 
-## 10. Required closure before implementation
+## 10. Implementation status and remaining closure
 
-1. D04: confirm the exact minimal immutable field projection, optional provenance references, canonicalization/digest version, field grammars/bounds, prohibited content and lifecycle conditions.
-2. D05: confirm actor kind, effect/policy class, exact scope provenance and witness requirement for the eight rows; retain role-only UNKNOWN.
-3. D01: carry the accepted Owner-only handling and Option A into the detailed per-dimension runbook; decide any still-unresolved replay-observation append-failure caller behavior before runtime change.
-4. Foundation + Architecture/Security: accept the same-system-of-record persistence shape, source namespace identity, exact primary read-back, complete-absence proof, caller-owned transaction behavior, commit ambiguity, restore/failover and failure-domain limits.
-5. Then implement the TIA source intent/outbox, PostgreSQL Foundation port and ToolBroker sink migration as one integrated package with exact-head PostgreSQL fault/restart tests.
-6. Keep #521, #1358 and #455 open/gated until their own exit criteria are evidenced.
+1. PR #1942 implements the generic Foundation typed PostgreSQL append/read/resolve port on the existing `audit_events` table. No production database migration was applied.
+2. PR #1944 implements the PostgreSQL TIA source outbox and typed Foundation relay. PR #1945 aligns its allowlist with the exact eight D02-selected event classes; generic pre-entry denials and claim-conflict/reconciliation branches remain excluded.
+3. **Not yet implemented:** injection of the outbox into `PostgreSQLTIAToolInvocationLedger`; atomic outbox writes alongside the selected started/completed/unknown/not-executed transitions; and ToolBroker envelope construction/delivery integration. Until that wiring exists, source-transition atomicity is not proven and the current ToolBroker still uses its legacy audit sink.
+4. D01 interim Owner-only operations and cached READ_ONLY Option A are accepted, but this is not independent D01 operational acceptance.
+5. D04 field allowlist, size bounds, canonicalization/version lifecycle, retention, deletion, legal hold and export rules remain conditional/open.
+6. D05 exact actor/effect enforcement and independent witness obligations remain cross-domain gates. Role-only attribution remains UNKNOWN / NOT_PROVABLE.
+7. Foundation and Architecture/Security still need to accept the concrete API/receipt, primary read-back, complete-absence proof, transaction ownership, failure-domain, restore/failover and witness model before activation.
+
+## 11. Explicit non-authorization
+
+PRs #1942 and #1944 add code and migration files; no production database migration was applied, no TIA ToolBroker sink was activated, and no external delivery, credential, provider behavior, deployment or production release occurred. This document does not close D01/D04/D05 or Foundation/Architecture-Security acceptance, and does not authorize runtime activation or gate closure.
 
 ## 11. Explicit non-authorization
 
@@ -151,5 +156,18 @@ This design changes no code, schema, API, permission, credentials, retention, ex
 - Delivery state is independent from invocation/business state: PENDING → DELIVERED or QUARANTINED. The database protects the source preimage, terminal delivery metadata and deletion; attempt metadata is monotonic.
 - The relay uses a session-level advisory lock, does not hold a TIA transaction across Foundation I/O, and acknowledges only an exact Foundation `COMMITTED` receipt. Conflict, rejection and UNKNOWN are quarantined with bounded codes.
 - Exact-head PostgreSQL Conformance passed **675 tests**; TIA Runtime, Final Enterprise Batch Acceptance including D01-D09, W1 D05 AST Census, TIA DB2-L AST Census and Project Activity Ledger succeeded.
+- Not yet wired into `PostgreSQLTIAToolInvocationLedger` or `ToolBroker`; source-transition atomicity remains the next engineering task. No production migration or runtime activation.
+
+
+
+## 12. PR #1944 — PostgreSQL TIA ToolBroker source outbox and Foundation relay — 22 December 2026
+
+- Merged as `8c204f56ccc6d774459b42c0a9f9699f1ae33cf2`.
+- Added `tia_tool_audit_outbox` in TIA migration `0020`, with immutable canonical envelope bytes and a deterministic semantic transition identity.
+- The transition-key SHA-256 is domain-separated and length-framed; UUIDv5 maps the digest to `tia.tool.invoke:v1:<intent_uuid>`. The raw transition key is not stored.
+- Delivery state is independent from invocation/business state: PENDING → DELIVERED or QUARANTINED. The database protects the source preimage, terminal delivery metadata and deletion; attempt metadata is monotonic.
+- The relay uses a session-level advisory lock, does not hold a TIA transaction across Foundation I/O, and acknowledges only an exact Foundation `COMMITTED` receipt. Conflict, rejection and UNKNOWN are quarantined with bounded codes.
+- Exact-head PostgreSQL Conformance passed **675 tests**; TIA Runtime, Final Enterprise Batch Acceptance including D01-D09, W1 D05 AST Census, TIA DB2-L AST Census and Project Activity Ledger succeeded.
+- PR #1945 corrects the outbox allowlist to the exact eight selected rows: `not_executed_destination_fence_unavailable`, `not_executed_fence_unavailable`, `not_executed_stale_lease`, `idempotent_replay`, `started`, `not_executed_before_provider`, `outcome_unknown`, and `completed`. Generic pre-entry denials and claim-conflict/reconciliation branches remain deferred.
 - Not yet wired into `PostgreSQLTIAToolInvocationLedger` or `ToolBroker`; source-transition atomicity remains the next engineering task. No production migration or runtime activation.
 

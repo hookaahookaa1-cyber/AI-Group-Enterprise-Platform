@@ -40,7 +40,8 @@ CREATE TABLE tia_tool_audit_outbox (
         OR
         (delivery_state = 'DELIVERED'
          AND foundation_content_sha256 IS NOT NULL
-         AND foundation_content_sha256 ~ '^[0-9a-f]{64}         AND delivered_at IS NOT NULL
+         AND foundation_content_sha256 ~ '^[0-9a-f]{64}'
+         AND delivered_at IS NOT NULL
          AND hold_code IS NULL
          AND held_at IS NULL)
         OR

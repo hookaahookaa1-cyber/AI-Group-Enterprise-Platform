@@ -5281,3 +5281,11 @@
 - Merge commit: 57a70944804e02af7205fd2d916d95f1c24acfc8
 
 <!-- activity-event:pull_request:closed:5971897092:9ed0743781dc47c18915623995443e313ade1feb -->
+
+## 2026-12-22T09:08:59.412Z — Push to refs/heads/docs/tia-foundation-readback-recovery-handover: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `8bfbee8cbe28` docs(tia): record real Foundation PostgreSQL integration
+
+<!-- activity-event:push:8bfbee8cbe28044fcdc890cb7f7d10c13438bb66 -->

@@ -288,3 +288,11 @@ PR #1946 merged as `bb884f6a72a85b87111dd6e1015848a6786d839a`.
 - The verifier validates manifest signature against a caller-resolved public key, exact trusted starting checkpoint, signed page count/ranges/cursor chain, page digest root, exact scope/stream/epoch, contiguous event chain and signed final receipt binding.
 - Exact-head validation for PR #1969 passed 329 TIA Agent Runtime tests, Final Enterprise Batch Acceptance, W1 D05 AST Census, DB2-L AST Census and Project Activity Ledger.
 - Authentication/completeness claims are relative to the caller-supplied key/checkpoint and signed manifest. Trusted root delegation/revocation, independent checkpoint storage/CAS, anti-rollback, provider snapshot truth/durability, independent custody and restore/failover remain open. Full PostgreSQL Agent Runtime remains NON_ACTIVATABLE.
+
+
+## 19. TIA root trust policy and monotonic checkpoint CAS — 22 December 2026
+
+- PR #1971 merged as `8f7e86a9dbea6fc68a8dc888400b4e3d4d5336d0`: TIA root-signed key delegation/revocation and epoch-transition verification. Exact scope, stream, epoch, purpose and sequence range; exact key ID; ambiguous overlap reject; known/unknown compromise boundary behavior.
+- PR #1972 merged as `f69d40490944c913019e3a2da130166803bb04fc`: signed TIA checkpoint attestation, provider-neutral monotonic CAS port/coordinator and test-only in-memory adapter. Checkpoint advancement requires authenticated complete verified history, exact prior checkpoint, TIA checkpoint-signing key delegation, exact manifest digest and terminal head. Lost CAS response resolves by same candidate identity.
+- Exact-head CI: PR #1971 passed 338 TIA Agent Runtime tests, Final Enterprise Batch Acceptance and Project Activity Ledger. PR #1972 passed 347 TIA Agent Runtime tests, Final Enterprise Batch Acceptance, W1 D05 AST Census, DB2-L AST Census and Project Activity Ledger.
+- Production root bootstrap/key custody, durable revocation source, independent checkpoint provider/admin domain, atomic production CAS, epoch-transition checkpoint persistence, anti-rollback durability, provider retention/restore and operations remain open. In-memory checkpoint store is test-only; production remains NON_ACTIVATABLE.

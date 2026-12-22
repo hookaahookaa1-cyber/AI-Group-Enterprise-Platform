@@ -1010,8 +1010,8 @@ Statuses unchanged: W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 a
 - Candidate provenance: canonical tool ID, exact contract-qualified `tool_ref` where needed for invocation-ledger join, idempotency key as an operation reference, governed attempt ID, verified approval reference only. Recommend omit duplicate payload digest by default because the invocation ledger/verified approval record already binds it; reintroduce only if a distinct cross-source need is demonstrated and D04 accepts.
 - PR #1940 closes the policy-bound representation gap: `AgentExecutionContext` now carries a typed Foundation-authenticated principal ID, employee ID, worker ID, role ID, exact task Scope and authentication timestamp. This is not yet persisted into the audit envelope and still needs D04 reference-grammar acceptance. Role-only actor remains UNKNOWN / NOT_PROVABLE.
 - Open scope gap: preserve exact opaque source scope; do not infer ancestry. Any historical scope proof must be trusted/versioned.
-- Foundation direction: additive compatibility migration to the same authoritative `audit_events` store only after acceptance; no parallel Foundation audit table.
-- PR #1940 implements the typed worker provenance snapshot; exact-head TIA Runtime (287 tests), Final Enterprise Batch Acceptance, W1 D05 AST Census, DB2-L AST Census and Project Activity Ledger passed. ToolBroker audit projection and schema remain unchanged. Next: reconcile this proof into the accepted envelope and resolve D04/D05 field and Foundation same-store migration contracts.
+- PR #1942 implements the same-table typed append port and new migration-component identity; old v1 history/checksum is preserved. The code is exact-head tested, but no production database migration was applied and TIA ToolBroker is not yet wired.
+- PR #1940 implements typed policy-bound actor provenance. PR #1942 implements the generic PostgreSQL typed append port on the existing Foundation `audit_events` table. Exact-head PostgreSQL Conformance passed 675 tests; TIA Runtime, Final Enterprise Batch Acceptance including D01-D09, W1 D05 AST Census, DB2-L AST Census and Project Activity Ledger passed. The TIA source outbox and ToolBroker sink remain unwired. Next: integrate the source intent/outbox with this port and test end-to-end ambiguity/recovery.
 
 
 
@@ -1031,7 +1031,19 @@ Statuses unchanged: W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 a
 - Policy-bound Foundation authorization now returns a typed `AgentActorProvenance` with distinct principal ID, principal type, employee ID, worker ID, role ID, exact task Scope and Foundation authentication timestamp.
 - `AgentExecutionService` validates that proof against the exact claimed worker, task role and task scope before exposing it in `AgentExecutionContext`.
 - The principal type is `virtual_agent` because Foundation's `authenticate_virtual_agent` verifies the registered active identity type; no caller-supplied type is accepted.
-- Incomplete typed principal/employee provenance fails closed and still revokes the temporary Foundation session. Legacy/custom authorizers without the richer method do not fabricate a proof. Role-only context has no worker provenance and remains UNKNOWN / NOT_PROVABLE.
+- If a Foundation port omits typed principal/authentication fields, authorization may still succeed under the existing worker checks, but the execution context carries no actor proof; no proof is fabricated. The temporary session is still revoked. Role-only context has no worker provenance and remains UNKNOWN / NOT_PROVABLE.
 - Exact-head checks passed: TIA Agent Runtime Tests (287 tests), Final Enterprise Batch Acceptance including D01-D09, W1 D05 AST Census, DB2-L AST Census and Project Activity Ledger.
 - This is a preparatory execution-context contract only; ToolBroker audit sink and Foundation envelope are unchanged. D04/D05 acceptance and scope-proof limits remain open.
+
+
+
+## 20. PR #1942 — PostgreSQL Foundation typed audit append port — 22 December 2026
+
+- Merged as `76d015021540a5a7f82fe676cc0202c9cdda6cc8`.
+- Implemented `FoundationAuditAppendPort` on `PostgreSQLFoundationAuditStore`, using the existing `audit_events` table.
+- New migration component `group_foundation.audit_events.typed_contract` adds nullable source namespace, source event ID, schema version and full canonical immutable bytes. The old exact-ten-column v1 migration history/checksum is retained and is not re-verified against the expanded table; no parallel audit table.
+- Added partial unique source-pair index, all-or-none typed-field constraint, stable legacy event_id mapping, full-byte equality, primary-only exact lookup with identity advisory locking, standalone commit-ack recovery and caller-owned STAGED/resolve semantics.
+- Added compatibility tests for legacy row preservation/projection and the old migration history. Typed rows leave free-form legacy `reason` empty.
+- Exact-head PostgreSQL Conformance: **675 passed**. Exact-head TIA Agent Runtime, Final Enterprise Batch Acceptance including D01-D09, W1 D05 AST Census, TIA DB2-L AST Census and Project Activity Ledger all succeeded.
+- This is code-level implementation only: no production DB migration, no TIA ToolBroker/source outbox integration, no external delivery, no deployment or production release. D04/D05 final acceptance, legacy export census, restore/failover and witness boundaries remain open.
 

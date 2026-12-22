@@ -2,7 +2,7 @@
 
 **Date:** 22 December 2026  
 **Scope:** shared Foundation PostgreSQL audit system of record used by TIA and other Group producers  
-**Status:** INTERNAL TECHNICAL DESIGN DIRECTION / FOUNDATION + ARCHITECTURE-SECURITY ACCEPTANCE REQUIRED / NO SCHEMA AUTHORIZATION  
+**Status:** IMPLEMENTED IN CODE / EXACT-HEAD TESTED / NO PRODUCTION MIGRATION APPLIED / CROSS-DOMAIN ACCEPTANCE OPEN  
 **Related:** `D02_EC08_TIA_SOURCE_TRANSITION_IDENTITY_DESIGN_2026-12-22.md`; `D02_EC08_TIA_IMMUTABLE_ENVELOPE_PROJECTION_2026-12-22.md`; `W1_FOUNDATION_GROUP_WIDE_APPEND_ACK_CONTRACT_2026-12-10.md`; `src/group_foundation/postgres_audit_store.py`; `src/ai_group_platform/postgres_schema_migrations.py`.
 
 ## 1. Executive finding
@@ -31,7 +31,7 @@ Its v1 migration should:
 4. Update the Foundation PostgreSQL store constructor to use the new component identity for schema bootstrap/verification. It must not continue to invoke the old exact-ten-column verifier after the additive expansion.
 5. Preserve all existing legacy repository methods and projections. The new typed append methods are additive and use the same table and connection.
 
-This is one Foundation audit system of record, not a parallel event table. It requires a coordinated code transition: an old application binary that still invokes the legacy exact-ten-column migration verifier cannot be mixed with the expanded schema. There is no production rollout authorization in this design.
+This is one Foundation audit system of record, not a parallel event table. PR #1942 implements the new component and same-table adapter. It requires a coordinated code transition: an old application binary that still invokes the legacy exact-ten-column migration verifier cannot be mixed with the expanded schema. The migration is code only; no production database was changed and no rollout is authorized.
 
 ## 3. Proposed additive columns and constraints
 
@@ -52,7 +52,7 @@ Constraints/indexes:
 - Preserve the existing legacy columns and their nullability/default semantics; do not backfill synthetic typed identity into historical rows.
 - Typed rows must be append-only. Any immutability trigger/privilege enforcement must be reviewed against all existing Foundation writer roles before it is added; this design does not silently add a trigger that could break other producers.
 
-The exact PostgreSQL types, index names, migration preconditions and trigger/privilege policy require Foundation/Architecture-Security acceptance and implementation-time catalog verification.
+The exact PostgreSQL types and index names are implemented in PR #1942 and verified against disposable PostgreSQL. Migration preconditions are validated by the migration runner. Trigger/privilege policy remains open; no immutability trigger or direct-writer privilege change was introduced.
 
 ## 4. Mapping source identity to the legacy global event_id
 
@@ -68,7 +68,7 @@ Recommended compatibility mapping:
 - If the global `event_id` unique index reports a collision for a different source pair, fail as CONFLICT; never overwrite or silently remap the source event.
 - Full immutable content remains stored and compared separately. A content digest may be an optimization only.
 
-The exact framing version and digest implementation must have cross-language test vectors before implementation.
+PR #1942 implements the domain-separated, length-prefixed SHA-256 framing and tests stable namespace separation plus forced global event_id collision behavior. Cross-language test vectors remain a follow-up before any non-Python producer uses this compatibility mapping.
 
 ## 5. Legacy AuditEvent projection
 
@@ -88,21 +88,21 @@ For typed events, retain a documented projection into the legacy columns so exis
 
 Do not serialize the new envelope into `reason`. Do not change the meaning of legacy rows or backfill them into the new schema.
 
-The complete canonical envelope is stored in `immutable_content`; it is the authoritative immutable equality value for typed records. Legacy projection fields are compatibility views, not a substitute for full envelope comparison.
+The complete canonical envelope is stored in `immutable_content`; it is the authoritative immutable equality value for typed records. PR #1942 writes an empty legacy `reason` and tests the existing reader projection. A complete legacy reader/export census and final D04 acceptance remain open. Legacy projection fields are compatibility views, not a substitute for full envelope comparison.
 
 ## 6. Append, transaction and exact-read behavior
 
-Implement `FoundationAuditAppendPort` on the same PostgreSQL store and connection:
+PR #1942 implements `FoundationAuditAppendPort` on `PostgreSQLFoundationAuditStore` and the same PostgreSQL store/connection:
 
 - **Standalone append:** when the connection is idle, the adapter may own a short transaction. It inserts one base `audit_events` row with typed columns and returns COMMITTED only after the owning transaction commits and the exact identity/content is confirmed.
 - **Caller-owned transaction:** the adapter must receive the exact caller transaction reference, join that connection, and return STAGED. It never commits or rolls back the caller's transaction. Only the outer owner resolves the receipt after transaction completion.
 - **Duplicate same identity/content:** compare full `immutable_content`; return the accepted idempotent COMMITTED result only after exact identity/content confirmation.
 - **Same identity/different content:** return CONFLICT; do not update the original row.
 - **Lost commit acknowledgement / append-then-error:** return UNKNOWN until exact primary lookup of the same source identity establishes match, conflict or complete absence.
-- **Exact read:** query the authoritative primary by `(source_system, source_event_id)`, compare the full stored canonical bytes, and return FOUND_MATCH / FOUND_CONFLICT / NOT_FOUND_COMPLETE / UNKNOWN.
+- **Exact read:** query the authoritative primary by `(source_system, source_event_id)`, acquire a transaction-scoped advisory lock for that exact identity to serialize against in-flight adapter writers, compare the full stored canonical bytes, and return FOUND_MATCH / FOUND_CONFLICT / NOT_FOUND_COMPLETE / UNKNOWN.
 - **Absence:** NOT_FOUND_COMPLETE is allowed only after a successful exact lookup against the authoritative primary with the unique index and accepted consistency semantics. Replica, cache, filtered list, timeout, unavailable DB or incomplete read remains UNKNOWN.
 
-The typed store must not silently reinterpret an active psycopg transaction, commit an outer transaction, or use a stale replica for exact recovery.
+The typed store must not silently reinterpret an active psycopg transaction, commit an outer transaction, or use a stale replica for exact recovery. PR #1942 enforces caller-owned STAGED semantics using an exact connection/xact reference and verifies lost-ack/restart resolution.
 
 ## 7. Migration-runner implications
 
@@ -137,6 +137,6 @@ Before implementation:
 
 ## 10. Non-authorization
 
-This document changes no code, schema, migration, API, permission, credential, retention, external delivery, provider behavior, deployment or production state. It does not authorize a schema migration, new Foundation component, adapter activation, TIA sink migration or phase/gate closure.
+This document records code now implemented by PR #1942. The migration component and adapter are present in source and passed exact-head disposable PostgreSQL conformance (675 tests), but no production database migration, API activation, TIA ToolBroker sink migration, credential, retention, external delivery, provider behavior, deployment or production state changed. Cross-domain D04/D05 and Foundation/Architecture-Security acceptance, legacy reader/export inventory, restore/failover and witness boundaries remain open. Full TIA integration and phase/gate closure are not claimed.
 
 **Result:** the same-table additive migration remains viable, but only through a new migration-component identity that avoids mutating the immutable old v1 verifier. This is the preferred internal technical direction; cross-domain acceptance is still required before code.

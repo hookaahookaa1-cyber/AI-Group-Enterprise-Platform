@@ -3005,3 +3005,14 @@
 - `f377a305e63e` docs(ec08): record Foundation same-table migration constraints
 
 <!-- activity-event:push:f377a305e63e6bec85f4db55ca274925ccb821ed -->
+
+## 2026-12-22T02:11:10.080Z — PR #1939 opened: docs(foundation): define typed audit schema compatibility path
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: f377a305e63e6bec85f4db55ca274925ccb821ed
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5965502149:f377a305e63e6bec85f4db55ca274925ccb821ed -->

@@ -8105,3 +8105,14 @@
 - `1424aec0a6a5` ci(tia): clarify synthetic restore anchor coverage
 
 <!-- activity-event:push:1424aec0a6a5255010a8d6cf9fddef0eaf1bfcd9 -->
+
+## 2026-12-22T18:54:59.987Z — PR #1982 synchronize: test(tia): model fail-closed restore and anchor scenarios
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 1424aec0a6a5255010a8d6cf9fddef0eaf1bfcd9
+- Base: main
+- Merged: false
+- Merge commit: 29ee5f3991135228eaddc75b631e982528ccc4fe
+
+<!-- activity-event:pull_request:synchronize:5983969020:1424aec0a6a5255010a8d6cf9fddef0eaf1bfcd9 -->

@@ -232,9 +232,11 @@ def build_postgres_tia_agent_runtime(
 ) -> PostgreSQLTIAAgentRuntime:
     """Compose the PostgreSQL TIA worker and optional Foundation-scoped recovery loop.
 
-    If incident projection components are supplied, their task, reconciliation,
-    incident, notification and workforce stores must share the exact caller-owned
-    psycopg connection. The projector and its service objects are caller-composed
+    If incident projection components are supplied, the task store, model
+    invocation/usage stores, TIA tool-invocation ledger, provider-usage guard,
+    reconciliation, incident, notification and workforce stores must share the
+    exact caller-owned psycopg connection. Tool invocation/provider usage stores
+    are distinct from model invocation/model usage stores. The projector and its service objects are caller-composed
     so severity, recipient queue, context verification and scoped authorization
     remain explicit. When the runner is injected, the managed loop must pass the
     exact registered virtual-agent worker_id to every worker.run_once call; an

@@ -2385,3 +2385,14 @@
 - `a8721d180679` test(tia): surface composed recovery authorization failures
 
 <!-- activity-event:push:a8721d18067913dfe9ae44eb295eda4133eb0726 -->
+
+## 2026-12-22T01:49:04.098Z — PR #1932 synchronize: fix(tia): compose recovery with provider usage stores
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: a8721d18067913dfe9ae44eb295eda4133eb0726
+- Base: main
+- Merged: false
+- Merge commit: 00ba24ec3163e43ed8da82fafd6256d5bbbb9639
+
+<!-- activity-event:pull_request:synchronize:5965126037:a8721d18067913dfe9ae44eb295eda4133eb0726 -->

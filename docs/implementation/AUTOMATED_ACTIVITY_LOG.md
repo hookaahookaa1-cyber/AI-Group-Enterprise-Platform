@@ -2508,3 +2508,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:50948646376:1:success -->
+
+## 2026-12-22T01:54:20.546Z — PR #1932 closed: fix(tia): compose recovery with provider usage stores
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: b25d33cd3342451fc4395f5659770c39629912b2
+- Base: main
+- Merged: true
+- Merge commit: 560e4418d048f5dcf3562367fa5656821fda60a8
+
+<!-- activity-event:pull_request:closed:5965126037:b25d33cd3342451fc4395f5659770c39629912b2 -->

@@ -670,8 +670,11 @@ class PostgreSQLTIAReconciliationTests(unittest.TestCase):
         # Close it before the inbox adapter opens its own transaction on replay.
         self.connection.commit()
 
+        # OPEN reconciliation cases remain eligible for recovery scans. Once the
+        # incident and inbox event exist, repeating projection is intentionally
+        # idempotent rather than being represented as a skipped/no-op case.
         third_report = asyncio.run(restarted_worker.run_once(scope=self.scope))
-        self.assertEqual(third_report.projected_case_ids, ())
+        self.assertEqual(third_report.projected_case_ids, ("CASE-A",))
         self.assertEqual(third_report.failed_case_ids, ())
         self.assertEqual(len(restarted_incidents.list_active(business_id="BUS-A")), 1)
         self.assertEqual(len(restarted_inbox.list_inbox(

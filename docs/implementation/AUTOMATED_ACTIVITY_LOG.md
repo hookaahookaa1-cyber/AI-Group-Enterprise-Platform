@@ -7866,3 +7866,14 @@
 - `f8513a6d39ab` test(tia): exercise checkpoint fault harness
 
 <!-- activity-event:push:f8513a6d39abb027c750f8d087b3c711dd1fc8fe -->
+
+## 2026-12-22T18:47:51.040Z — PR #1981 opened: test(tia): add reusable checkpoint provider fault harness
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: f8513a6d39abb027c750f8d087b3c711dd1fc8fe
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5983843806:f8513a6d39abb027c750f8d087b3c711dd1fc8fe -->

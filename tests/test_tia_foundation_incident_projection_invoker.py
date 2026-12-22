@@ -177,5 +177,98 @@ class FoundationTIAIncidentProjectionInvokerTests(unittest.TestCase):
         self.assertEqual(self.credentials.calls, [("worker", EMPLOYEE, ROLE_ID)])
 
 
+class FoundationRevocationDuringRecoveryTests(unittest.IsolatedAsyncioTestCase):
+    async def test_executor_assignment_revoked_after_scope_enumeration_blocks_projection(self):
+        from group_foundation.models import IdentityStatus
+        from tia.agents.foundation_workforce_port import (
+            FoundationWorkerDirectoryRecord, FoundationWorkerIdentity,
+        )
+        from tia.agents.incident_projection_recovery import TIAIncidentProjectionRecoveryWorker
+        from tia.agents.incident_projection_scope import (
+            TIAFoundationIncidentProjectionScopeProvider, TIAIncidentProjectionRecoveryRunner,
+        )
+
+        class RevocationAwareFoundation(FoundationPort):
+            def __init__(self):
+                super().__init__()
+                self.executor_assignment_revoked = False
+
+            def check_scope_access_as(self, context, *, permission, scope):
+                self.calls.append(("authorize", permission, scope))
+                if self.executor_assignment_revoked:
+                    raise AccessDeniedError("originating executor assignment revoked")
+                if permission == self.denied_permission:
+                    raise AccessDeniedError("denied")
+
+        foundation = RevocationAwareFoundation()
+        credentials = CredentialProvider()
+        projector = Projector(foundation)
+        invoker = FoundationTIAIncidentProjectionInvoker(
+            foundation, credential_provider=credentials, projector=projector,
+        )
+
+        reconciliation_case = case()
+        class CaseRepository:
+            async def list_open(self, *, scope):
+                self.scope = scope
+                return (reconciliation_case,)
+
+        class FreshContextResolver:
+            def __init__(self):
+                self.calls = []
+
+            async def resolve(self, item):
+                self.calls.append(item.case_id)
+                return execution_context()
+
+        class WorkforcePort:
+            def get_worker_directory_record(self, worker_id):
+                return FoundationWorkerDirectoryRecord(
+                    employee_id=worker_id,
+                    workforce_type="virtual",
+                    identities=(FoundationWorkerIdentity(
+                        "RECOVERY-IDENTITY", worker_id, "virtual_agent", IdentityStatus.ACTIVE,
+                    ),),
+                )
+
+            def list_active_business_scopes(self, worker_id, *, role_id):
+                self.worker_id = worker_id
+                self.role_id = role_id
+                return (SCOPE,)
+
+            def has_active_assignment(self, worker_id, *, scope, allowed_role_ids):
+                # The recovery worker's own scope assignment is still valid.
+                # The originating task executor's assignment is revoked after
+                # enumeration but before the case is resolved/projected.
+                foundation.executor_assignment_revoked = True
+                return True
+
+        resolver = FreshContextResolver()
+        recovery = TIAIncidentProjectionRecoveryWorker(
+            cases=CaseRepository(), context_resolver=resolver, invoker=invoker,
+        )
+        scope_provider = TIAFoundationIncidentProjectionScopeProvider(
+            WorkforcePort(), worker_role_id="tia.agent.orchestrator",
+        )
+        runner = TIAIncidentProjectionRecoveryRunner(
+            scope_provider=scope_provider, recovery_worker=recovery,
+        )
+
+        report = await runner.run_once(worker_id="RECOVERY-WORKER")
+
+        self.assertEqual(report.scope_count, 1)
+        self.assertEqual(report.denied_scopes, 0)
+        self.assertEqual(report.failed, 1)
+        self.assertEqual(resolver.calls, [reconciliation_case.case_id])
+        self.assertEqual(credentials.calls, [("role", ROLE_ID)])
+        self.assertEqual(
+            [call[0] for call in foundation.calls],
+            ["authenticate", "authorize", "revoke"],
+        )
+        self.assertEqual(projector.calls, [])
+        self.assertEqual(reconciliation_case.status.value, "OPEN")
+
+
+
 if __name__ == "__main__":
     unittest.main()

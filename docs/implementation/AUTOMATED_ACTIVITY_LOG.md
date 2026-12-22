@@ -7177,3 +7177,11 @@
 - `b93afa6d5162` fix(tia): require authenticated complete history before checkpoint advance
 
 <!-- activity-event:push:b93afa6d5162dfa346e87a94a0c53e0ad0872d93 -->
+
+## 2026-12-22T15:46:15.801Z — Push to refs/heads/feat/tia-monotonic-trusted-checkpoint-cas: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b4e11fa30928` test(tia): block checkpoint advance without complete authenticated history
+
+<!-- activity-event:push:b4e11fa309282ab185dc0fb86d0be97ccf455efe -->

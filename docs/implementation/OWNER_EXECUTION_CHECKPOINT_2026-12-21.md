@@ -1230,3 +1230,13 @@ Statuses unchanged: W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 a
 - This is documentation-only; no provider, schema, runtime, credential, key custody, spend, deployment or production release changed. No CI workflow run was returned for the exact merge commit; no test result is claimed.
 - Next: build a reusable deterministic adapter conformance/fault harness against the provider-neutral port. Actual provider restore/failover/independence claims require a separately authorized provider and observed drills.
 - Full PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`; EC-08 cross-domain acceptance remains open.
+
+
+## 24. EC-08 checkpoint fault harness — 22 December 2026
+
+- PR #1981 merged as `767bde469a0d8cf3ea9cea73eafc0880ce3288f7`.
+- Deterministic reference-store tests cover lost checkpoint/epoch acknowledgements after commit, failures before commit, one-shot authoritative read failure, concurrent competing checkpoint successors, and same-identity content conflict.
+- The TIA Agent Runtime workflow was corrected to include the new test file explicitly. Exact PR-head CI: **361 TIA Agent Runtime tests passed**; Final Enterprise Batch Acceptance, TIA DB2-L AST Census and Project Activity Ledger all succeeded.
+- Scope boundary: in-memory/reference behavior only. No durable provider restore, independent anchor, failover, anti-rollback or provider conformance is proven.
+- Next: synthetic restore/anchor fault model for CP-14–CP-18/CP-23/CP-24, with explicit non-provider status; concrete provider drills only after Owner authorization.
+- Full PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`; EC-08 cross-domain acceptance remains open.

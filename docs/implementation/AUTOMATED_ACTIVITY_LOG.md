@@ -4927,3 +4927,11 @@
 - `fa953e7f5b17` test(tia): verify exact caller-owned PostgreSQL ToolBroker composition
 
 <!-- activity-event:push:fa953e7f5b1736b45d155e804979487dc31ff41e -->
+
+## 2026-12-22T08:48:51.469Z — Push to refs/heads/feat/tia-postgres-toolbroker-composition: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `82925e7baaf1` feat(tia): add explicit PostgreSQL typed ToolBroker composition factory
+
+<!-- activity-event:push:82925e7baaf10bb7a4b6d35fbb5ddbfb425b3dfc -->

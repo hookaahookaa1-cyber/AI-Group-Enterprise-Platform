@@ -1218,3 +1218,15 @@ Statuses unchanged: W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 a
 - Root-signed epoch transition now composes with checkpoint CAS: exact prior checkpoint, one-step epoch increment, sequence-zero start and inherited terminal hash; stable transition identity, idempotency and unknown-response recovery.
 - Validation: 354 TIA Agent Runtime tests + TIA DB2-L AST Census + W1 D05 AST Census + Final Enterprise Batch Acceptance + Project Activity Ledger; all passed.
 - Production durable checkpoint/epoch persistence, independent anti-rollback domain, root custody and restore/failover remain open.
+
+
+## 23. Durable checkpoint provider conformance boundary — 22 December 2026
+
+- PR #1980 merged as `a1f6f3c2851c839a94da7d18999cf167899bb599`.
+- Added `docs/implementation/TIA_EC08_DURABLE_CHECKPOINT_PROVIDER_CONFORMANCE_2026-12-22.md`, a provider-neutral technical acceptance contract.
+- Defines durable CAS, exact authoritative read-back, stable identity/idempotency, typed UNKNOWN, authenticated history and monotonic independent anchor requirements.
+- Defines separate witness-history, checkpoint-authority, signing-trust and backup/restore domains. A PostgreSQL adapter sharing the same effective administration/credentials/restore domain is not independent anti-rollback evidence.
+- Adds CP-01–CP-24 for concurrency, same-identity replay, conflict, lost acknowledgement, restart, failover, restore rollback, split-brain, anchor unavailability, caller transaction ownership and provider evidence.
+- This is documentation-only; no provider, schema, runtime, credential, key custody, spend, deployment or production release changed. No CI workflow run was returned for the exact merge commit; no test result is claimed.
+- Next: build a reusable deterministic adapter conformance/fault harness against the provider-neutral port. Actual provider restore/failover/independence claims require a separately authorized provider and observed drills.
+- Full PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`; EC-08 cross-domain acceptance remains open.

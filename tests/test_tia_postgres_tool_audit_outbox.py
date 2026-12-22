@@ -79,7 +79,7 @@ class PostgreSQLTIAToolAuditOutboxTests(unittest.TestCase):
             outcome=event_class,
             occurred_at="2026-12-22T02:00:00+00:00",
             correlation_id="attempt:ATTEMPT-1",
-            policy_class_ref="D05:READ_ONLY",
+            policy_class_ref="D05-W1-FND061-001/FOUNDATION_ONLY/READ_ONLY",
             provenance_refs=(
                 "task:TASK-1",
                 "tool:TOOL-1",

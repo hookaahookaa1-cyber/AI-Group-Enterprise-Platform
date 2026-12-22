@@ -50,6 +50,12 @@ class PostgreSQLTIAToolAuditOutboxTests(unittest.TestCase):
         ).read_text(encoding="utf-8")
         cls.connection.execute(migration)
         cls.connection.commit()
+        witness_quarantine_migration = (
+            Path(__file__).resolve().parents[1]
+            / "db/migrations/tia/0021_allow_tia_witness_conflict_quarantine.sql"
+        ).read_text(encoding="utf-8")
+        cls.connection.execute(witness_quarantine_migration)
+        cls.connection.commit()
 
     @classmethod
     def tearDownClass(cls):

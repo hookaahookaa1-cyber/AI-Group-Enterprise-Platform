@@ -2276,3 +2276,11 @@
 - `f2b7c4132da3` fix(tia): verify exact reconciliation persistence participants
 
 <!-- activity-event:push:f2b7c4132da35b52d5b5bc3fe15393b568af312c -->
+
+## 2026-12-22T01:45:59.713Z — Push to refs/heads/fix/tia-postgres-recovery-store-dependencies: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `7ea0a7a0b47d` test(tia): assert exact recovery ledger and guard wiring
+
+<!-- activity-event:push:7ea0a7a0b47dbeb070631e84d1072cc56006dedd -->

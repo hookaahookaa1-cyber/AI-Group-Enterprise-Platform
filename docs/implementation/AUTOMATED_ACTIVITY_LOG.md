@@ -7102,3 +7102,14 @@
 - `8f7e86a9dbea` feat(tia): enforce root-signed witness key trust policy (#1971)
 
 <!-- activity-event:push:8f7e86a9dbea6fc68a8dc888400b4e3d4d5336d0 -->
+
+## 2026-12-22T15:43:02.843Z — PR #1971 closed: feat(tia): enforce root-signed witness key trust policy
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: c5935fad0c856c8015e57dca28074f4358309336
+- Base: main
+- Merged: true
+- Merge commit: 8f7e86a9dbea6fc68a8dc888400b4e3d4d5336d0
+
+<!-- activity-event:pull_request:closed:5979949662:c5935fad0c856c8015e57dca28074f4358309336 -->

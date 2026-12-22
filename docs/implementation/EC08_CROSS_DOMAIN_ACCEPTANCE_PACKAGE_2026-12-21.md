@@ -253,3 +253,12 @@ PR #1946 merged as `bb884f6a72a85b87111dd6e1015848a6786d839a`.
 - TIA typed audit now records exact D05 FND061 effect disposition in a finite immutable policy reference derived from trusted ToolSpec and verified worker provenance.
 - READ_ONLY can be acknowledged after Foundation exact append/read-back. INTERNAL_WRITE and EXTERNAL_SIDE_EFFECT remain PENDING and ToolBroker blocks adapter entry until an independent witness receipt path is available. Role-only remains UNKNOWN / NOT_PROVABLE and is not counted as attributable-actor closure.
 - This is fail-closed policy enforcement, not witness implementation or cross-domain acceptance. Durable witness, authenticated receipt, complete-history proof, independent checkpoint custody, restore/failover and production operations remain open.
+
+
+## 15. TIA-specific independent witness contract implementation — 22 December 2026
+
+- Owner accepted Option B; PR #1962 merged as `0aea4ba49c5543fab04640beedb57212798bffe3`.
+- TIA EC-08 now owns its typed `TIAAuditWitnessIntent`, `TIAAuditWitnessReceipt`, `TIAAuditWitnessStore` and `TIAAuditWitnessCoordinator`. Group Tool EC-10 witness models, stream, identities and stores remain separate.
+- The required ordering is PREPARED witness intent → exact Foundation append/read-back → COMMITTED witness receipt → source outbox DELIVERED. Same-identity resolution covers lost prepare, append and finalize acknowledgements. Missing/unavailable provider remains PENDING and blocks adapter entry; witness conflict is quarantined under migration 0021.
+- Exact-head validation passed: 297 TIA Agent Runtime unit tests, TIA PostgreSQL Persistence Conformance, Final Enterprise Batch Acceptance, W1 D05 AST Census, DB2-L AST Census and Project Activity Ledger.
+- This is TIA contract and reference-coordinator implementation, not production witness acceptance. The only concrete store is test-only in-memory. Durable independent custody, authenticated receipt and complete-history proof, trusted checkpoint, anti-rollback, restore/failover, production provider and operational evidence remain open. D04/D05 and cross-domain acceptance remain open; full PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`.

@@ -79,3 +79,22 @@ This accepted field selection authorizes implementation and conformance testing 
 - Added an explicit caller-owned PostgreSQL composition factory for the invocation ledger, typed source outbox, Foundation typed relay and ToolBroker. Exact connection and outbox identity are enforced; no migration, transaction, append, provider call or runtime activation occurs at construction.
 - Exact-head TIA Agent Runtime, Final Enterprise Batch Acceptance, DB2-L AST Census, W1 D05 AST Census and Project Activity Ledger workflows passed.
 - This does not yet establish the full PostgreSQL ToolBroker journey under a live PostgreSQL test connection, nor Foundation read-back, complete absence, independent witness durability or cross-domain EC-08 acceptance.
+
+
+
+## 9. Exact Foundation read-back recovery evidence — 22 December 2026
+
+- PR #1955 merged as `20f084d64375b3814098d2b925f80b78eaf7847d`.
+- Typed relay now requires `read_exact` and implements append-or-confirm behavior with exact canonical immutable equality. A previous append that committed but lost its acknowledgement is confirmed by exact lookup and is not appended again. UNKNOWN/incomplete read-back leaves the source outbox PENDING; complete absence allows a later same-identity append; content conflict is quarantined.
+- Disposable PostgreSQL integration tests cover the full ToolBroker start → Foundation COMMITTED → Discovery adapter → atomic completed intent → Foundation COMMITTED journey and a fail-closed UNKNOWN read-back path that prevents adapter entry.
+- Exact-head PostgreSQL conformance, TIA runtime, enterprise batch acceptance and census/ledger workflows passed.
+- This is test-port contract conformance, not live Foundation service proof. Authoritative primary lookup semantics, complete-absence evidence, witness durability, restore/failure domain and cross-domain acceptance remain open.
+
+
+
+## 10. Real PostgreSQL Foundation store integration — 22 December 2026
+
+- PR #1958 merged as `57a70944804e02af7205fd2d916d95f1c24acfc8`.
+- Full ToolBroker → TIA PostgreSQL source outbox → real PostgreSQL Foundation typed audit store → exact read-back → Discovery Candidate destination is now covered in a disposable isolated-schema integration test.
+- Both `started` and `completed` events are delivered and confirmed as exact matches. The deterministic fault-injection suite separately covers acknowledgement loss, delayed read-back, conflict and UNKNOWN fail-closed behavior.
+- This is PostgreSQL adapter integration evidence, not independent failure-domain, live service, restore/failover, witness or production acceptance.

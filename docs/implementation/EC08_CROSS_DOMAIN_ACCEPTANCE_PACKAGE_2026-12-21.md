@@ -227,3 +227,20 @@ PR #1946 merged as `bb884f6a72a85b87111dd6e1015848a6786d839a`.
 - Exact-head PostgreSQL Conformance again passed **687 tests**; TIA Runtime, Final Enterprise Batch Acceptance including D01-D09, W1 D05 AST Census, DB2-L AST Census and Project Activity Ledger succeeded.
 - The typed Foundation port and source outbox remain unconnected to `PostgreSQLTIAToolInvocationLedger` and ToolBroker. Source-transition atomicity, final D04/D05 mapping, Foundation/Architecture-Security acceptance, restore/failover and witness boundaries remain open. No production migration, external delivery, deployment or runtime activation occurred.
 
+
+
+
+## 12. TIA typed ToolBroker relay exact-readback implementation evidence — 22 December 2026
+
+- PR #1955 merged as `20f084d64375b3814098d2b925f80b78eaf7847d`.
+- TIA's optional typed ToolBroker relay now requires exact Foundation read-back, resolves append acknowledgement loss by matching the same immutable event identity, leaves unresolved lookup PENDING, and quarantines exact content conflict.
+- Disposable PostgreSQL integration evidence covers the complete ToolBroker/Discovery journey with a deterministic Foundation port, plus UNKNOWN lookup blocking adapter entry.
+- This does not close Foundation/Architecture-Security acceptance: production authoritative primary lookup, complete absence, transaction ownership, independent witness durability and restore/failover evidence remain outstanding. No live Foundation endpoint or production runtime was activated.
+
+
+
+## 13. Real Foundation PostgreSQL store integration evidence — 22 December 2026
+
+- PR #1958 merged as `57a70944804e02af7205fd2d916d95f1c24acfc8`.
+- TIA ToolBroker source outbox now has a disposable PostgreSQL end-to-end test against the actual `PostgreSQLFoundationAuditStore` typed append/read-back implementation, using a separate isolated schema. Start and completed events both return exact-match read-back and the Discovery Candidate destination completes.
+- This strengthens adapter/contract integration evidence only. It does not prove independent failure-domain durability, a separately deployed Foundation service, witness durability, production backup/restore/failover or cross-domain EC-08 acceptance.

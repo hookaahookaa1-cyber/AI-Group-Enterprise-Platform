@@ -1618,3 +1618,27 @@ Latest verified code baseline remains PR #1932 merge `560e4418d048f5dcf3562367fa
 - Tests cover exact shared component identities and no side effects during composition. PR #1953 exact-head TIA Agent Runtime, Final Enterprise Batch Acceptance, DB2-L AST Census, W1 D05 AST Census and Project Activity Ledger workflows passed.
 - This factory is not injected by `build_postgres_tia_agent_runtime`; it is an explicit composition primitive only. No production path was activated.
 - Next: add an actual PostgreSQL end-to-end ToolBroker integration journey with a fake typed Foundation append port (no external delivery), including append COMMITTED-before-adapter, append UNKNOWN/CONFLICT holds, terminal state/outbox atomicity, replay and process reconstruction. Then separately prove Foundation read-back/complete absence and independent witness durability. Runtime remains `NON_ACTIVATABLE`.
+
+
+
+## 83. Exact Foundation read-back recovery and full PostgreSQL ToolBroker journey — 22 December 2026
+
+- PR #1955 merged as `20f084d64375b3814098d2b925f80b78eaf7847d`.
+- The typed Foundation port is now required to expose both `append` and authoritative `read_exact`.
+- Relay performs exact primary lookup before every append. `FOUND_MATCH` with byte-for-byte canonical immutable content marks the same source outbox identity DELIVERED without another append. `FOUND_CONFLICT` quarantines the source row. `UNKNOWN`/lookup failure leaves it PENDING and blocks ToolBroker adapter entry.
+- If append raises after possible commit, or returns UNKNOWN/STAGED, relay performs exact read-back. Exact match acknowledges the original event; incomplete lookup remains PENDING; complete absence permits a later same-identity append attempt. No replacement event ID or transition key is minted.
+- Added disposable PostgreSQL integration tests covering append-then-ack-loss → exact match recovery, delayed exact-match recovery, conflicting identity quarantine, complete PostgreSQL ToolBroker → typed audit → Discovery Candidate destination success, and UNKNOWN read-back preventing destination adapter entry.
+- Exact-head CI succeeded: TIA PostgreSQL Persistence Conformance, TIA Agent Runtime, Final Enterprise Batch Acceptance, DB2-L AST Census, W1 D05 AST Census and Project Activity Ledger.
+- Foundation integration in these tests is a deterministic typed test port; no live Foundation endpoint was invoked. This proves source PostgreSQL transaction/outbox integration and relay state handling against the contract, not real Foundation primary read-back/complete-absence consistency, independent witness durability, failure-domain/restore guarantees or production runtime composition.
+- Current unresolved lookup remains PENDING; the returned bounded hold code is not yet persisted as a separate pending-state field. Explicit conflict/rejection remains terminal quarantine.
+- Runtime builder remains unchanged and full PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`.
+
+
+
+## 84. Real PostgreSQL Foundation store end-to-end verification — 22 December 2026
+
+- PR #1958 merged as `57a70944804e02af7205fd2d916d95f1c24acfc8`.
+- Added a disposable PostgreSQL integration journey that composes the actual `PostgreSQLFoundationAuditStore` typed append/read-back implementation in a separate isolated Foundation schema with the TIA PostgreSQL ToolBroker composition factory.
+- One real PostgreSQL test journey now proves both start and completed source intents are delivered to the actual Foundation PostgreSQL audit store and independently read back as exact matches, while the Discovery Candidate destination and ToolBroker invocation complete.
+- Exact-head CI passed: TIA PostgreSQL Persistence Conformance, Final Enterprise Batch Acceptance, DB2-L AST Census and Project Activity Ledger.
+- This is actual PostgreSQL Foundation storage integration, but still a same-environment test with isolated schemas—not independent failure-domain durability, a production Foundation service, backup/restore/failover proof, or witness durability.

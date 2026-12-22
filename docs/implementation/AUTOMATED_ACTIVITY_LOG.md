@@ -3124,3 +3124,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:50951890817:1:failure -->
+
+## 2026-12-22T02:14:31.675Z — Push to refs/heads/feat/tia-foundation-worker-actor-provenance: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `07911497e08d` test(tia): fail closed on incomplete Foundation actor provenance
+
+<!-- activity-event:push:07911497e08d90efcfdf39507188e6d07461b85d -->

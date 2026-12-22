@@ -8341,3 +8341,14 @@
 - `dd8b3faf60fd` test(tia): correct CP-22 stale primary read model
 
 <!-- activity-event:push:dd8b3faf60fd6ff77af779db5991fdd04644426a -->
+
+## 2026-12-22T19:17:17.421Z — PR #1983 synchronize: test(tia): cover EC-08 CP-19 to CP-22 failure models
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: dd8b3faf60fd6ff77af779db5991fdd04644426a
+- Base: main
+- Merged: false
+- Merge commit: c7e0ca44dfdf74878367514d9691e5edb92a9032
+
+<!-- activity-event:pull_request:synchronize:5984245525:dd8b3faf60fd6ff77af779db5991fdd04644426a -->

@@ -5486,3 +5486,11 @@
 - `f61e928e2e15` test(tia): reject unrecognized D05 policy class references
 
 <!-- activity-event:push:f61e928e2e15af4489c16eee9666802967aed83e -->
+
+## 2026-12-22T09:16:19.551Z — Push to refs/heads/feat/tia-d05-effect-witness-gate: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `7d18964eae6e` test(tia): assert exact D05 policy reference and worker actor
+
+<!-- activity-event:push:7d18964eae6e3938a9c4057dbc6062013cf6bed3 -->

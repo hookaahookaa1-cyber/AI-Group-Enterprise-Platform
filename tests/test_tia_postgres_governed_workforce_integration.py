@@ -522,6 +522,7 @@ class PostgreSQLGovernedWorkforceTaskClaimIntegrationTests(unittest.TestCase):
             projector=projector,
             worker_role_id=ROLE,
         )
+        components.reconciliation_store.create_open(case)
         runtime = build_postgres_tia_agent_runtime(
             self.connection,
             store=self.task_store,

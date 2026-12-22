@@ -177,6 +177,12 @@ class PostgreSQLTIAToolAuditOutboxTests(unittest.TestCase):
                     self.envelope(key, event_class), transition_key=key,
                 )
 
+    def test_unrecognized_d05_policy_reference_is_rejected(self):
+        key = "policy|TASK-1|TOOL-1|IDEMPOTENCY-1"
+        event = replace(self.envelope(key), policy_class_ref="D05:UNRECOGNIZED")
+        with self.assertRaisesRegex(ValueError, "exact D05 FND061"):
+            self.outbox.record(event, transition_key=key)
+
     def test_wrong_source_event_id_or_event_name_is_rejected(self):
         key = "started|TASK-1|TOOL-1|IDEMPOTENCY-1"
         event = self.envelope(key)

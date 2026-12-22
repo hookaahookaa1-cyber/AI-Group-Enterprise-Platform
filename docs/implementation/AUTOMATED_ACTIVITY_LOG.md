@@ -1405,3 +1405,11 @@
 - Merge commit: e36893c094f2c7f072c05965a3a1a303b719a25d
 
 <!-- activity-event:pull_request:synchronize:5964806709:ad63bdead6d077e3e87df7055c68ac72d4ef1db0 -->
+
+## 2026-12-22T01:21:05.454Z — Push to refs/heads/test/tia-postgres-recovery-restart: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `8a3747cfc241` test(tia): assert recovery never replays provider invocation
+
+<!-- activity-event:push:8a3747cfc2419abf8867be242abd70bd97cf3235 -->

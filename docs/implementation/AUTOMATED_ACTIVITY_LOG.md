@@ -6324,3 +6324,14 @@
 - `4483e9dc7c83` docs(tia): finalize EC-08 witness contract handover (#1963)
 
 <!-- activity-event:push:4483e9dc7c8353947ed446237c1b5559370069f2 -->
+
+## 2026-12-22T14:28:14.029Z — PR #1963 closed: docs(tia): finalize EC-08 witness contract handover
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 2b3e02b9ca659527c1bfbc7ced0ebd63163225aa
+- Base: main
+- Merged: true
+- Merge commit: 4483e9dc7c8353947ed446237c1b5559370069f2
+
+<!-- activity-event:pull_request:closed:5978298299:2b3e02b9ca659527c1bfbc7ced0ebd63163225aa -->

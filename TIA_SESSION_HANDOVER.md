@@ -1659,3 +1659,13 @@ Latest verified code baseline remains PR #1932 merge `560e4418d048f5dcf3562367fa
 - READ_ONLY continues through Foundation-only append/read-back. Real PostgreSQL Foundation integration tests verify exact worker actor provenance and the Foundation-only policy reference.
 - Exact-head CI passed: TIA PostgreSQL Persistence Conformance, TIA Agent Runtime, Final Enterprise Batch Acceptance, W1 D05 AST Census, DB2-L AST Census and Project Activity Ledger.
 - No independent durable witness adapter is selected or implemented. WITNESS_REQUIRED internal/external effects remain gated; this is deliberate, not a production-readiness claim. Full PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`.
+
+
+
+## 86. Owner decision prepared for TIA-specific independent witness bridge — 22 December 2026
+
+- PR #1959 merged as `b17c94224add2ad1ebcb7b1edfaf4859ffaedae2`: finite D05 effect reference and fail-closed WITNESS_REQUIRED gate.
+- Current typed behavior: READ_ONLY may proceed after Foundation exact append/read-back; policy-bound INTERNAL_WRITE / EXTERNAL_SIDE_EFFECT remain PENDING and block adapter entry; role-only remains UNKNOWN / NOT_PROVABLE for actor-closure purposes.
+- Source review confirms the existing `AuditAppendWitnessStore` is a Group Tool EC-10 port, its coordinator hardcodes Group Tool event/SQLite sink models, and its point-read receipt is not complete-history/cryptographic production proof.
+- Added `docs/implementation/D02_EC08_TIA_INDEPENDENT_WITNESS_BRIDGE_OWNER_DECISION_2026-12-22.md` with three options. Technical recommendation: dedicated TIA witness port/envelope/coordinator (Option B), sharing lifecycle concepts but not Group Tool event types, stream or identities.
+- No witness provider, trust root, credential, key custody, independent database, deployment or production service selected. WITNESS_REQUIRED remains blocked until Owner selects the architecture direction and separately resolves production witness trust/failure-domain requirements.

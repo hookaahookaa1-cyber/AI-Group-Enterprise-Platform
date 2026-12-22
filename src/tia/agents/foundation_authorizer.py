@@ -5,7 +5,7 @@ are never placed in task envelopes, prompts, logs or persisted task records.
 """
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import datetime
 from typing import Mapping, Protocol
 
 from group_foundation.errors import AccessDeniedError, RecordNotFoundError

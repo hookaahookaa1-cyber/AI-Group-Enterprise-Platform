@@ -918,3 +918,14 @@ Statuses unchanged: W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 a
 - The test uses a controlled invoker and proves PostgreSQL persistence/replay semantics, not real Foundation authentication. No provider execution, external delivery, production activation or deployment was added.
 - Next: test Foundation authorization revocation between authorized scope enumeration and per-case processing. Require fresh context resolution and Foundation reauthentication to reject; case remains OPEN and no incident/notification is projected. Keep this proof separate from the PostgreSQL persistence restart test.
 - Latest merged code baseline: `0dea02672ceb22bfeadee350ddb0f34d62e2d6d8`. W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 and TIA Production #455 OPEN / GATED; Full PostgreSQL Agent Runtime NON-ACTIVATABLE.
+
+
+## 11. PR #1925 — Foundation assignment revocation during recovery — 22 December 2026
+
+- PR #1925 merged by squash as `3f1233d20267d8c1b3368e90b2cf999f666d24e6`; exact tested head `7674ee553651e77f2e87850ad3324acae3d3d7d7`.
+- All four exact-head workflows succeeded: TIA DB2-L AST Census (`50945222833`), TIA Agent Runtime Tests (`50945222839`), Project Activity Ledger (`50945222855`), Final Enterprise Batch Acceptance Tests (`50945222976`).
+- Added integrated recovery revocation coverage: the Foundation-backed scope provider and recovery runner enumerate/revalidate the recovery worker scope; the controlled workforce port revokes the originating task executor's assignment before per-case projection; fresh context resolution runs; the Foundation authorization test double denies the exact-scope check; its temporary session is revoked; the case remains OPEN; no projector/incident/notification write occurs.
+- The test uses controlled Foundation/workforce doubles; it does not prove behavior against a live Foundation database or production credentials/assignments. It is not runtime activation or production acceptance.
+- PR #1924 documentation refresh merged as `6c7e039c1bfde2a2b825dc50a1094c452e42a3bb`; Project Activity Ledger and Final Enterprise Batch Acceptance succeeded.
+- Next: combine revocation with the disposable-PostgreSQL composed recovery path, proving durable OPEN-case retention/no incident or notification after denial. Keep this separate from restart replay and preserve all production gates.
+- Latest verified merged code baseline: `3f1233d20267d8c1b3368e90b2cf999f666d24e6`. W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 and TIA Production #455 OPEN / GATED; Full PostgreSQL Agent Runtime NON-ACTIVATABLE.

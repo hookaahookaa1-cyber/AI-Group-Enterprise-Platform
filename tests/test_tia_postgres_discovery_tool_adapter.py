@@ -28,7 +28,7 @@ from tia.agents.invocation_ledger import ToolReconciliationRequired
 from tia.agents.postgres_invocation_ledger import PostgreSQLTIAToolInvocationLedger
 from tia.agents.postgres_tool_broker import build_postgres_tia_tool_broker
 from tia.agents.postgres_task_store import PostgreSQLAgentTaskStore
-from tia.agents.tool_broker import ToolBroker, ToolRegistry
+from tia.agents.tool_broker import ToolBroker, ToolRegistry, ToolSpec, ToolEffect, ToolCallResult
 from tia.agents.recovery import AgentEffectClass, AgentExecutionPolicy
 from tia.companies.models import CounterpartyRole
 from tia.discovery import (
@@ -370,8 +370,8 @@ class PostgreSQLDiscoveryCandidateToolAdapterTests(unittest.TestCase):
         )
         return broker, audit, spec
 
-    def _typed_broker(self, adapter, foundation_port):
-        spec = discovery_candidate_tool_spec()
+    def _typed_broker(self, adapter, foundation_port, spec=None):
+        spec = spec or discovery_candidate_tool_spec()
         components = build_postgres_tia_tool_broker(
             self.connection,
             ToolRegistry((spec,)),
@@ -382,7 +382,7 @@ class PostgreSQLDiscoveryCandidateToolAdapterTests(unittest.TestCase):
         )
         return components, spec
 
-    def test_typed_tool_broker_postgres_journey_commits_audit_before_adapter_and_terminal(self):
+    def test_typed_tool_broker_requires_witness_for_internal_write_before_adapter(self):
         request = self._make_request()
         task, worker, attempt, generation = self._make_task(request)
         context = self._broker_context(task, worker, attempt, generation, self.store)
@@ -415,28 +415,31 @@ class PostgreSQLDiscoveryCandidateToolAdapterTests(unittest.TestCase):
 
         foundation = FoundationPort()
         components, spec = self._typed_broker(self.adapter, foundation)
-        result = asyncio.run(components.broker.invoke(
-            context, spec.tool_id, self._payload(request),
-            idempotency_key="candidate-pg-typed-audit",
-        ))
-        self.assertTrue(result.payload["created"])
-        self.assertEqual(foundation.append_order, ["started", "completed"])
+        with self.assertRaisesRegex(Exception, "not durably COMMITTED"):
+            asyncio.run(components.broker.invoke(
+                context, spec.tool_id, self._payload(request),
+                idempotency_key="candidate-pg-typed-audit",
+            ))
+        self.assertEqual(foundation.append_order, ["started"])
         self.assertEqual(
             [item.outcome for item in foundation.events.values()],
-            ["started", "completed"],
+            ["started"],
         )
+        self.assertEqual(self.candidates.list_for_request(
+            request.request_id, business_id=request.scope.business_id,
+        ), ())
         tool_ref = f"{spec.tool_id}|{spec.input_contract}|{spec.output_contract}"
         status = self.connection.execute(
             """SELECT status FROM tia_tool_invocations
                WHERE task_id=%s AND tool_ref=%s AND idempotency_key=%s""",
             (task.task_id, tool_ref, "candidate-pg-typed-audit"),
         ).fetchone()[0]
-        self.assertEqual(status, "completed")
+        self.assertEqual(status, "started")
         rows = self.connection.execute(
             """SELECT delivery_state,attempt_count FROM tia_tool_audit_outbox
                ORDER BY created_at,outbox_id"""
         ).fetchall()
-        self.assertEqual(rows, [("DELIVERED", 1), ("DELIVERED", 1)])
+        self.assertEqual(rows, [("PENDING", 1)])
 
     def test_typed_tool_broker_full_journey_uses_real_postgres_foundation_store(self):
         request = self._make_request()
@@ -450,12 +453,24 @@ class PostgreSQLDiscoveryCandidateToolAdapterTests(unittest.TestCase):
             foundation_connection.execute(f'SET search_path TO "{foundation_schema}"')
             foundation_connection.commit()
             foundation = PostgreSQLFoundationAuditStore(foundation_connection)
-            components, spec = self._typed_broker(self.adapter, foundation)
+            spec = ToolSpec(
+                "tool.read.foundation", "candidate.create", "ReadRequest", "ReadResult",
+                effect=ToolEffect.READ_ONLY,
+            )
+
+            class ReadOnlyAdapter:
+                async def invoke(self, payload, **kwargs):
+                    return ToolCallResult(
+                        tool_id=spec.tool_id, output_contract=spec.output_contract,
+                        payload={"read": True}, evidence_ids=(), warnings=(),
+                    )
+
+            components, spec = self._typed_broker(ReadOnlyAdapter(), foundation, spec)
             result = asyncio.run(components.broker.invoke(
-                context, spec.tool_id, self._payload(request),
+                context, spec.tool_id, {"request_id": request.request_id},
                 idempotency_key="candidate-pg-real-foundation",
             ))
-            self.assertTrue(result.payload["created"])
+            self.assertTrue(result.payload["read"])
             tool_ref = f"{spec.tool_id}|{spec.input_contract}|{spec.output_contract}"
             status = self.connection.execute(
                 """SELECT status FROM tia_tool_invocations

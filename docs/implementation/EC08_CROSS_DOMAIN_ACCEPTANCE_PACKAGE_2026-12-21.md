@@ -313,3 +313,12 @@ PR #1946 merged as `bb884f6a72a85b87111dd6e1015848a6786d839a`.
 - Post-CAS read-back outage is surfaced as typed checkpoint UNKNOWN/unavailable, not as a generic exception.
 - Exact-head CI passed 349 TIA Agent Runtime tests, TIA DB2-L AST Census, W1 D05 AST Census, Final Enterprise Batch Acceptance and Project Activity Ledger.
 - This does not supply a production checkpoint provider or independent anti-rollback custody.
+
+
+## 22. Epoch transition persistence composed with trusted checkpoint CAS — 22 December 2026
+
+- PR #1978 merged as `a0dd9e1f7ea60171067032b465f53c44eb4b3384`.
+- Root-signed epoch transition is now verified against the exact trusted prior checkpoint and persisted through the checkpoint store's atomic epoch CAS.
+- The new epoch head is exactly prior epoch + 1, sequence zero, with the prior terminal hash carried forward. Transition ID/content are immutable; same-transition replay is idempotent; lost acknowledgement resolves against the same identity.
+- Exact-head CI passed 354 TIA Agent Runtime tests, TIA DB2-L AST Census, W1 D05 AST Census, Final Enterprise Batch Acceptance and Project Activity Ledger.
+- This is a reference conformance implementation only. Durable independent checkpoint provider, root custody, restore/failover and anti-rollback evidence remain open.

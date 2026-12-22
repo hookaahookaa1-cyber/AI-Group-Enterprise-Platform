@@ -275,7 +275,7 @@ class FoundationAgentAuthorizerTests(unittest.TestCase):
                 unconfigured_policy_task, unconfigured_role, EMPLOYEE,
             ))
 
-    def test_worker_provenance_requires_typed_foundation_principal_and_employee_fields(self):
+    def test_worker_authorization_does_not_fabricate_missing_typed_provenance(self):
         _, task, role, base_authorizer = build_fixture()
         policy = AgentExecutionPolicy(
             policy_version="v1", primary_worker_id=EMPLOYEE,
@@ -305,10 +305,11 @@ class FoundationAgentAuthorizerTests(unittest.TestCase):
         authorizer = FoundationAgentCapabilityAuthorizer(
             port, credential_provider=WorkerCredentialProvider(base_authorizer.credential_provider),
         )
-        with self.assertRaisesRegex(AgentExecutionDenied, "complete typed principal/employee provenance"):
-            asyncio.run(authorizer.authorize_for_worker_with_provenance(
-                policy_task, role, EMPLOYEE,
-            ))
+        result = asyncio.run(authorizer.authorize_for_worker_with_provenance(
+            policy_task, role, EMPLOYEE,
+        ))
+        self.assertEqual(result.capabilities, frozenset(policy_task.requested_capabilities))
+        self.assertIsNone(result.actor_provenance)
         self.assertTrue(port.revoked)
 
     def test_missing_individual_scoped_grant_is_denied(self):

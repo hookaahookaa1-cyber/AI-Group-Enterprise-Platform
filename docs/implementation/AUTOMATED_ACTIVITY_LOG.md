@@ -3370,3 +3370,11 @@
 - `a938924c85a0` fix(foundation): serialize typed exact lookup with append identity
 
 <!-- activity-event:push:a938924c85a070472a57daa322deb8155cb097b3 -->
+
+## 2026-12-22T02:23:25.194Z — Push to refs/heads/feat/foundation-postgres-typed-audit-port: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `052727a32048` fix(foundation): treat malformed typed envelope as unknown
+
+<!-- activity-event:push:052727a320488f755066d5eead47a562e46f7072 -->

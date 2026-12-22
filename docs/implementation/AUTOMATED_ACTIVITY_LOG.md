@@ -7364,3 +7364,11 @@
 - Merge commit: 9f9eb1c6fdd6953edec60306a4baaab3cd030236
 
 <!-- activity-event:pull_request:closed:5980155987:abbb3f497db842a55ec9d3aa2a3bfc117660702c -->
+
+## 2026-12-22T15:52:47.234Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `9f9eb1c6fdd6` fix(tia): verify signed history inside checkpoint coordinator (#1974)
+
+<!-- activity-event:push:9f9eb1c6fdd6953edec60306a4baaab3cd030236 -->

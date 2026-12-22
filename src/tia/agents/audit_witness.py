@@ -91,6 +91,7 @@ class TIAAuditWitnessStore(Protocol):
         self, *, intent_id: str, event_hash: str,
     ) -> TIAAuditWitnessReceipt: ...
     def list_prepared(self, stream_id: str) -> tuple[TIAAuditWitnessIntent, ...]: ...
+    def list_intents(self, stream_id: str) -> tuple[TIAAuditWitnessIntent, ...]: ...
 
 
 def _canonical_envelope(envelope: FoundationAuditEnvelopeV1) -> str:
@@ -217,6 +218,146 @@ class InMemoryTIAAuditWitnessStore:
                 item for item in self._intents.values()
                 if item.stream_id == stream_id and item.state == "PREPARED"
             )
+
+    def list_intents(self, stream_id: str) -> tuple[TIAAuditWitnessIntent, ...]:
+        with self._lock:
+            return tuple(sorted(
+                (item for item in self._intents.values() if item.stream_id == stream_id),
+                key=lambda item: item.sequence,
+            ))
+
+
+@dataclass(frozen=True, slots=True)
+class TIAAuditWitnessHistoryIntegrityReport:
+    """Local integrity result; deliberately not an authenticated completeness proof."""
+
+    stream_id: str
+    committed_count: int
+    head_sequence: int
+    head_hash: str
+    unresolved_prepared_intent_ids: tuple[str, ...]
+    history_digest: str
+    integrity_verified: bool
+    authenticated: bool = False
+    completeness_attested: bool = False
+    anti_rollback_protected: bool = False
+
+
+class TIAAuditWitnessHistoryVerifier:
+    """Verify a complete adapter enumeration against the declared stream head.
+
+    This checks canonical event framing, contiguous sequence/hash linkage, stable
+    source identity, PREPARED tail semantics and head agreement. The adapter is
+    still the source of the enumeration and head, so this is not independent
+    authentication, completeness attestation or anti-rollback protection.
+    """
+
+    def __init__(self, store: TIAAuditWitnessStore) -> None:
+        if not callable(getattr(store, "list_intents", None)):
+            raise TypeError("TIA witness store must implement list_intents")
+        if not callable(getattr(store, "read_head", None)):
+            raise TypeError("TIA witness store must implement read_head")
+        self.store = store
+
+    @staticmethod
+    def _validate_record(
+        item: TIAAuditWitnessIntent, *, expected_stream: str,
+        expected_sequence: int, expected_previous_hash: str,
+    ) -> None:
+        if not isinstance(item, TIAAuditWitnessIntent):
+            raise TIAAuditWitnessConflict("witness history contains an invalid record type")
+        if (
+            item.stream_id != expected_stream
+            or type(item.sequence) is not int
+            or item.sequence != expected_sequence
+            or item.previous_hash != expected_previous_hash
+            or item.state not in {"PREPARED", "COMMITTED"}
+            or type(item.witness_version) is not int
+            or item.witness_version != (1 if item.state == "PREPARED" else 2)
+            or not isinstance(item.intent_id, str)
+            or item.intent_id != f"tia.ec08.witness:v1:{item.event_id}"
+            or not isinstance(item.event_id, str) or not item.event_id.strip()
+            or not isinstance(item.envelope_json, str)
+        ):
+            raise TIAAuditWitnessConflict("witness history has a gap, reordered record or invalid identity/state")
+        try:
+            payload = json.loads(item.envelope_json)
+        except (TypeError, ValueError) as exc:
+            raise TIAAuditWitnessConflict("witness history envelope is not valid canonical JSON") from exc
+        if (
+            not isinstance(payload, dict)
+            or json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+            != item.envelope_json
+            or payload.get("source_system") != "tia.tool_broker"
+            or payload.get("source_event_id") != item.event_id
+            or payload.get("producer_event_name") != "tia.tool.invoke"
+            or payload.get("policy_class_ref") not in TIA_AUDIT_WITNESS_POLICY_CLASS_REFS
+            or payload.get("outcome") not in TIA_AUDIT_WITNESS_OUTCOMES
+            or payload.get("actor_kind") != "worker"
+        ):
+            raise TIAAuditWitnessConflict("witness history envelope is noncanonical or outside exact D05 source policy")
+        if (
+            not isinstance(item.event_hash, str) or len(item.event_hash) != 64
+            or item.event_hash != _event_hash(
+                stream_id=item.stream_id, sequence=item.sequence,
+                previous_hash=item.previous_hash, envelope_json=item.envelope_json,
+            )
+        ):
+            raise TIAAuditWitnessConflict("witness history event hash does not verify")
+
+    def verify(self, stream_id: str = TIA_AUDIT_WITNESS_STREAM_ID) -> TIAAuditWitnessHistoryIntegrityReport:
+        if stream_id != TIA_AUDIT_WITNESS_STREAM_ID:
+            raise ValueError("TIA EC-08 verifier accepts only its fixed v1 stream")
+        try:
+            records = self.store.list_intents(stream_id)
+            head = self.store.read_head(stream_id)
+        except Exception as exc:
+            raise TIAAuditWitnessUnavailable("complete TIA witness history/head is unavailable") from exc
+        if not isinstance(records, tuple) or not isinstance(head, tuple) or len(head) != 2:
+            raise TIAAuditWitnessUnavailable("TIA witness adapter returned an invalid history/head response")
+        sequence, head_hash = head
+        if type(sequence) is not int or sequence < 0 or not isinstance(head_hash, str) or len(head_hash) != 64:
+            raise TIAAuditWitnessConflict("TIA witness stream head is malformed")
+        ordered = tuple(sorted(records, key=lambda item: item.sequence if isinstance(item, TIAAuditWitnessIntent) else -1))
+        committed = tuple(item for item in ordered if isinstance(item, TIAAuditWitnessIntent) and item.state == "COMMITTED")
+        prepared = tuple(item for item in ordered if isinstance(item, TIAAuditWitnessIntent) and item.state == "PREPARED")
+        if len(committed) != sequence or len(prepared) > 1:
+            raise TIAAuditWitnessConflict("TIA witness enumeration is incomplete or has multiple unresolved intents")
+        previous = TIA_AUDIT_WITNESS_GENESIS_HASH
+        for expected_sequence, item in enumerate(committed, start=1):
+            self._validate_record(
+                item, expected_stream=stream_id,
+                expected_sequence=expected_sequence, expected_previous_hash=previous,
+            )
+            previous = item.event_hash
+        if (sequence, head_hash) != (len(committed), previous):
+            raise TIAAuditWitnessConflict("TIA witness stream head does not match enumerated committed history")
+        if prepared:
+            item = prepared[0]
+            self._validate_record(
+                item, expected_stream=stream_id,
+                expected_sequence=sequence + 1, expected_previous_hash=head_hash,
+            )
+        elif len(ordered) != len(committed):
+            raise TIAAuditWitnessConflict("TIA witness history contains an unrecognized lifecycle state")
+        history_payload = [
+            {
+                "intent_id": item.intent_id, "sequence": item.sequence,
+                "event_id": item.event_id, "previous_hash": item.previous_hash,
+                "event_hash": item.event_hash, "state": item.state,
+                "witness_version": item.witness_version,
+            }
+            for item in ordered
+        ]
+        digest = hashlib.sha256(json.dumps(
+            history_payload, sort_keys=True, separators=(",", ":"),
+        ).encode("utf-8")).hexdigest()
+        return TIAAuditWitnessHistoryIntegrityReport(
+            stream_id=stream_id, committed_count=len(committed),
+            head_sequence=sequence, head_hash=head_hash,
+            unresolved_prepared_intent_ids=tuple(item.intent_id for item in prepared),
+            history_digest=digest, integrity_verified=True,
+        )
 
 
 class TIAAuditWitnessCoordinator:

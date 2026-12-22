@@ -201,3 +201,10 @@ This is source/test review and documentation only. It does not close #1358 or au
 - The wrapper requires an explicit caller cleanup callback, does not infer or close injected connections, supports sync/awaitable cleanup and makes repeated close idempotent.
 - Exact-head TIA Agent Runtime, PostgreSQL Persistence Conformance, Final Enterprise Batch Acceptance, W1 D05 AST Audit Producer Census, DB2-L AST Census and Project Activity Ledger succeeded.
 - This is a lifecycle interface, not proof of a production host factory. Resource creation, ownership, cleanup ordering, session revocation, connection pool shutdown and shutdown-time error handling still require a concrete managed factory and tests. Production remains gated.
+
+## 12. PR #1989 — PostgreSQL Agent Runtime graph composition update
+
+- PR #1989 merged as `d417d9344b7fd35afd31dacc624e7f8381fb290f`.
+- A construction-level conformance test now composes the PostgreSQL worker, typed EC-08 ToolBroker, and incident/reconciliation recovery graph in one runtime build.
+- It verifies the exact same Foundation agent authorizer and caller-owned connection across worker/ToolBroker, and the same ToolBroker invocation ledger for incident reconciliation. Runtime remains `NON_ACTIVATABLE`.
+- This closes a composition-test gap only. It does not establish a concrete production host factory, resource lifecycle, live Foundation identity, independent witness domain, RLS app-role policy, restore/failover, or production acceptance.

@@ -88,3 +88,20 @@ PR #1964 merged as `86a7caf35c3b8643d1a62bc41b730da8ee6a90ac`.
 The coordinator itself now enforces the exact finite WITNESS_REQUIRED policy references (INTERNAL_WRITE and EXTERNAL_SIDE_EFFECT), fixed source system `tia.tool_broker`, fixed producer action `tia.tool.invoke`, the eight D02-selected outcomes and `actor_kind=worker`. It does not accept a role actor or a lookalike/malformed policy reference, even when called outside the PostgreSQL outbox relay.
 
 The TIA Agent Runtime suite now includes the witness coordinator and PostgreSQL ToolBroker composition tests. Exact-head validation passed 305 unit tests plus Final Enterprise Batch Acceptance, W1 D05 AST Census, DB2-L AST Census and Project Activity Ledger.
+
+
+## 8. Full-history integrity verifier — implementation in progress, 22 December 2026
+
+The TIA witness store contract adds `list_intents(stream_id)` so a verifier can inspect the complete history exposed by the adapter, not only unresolved PREPARED rows.
+
+`TIAAuditWitnessHistoryVerifier` checks:
+- Fixed TIA stream and exact source namespace/action/policy/outcome/worker actor for every record.
+- Canonical immutable envelope JSON and stable source-event/intent identity.
+- Contiguous committed sequence from genesis, previous-hash linkage and domain-separated event hash.
+- Exactly one optional PREPARED tail at the next sequence; it is not counted as committed and does not advance the head.
+- Exact agreement between the enumerated committed chain and adapter-reported stream head.
+- Duplicate source-event IDs, unclassified lifecycle rows, missing records, malformed head, altered envelope/hash and rollback-shaped head discrepancies fail closed.
+
+Its result is explicitly a **local integrity report only**. `authenticated=false`, `completeness_attested=false`, and `anti_rollback_protected=false`. Because the adapter supplies both enumeration and head, a malicious or restored adapter could omit a suffix and return a self-consistent older head. The verifier does not solve that trust problem.
+
+The next contract layer must introduce an authenticated checkpoint/attestation and an independently retained monotonic anchor, with key custody and failure-domain ownership still unselected. Do not label this local verifier an authenticated history proof.

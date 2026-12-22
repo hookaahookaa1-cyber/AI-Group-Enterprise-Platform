@@ -1141,3 +1141,12 @@ Statuses unchanged: W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 a
 - Existing Group Tool EC-10 witness coordinator is coupled to Group Tool event and SQLite reference sink models; its five-operation point-read port does not establish production history completeness or cryptographic receipt authenticity.
 - Owner decision brief: `D02_EC08_TIA_INDEPENDENT_WITNESS_BRIDGE_OWNER_DECISION_2026-12-22.md`. Options A (reuse generic Group Tool port/types), B (dedicated TIA port/types), C (defer and keep gate). Technical recommendation B.
 - No further bridge/API/schema implementation until the Owner selects the contract direction. Provider, trust root, independent failure domain, keys and production service remain separate reserved decisions.
+\n\n
+## 30. Owner accepted Option B — TIA EC-08 independent witness contract v1 — 22 December 2026
+
+- Owner accepted Option B for a dedicated TIA-owned witness port and records; Group Tool EC-10 identities, stream, event models and stores remain separate.
+- PR #1962 opened with `TIAAuditWitnessIntent`, `TIAAuditWitnessReceipt`, `TIAAuditWitnessStore`, TIA v1 domain-separated hash framing and `TIAAuditWitnessCoordinator`.
+- Required lifecycle is PREPARED → exact Foundation append/read-back → exact COMMITTED TIA receipt → source outbox DELIVERED. Lost acknowledgements resolve against the same identity. Conflict quarantines; UNKNOWN/unavailable remains PENDING and blocks adapter entry.
+- Optional witness-store injection is available in PostgreSQL ToolBroker composition. No witness store/provider is configured by default; READ_ONLY remains Foundation-only.
+- Reference tests cover coordinator recovery and PostgreSQL relay integration. The in-memory adapter is test-only and does not prove durability or independent custody.
+- Production provider, trust root, keys, independent failure domain, cryptographic receipt/history proof, checkpoint/anti-rollback, restore/failover and operations remain open. Full PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`.

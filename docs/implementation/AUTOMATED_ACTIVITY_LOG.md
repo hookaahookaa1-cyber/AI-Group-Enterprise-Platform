@@ -5494,3 +5494,14 @@
 - `7d18964eae6e` test(tia): assert exact D05 policy reference and worker actor
 
 <!-- activity-event:push:7d18964eae6e3938a9c4057dbc6062013cf6bed3 -->
+
+## 2026-12-22T09:16:25.862Z — PR #1959 opened: fix(tia): enforce D05 effect-class witness boundary
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 7d18964eae6e3938a9c4057dbc6062013cf6bed3
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5972074813:7d18964eae6e3938a9c4057dbc6062013cf6bed3 -->

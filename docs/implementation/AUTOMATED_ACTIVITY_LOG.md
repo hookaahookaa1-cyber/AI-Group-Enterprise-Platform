@@ -8569,3 +8569,14 @@
 - `2930a30483e2` test(tia): include revocable session in incident projection fixture
 
 <!-- activity-event:push:2930a30483e2c76539b0888d7e254ce3865522c6 -->
+
+## 2026-12-22T19:24:17.975Z — PR #1984 synchronize: test(tia): cover PostgreSQL incident projection recovery
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 2930a30483e2c76539b0888d7e254ce3865522c6
+- Base: main
+- Merged: false
+- Merge commit: c44290457f2c992ff3e28a3aa3ff5136981bc958
+
+<!-- activity-event:pull_request:synchronize:5984512764:2930a30483e2c76539b0888d7e254ce3865522c6 -->

@@ -334,6 +334,10 @@ def build_postgres_tia_agent_runtime(
             raise ValueError("provider usage guard must use the exact runtime connection")
         if components.reconciliation_store.connection is not connection:
             raise ValueError("reconciliation case store must use the exact runtime connection")
+        if components.reconciliation_store.invocation_ledger is not components.tool_invocation_ledger:
+            raise ValueError("reconciliation store must use the exact TIA tool invocation ledger")
+        if components.reconciliation_store.usage_guard is not components.provider_usage_guard:
+            raise ValueError("reconciliation store must use the exact provider usage guard")
         if components.incident_registry.connection is not connection or components.notification_inbox.connection is not connection:
             raise ValueError("incident and notification stores must use the exact runtime connection")
         if components.context_resolver.task_store is not store:

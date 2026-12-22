@@ -70,3 +70,12 @@ This accepted field selection authorizes implementation and conformance testing 
 - Exact-head CI passed: TIA Governed Tool Broker, PostgreSQL Persistence Conformance, TIA Agent Runtime, Governed Provider Integration, TIA Reconciliation, Final Enterprise Batch Acceptance, W1 D05 AST Census, DB2-L AST Census and Project Activity Ledger.
 - The optional relay is not automatically composed by the PostgreSQL runtime builder. Existing callers remain on the legacy sink unless they explicitly inject the exact shared typed relay/outbox. This is an implementation capability, not a live delivery or production activation claim.
 - Remaining: real PostgreSQL end-to-end ToolBroker relay journey; Foundation primary read-back and complete-absence proof; independent witness durability; failure-domain/restore evidence; D04 retention/legal-hold/deletion/export lifecycle; cross-domain EC-08 acceptance. Runtime remains `NON_ACTIVATABLE`.
+
+
+
+## 8. PostgreSQL ToolBroker composition follow-up — 22 December 2026
+
+- PR #1953 merged as `0818b1ad6437b563c78f1cc906a1fae71fef7823`.
+- Added an explicit caller-owned PostgreSQL composition factory for the invocation ledger, typed source outbox, Foundation typed relay and ToolBroker. Exact connection and outbox identity are enforced; no migration, transaction, append, provider call or runtime activation occurs at construction.
+- Exact-head TIA Agent Runtime, Final Enterprise Batch Acceptance, DB2-L AST Census, W1 D05 AST Census and Project Activity Ledger workflows passed.
+- This does not yet establish the full PostgreSQL ToolBroker journey under a live PostgreSQL test connection, nor Foundation read-back, complete absence, independent witness durability or cross-domain EC-08 acceptance.

@@ -1089,3 +1089,14 @@ Statuses unchanged: W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 a
 - Exact-head workflows passed: TIA Governed Tool Broker, PostgreSQL Persistence Conformance, TIA Agent Runtime, Governed Provider Integration, TIA Reconciliation, Final Enterprise Batch Acceptance, W1 D05 AST Census, DB2-L AST Census and Project Activity Ledger.
 - Runtime composition is still caller-opt-in and not included in `build_postgres_tia_agent_runtime`; no Foundation live endpoint or production relay was activated. The legacy sink remains the default where no typed relay is injected.
 - Remaining: caller-owned PostgreSQL composition factory; real PostgreSQL integration of the full ToolBroker relay-before-effect journey; typed Foundation authoritative read-back and complete-absence proof; independent witness durability; failure-domain/restore evidence; remaining D04 lifecycle and cross-domain acceptance. PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`.
+
+
+
+## 25. Explicit PostgreSQL ToolBroker typed-audit composition — 22 December 2026
+
+- PR #1953 merged as `0818b1ad6437b563c78f1cc906a1fae71fef7823`.
+- Added `build_postgres_tia_tool_broker` and immutable composition record. It requires a caller-owned transaction-capable PostgreSQL connection, exact shared ledger/outbox/relay object identity, explicit Foundation typed append port, and existing payload-free denial sink.
+- The factory performs no schema migration, transaction, Foundation append or provider call during construction. Tests verify these boundaries and component identities.
+- Exact-head CI passed: TIA Agent Runtime, Final Enterprise Batch Acceptance, DB2-L AST Census, W1 D05 AST Census and Project Activity Ledger.
+- The factory is not automatically wired into `build_postgres_tia_agent_runtime`; runtime composition and production remain gated.
+- Next proof: actual PostgreSQL ToolBroker integration journey with synthetic Foundation append outcomes, process reconstruction and exact outbox/ledger assertions. Keep live Foundation read-back/complete-absence and independent witness durability as separate open gates.

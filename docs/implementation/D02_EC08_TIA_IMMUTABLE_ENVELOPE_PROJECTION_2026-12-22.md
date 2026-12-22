@@ -2,26 +2,26 @@
 
 **Date:** 22 December 2026  
 **Scope:** `tia.tool.invoke`, eight Owner-selected immutable semantic rows  
-**Status:** INTERNAL FIELD-MAPPING RECOMMENDATION / D04-D05 + FOUNDATION ACCEPTANCE REQUIRED / NO IMPLEMENTATION AUTHORIZATION  
+**Status:** FIELD-MAPPING RECOMMENDATION / FOUNDATION PORT + SOURCE OUTBOX IMPLEMENTED / TOOLBROKER MAPPING NOT WIRED / D04-D05 ACCEPTANCE OPEN  
 **Related:** `D02_EC08_TIA_SOURCE_TRANSITION_IDENTITY_DESIGN_2026-12-22.md`; D04-W1-EC08-002; D05-W1-FND061-001; `EC08_CROSS_DOMAIN_ACCEPTANCE_PACKAGE_2026-12-21.md`.
 
 ## 1. Purpose
 
-Turn the accepted D04 minimization conditions and D05 actor/effect dispositions into a concrete candidate mapping for the existing provider-neutral `FoundationAuditEnvelopeV1`. This is a technical mapping recommendation, not a new D04/D05 decision. It must be accepted by the relevant cross-domain contract before implementation.
+Turn the conditional D04 minimization conditions and D05 actor/effect dispositions into a concrete candidate mapping for the existing provider-neutral `FoundationAuditEnvelopeV1`. This is a technical mapping recommendation, not a new D04/D05 decision. It must be accepted by the relevant cross-domain contract before implementation.
 
 ## 2. Candidate field projection
 
 | Envelope field | Proposed source | Rule / acceptance condition |
 |---|---|---|
 | `source_system` | Fixed `tia.tool_broker` | Stable namespace for the TIA ToolBroker producer. |
-| `source_event_id` | Durable source-intent ID | `tia.tool.invoke:v1:<intent_uuid>`; generated once and frozen with the event content. |
-| `producer_event_name` | Fixed `tia.tool.invoke` | Exact D05-approved Foundation action; do not replace with an invented per-outcome action. |
+| `source_event_id` | Durable source-intent ID | `tia.tool.invoke:v1:<intent_uuid>`; UUIDv5 is derived from the domain-separated, length-framed transition-key SHA-256 and frozen with the event content. A fresh observation discriminator is required for each distinct replay observation. |
+| `producer_event_name` | Fixed `tia.tool.invoke` | Exact Foundation producer action. Keep this constant; do not invent a separate producer action per outcome. |
 | `actor_ref` | Exact source actor selected by ToolBroker | Policy-bound: preserve `context.worker_id` as a worker reference. Role-only: preserve `context.role.role_id` as a role reference, never as a person. |
 | `actor_kind` | Trusted execution provenance | Policy-bound worker kind only when the Foundation-authenticated worker proof is present; role-only uses role kind and remains UNKNOWN / NOT_PROVABLE for D05 attributable-actor closure. Do not infer from string shape. |
 | `scope_ref` | Exact source-native opaque `scope_key` | Preserve the exact current source value without parsing, widening, reconstructing or inferring Group/Company/Business ancestry. It does not prove full ancestry. |
 | `resource_type` | Fixed `tia_tool_invocation` | Exact task-invocation resource discriminator. |
 | `resource_id` | `task_id` | Retain task ID once, here; never duplicate it in free-form reason/provenance. |
-| `outcome` | ToolBroker's closed selected row | One of the eight selected source-native values; execution outcome only, never append state. |
+| `outcome` | ToolBroker's closed selected row | One of the eight selected source-native values; execution outcome only, never append state. This is where the semantic transition row is represented. |
 | `occurred_at` | Source transition timestamp | Capture at the semantic transition, persist with intent, and never regenerate during append retry/restart. Do not call it provider-effect time unless the source proves that. |
 | `correlation_id` | Trusted task correlation | Preserve when present and trusted; correlation only, not identity or causation. |
 | `policy_class_ref` | D05 policy/effect decision reference | Policy-bound READ_ONLY → W1-EC-08 / FOUNDATION_ONLY; INTERNAL_WRITE → W1-EC-08 / WITNESS_REQUIRED; EXTERNAL_SIDE_EFFECT → W1-EC-08 / WITNESS_REQUIRED. Must come from trusted ToolSpec/task policy, not caller payload. |
@@ -57,7 +57,7 @@ D05 allows:
 - INTERNAL_WRITE as WITNESS_REQUIRED;
 - EXTERNAL_SIDE_EFFECT as WITNESS_REQUIRED, with exact human approval and destination idempotency/fencing.
 
-The authenticated worker path checks the Foundation principal's employee ID equals the claimed worker ID and validates exact role/scope assignment. PR #1940 adds `AgentActorProvenance` to `AgentExecutionContext` for the concrete Foundation authorizer path. It carries distinct `principal_id`, fixed `principal_type=virtual_agent` (guaranteed by Foundation's `authenticate_virtual_agent` contract), `employee_id`, `worker_id`, `role_id`, exact task `Scope`, and the Foundation authentication timestamp. The temporary Foundation session is revoked before the typed result returns. The source event/sink does not yet serialize this object into the envelope; D04 must accept the reference grammar before it is used for audit persistence. Legacy/custom worker authorizers without the richer method continue through the compatibility fallback and do not fabricate this proof.
+The authenticated worker path checks the Foundation principal's employee ID equals the claimed worker ID and validates exact role/scope assignment. PR #1940 adds `AgentActorProvenance` to `AgentExecutionContext` for the concrete Foundation authorizer path. It carries distinct `principal_id`, fixed `principal_type=virtual_agent` (guaranteed by Foundation's `authenticate_virtual_agent` contract), `employee_id`, `worker_id`, `role_id`, exact task `Scope`, and the Foundation authentication timestamp. The temporary Foundation session is revoked before the typed result returns. The source event/sink does not yet serialize this object into the envelope; D04 must accept the reference grammar before it is used for audit persistence. Legacy/custom worker authorizers without the richer method continue through the compatibility fallback and do not fabricate this proof. If a Foundation port omits principal/authentication facts, existing worker authorization may still succeed under its existing checks, but the context carries no typed actor proof; it is not promoted to attributable-actor closure.
 
 The source must also prove that the task execution policy effect and ToolSpec effect are consistent. A trusted policy/effect reference must not be copied from caller payload.
 
@@ -94,21 +94,20 @@ No generic pre-entry validation denial or invocation claim-conflict/reconciliati
 
 `outcome` describes ToolBroker execution semantics. Foundation append state remains a separate typed receipt state. The source transition timestamp must be frozen with the durable intent; Foundation append/recording time is a distinct fact and must not overwrite it.
 
-## 7. Foundation storage compatibility direction
+## 7. Foundation storage compatibility direction — implementation status
 
-The current PostgreSQL Foundation store persists the legacy ten-column `audit_events` record. The new envelope must not be shoved into the legacy `reason` field.
+PR #1942 implements the typed Foundation append/read/resolve port on the existing `audit_events` table:
 
-Preferred direction:
-1. Keep the existing `audit_events` table as the one authoritative Foundation audit system of record.
-2. Add the source namespace/event ID pair and the full canonical immutable envelope to that same table through a backward-compatible, additive migration only after Foundation/Architecture-Security accepts the schema.
-3. Preserve the legacy `event_id` unique constraint and define a collision-safe mapping from the source-namespaced identity pair; never rely on an ambiguous delimiter concatenation without a versioned grammar and uniqueness proof.
-4. Keep legacy columns populated through a documented projection for existing consumers; do not silently change their semantics.
-5. Add a unique constraint/index for `(source_system, source_event_id)` and exact primary lookup over that pair.
-6. Store full canonical immutable content in an authoritative column; a digest may accelerate comparison but cannot replace full-content equality.
-7. Keep exact lookup on the authoritative primary; incomplete read, replica uncertainty, timeout or unproven absence returns UNKNOWN.
-8. Do not create a parallel Foundation audit table or treat the SQLite reference table as production storage.
+1. Keep `audit_events` as the one authoritative Foundation audit system of record.
+2. The new migration component `group_foundation.audit_events.typed_contract` adds nullable `source_system`, `source_event_id`, `schema_version` and full canonical `immutable_content BYTEA` to that same table. The old exact-ten-column v1 migration history/checksum is preserved and is not re-verified against the expanded table. No parallel Foundation event table.
+3. Preserve the legacy global `event_id` uniqueness constraint through a domain-separated, length-framed SHA-256 compatibility mapping from the source identity pair; do not use delimiter concatenation.
+4. Legacy methods/readers remain compatible. Typed legacy projection leaves free-form `reason` empty; it does not serialize raw payload or arbitrary metadata.
+5. The typed source identity pair has a partial unique index; all typed columns are all-or-none. Exact primary lookup is protected by a transaction-scoped advisory lock for the source identity.
+6. Full canonical immutable bytes are stored and compared; a digest does not replace byte equality.
+7. The adapter implements standalone commit-ack recovery and caller-owned STAGED/resolve semantics. Replica uncertainty, incomplete read and unproven absence remain UNKNOWN.
+8. The SQLite reference adapter is not production storage. The TIA source outbox is a separate source-side delivery intent, not a second Foundation audit store.
 
-The exact migration, column types, backfill/defaults, legacy compatibility, transaction reference, primary/replica behavior, backup/restore, retention and failure-domain proof remain Foundation/Architecture-Security acceptance items.
+The implementation is code-level only. No production database migration was applied. Foundation/Architecture-Security acceptance of the API/receipt, exact primary read-back, complete-absence proof, transaction owner, legacy export/readers, backup/restore, retention and failure-domain boundaries remains open.
 
 ## 8. Decisions still open
 
@@ -120,6 +119,17 @@ The exact migration, column types, backfill/defaults, legacy compatibility, tran
 
 ## 9. Non-authorization
 
-This document changes no code, schema, API, permissions, credentials, retention, provider behavior, external delivery, deployment or production state. It does not authorize the Foundation migration, TIA outbox, sink migration, witness bridge, runtime activation or W1/#521, DB2-L/#1358 or TIA Production/#455 closure.
+This document records code-level implementation in PRs #1942 and #1944–#1946. Those PRs add migration files and adapters, but no production database migration was applied, no ToolBroker sink was activated, and no external delivery, credential, provider behavior, deployment or production release occurred. It does not close D04/D05 or Foundation/Architecture-Security acceptance, authorize the witness bridge or runtime activation, or close W1/#521, DB2-L/#1358 or TIA Production/#455.
 
-**Result:** the identity mechanism is now defined for internal planning; the immutable envelope is narrowed to a minimal, source-grounded candidate. The next step is acceptance/reconciliation of the conditional D04/D05 fields and the same-store Foundation schema contract, not speculative coding.
+**Result:** the Foundation typed port and TIA source outbox/relay exist in code, but the candidate envelope mapping is not accepted or wired into ToolBroker. The next step is to bind source intents atomically to invocation-ledger transitions, then reconcile the conditional D04/D05 reference grammar and cross-domain acceptance before runtime activation.
+
+
+## 10. Implementation status — 22 December 2026
+
+- PR #1942 merged as `76d015021540a5a7f82fe676cc0202c9cdda6cc8`: typed PostgreSQL Foundation append/read/resolve on the same `audit_events` table.
+- PR #1944 merged as `8c204f56ccc6d774459b42c0a9f9699f1ae33cf2`: PostgreSQL TIA source outbox `tia_tool_audit_outbox` and Foundation relay.
+- PR #1945 merged as `659257eac8f6f2cd1ab4219626ab7b30a0ee5c30`: exact eight-outcome allowlist and explicit PostgreSQL conformance workflow coverage; **687 tests passed**, including the outbox module.
+- PR #1946 merged as `bb884f6a72a85b87111dd6e1015848a6786d839a`: fixed `producer_event_name="tia.tool.invoke"`; selected transition row remains in `outcome`. Exact-head PostgreSQL conformance again passed **687 tests**, with TIA Runtime and Enterprise acceptance also successful.
+- Not yet implemented: envelope construction from the real ToolBroker execution context; injection of the outbox into `PostgreSQLTIAToolInvocationLedger`; atomic intent writes with claim/complete/not-executed/unknown/replay transitions; and runtime relay composition. The current ToolBroker still uses the legacy audit sink.
+- D04 field allowlist/size bounds/canonicalization/retention/export, D05 actor/effect/witness acceptance, Foundation/Architecture-Security acceptance and production gates remain open.
+

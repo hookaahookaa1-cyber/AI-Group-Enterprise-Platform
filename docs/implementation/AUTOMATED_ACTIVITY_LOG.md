@@ -6575,3 +6575,11 @@
 - `260fa4c9ad2a` test(tia): cover complete witness history integrity verification
 
 <!-- activity-event:push:260fa4c9ad2a387f0441a771d855e8690766837a -->
+
+## 2026-12-22T15:22:19.863Z — Push to refs/heads/feat/tia-witness-history-integrity-verifier: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `55b57caed8ce` docs(tia): specify full witness history integrity verifier
+
+<!-- activity-event:push:55b57caed8ce73d0a55593f9ce82cb1f590e8b89 -->

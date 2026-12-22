@@ -302,6 +302,8 @@ def verify_history(
     previous_event_hash = manifest.start_hash
     seen_events: set[str] = set()
     seen_intents: set[str] = set()
+    seen_page_ids: set[str] = set()
+    seen_cursors: set[str] = set()
     for page_index, page in enumerate(pages, start=1):
         if not isinstance(page, TIAWitnessHistoryPage):
             raise TIAWitnessHistoryProofError("history contains an invalid page type")
@@ -317,6 +319,7 @@ def verify_history(
             or page.epoch != manifest.epoch
             or page.page_number != page_index
             or not isinstance(page.page_id, str) or not page.page_id
+            or page.page_id in seen_page_ids
             or page.previous_page_digest != previous_page_digest
             or not isinstance(page.entries, tuple)
             or page.entry_count != len(page.entries)
@@ -329,9 +332,15 @@ def verify_history(
         if (
             page.end_of_range is not last_page
             or (last_page and page.next_cursor is not None)
-            or (not last_page and (not isinstance(page.next_cursor, str) or not page.next_cursor))
+            or (not last_page and (
+                not isinstance(page.next_cursor, str) or not page.next_cursor
+                or page.next_cursor in seen_cursors
+            ))
         ):
             raise TIAWitnessHistoryProofError("page cursor or terminal marker is inconsistent")
+        seen_page_ids.add(page.page_id)
+        if page.next_cursor is not None:
+            seen_cursors.add(page.next_cursor)
         for entry in page.entries:
             if not isinstance(entry, TIACommittedWitnessEntry):
                 raise TIAWitnessHistoryProofError("page contains an invalid committed entry")

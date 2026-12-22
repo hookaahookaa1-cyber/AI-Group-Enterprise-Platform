@@ -3756,3 +3756,11 @@
 - `ceee9ea5dc79` fix(tia): serialize outbox delivery without cross-store transaction
 
 <!-- activity-event:push:ceee9ea5dc79b25042792273ccdc24f9c3c6a605 -->
+
+## 2026-12-22T02:43:30.547Z — Push to refs/heads/feat/tia-postgres-tool-audit-outbox: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `e6bba31c660f` fix(tia): hold outbox delivery lock through Foundation acknowledgement
+
+<!-- activity-event:push:e6bba31c660fcffaf69b9838d084a956ca935082 -->

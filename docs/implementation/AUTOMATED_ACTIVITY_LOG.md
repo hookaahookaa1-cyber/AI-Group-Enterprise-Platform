@@ -2456,3 +2456,14 @@
 - Merge commit: cc60ec8853a70430e1c3e77930d64562ae73b8ae
 
 <!-- activity-event:pull_request:synchronize:5965126037:496cd18390123de350059eb3129dcf8aa1193d5e -->
+
+## 2026-12-22T01:52:47.649Z — PR #1932 synchronize: fix(tia): compose recovery with provider usage stores
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: b25d33cd3342451fc4395f5659770c39629912b2
+- Base: main
+- Merged: false
+- Merge commit: 35213ffef52c4f2394aee1370b4c1a42861184dc
+
+<!-- activity-event:pull_request:synchronize:5965126037:b25d33cd3342451fc4395f5659770c39629912b2 -->

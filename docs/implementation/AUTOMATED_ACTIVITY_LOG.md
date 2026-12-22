@@ -7466,3 +7466,14 @@
 - `ce2d2bca93ac` test(tia): assert typed unknown checkpoint readback failure
 
 <!-- activity-event:push:ce2d2bca93ac7613e9de05b2fabb20310854475b -->
+
+## 2026-12-22T17:37:18.800Z — PR #1976 opened: fix(tia): bind checkpoint key identity and readback uncertainty
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: ce2d2bca93ac7613e9de05b2fabb20310854475b
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5982417835:ce2d2bca93ac7613e9de05b2fabb20310854475b -->

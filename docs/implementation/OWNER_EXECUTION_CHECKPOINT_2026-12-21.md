@@ -1,6 +1,6 @@
 # TIA Owner Execution Checkpoint — 22 December 2026
 
-**Snapshot:** 22 December 2026, after PR #1932 PostgreSQL recovery worker-loop integration merge  
+**Snapshot:** 22 December 2026, after PR #1934 D01 Owner decision brief merge  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
 **Default branch:** `main`  
 **Latest verified code baseline:** `560e4418d048f5dcf3562367fa5656821fda60a8`  
@@ -16,6 +16,7 @@
 - Incident Registry and Notification Inbox remain separate transactions on one exact connection. A partial incident-success/notification-failure state is repaired by replaying the durable OPEN reconciliation case; no cross-store atomicity, second queue or processed marker is claimed.
 - Internal incident and notification action history are not EC-08 typed Foundation audit, independent witness durability or external delivery receipts. The runtime remains `NON_ACTIVATABLE`.
 - PR #1930 (handover refresh) merged as `f0e7855a5150ac1da370255707c5790197c9ff51`; PR #1931 (cross-store transaction/audit boundary register) merged as `50c153f4de6d01a30f146b3fab53cd4ac46fd1d2`.
+- PR #1934 merged as `037a54427b2093e15c28279ecdff21736d522531`; it adds `D01_EC08_OWNER_OPERATIONAL_DECISION_BRIEF_2026-12-22.md`. The brief is an Owner decision request, not D01 acceptance: Owner-only interim operations are recommended, and cached READ_ONLY replay is presented as Option A/B. No runtime/policy behavior changed.
 - W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 and TIA Production #455 OPEN / GATED; Full PostgreSQL Agent Runtime NON-ACTIVATABLE. No live source activation, paid provider usage, credential change, deployment or production release occurred.
 
 ## 1. Resume here first
@@ -40,7 +41,7 @@ A new TIA conversation must:
 
 ## 3. Verified repository position
 
-- Current `main` at the latest verified checkpoint refresh: `560e4418d048f5dcf3562367fa5656821fda60a8`.
+- Current `main` at the latest verified checkpoint refresh: `037a54427b2093e15c28279ecdff21736d522531` (documentation-only PR #1934 after code baseline `560e4418d048f5dcf3562367fa5656821fda60a8`).
 - PR #1815 merged: D03 grant revocation blocks website inspection before adapter side effects. Merge `78affd01d0ca6e6630370c5270f89d1b14095add`.
 - PR #1816 merged: D03 retrieval authorization rejects encoded path traversal. Merge `954080a2060da7409e8337f885f0c4a8304537ea`.
 - PR #1817 merged: provider-neutral `ModelUsageGuard` protocol; routed executor accepts SQLite/PostgreSQL guards while retaining exact connection-object identity with invocation ledger. Merge `555da93e197b07cc2c740591a99d12e57ecb1b65`.
@@ -917,11 +918,12 @@ Statuses unchanged: W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 a
 
 ### Next engineering package
 
-1. Reconcile D02/D04/D05/D01 decisions for EC-08 typed audit, including source identity, data minimization, actor/effect/scope, UNKNOWN ownership, quarantine, restart and cached replay.
-2. Record the required Foundation and Architecture/Security acceptance before coding the PostgreSQL typed-audit adapter or migrating the legacy sink.
-3. Then implement and test the minimal PostgreSQL `FoundationAuditAppendPort` append/read-back and recovery path, preserving independent witness and idempotent source delivery requirements.
-4. Keep TIA incident projection recovery unchanged: incident and notification remain separate transactions; the durable OPEN reconciliation case is the retry source.
-5. Preserve `NON_ACTIVATABLE`, explicit severity/recipient configuration and all Owner-reserved production gates.
+1. Obtain the Owner's decision on `D01_EC08_OWNER_OPERATIONAL_DECISION_BRIEF_2026-12-22.md`: temporary Owner-only operations vs a named staffed queue, and cached READ_ONLY replay Option A vs B.
+2. Record the Owner's bounded interim disposition without claiming independent D01 acceptance; keep any unaccepted lifecycle, staffing, SLA, alert and legal/records matters explicitly open.
+3. Complete the remaining D01/D02/D04/D05 and Foundation/Architecture-Security contract acceptance for EC-08 identity, immutable projection, typed receipt, exact primary read-back, complete-absence proof, transaction owner, restore/failure domain and witness requirements.
+4. Only after those gates, implement the single authoritative PostgreSQL `FoundationAuditAppendPort` path and migrate the legacy TIA sink; no parallel audit table.
+5. Keep TIA incident projection recovery unchanged: incident and notification remain separate transactions; the durable OPEN reconciliation case is the retry source.
+6. Preserve `NON_ACTIVATABLE`, explicit severity/recipient configuration and all Owner-reserved production gates.
 
 
 ## 10. PR #1923 — PostgreSQL incident projection restart recovery — 22 December 2026
@@ -966,4 +968,15 @@ Statuses unchanged: W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 a
 - Verified the incident and notification are created exactly once, temporary Foundation session is revoked, task remains `NEEDS_REVIEW`, provider invocation remains `outcome_unknown`, provider reservation remains `RESERVED`, and no provider execution occurs.
 - Foundation workload authorization and the synthetic recipient queue remain controlled test dependencies. No live Foundation credentials/database, external alert delivery, ToolBroker activation, independent audit witness, deployment or production release is established. Runtime remains `NON_ACTIVATABLE`.
 - Next: EC-08 typed-audit decision reconciliation and required cross-domain acceptance; only then consider the PostgreSQL typed-audit adapter and legacy sink migration.
+
+
+
+## 14. PR #1934 — D01 EC-08 Owner operational decision brief — 22 December 2026
+
+- PR #1934 merged by squash as `037a54427b2093e15c28279ecdff21736d522531`; documentation only.
+- Added `docs/implementation/D01_EC08_OWNER_OPERATIONAL_DECISION_BRIEF_2026-12-22.md`, grounded in the 21 Dec EC-08 cross-domain package, the D01 current-main closure matrix and the D01 UNKNOWN state-model draft.
+- Recommended interim posture: Owner-only manual case ownership; no assumed staffed queue, external alert transport, numeric SLA or automatic escalation; exact-scope read-only inspection; no blind replay, reservation release, settlement, approval override or permission change; existing worker-loop recovery remains bounded and unscheduled.
+- Owner decision remains open on (1) temporary Owner-only operations versus a named staffed queue, and (2) cached READ_ONLY replay while a prior terminal append remains UNKNOWN: Option A permits only fresh-authorized cached retrieval with a distinct observation and no provider re-entry; Option B holds retrieval until the prior append is resolved.
+- This brief is not D01 acceptance, Foundation/Architecture-Security acceptance or runtime authorization. No code, schema, API, staffing, alert channel, SLA or production behavior changed.
+- Next action: obtain the Owner's decision; preserve D01/#521, DB2-L/#1358 and TIA Production/#455 gates.
 

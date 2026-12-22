@@ -1581,3 +1581,15 @@ Latest verified code baseline remains PR #1932 merge `560e4418d048f5dcf3562367fa
 - Exact-head checks: TIA PostgreSQL Persistence Conformance SUCCESS — **675 passed**; TIA Agent Runtime Tests SUCCESS; Final Enterprise Batch Acceptance SUCCESS including D01-D09; W1 D05 AST Census SUCCESS; TIA DB2-L AST Census SUCCESS; Project Activity Ledger SUCCESS.
 - No production database migration was applied. The port is not yet wired to TIA ToolBroker/source outbox; no external delivery, witness activation, deployment or production release. D04/D05 final acceptance, legacy export census, trigger/privilege policy, restore/failover and independent assurance remain open.
 
+
+
+## 80. PR #1948 — atomic PostgreSQL ToolBroker source-intent ledger integration — 22 December 2026
+
+- PR #1948 merged by squash as `0c521f89df8dcde00bdaa8f0f4e9b56fe655deee`.
+- The PostgreSQL invocation ledger now injects the TIA typed source outbox only when both use the exact same connection object. Typed intent persistence shares the transaction with `started` claim, cached READ_ONLY replay observation, completed, trusted pre-provider non-execution and UNKNOWN state transitions.
+- Repeated UNKNOWN acceptance and COMMIT-ack-loss recovery require exact source-intent proof. The SQLite reference ledger explicitly rejects typed intents.
+- Exact-head CI: PostgreSQL Conformance **695 passed**; TIA Runtime, Governed Tool Broker, Governed Provider Integration, Final Enterprise Batch Acceptance, W1 D05 AST Census, DB2-L AST Census and Project Activity Ledger succeeded.
+- This proves source invocation-state + outbox atomicity for the covered ledger transitions. It does **not** prove ToolBroker is wired to create typed envelopes, Foundation relay delivery, independent witness durability or EC-08 cross-domain acceptance. The legacy ToolBroker sink remains active in code; no production runtime activation.
+- New Owner decision brief: `docs/implementation/D04_EC08_TIA_TYPED_ENVELOPE_PROVENANCE_OWNER_DECISION_2026-12-22.md`. Recommendation: Option A bounded provenance (`tool_id`, exact `tool_ref`, `idempotency_key`, conditional governed `attempt_id`, verified `approval_ref`, and separately authenticated principal/employee/role refs); omit payload digest by default. Option B is an empty provenance tuple with materially weaker reconciliation.
+- Next: obtain Owner's A/B selection; then implement the approved strict provenance grammar and ToolBroker typed intent factory. Enforce Foundation `COMMITTED` receipt for `started` before adapter entry; keep terminal/replay append failures separate and non-replayable. Then test crash/restart and relay recovery. Runtime remains `NON_ACTIVATABLE`.
+

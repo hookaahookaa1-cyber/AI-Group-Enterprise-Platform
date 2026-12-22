@@ -2608,3 +2608,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:docs/d01-ec08-owner-operations-decision:7b65122e4faadc9b592debaea31f4f8e8f95a947 -->
+
+## 2026-12-22T01:57:39.784Z — Push to refs/heads/docs/d01-ec08-owner-operations-decision: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ef80b910e024` docs(d01): prepare EC-08 owner operations decision brief
+
+<!-- activity-event:push:ef80b910e0241c6871d286aacf0822ae0f09e09d -->

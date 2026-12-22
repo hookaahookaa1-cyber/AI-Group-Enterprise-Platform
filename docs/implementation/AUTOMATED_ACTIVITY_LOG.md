@@ -3181,3 +3181,14 @@
 - `8b3fc38bcc41` chore(tia): remove unused timezone import
 
 <!-- activity-event:push:8b3fc38bcc4198727853a02fb4a68405dc4ea8e6 -->
+
+## 2026-12-22T02:15:52.390Z — PR #1940 synchronize: feat(tia): carry Foundation-authenticated worker provenance
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 8b3fc38bcc4198727853a02fb4a68405dc4ea8e6
+- Base: main
+- Merged: false
+- Merge commit: 2e3775db7598a336a73752fa46e0d7aa51dd268e
+
+<!-- activity-event:pull_request:synchronize:5965536619:8b3fc38bcc4198727853a02fb4a68405dc4ea8e6 -->

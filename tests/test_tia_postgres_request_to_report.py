@@ -153,7 +153,7 @@ class TIARequestToReportPostgreSQLVerticalSliceTests(unittest.TestCase):
             (LandedCostScenario(
                 offer=stored_offer, base_currency="USD",
                 offer_fx_rate_to_base=Decimal("1"),
-                required_component_keys=("freight", "insurance"),
+                required_component_keys=("freight", "insurance", "customs", "inland_delivery"),
                 cost_components=(
                     CostComponent("freight", Decimal("100"), "USD", Decimal("1")),
                     CostComponent("insurance", Decimal("20"), "USD", Decimal("1")),

@@ -1277,3 +1277,12 @@ Statuses unchanged: W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 a
 - When incident projection is enabled, its reconciliation store must share the exact ToolBroker invocation ledger. This prevents parallel invocation state.
 - Exact-head TIA Agent Runtime, PostgreSQL Persistence Conformance, Final Enterprise Batch Acceptance, W1 D05 AST Census, DB2-L AST Census and Project Activity Ledger all succeeded.
 - Optional composition only; caller owns all connections/schema/adapters/ports. Full worker runner resource cleanup contract, live Foundation workload identity, durable independent Witness provider, W1/#521 and DB2-L/#1358 acceptance remain open. Runtime remains `NON_ACTIVATABLE`.
+
+
+## 29. Managed PostgreSQL worker lifecycle adapter — PR #1987
+
+- Merged as `22cc90657095a45a9a59a7a478c1ac4f018f24f5`.
+- Added `manage_postgres_tia_agent_runtime` so a caller-composed runtime can satisfy the worker runner's `worker.run_once` and `close()` interface.
+- Requires an explicit caller cleanup callback; no implicit close of injected connections/resources. Sync and awaitable callbacks are supported; repeated close is idempotent.
+- Exact-head TIA Agent Runtime, PostgreSQL Persistence Conformance, Final Enterprise Batch Acceptance, W1 D05 AST Audit Producer Census, DB2-L AST Census and Project Activity Ledger succeeded.
+- The host/deployment factory still must define and test actual ownership and cleanup ordering for its resources. No production runtime activation, live credentials, external effects or deployment. Full DB2-L/W1/#521/#455 gates remain open.

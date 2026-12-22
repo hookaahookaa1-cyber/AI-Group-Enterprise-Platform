@@ -1,9 +1,9 @@
 # TIA Owner Execution Checkpoint — 22 December 2026
 
-**Snapshot:** 22 December 2026, after PR #1919 PostgreSQL incident/inbox persistence merge  
+**Snapshot:** 22 December 2026, after PR #1921 PostgreSQL recovery runtime composition merge  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
 **Default branch:** `main`  
-**Latest verified code baseline:** `861fb48d7fbc3c0afe6fc8cde6ea04997223c3fb`  
+**Latest verified code baseline:** `fc5ce267bbba62e244e9a6f7e6c5809e6a21d071`  
 **Authority:** TIA-DEC-2026-12-20-02; TIA-DEC-2026-12-10-01; TIA-DEC-2026-12-20-04; DEC-AUTH-001..004 and other applicable Owner decisions.
 
 ## 1. Resume here first
@@ -875,3 +875,36 @@ Statuses unchanged: W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 a
 - The TIA reconciliation case remains the durable retry source. No second queue/outbox or mutable processed marker was added. PostgreSQL incident/inbox adapters are tested but are not yet composed into the PostgreSQL TIA runtime; full runtime remains NON_ACTIVATABLE.
 - Next: compose PostgreSQL reconciliation, incident and inbox stores with the exact task/workforce connection, context resolver, Foundation invoker, scope provider and recovery runner. Require explicit configuration for recovery role, recipient role mapping and severity; do not choose a human queue or production role implicitly. Add crash/restart, partial-failure, cancellation, revoked assignment and per-case reauthentication tests.
 - Cross-store delivery acknowledgement/outbox, W1/DB2-L gates and production activation remain separate gates. No live sources, external HTTP, paid provider, credential change, deployment or production release. W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 and TIA Production #455 OPEN / GATED.
+
+
+## 69. PR #1921 — PostgreSQL incident recovery runtime composition — 22 December 2026
+
+### Merge and CI evidence
+
+- PR #1921 (`feat(tia): wire PostgreSQL incident recovery into worker runtime`) merged by squash as `fc5ce267bbba62e244e9a6f7e6c5809e6a21d071` from exact head `a55e7834cd6c4d219e7521a1e051071098f21cb2`.
+- Verified live `main` HEAD equals `fc5ce267bbba62e244e9a6f7e6c5809e6a21d071`; PR state is closed and `merged=true`.
+- All six exact-head checks succeeded: TIA Agent Runtime `50942381622`; W1 D05 Census `50942381542`; DB2-L Census `50942381565`; Project Activity Ledger `50942381524`; TIA PostgreSQL Persistence Conformance `50942381532`; Final Enterprise Batch Acceptance `50942381676`.
+- No post-merge push workflow runs were returned at verification time; do not claim post-merge workflow acceptance.
+
+### Delivered
+
+- `PostgreSQLTIAIncidentProjectionComponents` and `build_postgres_tia_incident_projection_components` compose PostgreSQL reconciliation persistence, exact task execution context resolution, Foundation-authenticated incident projection, exact Business-scope enumeration and recovery runner.
+- `build_postgres_tia_agent_runtime` optionally accepts the validated component graph and injects its runner into the existing `TIAAgentTaskWorker` loop.
+- Composition rejects split PostgreSQL connections and mismatched object identities across task store, invocation ledger, usage guard, workforce port, reconciliation store, incident registry and notification inbox.
+- Caller must explicitly compose the incident/notification services and projector. Severity, recipient queue, trusted-context verifier and scoped authorizer are not inferred. Both services must share the exact Foundation context verifier and scoped authorizer; notification queue membership must use the exact workforce port.
+- Runtime activation remains `NON_ACTIVATABLE`. No second scheduler, daemon, queue or processed marker was added.
+- Source inspection of `worker_runner.py` confirms the exact configured `worker_id` is passed to every `run_once`. Recovery-enabled worker rejects missing worker identity and runs recovery after every bounded batch, including empty batches.
+
+### Not yet proven / not activated
+
+- Exact-head tests validate composition, shared dependencies, split-connection rejection and unmapped queue rejection. They do not yet execute the fully composed PostgreSQL recovery runtime against a disposable database through process termination/restart.
+- No live PostgreSQL runtime, workload credentials, production severity/recipient mapping, queue staffing, external alert delivery or human acknowledgement is configured.
+- No source activation, external HTTP, paid provider, credential change, deployment or production release occurred.
+- W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 and TIA Production #455 OPEN / GATED; Full PostgreSQL Agent Runtime NON-ACTIVATABLE.
+
+### Next engineering package
+
+1. Add disposable-PostgreSQL integration tests that execute the composed recovery runner through the worker loop.
+2. Inject incident-create success followed by notification-create failure, terminate/recreate the runtime, and prove replay uses the same durable reconciliation case and source identity without repeating provider execution or duplicating the incident.
+3. Verify per-case Foundation reauthentication, exact worker/attempt provenance, scope revocation between enumeration and processing, cancellation and failure reporting.
+4. Preserve explicit caller-owned severity/recipient configuration and `NON_ACTIVATABLE`; do not infer human queue staffing or activate production services.

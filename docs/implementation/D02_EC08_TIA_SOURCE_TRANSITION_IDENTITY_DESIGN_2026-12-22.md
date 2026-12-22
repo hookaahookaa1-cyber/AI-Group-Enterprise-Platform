@@ -174,3 +174,15 @@ PRs #1942 and #1944 add code and migration files; no production database migrati
 - Exact-head PostgreSQL Conformance passed **687 tests**; TIA Runtime, Final Enterprise Batch Acceptance, W1 D05 AST Census, DB2-L AST Census and Project Activity Ledger succeeded.
 - The outbox and Foundation port remain unconnected to `PostgreSQLTIAToolInvocationLedger` and `ToolBroker`; atomic source-transition integration is still next. No production migration or runtime activation.
 
+
+
+## 15. PR #1948 — atomic source intent / invocation transitions — 22 December 2026
+
+- Merged as `0c521f89df8dcde00bdaa8f0f4e9b56fe655deee`.
+- `PostgreSQLTIAToolInvocationLedger` accepts an injected `PostgreSQLTIAToolAuditOutbox` only when both share the exact same connection object.
+- Typed intents are persisted in the same transaction as `started` claim, cached READ_ONLY replay observation, `completed`, `not_executed_before_provider`, and `outcome_unknown` transitions. Repeated UNKNOWN and lost COMMIT acknowledgement require exact intent read-back/proof.
+- The SQLite reference ledger rejects typed intents explicitly. PostgreSQL tests cover atomicity/rollback, outbox conflict, fenced replay identity, exact connection ownership and commit-ack ambiguity.
+- Exact-head checks: PostgreSQL Conformance **695 passed**; TIA Runtime, Tool Broker, Provider Integration, Final Enterprise Batch Acceptance, D02-L/D05 census and Project Activity Ledger succeeded.
+- **Still not wired:** ToolBroker envelope construction and the typed Foundation relay path. The broker still uses its legacy sink. No adapter/provider call is allowed to be inferred from source-outbox persistence alone; the required start-event COMMITTED receipt before adapter entry must be implemented and tested.
+- D04 final provenance allowlist is not accepted. Owner decision brief: `D04_EC08_TIA_TYPED_ENVELOPE_PROVENANCE_OWNER_DECISION_2026-12-22.md`.
+- No production migration, external delivery activation, deployment or runtime release.

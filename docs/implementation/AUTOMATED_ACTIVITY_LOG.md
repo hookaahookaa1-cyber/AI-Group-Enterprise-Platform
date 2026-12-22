@@ -2176,3 +2176,11 @@
 - `0fa461518ba9` test(tia): order recovery integration migrations
 
 <!-- activity-event:push:0fa461518ba9e47e24d1faedb723fee00f397f55 -->
+
+## 2026-12-22T01:43:44.946Z — Push to refs/heads/fix/tia-postgres-recovery-store-dependencies: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b3a52568a9be` test(tia): stop masking model guard interface mismatch
+
+<!-- activity-event:push:b3a52568a9be40e535686cff3185dce16f9fac6f -->

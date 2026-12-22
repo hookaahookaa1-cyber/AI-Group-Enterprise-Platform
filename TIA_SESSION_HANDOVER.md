@@ -1690,3 +1690,13 @@ Latest verified code baseline remains PR #1932 merge `560e4418d048f5dcf3562367fa
 - Exact-head checks passed: TIA Agent Runtime (297 tests, including witness conformance), TIA PostgreSQL Persistence Conformance, Final Enterprise Batch Acceptance, W1 D05 AST Census, DB2-L AST Census and Project Activity Ledger.
 - Normative contract: `docs/implementation/TIA_EC08_INDEPENDENT_WITNESS_CONTRACT_V1_2026-12-22.md`.
 - Reference store is test-only. No durable independent witness provider, authenticated receipt/full-history proof, trusted checkpoint, anti-rollback, restore/failover or operational production evidence exists. No provider is configured by default. Full PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`; no deployment or production release occurred.
+
+
+
+## 89. Exact D05 witness coordinator policy enforcement merged — 22 December 2026
+
+- PR #1964 merged as `86a7caf35c3b8643d1a62bc41b730da8ee6a90ac`.
+- TIA witness coordinator independently enforces the exact two WITNESS_REQUIRED D05 policy references, fixed `tia.tool_broker` source and `tia.tool.invoke` action, the eight D02 outcomes and worker actor kind. Malformed policy references and role actors are rejected.
+- Added positive EXTERNAL_SIDE_EFFECT and negative malformed-policy/role-actor tests, plus optional witness-store composition coverage in PostgreSQL ToolBroker builder tests.
+- Exact-head TIA Agent Runtime passed 305 tests; Final Enterprise Batch Acceptance, W1 D05 AST Census, DB2-L AST Census and Project Activity Ledger passed.
+- No production witness provider or trust boundary is selected. Default composition remains fail-closed; test-only in-memory store is not durable/independent. Full PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`.

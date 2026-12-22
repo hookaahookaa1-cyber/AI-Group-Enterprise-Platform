@@ -3923,3 +3923,14 @@
 - `6063fe93167f` docs(tia): document exact D02 outbox event selection
 
 <!-- activity-event:push:6063fe93167f235d98eeab70969e8f23120ad260 -->
+
+## 2026-12-22T02:49:56.630Z — PR #1945 synchronize: fix(tia): align audit outbox with exact D02 event selection
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 6063fe93167f235d98eeab70969e8f23120ad260
+- Base: main
+- Merged: false
+- Merge commit: 958fda99cc111ed153b2a981c4b11a7b025de37d
+
+<!-- activity-event:pull_request:synchronize:5966014663:6063fe93167f235d98eeab70969e8f23120ad260 -->

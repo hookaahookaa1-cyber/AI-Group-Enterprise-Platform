@@ -6786,3 +6786,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5979697015:b39dbe671be44b3de34e74e72e93a0d15eeb669d -->
+
+## 2026-12-22T15:31:12.739Z — Push to refs/heads/feat/tia-authenticated-witness-proof-primitives: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b16e9198fb2b` test(tia): reject actual unpaired surrogate proof input
+
+<!-- activity-event:push:b16e9198fb2b96715ce61791dda9963aa0f24658 -->

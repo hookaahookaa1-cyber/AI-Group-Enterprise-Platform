@@ -587,9 +587,9 @@ class PostgreSQLFoundationAuditStore:
 
     def _legacy_event_id_is_owned_by_another_identity(
         self, envelope: FoundationAuditEnvelopeV1,
-    ) -> bool:
+    ) -> bool | None:
         if self._connection.info.transaction_status != 0:
-            return False
+            return None
         try:
             with self._connection.transaction():
                 row = self._connection.execute(
@@ -597,7 +597,7 @@ class PostgreSQLFoundationAuditStore:
                     (self._typed_legacy_event_id(envelope.identity),),
                 ).fetchone()
         except Exception:
-            return False
+            return None
         return row is not None and (row[0], row[1]) != envelope.identity
 
     def append(
@@ -702,9 +702,14 @@ class PostgreSQLFoundationAuditStore:
                     envelope, AppendDisposition.CONFLICT,
                 )
             if lookup.disposition is ExactEventDisposition.NOT_FOUND_COMPLETE:
-                if self._legacy_event_id_is_owned_by_another_identity(envelope):
+                collision = self._legacy_event_id_is_owned_by_another_identity(envelope)
+                if collision is True:
                     return FoundationAuditAppendReceipt.for_envelope(
                         envelope, AppendDisposition.CONFLICT,
+                    )
+                if collision is None:
+                    return FoundationAuditAppendReceipt.for_envelope(
+                        envelope, AppendDisposition.UNKNOWN,
                     )
                 return FoundationAuditAppendReceipt.for_envelope(
                     envelope, AppendDisposition.REJECTED,
@@ -758,8 +763,11 @@ class PostgreSQLFoundationAuditStore:
         elif lookup.disposition is ExactEventDisposition.NOT_FOUND_COMPLETE:
             if transaction_outcome is AppendDisposition.COMMITTED:
                 return receipt.resolve(AppendDisposition.UNKNOWN)
-            if self._legacy_event_id_is_owned_by_another_identity(expected):
+            collision = self._legacy_event_id_is_owned_by_another_identity(expected)
+            if collision is True:
                 resolved = receipt.resolve(AppendDisposition.CONFLICT)
+            elif collision is None:
+                return receipt.resolve(AppendDisposition.UNKNOWN)
             else:
                 resolved = receipt.resolve(AppendDisposition.REJECTED)
         else:

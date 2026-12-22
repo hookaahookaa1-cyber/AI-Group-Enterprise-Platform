@@ -101,6 +101,58 @@ class RestoreGuardModel:
         return trusted
 
 
+@dataclass(frozen=True)
+class AuthenticatedHistorySliceModel:
+    """Synthetic signed-range result; completeness is checked against a trusted anchor."""
+    first_sequence: int
+    entries: tuple[tuple[int, str], ...]
+    reported_head: Head
+
+    def verify_complete_against(self, trusted: Head) -> None:
+        if self.reported_head != trusted:
+            raise RestoreConflict("history head differs from independently trusted anchor")
+        expected = self.first_sequence
+        for sequence, _event_hash in self.entries:
+            if sequence != expected:
+                raise RestoreConflict("authenticated history contains an omitted suffix or sequence gap")
+            expected += 1
+        if expected - 1 != trusted.sequence:
+            raise RestoreConflict("authenticated history does not reach trusted anchor sequence")
+        if not self.entries or self.entries[-1][1] != trusted.event_hash:
+            raise RestoreConflict("authenticated history terminal hash differs from trusted anchor")
+
+
+class TrustStateUnknown(RestoreUnknown):
+    """Revocation/trust source is unavailable or too stale to authorize new state."""
+
+
+@dataclass(frozen=True)
+class TrustStateSnapshotModel:
+    version: int
+    revoked_key_ids: frozenset[str]
+    available: bool = True
+
+    def require_fresh_key(self, key_id: str, *, minimum_version: int) -> None:
+        if not self.available or self.version < minimum_version:
+            raise TrustStateUnknown("revocation state is unavailable or stale")
+        if key_id in self.revoked_key_ids:
+            raise RestoreConflict("checkpoint signing key is revoked")
+
+
+class ReadBackModel:
+    """Synthetic primary/replica read model; replica reads are never authoritative."""
+    def __init__(self, primary: Head, replica: Head):
+        self.primary = primary
+        self.replica = replica
+
+    def require_exact_primary_readback(self, candidate: Head, *, source: str) -> Head:
+        if source != "primary":
+            raise RestoreUnknown("non-primary read-back cannot establish COMMITTED")
+        if self.primary != candidate:
+            raise RestoreUnknown("authoritative primary read-back does not match candidate")
+        return self.primary
+
+
 class TIAEC08SyntheticRestoreAnchorTests(unittest.TestCase):
     def setUp(self):
         self.old = Head(

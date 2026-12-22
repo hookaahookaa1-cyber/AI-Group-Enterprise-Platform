@@ -20,14 +20,14 @@ from group_foundation.audit_contract import (
 
 TIA_TOOL_AUDIT_SOURCE_SYSTEM = "tia.tool_broker"
 TIA_TOOL_AUDIT_EVENT_NAMES = frozenset({
-    "tia.tool.invoke.denied_before_claim",
+    "tia.tool.invoke.not_executed_destination_fence_unavailable",
+    "tia.tool.invoke.not_executed_fence_unavailable",
+    "tia.tool.invoke.not_executed_stale_lease",
+    "tia.tool.invoke.idempotent_replay",
     "tia.tool.invoke.started",
     "tia.tool.invoke.not_executed_before_provider",
-    "tia.tool.invoke.completed",
     "tia.tool.invoke.outcome_unknown",
-    "tia.tool.invoke.idempotent_replay",
-    "tia.tool.invoke.start_audit_rejected",
-    "tia.tool.invoke.terminal_audit_rejected",
+    "tia.tool.invoke.completed",
 })
 
 _QUARANTINE_CODES = frozenset({

@@ -5462,3 +5462,11 @@
 - `907f3627ccd6` fix(tia): validate finite D05 actor-effect policy references
 
 <!-- activity-event:push:907f3627ccd63d35f22273af3a4008a0187cb0ca -->
+
+## 2026-12-22T09:15:33.736Z — Push to refs/heads/feat/tia-d05-effect-witness-gate: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `d04e4b8a0058` test(tia): use exact D05 FND061 policy references
+
+<!-- activity-event:push:d04e4b8a0058f7ff800fad198f1f530b57e9de9c -->

@@ -7266,3 +7266,14 @@
 - `1631f083f014` docs(tia): record trust policy and checkpoint CAS merges
 
 <!-- activity-event:push:1631f083f0141953e466597055dd43f8e5659698 -->
+
+## 2026-12-22T15:48:31.081Z — PR #1973 opened: docs(tia): record EC-08 trust and checkpoint progress
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 1631f083f0141953e466597055dd43f8e5659698
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5980094105:1631f083f0141953e466597055dd43f8e5659698 -->

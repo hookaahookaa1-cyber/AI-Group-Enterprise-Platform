@@ -7072,3 +7072,14 @@
 - `c5935fad0c85` docs(tia): specify root-signed witness trust policy
 
 <!-- activity-event:push:c5935fad0c856c8015e57dca28074f4358309336 -->
+
+## 2026-12-22T15:41:49.116Z — PR #1971 opened: feat(tia): enforce root-signed witness key trust policy
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: c5935fad0c856c8015e57dca28074f4358309336
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5979949662:c5935fad0c856c8015e57dca28074f4358309336 -->

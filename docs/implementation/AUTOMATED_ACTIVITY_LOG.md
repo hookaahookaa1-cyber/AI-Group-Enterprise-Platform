@@ -4705,3 +4705,11 @@
 - `f8258a1d182a` feat(tia): persist and relay typed terminal ToolBroker audit intents
 
 <!-- activity-event:push:f8258a1d182a7f9592632bc4372641f6b067f2de -->
+
+## 2026-12-22T08:40:56.920Z — Push to refs/heads/feat/tia-toolbroker-typed-audit-wiring: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `99d5df8766ce` fix(tia): keep terminal relay failure outside completed invocation handler
+
+<!-- activity-event:push:99d5df8766ce8c75ddcbf49c7828b8d86fda38d2 -->

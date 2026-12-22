@@ -1132,3 +1132,12 @@ Statuses unchanged: W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 a
 - Tests cover READ_ONLY, INTERNAL_WRITE, EXTERNAL_SIDE_EFFECT, role-only unknown, outbox policy allowlist, PostgreSQL internal-write blocking and real PostgreSQL Foundation READ_ONLY journey.
 - Exact-head workflows passed: TIA PostgreSQL Persistence Conformance, TIA Agent Runtime, Final Enterprise Batch Acceptance, W1 D05 AST Census, DB2-L AST Census and Project Activity Ledger.
 - Independent durable witness adapter, authenticated witness receipt, history completeness and anti-rollback remain unimplemented. No WITNESS_REQUIRED execution can proceed through the typed relay until that separate proof path exists.
+
+
+
+## 29. TIA independent witness bridge — Owner decision boundary
+
+- The D05 gate is implemented and merged in PR #1959. Foundation-only delivery is insufficient for WITNESS_REQUIRED effects.
+- Existing Group Tool EC-10 witness coordinator is coupled to Group Tool event and SQLite reference sink models; its five-operation point-read port does not establish production history completeness or cryptographic receipt authenticity.
+- Owner decision brief: `D02_EC08_TIA_INDEPENDENT_WITNESS_BRIDGE_OWNER_DECISION_2026-12-22.md`. Options A (reuse generic Group Tool port/types), B (dedicated TIA port/types), C (defer and keep gate). Technical recommendation B.
+- No further bridge/API/schema implementation until the Owner selects the contract direction. Provider, trust root, independent failure domain, keys and production service remain separate reserved decisions.

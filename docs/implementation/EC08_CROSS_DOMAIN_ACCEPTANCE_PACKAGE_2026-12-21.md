@@ -63,51 +63,49 @@ Interim safe state: UNKNOWN remains open; no blind replay, replacement event ID,
 
 ## 4. Foundation + Architecture/Security acceptance checklist
 
-Target: one implementation of `FoundationAuditAppendPort` against the authoritative Foundation audit system of record; no parallel journal/table.
+Target: one implementation of `FoundationAuditAppendPort` against the authoritative Foundation audit system of record; no parallel Foundation journal/table. PR #1942 implements the typed port in code on the existing `audit_events` table; PR #1944–#1946 implement the TIA source outbox/relay contract in code. Formal cross-domain acceptance remains open.
 
 ### 4.1 Identity and immutable envelope
-- Map `(source_system, source_event_id)` to authoritative persisted identity without namespace loss/collision ambiguity.
-- Accept EC-08 producer/contract-version identity derivation and durable transition source for all selected rows, including cached replay. D02 selected only a hybrid namespacing abstraction; no concrete preimage/algorithm is approved.
+- Review/accept the implemented deterministic source identity: domain-separated, length-framed transition-key SHA-256 mapped through UUIDv5 to `tia.tool.invoke:v1:<intent_uuid>`. The raw transition key is not persisted.
+- Keep Foundation `producer_event_name="tia.tool.invoke"` fixed; the selected semantic transition is carried in `outcome`.
 - Accept complete immutable field projection/equality. No structured metadata in `reason`; no inferred actor, scope ancestry, event order or causation.
-- Define actor kind, exact task/resource, tool/action, policy class, scope provenance, outcome, occurrence time, correlation and approved provenance refs.
+- Finalize actor kind, exact task/resource, tool/action, policy class, scope provenance, outcome, occurrence time, correlation and approved provenance references.
 - Accept D04 bounds, optional-field absence, canonicalization/digest version, malformed/oversized/control-character rejection and no truncation.
 
 ### 4.2 Transaction and receipt
-- Prove exact psycopg connection/UoW binding; caller-owned transactions are never silently committed.
-- Define Foundation-owned standalone transaction where no genuinely shared UoW exists.
-- Define `STAGED` and transaction reference; only outer transaction owner resolves final state.
-- Prove `COMMITTED`, `REJECTED`, `CONFLICT`, `UNKNOWN` for commit, rollback, append-before-commit failure, append-then-error and lost commit acknowledgement.
-- Assume no cross-store atomicity among invocation ledger, case, audit store, provider effect or usage settlement.
+- PR #1942 tests exact psycopg connection/UoW binding; caller-owned transactions are not silently committed; standalone commit-ack recovery and STAGED/resolve are implemented.
+- Foundation must formally accept the exact connection identity, transaction owner, typed receipt and final disposition semantics.
+- Prove COMMITTED, REJECTED, CONFLICT and UNKNOWN for commit, rollback, append-before-commit failure, append-then-error and lost commit acknowledgement at the integrated TIA producer boundary.
+- Assume no cross-store atomicity among invocation ledger, source outbox, Foundation audit store, reconciliation case, provider effect or usage settlement.
 
 ### 4.3 Exact lookup and completeness
 - Primary authoritative lookup by source namespace + event identity.
-- `FOUND_MATCH` requires full immutable-content equality; `FOUND_CONFLICT` preserves same-ID/different-content conflict.
-- `NOT_FOUND_COMPLETE` requires authoritative complete-absence proof, not filtered listing, replica lag, cache miss, partial pagination or unavailable DB.
-- `UNKNOWN` for incomplete lookup, timeout, replica uncertainty, unavailable store or unprovable completeness.
-- Restart recovery retains same identity and distinguishes same-attempt consumption, other-attempt consumption, authoritative non-consumption, conflict and UNKNOWN.
+- FOUND_MATCH requires full immutable-content equality; FOUND_CONFLICT preserves same-ID/different-content conflict.
+- NOT_FOUND_COMPLETE requires authoritative complete-absence proof, not filtered listing, replica lag, cache miss, partial pagination or unavailable DB.
+- UNKNOWN for incomplete lookup, timeout, replica uncertainty, unavailable store or unprovable completeness.
+- Restart recovery retains the same source identity and distinguishes same-attempt consumption, other-attempt consumption, authoritative non-consumption, conflict and UNKNOWN.
 
 ### 4.4 Security, failure domain and restore
 - Threat model namespace collision, spoofing, enumeration, authorization, cross-scope access, immutable-field mutation and transaction-reference forgery.
 - Prove primary/replica consistency, backup/restore, failover and recovery; restore must not erase the only evidence for unresolved attempts.
 - Analyze common-mode failure: separate interfaces do not prove independent failure domains.
-- PostgreSQL tests: commit/rollback/lost-ack, restart, same-ID match/conflict, complete absence, incomplete history and concurrent append.
-- Architecture/Security sign-off and AD-040 independent assurance remain separate gates.
+- Integrated PostgreSQL tests must cover source transition + outbox atomicity, lost COMMIT acknowledgement, exact Foundation read-back, conflict, complete absence, incomplete history, concurrent append and process restart.
+- Architecture/Security acceptance and AD-040 independent assurance remain separate gates.
 
 ## 5. Dependency-ordered exit criteria
 
-1. D04 confirms exact conditional field/provenance decisions for the eight rows and closes or names remaining lifecycle/bounds conditions.
+1. D04 confirms the final conditional field/provenance decisions for the eight rows and closes or names remaining lifecycle/bounds conditions.
 2. D05 confirms actor/effect/scope/witness mapping for those rows, retaining role-only UNKNOWN.
-3. D01 accepts UNKNOWN ownership, quarantine, escalation, inspection, resolution, restart and cached replay interaction.
-4. Foundation + Architecture/Security accept authoritative PostgreSQL API, identity/projection, transaction ownership, exact read-back/completeness and recovery/failure domains.
-5. Only then implement one Foundation-backed adapter, PostgreSQL conformance/failure tests and bounded TIA producer migration. No parallel audit table.
+3. Carry the Owner-accepted interim Owner-only operating model and cached READ_ONLY Option A into the formal D01 operational package; close remaining runbook/resolution evidence without inventing staffing, SLA or alert transport.
+4. Foundation + Architecture/Security accept the implemented PostgreSQL API/receipt, identity/projection, transaction ownership, exact read-back/completeness and recovery/failure domains.
+5. Then wire the TIA source outbox atomically into `PostgreSQLTIAToolInvocationLedger` and ToolBroker; add end-to-end PostgreSQL conformance/failure tests. No parallel Foundation audit table.
 6. Re-evaluate #521, #1358 and #455 against their own exit criteria; no automatic issue closure or production acceptance.
 
 ## 6. Explicit non-authorization
 
-This package makes no new D01/D04/D05/Foundation/Architecture/Security decision. It selects no event-ID algorithm/preimage, schema, API mapping, field bounds, retention, legal hold, operator authority, SLA, queue, witness bridge, provider, credentials, paid usage, external transfer, deployment, activation or production readiness. It does not authorize adapter coding before acceptance.
+This package makes no new D01/D04/D05/Foundation/Architecture-Security decision. PRs #1942 and #1944–#1946 implement code-level Foundation typed append and TIA source-outbox components, but no production database migration, ToolBroker runtime activation, live external delivery, witness bridge, provider call, credential change, deployment or production release is authorized or claimed.
 
-**Current state:** D02 selected; source map merged; D04/D05 conditional dispositions exist; D01 operational acceptance and Foundation/Architecture-Security PostgreSQL acceptance remain open. No end-to-end typed PostgreSQL ToolBroker audit path is implemented or proven.
-
+**Current state:** D02 selected; source map merged; D04/D05 conditional dispositions exist; D01 interim Owner disposition is accepted but independent operational acceptance remains open; Foundation/Architecture-Security acceptance remains open. The generic typed Foundation port and TIA source outbox/relay exist in code, but there is no end-to-end typed PostgreSQL ToolBroker audit path because the outbox is not yet atomically wired to the invocation ledger/ToolBroker.
 
 ## 7. Owner operational decision brief — 22 December 2026
 

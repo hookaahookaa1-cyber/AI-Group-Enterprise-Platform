@@ -8189,3 +8189,11 @@
 - `3d79efe078aa` test(tia): model EC-08 history, trust and stale-read faults
 
 <!-- activity-event:push:3d79efe078aa718d0c90a06eeecfa51987332f59 -->
+
+## 2026-12-22T19:07:55.757Z — Push to refs/heads/test/tia-ec08-cp19-cp22-synthetic: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `55a23d6ddaf2` docs(tia): define CP-24 provider drill evidence template
+
+<!-- activity-event:push:55a23d6ddaf284aa763281f06e47364abe8b5fa1 -->

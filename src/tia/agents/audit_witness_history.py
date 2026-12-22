@@ -24,7 +24,7 @@ _CANONICALIZATION = "rfc8785-jcs-v1"
 _HASH_PROFILE = "sha256-domain-separated-v1"
 _SIGNATURE_ALGORITHM = "ed25519-v1"
 _HEX_256 = re.compile(r"^[0-9a-f]{64}$")
-_UTC = re.compile(r"^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?Z$")
+_UTC = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?Z$")
 
 
 class TIAWitnessHistoryProofError(ValueError):

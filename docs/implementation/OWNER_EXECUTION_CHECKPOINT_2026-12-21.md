@@ -1150,3 +1150,13 @@ Statuses unchanged: W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 a
 - Optional witness-store injection is available in PostgreSQL ToolBroker composition. No witness store/provider is configured by default; READ_ONLY remains Foundation-only.
 - Reference tests cover coordinator recovery and PostgreSQL relay integration. The in-memory adapter is test-only and does not prove durability or independent custody.
 - Production provider, trust root, keys, independent failure domain, cryptographic receipt/history proof, checkpoint/anti-rollback, restore/failover and operations remain open. Full PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`.
+
+
+
+## 31. TIA EC-08 independent witness contract v1 merged — 22 December 2026
+
+- PR #1962 merged as `0aea4ba49c5543fab04640beedb57212798bffe3`; Owner accepted Option B.
+- Dedicated TIA-owned witness records/port/coordinator and domain-separated v1 hash framing are implemented; EC-10 Group Tool witness event types, identities, stream and stores remain separate.
+- WITNESS_REQUIRED source outbox acknowledgement now requires PREPARED → exact Foundation append/read-back → COMMITTED TIA witness receipt. Missing provider/unresolved result remains PENDING and blocks adapter entry; conflict is quarantined through migration 0021. READ_ONLY behavior is unchanged.
+- Exact-head validation: 297 TIA Agent Runtime unit tests, TIA PostgreSQL Persistence Conformance, Final Enterprise Batch Acceptance, W1 D05 AST Census, DB2-L AST Census and Project Activity Ledger passed.
+- Production adapter is not selected or configured. In-memory store is test-only. Independent durability, receipt authenticity, complete-history proof, checkpoint/anti-rollback and restore/failover remain open. Full PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`.

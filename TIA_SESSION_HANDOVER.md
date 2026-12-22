@@ -1679,3 +1679,14 @@ Latest verified code baseline remains PR #1932 merge `560e4418d048f5dcf3562367fa
 - Added `tests/test_tia_audit_witness.py` for ordering, lost prepare/append/finalize acknowledgements, same-identity replay, conflicts, unknown absence, committed-witness/Foundation discrepancy and chain sequencing. Added PostgreSQL relay test for PREPARED → Foundation → COMMITTED → source ACK.
 - Normative spec: `docs/implementation/TIA_EC08_INDEPENDENT_WITNESS_CONTRACT_V1_2026-12-22.md`. Decision brief updated to record Option B ACCEPTED.
 - Reference in-memory store is test-only. No production durable/independent adapter, cryptographic receipt verification, authenticated complete-history enumeration, trusted checkpoint, anti-rollback, restore/failover or provider has been selected/implemented. Full PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`.
+
+
+
+## 88. TIA EC-08 independent witness contract v1 merged — 22 December 2026
+
+- PR #1962 merged as `0aea4ba49c5543fab04640beedb57212798bffe3`.
+- Owner accepted Option B. TIA owns `TIAAuditWitnessIntent`, `TIAAuditWitnessReceipt`, `TIAAuditWitnessStore`, v1 hash framing and `TIAAuditWitnessCoordinator`; Group Tool EC-10 witness types, stream, identities and stores remain separate.
+- Required relay ordering is PREPARED TIA witness → exact Foundation append/read-back → COMMITTED TIA witness receipt → source outbox DELIVERED. Same-identity recovery covers lost prepare, Foundation append and finalize acknowledgements. If no witness store is supplied, WITNESS_REQUIRED is blocked before Foundation append and before adapter entry. Conflicts quarantine using migration 0021.
+- Exact-head checks passed: TIA Agent Runtime (297 tests, including witness conformance), TIA PostgreSQL Persistence Conformance, Final Enterprise Batch Acceptance, W1 D05 AST Census, DB2-L AST Census and Project Activity Ledger.
+- Normative contract: `docs/implementation/TIA_EC08_INDEPENDENT_WITNESS_CONTRACT_V1_2026-12-22.md`.
+- Reference store is test-only. No durable independent witness provider, authenticated receipt/full-history proof, trusted checkpoint, anti-rollback, restore/failover or operational production evidence exists. No provider is configured by default. Full PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`; no deployment or production release occurred.

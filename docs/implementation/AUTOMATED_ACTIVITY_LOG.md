@@ -3378,3 +3378,11 @@
 - `052727a32048` fix(foundation): treat malformed typed envelope as unknown
 
 <!-- activity-event:push:052727a320488f755066d5eead47a562e46f7072 -->
+
+## 2026-12-22T02:23:35.772Z — Push to refs/heads/feat/foundation-postgres-typed-audit-port: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ef67b718395e` test(foundation): prove exact absence waits for in-flight writer
+
+<!-- activity-event:push:ef67b718395ecb05cc1cf3940f4c8b1ec79cdfa7 -->

@@ -10,6 +10,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from typing import Protocol
 
+from group_foundation.models import Scope
 from .catalog import AgentRoleSpec, RoleCatalog, TIA_ROLE_CATALOG
 from .contracts import AgentTaskEnvelope, AgentTaskResult, validate_result_for_task
 
@@ -28,6 +29,53 @@ class AgentExecutionDeferred(AgentExecutionDenied):
 
 class AgentExecutionTimeout(TimeoutError):
     """Raised when a task deadline expires before a result is returned."""
+
+
+@dataclass(frozen=True, slots=True)
+class AgentActorProvenance:
+    """Typed identity and exact-scope facts returned by Foundation authentication."""
+
+    principal_id: str
+    principal_type: str
+    employee_id: str
+    worker_id: str
+    role_id: str
+    scope: Scope
+    authenticated_at: datetime
+
+    def __post_init__(self) -> None:
+        for name in ("principal_id", "principal_type", "employee_id", "worker_id", "role_id"):
+            value = getattr(self, name)
+            if not isinstance(value, str) or not value.strip():
+                raise ValueError(f"{name} must be non-empty text")
+        if self.principal_type != "virtual_agent":
+            raise ValueError("policy-bound actor provenance requires a virtual_agent principal")
+        if self.employee_id != self.worker_id:
+            raise ValueError("authenticated employee identity must match the claimed worker")
+        if not isinstance(self.scope, Scope) or not all((
+            self.scope.group_id, self.scope.company_id, self.scope.business_id,
+        )):
+            raise ValueError("actor provenance requires the exact Group/Company/Business scope")
+        if (
+            not isinstance(self.authenticated_at, datetime)
+            or self.authenticated_at.tzinfo is None
+            or self.authenticated_at.utcoffset() is None
+        ):
+            raise ValueError("authenticated_at must be timezone-aware")
+
+
+@dataclass(frozen=True, slots=True)
+class AgentAuthorizationResult:
+    capabilities: frozenset[str]
+    actor_provenance: AgentActorProvenance
+
+    def __post_init__(self) -> None:
+        capabilities = frozenset(self.capabilities)
+        if any(not isinstance(item, str) or not item.strip() for item in capabilities):
+            raise ValueError("authorization capabilities must be non-empty strings")
+        if not isinstance(self.actor_provenance, AgentActorProvenance):
+            raise TypeError("policy-bound authorization requires typed actor provenance")
+        object.__setattr__(self, "capabilities", capabilities)
 
 
 class AgentLeaseValidator(Protocol):
@@ -53,6 +101,7 @@ class AgentExecutionContext:
     worker_id: str | None = None
     attempt_id: str | None = None
     worker_identity_verified: bool = False
+    actor_provenance: AgentActorProvenance | None = None
 
 
 class AgentCapabilityAuthorizer(Protocol):
@@ -130,15 +179,31 @@ class AgentExecutionService:
             ):
                 raise AgentExecutionDenied("Task worker/attempt lease is stale before Foundation authorization")
         role = self.catalog.get_role(task.role_id)
+        actor_provenance = None
         if task.execution_policy is None:
             if worker_id is not None or attempt_id is not None:
                 raise AgentExecutionDenied("Worker-bound execution requires an immutable task policy")
             granted = await authorizer.authorize(task, role)
         else:
-            authorize_for_worker = getattr(authorizer, "authorize_for_worker", None)
-            if not callable(authorize_for_worker):
-                raise AgentWorkerIdentityDenied("Worker-specific Foundation authorization is required for policy-bound tasks")
-            granted = await authorize_for_worker(task, role, worker_id)
+            authorize_with_provenance = getattr(authorizer, "authorize_for_worker_with_provenance", None)
+            if callable(authorize_with_provenance):
+                authorization = await authorize_with_provenance(task, role, worker_id)
+                if not isinstance(authorization, AgentAuthorizationResult):
+                    raise AgentWorkerIdentityDenied("Foundation authorizer returned no typed worker provenance")
+                actor_provenance = authorization.actor_provenance
+                if (
+                    actor_provenance.worker_id != worker_id
+                    or actor_provenance.employee_id != worker_id
+                    or actor_provenance.role_id != role.role_id
+                    or actor_provenance.scope != task.scope
+                ):
+                    raise AgentWorkerIdentityDenied("Foundation actor provenance does not match the exact task worker, role and scope")
+                granted = authorization.capabilities
+            else:
+                authorize_for_worker = getattr(authorizer, "authorize_for_worker", None)
+                if not callable(authorize_for_worker):
+                    raise AgentWorkerIdentityDenied("Worker-specific Foundation authorization is required for policy-bound tasks")
+                granted = await authorize_for_worker(task, role, worker_id)
         if not isinstance(granted, (set, frozenset)) or any(
             not isinstance(item, str) or not item for item in granted
         ):
@@ -163,6 +228,7 @@ class AgentExecutionService:
             worker_id=worker_id,
             attempt_id=attempt_id,
             worker_identity_verified=task.execution_policy is not None,
+            actor_provenance=actor_provenance,
         )
         if task.execution_policy is None:
             if fencing_generation is not None and not lease_validator.is_lease_current(

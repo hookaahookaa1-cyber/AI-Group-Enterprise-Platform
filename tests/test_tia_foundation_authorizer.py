@@ -275,6 +275,42 @@ class FoundationAgentAuthorizerTests(unittest.TestCase):
                 unconfigured_policy_task, unconfigured_role, EMPLOYEE,
             ))
 
+    def test_worker_provenance_requires_typed_foundation_principal_and_employee_fields(self):
+        _, task, role, base_authorizer = build_fixture()
+        policy = AgentExecutionPolicy(
+            policy_version="v1", primary_worker_id=EMPLOYEE,
+            allowed_alternate_worker_ids=(), allowed_role_ids=(ROLE_ID,),
+            effect_class=AgentEffectClass.READ_ONLY,
+        )
+        policy_task = replace(task, execution_policy=policy)
+        context = SimpleNamespace(
+            principal=SimpleNamespace(employee_id=EMPLOYEE),
+            session_id="temporary-session",
+        )
+
+        class AuthorizationPort:
+            def __init__(self):
+                self.revoked = False
+
+            def authenticate_virtual_agent(self, credential, *, role_id, scope):
+                return context
+
+            def check_scope_access_as(self, trusted_context, *, permission, scope):
+                return None
+
+            def revoke_current_session_as(self, trusted_context, *, reason):
+                self.revoked = True
+
+        port = AuthorizationPort()
+        authorizer = FoundationAgentCapabilityAuthorizer(
+            port, credential_provider=WorkerCredentialProvider(base_authorizer.credential_provider),
+        )
+        with self.assertRaisesRegex(AgentExecutionDenied, "complete typed principal/employee provenance"):
+            asyncio.run(authorizer.authorize_for_worker_with_provenance(
+                policy_task, role, EMPLOYEE,
+            ))
+        self.assertTrue(port.revoked)
+
     def test_missing_individual_scoped_grant_is_denied(self):
         _, task, role, authorizer = build_fixture(grant=False)
         with self.assertRaises(AgentExecutionDenied):
@@ -514,6 +550,15 @@ class FoundationAgentAuthorizerTests(unittest.TestCase):
             self.assertTrue(executor.context.worker_identity_verified)
             self.assertEqual(executor.context.worker_id, EMPLOYEE)
             self.assertTrue(executor.context.attempt_id)
+            actor_provenance = executor.context.actor_provenance
+            self.assertIsNotNone(actor_provenance)
+            self.assertEqual(actor_provenance.principal_id, PRINCIPAL)
+            self.assertEqual(actor_provenance.principal_type, "virtual_agent")
+            self.assertEqual(actor_provenance.employee_id, EMPLOYEE)
+            self.assertEqual(actor_provenance.worker_id, EMPLOYEE)
+            self.assertEqual(actor_provenance.role_id, ROLE_ID)
+            self.assertEqual(actor_provenance.scope, SCOPE)
+            self.assertIsNotNone(actor_provenance.authenticated_at.tzinfo)
             stored = store.get(policy_task.task_id)
             self.assertEqual(stored.selected_worker_id, EMPLOYEE)
             self.assertEqual(stored.last_attempt_id, executor.context.attempt_id)

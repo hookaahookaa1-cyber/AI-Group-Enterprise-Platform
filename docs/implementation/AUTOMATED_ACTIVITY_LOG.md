@@ -2268,3 +2268,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:50947366449:1:success -->
+
+## 2026-12-22T01:45:56.928Z — Push to refs/heads/fix/tia-postgres-recovery-store-dependencies: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f2b7c4132da3` fix(tia): verify exact reconciliation persistence participants
+
+<!-- activity-event:push:f2b7c4132da35b52d5b5bc3fe15393b568af312c -->

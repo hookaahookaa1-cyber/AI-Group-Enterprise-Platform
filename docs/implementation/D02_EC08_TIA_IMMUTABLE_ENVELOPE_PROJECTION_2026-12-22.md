@@ -133,3 +133,18 @@ This document records code-level implementation in PRs #1942 and #1944–#1946. 
 - Not yet implemented: envelope construction from the real ToolBroker execution context; injection of the outbox into `PostgreSQLTIAToolInvocationLedger`; atomic intent writes with claim/complete/not-executed/unknown/replay transitions; and runtime relay composition. The current ToolBroker still uses the legacy audit sink.
 - D04 field allowlist/size bounds/canonicalization/retention/export, D05 actor/effect/witness acceptance, Foundation/Architecture-Security acceptance and production gates remain open.
 
+
+
+
+## 8. Implemented D05 policy-class reference grammar — 22 December 2026
+
+PR #1959 implements the `policy_class_ref` mapping using only trusted ToolSpec effect and exact authenticated worker provenance. The TIA outbox enforces this finite v1 allowlist:
+
+| Exact reference | Disposition | Relay behavior |
+|---|---|---|
+| `D05-W1-FND061-001/FOUNDATION_ONLY/READ_ONLY` | Policy-bound READ_ONLY | Foundation exact append/read-back may acknowledge source delivery. |
+| `D05-W1-FND061-001/WITNESS_REQUIRED/INTERNAL_WRITE` | Policy-bound INTERNAL_WRITE | Foundation alone cannot acknowledge; source remains PENDING and adapter entry is blocked. |
+| `D05-W1-FND061-001/WITNESS_REQUIRED/EXTERNAL_SIDE_EFFECT` | Policy-bound EXTERNAL_SIDE_EFFECT | Foundation alone cannot acknowledge; source remains PENDING and adapter entry is blocked. |
+| `D05-W1-FND061-001/UNKNOWN_NOT_PROVABLE/ROLE_ONLY` | Role-only actor form | Preserve the role actor without treating it as a human; not accepted for EC-08 attributable-actor closure. |
+
+The reference is derived from the registered ToolSpec and verified execution provenance, never caller payload. No independent witness adapter is configured. WITNESS_REQUIRED remains deliberately non-activatable until the separately durable witness contract and receipt/recovery proof are implemented.

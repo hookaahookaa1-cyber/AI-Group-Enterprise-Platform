@@ -171,3 +171,15 @@ Preferred internal direction:
 
 This is not Foundation/Architecture-Security acceptance or schema authorization. The legacy consumer/export census (especially `reason`), exact identity uniqueness, transaction ownership, primary read-back/completeness, restore/failover, D04/D05 fields and production gates remain open. No code/schema/runtime changes.
 
+
+
+## 12. Policy-bound actor provenance implementation — PR #1940 — 22 December 2026
+
+PR #1940 merged as `38c82f7f1cc97bf63873e6a90ab5c7510891eb1d`.
+
+- The policy-bound Foundation authorizer now returns a typed `AgentActorProvenance` containing distinct principal ID, principal type, employee ID, worker ID, role ID, exact task Scope and Foundation authentication timestamp.
+- The execution service checks exact worker/employee, role and scope equality before propagating the proof to `AgentExecutionContext`.
+- Incomplete provenance fails closed; the temporary Foundation session is revoked. Existing custom authorizers retain the fallback without fabricated proof. Role-only actor remains UNKNOWN / NOT_PROVABLE.
+- Exact-head TIA Runtime (287 tests), Final Enterprise Batch Acceptance including D01-D09, W1 D05 AST Census, DB2-L AST Census and Project Activity Ledger all succeeded.
+- The ToolBroker audit sink and Foundation typed envelope are not yet wired to this object; D04 reference grammar and D05 cross-domain acceptance remain open. No schema/runtime activation.
+

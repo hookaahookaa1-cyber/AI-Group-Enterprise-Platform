@@ -1008,10 +1008,10 @@ Statuses unchanged: W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 a
 - Added `D02_EC08_TIA_IMMUTABLE_ENVELOPE_PROJECTION_2026-12-22.md` as a candidate field mapping for the provider-neutral `FoundationAuditEnvelopeV1`.
 - Candidate: source namespace/intent ID; fixed `tia.tool.invoke` producer action; task ID once as resource; exact opaque source scope; eight selected source outcomes; frozen source occurrence time; correlation only as correlation; trusted actor/effect policy reference.
 - Candidate provenance: canonical tool ID, exact contract-qualified `tool_ref` where needed for invocation-ledger join, idempotency key as an operation reference, governed attempt ID, verified approval reference only. Recommend omit duplicate payload digest by default because the invocation ledger/verified approval record already binds it; reintroduce only if a distinct cross-source need is demonstrated and D04 accepts.
-- Open D05 gap: current execution context carries worker ID, role and a verification flag but no separately typed Foundation principal/employee provenance receipt. Role-only actor remains UNKNOWN / NOT_PROVABLE.
+- PR #1940 closes the policy-bound representation gap: `AgentExecutionContext` now carries a typed Foundation-authenticated principal ID, employee ID, worker ID, role ID, exact task Scope and authentication timestamp. This is not yet persisted into the audit envelope and still needs D04 reference-grammar acceptance. Role-only actor remains UNKNOWN / NOT_PROVABLE.
 - Open scope gap: preserve exact opaque source scope; do not infer ancestry. Any historical scope proof must be trusted/versioned.
 - Foundation direction: additive compatibility migration to the same authoritative `audit_events` store only after acceptance; no parallel Foundation audit table.
-- No code/schema/runtime change or cross-domain acceptance is claimed. Next: resolve D04/D05 field acceptance and Foundation same-store API/migration contract before implementation.
+- PR #1940 implements the typed worker provenance snapshot; exact-head TIA Runtime (287 tests), Final Enterprise Batch Acceptance, W1 D05 AST Census, DB2-L AST Census and Project Activity Ledger passed. ToolBroker audit projection and schema remain unchanged. Next: reconcile this proof into the accepted envelope and resolve D04/D05 field and Foundation same-store migration contracts.
 
 
 
@@ -1022,4 +1022,16 @@ Statuses unchanged: W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 a
 - Preferred design: retain the same `audit_events` table and legacy columns; use a new migration-component identity to add nullable source namespace/event ID/schema version/full canonical immutable bytes, preserve old migration history, and update the store constructor to use the new component. No parallel Foundation audit table.
 - Legacy rows remain unchanged and are not backfilled with invented identities. Typed rows keep the source identity pair and full canonical content; the legacy event_id is a stable compatibility key.
 - This is a design direction only. Legacy reader/export compatibility, `reason` behavior, D04/D05 field acceptance, Foundation/Architecture-Security transaction/read-back/restore acceptance remain open. No code/schema/runtime change.
+
+
+
+## 19. PR #1940 — Foundation-authenticated actor provenance snapshot — 22 December 2026
+
+- Merged as `38c82f7f1cc97bf63873e6a90ab5c7510891eb1d`.
+- Policy-bound Foundation authorization now returns a typed `AgentActorProvenance` with distinct principal ID, principal type, employee ID, worker ID, role ID, exact task Scope and Foundation authentication timestamp.
+- `AgentExecutionService` validates that proof against the exact claimed worker, task role and task scope before exposing it in `AgentExecutionContext`.
+- The principal type is `virtual_agent` because Foundation's `authenticate_virtual_agent` verifies the registered active identity type; no caller-supplied type is accepted.
+- Incomplete typed principal/employee provenance fails closed and still revokes the temporary Foundation session. Legacy/custom authorizers without the richer method do not fabricate a proof. Role-only context has no worker provenance and remains UNKNOWN / NOT_PROVABLE.
+- Exact-head checks passed: TIA Agent Runtime Tests (287 tests), Final Enterprise Batch Acceptance including D01-D09, W1 D05 AST Census, DB2-L AST Census and Project Activity Ledger.
+- This is a preparatory execution-context contract only; ToolBroker audit sink and Foundation envelope are unchanged. D04/D05 acceptance and scope-proof limits remain open.
 

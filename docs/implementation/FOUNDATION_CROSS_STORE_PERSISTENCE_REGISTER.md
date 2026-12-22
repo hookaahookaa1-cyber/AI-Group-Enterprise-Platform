@@ -975,6 +975,33 @@ PR #1402 merged as `24768d4e217036d3a61d45458af6d25ff9b723dd`.
 - Exact-head checks: TIA PostgreSQL Persistence Conformance `50919606376` SUCCESS; Final Enterprise Batch Acceptance `50919606600` SUCCESS; Project Activity Ledger `50919606496` SUCCESS; DB2-L Census `50919606411` SUCCESS; W1 D05 Census `50919606447` SUCCESS. Post-merge Project Activity Ledger `50919883261` and W1 D05 Census `50919883405` SUCCESS.
 - The adapters are not yet composed into `build_postgres_tia_agent_runtime`; no runtime cutover or production persistence acceptance is claimed. SQLite remains reference/development/test-only until the required PostgreSQL runtime, restore/restart, independent audit and operational gates are accepted.
 
+## 33. TIA PostgreSQL incident projection recovery and audit boundary — PRs #1921, #1923, #1925, #1927 (2026-12-22)
+
+### Delivered and verified
+
+- PR #1921 merged as `fc5ce267bbba62e244e9a6f7e6c5809e6a21d071`. It composes the PostgreSQL reconciliation store, incident registry, notification inbox, Foundation workforce/scope provider, per-case context resolver, invoker and recovery runner into the existing non-activatable TIA worker runtime. Composition enforces exact shared connection identity and exact service/repository dependencies; severity and recipient queue remain explicit caller configuration.
+- PR #1923 merged as `0dea02672ceb22bfeadee350ddb0f34d62e2d6d8`; exact tested head `a2b5696f16d1f0fc258ec360b7599547d710721f`. Disposable PostgreSQL proves incident commit followed by notification interruption, adapter/worker recreation, stable-identity replay, no duplicate incident, no provider re-execution and idempotent subsequent scan. The test uses a controlled invoker; it does not claim real Foundation authentication.
+- PR #1925 merged as `3f1233d20267d8c1b3368e90b2cf999f666d24e6`; controlled Foundation/workforce revocation test proves fresh per-case authorization denial leaves the case OPEN and prevents projector invocation.
+- PR #1927 merged as `029165e63c03dd54cf8d81c3f59f3d6530a5f982`; disposable PostgreSQL proves assignment revocation before per-case authorization leaves the durable case OPEN, writes no incident/notification, revokes the temporary Foundation session and does not repeat provider execution. Foundation/workforce remain controlled test doubles, not live production services.
+
+### Transaction ownership — source inspection
+
+- `PostgreSQLIncidentRegistry.open_or_get(commit=True)` rejects an already-active transaction and owns a `connection.transaction()` for the incident row plus `platform_incident_events` append.
+- `IncidentApplicationService.open_from_source` first performs its exact-scope read, then invokes the registry's owned create-or-confirm transaction. The deterministic source-derived incident ID/fingerprint and unique active-fingerprint constraint preserve idempotency across races/retries.
+- `InternalNotificationService.create_incident_notification` opens `inbox.transaction()`; `PostgreSQLInternalNotificationInbox.transaction()` rejects nesting and delegates to the same caller-managed psycopg connection's transaction context. Notification row creation and its immutable source/recipient identity check therefore commit as a separate transaction.
+- The runtime composition's exact-connection identity check means both adapters use the same connection object; it does **not** combine their two transaction contexts into one atomic unit. The intentional failure window is incident committed / notification absent. The OPEN TIA reconciliation case is the durable retry source that repairs this partial projection. Do not claim cross-store atomicity or replace this with a speculative second queue/outbox.
+- The PostgreSQL adapter's direct notification insert participates in the service-owned inbox transaction; callers must continue to use the trusted application service rather than treating the low-level repository as an authorization boundary.
+
+### Audit and delivery boundaries — do not conflate
+
+- `platform_incident_events` is the incident lifecycle/history record. `platform_internal_notification_actions` records inbox acknowledgement/resolution actions. The notification inbox is internal work-assignment state; none of these records is an external alert-delivery receipt, independent witness or EC-08 typed Foundation audit.
+- The TIA incident projector composes `IncidentApplicationService` and `InternalNotificationService`; it does not inject or invoke `FoundationAuditAppendPort` or `FoundationRegistryToolAuditSink`.
+- The provider-neutral `FoundationAuditAppendPort` contract remains distinct from the current PostgreSQL `PostgreSQLFoundationAuditStore`, which exposes the legacy `AuditEvent` repository and `append_audit_once` / `lookup_audit_event` receipt/read-back contract. No source-grounded evidence here authorizes treating that legacy interface as the new source-namespaced envelope contract.
+- `FoundationRegistryToolAuditSink` still calls legacy `append_audit`, generates a fresh event ID per call, and maps metadata into the legacy `reason` field. The PostgreSQL TIA runtime composition explicitly excludes ToolBroker and ToolAuditSink; EC-08 remains a separate hard gate.
+- Model-usage audit relay composition is also a separate opt-in path using its separately configured Foundation audit connection. It is not evidence that incident projection or ToolBroker audit is accepted.
+- No parallel audit table, speculative adapter, external delivery, independent witness, EC-08 acceptance or production activation is established by PRs #1921–#1927.
+
 ### Next bounded action
 
-Compose the PostgreSQL reconciliation case store, incident registry and notification inbox with the existing exact-connection task/workforce runtime, Foundation context verifier/authorizer, invoker, scope provider and recovery runner. Keep all role/queue/severity settings explicit; do not infer human staffing or activate the runtime. Prove crash/restart and partial-projection recovery before any production gate review.
+Preserve the current incident-first / notification-second recovery contract. Do not merge the two transactions or add a duplicate outbox. Keep the EC-08 ToolBroker typed-audit work separate: reconcile the existing D02 source map with D04 minimization/provenance, D05 actor/effect/scope rules and D01 UNKNOWN/quarantine/recovery handling, then obtain the required Foundation and Architecture/Security acceptance before implementing a PostgreSQL `FoundationAuditAppendPort` adapter or migrating the legacy sink. Reassess #521, DB2-L #1358 and TIA Production #455 only against their own evidence; the full PostgreSQL TIA runtime remains `NON_ACTIVATABLE`.
+

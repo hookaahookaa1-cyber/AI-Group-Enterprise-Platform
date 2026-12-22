@@ -8789,3 +8789,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:51149097708:1:success -->
+
+## 2026-12-22T19:29:12.447Z — Push to refs/heads/feat/tia-postgres-managed-runtime-lifecycle: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `44d6915c313c` test(tia): assert managed cleanup capability without bound-method identity
+
+<!-- activity-event:push:44d6915c313c08cab71071d685cf3fde3c4edaf4 -->

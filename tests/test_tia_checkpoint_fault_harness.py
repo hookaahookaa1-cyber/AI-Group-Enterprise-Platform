@@ -4,7 +4,40 @@ import unittest
 from dataclasses import replace
 from tia.agents.audit_witness_history import TIAWitnessTrustedCheckpoint
 from tia.agents.audit_witness_checkpoint import InMemoryTIAWitnessCheckpointStore, TIAWitnessCheckpointAttestation, TIAWitnessCheckpointConflict
-from tests.conformance.tia_checkpoint_fault_harness import TIAWitnessCheckpointFaultHarness
+from dataclasses import dataclass
+
+@dataclass
+class _FaultPlan:
+    fail_next_read: bool = False
+    lose_next_checkpoint_ack: bool = False
+    fail_next_checkpoint_before_commit: bool = False
+
+class TIAWitnessCheckpointFaultHarness:
+    def __init__(self, inner):
+        self.inner = inner
+        self.faults = _FaultPlan()
+
+    def read_checkpoint(self, scope_ref, stream_id):
+        if self.faults.fail_next_read:
+            self.faults.fail_next_read = False
+            raise ConnectionError("injected authoritative read failure")
+        return self.inner.read_checkpoint(scope_ref, stream_id)
+
+    def advance_checkpoint(self, *, expected, candidate):
+        if self.faults.fail_next_checkpoint_before_commit:
+            self.faults.fail_next_checkpoint_before_commit = False
+            raise ConnectionError("injected failure before commit")
+        result = self.inner.advance_checkpoint(expected=expected, candidate=candidate)
+        if self.faults.lose_next_checkpoint_ack:
+            self.faults.lose_next_checkpoint_ack = False
+            raise TimeoutError("injected lost acknowledgement after commit")
+        return result
+
+    def advance_epoch(self, *, expected, transition, target):
+        return self.inner.advance_epoch(expected=expected, transition=transition, target=target)
+
+    def __getattr__(self, name):
+        return getattr(self.inner, name)
 
 def checkpoint(checkpoint_id="CHK-1", sequence=1, event_hash="a" * 64):
     return TIAWitnessTrustedCheckpoint(checkpoint_id=checkpoint_id, scope_ref="business:BUS-1", stream_id="tia.ec08.tool-invoke.v1", epoch=1, sequence=sequence, event_hash=event_hash)

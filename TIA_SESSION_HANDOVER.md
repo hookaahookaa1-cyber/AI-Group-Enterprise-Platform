@@ -1541,9 +1541,9 @@ Latest verified code baseline remains PR #1932 merge `560e4418d048f5dcf3562367fa
 - Added `D02_EC08_TIA_IMMUTABLE_ENVELOPE_PROJECTION_2026-12-22.md` as a source-grounded candidate mapping for the existing `FoundationAuditEnvelopeV1`.
 - Candidate projection preserves task ID once as `resource_id`, exact opaque source scope as `scope_ref`, the eight selected source outcomes, source occurrence time frozen with the durable intent, and correlation as correlation only.
 - Candidate provenance retains canonical `tool_id`, exact contract-qualified `tool_ref` where required for the invocation-ledger join, `idempotency_key` as an operation reference, governed `attempt_id`, and only verified `approval_ref`. It recommends omitting duplicate `payload_digest` by default because the invocation ledger/verified approval record already binds it; reintroduce only on a proven independent need and D04 acceptance.
-- D05 remains conditional: policy-bound worker identity needs a typed Foundation principal/employee provenance receipt not currently carried by `AgentExecutionContext`; role-only actor remains UNKNOWN / NOT_PROVABLE. Exact scope ancestry also remains UNKNOWN / NOT_PROVABLE absent a trusted historical proof.
+- D05 remains conditional: PR #1940 now carries a typed Foundation-authenticated principal/employee/worker/role/scope snapshot in policy-bound `AgentExecutionContext`; it is not yet persisted by the audit sink and still needs D04 field acceptance. Role-only actor remains UNKNOWN / NOT_PROVABLE. Exact scope ancestry beyond the trusted task Scope remains UNKNOWN / NOT_PROVABLE absent a historical proof.
 - Foundation direction remains one authoritative `audit_events` store with additive compatibility migration only after acceptance; no parallel Foundation audit table.
-- No code/schema/runtime changes or D04/D05/Foundation/Architecture-Security acceptance are claimed. Next: reconcile the candidate fields and close the identity/scope proof gaps before implementation.
+- PR #1940 implements the policy-bound actor provenance snapshot; focused TIA Runtime, W1 D05 AST Census, DB2-L AST Census and Final Enterprise Batch Acceptance passed on exact head. It does not change the ToolBroker audit sink, envelope or database. Next: reconcile the typed actor proof into the accepted envelope and close the remaining scope/reference/migration gaps.
 
 
 
@@ -1555,4 +1555,16 @@ Latest verified code baseline remains PR #1932 merge `560e4418d048f5dcf3562367fa
 - Candidate typed columns: nullable `source_system`, `source_event_id`, `schema_version`, and full canonical `immutable_content BYTEA`, with all-or-none typed-field constraint and unique source identity pair. Legacy rows remain unchanged/unbackfilled.
 - Keep the legacy global `event_id` as a stable compatibility key derived from the namespaced identity pair; the source pair and full canonical bytes remain authoritative. Exact lookup stays primary-only and full-content.
 - This is a technical design only. Legacy reader/export compatibility (especially `reason`), D04/D05 fields, Foundation/Architecture-Security schema/UoW/restore acceptance and all production gates remain open. No code/schema changes.
+
+
+
+## 78. PR #1940 — Foundation-authenticated actor provenance snapshot — 22 December 2026
+
+- PR #1940 merged as `38c82f7f1cc97bf63873e6a90ab5c7510891eb1d`.
+- Added immutable `AgentActorProvenance` and `AgentAuthorizationResult` to the TIA execution boundary.
+- The concrete `FoundationAgentCapabilityAuthorizer.authorize_for_worker_with_provenance` captures the authenticated `TrustedPrincipal.principal_id` and `employee_id`, the exact claimed `worker_id`, role ID, exact task Scope and Foundation authentication timestamp. `principal_type="virtual_agent"` is grounded in Foundation's `authenticate_virtual_agent` method, which checks the active registry identity type before returning.
+- `AgentExecutionService` validates exact worker/employee equality, role and scope before passing the typed snapshot to the executor. The temporary Foundation session is revoked before the authorization result returns.
+- Existing custom authorizers retain the compatibility fallback and do not fabricate provenance. Role-only execution retains `actor_provenance=None` and remains UNKNOWN / NOT_PROVABLE.
+- Exact-head checks: TIA Agent Runtime Tests SUCCESS (287 tests); Final Enterprise Batch Acceptance SUCCESS (including one-shot D01-D09); W1 D05 AST Census SUCCESS; TIA DB2-L AST Census SUCCESS; Project Activity Ledger SUCCESS.
+- This does not yet change ToolBroker audit projection or persist the actor snapshot into Foundation's typed envelope. D04 reference grammar and D05 cross-domain acceptance remain open. No production activation.
 

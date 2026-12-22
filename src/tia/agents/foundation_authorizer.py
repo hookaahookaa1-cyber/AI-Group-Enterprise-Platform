@@ -110,8 +110,6 @@ class FoundationAgentCapabilityAuthorizer:
             task, role, task.requested_capabilities, worker_id=worker_id,
             capture_actor_provenance=True,
         )
-        if actor_provenance is None:
-            raise AgentWorkerIdentityDenied("Foundation did not return typed worker actor provenance")
         return AgentAuthorizationResult(
             frozenset(task.requested_capabilities), actor_provenance,
         )

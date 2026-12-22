@@ -6438,3 +6438,11 @@
 - Merge commit: 86a7caf35c3b8643d1a62bc41b730da8ee6a90ac
 
 <!-- activity-event:pull_request:closed:5978345353:884c9b0eacf4401e43a3bfcc2a7924c615806153 -->
+
+## 2026-12-22T14:31:36.673Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `86a7caf35c3b` fix(tia): enforce exact D05 policy in witness coordinator (#1964)
+
+<!-- activity-event:push:86a7caf35c3b8643d1a62bc41b730da8ee6a90ac -->

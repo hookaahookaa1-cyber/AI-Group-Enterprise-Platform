@@ -7885,3 +7885,14 @@
 - `8813490ea939` test(tia): keep checkpoint fault harness self-contained
 
 <!-- activity-event:push:8813490ea939087558bdc9c56303fded40842201 -->
+
+## 2026-12-22T18:48:06.019Z — PR #1981 synchronize: test(tia): add reusable checkpoint provider fault harness
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 8813490ea939087558bdc9c56303fded40842201
+- Base: main
+- Merged: false
+- Merge commit: 6cd692cd515a1388e1864f2c557a5690d20a355b
+
+<!-- activity-event:pull_request:synchronize:5983843806:8813490ea939087558bdc9c56303fded40842201 -->

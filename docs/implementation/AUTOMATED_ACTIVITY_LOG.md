@@ -6378,3 +6378,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5978345353:19dfade012a365b66b0adbcb63c80ed4cba3de35 -->
+
+## 2026-12-22T14:29:16.459Z — Push to refs/heads/fix/tia-witness-policy-allowlist: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `19dfade012a3` ci(tia): run witness composition conformance tests
+
+<!-- activity-event:push:19dfade012a365b66b0adbcb63c80ed4cba3de35 -->

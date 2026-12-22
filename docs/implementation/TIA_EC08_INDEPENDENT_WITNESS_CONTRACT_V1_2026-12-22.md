@@ -29,7 +29,7 @@ The witness intent binds:
 - Sequence, previous hash and event hash.
 - Witness protocol version and state.
 
-The source event identity remains the TIA outbox identity. The witness layer never mints a replacement Foundation event ID or rewrites the source envelope.
+The source event identity remains the TIA outbox identity. The witness layer never mints a replacement Foundation event ID or rewrites the source envelope. The store adapter contract requires linearizable exact intent/head reads, durable compare-and-set PREPARE, durable COMMITTED finalization with atomic head advancement, and complete enumeration of unresolved PREPARED intents for the requested stream. The current reference store demonstrates semantics only.
 
 ## 3. Canonical event hash
 

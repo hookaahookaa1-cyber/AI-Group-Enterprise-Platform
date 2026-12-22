@@ -4043,3 +4043,14 @@
 - `c180cf4b1aa0` fix(tia): rewrite ToolBroker outbox migration constraints cleanly
 
 <!-- activity-event:push:c180cf4b1aa017da7c7294c7a5a4c2670e57f654 -->
+
+## 2026-12-22T02:56:28.614Z — PR #1945 synchronize: fix(tia): align audit outbox with exact D02 event selection
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: c180cf4b1aa017da7c7294c7a5a4c2670e57f654
+- Base: main
+- Merged: false
+- Merge commit: a44c095ebd7054df25eafa350c6e16726e5de27c
+
+<!-- activity-event:pull_request:synchronize:5966014663:c180cf4b1aa017da7c7294c7a5a4c2670e57f654 -->

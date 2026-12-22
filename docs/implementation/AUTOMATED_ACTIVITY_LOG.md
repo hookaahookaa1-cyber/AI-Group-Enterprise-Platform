@@ -4713,3 +4713,11 @@
 - `99d5df8766ce` fix(tia): keep terminal relay failure outside completed invocation handler
 
 <!-- activity-event:push:99d5df8766ce8c75ddcbf49c7828b8d86fda38d2 -->
+
+## 2026-12-22T08:41:29.580Z — Push to refs/heads/feat/tia-toolbroker-typed-audit-wiring: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `7c03200c37e3` fix(tia): remove legacy start handler after typed relay branch
+
+<!-- activity-event:push:7c03200c37e30ad509568b73d309ff21bdf8c5d1 -->

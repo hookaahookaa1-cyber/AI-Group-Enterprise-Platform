@@ -356,6 +356,11 @@ class PostgreSQLGovernedWorkforceTaskClaimIntegrationTests(unittest.TestCase):
         leases = self.task_store.claim(now=self.now, worker_id=WORKER)
         self.assertEqual(len(leases), 1)
         lease = leases[0]
+        self.task_store.require_review(
+            task.task_id, lease.claim_token, error_code="PROVIDER_OUTCOME_UNKNOWN",
+            now=self.now + timedelta(seconds=1),
+            fencing_generation=lease.fencing_generation,
+        )
 
         provider_guard = PostgreSQLProviderUsageGuard(self.connection)
         provider_policy = ProviderUsagePolicy(
@@ -561,7 +566,7 @@ class PostgreSQLGovernedWorkforceTaskClaimIntegrationTests(unittest.TestCase):
         )
         self.assertEqual(len(notifications), 1)
         self.assertEqual(notifications[0].incident_id, incidents[0].incident_id)
-        self.assertEqual(self.task_store.get(task.task_id).state.value, "CLAIMED")
+        self.assertEqual(self.task_store.get(task.task_id).state.value, "NEEDS_REVIEW")
         with self.connection.cursor() as cur:
             cur.execute(
                 "SELECT status FROM tia_tool_invocations WHERE task_id=%s AND tool_ref=%s AND idempotency_key=%s",

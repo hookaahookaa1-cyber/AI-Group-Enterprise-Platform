@@ -1469,3 +1469,20 @@ Latest verified code baseline: `861fb48d7fbc3c0afe6fc8cde6ea04997223c3fb`. W0 AC
 - `worker_runner.py` was source-checked: it passes the exact configured `worker_id` on every bounded `run_once`; recovery-enabled `TIAAgentTaskWorker` rejects a missing worker identity. Recovery runs after each bounded task batch, including empty batches, within the existing managed loop; no second scheduler, daemon or queue was added.
 - Important limits: PR #1921 tests composition and fail-closed wiring, not a live composed runtime execution or process-kill/restart of the full PostgreSQL incident→notification recovery journey. No live credentials, severity/recipient configuration, production staffing, external delivery, source activation, external HTTP, deployment or production release was configured or performed.
 - Next engineering package: add executable integration tests using disposable PostgreSQL and real service adapters that run the recovery runner through the composed worker, inject incident-success/notification-failure and process restart, prove same reconciliation case/source identity and no provider re-execution, and verify revoked assignment plus per-case Foundation reauthentication. Keep queue/severity explicit and preserve `NON_ACTIVATABLE`; production gates remain separate.
+
+
+## 72. PR #1923 merged — PostgreSQL incident projection restart recovery — 22 December 2026
+
+- PR #1923 (`test(tia): cover PostgreSQL incident projection restart recovery`) merged by squash as `0dea02672ceb22bfeadee350ddb0f34d62e2d6d8`; exact PR head `a2b5696f16d1f0fc258ec360b7599547d710721f`. PR is CLOSED / MERGED.
+- All four exact-head workflows succeeded: TIA DB2-L AST Census (`50944719719`), TIA PostgreSQL Persistence Conformance (`50944719856`), Final Enterprise Batch Acceptance Tests (`50944719658`), and Project Activity Ledger (`50944719654`).
+- Adds a disposable-PostgreSQL restart-recovery test to `tests/test_tia_postgres_reconciliation.py`: create an OPEN reconciliation case; commit the incident while simulating loss of PostgreSQL COMMIT acknowledgement before notification persistence; recreate persistence adapters and recovery worker; retry using stable source identity; verify one incident and one notification, preserve the original provider invocation as `outcome_unknown`, and prove repeated OPEN-case projection remains idempotent.
+- The test deliberately injects a controlled invoker to isolate PostgreSQL persistence/replay semantics. Foundation authentication is not claimed by this test and remains separately covered by Foundation invoker tests. OPEN cases are intentionally replayed on each scan; no processed marker is introduced.
+- No live provider execution, external delivery, production runtime activation, deployment, credential change or source activation occurred.
+
+### Next implementation package
+
+1. Add a separate Foundation authorization recovery test: enumerate an exact authorized Business scope, revoke/change the worker assignment before per-case processing, then prove the fresh context/credential and Foundation authorization path rejects projection; the case remains OPEN and no incident/notification is created.
+2. Keep persistence restart/replay proof and Foundation authorization/revocation proof as distinct tests with explicit claims.
+3. Continue the full composed PostgreSQL runtime acceptance only after the focused authorization/revocation test; preserve explicit severity/recipient configuration and `NON_ACTIVATABLE` status.
+
+W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 and TIA Production #455 OPEN / GATED; Full PostgreSQL Agent Runtime NON-ACTIVATABLE.

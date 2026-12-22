@@ -908,3 +908,13 @@ Statuses unchanged: W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 a
 2. Inject incident-create success followed by notification-create failure, terminate/recreate the runtime, and prove replay uses the same durable reconciliation case and source identity without repeating provider execution or duplicating the incident.
 3. Verify per-case Foundation reauthentication, exact worker/attempt provenance, scope revocation between enumeration and processing, cancellation and failure reporting.
 4. Preserve explicit caller-owned severity/recipient configuration and `NON_ACTIVATABLE`; do not infer human queue staffing or activate production services.
+
+
+## 10. PR #1923 — PostgreSQL incident projection restart recovery — 22 December 2026
+
+- PR #1923 merged by squash as `0dea02672ceb22bfeadee350ddb0f34d62e2d6d8`; exact tested head `a2b5696f16d1f0fc258ec360b7599547d710721f`.
+- All four exact-head workflows succeeded: TIA DB2-L AST Census (`50944719719`), TIA PostgreSQL Persistence Conformance (`50944719856`), Final Enterprise Batch Acceptance Tests (`50944719658`), Project Activity Ledger (`50944719654`).
+- Added disposable-PostgreSQL restart recovery coverage: incident transaction commits while its COMMIT acknowledgement is lost before notification persistence; recreated adapters/worker retry the same OPEN case; incident and notification remain unique; stable source and incident IDs are preserved; original provider invocation remains `outcome_unknown` and is not repeated. A third scan reprojects the OPEN case idempotently; no processed marker is intended.
+- The test uses a controlled invoker and proves PostgreSQL persistence/replay semantics, not real Foundation authentication. No provider execution, external delivery, production activation or deployment was added.
+- Next: test Foundation authorization revocation between authorized scope enumeration and per-case processing. Require fresh context resolution and Foundation reauthentication to reject; case remains OPEN and no incident/notification is projected. Keep this proof separate from the PostgreSQL persistence restart test.
+- Latest merged code baseline: `0dea02672ceb22bfeadee350ddb0f34d62e2d6d8`. W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 and TIA Production #455 OPEN / GATED; Full PostgreSQL Agent Runtime NON-ACTIVATABLE.

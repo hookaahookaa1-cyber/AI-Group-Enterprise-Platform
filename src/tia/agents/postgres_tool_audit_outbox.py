@@ -451,48 +451,48 @@ class PostgreSQLTIAFoundationAuditOutboxRelay:
                 )
 
             record = self._outbox.record_attempt(outbox_id)
-        expected_content = record.envelope.canonical_immutable_content()
-        expected_hash = hashlib.sha256(expected_content.encode("utf-8")).hexdigest()
-        try:
-            receipt = self._foundation.append(record.envelope)
-        except Exception:
-            held = self._outbox.quarantine(
-                outbox_id, hold_code="FOUNDATION_OUTCOME_UNKNOWN",
-            )
+            expected_content = record.envelope.canonical_immutable_content()
+            expected_hash = hashlib.sha256(expected_content.encode("utf-8")).hexdigest()
+            try:
+                receipt = self._foundation.append(record.envelope)
+            except Exception:
+                held = self._outbox.quarantine(
+                    outbox_id, hold_code="FOUNDATION_OUTCOME_UNKNOWN",
+                )
+                return TIAAuditOutboxRelayResult(
+                    held.outbox_id, held.delivery_state, held.hold_code,
+                )
+
+            if (
+                not isinstance(receipt, FoundationAuditAppendReceipt)
+                or receipt.identity != record.envelope.identity
+                or receipt.immutable_content != expected_content
+            ):
+                held = self._outbox.quarantine(
+                    outbox_id, hold_code="FOUNDATION_RECEIPT_MISMATCH",
+                )
+                return TIAAuditOutboxRelayResult(
+                    held.outbox_id, held.delivery_state, held.hold_code,
+                )
+
+            if receipt.disposition is AppendDisposition.COMMITTED:
+                delivered = self._outbox.mark_delivered(
+                    outbox_id, foundation_content_sha256=expected_hash,
+                )
+                return TIAAuditOutboxRelayResult(
+                    delivered.outbox_id, delivered.delivery_state,
+                )
+
+            hold_code = {
+                AppendDisposition.CONFLICT: "FOUNDATION_EVENT_CONFLICT",
+                AppendDisposition.REJECTED: "FOUNDATION_APPEND_REJECTED",
+                AppendDisposition.UNKNOWN: "FOUNDATION_OUTCOME_UNKNOWN",
+                AppendDisposition.STAGED: "FOUNDATION_OUTCOME_UNKNOWN",
+            }[receipt.disposition]
+            held = self._outbox.quarantine(outbox_id, hold_code=hold_code)
             return TIAAuditOutboxRelayResult(
                 held.outbox_id, held.delivery_state, held.hold_code,
             )
-
-        if (
-            not isinstance(receipt, FoundationAuditAppendReceipt)
-            or receipt.identity != record.envelope.identity
-            or receipt.immutable_content != expected_content
-        ):
-            held = self._outbox.quarantine(
-                outbox_id, hold_code="FOUNDATION_RECEIPT_MISMATCH",
-            )
-            return TIAAuditOutboxRelayResult(
-                held.outbox_id, held.delivery_state, held.hold_code,
-            )
-
-        if receipt.disposition is AppendDisposition.COMMITTED:
-            delivered = self._outbox.mark_delivered(
-                outbox_id, foundation_content_sha256=expected_hash,
-            )
-            return TIAAuditOutboxRelayResult(
-                delivered.outbox_id, delivered.delivery_state,
-            )
-
-        hold_code = {
-            AppendDisposition.CONFLICT: "FOUNDATION_EVENT_CONFLICT",
-            AppendDisposition.REJECTED: "FOUNDATION_APPEND_REJECTED",
-            AppendDisposition.UNKNOWN: "FOUNDATION_OUTCOME_UNKNOWN",
-            AppendDisposition.STAGED: "FOUNDATION_OUTCOME_UNKNOWN",
-        }[receipt.disposition]
-        held = self._outbox.quarantine(outbox_id, hold_code=hold_code)
-        return TIAAuditOutboxRelayResult(
-            held.outbox_id, held.delivery_state, held.hold_code,
-        )
 
     def relay_pending(self, *, limit: int = 100) -> tuple[TIAAuditOutboxRelayResult, ...]:
         pending = self._outbox.pending(limit=limit)

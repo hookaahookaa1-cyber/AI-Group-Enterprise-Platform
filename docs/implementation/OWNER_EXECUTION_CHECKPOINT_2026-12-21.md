@@ -1210,3 +1210,11 @@ Statuses unchanged: W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 a
 - The attested checkpoint key ID must match the exact delegated verifier key. Post-CAS read-back outage is typed UNKNOWN.
 - Validation: 349 TIA Agent Runtime tests + TIA DB2-L AST Census + W1 D05 AST Census + Final Enterprise Batch Acceptance + Project Activity Ledger; all passed.
 - Production independent checkpoint provider, root custody and durable anti-rollback remain open.
+
+
+## 38. EC-08 epoch transition CAS reference — 22 December 2026
+
+- PR #1978 merged as `a0dd9e1f7ea60171067032b465f53c44eb4b3384`.
+- Root-signed epoch transition now composes with checkpoint CAS: exact prior checkpoint, one-step epoch increment, sequence-zero start and inherited terminal hash; stable transition identity, idempotency and unknown-response recovery.
+- Validation: 354 TIA Agent Runtime tests + TIA DB2-L AST Census + W1 D05 AST Census + Final Enterprise Batch Acceptance + Project Activity Ledger; all passed.
+- Production durable checkpoint/epoch persistence, independent anti-rollback domain, root custody and restore/failover remain open.

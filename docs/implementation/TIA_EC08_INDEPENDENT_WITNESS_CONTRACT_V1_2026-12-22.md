@@ -187,3 +187,18 @@ PR #1976 merged as `447ac590e96dcc29b3790ba987c50c430b0b0904`.
 Exact-head CI passed 349 TIA Agent Runtime tests, TIA DB2-L AST Census, W1 D05 AST Census, Final Enterprise Batch Acceptance and Project Activity Ledger.
 
 These remain reference-contract tests. A durable independent checkpoint provider, production root custody and anti-rollback failure-domain proof remain absent.
+
+
+## 14. Root-authorized epoch transition composed with checkpoint CAS — PR #1978
+
+PR #1978 merged as `a0dd9e1f7ea60171067032b465f53c44eb4b3384`.
+
+- The checkpoint coordinator now invokes the TIA root-signature epoch-transition verifier against the exact currently trusted prior checkpoint.
+- The checkpoint store contract includes atomic `advance_epoch`; the reference store retains the immutable transition under its stable transition ID and advances to the exact new epoch checkpoint.
+- Enforced one-step epoch increment, sequence-zero new epoch, inherited prior terminal hash and exact prior checkpoint identity.
+- Exact same-transition retry is idempotent. Lost CAS response is resolved against the same transition ID and target checkpoint; unknown outcomes remain unavailable/blocked.
+- Tests cover valid transition, wrong prior checkpoint, epoch skip, altered start, invalid root signature, exact replay and lost response.
+
+Exact-head CI passed 354 TIA Agent Runtime tests, TIA DB2-L AST Census, W1 D05 AST Census, Final Enterprise Batch Acceptance and Project Activity Ledger.
+
+The in-memory implementation remains test-only. No durable production epoch/checkpoint store or independent anti-rollback authority is present.

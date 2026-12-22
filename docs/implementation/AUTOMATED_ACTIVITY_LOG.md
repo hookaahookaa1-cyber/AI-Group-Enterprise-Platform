@@ -2168,3 +2168,11 @@
 - `a32f302f6f33` test(tia): exercise postgres recovery through worker loop
 
 <!-- activity-event:push:a32f302f6f33ba2bda9a724a9c033f113a16fc6a -->
+
+## 2026-12-22T01:43:23.436Z — Push to refs/heads/fix/tia-postgres-recovery-store-dependencies: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `0fa461518ba9` test(tia): order recovery integration migrations
+
+<!-- activity-event:push:0fa461518ba9e47e24d1faedb723fee00f397f55 -->

@@ -4,11 +4,10 @@ from __future__ import annotations
 
 from contextlib import contextmanager
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import datetime
 from enum import StrEnum
 import hashlib
 import json
-from typing import Iterable
 from uuid import NAMESPACE_URL, uuid5
 
 from group_foundation.audit_contract import (
@@ -451,6 +450,10 @@ class PostgreSQLTIAFoundationAuditOutboxRelay:
                 )
 
             record = self._outbox.record_attempt(outbox_id)
+            if record.delivery_state is not TIAAuditOutboxState.PENDING:
+                return TIAAuditOutboxRelayResult(
+                    record.outbox_id, record.delivery_state, record.hold_code,
+                )
             expected_content = record.envelope.canonical_immutable_content()
             expected_hash = hashlib.sha256(expected_content.encode("utf-8")).hexdigest()
             try:

@@ -108,6 +108,7 @@ class PostgreSQLDiscoveryCandidateToolAdapterTests(unittest.TestCase):
             "db/migrations/tia/0012_create_tia_tool_invocations.sql",
             "db/migrations/tia/0013_create_tia_agent_tasks.sql",
             "db/migrations/tia/0020_create_tia_tool_audit_outbox.sql",
+            "db/migrations/tia/0021_allow_tia_witness_conflict_quarantine.sql",
         ):
             cls.connection.execute(Path(migration_path).read_text())
         cls.connection.commit()
@@ -425,15 +426,8 @@ class PostgreSQLDiscoveryCandidateToolAdapterTests(unittest.TestCase):
                 context, spec.tool_id, self._payload(request),
                 idempotency_key="candidate-pg-typed-audit",
             ))
-        self.assertEqual(foundation.append_order, ["started"])
-        self.assertEqual(
-            [item.outcome for item in foundation.events.values()],
-            ["started"],
-        )
-        self.assertEqual(
-            next(iter(foundation.events.values())).policy_class_ref,
-            "D05-W1-FND061-001/WITNESS_REQUIRED/INTERNAL_WRITE",
-        )
+        self.assertEqual(foundation.append_order, [])
+        self.assertEqual(foundation.events, {})
         self.assertEqual(self.candidates.list_for_request(
             request.request_id, business_id=request.scope.business_id,
         ), ())

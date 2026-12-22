@@ -38,6 +38,7 @@ TIA_TOOL_AUDIT_OUTCOMES = frozenset({
 })
 
 _QUARANTINE_CODES = frozenset({
+    "TIA_WITNESS_CONFLICT",
     "FOUNDATION_EVENT_CONFLICT",
     "FOUNDATION_APPEND_REJECTED",
     "FOUNDATION_OUTCOME_UNKNOWN",
@@ -501,17 +502,27 @@ class PostgreSQLTIAFoundationAuditOutboxRelay:
         self,
         outbox: PostgreSQLTIAToolAuditOutbox,
         foundation_append_port: FoundationAuditAppendPort,
+        witness_coordinator=None,
     ):
         if not callable(getattr(foundation_append_port, "append", None)):
             raise TypeError("foundation_append_port must implement typed append")
         if not callable(getattr(foundation_append_port, "read_exact", None)):
             raise TypeError("foundation_append_port must implement authoritative exact read-back")
+        if witness_coordinator is not None and not callable(
+            getattr(witness_coordinator, "deliver", None)
+        ):
+            raise TypeError("witness_coordinator must implement TIA deliver")
         self._outbox = outbox
         self._foundation = foundation_append_port
+        self._witness = witness_coordinator
 
     @property
     def outbox(self):
         return self._outbox
+
+    @property
+    def witness_coordinator(self):
+        return self._witness
 
     def _read_exact(self, envelope: FoundationAuditEnvelopeV1):
         try:
@@ -598,6 +609,40 @@ class PostgreSQLTIAFoundationAuditOutboxRelay:
             if record.delivery_state is not TIAAuditOutboxState.PENDING:
                 return TIAAuditOutboxRelayResult(
                     record.outbox_id, record.delivery_state, record.hold_code,
+                )
+
+            if self._witness_required(record.envelope):
+                if self._witness is None:
+                    return TIAAuditOutboxRelayResult(
+                        record.outbox_id, TIAAuditOutboxState.PENDING,
+                        "FOUNDATION_WITNESS_REQUIRED",
+                    )
+                try:
+                    # Coordinator orders PREPARED witness -> Foundation exact
+                    # append/read-back -> COMMITTED witness receipt. Source ACK
+                    # is written only after all three steps are proven.
+                    self._witness.deliver(record.envelope)
+                except Exception as exc:
+                    from .audit_witness import TIAAuditWitnessConflict
+                    if isinstance(exc, TIAAuditWitnessConflict):
+                        held = self._outbox.quarantine(
+                            record.outbox_id, hold_code="TIA_WITNESS_CONFLICT",
+                        )
+                        return TIAAuditOutboxRelayResult(
+                            held.outbox_id, held.delivery_state, held.hold_code,
+                        )
+                    return TIAAuditOutboxRelayResult(
+                        record.outbox_id, TIAAuditOutboxState.PENDING,
+                        "TIA_WITNESS_OUTCOME_UNKNOWN",
+                    )
+                expected_hash = hashlib.sha256(
+                    record.envelope.canonical_immutable_content().encode("utf-8")
+                ).hexdigest()
+                delivered = self._outbox.mark_delivered(
+                    record.outbox_id, foundation_content_sha256=expected_hash,
+                )
+                return TIAAuditOutboxRelayResult(
+                    delivered.outbox_id, delivered.delivery_state,
                 )
 
             # Exact primary read-back resolves prior lost acknowledgements before

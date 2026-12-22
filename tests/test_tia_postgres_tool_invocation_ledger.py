@@ -88,11 +88,15 @@ class PostgreSQLToolInvocationLedgerTests(unittest.TestCase):
         outbox_migration = Path(
             "db/migrations/tia/0020_create_tia_tool_audit_outbox.sql"
         ).read_text()
+        witness_quarantine_migration = Path(
+            "db/migrations/tia/0021_allow_tia_witness_conflict_quarantine.sql"
+        ).read_text()
         with cls.connection.cursor() as cur:
             cur.execute("DROP TABLE IF EXISTS tia_tool_audit_outbox CASCADE")
             cur.execute("DROP TABLE IF EXISTS tia_tool_invocations CASCADE")
             cur.execute(invocation_migration)
             cur.execute(outbox_migration)
+            cur.execute(witness_quarantine_migration)
         cls.connection.commit()
         cls.outbox = PostgreSQLTIAToolAuditOutbox(cls.connection)
         cls.ledger = PostgreSQLTIAToolInvocationLedger(

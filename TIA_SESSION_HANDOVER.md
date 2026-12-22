@@ -1669,3 +1669,13 @@ Latest verified code baseline remains PR #1932 merge `560e4418d048f5dcf3562367fa
 - Source review confirms the existing `AuditAppendWitnessStore` is a Group Tool EC-10 port, its coordinator hardcodes Group Tool event/SQLite sink models, and its point-read receipt is not complete-history/cryptographic production proof.
 - Added `docs/implementation/D02_EC08_TIA_INDEPENDENT_WITNESS_BRIDGE_OWNER_DECISION_2026-12-22.md` with three options. Technical recommendation: dedicated TIA witness port/envelope/coordinator (Option B), sharing lifecycle concepts but not Group Tool event types, stream or identities.
 - No witness provider, trust root, credential, key custody, independent database, deployment or production service selected. WITNESS_REQUIRED remains blocked until Owner selects the architecture direction and separately resolves production witness trust/failure-domain requirements.
+\n\n
+## 87. Owner accepted Option B; TIA EC-08 witness contract v1 implemented — 22 December 2026
+
+- Owner accepted Option B: TIA-owned independent witness port, records, envelope binding and coordinator; EC-10 Group Tool witness types, stream, identities and stores remain separate.
+- PR #1962 opened: `feat(tia): implement TIA-owned EC-08 independent witness contract`.
+- Added `src/tia/agents/audit_witness.py`: TIA-specific typed intent/receipt/store protocol, domain-separated length-framed SHA-256 chain binding, compare-and-set PREPARED intent, exact Foundation append/read-back, COMMITTED receipt and same-identity recovery.
+- Integrated optional caller-supplied witness store into `build_postgres_tia_tool_broker` and the typed relay. WITNESS_REQUIRED source outbox is DELIVERED only after exact COMMITTED TIA witness receipt; absent/unavailable provider keeps PENDING; typed conflict quarantines. No store is configured by default.
+- Added `tests/test_tia_audit_witness.py` for ordering, lost prepare/append/finalize acknowledgements, same-identity replay, conflicts, unknown absence, committed-witness/Foundation discrepancy and chain sequencing. Added PostgreSQL relay test for PREPARED → Foundation → COMMITTED → source ACK.
+- Normative spec: `docs/implementation/TIA_EC08_INDEPENDENT_WITNESS_CONTRACT_V1_2026-12-22.md`. Decision brief updated to record Option B ACCEPTED.
+- Reference in-memory store is test-only. No production durable/independent adapter, cryptographic receipt verification, authenticated complete-history enumeration, trusted checkpoint, anti-rollback, restore/failover or provider has been selected/implemented. Full PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`.

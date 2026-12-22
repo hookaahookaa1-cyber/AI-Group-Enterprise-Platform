@@ -1386,3 +1386,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5964806709:56abfb393df3a0705057d3e3a272636a6d64e4ba -->
+
+## 2026-12-22T01:20:49.683Z — Push to refs/heads/test/tia-postgres-recovery-restart: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ad63bdead6d0` fix(tia): retain reservation timestamp in PostgreSQL fixture
+
+<!-- activity-event:push:ad63bdead6d077e3e87df7055c68ac72d4ef1db0 -->

@@ -7877,3 +7877,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5983843806:f8513a6d39abb027c750f8d087b3c711dd1fc8fe -->
+
+## 2026-12-22T18:48:03.086Z — Push to refs/heads/feat/tia-ec08-checkpoint-fault-harness: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `8813490ea939` test(tia): keep checkpoint fault harness self-contained
+
+<!-- activity-event:push:8813490ea939087558bdc9c56303fded40842201 -->

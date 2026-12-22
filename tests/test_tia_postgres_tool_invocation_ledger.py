@@ -461,6 +461,7 @@ class PostgreSQLToolInvocationLedgerTests(unittest.TestCase):
             idempotency_key="KEY-1", audit_intent=unknown,
         )
         self.assertEqual(result, UnknownTransitionResult.ALREADY_UNKNOWN)
+        self.connection.commit()
         self.assertTrue(self.outbox.intent_matches_record(
             unknown, self.outbox.get_by_transition_key(unknown.transition_key),
         ))

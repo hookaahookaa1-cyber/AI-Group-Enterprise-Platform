@@ -4035,3 +4035,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:50958262210:1:success -->
+
+## 2026-12-22T02:56:25.356Z — Push to refs/heads/fix/tia-tool-audit-selected-events: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `c180cf4b1aa0` fix(tia): rewrite ToolBroker outbox migration constraints cleanly
+
+<!-- activity-event:push:c180cf4b1aa017da7c7294c7a5a4c2670e57f654 -->

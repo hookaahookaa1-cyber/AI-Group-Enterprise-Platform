@@ -2314,3 +2314,14 @@
 - `97722f1bd48a` test(tia): preserve unknown task outcome before recovery
 
 <!-- activity-event:push:97722f1bd48a7e9282edf18cd4b207359988c019 -->
+
+## 2026-12-22T01:46:29.788Z — PR #1932 synchronize: fix(tia): compose recovery with provider usage stores
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 97722f1bd48a7e9282edf18cd4b207359988c019
+- Base: main
+- Merged: false
+- Merge commit: 82485b9fcfee380663d9d875b8d865a07c36770c
+
+<!-- activity-event:pull_request:synchronize:5965126037:97722f1bd48a7e9282edf18cd4b207359988c019 -->

@@ -2160,3 +2160,11 @@
 - `d35f33bdfb8d` test(tia): enforce provider reconciliation dependencies
 
 <!-- activity-event:push:d35f33bdfb8d83ed88a9024f9a533639202999ab -->
+
+## 2026-12-22T01:43:02.443Z — Push to refs/heads/fix/tia-postgres-recovery-store-dependencies: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a32f302f6f33` test(tia): exercise postgres recovery through worker loop
+
+<!-- activity-event:push:a32f302f6f33ba2bda9a724a9c033f113a16fc6a -->

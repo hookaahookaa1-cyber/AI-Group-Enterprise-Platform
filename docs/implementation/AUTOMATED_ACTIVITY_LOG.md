@@ -8382,3 +8382,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:51146808579:1:cancelled -->
+
+## 2026-12-22T19:17:42.311Z — Push to refs/heads/test/tia-ec08-cp19-cp22-synthetic: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ab018b22deb8` docs(tia): reconcile handover with current EC-08 runtime work
+
+<!-- activity-event:push:ab018b22deb8d8755e11d0f9967e5c772d6125c9 -->

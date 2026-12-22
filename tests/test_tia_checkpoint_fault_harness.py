@@ -11,6 +11,8 @@ class _FaultPlan:
     fail_next_read: bool = False
     lose_next_checkpoint_ack: bool = False
     fail_next_checkpoint_before_commit: bool = False
+    lose_next_epoch_ack: bool = False
+    fail_next_epoch_before_commit: bool = False
 
 class TIAWitnessCheckpointFaultHarness:
     def __init__(self, inner):
@@ -34,7 +36,14 @@ class TIAWitnessCheckpointFaultHarness:
         return result
 
     def advance_epoch(self, *, expected, transition, target):
-        return self.inner.advance_epoch(expected=expected, transition=transition, target=target)
+        if self.faults.fail_next_epoch_before_commit:
+            self.faults.fail_next_epoch_before_commit = False
+            raise ConnectionError("injected epoch failure before commit")
+        result = self.inner.advance_epoch(expected=expected, transition=transition, target=target)
+        if self.faults.lose_next_epoch_ack:
+            self.faults.lose_next_epoch_ack = False
+            raise TimeoutError("injected lost epoch acknowledgement after commit")
+        return result
 
     def __getattr__(self, name):
         return getattr(self.inner, name)
@@ -90,6 +99,46 @@ class TIAWitnessCheckpointFaultHarnessTests(unittest.TestCase):
         self.assertTrue(all(not thread.is_alive() for thread in threads))
         self.assertEqual(sum(kind == "committed" for kind, _ in outcomes), 1)
         self.assertEqual(sum(kind == "conflict" for kind, _ in outcomes), 1)
+
+
+    def test_epoch_transition_lost_ack_retains_exact_target(self):
+        from types import SimpleNamespace
+        expected = self.genesis
+        transition = SimpleNamespace(
+            transition_id="EPOCH-2", scope_ref=expected.scope_ref,
+            stream_id=expected.stream_id, prior_epoch=expected.epoch,
+            prior_checkpoint_id=expected.checkpoint_id,
+            prior_sequence=expected.sequence, prior_hash=expected.event_hash,
+        )
+        target = TIAWitnessTrustedCheckpoint(
+            checkpoint_id=transition.transition_id,
+            scope_ref=expected.scope_ref, stream_id=expected.stream_id,
+            epoch=expected.epoch + 1, sequence=0, event_hash=expected.event_hash,
+        )
+        self.store.faults.lose_next_epoch_ack = True
+        with self.assertRaises(TimeoutError):
+            self.store.advance_epoch(expected=expected, transition=transition, target=target)
+        self.assertEqual(self.store.read_checkpoint(expected.scope_ref, expected.stream_id), target)
+        self.assertEqual(self.store.advance_epoch(expected=expected, transition=transition, target=target), target)
+
+    def test_epoch_failure_before_commit_preserves_prior_head(self):
+        from types import SimpleNamespace
+        expected = self.genesis
+        transition = SimpleNamespace(
+            transition_id="EPOCH-2", scope_ref=expected.scope_ref,
+            stream_id=expected.stream_id, prior_epoch=expected.epoch,
+            prior_checkpoint_id=expected.checkpoint_id,
+            prior_sequence=expected.sequence, prior_hash=expected.event_hash,
+        )
+        target = TIAWitnessTrustedCheckpoint(
+            checkpoint_id=transition.transition_id,
+            scope_ref=expected.scope_ref, stream_id=expected.stream_id,
+            epoch=expected.epoch + 1, sequence=0, event_hash=expected.event_hash,
+        )
+        self.store.faults.fail_next_epoch_before_commit = True
+        with self.assertRaises(ConnectionError):
+            self.store.advance_epoch(expected=expected, transition=transition, target=target)
+        self.assertEqual(self.store.read_checkpoint(expected.scope_ref, expected.stream_id), expected)
 
     def test_same_identity_with_changed_content_is_conflict(self):
         original = candidate(self.genesis, "CHK-2", "c" * 64)

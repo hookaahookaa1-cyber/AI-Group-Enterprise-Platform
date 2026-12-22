@@ -2935,3 +2935,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5965466979:8ac588b76f8995776632e99705c717961eaa06fd -->
+
+## 2026-12-22T02:08:48.110Z — Push to refs/heads/docs/d02-ec08-envelope-projection: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `04e182829994` docs(tia): checkpoint EC-08 immutable envelope mapping
+
+<!-- activity-event:push:04e1828299942e1e727c9d48b35592541de22416 -->

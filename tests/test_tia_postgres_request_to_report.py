@@ -197,7 +197,10 @@ class TIARequestToReportPostgreSQLVerticalSliceTests(unittest.TestCase):
         self.assertIn("Confirm buyer TOTOX requirement.", report.open_items)
         self.assertIn("Confirm offer validity and payment terms.", report.open_items)
         self.assertIn("No offer is accepted", report.markdown)
-        self.assertIn("Synthetic test inputs", report.markdown)
+        self.assertIn("Synthetic acceptance directory", report.markdown)
+        self.assertIn("Synthetic fixture only", report.markdown)
+        self.assertIn("ranking complete: False", report.markdown)
+        self.assertIn("missing: customs, inland_delivery", report.markdown)
 
 
 if __name__ == "__main__":

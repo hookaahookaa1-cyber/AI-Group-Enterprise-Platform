@@ -3410,3 +3410,11 @@
 - `a0c833ab07b3` fix(foundation): reject invalid PostgreSQL text before append
 
 <!-- activity-event:push:a0c833ab07b355a6ac9f367fd9b9bd297b9d1208 -->
+
+## 2026-12-22T02:24:30.753Z — Push to refs/heads/feat/foundation-postgres-typed-audit-port: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `0db2a9acd77b` fix(foundation): validate NUL using exact codepoint
+
+<!-- activity-event:push:0db2a9acd77b78e39c2ca591c5cd29a674a2d186 -->

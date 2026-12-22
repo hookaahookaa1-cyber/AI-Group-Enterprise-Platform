@@ -2,6 +2,7 @@
 import asyncio
 import os
 from datetime import datetime, timedelta, timezone
+from decimal import Decimal
 from types import SimpleNamespace
 from pathlib import Path
 import unittest
@@ -17,6 +18,7 @@ from group_foundation.models import (
     IdentityStatus, JobRole, Group, PrincipalIdentity, Scope,
 )
 from group_foundation.postgres_workforce_repository import PostgreSQLFoundationWorkforceRepository
+from group_foundation.trusted_identity import TrustedPrincipal, TrustedRequestContext
 from group_foundation.postgres_audit_store import PostgreSQLFoundationAuditStore
 from group_foundation.repository import AuditEventLookupResult, AuditEventLookupStatus
 from group_operating_systems.workforce.agent_matching import AgentCapabilityMatchingEngine
@@ -26,13 +28,26 @@ from group_operating_systems.workforce.agent_models import (
 )
 from group_operating_systems.workforce.competency import ProficiencyLevel
 from group_operating_systems.workforce.postgres_agent_repository import PostgreSQLAgentCapabilityRepository
+from ai_group_platform.incidents import IncidentSeverity
+from ai_group_platform.incident_workflow import IncidentApplicationService
+from ai_group_platform.internal_notifications import InternalNotificationService
+from ai_group_platform.postgres_incidents import PostgreSQLIncidentRegistry
+from ai_group_platform.postgres_internal_notifications import PostgreSQLInternalNotificationInbox
+from ai_group_platform.postgres_usage import PostgreSQLProviderUsageGuard
+from ai_group_platform.usage import ProviderUsagePolicy
 from tia.agents.contracts import AgentTaskEnvelope, AgentTaskResult, AgentTaskStatus
 from tia.agents.postgres_foundation_workforce_port import PostgreSQLFoundationWorkforcePort
 from tia.agents.postgres_invocation_ledger import PostgreSQLTIAToolInvocationLedger
 from tia.agents.postgres_task_store import PostgreSQLAgentTaskStore
 from tia.agents.postgres_model_invocation_ledger import PostgreSQLModelInvocationLedger
 from tia.agents.postgres_model_usage_governance import PostgreSQLModelUsageGuard
-from tia.agents.postgres_runtime import build_postgres_tia_agent_runtime
+from tia.agents.postgres_runtime import (
+    build_postgres_tia_agent_runtime,
+    build_postgres_tia_incident_projection_components,
+)
+from tia.agents.postgres_reconciliation import PostgreSQLTIAReconciliationStore
+from tia.agents.reconciliation import ReconciliationCase
+from tia.agents.operational_incidents import TIAReconciliationIncidentProjector
 from tia.agents.model_provider_registry import (
     ModelAdapterRegistration, ModelProviderAdapterRegistry, RoutedLLMRoleExecutor,
 )
@@ -76,6 +91,10 @@ class PostgreSQLGovernedWorkforceTaskClaimIntegrationTests(unittest.TestCase):
         self.connection.execute(Path("db/migrations/tia/0014_create_tia_model_invocations.sql").read_text())
         self.connection.execute(Path("db/migrations/tia/0015_create_tia_model_usage_guard.sql").read_text())
         self.connection.execute(Path("db/migrations/tia/0016_fnd079_audit_outbox_quarantine_and_immutability.sql").read_text())
+        self.connection.execute(Path("db/migrations/tia/0016_create_tia_reconciliation.sql").read_text())
+        self.connection.execute(Path("db/migrations/tia/0019_add_reconciliation_execution_identity.sql").read_text())
+        self.connection.execute(Path("db/migrations/platform/0001_create_provider_usage.sql").read_text())
+        self.connection.execute(Path("db/migrations/platform/0002_create_incident_notification_stores.sql").read_text())
         self.connection.commit()
 
         self.now = datetime.now(timezone.utc)
@@ -331,6 +350,232 @@ class PostgreSQLGovernedWorkforceTaskClaimIntegrationTests(unittest.TestCase):
         self.connection.commit()
         self.assertEqual(self.connection.info.transaction_status.name, "IDLE")
 
+
+    def test_postgres_worker_loop_recovers_open_incident_projection_with_real_stores(self):
+        task = self._task(task_id="TIA-PG-RECOVERY-WORKER-001")
+        self.assertTrue(self.task_store.enqueue(task, now=self.now))
+        leases = self.task_store.claim(now=self.now, worker_id=WORKER)
+        self.assertEqual(len(leases), 1)
+        lease = leases[0]
+
+        provider_guard = PostgreSQLProviderUsageGuard(self.connection)
+        provider_policy = ProviderUsagePolicy(
+            policy_id="PROVIDER-POLICY-RECOVERY",
+            business_id=BUSINESS,
+            provider_id="synthetic-provider",
+            service_id="search",
+            window_start=self.now - timedelta(minutes=1),
+            window_end=self.now + timedelta(hours=1),
+            unit_limit=10,
+            spend_limit=Decimal("0"),
+        )
+        provider_guard.add_policy(provider_policy)
+        reservation = provider_guard.reserve(
+            policy_id=provider_policy.policy_id,
+            business_id=BUSINESS,
+            idempotency_key="provider-usage-recovery",
+            units=1,
+            reserved_cost=Decimal("0"),
+            currency="USD",
+            occurred_at=self.now,
+            reservation_id="RSV-PG-RECOVERY",
+        )
+        tool_ref = "tia.test|input.v1|output.v1"
+        invocation_key = "provider-attempt-recovery"
+        payload_digest = "a" * 64
+        with self.connection.transaction():
+            self.connection.execute(
+                """INSERT INTO tia_tool_invocations
+                   (task_id,tool_ref,idempotency_key,group_id,company_id,business_id,payload_digest,status,result_json)
+                   VALUES (%s,%s,%s,%s,%s,%s,%s,'outcome_unknown',NULL)""",
+                (task.task_id, tool_ref, invocation_key, GROUP, COMPANY, BUSINESS, payload_digest),
+            )
+        case = ReconciliationCase(
+            case_id="CASE-PG-WORKER-RECOVERY",
+            scope=task.scope,
+            task_id=task.task_id,
+            executor_role_id=ROLE,
+            provider_id="synthetic-provider",
+            provider_contract_version="provider-v1",
+            service_id="search",
+            tool_id="synthetic-search",
+            tool_contract_ref=tool_ref,
+            invocation_idempotency_key=invocation_key,
+            usage_reservation_id=reservation.reservation_id,
+            usage_policy_id=provider_policy.policy_id,
+            payload_digest=payload_digest,
+            reserved_units=reservation.units,
+            reserved_cost=reservation.reserved_cost,
+            currency=reservation.currency,
+            executor_worker_id=WORKER,
+            executor_attempt_id=lease.attempt_id,
+        )
+        tool_invocation_ledger = self.invocation_ledger
+        model_ledger = PostgreSQLModelInvocationLedger(self.connection)
+        model_guard = PostgreSQLModelUsageGuard(self.connection)
+        incident_registry = PostgreSQLIncidentRegistry(self.connection)
+        notification_inbox = PostgreSQLInternalNotificationInbox(self.connection)
+
+        class ContextVerifier:
+            def verify(inner_self, context):
+                if not isinstance(context, TrustedRequestContext):
+                    raise AssertionError("projector must receive a trusted Foundation context")
+                return context
+
+        class ScopedAuthorizer:
+            def __init__(inner_self):
+                inner_self.checks = []
+
+            def require_scope(inner_self, employee_id, permission, scope):
+                if employee_id != WORKER or scope != task.scope:
+                    raise AssertionError("incident service authorization must bind exact worker and scope")
+                inner_self.checks.append(permission)
+
+        class QueueMembership:
+            def __init__(inner_self):
+                inner_self.assignment_verifier = self.workforce_port
+
+            def is_configured_queue(inner_self, queue):
+                return queue == "D01_OPERATIONS_REVIEW"
+
+            def is_member(inner_self, employee_id, queue, scope):
+                return self.workforce_port.has_active_assignment(
+                    employee_id, scope=scope, allowed_role_ids=(ROLE,),
+                )
+
+        context_verifier = ContextVerifier()
+        scoped_authorizer = ScopedAuthorizer()
+        incident_service = IncidentApplicationService(
+            registry=incident_registry, context_verifier=context_verifier,
+            authorizer=scoped_authorizer, clock=lambda: self.now,
+        )
+        notification_service = InternalNotificationService(
+            inbox=notification_inbox, context_verifier=context_verifier,
+            authorizer=scoped_authorizer, role_membership_verifier=QueueMembership(),
+            clock=lambda: self.now.isoformat(),
+        )
+        projector = TIAReconciliationIncidentProjector(
+            incident_service=incident_service,
+            notification_service=notification_service,
+            severity=IncidentSeverity.HIGH,
+            recipient_role="D01_OPERATIONS_REVIEW",
+            clock=lambda: self.now,
+        )
+
+        class FoundationAuthorization:
+            def __init__(inner_self):
+                inner_self.authenticated = []
+                inner_self.checked = []
+                inner_self.revoked = []
+
+            def authenticate_virtual_agent(inner_self, credential, *, role_id, scope):
+                if credential != "synthetic-recovery-credential" or role_id != ROLE or scope != task.scope:
+                    raise AssertionError("Foundation authentication must bind the exact worker role and scope")
+                inner_self.authenticated.append((role_id, scope))
+                return TrustedRequestContext(
+                    principal=TrustedPrincipal(
+                        principal_id="principal:recovery-worker",
+                        employee_id=WORKER,
+                        issuer="synthetic-foundation",
+                        subject=WORKER,
+                    ),
+                    authenticated_at=self.now.isoformat(),
+                    authentication_method="synthetic_workload",
+                    session_id="SESSION-PG-RECOVERY",
+                )
+
+            def check_scope_access_as(inner_self, context, *, permission, scope):
+                if context.principal.employee_id != WORKER or scope != task.scope:
+                    raise AssertionError("Foundation permission check must bind exact worker and scope")
+                inner_self.checked.append(permission)
+
+            def revoke_current_session_as(inner_self, context, *, reason):
+                inner_self.revoked.append((context.session_id, reason))
+
+        class Credentials:
+            def get_credential(inner_self, role_id):
+                raise AssertionError("governed recovery must use a worker-bound credential")
+
+            def get_credential_for_worker(inner_self, worker_id, role_id):
+                if (worker_id, role_id) != (WORKER, ROLE):
+                    raise AssertionError("worker credential lookup must use exact persisted identity")
+                return "synthetic-recovery-credential"
+
+        foundation = FoundationAuthorization()
+        credentials = Credentials()
+        components = build_postgres_tia_incident_projection_components(
+            self.connection,
+            task_store=self.task_store,
+            model_invocation_ledger=model_ledger,
+            model_usage_guard=model_guard,
+            tool_invocation_ledger=tool_invocation_ledger,
+            provider_usage_guard=provider_guard,
+            foundation_workforce_port=self.workforce_port,
+            foundation_authorization=foundation,
+            credential_provider=credentials,
+            incident_registry=incident_registry,
+            notification_inbox=notification_inbox,
+            projector=projector,
+            worker_role_id=ROLE,
+        )
+        runtime = build_postgres_tia_agent_runtime(
+            self.connection,
+            store=self.task_store,
+            foundation_authorization=foundation,
+            credential_provider=credentials,
+            executor=SimpleNamespace(invocation_ledger=model_ledger, model_usage_guard=model_guard),
+            model_invocation_ledger=model_ledger,
+            model_usage_guard=model_guard,
+            capability_repository=self.capabilities,
+            foundation_workforce_port=self.workforce_port,
+            incident_projection_components=components,
+        )
+
+        summary = asyncio.run(runtime.worker.run_once(limit=1, worker_id=WORKER))
+        self.assertEqual(summary.claimed, 0)
+        self.assertEqual(summary.incident_projection_examined, 1)
+        self.assertEqual(summary.incident_projection_projected, 1)
+        self.assertEqual(summary.incident_projection_failed, 0)
+        self.assertEqual(len(foundation.authenticated), 1)
+        self.assertEqual(
+            foundation.checked,
+            [
+                "operations.incident.read",
+                "operations.incident.create",
+                "operations.notification.create",
+            ],
+        )
+        self.assertEqual(foundation.revoked, [("SESSION-PG-RECOVERY", "tia_incident_projection_complete")])
+        self.assertEqual(
+            scoped_authorizer.checks,
+            [
+                "operations.incident.read",
+                "operations.incident.create",
+                "operations.notification.create",
+            ],
+        )
+        incidents = incident_registry.list_active(business_id=BUSINESS)
+        self.assertEqual(len(incidents), 1)
+        notifications = notification_inbox.list_inbox(
+            business_id=BUSINESS, group_id=GROUP, company_id=COMPANY,
+            recipient_kind="ROLE_QUEUE", recipient_ref="D01_OPERATIONS_REVIEW",
+        )
+        self.assertEqual(len(notifications), 1)
+        self.assertEqual(notifications[0].incident_id, incidents[0].incident_id)
+        self.assertEqual(self.task_store.get(task.task_id).state.value, "CLAIMED")
+        with self.connection.cursor() as cur:
+            cur.execute(
+                "SELECT status FROM tia_tool_invocations WHERE task_id=%s AND tool_ref=%s AND idempotency_key=%s",
+                (task.task_id, tool_ref, invocation_key),
+            )
+            self.assertEqual(cur.fetchone()[0], "outcome_unknown")
+        self.assertEqual(
+            provider_guard.get_reservation(reservation.reservation_id, business_id=BUSINESS).status.value,
+            "RESERVED",
+        )
+        self.assertEqual(runtime.activation_status, "NON_ACTIVATABLE")
+        self.connection.commit()
+        self.assertEqual(self.connection.info.transaction_status.name, "IDLE")
 
     def test_composed_runtime_runs_synthetic_routed_model_and_records_business_usage(self):
         task = self._task(task_id="TIA-PG-RUNTIME-MODEL-001")

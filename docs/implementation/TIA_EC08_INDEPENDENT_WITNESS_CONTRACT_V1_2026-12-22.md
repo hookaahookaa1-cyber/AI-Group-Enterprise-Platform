@@ -145,3 +145,17 @@ The verifier's `authenticated` and `completeness_attested` flags mean the suppli
 
 
 PR #1969 merged as `fc493b6265569b2bb635374658360a9085dceb4e`. Exact-head validation passed 329 TIA Agent Runtime tests, Final Enterprise Batch Acceptance, W1 D05 AST Census, DB2-L AST Census and Project Activity Ledger. The verifier accepts only caller-resolved public keys and exact caller-supplied trusted starting checkpoints; it does not implement root delegation or checkpoint persistence.
+
+
+## 11. TIA root-signed key trust and epoch policy — implementation in progress
+
+`src/tia/agents/audit_witness_trust.py` adds TIA-specific root-signed key delegation, key revocation and epoch-transition reference records.
+
+- A caller-pinned root public key verifies each delegation/revocation/epoch-transition signature.
+- Delegations bind the exact TIA scope, stream, epoch, one of the finite purposes (`tia-ec08-history-signing`, `tia-ec08-checkpoint-signing`) and inclusive sequence range.
+- The delegated public key bytes must derive the declared TIA key ID.
+- Resolution requires exactly one matching delegation; overlap/ambiguity fails closed.
+- Revocation with a known boundary blocks at and after the effective sequence; an unknown compromise boundary revokes the key for all sequences.
+- Epoch transition must be root-signed, bind the exact prior trusted checkpoint and advance exactly one epoch; the new epoch begins at sequence zero and carries the prior terminal hash.
+
+This is trust-policy verification, not trust bootstrap or custody. The root public key is supplied by the caller; no root private key, production key service, root pin distribution, durable revocation registry or checkpoint store is created. Epoch transition does not itself persist or advance a trusted checkpoint.

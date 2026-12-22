@@ -102,6 +102,10 @@ class PostgreSQLTIAReconciliationTests(unittest.TestCase):
     @classmethod
     def tearDownClass(cls):
         with cls.connection.cursor() as cur:
+            cur.execute("DROP TABLE IF EXISTS platform_internal_notification_actions CASCADE")
+            cur.execute("DROP TABLE IF EXISTS platform_internal_notifications CASCADE")
+            cur.execute("DROP TABLE IF EXISTS platform_incident_events CASCADE")
+            cur.execute("DROP TABLE IF EXISTS platform_incidents CASCADE")
             cur.execute("DROP TABLE IF EXISTS tia_reconciliation_audit_outbox CASCADE")
             cur.execute("DROP TABLE IF EXISTS tia_provider_usage_overruns CASCADE")
             cur.execute("DROP TABLE IF EXISTS tia_reconciliation_cases CASCADE")
@@ -144,7 +148,7 @@ class PostgreSQLTIAReconciliationTests(unittest.TestCase):
         return self.guard.reserve(
             policy_id="POLICY-A", business_id="BUS-A", idempotency_key=key,
             units=units, reserved_cost=Decimal("0"), currency="USD",
-            occurred_at=self.now, reservation_id=reservation,
+            occurred_at=projection_time, reservation_id=reservation,
         )
 
     def standard_case(self, reservation):
@@ -576,6 +580,7 @@ class PostgreSQLTIAReconciliationTests(unittest.TestCase):
         incidents = PostgreSQLIncidentRegistry(self.connection)
         inbox = PostgreSQLInternalNotificationInbox(self.connection)
         source_event_id = "TIA-RECON-CASE-A"
+        projection_time = self.now
         provider_execution_calls = 0
 
         class Resolver:
@@ -610,7 +615,7 @@ class PostgreSQLTIAReconciliationTests(unittest.TestCase):
                     group_id=candidate.scope.group_id,
                     company_id=candidate.scope.company_id,
                     incident_id=incident.incident_id,
-                    created_at=self.now.isoformat(),
+                    created_at=projection_time.isoformat(),
                     recipient_role="D01_OPERATIONS_REVIEW",
                     notification_type="TIA_OPERATIONAL_INCIDENT_OPENED",
                 )

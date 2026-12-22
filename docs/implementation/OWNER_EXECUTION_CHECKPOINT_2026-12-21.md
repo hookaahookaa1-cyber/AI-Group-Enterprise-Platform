@@ -929,3 +929,14 @@ Statuses unchanged: W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 a
 - PR #1924 documentation refresh merged as `6c7e039c1bfde2a2b825dc50a1094c452e42a3bb`; Project Activity Ledger and Final Enterprise Batch Acceptance succeeded.
 - Next: combine revocation with the disposable-PostgreSQL composed recovery path, proving durable OPEN-case retention/no incident or notification after denial. Keep this separate from restart replay and preserve all production gates.
 - Latest verified merged code baseline: `3f1233d20267d8c1b3368e90b2cf999f666d24e6`. W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 and TIA Production #455 OPEN / GATED; Full PostgreSQL Agent Runtime NON-ACTIVATABLE.
+
+
+## 12. PR #1927 — PostgreSQL case retention after Foundation revocation — 22 December 2026
+
+- PR #1927 merged by squash as `029165e63c03dd54cf8d81c3f59f3d6530a5f982`; exact tested head `aa25ecbf31ea8f826dfdd7c494cf78b1120a7af1`.
+- All four exact-head workflows succeeded: TIA PostgreSQL Persistence Conformance (`50945578685`), TIA DB2-L AST Census (`50945578719`), Final Enterprise Batch Acceptance Tests (`50945578704`), Project Activity Ledger (`50945578769`).
+- Added disposable-PostgreSQL revocation coverage through the actual PostgreSQL reconciliation store, Incident Registry and Notification Inbox plus Foundation-backed scope provider, recovery runner/worker and incident-projection invoker. Controlled workforce/Foundation ports revoke the originating executor assignment after scope enumeration and reject per-case permission authorization.
+- Verified: case remains OPEN; no incident or notification is persisted; projector is not called; temporary Foundation session is revoked; original provider invocation remains `outcome_unknown` and is not re-executed.
+- Authorization/workforce use controlled test doubles; no live Foundation DB, credentials, production assignments, external provider or delivery. PostgreSQL persistence uses the disposable conformance database. This is not production acceptance.
+- Next: audit service/transaction composition and cross-store audit delivery boundaries against accepted Foundation/EC-08 contracts; do not invent a production composition or treat conformance as runtime activation.
+- Latest verified merged code baseline: `029165e63c03dd54cf8d81c3f59f3d6530a5f982`. W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 and TIA Production #455 OPEN / GATED; Full PostgreSQL Agent Runtime NON-ACTIVATABLE.

@@ -5786,3 +5786,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5978066136:817d64c21454dcd6cde4d017f769af41c692e02a -->
+
+## 2026-12-22T14:17:22.692Z — Push to refs/heads/feat/tia-independent-witness-contract: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `1dce9a4a8952` docs(tia): specify EC-08 independent witness contract v1
+
+<!-- activity-event:push:1dce9a4a8952a6dbe0ee840a7377bae94672441b -->

@@ -40,6 +40,10 @@ class PostgreSQLTIAToolInvocationLedger:
     def connection(self):
         return self._connection
 
+    @property
+    def audit_outbox(self):
+        return self._audit_outbox
+
     def _persist_audit_intent_in_current_transaction(
         self, intent: TIAAuditIntent | None,
     ) -> None:

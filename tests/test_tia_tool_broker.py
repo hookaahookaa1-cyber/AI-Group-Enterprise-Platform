@@ -3,6 +3,7 @@ from dataclasses import replace
 import hashlib
 import json
 import sqlite3
+from types import SimpleNamespace
 import tempfile
 import threading
 from concurrent.futures import ThreadPoolExecutor
@@ -1659,6 +1660,161 @@ class ToolBrokerTests(unittest.TestCase):
             "private-provider-error-sentinel",
             repr(audit.events),
         )
+
+
+    def test_typed_audit_start_is_committed_before_adapter_and_completion_is_atomic(self):
+        context = self._context(
+            "tia.agent.discovery", "DiscoveryProfile", "SourcedCandidateSet",
+            "approved_source.search",
+        )
+        spec = ToolSpec(
+            "tool-under-test", "approved_source.search",
+            "DiscoveryProfile", "SourcedCandidateSet",
+        )
+        outbox = object()
+        order = []
+
+        class TypedLedger:
+            audit_outbox = outbox
+
+            def claim(self, **kwargs):
+                self.claim_args = kwargs
+                return None
+
+            def complete(self, **kwargs):
+                self.complete_args = kwargs
+                order.append("complete-transaction")
+
+        class TypedRelay:
+            def __init__(self):
+                self.outbox = outbox
+                self.states = ["DELIVERED", "DELIVERED"]
+
+            def deliver_one(self, outbox_id):
+                order.append("foundation-committed")
+                return SimpleNamespace(
+                    delivery_state=SimpleNamespace(value=self.states.pop(0)),
+                )
+
+        class OrderedAdapter(FakeToolAdapter):
+            async def invoke(self, *args, **kwargs):
+                order.append("adapter")
+                return await super().invoke(*args, **kwargs)
+
+        ledger = TypedLedger()
+        relay = TypedRelay()
+        adapter = OrderedAdapter(spec.output_contract)
+        broker = ToolBroker(
+            ToolRegistry((spec,)), {spec.tool_id: adapter},
+            capability_authorizer=FakeCapabilityAuthorizer(),
+            invocation_ledger=ledger, audit_sink=FakeAudit(),
+            typed_audit_relay=relay,
+        )
+        result = asyncio.run(broker.invoke(
+            context, spec.tool_id, {}, idempotency_key="typed-order-1",
+        ))
+
+        self.assertEqual(result.tool_id, spec.tool_id)
+        self.assertEqual(order, [
+            "foundation-committed", "adapter",
+            "complete-transaction", "foundation-committed",
+        ])
+        self.assertEqual(ledger.claim_args["audit_intent"].envelope.outcome, "started")
+        self.assertEqual(ledger.complete_args["audit_intent"].envelope.outcome, "completed")
+        self.assertNotIn(
+            "payload_digest",
+            ledger.claim_args["audit_intent"].envelope.canonical_immutable_content(),
+        )
+
+    def test_typed_start_non_committed_receipt_blocks_adapter(self):
+        context = self._context(
+            "tia.agent.discovery", "DiscoveryProfile", "SourcedCandidateSet",
+            "approved_source.search",
+        )
+        spec = ToolSpec(
+            "tool-under-test", "approved_source.search",
+            "DiscoveryProfile", "SourcedCandidateSet",
+        )
+        outbox = object()
+
+        class TypedLedger:
+            audit_outbox = outbox
+
+            def claim(self, **kwargs):
+                self.claim_args = kwargs
+                return None
+
+        class HeldRelay:
+            def __init__(self):
+                self.outbox = outbox
+
+            def deliver_one(self, outbox_id):
+                return SimpleNamespace(
+                    delivery_state=SimpleNamespace(value="QUARANTINED"),
+                )
+
+        adapter = FakeToolAdapter(spec.output_contract)
+        broker = ToolBroker(
+            ToolRegistry((spec,)), {spec.tool_id: adapter},
+            capability_authorizer=FakeCapabilityAuthorizer(),
+            invocation_ledger=TypedLedger(), audit_sink=FakeAudit(),
+            typed_audit_relay=HeldRelay(),
+        )
+        with self.assertRaisesRegex(ToolBrokerError, "not durably COMMITTED"):
+            asyncio.run(broker.invoke(
+                context, spec.tool_id, {}, idempotency_key="typed-held-1",
+            ))
+        self.assertEqual(adapter.calls, [])
+
+    def test_typed_cached_read_replay_uses_relay_and_never_calls_adapter(self):
+        context = self._context(
+            "tia.agent.discovery", "DiscoveryProfile", "SourcedCandidateSet",
+            "approved_source.search",
+        )
+        spec = ToolSpec(
+            "tool-under-test", "approved_source.search",
+            "DiscoveryProfile", "SourcedCandidateSet",
+        )
+        cached = ToolCallResult(
+            tool_id=spec.tool_id, output_contract=spec.output_contract,
+            payload={"cached": True},
+        )
+        outbox = object()
+
+        class TypedLedger:
+            audit_outbox = outbox
+
+            def claim(self, **kwargs):
+                self.claim_args = kwargs
+                return cached
+
+        class TypedRelay:
+            def __init__(self):
+                self.outbox = outbox
+
+            def deliver_one(self, outbox_id):
+                self.outbox_id = outbox_id
+                return SimpleNamespace(
+                    delivery_state=SimpleNamespace(value="DELIVERED"),
+                )
+
+        ledger = TypedLedger()
+        relay = TypedRelay()
+        adapter = FakeToolAdapter(spec.output_contract)
+        broker = ToolBroker(
+            ToolRegistry((spec,)), {spec.tool_id: adapter},
+            capability_authorizer=FakeCapabilityAuthorizer(),
+            invocation_ledger=ledger, audit_sink=FakeAudit(),
+            typed_audit_relay=relay,
+        )
+        result = asyncio.run(broker.invoke(
+            context, spec.tool_id, {}, idempotency_key="typed-replay-1",
+        ))
+        self.assertIs(result, cached)
+        self.assertEqual(ledger.claim_args["replay_audit_intent"].envelope.outcome, "idempotent_replay")
+        self.assertEqual(ledger.claim_args["audit_intent"].envelope.outcome, "started")
+        self.assertEqual(adapter.calls, [])
+
 
 
 if __name__ == "__main__":

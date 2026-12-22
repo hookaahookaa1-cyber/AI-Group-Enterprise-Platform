@@ -242,10 +242,11 @@ class TIAWitnessCheckpointCoordinator:
         delegations: tuple[TIAWitnessKeyDelegation, ...],
         revocations: tuple[TIAWitnessKeyRevocation, ...] = (),
     ) -> None:
-        if not callable(getattr(store, "read_checkpoint", None)) or not callable(
-            getattr(store, "advance_checkpoint", None)
+        if any(
+            not callable(getattr(store, name, None))
+            for name in ("read_checkpoint", "advance_checkpoint", "advance_epoch")
         ):
-            raise TypeError("TIA checkpoint store must implement exact read and CAS")
+            raise TypeError("TIA checkpoint store must implement exact read, checkpoint CAS and epoch-transition CAS")
         self.store = store
         self.root_public_key = root_public_key
         self.expected_root_key_id = expected_root_key_id

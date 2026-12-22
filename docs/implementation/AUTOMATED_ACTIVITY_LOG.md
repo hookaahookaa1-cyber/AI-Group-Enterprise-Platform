@@ -6878,3 +6878,11 @@
 - `eceffa5c48d8` test(tia): cover signed witness history manifests and receipts
 
 <!-- activity-event:push:eceffa5c48d892059cc70a2a7fb0ccb76be08f36 -->
+
+## 2026-12-22T15:35:05.139Z — Push to refs/heads/feat/tia-signed-witness-history-manifests: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ff468147275c` fix(tia): reject repeated history page identities and cursors
+
+<!-- activity-event:push:ff468147275c242653ea8000b2ae0cb7e611f34c -->

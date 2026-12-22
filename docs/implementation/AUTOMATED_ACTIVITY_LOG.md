@@ -5430,3 +5430,11 @@
 - `831efe5ab4e7` test(tia): cover D05 actor and effect policy references
 
 <!-- activity-event:push:831efe5ab4e705b3f477a2a861dc05eb2d57ad45 -->
+
+## 2026-12-22T09:14:16.301Z — Push to refs/heads/feat/tia-d05-effect-witness-gate: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `172fb7ade3b0` test(tia): ensure Foundation alone cannot satisfy D05 witness requirement
+
+<!-- activity-event:push:172fb7ade3b0cc1fe647daacf4fe88efb54f0674 -->

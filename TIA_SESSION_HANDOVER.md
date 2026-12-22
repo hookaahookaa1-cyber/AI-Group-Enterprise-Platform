@@ -1542,8 +1542,8 @@ Latest verified code baseline remains PR #1932 merge `560e4418d048f5dcf3562367fa
 - Candidate projection preserves task ID once as `resource_id`, exact opaque source scope as `scope_ref`, the eight selected source outcomes, source occurrence time frozen with the durable intent, and correlation as correlation only.
 - Candidate provenance retains canonical `tool_id`, exact contract-qualified `tool_ref` where required for the invocation-ledger join, `idempotency_key` as an operation reference, governed `attempt_id`, and only verified `approval_ref`. It recommends omitting duplicate `payload_digest` by default because the invocation ledger/verified approval record already binds it; reintroduce only on a proven independent need and D04 acceptance.
 - D05 remains conditional: PR #1940 now carries a typed Foundation-authenticated principal/employee/worker/role/scope snapshot in policy-bound `AgentExecutionContext`; it is not yet persisted by the audit sink and still needs D04 field acceptance. Role-only actor remains UNKNOWN / NOT_PROVABLE. Exact scope ancestry beyond the trusted task Scope remains UNKNOWN / NOT_PROVABLE absent a historical proof.
-- Foundation direction remains one authoritative `audit_events` store with additive compatibility migration only after acceptance; no parallel Foundation audit table.
-- PR #1940 implements the policy-bound actor provenance snapshot; focused TIA Runtime, W1 D05 AST Census, DB2-L AST Census and Final Enterprise Batch Acceptance passed on exact head. It does not change the ToolBroker audit sink, envelope or database. Next: reconcile the typed actor proof into the accepted envelope and close the remaining scope/reference/migration gaps.
+- PR #1942 implements the typed PostgreSQL append port on the same authoritative `audit_events` table through a new migration component; the old v1 history/checksum is preserved. This code is exact-head tested but not applied to a production DB and is not wired to TIA ToolBroker yet.
+- PR #1940 implements the policy-bound actor provenance snapshot. PR #1942 implements the Foundation PostgreSQL typed append port. Exact-head PostgreSQL Conformance passed 675 tests; TIA Runtime, W1 D05 AST Census, DB2-L AST Census, Project Activity Ledger and Final Enterprise Batch Acceptance also passed. The ToolBroker sink/source outbox remain unwired. Next: connect the source-side durable intent/outbox to this shared port, preserving D04 minimization and D05 UNKNOWN boundaries.
 
 
 
@@ -1567,4 +1567,17 @@ Latest verified code baseline remains PR #1932 merge `560e4418d048f5dcf3562367fa
 - Existing custom authorizers retain the compatibility fallback and do not fabricate provenance. Role-only execution retains `actor_provenance=None` and remains UNKNOWN / NOT_PROVABLE.
 - Exact-head checks: TIA Agent Runtime Tests SUCCESS (287 tests); Final Enterprise Batch Acceptance SUCCESS (including one-shot D01-D09); W1 D05 AST Census SUCCESS; TIA DB2-L AST Census SUCCESS; Project Activity Ledger SUCCESS.
 - This does not yet change ToolBroker audit projection or persist the actor snapshot into Foundation's typed envelope. D04 reference grammar and D05 cross-domain acceptance remain open. No production activation.
+
+
+
+## 79. PR #1942 — PostgreSQL Foundation typed audit append port — 22 December 2026
+
+- PR #1942 merged as `76d015021540a5a7f82fe676cc0202c9cdda6cc8`.
+- `PostgreSQLFoundationAuditStore` now implements the generic typed append/read/resolve port on the existing `audit_events` table.
+- New component identity: `group_foundation.audit_events.typed_contract`. It expands the same table with nullable `source_system`, `source_event_id`, `schema_version` and `immutable_content BYTEA`, preserving old ten-column v1 history/checksum. No parallel event table.
+- Typed source pair has a partial unique index; all typed columns are all-or-none. The legacy global `event_id` is a domain-separated, length-framed SHA-256 compatibility key. Full canonical UTF-8 bytes are stored and compared.
+- Exact primary reads acquire a transaction-scoped advisory lock for the identity before claiming complete absence, preventing an in-flight adapter writer from being mistaken for absence. Standalone commit acknowledgement loss, caller-owned STAGED/resolve, rollback, restart resolution and replica UNKNOWN behavior are covered.
+- Legacy append/read methods remain compatible; typed legacy projection uses empty `reason`. No raw payload or free-form metadata is added.
+- Exact-head checks: TIA PostgreSQL Persistence Conformance SUCCESS — **675 passed**; TIA Agent Runtime Tests SUCCESS; Final Enterprise Batch Acceptance SUCCESS including D01-D09; W1 D05 AST Census SUCCESS; TIA DB2-L AST Census SUCCESS; Project Activity Ledger SUCCESS.
+- No production database migration was applied. The port is not yet wired to TIA ToolBroker/source outbox; no external delivery, witness activation, deployment or production release. D04/D05 final acceptance, legacy export census, trigger/privilege policy, restore/failover and independent assurance remain open.
 

@@ -90,7 +90,7 @@ The coordinator itself now enforces the exact finite WITNESS_REQUIRED policy ref
 The TIA Agent Runtime suite now includes the witness coordinator and PostgreSQL ToolBroker composition tests. Exact-head validation passed 305 unit tests plus Final Enterprise Batch Acceptance, W1 D05 AST Census, DB2-L AST Census and Project Activity Ledger.
 
 
-## 8. Full-history integrity verifier — implementation in progress, 22 December 2026
+## 8. Full-history integrity verifier — merged in PR #1966, 22 December 2026
 
 The TIA witness store contract adds `list_intents(stream_id)` so a verifier can inspect the complete history exposed by the adapter, not only unresolved PREPARED rows.
 
@@ -105,3 +105,6 @@ The TIA witness store contract adds `list_intents(stream_id)` so a verifier can 
 Its result is explicitly a **local integrity report only**. `authenticated=false`, `completeness_attested=false`, and `anti_rollback_protected=false`. Because the adapter supplies both enumeration and head, a malicious or restored adapter could omit a suffix and return a self-consistent older head. The verifier does not solve that trust problem.
 
 The next contract layer must introduce an authenticated checkpoint/attestation and an independently retained monotonic anchor, with key custody and failure-domain ownership still unselected. Do not label this local verifier an authenticated history proof.
+
+
+PR #1966 merged as `6a6e8bd4e3c32ee6859327a38fc7d9068a86ea27`. Exact-head validation passed 310 TIA Agent Runtime tests, Final Enterprise Batch Acceptance, W1 D05 AST Census, DB2-L AST Census and Project Activity Ledger. The PREPARED-tail test verifies that an unresolved intent is reported without counting it as committed.

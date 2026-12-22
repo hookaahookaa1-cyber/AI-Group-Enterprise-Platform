@@ -270,3 +270,12 @@ PR #1946 merged as `bb884f6a72a85b87111dd6e1015848a6786d839a`.
 - TIA witness coordinator now independently enforces the two exact D05 WITNESS_REQUIRED references, fixed TIA producer namespace/action, eight D02 outcomes and worker actor kind. Role-only actor and malformed references are rejected.
 - Exact-head TIA Agent Runtime suite passed 305 tests; Final Enterprise Batch Acceptance, W1 D05 AST Census, DB2-L AST Census and Project Activity Ledger passed.
 - This does not close D05 or EC-08 cross-domain acceptance; production witness durability, receipt authenticity, full-history proof and failure-domain evidence remain open.
+
+
+## 17. TIA full-history integrity verifier — 22 December 2026
+
+- PR #1966 merged as `6a6e8bd4e3c32ee6859327a38fc7d9068a86ea27`.
+- TIA store contract now exposes complete intent enumeration; `TIAAuditWitnessHistoryVerifier` validates canonical event framing, exact D05 source policy, stable identities, contiguous sequence/hash chain, optional PREPARED tail, and exact adapter-reported head agreement.
+- Negative tests cover missing records, altered envelope/hash and rollback-shaped head mismatch. PREPARED tail remains unresolved and is not counted as committed.
+- Exact-head validation passed 310 TIA Agent Runtime tests, Final Enterprise Batch Acceptance, W1 D05 AST Census, DB2-L AST Census and Project Activity Ledger.
+- This is local integrity verification only. Authenticated completeness, independently retained checkpoint, anti-rollback, durable independent custody and restore/failover remain open. EC-08 cross-domain acceptance remains open.

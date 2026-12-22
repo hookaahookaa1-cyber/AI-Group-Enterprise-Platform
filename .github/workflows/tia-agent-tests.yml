@@ -9,6 +9,7 @@ on:
       - "src/tia/agents/**"
       - "tests/test_tia_agent_*.py"
       - "tests/test_tia_audit_witness.py"
+      - "tests/test_tia_postgres_tool_broker.py"
       - "tests/test_tia_foundation_authorizer.py"
       - "tests/test_tia_foundation_incident_projection_invoker.py"
       - "tests/test_tia_incident_projection_recovery.py"
@@ -50,6 +51,7 @@ jobs:
         run: |
           python -m unittest -v \
             tests.test_tia_audit_witness \
+            tests.test_tia_postgres_tool_broker \
             tests.test_tia_model_provider_registry \
             tests.test_tia_model_gemini_adapter \
             tests.test_tia_model_invocation_ledger \

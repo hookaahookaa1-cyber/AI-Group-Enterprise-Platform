@@ -226,6 +226,16 @@ class PostgreSQLFoundationAuditStoreTests(unittest.TestCase):
         self.assertEqual(result.status, AuditAppendStatus.CONFLICT)
         self.assertEqual(result.result_code, "EVENT_ID_CONTENT_CONFLICT")
 
+    def test_typed_append_rejects_postgres_nul_text_before_mutation(self):
+        store = PostgreSQLFoundationAuditStore(self.connection)
+        event = self.envelope(actor_ref="worker:EMP-1" + chr(0) + "bad")
+        receipt = store.append(event)
+        self.assertEqual(receipt.disposition, AppendDisposition.REJECTED)
+        self.assertEqual(
+            store.read_exact(self.envelope()).disposition,
+            ExactEventDisposition.NOT_FOUND_COMPLETE,
+        )
+
     def test_typed_append_is_source_namespaced_and_compares_full_immutable_content(self):
         store = PostgreSQLFoundationAuditStore(self.connection)
         event = self.envelope()

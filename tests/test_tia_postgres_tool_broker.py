@@ -100,9 +100,13 @@ class PostgreSQLTIAToolBrokerCompositionTests(unittest.TestCase):
             )
 
     def test_rejects_connection_without_transaction_capability(self):
+        class ConnectionWithoutTransaction:
+            def cursor(self):
+                return object()
+
         with self.assertRaisesRegex(TypeError, "transaction-capable"):
             build_postgres_tia_tool_broker(
-                object(), self.registry, self.adapters,
+                ConnectionWithoutTransaction(), self.registry, self.adapters,
                 capability_authorizer=self.authorizer,
                 audit_sink=self.audit,
                 foundation_append_port=self.foundation,

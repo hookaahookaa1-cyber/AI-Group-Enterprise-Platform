@@ -5527,3 +5527,11 @@
 - Merge commit: 7cb3c5ba7b09f703d1905ebdf47fd7b6d30487e3
 
 <!-- activity-event:pull_request:synchronize:5972074813:daadf355e3b9dd06d29ea2ab9650a824c9eb7b91 -->
+
+## 2026-12-22T09:18:25.870Z — Push to refs/heads/feat/tia-d05-effect-witness-gate: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `daadf355e3b9` test(tia): keep synthetic principal reference within D04 grammar
+
+<!-- activity-event:push:daadf355e3b9dd06d29ea2ab9650a824c9eb7b91 -->

@@ -1067,3 +1067,14 @@ Statuses unchanged: W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 a
 - Exact-head PostgreSQL Conformance passed **687 tests** on PR #1946, including the outbox tests; TIA Runtime, Final Enterprise Batch Acceptance, W1 D05 AST Census, DB2-L AST Census and Project Activity Ledger succeeded.
 - The outbox is not yet wired into the invocation ledger or ToolBroker. This is the next implementation package; no production DB migration or runtime activation is claimed.
 
+
+
+## 23. PR #1948 — atomic PostgreSQL ToolBroker source-intent ledger integration — 22 December 2026
+
+- Merged as `0c521f89df8dcde00bdaa8f0f4e9b56fe655deee`.
+- The PostgreSQL invocation ledger accepts a typed source intent/outbox participant only on the exact same psycopg connection. `started`, cached READ_ONLY replay, completed, trusted pre-provider non-execution and UNKNOWN transitions persist the corresponding source intent in the same transaction.
+- Exact repeated-UNKNOWN and commit-ack-loss behavior is guarded by full immutable intent equality. SQLite reference storage rejects typed intents rather than silently ignoring them.
+- Exact-head validation: PostgreSQL Conformance **695 passed**; TIA Runtime, Tool Broker, Provider Integration, Final Enterprise Batch Acceptance, D02-L, W1 D05, DB2-L and Project Activity Ledger succeeded.
+- ToolBroker event construction and Foundation relay-before-effect remain unimplemented; legacy sink remains. No production migration or runtime activation.
+- Added `D04_EC08_TIA_TYPED_ENVELOPE_PROVENANCE_OWNER_DECISION_2026-12-22.md`. Owner decision required: Option A bounded provenance (recommended) or Option B minimal envelope. D04 size/lifecycle and D05/foundation acceptance gates remain open.
+

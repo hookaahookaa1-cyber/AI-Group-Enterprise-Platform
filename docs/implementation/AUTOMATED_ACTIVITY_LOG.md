@@ -8610,3 +8610,14 @@
 - `fda723985579` test(tia): update runtime broker absence assertions
 
 <!-- activity-event:push:fda72398557915d9536d46bdd78ed71226452af0 -->
+
+## 2026-12-22T19:25:04.839Z — PR #1985 synchronize: feat(tia): compose typed PostgreSQL ToolBroker into worker runtime
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: fda72398557915d9536d46bdd78ed71226452af0
+- Base: main
+- Merged: false
+- Merge commit: 7dfcc90c95a1c830f3c495fa66b4eb782d314954
+
+<!-- activity-event:pull_request:synchronize:5984540732:fda72398557915d9536d46bdd78ed71226452af0 -->

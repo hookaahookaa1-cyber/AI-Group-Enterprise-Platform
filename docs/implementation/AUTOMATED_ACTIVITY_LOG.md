@@ -1596,3 +1596,11 @@
 - Merge commit: a1d7a2f5314340fe69f9fbf4ec6e377be806511a
 
 <!-- activity-event:pull_request:synchronize:5964806709:4e813ace8ea70329c03ffa1f4453dc09e30d41fd -->
+
+## 2026-12-22T01:25:35.205Z — Push to refs/heads/test/tia-postgres-recovery-restart: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `4e813ace8ea7` test(tia): close read transaction before recovery replay
+
+<!-- activity-event:push:4e813ace8ea70329c03ffa1f4453dc09e30d41fd -->

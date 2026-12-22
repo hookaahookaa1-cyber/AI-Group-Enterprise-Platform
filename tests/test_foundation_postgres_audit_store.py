@@ -11,12 +11,15 @@ except ImportError:  # pragma: no cover
     psycopg = None
 
 from ai_group_platform.schema_migrations import SchemaMigrationVerificationError
+from ai_group_platform.postgres_schema_migrations import PostgresSchemaMigrationRunner
 from ai_group_platform.unit_of_work import PostgresRepositoryUnitOfWorkFactory
 from group_foundation.errors import DuplicateRecordError
 from group_foundation.audit_contract import (
     AppendDisposition, ExactEventDisposition, FoundationAuditEnvelopeV1,
 )
-from group_foundation.postgres_audit_store import PostgreSQLFoundationAuditStore
+from group_foundation.postgres_audit_store import (
+    PostgreSQLFoundationAuditStore, _audit_event_migrations,
+)
 from group_foundation.repository import (
     AuditAppendStatus, AuditEvent, AuditEventLookupStatus,
 )
@@ -441,6 +444,36 @@ class PostgreSQLFoundationAuditStoreTests(unittest.TestCase):
             self.assertEqual(store.append(second).disposition, AppendDisposition.CONFLICT)
         finally:
             store._typed_legacy_event_id = original
+
+    def test_new_typed_component_preserves_old_v1_history_without_reverification(self):
+        runner = PostgresSchemaMigrationRunner(self.connection)
+        runner.apply("group_foundation.audit_events", _audit_event_migrations())
+        old_history = self.connection.execute(
+            """SELECT version,name,checksum FROM ai_group_schema_migrations
+               WHERE component='group_foundation.audit_events'"""
+        ).fetchone()
+        self.assertIsNotNone(old_history)
+
+        store = PostgreSQLFoundationAuditStore(self.connection)
+        PostgreSQLFoundationAuditStore(self.connection)
+        new_history = self.connection.execute(
+            """SELECT version,name,checksum FROM ai_group_schema_migrations
+               WHERE component='group_foundation.audit_events.typed_contract'"""
+        ).fetchone()
+        old_history_after = self.connection.execute(
+            """SELECT version,name,checksum FROM ai_group_schema_migrations
+               WHERE component='group_foundation.audit_events'"""
+        ).fetchone()
+        self.assertEqual(old_history_after, old_history)
+        self.assertIsNotNone(new_history)
+        self.assertEqual(new_history[0], 1)
+        self.assertEqual(
+            14,
+            self.connection.execute(
+                """SELECT COUNT(*) FROM information_schema.columns
+                   WHERE table_schema=current_schema() AND table_name='audit_events'"""
+            ).fetchone()[0],
+        )
 
     def test_existing_ten_column_legacy_table_is_expanded_without_rewriting_rows(self):
         legacy = self.event("legacy-before-typed")

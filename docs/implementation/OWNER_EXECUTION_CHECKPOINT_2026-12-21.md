@@ -1250,3 +1250,12 @@ Statuses unchanged: W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 a
 - This is a deterministic model, not proof of real backup/restore, failover, independent administration, anchor custody, RPO/RTO or CP-24 provider drills.
 - Next: deterministic model coverage for CP-19–CP-22 and CP-24 evidence-template definition. Provider-level tests remain gated on Owner-authorized infrastructure.
 - Full PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`; EC-08 cross-domain acceptance remains open.
+
+
+## 26. EC-08 CP-19–CP-22 synthetic coverage and CP-24 evidence template
+
+- Added synthetic CP-19 omitted-history-suffix detection against the trusted anchor; CP-20 stale/unavailable/revoked trust-state fail-closed behavior; CP-22 replica/stale read-back rejection.
+- CP-21 is documented as not modeled against the current checkpoint port because it exposes no caller-owned transaction API. No API was invented; any concrete adapter must state transaction support and prove ownership semantics where supported.
+- Added a CP-24 provider drill template covering Owner authorization, provider topology, identity separation, backup/restore/failover, anchor continuity, observed RPO/RTO against pre-approved targets and evidence retention.
+- Synthetic tests/template only: no provider selected, no real provider drill, and no RPO/RTO result. Exact-head CI and merge pending.
+- Full PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`; EC-08 cross-domain acceptance remains open.

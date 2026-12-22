@@ -2445,3 +2445,14 @@
 - `496cd1839012` fix(tia): close standalone task store read transactions
 
 <!-- activity-event:push:496cd18390123de350059eb3129dcf8aa1193d5e -->
+
+## 2026-12-22T01:52:38.592Z — PR #1932 synchronize: fix(tia): compose recovery with provider usage stores
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 496cd18390123de350059eb3129dcf8aa1193d5e
+- Base: main
+- Merged: false
+- Merge commit: cc60ec8853a70430e1c3e77930d64562ae73b8ae
+
+<!-- activity-event:pull_request:synchronize:5965126037:496cd18390123de350059eb3129dcf8aa1193d5e -->

@@ -2,6 +2,7 @@ import unittest
 
 from group_foundation.audit_contract import ExactEventLookupResult, ExactEventDisposition
 
+from tia.agents.audit_witness import InMemoryTIAAuditWitnessStore
 from tia.agents.postgres_tool_broker import build_postgres_tia_tool_broker
 from tia.agents.tool_broker import ToolEffect, ToolRegistry, ToolSpec
 
@@ -65,6 +66,21 @@ class PostgreSQLTIAToolBrokerCompositionTests(unittest.TestCase):
         self.assertIs(components.broker.typed_audit_relay, components.audit_relay)
         self.assertEqual(self.foundation.calls, [])
 
+    def test_optional_tia_witness_store_is_composed_without_group_tool_types(self):
+        witness_store = InMemoryTIAAuditWitnessStore()
+        components = build_postgres_tia_tool_broker(
+            self.connection, self.registry, self.adapters,
+            capability_authorizer=self.authorizer,
+            audit_sink=self.audit,
+            foundation_append_port=self.foundation,
+            witness_store=witness_store,
+        )
+        self.assertIsNotNone(components.witness_coordinator)
+        self.assertIs(components.witness_coordinator.witness_store, witness_store)
+        self.assertIs(components.witness_coordinator.foundation, self.foundation)
+        self.assertIs(components.audit_relay.witness_coordinator, components.witness_coordinator)
+        self.assertEqual(self.foundation.calls, [])
+
     def test_composition_does_not_open_transaction_or_call_foundation(self):
         build_postgres_tia_tool_broker(
             self.connection, self.registry, self.adapters,
@@ -84,9 +100,13 @@ class PostgreSQLTIAToolBrokerCompositionTests(unittest.TestCase):
             )
 
     def test_rejects_connection_without_transaction_capability(self):
+        class ConnectionWithoutTransaction:
+            def cursor(self):
+                return object()
+
         with self.assertRaisesRegex(TypeError, "transaction-capable"):
             build_postgres_tia_tool_broker(
-                object(), self.registry, self.adapters,
+                ConnectionWithoutTransaction(), self.registry, self.adapters,
                 capability_authorizer=self.authorizer,
                 audit_sink=self.audit,
                 foundation_append_port=self.foundation,

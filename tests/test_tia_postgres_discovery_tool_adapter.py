@@ -430,6 +430,10 @@ class PostgreSQLDiscoveryCandidateToolAdapterTests(unittest.TestCase):
             [item.outcome for item in foundation.events.values()],
             ["started"],
         )
+        self.assertEqual(
+            next(iter(foundation.events.values())).policy_class_ref,
+            "D05-W1-FND061-001/WITNESS_REQUIRED/INTERNAL_WRITE",
+        )
         self.assertEqual(self.candidates.list_for_request(
             request.request_id, business_id=request.scope.business_id,
         ), ())
@@ -500,6 +504,11 @@ class PostgreSQLDiscoveryCandidateToolAdapterTests(unittest.TestCase):
                 payload["provenance_refs"] = tuple(payload["provenance_refs"])
                 events.append(FoundationAuditEnvelopeV1(**payload))
             for event in events:
+                self.assertEqual(
+                    event.policy_class_ref,
+                    "D05-W1-FND061-001/FOUNDATION_ONLY/READ_ONLY",
+                )
+                self.assertEqual(event.actor_kind, "worker")
                 self.assertEqual(
                     foundation.read_exact(event).disposition,
                     ExactEventDisposition.FOUND_MATCH,

@@ -102,7 +102,7 @@ class RestoreGuardModel:
 
 
 @dataclass(frozen=True)
-class AuthenticatedHistorySliceModel:
+class HistorySliceModel:
     """Synthetic signed-range result; completeness is checked against a trusted anchor."""
     first_sequence: int
     entries: tuple[tuple[int, str], ...]
@@ -233,7 +233,7 @@ class TIAEC08SyntheticRestoreAnchorTests(unittest.TestCase):
 
     def test_cp19_authenticated_history_omitted_suffix_is_rejected(self):
         # The reported local head looks current, but sequence 8 is omitted.
-        truncated = AuthenticatedHistorySliceModel(
+        truncated = HistorySliceModel(
             first_sequence=5,
             entries=((5, "x" * 64), (6, "y" * 64), (7, "z" * 64), (9, self.current.event_hash)),
             reported_head=self.current,

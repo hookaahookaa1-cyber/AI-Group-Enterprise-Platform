@@ -7612,3 +7612,11 @@
 - `895204dd6bf1` test(tia): cover root-signed epoch checkpoint transitions
 
 <!-- activity-event:push:895204dd6bf18bb65bfc63b72022f2feacc64048 -->
+
+## 2026-12-22T17:40:15.902Z — Push to refs/heads/feat/tia-checkpoint-epoch-transition-cas: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `07545917c84a` fix(tia): require epoch transition CAS on checkpoint store port
+
+<!-- activity-event:push:07545917c84a8578d8d14ccbb741cf64fb4cb2fb -->

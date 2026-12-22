@@ -92,7 +92,7 @@ This establishes existing test execution coverage, not exhaustive semantic parit
 ## 6. Composition and transaction ownership findings
 
 1. The SQLite `src/tia/agents/runtime.py::build_tia_agent_runtime` remains a SQLite reference composition. It is not the PostgreSQL worker factory.
-2. `src/tia/agents/postgres_runtime.py::build_postgres_tia_agent_runtime` is a bounded PostgreSQL worker composition. PR #1985 adds an optional typed EC-08 ToolBroker graph, sharing the exact Foundation agent authorizer and caller-owned connection; optional incident projection/reconciliation must share the same ToolBroker invocation ledger. The caller still owns connection/schema/process lifecycle; the runtime does not expose the managed `close()` contract required by `worker_runner.py`.
+2. `src/tia/agents/postgres_runtime.py::build_postgres_tia_agent_runtime` is a bounded PostgreSQL worker composition. PR #1985 adds an optional typed EC-08 ToolBroker graph, sharing the exact Foundation agent authorizer and caller-owned connection; optional incident projection/reconciliation must share the same ToolBroker invocation ledger. PR #1987 adds `manage_postgres_tia_agent_runtime` / `ManagedPostgreSQLTIAAgentRuntime`, which adapts this graph to `worker_runner.py` with an explicit caller-supplied cleanup callback. The callback's actual resource ownership and cleanup ordering remain the responsibility of the host factory; no connection is implicitly closed.
 3. `src/tia/postgres_runtime.py::build_postgres_tia_composition` is a separate business HTTP/API composition helper, not the Agent worker runtime.
 4. The PostgreSQL Discovery Tool Adapter has a separate destination/ToolBroker integration test path, but it does not make the legacy `FoundationRegistryToolAuditSink` conform to EC-08. That sink still lacks the approved typed append receipt and exact read-back contract.
 5. The FND-079 model-usage relay uses a separate Foundation connection and append-or-confirm recovery. It is a distinct outbox protocol; it does not establish cross-store atomicity or independent infrastructure failure domains.
@@ -192,3 +192,12 @@ This is source/test review and documentation only. It does not close #1358 or au
 - When the optional incident projection graph is also supplied, its reconciliation store must use the exact ToolBroker invocation ledger. This composes the bounded worker, typed ToolBroker and incident-recovery graph without creating a second tool-effect ledger.
 - Exact-head TIA Agent Runtime, PostgreSQL Persistence Conformance, Final Enterprise Batch Acceptance, W1 D05 AST Census, DB2-L AST Census and Project Activity Ledger succeeded.
 - Remaining: caller-owned schema/connection and managed resource-close lifecycle; live Foundation workload identity; accepted Foundation transaction/audit contract; independent durable production witness; app-role/RLS acceptance; indirect/dynamic consumer census; backup/restore and operational acceptance. No production runtime activation is authorized.
+
+
+## 11. PR #1987 — managed PostgreSQL Agent Runtime lifecycle adapter — 22 December 2026
+
+- PR #1987 merged as `22cc90657095a45a9a59a7a478c1ac4f018f24f5`.
+- `manage_postgres_tia_agent_runtime` wraps a composed PostgreSQL Agent Runtime with the exact `worker.run_once` + `close()` contract expected by `worker_runner.py`.
+- The wrapper requires an explicit caller cleanup callback, does not infer or close injected connections, supports sync/awaitable cleanup and makes repeated close idempotent.
+- Exact-head TIA Agent Runtime, PostgreSQL Persistence Conformance, Final Enterprise Batch Acceptance, W1 D05 AST Audit Producer Census, DB2-L AST Census and Project Activity Ledger succeeded.
+- This is a lifecycle interface, not proof of a production host factory. Resource creation, ownership, cleanup ordering, session revocation, connection pool shutdown and shutdown-time error handling still require a concrete managed factory and tests. Production remains gated.

@@ -22,6 +22,20 @@ from group_foundation.audit_contract import (
 
 TIA_AUDIT_WITNESS_VERSION = 1
 TIA_AUDIT_WITNESS_STREAM_ID = "tia.ec08.tool-invoke.v1"
+TIA_AUDIT_WITNESS_POLICY_CLASS_REFS = frozenset({
+    "D05-W1-FND061-001/WITNESS_REQUIRED/INTERNAL_WRITE",
+    "D05-W1-FND061-001/WITNESS_REQUIRED/EXTERNAL_SIDE_EFFECT",
+})
+TIA_AUDIT_WITNESS_OUTCOMES = frozenset({
+    "not_executed_destination_fence_unavailable",
+    "not_executed_fence_unavailable",
+    "not_executed_stale_lease",
+    "idempotent_replay",
+    "started",
+    "not_executed_before_provider",
+    "outcome_unknown",
+    "completed",
+})
 TIA_AUDIT_WITNESS_GENESIS_HASH = "0" * 64
 _WITNESS_DOMAIN = b"tia-ec08-independent-witness:v1"
 
@@ -228,11 +242,17 @@ class TIAAuditWitnessCoordinator:
 
     @staticmethod
     def _require_witness_policy(envelope: FoundationAuditEnvelopeV1) -> None:
-        if not (
-            isinstance(envelope.policy_class_ref, str)
-            and "/WITNESS_REQUIRED/" in envelope.policy_class_ref
+        if (
+            envelope.source_system != "tia.tool_broker"
+            or envelope.producer_event_name != "tia.tool.invoke"
+            or envelope.policy_class_ref not in TIA_AUDIT_WITNESS_POLICY_CLASS_REFS
+            or envelope.outcome not in TIA_AUDIT_WITNESS_OUTCOMES
+            or envelope.actor_kind != "worker"
         ):
-            raise ValueError("TIA witness coordinator accepts only D05 WITNESS_REQUIRED events")
+            raise ValueError(
+                "TIA witness coordinator accepts only exact D05 worker-attributed "
+                "tia.tool.invoke WITNESS_REQUIRED events"
+            )
 
     def _validate_intent(
         self, envelope: FoundationAuditEnvelopeV1, intent: TIAAuditWitnessIntent,

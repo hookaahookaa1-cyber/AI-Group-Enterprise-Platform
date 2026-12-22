@@ -5422,3 +5422,11 @@
 - `c3c02e88131c` fix(tia): fail closed when D05 requires independent witness
 
 <!-- activity-event:push:c3c02e88131cd3afbeac76a6bd25e952dec9be7e -->
+
+## 2026-12-22T09:13:51.703Z — Push to refs/heads/feat/tia-d05-effect-witness-gate: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `831efe5ab4e7` test(tia): cover D05 actor and effect policy references
+
+<!-- activity-event:push:831efe5ab4e705b3f477a2a861dc05eb2d57ad45 -->

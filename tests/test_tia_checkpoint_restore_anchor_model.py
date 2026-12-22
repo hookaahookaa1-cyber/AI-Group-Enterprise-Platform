@@ -65,6 +65,8 @@ class MonotonicAnchorModel:
         with self._lock:
             if snapshot.generation < self._head.generation:
                 raise AnchorRollbackRejected("independent anchor generation cannot be rolled back")
+            if snapshot.generation == self._head.generation and snapshot != self._head:
+                raise AnchorRollbackRejected("anchor content cannot be rewritten at the same generation")
             self._head = snapshot
 
 
@@ -137,9 +139,16 @@ class TIAEC08SyntheticRestoreAnchorTests(unittest.TestCase):
         with self.assertRaises(RestoreUnknown):
             self.guard.reconcile()
 
-    def test_cp23_anchor_restore_credential_cannot_lower_generation(self):
+    def test_cp23_anchor_restore_credential_cannot_lower_or_rewrite_generation(self):
         with self.assertRaises(AnchorRollbackRejected):
             self.anchor.restore_snapshot(self.old)
+        same_generation_fork = Head(
+            self.current.scope_ref, self.current.stream_id, self.current.epoch,
+            "TIA-CHK-ADMIN-REWRITE", self.current.sequence,
+            "f" * 64, self.current.generation,
+        )
+        with self.assertRaises(AnchorRollbackRejected):
+            self.anchor.restore_snapshot(same_generation_fork)
         self.assertEqual(self.anchor.read(), self.current)
 
     def test_anchor_generation_cas_has_one_winner_under_competing_successors(self):

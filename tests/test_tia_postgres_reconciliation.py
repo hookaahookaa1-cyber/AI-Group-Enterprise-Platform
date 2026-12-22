@@ -666,6 +666,9 @@ class PostgreSQLTIAReconciliationTests(unittest.TestCase):
                 ("TASK-A", "tool-contract-v1", "attempt-A"),
             )
             self.assertEqual(cur.fetchone(), ("outcome_unknown", 1))
+        # psycopg starts an implicit read transaction for the SELECT above.
+        # Close it before the inbox adapter opens its own transaction on replay.
+        self.connection.commit()
 
         third_report = asyncio.run(restarted_worker.run_once(scope=self.scope))
         self.assertEqual(third_report.projected_case_ids, ())

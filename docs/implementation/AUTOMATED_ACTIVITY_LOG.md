@@ -6502,3 +6502,14 @@
 - `91cd14ae2dac` docs(tia): update handover for exact witness policy closure
 
 <!-- activity-event:push:91cd14ae2dac770f8cf23c567a7eaa8a3ad7f5e8 -->
+
+## 2026-12-22T14:32:25.888Z — PR #1965 opened: docs(tia): record exact D05 witness policy enforcement
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 91cd14ae2dac770f8cf23c567a7eaa8a3ad7f5e8
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5978417876:91cd14ae2dac770f8cf23c567a7eaa8a3ad7f5e8 -->

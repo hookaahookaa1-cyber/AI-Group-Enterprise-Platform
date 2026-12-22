@@ -8360,3 +8360,14 @@
 - `851253d09c82` docs(tia): reconcile owner checkpoint with current EC-08 runtime work
 
 <!-- activity-event:push:851253d09c82c48f1138ff94e2d26ce967973d28 -->
+
+## 2026-12-22T19:17:38.782Z — PR #1983 synchronize: test(tia): cover EC-08 CP-19 to CP-22 failure models
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 851253d09c82c48f1138ff94e2d26ce967973d28
+- Base: main
+- Merged: false
+- Merge commit: 4bd51b4219e0205fb0f38375632e660f21339e71
+
+<!-- activity-event:pull_request:synchronize:5984245525:851253d09c82c48f1138ff94e2d26ce967973d28 -->

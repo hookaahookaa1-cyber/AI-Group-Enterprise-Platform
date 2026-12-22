@@ -355,6 +355,77 @@ class PostgreSQLRuntimeCompositionTests(unittest.TestCase):
         self.assertIs(components.scope_provider.workforce_port, workforce)
         self.assertEqual(runtime.activation_status, "NON_ACTIVATABLE")
 
+    def test_composes_worker_toolbroker_and_incident_recovery_on_one_effect_ledger(self):
+        connection, store, model_ledger, model_guard, profiles, workforce, executor = build_dependencies()
+        foundation = FakeFoundationAuthorization()
+        credentials = FakeCredentials()
+        authorizer = FoundationAgentCapabilityAuthorizer(
+            foundation, credential_provider=credentials,
+        )
+
+        class AuditSink:
+            async def record_attempt(self, **event):
+                raise AssertionError("audit sink runs only during tool invocation")
+
+        class FoundationAppendPort:
+            def append(self, envelope, *, transaction_ref=None):
+                raise AssertionError("Foundation append runs only during relay execution")
+
+            def read_exact(self, envelope):
+                raise AssertionError("Foundation read-back runs only during relay execution")
+
+        broker_components = build_postgres_tia_tool_broker(
+            connection,
+            ToolRegistry((ToolSpec(
+                "tool.search", "approved_source.search", "SearchRequest", "SearchResult",
+                effect=ToolEffect.READ_ONLY,
+            ),)),
+            {"tool.search": object()},
+            capability_authorizer=authorizer,
+            audit_sink=AuditSink(),
+            foundation_append_port=FoundationAppendPort(),
+        )
+        incident_registry = PostgreSQLIncidentRegistry(connection)
+        notification_inbox = PostgreSQLInternalNotificationInbox(connection)
+        projector = FakeProjector(incident_registry, notification_inbox, workforce)
+        incident_components = build_postgres_tia_incident_projection_components(
+            connection,
+            task_store=store,
+            model_invocation_ledger=model_ledger,
+            model_usage_guard=model_guard,
+            tool_invocation_ledger=broker_components.invocation_ledger,
+            provider_usage_guard=connection.provider_usage_guard,
+            foundation_workforce_port=workforce,
+            foundation_authorization=foundation,
+            credential_provider=credentials,
+            incident_registry=incident_registry,
+            notification_inbox=notification_inbox,
+            projector=projector,
+            worker_role_id="tia.agent.orchestrator",
+        )
+        runtime = build_postgres_tia_agent_runtime(
+            connection,
+            store=store,
+            foundation_authorization=foundation,
+            credential_provider=credentials,
+            executor=executor,
+            model_invocation_ledger=model_ledger,
+            model_usage_guard=model_guard,
+            capability_repository=profiles,
+            foundation_workforce_port=workforce,
+            foundation_agent_authorizer=authorizer,
+            tool_broker_components=broker_components,
+            incident_projection_components=incident_components,
+        )
+        self.assertIs(runtime.worker.store, store)
+        self.assertIs(runtime.worker.incident_projection_recovery_runner, incident_components.runner)
+        self.assertIs(runtime.tool_broker, broker_components.broker)
+        self.assertIs(incident_components.tool_invocation_ledger, broker_components.invocation_ledger)
+        self.assertIs(incident_components.reconciliation_store.invocation_ledger,
+                      broker_components.invocation_ledger)
+        self.assertIs(runtime.tool_broker.capability_authorizer, runtime.authorizer)
+        self.assertEqual(runtime.activation_status, "NON_ACTIVATABLE")
+
     def test_rejects_model_usage_guard_for_provider_reconciliation(self):
         connection, store, ledger, guard, profiles, workforce, executor = build_dependencies()
         incident_registry = PostgreSQLIncidentRegistry(connection)

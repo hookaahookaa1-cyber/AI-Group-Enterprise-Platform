@@ -5,13 +5,17 @@ are never placed in task envelopes, prompts, logs or persisted task records.
 """
 from __future__ import annotations
 
+from datetime import datetime, timezone
 from typing import Mapping, Protocol
 
 from group_foundation.errors import AccessDeniedError, RecordNotFoundError
 from group_foundation.trusted_identity import AuthenticationError, TrustedRequestContext
 from .catalog import AgentRoleSpec
 from .contracts import AgentTaskEnvelope
-from .execution import AgentExecutionContext, AgentExecutionDenied, AgentWorkerIdentityDenied
+from .execution import (
+    AgentActorProvenance, AgentAuthorizationResult, AgentExecutionContext,
+    AgentExecutionDenied, AgentWorkerIdentityDenied,
+)
 
 
 class AgentWorkloadCredentialProvider(Protocol):
@@ -91,6 +95,27 @@ class FoundationAgentCapabilityAuthorizer:
         )
         return frozenset(task.requested_capabilities)
 
+    async def authorize_for_worker_with_provenance(
+        self, task: AgentTaskEnvelope, role: AgentRoleSpec, worker_id: str,
+    ) -> AgentAuthorizationResult:
+        """Return exact Foundation-authenticated worker, principal, role and scope facts."""
+        policy = task.execution_policy
+        if policy is None:
+            raise AgentExecutionDenied("Worker-specific authorization requires an immutable task policy")
+        if worker_id not in (policy.primary_worker_id, *policy.allowed_alternate_worker_ids):
+            raise AgentWorkerIdentityDenied("Worker identity is outside the approved task candidate policy")
+        if role.role_id not in policy.allowed_role_ids or task.role_id != role.role_id:
+            raise AgentExecutionDenied("Worker role is outside the approved task role policy")
+        actor_provenance = await self._authorize_capabilities(
+            task, role, task.requested_capabilities, worker_id=worker_id,
+            capture_actor_provenance=True,
+        )
+        if actor_provenance is None:
+            raise AgentWorkerIdentityDenied("Foundation did not return typed worker actor provenance")
+        return AgentAuthorizationResult(
+            frozenset(task.requested_capabilities), actor_provenance,
+        )
+
     async def authorize_tool(
         self, context: AgentExecutionContext, capability: str,
     ) -> None:
@@ -111,8 +136,10 @@ class FoundationAgentCapabilityAuthorizer:
     async def _authorize_capabilities(
         self, task: AgentTaskEnvelope, role: AgentRoleSpec,
         capabilities: tuple[str, ...], *, worker_id: str | None = None,
-    ) -> None:
+        capture_actor_provenance: bool = False,
+    ) -> AgentActorProvenance | None:
         context = None
+        actor_provenance = None
         try:
             try:
                 if worker_id is None:
@@ -131,6 +158,32 @@ class FoundationAgentCapabilityAuthorizer:
                 )
                 if worker_id is not None and context.principal.employee_id != worker_id:
                     raise AgentWorkerIdentityDenied("Authenticated workload identity does not match the claimed worker")
+                if capture_actor_provenance:
+                    principal = getattr(context, "principal", None)
+                    principal_id = getattr(principal, "identity_id", None)
+                    principal_type = getattr(principal, "principal_type", None)
+                    employee_id = getattr(principal, "employee_id", None)
+                    if not all(
+                        isinstance(value, str) and value.strip()
+                        for value in (principal_id, principal_type, employee_id)
+                    ):
+                        raise AgentWorkerIdentityDenied(
+                            "Foundation did not provide complete typed principal/employee provenance"
+                        )
+                    try:
+                        actor_provenance = AgentActorProvenance(
+                            principal_id=principal_id,
+                            principal_type=principal_type,
+                            employee_id=employee_id,
+                            worker_id=worker_id,
+                            role_id=role.role_id,
+                            scope=task.scope,
+                            authenticated_at=datetime.now(timezone.utc),
+                        )
+                    except (TypeError, ValueError) as exc:
+                        raise AgentWorkerIdentityDenied(
+                            "Foundation actor provenance did not match the exact worker context"
+                        ) from exc
             except AgentExecutionDenied:
                 raise
             except (AuthenticationError, AccessDeniedError, RecordNotFoundError, ValueError, KeyError) as exc:
@@ -162,6 +215,7 @@ class FoundationAgentCapabilityAuthorizer:
                     raise AgentExecutionDenied(
                         "Foundation could not close the temporary workload authorization session",
                     ) from exc
+        return actor_provenance
 
 
 class FoundationModelUsageActorResolver:

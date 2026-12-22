@@ -321,8 +321,12 @@ class TIAAuditWitnessHistoryVerifier:
         ordered = tuple(sorted(records, key=lambda item: item.sequence if isinstance(item, TIAAuditWitnessIntent) else -1))
         committed = tuple(item for item in ordered if isinstance(item, TIAAuditWitnessIntent) and item.state == "COMMITTED")
         prepared = tuple(item for item in ordered if isinstance(item, TIAAuditWitnessIntent) and item.state == "PREPARED")
-        if len(committed) != sequence or len(prepared) > 1:
-            raise TIAAuditWitnessConflict("TIA witness enumeration is incomplete or has multiple unresolved intents")
+        if (
+            len(committed) != sequence or len(prepared) > 1
+            or len(ordered) != len(committed) + len(prepared)
+            or len({item.event_id for item in ordered if isinstance(item, TIAAuditWitnessIntent)}) != len(ordered)
+        ):
+            raise TIAAuditWitnessConflict("TIA witness enumeration is incomplete, duplicated or has multiple unresolved intents")
         previous = TIA_AUDIT_WITNESS_GENESIS_HASH
         for expected_sequence, item in enumerate(committed, start=1):
             self._validate_record(

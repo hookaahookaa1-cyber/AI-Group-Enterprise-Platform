@@ -6427,3 +6427,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:51082766878:1:success -->
+
+## 2026-12-22T14:31:25.195Z — PR #1964 closed: fix(tia): enforce exact D05 policy in witness coordinator
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 884c9b0eacf4401e43a3bfcc2a7924c615806153
+- Base: main
+- Merged: true
+- Merge commit: 86a7caf35c3b8643d1a62bc41b730da8ee6a90ac
+
+<!-- activity-event:pull_request:closed:5978345353:884c9b0eacf4401e43a3bfcc2a7924c615806153 -->

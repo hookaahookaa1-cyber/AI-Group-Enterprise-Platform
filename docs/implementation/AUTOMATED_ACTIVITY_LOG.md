@@ -7353,3 +7353,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:51101235163:1:success -->
+
+## 2026-12-22T15:52:46.141Z — PR #1974 closed: fix(tia): verify signed history inside checkpoint coordinator
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: abbb3f497db842a55ec9d3aa2a3bfc117660702c
+- Base: main
+- Merged: true
+- Merge commit: 9f9eb1c6fdd6953edec60306a4baaab3cd030236
+
+<!-- activity-event:pull_request:closed:5980155987:abbb3f497db842a55ec9d3aa2a3bfc117660702c -->

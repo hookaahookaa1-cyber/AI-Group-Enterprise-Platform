@@ -130,7 +130,7 @@ Implementation: `src/tia/agents/audit_witness_proof.py`. It accepts injected Ed2
 This is a delegated technical choice for reference conformance, not a production trust-root or signing-key custody decision. No root key, delegated signing key, KMS/HSM, provider, external service, key rotation authority, deployment or production witness is selected. Authenticated manifests/receipts, independently trusted checkpoint custody and anti-rollback remain to be implemented and tested.
 
 
-## 10. Signed history manifest/page/final-receipt reference verifier — implementation in progress
+## 10. Signed history manifest/page/final-receipt reference verifier — merged in PR #1969
 
 `src/tia/agents/audit_witness_history.py` introduces TIA-owned manifest, page, committed-entry, trusted-start-checkpoint, final-receipt and verified-history records.
 
@@ -142,3 +142,6 @@ The verifier requires the caller to supply:
 It verifies the Ed25519 manifest signature; exact starting-checkpoint binding; fixed JCS/SHA-256/Ed25519 profile; page count/order/unique IDs/cursor continuity; page digest chain and signed terminal root; exact scope/epoch/manifest binding; contiguous event sequence and previous-hash linkage; unique event and intent IDs; and final head/count agreement. Final receipts are separately verified for signature and exact intent/event/scope/stream/epoch/sequence/hash/manifest/checkpoint binding.
 
 The verifier's `authenticated` and `completeness_attested` flags mean the supplied signed manifest and all its declared pages verify relative to the caller-supplied trusted starting checkpoint. They do **not** establish that the signing key is independently trustworthy, that the provider's signed manifest is truthful about retained storage, or that the checkpoint itself is anti-rollback protected. The result keeps `anti_rollback_protected=false`. Root delegation/revocation, monotonic checkpoint CAS, provider snapshot/durability, independent storage/admin custody and restore/failover remain separate gates.
+
+
+PR #1969 merged as `fc493b6265569b2bb635374658360a9085dceb4e`. Exact-head validation passed 329 TIA Agent Runtime tests, Final Enterprise Batch Acceptance, W1 D05 AST Census, DB2-L AST Census and Project Activity Ledger. The verifier accepts only caller-resolved public keys and exact caller-supplied trusted starting checkpoints; it does not implement root delegation or checkpoint persistence.

@@ -477,6 +477,7 @@ class PostgreSQLFoundationAuditStoreTests(unittest.TestCase):
                WHERE component='group_foundation.audit_events'"""
         ).fetchone()
         self.assertIsNotNone(old_history)
+        self.connection.commit()
 
         store = PostgreSQLFoundationAuditStore(self.connection)
         PostgreSQLFoundationAuditStore(self.connection)
@@ -524,6 +525,7 @@ class PostgreSQLFoundationAuditStoreTests(unittest.TestCase):
             (legacy.event_id,),
         ).fetchone()
         self.assertEqual(row, (legacy.event_id, legacy.reason, None))
+        self.connection.commit()
         self.assertEqual(store.append(self.envelope()).disposition, AppendDisposition.COMMITTED)
 
     def test_unit_of_work_commits_and_rolls_back_audit_with_other_participant(self):

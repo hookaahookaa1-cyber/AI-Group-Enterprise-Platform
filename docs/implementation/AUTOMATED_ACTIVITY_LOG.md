@@ -2246,3 +2246,14 @@
 - `081581e1c505` test(w1): account for TIA recovery integration fixtures
 
 <!-- activity-event:push:081581e1c505970efb727512b9389973599147af -->
+
+## 2026-12-22T01:45:16.278Z — PR #1932 synchronize: fix(tia): compose recovery with provider usage stores
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 081581e1c505970efb727512b9389973599147af
+- Base: main
+- Merged: false
+- Merge commit: a795f0c919c503ffd8fb08ead8cf11ef74779ba6
+
+<!-- activity-event:pull_request:synchronize:5965126037:081581e1c505970efb727512b9389973599147af -->

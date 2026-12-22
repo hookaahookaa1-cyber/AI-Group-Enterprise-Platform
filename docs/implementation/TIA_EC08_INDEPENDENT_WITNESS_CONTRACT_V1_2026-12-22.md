@@ -174,3 +174,16 @@ PR #1971 merged as `8f7e86a9dbea6fc68a8dc888400b4e3d4d5336d0`; exact-head CI pas
 
 
 PR #1974 merged as `9f9eb1c6fdd6953edec60306a4baaab3cd030236`. The checkpoint coordinator now verifies the signed history manifest/pages itself using a separately delegated `tia-ec08-history-signing` key, then verifies the checkpoint candidate with a distinct `tia-ec08-checkpoint-signing` key. It no longer accepts a caller-constructed verified-history result as evidence. Exact-head validation passed 347 TIA Agent Runtime tests, Final Enterprise Batch Acceptance, W1 D05 AST Census, DB2-L AST Census and Project Activity Ledger.
+
+
+## 13. Checkpoint key identity and read-back UNKNOWN hardening — PR #1976
+
+PR #1976 merged as `447ac590e96dcc29b3790ba987c50c430b0b0904`.
+
+- The checkpoint attestation's `signing_key_id` must equal the key ID derived from the exact root-delegated public key used to verify its Ed25519 signature. A correctly signed body carrying a mismatched key identifier is rejected.
+- If the store accepts/possibly accepts CAS but the subsequent exact trusted-head read-back is unavailable, the coordinator raises typed `TIAWitnessCheckpointUnavailable`. The outcome is not downgraded to a generic exception or success.
+- Added regression tests for delegated key-ID mismatch and post-CAS read-back failure.
+
+Exact-head CI passed 349 TIA Agent Runtime tests, TIA DB2-L AST Census, W1 D05 AST Census, Final Enterprise Batch Acceptance and Project Activity Ledger.
+
+These remain reference-contract tests. A durable independent checkpoint provider, production root custody and anti-rollback failure-domain proof remain absent.

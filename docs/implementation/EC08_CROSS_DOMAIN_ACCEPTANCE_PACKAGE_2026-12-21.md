@@ -304,3 +304,12 @@ PR #1946 merged as `bb884f6a72a85b87111dd6e1015848a6786d839a`.
 - The checkpoint coordinator no longer trusts a caller-constructible `VerifiedTIAWitnessHistory` object. It receives the signed manifest/pages, resolves the TIA history-signing key through the exact root-signed delegation and verifies the complete proof itself against the exact expected checkpoint before verifying the separately delegated checkpoint-signing candidate.
 - Added tests for tampered/missing history, exact signing purpose, stale CAS, rollback and same-sequence fork. Exact-head CI passed 347 TIA Agent Runtime tests, Final Enterprise Batch Acceptance, W1 D05 AST Census, DB2-L AST Census and Project Activity Ledger.
 - This closes a reference API trust gap only. Production root custody and independent durable checkpoint store remain open.
+
+
+## 21. Checkpoint identity/read-back hardening — 22 December 2026
+
+- PR #1976 merged as `447ac590e96dcc29b3790ba987c50c430b0b0904`.
+- Enforces equality between attested checkpoint `signing_key_id` and the identifier derived from the exact delegated verification key.
+- Post-CAS read-back outage is surfaced as typed checkpoint UNKNOWN/unavailable, not as a generic exception.
+- Exact-head CI passed 349 TIA Agent Runtime tests, TIA DB2-L AST Census, W1 D05 AST Census, Final Enterprise Batch Acceptance and Project Activity Ledger.
+- This does not supply a production checkpoint provider or independent anti-rollback custody.

@@ -1736,3 +1736,12 @@ Latest verified code baseline remains PR #1932 merge `560e4418d048f5dcf3562367fa
 - It then verifies the checkpoint candidate with a separate `tia-ec08-checkpoint-signing` delegation before CAS.
 - Exact-head validation passed 347 TIA Agent Runtime tests, Final Enterprise Batch Acceptance, W1 D05 AST Census, DB2-L AST Census and Project Activity Ledger.
 - No production key custody, independent checkpoint store, durable CAS or anti-rollback authority is implemented.
+
+
+## 94. EC-08 checkpoint key identity and UNKNOWN read-back — PR #1976
+
+- PR #1976 merged as `447ac590e96dcc29b3790ba987c50c430b0b0904`.
+- Checkpoint `signing_key_id` is now compared to the ID derived from the exact delegated public key that verifies the signature.
+- Exact read-back failure after CAS becomes typed `TIAWitnessCheckpointUnavailable`, preserving UNKNOWN semantics.
+- Exact-head CI: 349 TIA Agent Runtime tests; TIA DB2-L AST Census; W1 D05 AST Census; Final Enterprise Batch Acceptance; Project Activity Ledger — all passed.
+- Production checkpoint storage, independent anti-rollback domain and root-key custody remain unimplemented.

@@ -2908,3 +2908,11 @@
 - `71188d37d998` docs(d02): map EC-08 immutable audit envelope fields
 
 <!-- activity-event:push:71188d37d99851b75b94f21beebe64a3a16e4495 -->
+
+## 2026-12-22T02:08:33.417Z — Push to refs/heads/docs/d02-ec08-envelope-projection: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `8ac588b76f89` docs(ec08): add immutable envelope projection candidate
+
+<!-- activity-event:push:8ac588b76f8995776632e99705c717961eaa06fd -->

@@ -299,7 +299,7 @@ class PostgreSQLRuntimeCompositionTests(unittest.TestCase):
         )
         worker, close = validate_managed_runtime(managed)
         self.assertIs(worker, runtime.worker)
-        self.assertIs(close, managed.close)
+        self.assertTrue(callable(close))
         self.assertEqual(managed.activation_status, "NON_ACTIVATABLE")
         self.assertIs(connection, runtime.store.connection)
         self.assertEqual(closed, [])

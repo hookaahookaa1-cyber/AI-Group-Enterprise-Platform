@@ -106,3 +106,15 @@ Target: one implementation of `FoundationAuditAppendPort` against the authoritat
 This package makes no new D01/D04/D05/Foundation/Architecture/Security decision. It selects no event-ID algorithm/preimage, schema, API mapping, field bounds, retention, legal hold, operator authority, SLA, queue, witness bridge, provider, credentials, paid usage, external transfer, deployment, activation or production readiness. It does not authorize adapter coding before acceptance.
 
 **Current state:** D02 selected; source map merged; D04/D05 conditional dispositions exist; D01 operational acceptance and Foundation/Architecture-Security PostgreSQL acceptance remain open. No end-to-end typed PostgreSQL ToolBroker audit path is implemented or proven.
+
+
+## 7. Owner operational decision brief — 22 December 2026
+
+PR #1934 merged as `037a54427b2093e15c28279ecdff21736d522531` and added `D01_EC08_OWNER_OPERATIONAL_DECISION_BRIEF_2026-12-22.md`.
+
+The brief recommends a temporary Owner-only fail-closed operating model because no staffed D01 queue, on-call route or external alert transport is established. It does not appoint a new employee, create a queue, invent an SLA or claim independent D01 acceptance. The Owner is asked to decide:
+1. temporary Owner-only manual case ownership versus naming a staffed operator/queue; and
+2. cached READ_ONLY replay Option A (fresh authorization, cached result only, distinct observation, no provider re-entry, prior terminal append remains UNKNOWN) versus Option B (hold the cached result until exact resolution of the prior terminal append).
+
+This remains an Owner decision request, not a D01 disposition or cross-domain acceptance. Until answered, UNKNOWN remains open, runtime behavior remains unchanged, and the Foundation/Architecture-Security PostgreSQL API/receipt/read-back/completeness/transaction/failure-domain gates remain blocking. PR #1932's PostgreSQL incident-projection worker-loop proof is a separate internal recovery boundary and does not close EC-08 typed audit.
+

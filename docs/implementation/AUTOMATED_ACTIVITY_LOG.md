@@ -1536,3 +1536,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:50943800194:1:cancelled -->
+
+## 2026-12-22T01:21:57.195Z — Push to refs/heads/test/tia-postgres-recovery-restart: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `560bafc73c09` chore(ci): keep PostgreSQL recovery test in PostgreSQL conformance workflow
+
+<!-- activity-event:push:560bafc73c0940d50db4e2e880c77c545e209b34 -->

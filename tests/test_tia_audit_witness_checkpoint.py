@@ -25,6 +25,7 @@ from tia.agents.audit_witness_checkpoint import (
     TIAWitnessCheckpointAttestation,
     TIAWitnessCheckpointConflict,
     TIAWitnessCheckpointCoordinator,
+    TIAWitnessCheckpointUnavailable,
 )
 
 
@@ -188,6 +189,34 @@ class TIAWitnessCheckpointCoordinatorTests(unittest.TestCase):
             with self.subTest(changes=changes):
                 with self.assertRaises(TIAWitnessCheckpointConflict):
                     self.advance(candidate=self.signed_candidate(**changes))
+
+    def test_checkpoint_signing_key_id_must_match_resolved_delegated_key(self):
+        candidate = self.signed_candidate(signing_key_id="TIA-KEY-NOT-THE-VERIFIER")
+        with self.assertRaises(TIAWitnessCheckpointConflict):
+            self.advance(candidate=candidate)
+
+    def test_post_cas_readback_failure_is_reported_as_unknown(self):
+        class ReadbackFailureStore:
+            def __init__(self, inner):
+                self.inner = inner
+                self.reads = 0
+
+            def read_checkpoint(self, scope_ref, stream_id):
+                self.reads += 1
+                if self.reads == 2:
+                    raise ConnectionError("read-after-write unavailable")
+                return self.inner.read_checkpoint(scope_ref, stream_id)
+
+            def advance_checkpoint(self, *, expected, candidate):
+                return self.inner.advance_checkpoint(expected=expected, candidate=candidate)
+
+        store = ReadbackFailureStore(self.store)
+        coordinator = TIAWitnessCheckpointCoordinator(
+            store, self.root_public, expected_root_key_id=self.root_id,
+            delegations=self.delegations,
+        )
+        with self.assertRaisesRegex(TIAWitnessCheckpointUnavailable, "exact read-back is unavailable"):
+            coordinator.advance(self.expected, self.candidate, self.manifest, self.pages)
 
     def test_invalid_checkpoint_signature_is_rejected(self):
         with self.assertRaises(TIAWitnessCheckpointConflict):

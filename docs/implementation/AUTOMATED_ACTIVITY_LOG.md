@@ -2415,3 +2415,14 @@
 - `980cc1f1415f` test(tia): preserve composed recovery dependency identities
 
 <!-- activity-event:push:980cc1f1415f70ef7f125250fc9c04b172a92d1f -->
+
+## 2026-12-22T01:50:55.481Z — PR #1932 synchronize: fix(tia): compose recovery with provider usage stores
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 980cc1f1415f70ef7f125250fc9c04b172a92d1f
+- Base: main
+- Merged: false
+- Merge commit: 52278d41252e94422016d3b127746c5f69917fac
+
+<!-- activity-event:pull_request:synchronize:5965126037:980cc1f1415f70ef7f125250fc9c04b172a92d1f -->

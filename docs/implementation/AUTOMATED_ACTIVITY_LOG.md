@@ -2377,3 +2377,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:50947828618:1:success -->
+
+## 2026-12-22T01:49:01.223Z — Push to refs/heads/fix/tia-postgres-recovery-store-dependencies: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a8721d180679` test(tia): surface composed recovery authorization failures
+
+<!-- activity-event:push:a8721d18067913dfe9ae44eb295eda4133eb0726 -->

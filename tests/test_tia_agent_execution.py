@@ -167,6 +167,16 @@ class AgentExecutionBoundaryTests(unittest.TestCase):
                 fencing_generation=1,
             ))
 
+    def test_role_only_execution_does_not_claim_typed_worker_actor_provenance(self):
+        task = self._task()
+        executor = FakeExecutor()
+        asyncio.run(AgentExecutionService().execute(
+            task, authorizer=FakeAuthorizer(task.requested_capabilities),
+            executor=executor,
+        ))
+        self.assertIsNone(executor.context.actor_provenance)
+        self.assertFalse(executor.context.worker_identity_verified)
+
     def test_policy_bound_execution_requires_primary_worker_and_attempt_identity(self):
         policy = AgentExecutionPolicy(
             policy_version="v1", primary_worker_id="EMP-PRIMARY",

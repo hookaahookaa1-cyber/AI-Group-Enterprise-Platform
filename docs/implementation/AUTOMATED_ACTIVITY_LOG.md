@@ -1413,3 +1413,11 @@
 - `8a3747cfc241` test(tia): assert recovery never replays provider invocation
 
 <!-- activity-event:push:8a3747cfc2419abf8867be242abd70bd97cf3235 -->
+
+## 2026-12-22T01:21:08.525Z — Push to refs/heads/test/tia-postgres-recovery-restart: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `0ce3f9f6f0e1` ci(tia): run PostgreSQL reconciliation recovery tests
+
+<!-- activity-event:push:0ce3f9f6f0e1d8588136e2c0b8ef3843ab416772 -->

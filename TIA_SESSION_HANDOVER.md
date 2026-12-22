@@ -1766,3 +1766,14 @@ Latest verified code baseline remains PR #1932 merge `560e4418d048f5dcf3562367fa
 - Documentation-only. No provider, database, credentials, key custody, external service, spend, runtime, deployment or production activation was selected or changed.
 - Exact merge-commit workflow lookup returned no push workflow runs; no tests or CI pass are claimed for this documentation-only commit.
 - Next safe work: implement reusable deterministic provider conformance/fault harness against the existing provider-neutral checkpoint port. Run provider-level CP-01–CP-24 only after an authorized concrete provider exists. Full PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`.
+
+
+## 97. EC-08 checkpoint fault harness merged — PR #1981
+
+- PR #1981 merged as `767bde469a0d8cf3ea9cea73eafc0880ce3288f7`.
+- Added deterministic fault injection for checkpoint/epoch CAS: lost acknowledgement after commit, failure before commit, unavailable read, concurrent competing successors, and same-identity changed-content conflict.
+- Added explicit epoch-transition lost-ack recovery and pre-commit failure tests; removed an unused duplicate harness module.
+- Fixed CI discovery: `tests/test_tia_checkpoint_fault_harness.py` is now explicitly included in `.github/workflows/tia-agent-tests.yml` paths and unittest invocation.
+- Exact PR-head validation on commit `9a36de468ec18c89abe5dfaecd4634202c52949b`: TIA Agent Runtime **361 tests passed**; Final Enterprise Batch Acceptance **SUCCESS**; TIA DB2-L AST Census **SUCCESS**; Project Activity Ledger **SUCCESS**.
+- These are deterministic reference-store/harness tests only. They do not prove durable provider storage, independent monotonic anchor, restore/failover safety, or anti-rollback.
+- Next safe work: build a separately labeled synthetic restore/anchor fault model and map its assertions to CP-14–CP-18/CP-23/CP-24. Actual provider-level drills remain gated on Owner-authorized provider selection and credentials. Full PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`; EC-08 cross-domain acceptance remains open.

@@ -1,7 +1,7 @@
 # D02 EC-08 — TIA Independent Witness Bridge Owner Decision
 
 **Date:** 2026-12-22  
-**Status:** Owner decision requested — technical design boundary only  
+**Status:** OPTION B ACCEPTED BY OWNER / TIA CONTRACT IMPLEMENTED AND MERGED / PRODUCTION WITNESS ADAPTER NOT SELECTED  
 **Related:** D05-W1-FND061-001; D02 EC-08 typed envelope projection; D04 Option A provenance; EC-08 cross-domain acceptance package; Group Tool EC-10 witness contracts.
 
 ## 1. Current implemented boundary

@@ -6886,3 +6886,11 @@
 - `ff468147275c` fix(tia): reject repeated history page identities and cursors
 
 <!-- activity-event:push:ff468147275c242653ea8000b2ae0cb7e611f34c -->
+
+## 2026-12-22T15:35:14.344Z — Push to refs/heads/feat/tia-signed-witness-history-manifests: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `53f14d030252` ci(tia): run signed witness history conformance tests
+
+<!-- activity-event:push:53f14d030252c4f519d07c2ce75022afd83122dc -->

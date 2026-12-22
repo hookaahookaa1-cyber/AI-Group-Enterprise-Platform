@@ -2819,3 +2819,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:docs/d02-ec08-source-transition-identity:0b2e90a71d54c922a25e4cac00920d1cb29bcc75 -->
+
+## 2026-12-22T02:05:19.794Z — Push to refs/heads/docs/d02-ec08-source-transition-identity: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `dc02ce5bc98d` docs(d02): define EC-08 durable source transition identity
+
+<!-- activity-event:push:dc02ce5bc98d32e1a8dd292a87352c97942aede7 -->

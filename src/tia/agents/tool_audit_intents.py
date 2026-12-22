@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from datetime import datetime, timezone
+import json
 import re
 from uuid import uuid4
 
@@ -14,7 +15,7 @@ from .postgres_tool_audit_outbox import (
 )
 
 
-_REFERENCE_VALUE = re.compile(r"^[A-Za-z0-9._~/-]{1,128}$")
+_REFERENCE_VALUE = re.compile(r"^[A-Za-z0-9._~|/-]{1,128}$")
 _REFERENCE_LIMIT = 8
 _REFERENCE_TOTAL_BYTES = 1024
 
@@ -137,7 +138,7 @@ def build_tia_tool_audit_intent(
     )
     if replay_observation_id is not None:
         transition_parts += (replay_observation_id,)
-    transition_key = "|".join(transition_parts)
+    transition_key = json.dumps(transition_parts, ensure_ascii=True, separators=(",", ":"))
     envelope = FoundationAuditEnvelopeV1(
         source_system=TIA_TOOL_AUDIT_SOURCE_SYSTEM,
         source_event_id=source_event_id_for_transition_key(transition_key),

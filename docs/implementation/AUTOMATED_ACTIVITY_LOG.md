@@ -2700,3 +2700,14 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5965339960:af62ce4ece2b0a8ac16a78678e9ad49b2b5ad668 -->
+
+## 2026-12-22T02:00:27.687Z — PR #1935 closed: docs(tia): link D01 Owner operational decision
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: af62ce4ece2b0a8ac16a78678e9ad49b2b5ad668
+- Base: main
+- Merged: true
+- Merge commit: 916f9e4853cb23cef8a09134a40d2dab25458a94
+
+<!-- activity-event:pull_request:closed:5965339960:af62ce4ece2b0a8ac16a78678e9ad49b2b5ad668 -->

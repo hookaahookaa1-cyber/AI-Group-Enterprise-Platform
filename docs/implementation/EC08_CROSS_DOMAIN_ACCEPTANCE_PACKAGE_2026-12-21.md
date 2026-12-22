@@ -112,11 +112,7 @@ This package makes no new D01/D04/D05/Foundation/Architecture/Security decision.
 
 PR #1934 merged as `037a54427b2093e15c28279ecdff21736d522531` and added `D01_EC08_OWNER_OPERATIONAL_DECISION_BRIEF_2026-12-22.md`.
 
-The brief recommends a temporary Owner-only fail-closed operating model because no staffed D01 queue, on-call route or external alert transport is established. It does not appoint a new employee, create a queue, invent an SLA or claim independent D01 acceptance. The Owner is asked to decide:
-1. temporary Owner-only manual case ownership versus naming a staffed operator/queue; and
-2. cached READ_ONLY replay Option A (fresh authorization, cached result only, distinct observation, no provider re-entry, prior terminal append remains UNKNOWN) versus Option B (hold the cached result until exact resolution of the prior terminal append).
-
-This remains an Owner decision request, not a D01 disposition or cross-domain acceptance. Until answered, UNKNOWN remains open, runtime behavior remains unchanged, and the Foundation/Architecture-Security PostgreSQL API/receipt/read-back/completeness/transaction/failure-domain gates remain blocking. PR #1932's PostgreSQL incident-projection worker-loop proof is a separate internal recovery boundary and does not close EC-08 typed audit.
+The brief recommended a temporary Owner-only fail-closed operating model because no staffed D01 queue, on-call route or external alert transport is established. The Owner accepted that model and cached READ_ONLY replay Option A in the project conversation on 22 December 2026; the accepted disposition is recorded in Section 8 below and the decision brief. This is an interim Owner operating disposition, not independent D01 or cross-domain acceptance. UNKNOWN remains open until authoritative same-identity resolution, runtime behavior remains unchanged, and Foundation/Architecture-Security PostgreSQL API/receipt/read-back/completeness/transaction/failure-domain gates remain blocking. PR #1932's PostgreSQL incident-projection worker-loop proof is a separate internal recovery boundary and does not close EC-08 typed audit.
 
 
 
@@ -128,4 +124,18 @@ The Owner accepted the two interim choices recorded in `D01_EC08_OWNER_OPERATION
 2. Cached READ_ONLY replay Option A: require fresh exact actor/scope authorization; return only the already-cached completed READ_ONLY result; do not re-enter the adapter or repeat the provider effect; record a distinct replay observation with its own stable identity; leave the earlier terminal append UNKNOWN until authoritative same-identity resolution.
 
 This is an interim Owner disposition, not D01 independent acceptance and not Foundation or Architecture/Security acceptance. No runtime behavior changes are authorized by this selection. The final typed-audit contract, receipt/read-back/completeness, transaction ownership, failure-domain and witness gates remain blocking; #521, #1358 and #455 remain open/gated.
+
+
+
+## 9. D02 durable source-transition identity design — 22 December 2026
+
+The internal technical design direction is recorded in `D02_EC08_TIA_SOURCE_TRANSITION_IDENTITY_DESIGN_2026-12-22.md`:
+
+- Use a durable source-transition intent UUID generated once per selected semantic event and persisted with the exact immutable envelope and occurrence time before Foundation append.
+- Namespace it as `source_system="tia.tool_broker"` and `source_event_id="tia.tool.invoke:v1:<intent_uuid>"`.
+- Reuse the exact identity/content across append retry, exact read-back and process restart. Same ID/different content is CONFLICT; no replacement ID.
+- Every cached READ_ONLY replay observation gets a distinct durable intent identity; the logical invocation key is not an observation ID.
+- A TIA source outbox is only a delivery-intent/recovery mechanism. Foundation remains the single authoritative audit store; no parallel Foundation audit table is proposed.
+
+This is an internal design direction, not a D02 cross-domain acceptance or implementation authorization. D04 final fields/bounds/lifecycle, D05 actor/effect/scope/witness, Foundation same-store API/schema/receipt/primary-read/completeness/UoW/failure-domain, and Architecture/Security acceptance remain open. The next package must finalize the immutable envelope and same-store compatibility/migration contract before code changes.
 

@@ -1555,3 +1555,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:50943835374:1:success -->
+
+## 2026-12-22T01:23:17.039Z — Push to refs/heads/test/tia-postgres-recovery-restart: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `33f211e8e0ec` fix(tia): assert recovery replay becomes a no-op after notification commit
+
+<!-- activity-event:push:33f211e8e0ec604ed7caf5572363307a2f907359 -->

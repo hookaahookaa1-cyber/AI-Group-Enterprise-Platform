@@ -7,6 +7,8 @@ from group_foundation.models import Scope
 from tia.agents.contracts import AgentTaskEnvelope, AgentTaskResult, AgentTaskStatus
 from tia.agents.recovery import AgentEffectClass, AgentExecutionPolicy
 from tia.agents.execution import (
+    AgentActorProvenance,
+    AgentAuthorizationResult,
     AgentExecutionDenied,
     AgentExecutionService,
     AgentExecutionTimeout,
@@ -182,6 +184,35 @@ class AgentExecutionBoundaryTests(unittest.TestCase):
         self.assertEqual(authorizer.worker_ids, ["EMP-PRIMARY"])
         self.assertEqual(executor.context.worker_id, "EMP-PRIMARY")
         self.assertEqual(executor.context.attempt_id, "attempt-1")
+
+    def test_policy_bound_execution_rejects_mismatched_foundation_actor_provenance(self):
+        policy = AgentExecutionPolicy(
+            policy_version="v1", primary_worker_id="EMP-PRIMARY",
+            allowed_alternate_worker_ids=(), allowed_role_ids=("tia.agent.discovery",),
+        )
+        task = replace(self._task(), execution_policy=policy)
+
+        class MismatchedProvenanceAuthorizer(WorkerAuthorizer):
+            async def authorize_for_worker_with_provenance(self, task, role, worker_id):
+                proof = AgentActorProvenance(
+                    principal_id="PRINCIPAL-OTHER",
+                    principal_type="virtual_agent",
+                    employee_id="EMP-OTHER",
+                    worker_id="EMP-OTHER",
+                    role_id=role.role_id,
+                    scope=task.scope,
+                    authenticated_at=datetime.now(timezone.utc),
+                )
+                return AgentAuthorizationResult(self.granted, proof)
+
+        executor = FakeExecutor()
+        with self.assertRaisesRegex(AgentExecutionDenied, "actor provenance"):
+            asyncio.run(AgentExecutionService().execute(
+                task, authorizer=MismatchedProvenanceAuthorizer(task.requested_capabilities),
+                executor=executor, worker_id="EMP-PRIMARY", attempt_id="attempt-1",
+                fencing_generation=1, lease_validator=StaticLeaseValidator(),
+            ))
+        self.assertIsNone(executor.context)
 
     def test_policy_bound_execution_rejects_missing_or_unapproved_worker_identity(self):
         policy = AgentExecutionPolicy(

@@ -2478,3 +2478,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:50948626785:1:cancelled -->
+
+## 2026-12-22T01:52:55.455Z — Push to refs/heads/fix/tia-postgres-recovery-store-dependencies: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b25d33cd3342` test(tia): cover task store read transaction ownership
+
+<!-- activity-event:push:b25d33cd3342451fc4395f5659770c39629912b2 -->

@@ -462,7 +462,7 @@ class PostgreSQLFoundationAuditStore:
             envelope.outcome, envelope.occurred_at, envelope.correlation_id,
             envelope.policy_class_ref or "", *envelope.provenance_refs,
         )
-        if any("\\x00" in value for value in text_values):
+        if any(chr(0) in value for value in text_values):
             raise ValueError("PostgreSQL text references cannot contain NUL")
         return envelope.canonical_immutable_content().encode("utf-8")
 

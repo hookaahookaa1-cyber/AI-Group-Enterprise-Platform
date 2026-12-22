@@ -8067,3 +8067,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:5983969020:0484d81c4085c31d5f8373a4040bd860511c4afb -->
+
+## 2026-12-22T18:54:37.524Z — Push to refs/heads/feat/tia-ec08-restore-anchor-fault-model: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f4c4c34eeda7` test(tia): reject same-generation anchor rewrite
+
+<!-- activity-event:push:f4c4c34eeda71a41f1e51e47fe70f9723493a5d0 -->

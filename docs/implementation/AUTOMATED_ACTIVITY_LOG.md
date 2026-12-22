@@ -8097,3 +8097,11 @@
 - Merge commit: c1395af8cc7da874eecc0945bf17a0e2e948c26d
 
 <!-- activity-event:pull_request:synchronize:5983969020:f4c4c34eeda71a41f1e51e47fe70f9723493a5d0 -->
+
+## 2026-12-22T18:54:57.939Z — Push to refs/heads/feat/tia-ec08-restore-anchor-fault-model: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `1424aec0a6a5` ci(tia): clarify synthetic restore anchor coverage
+
+<!-- activity-event:push:1424aec0a6a5255010a8d6cf9fddef0eaf1bfcd9 -->

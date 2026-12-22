@@ -1394,3 +1394,14 @@
 - `ad63bdead6d0` fix(tia): retain reservation timestamp in PostgreSQL fixture
 
 <!-- activity-event:push:ad63bdead6d077e3e87df7055c68ac72d4ef1db0 -->
+
+## 2026-12-22T01:21:04.655Z — PR #1923 synchronize: test(tia): cover PostgreSQL incident projection restart recovery
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: ad63bdead6d077e3e87df7055c68ac72d4ef1db0
+- Base: main
+- Merged: false
+- Merge commit: e36893c094f2c7f072c05965a3a1a303b719a25d
+
+<!-- activity-event:pull_request:synchronize:5964806709:ad63bdead6d077e3e87df7055c68ac72d4ef1db0 -->

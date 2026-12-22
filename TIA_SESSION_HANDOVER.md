@@ -1754,3 +1754,15 @@ Latest verified code baseline remains PR #1932 merge `560e4418d048f5dcf3562367fa
 - The target must be exactly epoch + 1, sequence zero, carrying the previous terminal hash. Stable transition ID and full transition content are retained; exact replay is idempotent and lost acknowledgement is resolved by same identity.
 - Exact-head CI: 354 TIA Agent Runtime tests + TIA DB2-L AST Census + W1 D05 AST Census + Final Enterprise Batch Acceptance + Project Activity Ledger — all passed.
 - No durable production checkpoint store, independent anti-rollback domain, root custody or restore/failover proof exists. Full PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`.
+
+
+## 96. Durable checkpoint provider conformance contract merged — 22 December 2026
+
+- PR #1980 merged as `a1f6f3c2851c839a94da7d18999cf167899bb599`.
+- Added `docs/implementation/TIA_EC08_DURABLE_CHECKPOINT_PROVIDER_CONFORMANCE_2026-12-22.md`.
+- Defines provider-neutral requirements for exact primary read-back, atomic checkpoint/epoch CAS, immutable stable identity, typed UNKNOWN, complete authenticated history and cross-process concurrency.
+- Separates witness history, checkpoint authority, signing trust and backup/restore domains; explicitly states that a same-database PostgreSQL adapter is not proof of independence.
+- Defines independent monotonic-anchor requirements, fail-closed restore/failover/split-brain behavior, and 24 provider-level conformance scenarios.
+- Documentation-only. No provider, database, credentials, key custody, external service, spend, runtime, deployment or production activation was selected or changed.
+- Exact merge-commit workflow lookup returned no push workflow runs; no tests or CI pass are claimed for this documentation-only commit.
+- Next safe work: implement reusable deterministic provider conformance/fault harness against the existing provider-neutral checkpoint port. Run provider-level CP-01–CP-24 only after an authorized concrete provider exists. Full PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`.

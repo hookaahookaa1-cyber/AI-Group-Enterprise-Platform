@@ -5414,3 +5414,11 @@
 - `3f739d07a374` feat(tia): bind D05 effect disposition into typed audit intent
 
 <!-- activity-event:push:3f739d07a3746d1764a5d4f73e4f9077406e8ff6 -->
+
+## 2026-12-22T09:13:36.844Z — Push to refs/heads/feat/tia-d05-effect-witness-gate: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `c3c02e88131c` fix(tia): fail closed when D05 requires independent witness
+
+<!-- activity-event:push:c3c02e88131cd3afbeac76a6bd25e952dec9be7e -->

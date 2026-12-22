@@ -213,6 +213,11 @@ class TIAWitnessCheckpointCoordinatorTests(unittest.TestCase):
             def advance_checkpoint(self, *, expected, candidate):
                 return self.inner.advance_checkpoint(expected=expected, candidate=candidate)
 
+            def advance_epoch(self, *, expected, transition, target):
+                return self.inner.advance_epoch(
+                    expected=expected, transition=transition, target=target,
+                )
+
         store = ReadbackFailureStore(self.store)
         coordinator = TIAWitnessCheckpointCoordinator(
             store, self.root_public, expected_root_key_id=self.root_id,

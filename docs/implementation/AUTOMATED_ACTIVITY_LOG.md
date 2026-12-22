@@ -5081,3 +5081,11 @@
 - `3613a64b085f` test(tia): cover exact readback recovery after ambiguous Foundation append
 
 <!-- activity-event:push:3613a64b085fcf9ffdf4573a4e8ab0c40e8d97be -->
+
+## 2026-12-22T09:01:13.964Z — Push to refs/heads/feat/tia-foundation-exact-readback-recovery: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `fd4f8197a021` test(tia): use typed exact lookup fixtures
+
+<!-- activity-event:push:fd4f8197a021ff1da98b6a71326e934ecae44aa7 -->

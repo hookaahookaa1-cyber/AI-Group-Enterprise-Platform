@@ -1,6 +1,6 @@
 # TIA Owner Execution Checkpoint — 22 December 2026
 
-**Snapshot:** 22 December 2026, after PR #1934 D01 Owner decision brief merge  
+**Snapshot:** 22 December 2026, after Owner acceptance of interim D01 operations  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
 **Default branch:** `main`  
 **Latest verified code baseline:** `560e4418d048f5dcf3562367fa5656821fda60a8`  
@@ -16,7 +16,8 @@
 - Incident Registry and Notification Inbox remain separate transactions on one exact connection. A partial incident-success/notification-failure state is repaired by replaying the durable OPEN reconciliation case; no cross-store atomicity, second queue or processed marker is claimed.
 - Internal incident and notification action history are not EC-08 typed Foundation audit, independent witness durability or external delivery receipts. The runtime remains `NON_ACTIVATABLE`.
 - PR #1930 (handover refresh) merged as `f0e7855a5150ac1da370255707c5790197c9ff51`; PR #1931 (cross-store transaction/audit boundary register) merged as `50c153f4de6d01a30f146b3fab53cd4ac46fd1d2`.
-- PR #1934 merged as `037a54427b2093e15c28279ecdff21736d522531`; it adds `D01_EC08_OWNER_OPERATIONAL_DECISION_BRIEF_2026-12-22.md`. The brief is an Owner decision request, not D01 acceptance: Owner-only interim operations are recommended, and cached READ_ONLY replay is presented as Option A/B. No runtime/policy behavior changed.
+- PR #1934 merged as `037a54427b2093e15c28279ecdff21736d522531`; it adds `D01_EC08_OWNER_OPERATIONAL_DECISION_BRIEF_2026-12-22.md`.
+- Owner explicitly accepted on 22 Dec 2026: (a) interim Owner-only fail-closed operations—no staffed queue, external alert transport, numeric SLA or on-call assumption; and (b) cached READ_ONLY replay Option A—fresh exact actor/scope authorization, cached result only, no adapter/provider re-entry, distinct stable replay-observation identity, and prior terminal append remains UNKNOWN until authoritative same-identity resolution. This is not independent D01 or Foundation/Architecture-Security acceptance and does not authorize runtime behavior changes.
 - W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 and TIA Production #455 OPEN / GATED; Full PostgreSQL Agent Runtime NON-ACTIVATABLE. No live source activation, paid provider usage, credential change, deployment or production release occurred.
 
 ## 1. Resume here first
@@ -918,7 +919,7 @@ Statuses unchanged: W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 a
 
 ### Next engineering package
 
-1. Obtain the Owner's decision on `D01_EC08_OWNER_OPERATIONAL_DECISION_BRIEF_2026-12-22.md`: temporary Owner-only operations vs a named staffed queue, and cached READ_ONLY replay Option A vs B.
+1. Carry the accepted interim Owner-only operations and cached READ_ONLY replay Option A into the EC-08 contract reconciliation; do not change runtime behavior until Foundation and Architecture/Security accept the typed-audit contract.
 2. Record the Owner's bounded interim disposition without claiming independent D01 acceptance; keep any unaccepted lifecycle, staffing, SLA, alert and legal/records matters explicitly open.
 3. Complete the remaining D01/D02/D04/D05 and Foundation/Architecture-Security contract acceptance for EC-08 identity, immutable projection, typed receipt, exact primary read-back, complete-absence proof, transaction owner, restore/failure domain and witness requirements.
 4. Only after those gates, implement the single authoritative PostgreSQL `FoundationAuditAppendPort` path and migrate the legacy TIA sink; no parallel audit table.
@@ -979,4 +980,13 @@ Statuses unchanged: W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 a
 - Owner decision remains open on (1) temporary Owner-only operations versus a named staffed queue, and (2) cached READ_ONLY replay while a prior terminal append remains UNKNOWN: Option A permits only fresh-authorized cached retrieval with a distinct observation and no provider re-entry; Option B holds retrieval until the prior append is resolved.
 - This brief is not D01 acceptance, Foundation/Architecture-Security acceptance or runtime authorization. No code, schema, API, staffing, alert channel, SLA or production behavior changed.
 - Next action: obtain the Owner's decision; preserve D01/#521, DB2-L/#1358 and TIA Production/#455 gates.
+
+
+
+## 15. Owner acceptance — interim D01 operating disposition — 22 December 2026
+
+- Owner accepted the temporary Owner-only fail-closed operating model in `D01_EC08_OWNER_OPERATIONAL_DECISION_BRIEF_2026-12-22.md`: sole human case owner is the Owner; no staffed queue, external alert transport, numeric SLA or on-call coverage is assumed.
+- Owner selected cached READ_ONLY replay Option A: fresh exact actor/scope authorization; return only the already-cached completed READ_ONLY result; no adapter/provider re-entry; record a distinct replay observation with stable identity; keep the earlier terminal append UNKNOWN until authoritative resolution of that same append identity.
+- Status is **interim Owner disposition accepted**, not independent D01 acceptance, Foundation acceptance or Architecture/Security acceptance. It does not authorize runtime changes or production activation.
+- Next: reconcile the accepted behavior with D02/D04/D05/D01 and the final Foundation typed-audit receipt/read-back/completeness/transaction/failure-domain contract. Keep #521, #1358 and #455 open/gated.
 

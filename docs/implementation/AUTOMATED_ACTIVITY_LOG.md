@@ -2347,3 +2347,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:50947699719:1:success -->
+
+## 2026-12-22T01:47:19.695Z — Push to refs/heads/fix/tia-postgres-recovery-store-dependencies: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `07d39633df8e` test(tia): persist open case before worker recovery
+
+<!-- activity-event:push:07d39633df8ea088fe6f7ef5e643c40c1e12401a -->

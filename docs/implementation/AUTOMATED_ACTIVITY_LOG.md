@@ -4356,3 +4356,14 @@
 - `30dde48781c2` chore(tia): remove unused outbox update result
 
 <!-- activity-event:push:30dde48781c25544b63dbcfc552a651b729abce7 -->
+
+## 2026-12-22T03:10:27.783Z — PR #1948 opened: feat(tia): persist ToolBroker audit intents atomically with invocation ledger
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 30dde48781c25544b63dbcfc552a651b729abce7
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5966320227:30dde48781c25544b63dbcfc552a651b729abce7 -->

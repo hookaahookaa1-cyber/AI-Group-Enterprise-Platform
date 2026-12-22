@@ -296,3 +296,11 @@ PR #1946 merged as `bb884f6a72a85b87111dd6e1015848a6786d839a`.
 - PR #1972 merged as `f69d40490944c913019e3a2da130166803bb04fc`: signed TIA checkpoint attestation, provider-neutral monotonic CAS port/coordinator and test-only in-memory adapter. Checkpoint advancement requires authenticated complete verified history, exact prior checkpoint, TIA checkpoint-signing key delegation, exact manifest digest and terminal head. Lost CAS response resolves by same candidate identity.
 - Exact-head CI: PR #1971 passed 338 TIA Agent Runtime tests, Final Enterprise Batch Acceptance and Project Activity Ledger. PR #1972 passed 347 TIA Agent Runtime tests, Final Enterprise Batch Acceptance, W1 D05 AST Census, DB2-L AST Census and Project Activity Ledger.
 - Production root bootstrap/key custody, durable revocation source, independent checkpoint provider/admin domain, atomic production CAS, epoch-transition checkpoint persistence, anti-rollback durability, provider retention/restore and operations remain open. In-memory checkpoint store is test-only; production remains NON_ACTIVATABLE.
+
+
+## 20. Checkpoint advancement now verifies signed history internally — 22 December 2026
+
+- PR #1974 merged as `9f9eb1c6fdd6953edec60306a4baaab3cd030236`.
+- The checkpoint coordinator no longer trusts a caller-constructible `VerifiedTIAWitnessHistory` object. It receives the signed manifest/pages, resolves the TIA history-signing key through the exact root-signed delegation and verifies the complete proof itself against the exact expected checkpoint before verifying the separately delegated checkpoint-signing candidate.
+- Added tests for tampered/missing history, exact signing purpose, stale CAS, rollback and same-sequence fork. Exact-head CI passed 347 TIA Agent Runtime tests, Final Enterprise Batch Acceptance, W1 D05 AST Census, DB2-L AST Census and Project Activity Ledger.
+- This closes a reference API trust gap only. Production root custody and independent durable checkpoint store remain open.

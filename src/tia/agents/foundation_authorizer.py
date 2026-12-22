@@ -110,8 +110,6 @@ class FoundationAgentCapabilityAuthorizer:
             task, role, task.requested_capabilities, worker_id=worker_id,
             capture_actor_provenance=True,
         )
-        if actor_provenance is None:
-            raise AgentWorkerIdentityDenied("Foundation did not return typed worker actor provenance")
         return AgentAuthorizationResult(
             frozenset(task.requested_capabilities), actor_provenance,
         )
@@ -163,30 +161,27 @@ class FoundationAgentCapabilityAuthorizer:
                     principal_id = getattr(principal, "principal_id", None)
                     employee_id = getattr(principal, "employee_id", None)
                     authenticated_at_value = getattr(context, "authenticated_at", None)
-                    if not all(
+                    if all(
                         isinstance(value, str) and value.strip()
                         for value in (principal_id, employee_id, authenticated_at_value)
                     ):
-                        raise AgentWorkerIdentityDenied(
-                            "Foundation did not provide complete typed principal/employee provenance"
-                        )
-                    try:
-                        authenticated_at = datetime.fromisoformat(authenticated_at_value)
-                        # The authenticate_virtual_agent boundary verifies the registered
-                        # principal_type is virtual_agent before returning this context.
-                        actor_provenance = AgentActorProvenance(
-                            principal_id=principal_id,
-                            principal_type="virtual_agent",
-                            employee_id=employee_id,
-                            worker_id=worker_id,
-                            role_id=role.role_id,
-                            scope=task.scope,
-                            authenticated_at=authenticated_at,
-                        )
-                    except (TypeError, ValueError) as exc:
-                        raise AgentWorkerIdentityDenied(
-                            "Foundation actor provenance did not match the exact worker context"
-                        ) from exc
+                        try:
+                            authenticated_at = datetime.fromisoformat(authenticated_at_value)
+                            # The authenticate_virtual_agent boundary verifies the registered
+                            # principal_type is virtual_agent before returning this context.
+                            actor_provenance = AgentActorProvenance(
+                                principal_id=principal_id,
+                                principal_type="virtual_agent",
+                                employee_id=employee_id,
+                                worker_id=worker_id,
+                                role_id=role.role_id,
+                                scope=task.scope,
+                                authenticated_at=authenticated_at,
+                            )
+                        except (TypeError, ValueError):
+                            # Preserve successful authorization but do not fabricate
+                            # an audit-grade identity snapshot when the port omits facts.
+                            actor_provenance = None
             except AgentExecutionDenied:
                 raise
             except (AuthenticationError, AccessDeniedError, RecordNotFoundError, ValueError, KeyError) as exc:

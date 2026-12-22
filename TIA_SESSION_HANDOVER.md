@@ -1606,3 +1606,15 @@ Latest verified code baseline remains PR #1932 merge `560e4418d048f5dcf3562367fa
 - **Not yet composed into a production/runtime builder:** typed relay is an explicit optional ToolBroker dependency. The existing runtime builder does not instantiate a Foundation typed append port or inject the relay; existing callers continue using the legacy sink unless they explicitly compose the typed path. No live Foundation endpoint was used by tests.
 - This proves the optional code path and its ordering contracts, not live Foundation primary read-back/complete-absence, independent witness durability, cross-domain EC-08 acceptance or production operation. Full PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`.
 - Next engineering increment: create a safe caller-owned PostgreSQL ToolBroker composition factory requiring the exact shared connection/outbox and an injected Foundation append port; add a PostgreSQL integration journey that exercises claim → Foundation COMMITTED → adapter → atomic terminal transition → relay, plus append UNKNOWN/conflict/ack-loss recovery. Keep runtime activation gated.
+
+
+
+## 82. Explicit PostgreSQL typed ToolBroker composition factory — 22 December 2026
+
+- PR #1953 merged as `0818b1ad6437b563c78f1cc906a1fae71fef7823`.
+- Added `build_postgres_tia_tool_broker` and `PostgreSQLTIAToolBrokerComponents` in `src/tia/agents/postgres_tool_broker.py`.
+- The factory composes PostgreSQL invocation ledger, typed source outbox, Foundation typed append relay and ToolBroker over one exact caller-owned connection and one exact outbox object. It requires an explicitly injected Foundation append port and the legacy payload-free sink for pre-claim denial paths.
+- Construction does not run migrations, open transactions, call Foundation, invoke providers or activate runtime. Caller owns connection/schema/lifecycle.
+- Tests cover exact shared component identities and no side effects during composition. PR #1953 exact-head TIA Agent Runtime, Final Enterprise Batch Acceptance, DB2-L AST Census, W1 D05 AST Census and Project Activity Ledger workflows passed.
+- This factory is not injected by `build_postgres_tia_agent_runtime`; it is an explicit composition primitive only. No production path was activated.
+- Next: add an actual PostgreSQL end-to-end ToolBroker integration journey with a fake typed Foundation append port (no external delivery), including append COMMITTED-before-adapter, append UNKNOWN/CONFLICT holds, terminal state/outbox atomicity, replay and process reconstruction. Then separately prove Foundation read-back/complete absence and independent witness durability. Runtime remains `NON_ACTIVATABLE`.

@@ -602,7 +602,7 @@ class PostgreSQLTIAReconciliationTests(unittest.TestCase):
                     severity=IncidentSeverity.HIGH,
                     reason_code="TIA_RECONCILIATION_OPEN",
                     incident_id="INC-CASE-A",
-                    occurred_at=self.now,
+                    occurred_at=projection_time,
                     actor_id="SYSTEM",
                 )
                 if self.interrupt:

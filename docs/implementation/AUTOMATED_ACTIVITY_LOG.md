@@ -3458,3 +3458,11 @@
 - `53436c17e0aa` fix(foundation): verify typed all-or-none constraint definition
 
 <!-- activity-event:push:53436c17e0aa317d06860b071a6e95346bca64bc -->
+
+## 2026-12-22T02:27:01.161Z — Push to refs/heads/feat/foundation-postgres-typed-audit-port: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `73de2f255a34` fix(foundation): keep event-id collision lookup primary-only
+
+<!-- activity-event:push:73de2f255a342bd15b0cd5a65ee345cf58948bca -->

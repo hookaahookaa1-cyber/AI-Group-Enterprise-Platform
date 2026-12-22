@@ -523,6 +523,39 @@ class PostgreSQLGovernedWorkforceTaskClaimIntegrationTests(unittest.TestCase):
             worker_role_id=ROLE,
         )
         components.reconciliation_store.create_open(case)
+        persisted_cases = asyncio.run(components.reconciliation_store.list_open(scope=task.scope))
+        self.assertEqual(tuple(item.case_id for item in persisted_cases), (case.case_id,))
+        self.assertEqual(components.scope_provider.list_scopes(WORKER), (task.scope,))
+        self.assertTrue(components.scope_provider.is_currently_authorized(WORKER, task.scope))
+
+        class CapturingResolver:
+            def __init__(inner_self, delegate):
+                inner_self.delegate = delegate
+                inner_self.error = None
+
+            async def resolve(inner_self, reconciliation_case):
+                try:
+                    return await inner_self.delegate.resolve(reconciliation_case)
+                except Exception as exc:
+                    inner_self.error = exc
+                    raise
+
+        class CapturingInvoker:
+            def __init__(inner_self, delegate):
+                inner_self.delegate = delegate
+                inner_self.error = None
+
+            def project(inner_self, execution_context, reconciliation_case):
+                try:
+                    return inner_self.delegate.project(execution_context, reconciliation_case)
+                except Exception as exc:
+                    inner_self.error = exc
+                    raise
+
+        resolver_probe = CapturingResolver(components.recovery_worker.context_resolver)
+        invoker_probe = CapturingInvoker(components.recovery_worker.invoker)
+        components.recovery_worker.context_resolver = resolver_probe
+        components.recovery_worker.invoker = invoker_probe
         runtime = build_postgres_tia_agent_runtime(
             self.connection,
             store=self.task_store,
@@ -537,6 +570,10 @@ class PostgreSQLGovernedWorkforceTaskClaimIntegrationTests(unittest.TestCase):
         )
 
         summary = asyncio.run(runtime.worker.run_once(limit=1, worker_id=WORKER))
+        if resolver_probe.error is not None:
+            raise resolver_probe.error
+        if invoker_probe.error is not None:
+            raise invoker_probe.error
         self.assertEqual(summary.claimed, 0)
         self.assertEqual(summary.incident_projection_examined, 1)
         self.assertEqual(summary.incident_projection_projected, 1)

@@ -682,6 +682,178 @@ class PostgreSQLTIAReconciliationTests(unittest.TestCase):
             recipient_kind="ROLE_QUEUE", recipient_ref="D01_OPERATIONS_REVIEW",
         )), 1)
 
+
+
+    def test_postgres_open_case_survives_foundation_assignment_revocation_before_projection(self):
+        """A revoked originating executor cannot project; the durable PG case stays OPEN."""
+        from group_foundation.errors import AccessDeniedError
+        from group_foundation.models import IdentityStatus
+        from group_foundation.trusted_identity import TrustedPrincipal, TrustedRequestContext
+        from tia.agents.execution import AgentExecutionContext
+        from tia.agents.foundation_authorizer import FoundationTIAIncidentProjectionInvoker
+        from tia.agents.foundation_workforce_port import (
+            FoundationWorkerDirectoryRecord, FoundationWorkerIdentity,
+        )
+        from tia.agents.incident_projection_scope import (
+            TIAFoundationIncidentProjectionScopeProvider, TIAIncidentProjectionRecoveryRunner,
+        )
+
+        self.seed_invocation()
+        reservation = self.seed_reservation()
+        reconciliation_case = self.standard_case(reservation)
+        self.store.create_open(reconciliation_case)
+
+        incidents = PostgreSQLIncidentRegistry(self.connection)
+        inbox = PostgreSQLInternalNotificationInbox(self.connection)
+
+        class FoundationPort:
+            def __init__(self):
+                self.executor_assignment_revoked = False
+                self.calls = []
+                self.context = TrustedRequestContext(
+                    TrustedPrincipal("principal-1", "EXECUTOR-1", "https://id.example", "subject-1"),
+                    "2026-12-22T00:00:00+00:00", "workload", session_id="session-recovery",
+                )
+
+            def authenticate_virtual_agent(self, credential, *, role_id, scope):
+                self.calls.append(("authenticate", credential, role_id, scope))
+                return self.context
+
+            def check_scope_access_as(self, context, *, permission, scope):
+                self.calls.append(("authorize", permission, scope))
+                if self.executor_assignment_revoked:
+                    raise AccessDeniedError("originating executor assignment revoked")
+
+            def revoke_current_session_as(self, context, *, reason):
+                self.calls.append(("revoke", reason))
+
+        foundation = FoundationPort()
+
+        class WorkforcePort:
+            def get_worker_directory_record(self, worker_id):
+                return FoundationWorkerDirectoryRecord(
+                    employee_id=worker_id,
+                    workforce_type="virtual",
+                    identities=(FoundationWorkerIdentity(
+                        "RECOVERY-IDENTITY", worker_id, "virtual_agent", IdentityStatus.ACTIVE,
+                    ),),
+                )
+
+            def list_active_business_scopes(self, worker_id, *, role_id):
+                self.asserted_role_id = role_id
+                return (self_scope,)
+
+            def has_active_assignment(self, worker_id, *, scope, allowed_role_ids):
+                # The recovery worker remains assigned to this scope. The
+                # originating task executor is revoked after scope enumeration.
+                foundation.executor_assignment_revoked = True
+                return True
+
+        self_scope = self.scope
+        workforce = WorkforcePort()
+
+        task = type("Task", (), {
+            "task_id": reconciliation_case.task_id,
+            "role_id": reconciliation_case.executor_role_id,
+            "scope": reconciliation_case.scope,
+            "execution_policy": None,
+        })()
+        role = type("Role", (), {"role_id": reconciliation_case.executor_role_id})()
+        execution = AgentExecutionContext(
+            task=task, role=role, authorized_capabilities=frozenset(),
+        )
+
+        class Resolver:
+            def __init__(self):
+                self.calls = []
+
+            async def resolve(self, candidate):
+                self.calls.append(candidate.case_id)
+                return execution
+
+        class Credentials:
+            def __init__(self):
+                self.calls = []
+
+            def get_credential(self, role_id):
+                self.calls.append(role_id)
+                return "originating-executor-token"
+
+        class Projector:
+            def __init__(self):
+                self.calls = []
+
+            def project(self, context, candidate, *, scope):
+                self.calls.append(candidate.case_id)
+                incident, _created = incidents.open_or_get(
+                    business_id=scope.business_id,
+                    service_id="TIA-OPERATIONAL",
+                    fingerprint="tia-source:CASE-A",
+                    severity=IncidentSeverity.HIGH,
+                    reason_code="TIA_RECONCILIATION_OPEN",
+                    incident_id="INC-CASE-A",
+                    occurred_at=self.now,
+                    actor_id="SYSTEM",
+                )
+                with inbox.transaction():
+                    inbox.create_incident_notification(
+                        source_event_id="TIA-RECON-CASE-A",
+                        business_id=scope.business_id,
+                        group_id=scope.group_id,
+                        company_id=scope.company_id,
+                        incident_id=incident.incident_id,
+                        created_at=self.now.isoformat(),
+                        recipient_role="D01_OPERATIONS_REVIEW",
+                        notification_type="TIA_OPERATIONAL_INCIDENT_OPENED",
+                    )
+
+        resolver = Resolver()
+        credentials = Credentials()
+        projector = Projector()
+        invoker = FoundationTIAIncidentProjectionInvoker(
+            foundation, credential_provider=credentials, projector=projector,
+        )
+        recovery = TIAIncidentProjectionRecoveryWorker(
+            cases=self.store, context_resolver=resolver, invoker=invoker,
+        )
+        scope_provider = TIAFoundationIncidentProjectionScopeProvider(
+            workforce, worker_role_id="tia.agent.orchestrator",
+        )
+        runner = TIAIncidentProjectionRecoveryRunner(
+            scope_provider=scope_provider, recovery_worker=recovery,
+        )
+
+        report = asyncio.run(runner.run_once(worker_id="RECOVERY-WORKER"))
+
+        self.assertEqual(report.scope_count, 1)
+        self.assertEqual(report.denied_scopes, 0)
+        self.assertEqual(report.failed, 1)
+        self.assertEqual(report.projected, 0)
+        self.assertEqual(resolver.calls, ["CASE-A"])
+        self.assertEqual(credentials.calls, ["tia.agent.research"])
+        self.assertEqual(
+            [call[0] for call in foundation.calls],
+            ["authenticate", "authorize", "revoke"],
+        )
+        self.assertEqual(projector.calls, [])
+        self.assertEqual(asyncio.run(self.store.get("CASE-A", scope=self.scope)).status, ReconciliationStatus.OPEN)
+        self.assertEqual(incidents.list_active(business_id="BUS-A"), ())
+        self.assertEqual(
+            inbox.list_inbox(
+                business_id="BUS-A", group_id="GROUP-A", company_id="COMPANY-A",
+                recipient_kind="ROLE_QUEUE", recipient_ref="D01_OPERATIONS_REVIEW",
+            ),
+            (),
+        )
+        with self.connection.cursor() as cur:
+            cur.execute(
+                "SELECT status,COUNT(*) FROM tia_tool_invocations "
+                "WHERE task_id=%s AND tool_ref=%s AND idempotency_key=%s GROUP BY status",
+                ("TASK-A", "tool-contract-v1", "attempt-A"),
+            )
+            self.assertEqual(cur.fetchone(), ("outcome_unknown", 1))
+
+
     def test_constructor_requires_exact_connection_participants(self):
         other = psycopg.connect(DSN)
         try:

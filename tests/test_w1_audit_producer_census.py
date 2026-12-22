@@ -311,11 +311,13 @@ def test_service():
         # 206 -> 208: PR #1932 adds the real PostgreSQL worker-loop recovery journey,
         # constructing one additional IncidentApplicationService and one
         # InternalNotificationService in its controlled integration fixture.
-        # These are test/reference candidates; source-side calls/classes and
-        # authorization boundaries remain unchanged.
-        # No automatic baseline increments are permitted; each future delta
-        # must be inspected and explained.
-        self.assertEqual(report["require_scope_constructor_call_candidate_count"], 208)
+        # 208 -> 210: PR #1987 adds two managed PostgreSQL runtime lifecycle tests.
+        # Both fixtures exercise the runtime composition factory and contribute
+        # two additional reference-side constructor candidates; source-side
+        # require_scope calls/classes and authorization boundaries are unchanged.
+        # These are test/reference candidates only. No automatic baseline
+        # increments are permitted; each future delta must be inspected.
+        self.assertEqual(report["require_scope_constructor_call_candidate_count"], 210)
         self.assertEqual(report["require_scope_classes_with_source_constructor_candidates"], [
             "FoundationAuditAppendWitnessAuthorizer",
             "FoundationGroupToolAuthorizer",

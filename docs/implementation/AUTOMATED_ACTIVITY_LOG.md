@@ -3450,3 +3450,11 @@
 - `b6bc0247a899` fix(foundation): preserve unknown on event-id collision lookup failure
 
 <!-- activity-event:push:b6bc0247a899240248177f932e81a4d4281964fd -->
+
+## 2026-12-22T02:26:49.491Z — Push to refs/heads/feat/foundation-postgres-typed-audit-port: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `53436c17e0aa` fix(foundation): verify typed all-or-none constraint definition
+
+<!-- activity-event:push:53436c17e0aa317d06860b071a6e95346bca64bc -->

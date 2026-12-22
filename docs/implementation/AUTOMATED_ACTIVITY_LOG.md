@@ -2900,3 +2900,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:docs/d02-ec08-envelope-projection:7a4878d12a5bb4e7eea09bba2084173c18cc6c7f -->
+
+## 2026-12-22T02:08:08.113Z — Push to refs/heads/docs/d02-ec08-envelope-projection: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `71188d37d998` docs(d02): map EC-08 immutable audit envelope fields
+
+<!-- activity-event:push:71188d37d99851b75b94f21beebe64a3a16e4495 -->

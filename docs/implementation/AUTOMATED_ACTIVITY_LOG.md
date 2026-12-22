@@ -7331,3 +7331,14 @@
 - `abbb3f497db8` test(tia): require checkpoint coordinator to verify signed history itself
 
 <!-- activity-event:push:abbb3f497db842a55ec9d3aa2a3bfc117660702c -->
+
+## 2026-12-22T15:51:27.031Z — PR #1974 opened: fix(tia): verify signed history inside checkpoint coordinator
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: abbb3f497db842a55ec9d3aa2a3bfc117660702c
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5980155987:abbb3f497db842a55ec9d3aa2a3bfc117660702c -->

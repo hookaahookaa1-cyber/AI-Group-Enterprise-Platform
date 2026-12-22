@@ -8398,3 +8398,14 @@
 - `ce3beeaff606` docs(tia): reconcile EC-08 source design after ledger and broker integration
 
 <!-- activity-event:push:ce3beeaff60622b66fc3a12015d112d46897cf37 -->
+
+## 2026-12-22T19:18:18.184Z — PR #1983 synchronize: test(tia): cover EC-08 CP-19 to CP-22 failure models
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: ce3beeaff60622b66fc3a12015d112d46897cf37
+- Base: main
+- Merged: false
+- Merge commit: 549f222633e155ed0af18ed195c8aff76a9007cb
+
+<!-- activity-event:pull_request:synchronize:5984245525:ce3beeaff60622b66fc3a12015d112d46897cf37 -->

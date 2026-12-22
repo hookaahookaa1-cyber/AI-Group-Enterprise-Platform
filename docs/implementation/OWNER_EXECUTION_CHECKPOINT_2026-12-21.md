@@ -979,7 +979,7 @@ Statuses unchanged: W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 a
 - Recommended interim posture: Owner-only manual case ownership; no assumed staffed queue, external alert transport, numeric SLA or automatic escalation; exact-scope read-only inspection; no blind replay, reservation release, settlement, approval override or permission change; existing worker-loop recovery remains bounded and unscheduled.
 - Owner accepted both interim choices on 22 Dec 2026: Owner-only fail-closed operations and cached READ_ONLY replay Option A (fresh exact actor/scope authorization, cached result only, no provider re-entry, distinct replay observation identity; earlier terminal append remains UNKNOWN until same-identity authoritative resolution).
 - This brief is not D01 acceptance, Foundation/Architecture-Security acceptance or runtime authorization. No code, schema, API, staffing, alert channel, SLA or production behavior changed.
-- Next action: obtain the Owner's decision; preserve D01/#521, DB2-L/#1358 and TIA Production/#455 gates.
+- Owner decision is recorded and accepted in PR #1936. Next: reconcile the candidate envelope mapping and close the D04/D05 actor/scope and Foundation same-store acceptance gaps; preserve #521, #1358 and #455 gates.
 
 
 
@@ -1000,4 +1000,16 @@ Statuses unchanged: W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 a
 - The source outbox is limited to delivery intent and recovery; Foundation remains the only authoritative audit system of record. No parallel Foundation audit table.
 - This is not cross-domain acceptance or implementation authorization. D04 immutable fields/bounds/lifecycle, D05 actor/effect/scope/witness, Foundation same-store API/schema/read-back/completeness/UoW and Architecture/Security remain open. No code or schema changed.
 - Next: finalize the D04/D05 envelope mapping and additive same-store Foundation migration/compatibility contract before integrated implementation.
+
+
+
+## 17. EC-08 immutable envelope projection — 22 December 2026
+
+- Added `D02_EC08_TIA_IMMUTABLE_ENVELOPE_PROJECTION_2026-12-22.md` as a candidate field mapping for the provider-neutral `FoundationAuditEnvelopeV1`.
+- Candidate: source namespace/intent ID; fixed `tia.tool.invoke` producer action; task ID once as resource; exact opaque source scope; eight selected source outcomes; frozen source occurrence time; correlation only as correlation; trusted actor/effect policy reference.
+- Candidate provenance: canonical tool ID, exact contract-qualified `tool_ref` where needed for invocation-ledger join, idempotency key as an operation reference, governed attempt ID, verified approval reference only. Recommend omit duplicate payload digest by default because the invocation ledger/verified approval record already binds it; reintroduce only if a distinct cross-source need is demonstrated and D04 accepts.
+- Open D05 gap: current execution context carries worker ID, role and a verification flag but no separately typed Foundation principal/employee provenance receipt. Role-only actor remains UNKNOWN / NOT_PROVABLE.
+- Open scope gap: preserve exact opaque source scope; do not infer ancestry. Any historical scope proof must be trusted/versioned.
+- Foundation direction: additive compatibility migration to the same authoritative `audit_events` store only after acceptance; no parallel Foundation audit table.
+- No code/schema/runtime change or cross-domain acceptance is claimed. Next: resolve D04/D05 field acceptance and Foundation same-store API/migration contract before implementation.
 

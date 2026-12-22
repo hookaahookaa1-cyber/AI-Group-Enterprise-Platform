@@ -255,7 +255,9 @@ class PostgreSQLRuntimeCompositionTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "explicit configured Foundation queue mapping"):
             build_postgres_tia_incident_projection_components(
                 connection, task_store=store, model_invocation_ledger=ledger,
-                model_usage_guard=guard, foundation_workforce_port=workforce,
+                model_usage_guard=guard, tool_invocation_ledger=connection.tool_invocation_ledger,
+                provider_usage_guard=connection.provider_usage_guard,
+                foundation_workforce_port=workforce,
                 foundation_authorization=FakeFoundationAuthorization(),
                 credential_provider=FakeCredentials(), incident_registry=incident_registry,
                 notification_inbox=notification_inbox, projector=projector,
@@ -268,7 +270,9 @@ class PostgreSQLRuntimeCompositionTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "notification inbox must use the exact"):
             build_postgres_tia_incident_projection_components(
                 connection, task_store=store, model_invocation_ledger=ledger,
-                model_usage_guard=guard, foundation_workforce_port=workforce,
+                model_usage_guard=guard, tool_invocation_ledger=connection.tool_invocation_ledger,
+                provider_usage_guard=connection.provider_usage_guard,
+                foundation_workforce_port=workforce,
                 foundation_authorization=FakeFoundationAuthorization(),
                 credential_provider=FakeCredentials(),
                 incident_registry=PostgreSQLIncidentRegistry(connection),

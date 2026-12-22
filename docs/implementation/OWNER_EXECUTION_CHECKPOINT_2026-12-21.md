@@ -977,7 +977,7 @@ Statuses unchanged: W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 a
 - PR #1934 merged by squash as `037a54427b2093e15c28279ecdff21736d522531`; documentation only.
 - Added `docs/implementation/D01_EC08_OWNER_OPERATIONAL_DECISION_BRIEF_2026-12-22.md`, grounded in the 21 Dec EC-08 cross-domain package, the D01 current-main closure matrix and the D01 UNKNOWN state-model draft.
 - Recommended interim posture: Owner-only manual case ownership; no assumed staffed queue, external alert transport, numeric SLA or automatic escalation; exact-scope read-only inspection; no blind replay, reservation release, settlement, approval override or permission change; existing worker-loop recovery remains bounded and unscheduled.
-- Owner decision remains open on (1) temporary Owner-only operations versus a named staffed queue, and (2) cached READ_ONLY replay while a prior terminal append remains UNKNOWN: Option A permits only fresh-authorized cached retrieval with a distinct observation and no provider re-entry; Option B holds retrieval until the prior append is resolved.
+- Owner accepted both interim choices on 22 Dec 2026: Owner-only fail-closed operations and cached READ_ONLY replay Option A (fresh exact actor/scope authorization, cached result only, no provider re-entry, distinct replay observation identity; earlier terminal append remains UNKNOWN until same-identity authoritative resolution).
 - This brief is not D01 acceptance, Foundation/Architecture-Security acceptance or runtime authorization. No code, schema, API, staffing, alert channel, SLA or production behavior changed.
 - Next action: obtain the Owner's decision; preserve D01/#521, DB2-L/#1358 and TIA Production/#455 gates.
 
@@ -988,5 +988,16 @@ Statuses unchanged: W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 a
 - Owner accepted the temporary Owner-only fail-closed operating model in `D01_EC08_OWNER_OPERATIONAL_DECISION_BRIEF_2026-12-22.md`: sole human case owner is the Owner; no staffed queue, external alert transport, numeric SLA or on-call coverage is assumed.
 - Owner selected cached READ_ONLY replay Option A: fresh exact actor/scope authorization; return only the already-cached completed READ_ONLY result; no adapter/provider re-entry; record a distinct replay observation with stable identity; keep the earlier terminal append UNKNOWN until authoritative resolution of that same append identity.
 - Status is **interim Owner disposition accepted**, not independent D01 acceptance, Foundation acceptance or Architecture/Security acceptance. It does not authorize runtime changes or production activation.
-- Next: reconcile the accepted behavior with D02/D04/D05/D01 and the final Foundation typed-audit receipt/read-back/completeness/transaction/failure-domain contract. Keep #521, #1358 and #455 open/gated.
+- Next: finalize the D02 durable source-transition identity and immutable envelope against D04/D05, then the Foundation same-store typed append/read-back/UoW/failure-domain contract. Keep #521, #1358 and #455 open/gated.
+
+
+
+## 16. D02 EC-08 durable source-transition identity design — 22 December 2026
+
+- Added `D02_EC08_TIA_SOURCE_TRANSITION_IDENTITY_DESIGN_2026-12-22.md` as an internal technical design direction.
+- Selected design direction: `source_system="tia.tool_broker"`; `source_event_id="tia.tool.invoke:v1:<intent_uuid>"`; generate once per semantic transition, persist with the exact canonical immutable envelope and source occurrence time before append, and reuse unchanged across retry/read-back/restart.
+- Each `idempotent_replay` is a distinct observation with a new durable intent ID; the original invocation key is not reused as the observation identity. Task, attempt, idempotency, payload digest and correlation remain context/provenance, not event identity.
+- The source outbox is limited to delivery intent and recovery; Foundation remains the only authoritative audit system of record. No parallel Foundation audit table.
+- This is not cross-domain acceptance or implementation authorization. D04 immutable fields/bounds/lifecycle, D05 actor/effect/scope/witness, Foundation same-store API/schema/read-back/completeness/UoW and Architecture/Security remain open. No code or schema changed.
+- Next: finalize the D04/D05 envelope mapping and additive same-store Foundation migration/compatibility contract before integrated implementation.
 

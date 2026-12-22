@@ -1515,8 +1515,21 @@ Latest verified merged code baseline: `3f1233d20267d8c1b3368e90b2cf999f666d24e6`
 
 ### Next implementation package
 
-1. Audit whether the existing production incident/notification application-service composition has a single transaction/connection boundary consistent with the PostgreSQL adapters; do not infer cross-store atomicity.
-2. Add an end-to-end composed worker test only if it can use accepted task-store, workforce, Foundation verifier/authorizer and projector contracts without introducing speculative live identity or human queue configuration.
-3. Reconcile DB2-L #1358 and W1 dependencies against current evidence; preserve cross-store audit delivery/acknowledgement, EC-08 and production gates as separate blockers.
+1. Complete the EC-08 immutable-envelope projection against D04's conditional minimization fields and D05's actor/effect/scope/witness constraints; preserve role-only attribution as UNKNOWN / NOT_PROVABLE.
+2. Reconcile the new durable source-transition intent design with the existing Foundation `audit_events` system of record, legacy readers, exact primary lookup and transaction owner. Extend the same authoritative store only if the accepted contract proves no namespace/content loss; do not create a parallel Foundation audit table.
+3. After D04/D05 and Foundation/Architecture-Security contract acceptance, implement the source intent/outbox, PostgreSQL `FoundationAuditAppendPort` adapter and ToolBroker sink migration together with exact-head PostgreSQL ambiguity/restart tests.
+4. Keep the accepted Owner-only interim operations and cached READ_ONLY Option A as policy inputs; do not change runtime behavior until the typed contract is accepted.
 
-Latest verified merged code baseline: `029165e63c03dd54cf8d81c3f59f3d6530a5f982`. W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 and TIA Production #455 OPEN / GATED; Full PostgreSQL Agent Runtime NON-ACTIVATABLE.
+Latest verified code baseline remains PR #1932 merge `560e4418d048f5dcf3562367fa5656821fda60a8`; latest documentation disposition is PR #1936 merge `0b2e90a71d54c922a25e4cac00920d1cb29bcc75`. W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 and TIA Production #455 OPEN / GATED; Full PostgreSQL Agent Runtime NON-ACTIVATABLE.
+
+
+## 75. PR #1936 and EC-08 source-transition identity design — 22 December 2026
+
+- PR #1936 merged by squash as `0b2e90a71d54c922a25e4cac00920d1cb29bcc75`; Owner accepted the temporary Owner-only fail-closed operating model and cached READ_ONLY replay Option A.
+- This is an interim Owner operating disposition, not independent D01 acceptance, Foundation acceptance or Architecture/Security acceptance. No runtime behavior changed.
+- Current source review confirms the invocation key `(task_id, tool_ref, idempotency_key)` identifies a logical tool operation, not every semantic transition or each cached replay observation. `attempt_id` is conditional; correlation ID is not event identity; the current sink's UUID-per-call is not retry-stable.
+- Added `D02_EC08_TIA_SOURCE_TRANSITION_IDENTITY_DESIGN_2026-12-22.md`: internal technical direction is a durable source-transition intent ID, namespaced as `tia.tool.invoke:v1:<intent_uuid>`, with exact canonical immutable envelope and occurrence time frozen before Foundation append. Each cached READ_ONLY replay observation gets a distinct durable intent; append retry/restart reuses the same intent and content.
+- The source-side outbox is only a delivery-intent/recovery mechanism, not a second audit history or system of record. Foundation remains the single authoritative audit store; no parallel Foundation audit table is proposed.
+- This is internal design direction only. D04 field projection/bounds/lifecycle, D05 actor/effect/scope/witness, Foundation same-store schema/API/read-back/completeness/UoW, and Architecture/Security acceptance remain open. No code/schema/runtime changes or production authorization.
+- Next: finalize the immutable envelope and same-store migration contract, then implement the single integrated adapter/sink package only after the required acceptance gates.
+

@@ -750,8 +750,6 @@ class ToolBroker:
 
         if completed_intent is not None:
             self._deliver_typed_audit_intent(completed_intent)
-        if completed_intent is not None:
-            self._deliver_typed_audit_intent(completed_intent)
         if self.typed_audit_relay is None:
             try:
                 await self.audit_sink.record_attempt(**audit_event, outcome="completed")

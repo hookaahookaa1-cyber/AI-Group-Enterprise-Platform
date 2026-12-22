@@ -4592,3 +4592,11 @@
 - `4f2bef13b660` test(tia): cover bounded ToolBroker audit intent provenance
 
 <!-- activity-event:push:4f2bef13b6601c4a7701c161c70e7e89b2d5d734 -->
+
+## 2026-12-22T08:37:48.502Z — Push to refs/heads/feat/tia-toolbroker-typed-audit-intents: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `9c763250b7c3` fix(tia): preserve exact contract-qualified tool refs in provenance identity
+
+<!-- activity-event:push:9c763250b7c37f2c06f9e27131d09dbd91c12344 -->

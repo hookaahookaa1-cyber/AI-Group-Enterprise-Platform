@@ -359,7 +359,7 @@ class PostgreSQLDiscoveryCandidateToolAdapterTests(unittest.TestCase):
             fencing_generation=generation, lease_validator=store,
             worker_id=worker, attempt_id=attempt, worker_identity_verified=True,
             actor_provenance=AgentActorProvenance(
-                principal_id=f"principal:{worker}", principal_type="virtual_agent",
+                principal_id=f"PRINCIPAL-{worker}", principal_type="virtual_agent",
                 employee_id=worker, worker_id=worker, role_id=task.role_id,
                 scope=task.scope, authenticated_at=self.now,
             ),

@@ -2519,3 +2519,11 @@
 - Merge commit: 560e4418d048f5dcf3562367fa5656821fda60a8
 
 <!-- activity-event:pull_request:closed:5965126037:b25d33cd3342451fc4395f5659770c39629912b2 -->
+
+## 2026-12-22T01:54:22.255Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `560e4418d048` fix(tia): compose recovery with provider usage stores (#1932)
+
+<!-- activity-event:push:560e4418d048f5dcf3562367fa5656821fda60a8 -->

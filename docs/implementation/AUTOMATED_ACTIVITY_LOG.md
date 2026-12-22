@@ -5105,3 +5105,11 @@
 - `c875a8ccb1c0` test(tia): update composition fake for required Foundation readback
 
 <!-- activity-event:push:c875a8ccb1c017ec637d1aae09d60bca487e2a05 -->
+
+## 2026-12-22T09:02:04.021Z — Push to refs/heads/feat/tia-foundation-exact-readback-recovery: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `6ab1ccbaace2` test(tia): require authoritative exact Foundation lookup port
+
+<!-- activity-event:push:6ab1ccbaace2669179e5b9dab800f29ea5e14c9f -->

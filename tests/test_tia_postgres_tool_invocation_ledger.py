@@ -136,7 +136,7 @@ class PostgreSQLToolInvocationLedgerTests(unittest.TestCase):
             outcome=outcome,
             occurred_at="2026-12-22T02:00:00+00:00",
             correlation_id=correlation_id,
-            policy_class_ref="D05:READ_ONLY",
+            policy_class_ref="D05-W1-FND061-001/FOUNDATION_ONLY/READ_ONLY",
             provenance_refs=(
                 f"task:{task_id}", f"tool:{tool_ref}", "worker:WORKER-1",
                 "role:ROLE-1", "business:BUS-1",

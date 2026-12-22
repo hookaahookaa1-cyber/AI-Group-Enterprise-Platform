@@ -135,25 +135,24 @@ def _typed_audit_event_migrations():
                 """CREATE UNIQUE INDEX IF NOT EXISTS audit_events_source_identity_uq
                    ON audit_events(source_system, source_event_id)
                    WHERE source_system IS NOT NULL AND source_event_id IS NOT NULL""",
-                """DO $
-                   BEGIN
-                       IF NOT EXISTS (
-                           SELECT 1 FROM pg_constraint
-                           WHERE conrelid=to_regclass('audit_events')
-                             AND conname='audit_events_typed_fields_all_or_none_ck'
-                       ) THEN
-                           ALTER TABLE audit_events
-                           ADD CONSTRAINT audit_events_typed_fields_all_or_none_ck
-                           CHECK (
-                               (source_system IS NULL AND source_event_id IS NULL
-                                AND schema_version IS NULL AND immutable_content IS NULL)
-                               OR
-                               (source_system IS NOT NULL AND source_event_id IS NOT NULL
-                                AND schema_version IS NOT NULL AND immutable_content IS NOT NULL)
-                           );
-                       END IF;
-                   END
-                   $""",
+            ),
+            conditional_statements=(
+                (
+                    """SELECT NOT EXISTS (
+                        SELECT 1 FROM pg_constraint
+                        WHERE conrelid=to_regclass('audit_events')
+                          AND conname='audit_events_typed_fields_all_or_none_ck'
+                    )""",
+                    """ALTER TABLE audit_events
+                       ADD CONSTRAINT audit_events_typed_fields_all_or_none_ck
+                       CHECK (
+                           (source_system IS NULL AND source_event_id IS NULL
+                            AND schema_version IS NULL AND immutable_content IS NULL)
+                           OR
+                           (source_system IS NOT NULL AND source_event_id IS NOT NULL
+                            AND schema_version IS NOT NULL AND immutable_content IS NOT NULL)
+                       )""",
+                ),
             ),
             verification_queries=(
                 """SELECT COUNT(*)=14
@@ -464,7 +463,7 @@ class PostgreSQLFoundationAuditStore:
         source_system = identity[0].encode("utf-8")
         source_event_id = identity[1].encode("utf-8")
         framed = (
-            b"foundation-audit-identity:v1\\0"
+            b"foundation-audit-identity:v1" + bytes((0,))
             + len(source_system).to_bytes(8, "big") + source_system
             + len(source_event_id).to_bytes(8, "big") + source_event_id
         )
@@ -748,7 +747,10 @@ class PostgreSQLFoundationAuditStore:
         elif lookup.disposition is ExactEventDisposition.NOT_FOUND_COMPLETE:
             if transaction_outcome is AppendDisposition.COMMITTED:
                 return receipt.resolve(AppendDisposition.UNKNOWN)
-            resolved = receipt.resolve(AppendDisposition.REJECTED)
+            if self._legacy_event_id_is_owned_by_another_identity(expected):
+                resolved = receipt.resolve(AppendDisposition.CONFLICT)
+            else:
+                resolved = receipt.resolve(AppendDisposition.REJECTED)
         else:
             return receipt.resolve(AppendDisposition.UNKNOWN)
 

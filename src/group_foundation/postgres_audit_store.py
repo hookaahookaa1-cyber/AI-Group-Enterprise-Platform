@@ -461,6 +461,17 @@ class PostgreSQLFoundationAuditStore:
         return "fnd-audit:v1:" + hashlib.sha256(framed).hexdigest()
 
     @staticmethod
+    def _typed_identity_lock_key(identity: tuple[str, str]) -> int:
+        source_system = identity[0].encode("utf-8")
+        source_event_id = identity[1].encode("utf-8")
+        framed = (
+            b"foundation-audit-lock:v1" + bytes((0,))
+            + len(source_system).to_bytes(8, "big") + source_system
+            + len(source_event_id).to_bytes(8, "big") + source_event_id
+        )
+        return int.from_bytes(hashlib.sha256(framed).digest()[:8], "big", signed=True)
+
+    @staticmethod
     def _decode_typed_envelope(content: bytes) -> FoundationAuditEnvelopeV1:
         payload = json.loads(bytes(content).decode("utf-8"))
         payload["provenance_refs"] = tuple(payload["provenance_refs"])
@@ -485,6 +496,13 @@ class PostgreSQLFoundationAuditStore:
                 return ExactEventLookupResult(
                     expected.identity, ExactEventDisposition.UNKNOWN,
                 )
+            # Serialize exact absence checks with every typed append for this
+            # identity. A plain MVCC SELECT could miss another writer's
+            # uncommitted insert and incorrectly claim complete absence.
+            self._connection.execute(
+                "SELECT pg_advisory_xact_lock(%s)",
+                (self._typed_identity_lock_key(expected.identity),),
+            )
             row = self._connection.execute(
                 """SELECT event_id, schema_version, immutable_content
                    FROM audit_events

@@ -854,6 +854,178 @@ class PostgreSQLTIAReconciliationTests(unittest.TestCase):
             self.assertEqual(cur.fetchone(), ("outcome_unknown", 1))
 
 
+
+
+    def test_postgres_real_incident_projector_recovers_notification_failure_idempotently(self):
+        """Exercise trusted services and PostgreSQL adapters across the split commit boundary."""
+        from group_foundation.errors import AccessDeniedError
+        from group_foundation.trusted_identity import TrustedPrincipal, TrustedRequestContext
+        from tia.agents.execution import AgentExecutionContext
+        from tia.agents.foundation_authorizer import FoundationTIAIncidentProjectionInvoker
+        from tia.agents.operational_incidents import TIAReconciliationIncidentProjector
+        from ai_group_platform.incident_workflow import IncidentApplicationService
+        from ai_group_platform.internal_notifications import InternalNotificationService
+
+        self.seed_invocation()
+        reservation = self.seed_reservation()
+        reconciliation_case = self.standard_case(reservation)
+        self.store.create_open(reconciliation_case)
+
+        incidents = PostgreSQLIncidentRegistry(self.connection)
+        inbox = PostgreSQLInternalNotificationInbox(self.connection)
+        context = TrustedRequestContext(
+            TrustedPrincipal("principal-ops", "EMP-OPS", "https://id.example", "ops-subject"),
+            "2026-12-22T00:00:00+00:00", "test-fixture",
+        )
+
+        class FoundationPort:
+            def __init__(self):
+                self.calls = []
+
+            def authenticate_virtual_agent(self, credential, *, role_id, scope):
+                self.calls.append(("authenticate", role_id, scope))
+                return context
+
+            def check_scope_access_as(self, trusted, *, permission, scope):
+                self.calls.append(("foundation_permission", permission, scope))
+
+            def revoke_current_session_as(self, trusted, *, reason):
+                self.calls.append(("revoke", reason))
+
+        class Credentials:
+            def get_credential(self, role_id):
+                return "originating-executor-token"
+
+        class Verifier:
+            def verify(self, trusted):
+                return trusted
+
+        class Authorizer:
+            def __init__(self):
+                self.calls = []
+
+            def require_scope(self, employee_id, permission, scope):
+                self.calls.append((employee_id, permission, scope))
+                if employee_id != "EMP-OPS" or scope != self_scope:
+                    raise AccessDeniedError("exact Business scope denied")
+
+        class Membership:
+            def is_configured_queue(self, role):
+                return role == "D01_OPERATIONS_REVIEW"
+
+            def is_member(self, employee_id, role, scope):
+                return False
+
+        class FailOnceInbox:
+            def __init__(self, delegate):
+                self.delegate = delegate
+                self.failed = False
+
+            def transaction(self):
+                return self.delegate.transaction()
+
+            def create_incident_notification(self, **kwargs):
+                if not self.failed:
+                    self.failed = True
+                    raise RuntimeError("injected PostgreSQL notification transaction failure")
+                return self.delegate.create_incident_notification(**kwargs)
+
+            def __getattr__(self, name):
+                return getattr(self.delegate, name)
+
+        self_scope = self.scope
+        authorizer = Authorizer()
+        incident_service = IncidentApplicationService(
+            registry=incidents, context_verifier=Verifier(),
+            authorizer=authorizer, clock=lambda: self.now.isoformat(),
+        )
+        failing_inbox = FailOnceInbox(inbox)
+        notification_service = InternalNotificationService(
+            inbox=failing_inbox, context_verifier=Verifier(),
+            authorizer=authorizer, role_membership_verifier=Membership(),
+            clock=lambda: self.now.isoformat(),
+        )
+        projector = TIAReconciliationIncidentProjector(
+            incident_service=incident_service,
+            notification_service=notification_service,
+            severity=IncidentSeverity.HIGH,
+            recipient_role="D01_OPERATIONS_REVIEW",
+            clock=lambda: self.now,
+        )
+        foundation = FoundationPort()
+        invoker = FoundationTIAIncidentProjectionInvoker(
+            foundation, credential_provider=Credentials(), projector=projector,
+        )
+        task = type("Task", (), {
+            "task_id": reconciliation_case.task_id,
+            "role_id": reconciliation_case.executor_role_id,
+            "scope": reconciliation_case.scope,
+            "execution_policy": None,
+        })()
+        role = type("Role", (), {"role_id": reconciliation_case.executor_role_id})()
+        execution = AgentExecutionContext(
+            task=task, role=role, authorized_capabilities=frozenset(),
+        )
+
+        class Resolver:
+            async def resolve(self, candidate):
+                if candidate.case_id != reconciliation_case.case_id:
+                    raise AssertionError("unexpected reconciliation case")
+                return execution
+
+        worker = TIAIncidentProjectionRecoveryWorker(
+            cases=self.store, context_resolver=Resolver(), invoker=invoker,
+        )
+
+        first = asyncio.run(worker.run_once(scope=self.scope))
+        self.assertEqual(first.failed_case_ids, ("CASE-A",))
+        self.assertEqual(first.projected_case_ids, ())
+        self.assertEqual(len(incidents.list_active(business_id="BUS-A")), 1)
+        self.assertEqual(inbox.list_inbox(
+            business_id="BUS-A", group_id="GROUP-A", company_id="COMPANY-A",
+            recipient_kind="ROLE_QUEUE", recipient_ref="D01_OPERATIONS_REVIEW",
+        ), ())
+        self.assertEqual(asyncio.run(self.store.get("CASE-A", scope=self.scope)).status, ReconciliationStatus.OPEN)
+
+        second = asyncio.run(worker.run_once(scope=self.scope))
+        self.assertEqual(second.projected_case_ids, ("CASE-A",))
+        self.assertEqual(second.failed_case_ids, ())
+        active = incidents.list_active(business_id="BUS-A")
+        notifications = inbox.list_inbox(
+            business_id="BUS-A", group_id="GROUP-A", company_id="COMPANY-A",
+            recipient_kind="ROLE_QUEUE", recipient_ref="D01_OPERATIONS_REVIEW",
+        )
+        self.assertEqual(len(active), 1)
+        self.assertEqual(len(notifications), 1)
+        self.assertEqual(notifications[0].incident_id, active[0].incident_id)
+        self.assertEqual(asyncio.run(self.store.get("CASE-A", scope=self.scope)).status, ReconciliationStatus.OPEN)
+
+        third = asyncio.run(worker.run_once(scope=self.scope))
+        self.assertEqual(third.projected_case_ids, ("CASE-A",))
+        self.assertEqual(len(incidents.list_active(business_id="BUS-A")), 1)
+        self.assertEqual(len(inbox.list_inbox(
+            business_id="BUS-A", group_id="GROUP-A", company_id="COMPANY-A",
+            recipient_kind="ROLE_QUEUE", recipient_ref="D01_OPERATIONS_REVIEW",
+        )), 1)
+        self.assertEqual(
+            [call[0] for call in foundation.calls],
+            ["authenticate", "foundation_permission", "foundation_permission",
+             "foundation_permission", "revoke"] * 3,
+        )
+        self.assertEqual(
+            [call[1] for call in authorizer.calls],
+            ["operations.incident.read", "operations.incident.create",
+             "operations.notification.create"] * 3,
+        )
+        with self.connection.cursor() as cur:
+            cur.execute(
+                "SELECT status,COUNT(*) FROM tia_tool_invocations "
+                "WHERE task_id=%s AND tool_ref=%s AND idempotency_key=%s GROUP BY status",
+                ("TASK-A", "tool-contract-v1", "attempt-A"),
+            )
+            self.assertEqual(cur.fetchone(), ("outcome_unknown", 1))
+
+
     def test_constructor_requires_exact_connection_participants(self):
         other = psycopg.connect(DSN)
         try:

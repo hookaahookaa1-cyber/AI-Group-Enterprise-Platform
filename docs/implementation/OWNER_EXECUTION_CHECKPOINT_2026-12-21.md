@@ -1160,3 +1160,13 @@ Statuses unchanged: W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 a
 - WITNESS_REQUIRED source outbox acknowledgement now requires PREPARED → exact Foundation append/read-back → COMMITTED TIA witness receipt. Missing provider/unresolved result remains PENDING and blocks adapter entry; conflict is quarantined through migration 0021. READ_ONLY behavior is unchanged.
 - Exact-head validation: 297 TIA Agent Runtime unit tests, TIA PostgreSQL Persistence Conformance, Final Enterprise Batch Acceptance, W1 D05 AST Census, DB2-L AST Census and Project Activity Ledger passed.
 - Production adapter is not selected or configured. In-memory store is test-only. Independent durability, receipt authenticity, complete-history proof, checkpoint/anti-rollback and restore/failover remain open. Full PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`.
+
+
+
+## 32. Exact D05 witness coordinator allowlist — 22 December 2026
+
+- PR #1964 merged as `86a7caf35c3b8643d1a62bc41b730da8ee6a90ac`.
+- Coordinator now enforces exact WITNESS_REQUIRED policy references, fixed TIA source/action, eight D02 outcomes and worker actor kind; malformed references and role actors are rejected at coordinator boundary.
+- Tests verify external-side-effect policy, malformed policy, role-only rejection and optional caller-supplied witness composition.
+- Exact-head validation passed 305 TIA Agent Runtime tests, Final Enterprise Batch Acceptance, W1 D05 AST Census, DB2-L AST Census and Project Activity Ledger.
+- Provider, durable independent custody, authenticated receipt/full-history proof, checkpoint/anti-rollback and restore/failover remain open. Default runtime remains fail-closed and NON_ACTIVATABLE.

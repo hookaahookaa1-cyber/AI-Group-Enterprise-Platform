@@ -262,3 +262,11 @@ PR #1946 merged as `bb884f6a72a85b87111dd6e1015848a6786d839a`.
 - The required ordering is PREPARED witness intent → exact Foundation append/read-back → COMMITTED witness receipt → source outbox DELIVERED. Same-identity resolution covers lost prepare, append and finalize acknowledgements. Missing/unavailable provider remains PENDING and blocks adapter entry; witness conflict is quarantined under migration 0021.
 - Exact-head validation passed: 297 TIA Agent Runtime unit tests, TIA PostgreSQL Persistence Conformance, Final Enterprise Batch Acceptance, W1 D05 AST Census, DB2-L AST Census and Project Activity Ledger.
 - This is TIA contract and reference-coordinator implementation, not production witness acceptance. The only concrete store is test-only in-memory. Durable independent custody, authenticated receipt and complete-history proof, trusted checkpoint, anti-rollback, restore/failover, production provider and operational evidence remain open. D04/D05 and cross-domain acceptance remain open; full PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`.
+
+
+## 16. Exact D05 coordinator policy enforcement — 22 December 2026
+
+- PR #1964 merged as `86a7caf35c3b8643d1a62bc41b730da8ee6a90ac`.
+- TIA witness coordinator now independently enforces the two exact D05 WITNESS_REQUIRED references, fixed TIA producer namespace/action, eight D02 outcomes and worker actor kind. Role-only actor and malformed references are rejected.
+- Exact-head TIA Agent Runtime suite passed 305 tests; Final Enterprise Batch Acceptance, W1 D05 AST Census, DB2-L AST Census and Project Activity Ledger passed.
+- This does not close D05 or EC-08 cross-domain acceptance; production witness durability, receipt authenticity, full-history proof and failure-domain evidence remain open.

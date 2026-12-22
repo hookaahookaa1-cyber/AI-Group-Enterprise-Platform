@@ -159,3 +159,10 @@ The reference is derived from the registered ToolSpec and verified execution pro
 - Migration 0021 adds the bounded `TIA_WITNESS_CONFLICT` terminal quarantine code. READ_ONLY remains Foundation-only.
 - Exact-head CI passed: 297 TIA Agent Runtime unit tests, TIA PostgreSQL Persistence Conformance, Final Enterprise Batch Acceptance, W1 D05 AST Census, DB2-L AST Census and Project Activity Ledger.
 - The in-memory adapter is test-only. No durable independent provider, cryptographic receipt authenticity, authenticated complete-history proof, trusted checkpoint/anti-rollback, restore/failover or production operations have been established. Full PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`.
+
+
+## 10. Exact witness coordinator policy enforcement — 22 December 2026
+
+- PR #1964 merged as `86a7caf35c3b8643d1a62bc41b730da8ee6a90ac`.
+- The TIA witness coordinator independently validates the exact D05 WITNESS_REQUIRED allowlist (INTERNAL_WRITE / EXTERNAL_SIDE_EFFECT), fixed `tia.tool_broker` source, fixed `tia.tool.invoke` producer action, the eight D02 outcomes and worker actor kind. It rejects role actors and malformed policy references.
+- The ToolBroker composition test verifies that a caller-supplied TIA witness store is wired into the exact relay/coordinator graph, while the default builder remains unconfigured and fail-closed.

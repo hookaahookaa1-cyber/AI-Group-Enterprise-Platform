@@ -45,7 +45,6 @@ from tia.agents.postgres_runtime import (
     build_postgres_tia_agent_runtime,
     build_postgres_tia_incident_projection_components,
 )
-from tia.agents.postgres_reconciliation import PostgreSQLTIAReconciliationStore
 from tia.agents.reconciliation import ReconciliationCase
 from tia.agents.operational_incidents import TIAReconciliationIncidentProjector
 from tia.agents.model_provider_registry import (

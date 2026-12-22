@@ -316,6 +316,7 @@ class PostgreSQLToolInvocationLedgerTests(unittest.TestCase):
                WHERE task_id=%s AND tool_ref=%s AND idempotency_key=%s""",
             ("TASK-1", "tool.v1|input.v1|output.v1", "KEY-1"),
         ).fetchone()
+        self.connection.commit()
         record = self.outbox.get_by_transition_key(intent.transition_key)
         self.assertEqual(row, ("started",))
         self.assertTrue(self.outbox.intent_matches_record(intent, record))
@@ -342,6 +343,7 @@ class PostgreSQLToolInvocationLedgerTests(unittest.TestCase):
                WHERE task_id=%s AND tool_ref=%s AND idempotency_key=%s""",
             ("TASK-1", "tool.v1|input.v1|output.v1", "KEY-1"),
         ).fetchone()
+        self.connection.commit()
         self.assertIsNone(row)
         self.assertEqual(
             self.outbox.get_by_transition_key(intent.transition_key).envelope.correlation_id,
@@ -373,6 +375,7 @@ class PostgreSQLToolInvocationLedgerTests(unittest.TestCase):
                WHERE task_id=%s AND tool_ref=%s AND idempotency_key=%s""",
             ("TASK-1", "tool.v1|input.v1|output.v1", "KEY-1"),
         ).fetchone()
+        self.connection.commit()
         self.assertEqual(row[0], "completed")
         self.assertEqual(row[1]["payload"]["candidate_id"], "C-1")
         self.assertTrue(self.outbox.intent_matches_record(
@@ -400,6 +403,7 @@ class PostgreSQLToolInvocationLedgerTests(unittest.TestCase):
                WHERE task_id=%s AND tool_ref=%s AND idempotency_key=%s""",
             ("TASK-1", "tool.v1|input.v1|output.v1", "KEY-1"),
         ).fetchone()
+        self.connection.commit()
         self.assertEqual(row, ("not_executed_before_provider",))
         self.assertTrue(self.outbox.intent_matches_record(
             not_executed, self.outbox.get_by_transition_key(not_executed.transition_key),
@@ -483,6 +487,7 @@ class PostgreSQLToolInvocationLedgerTests(unittest.TestCase):
                WHERE task_id=%s AND tool_ref=%s AND idempotency_key=%s""",
             ("TASK-1", "tool.v1|input.v1|output.v1", "KEY-1"),
         ).fetchone()
+        self.connection.commit()
         self.assertEqual(row, ("started",))
         self.assertTrue(self.outbox.intent_matches_record(
             started, self.outbox.get_by_transition_key(started.transition_key),
@@ -559,6 +564,7 @@ class PostgreSQLToolInvocationLedgerTests(unittest.TestCase):
                WHERE task_id=%s AND tool_ref=%s AND idempotency_key=%s""",
             ("TASK-1", "tool.v1|input.v1|output.v1", "KEY-1"),
         ).fetchone()
+        self.connection.commit()
         self.assertIsNone(row)
 
 if __name__ == "__main__":

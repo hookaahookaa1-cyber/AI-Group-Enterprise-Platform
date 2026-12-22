@@ -1178,3 +1178,11 @@ Statuses unchanged: W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 a
 - Added TIA witness full-history enumeration and verifier for canonical event content, D05 allowlist, identity, contiguous hash chain, PREPARED tail and exact head agreement.
 - Exact-head CI passed 310 TIA Agent Runtime tests, Final Enterprise Batch Acceptance, W1 D05 AST Census, DB2-L AST Census and Project Activity Ledger.
 - The report is intentionally local integrity only, not authenticated proof of completeness or anti-rollback. Independent checkpoint custody, signing/authentication, durable adapter, failure-domain and restore/failover evidence remain open. Production runtime remains NON_ACTIVATABLE.
+
+
+## 34. TIA signed EC-08 history proof reference implementation — 22 December 2026
+
+- PR #1968 merged as `c1481c10b65bc09106d0f812e01256b5af57ef7d`: isolated TIA cryptographic proof primitives (JCS, SHA-256 domain separation, Ed25519).
+- PR #1969 merged as `fc493b6265569b2bb635374658360a9085dceb4e`: signed manifest/page/receipt verifier with strict scope, checkpoint, pagination, count, page-root, sequence and event-chain validation.
+- Exact-head PR #1969 validation passed 329 TIA Agent Runtime tests, Final Enterprise Batch Acceptance, W1 D05 AST Census, DB2-L AST Census and Project Activity Ledger.
+- Trust root/delegation, key custody, independent checkpoint persistence/CAS, anti-rollback, provider durability/snapshot guarantees and failure-domain evidence remain open. No production activation.

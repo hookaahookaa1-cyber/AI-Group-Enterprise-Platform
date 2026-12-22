@@ -1710,3 +1710,12 @@ Latest verified code baseline remains PR #1932 merge `560e4418d048f5dcf3562367fa
 - Tests: complete two-event chain passes; PREPARED tail is reported but not committed; missing record, envelope/hash mutation and rollback-shaped head mismatch fail closed.
 - Exact-head checks passed: 310 TIA Agent Runtime tests, Final Enterprise Batch Acceptance, W1 D05 AST Census, DB2-L AST Census and Project Activity Ledger.
 - Report explicitly returns `authenticated=false`, `completeness_attested=false`, `anti_rollback_protected=false`. The adapter supplies both enumeration and head, so malicious omission plus a self-consistent older head is not detectable. No production adapter or external trust anchor is configured. Full PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`.
+
+
+## 91. TIA signed EC-08 witness history proof verifier merged — 22 December 2026
+
+- PR #1968 merged as `c1481c10b65bc09106d0f812e01256b5af57ef7d`: TIA-owned RFC 8785 JCS, SHA-256 domain-separated and Ed25519 proof primitives with TIA-specific domain labels. No Group Tool witness record/store/identity is imported.
+- PR #1969 merged as `fc493b6265569b2bb635374658360a9085dceb4e`: TIA history manifest/page/entry/final receipt types and verifier.
+- Verifier requires caller-supplied resolved trusted public key/key ID and exact trusted starting checkpoint; verifies signed manifest and final receipt, page count/order/IDs/cursors/digest root, scope/stream/epoch, contiguous event hash chain and terminal head.
+- Exact-head PR #1969 validation: 329 TIA Agent Runtime tests, Final Enterprise Batch Acceptance, W1 D05 AST Census, DB2-L AST Census and Project Activity Ledger passed.
+- This is a provider-neutral reference verifier only. No root trust bootstrap/delegation, key custody, durable provider, independent trusted checkpoint store/CAS, anti-rollback or restore/failover proof exists. The result keeps anti-rollback false. Full PostgreSQL Agent Runtime remains NON_ACTIVATABLE.

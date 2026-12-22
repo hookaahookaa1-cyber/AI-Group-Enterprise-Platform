@@ -92,6 +92,8 @@ PR #1944 implements caller-owned `persist_in_current_transaction` and standalone
 
 Generic pre-entry validation denials and invocation claim-conflict/reconciliation branches remain deferred exactly as selected. This design adds no new event classes.
 
+For all eight rows, the Foundation envelope keeps `producer_event_name="tia.tool.invoke"` fixed. The selected row name is carried in `outcome`; do not create a separate producer action name per outcome.
+
 ## 7. Envelope projection remains a separate dependency
 
 The identity mechanism does not finalize the envelope's fields. The following still require reconciliation against D04, D05 and Foundation's accepted API:

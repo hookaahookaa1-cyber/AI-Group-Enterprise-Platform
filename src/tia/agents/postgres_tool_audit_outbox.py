@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from enum import StrEnum
@@ -295,6 +296,38 @@ class PostgreSQLTIAToolAuditOutbox:
             ).fetchall()
         return tuple(self._record_from_row(row) for row in rows)
 
+    @staticmethod
+    def _delivery_lock_key(outbox_id: str) -> int:
+        framed = b"tia-tool-audit-delivery-lock:v1" + bytes((0,)) + outbox_id.encode("utf-8")
+        return int.from_bytes(hashlib.sha256(framed).digest()[:8], "big", signed=True)
+
+    @contextmanager
+    def delivery_lock(self, outbox_id: str):
+        """Serialize delivery without holding a database transaction across Foundation I/O."""
+        self._require_idle(self._connection)
+        lock_key = self._delivery_lock_key(outbox_id)
+        acquired = bool(self._connection.execute(
+            "SELECT pg_try_advisory_lock(%s)", (lock_key,),
+        ).fetchone()[0])
+        self._connection.commit()  # session-level lock survives transaction boundaries
+        try:
+            yield acquired
+        finally:
+            if acquired:
+                try:
+                    if self._connection.info.transaction_status != 0:
+                        self._connection.rollback()
+                    self._connection.execute(
+                        "SELECT pg_advisory_unlock(%s)", (lock_key,),
+                    )
+                    self._connection.commit()
+                except Exception:
+                    # A lost connection releases its session-level lock server-side.
+                    try:
+                        self._connection.rollback()
+                    except Exception:
+                        pass
+
     def record_attempt(self, outbox_id: str) -> TIAAuditOutboxRecord:
         self._require_idle(self._connection)
         with self._connection.transaction():
@@ -408,15 +441,16 @@ class PostgreSQLTIAFoundationAuditOutboxRelay:
         self._foundation = foundation_append_port
 
     def deliver_one(self, outbox_id: str) -> TIAAuditOutboxRelayResult:
-        record = self._outbox.get(outbox_id)
-        if record is None:
-            raise KeyError(outbox_id)
-        if record.delivery_state is not TIAAuditOutboxState.PENDING:
-            return TIAAuditOutboxRelayResult(
-                record.outbox_id, record.delivery_state, record.hold_code,
-            )
+        with self._outbox.delivery_lock(outbox_id) as acquired:
+            record = self._outbox.get(outbox_id)
+            if record is None:
+                raise KeyError(outbox_id)
+            if not acquired or record.delivery_state is not TIAAuditOutboxState.PENDING:
+                return TIAAuditOutboxRelayResult(
+                    record.outbox_id, record.delivery_state, record.hold_code,
+                )
 
-        record = self._outbox.record_attempt(outbox_id)
+            record = self._outbox.record_attempt(outbox_id)
         expected_content = record.envelope.canonical_immutable_content()
         expected_hash = hashlib.sha256(expected_content.encode("utf-8")).hexdigest()
         try:

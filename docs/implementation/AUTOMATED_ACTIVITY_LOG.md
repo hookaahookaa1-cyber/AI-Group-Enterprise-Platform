@@ -8751,3 +8751,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:51148964876:1:success -->
+
+## 2026-12-22T19:28:08.405Z — Push to refs/heads/feat/tia-postgres-managed-runtime-lifecycle: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `6943470f0832` test(tia): verify explicit managed worker resource lifecycle
+
+<!-- activity-event:push:6943470f08327515a69fc776a9131d1d9419d9c3 -->

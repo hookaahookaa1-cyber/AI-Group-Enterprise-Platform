@@ -4,6 +4,8 @@ from types import SimpleNamespace
 from ai_group_platform.incidents import IncidentSeverity
 from ai_group_platform.postgres_incidents import PostgreSQLIncidentRegistry
 from ai_group_platform.postgres_internal_notifications import PostgreSQLInternalNotificationInbox
+from ai_group_platform.postgres_usage import PostgreSQLProviderUsageGuard
+from tia.agents.postgres_invocation_ledger import PostgreSQLTIAToolInvocationLedger
 from tia.agents.postgres_model_invocation_ledger import PostgreSQLModelInvocationLedger
 from tia.agents.postgres_model_usage_governance import PostgreSQLModelUsageGuard
 from tia.agents.postgres_runtime import (
@@ -156,7 +158,12 @@ def build_dependencies():
     ledger._connection = connection
     guard = PostgreSQLModelUsageGuard.__new__(PostgreSQLModelUsageGuard)
     guard.connection = connection
-    guard._connection = connection
+    tool_ledger = PostgreSQLTIAToolInvocationLedger.__new__(PostgreSQLTIAToolInvocationLedger)
+    tool_ledger._connection = connection
+    provider_guard = PostgreSQLProviderUsageGuard.__new__(PostgreSQLProviderUsageGuard)
+    provider_guard._connection = connection
+    connection.tool_invocation_ledger = tool_ledger
+    connection.provider_usage_guard = provider_guard
     profiles = PostgreSQLAgentCapabilityRepository.__new__(PostgreSQLAgentCapabilityRepository)
     profiles._connection = connection
     workforce = FakeWorkforcePort(connection)
@@ -199,7 +206,9 @@ class PostgreSQLRuntimeCompositionTests(unittest.TestCase):
         projector = FakeProjector(incident_registry, notification_inbox, workforce)
         components = build_postgres_tia_incident_projection_components(
             connection, task_store=store, model_invocation_ledger=ledger,
-            model_usage_guard=guard, foundation_workforce_port=workforce,
+            model_usage_guard=guard, tool_invocation_ledger=connection.tool_invocation_ledger,
+            provider_usage_guard=connection.provider_usage_guard,
+            foundation_workforce_port=workforce,
             foundation_authorization=foundation, credential_provider=credentials,
             incident_registry=incident_registry, notification_inbox=notification_inbox,
             projector=projector, worker_role_id="tia.agent.orchestrator",
@@ -214,10 +223,30 @@ class PostgreSQLRuntimeCompositionTests(unittest.TestCase):
         self.assertIs(runtime.worker.incident_projection_recovery_runner, components.runner)
         self.assertIs(runtime.incident_projection_components, components)
         self.assertIs(components.reconciliation_store.connection, connection)
+        self.assertIs(components.reconciliation_store.invocation_ledger, components.tool_invocation_ledger)
+        self.assertIs(components.reconciliation_store.usage_guard, components.provider_usage_guard)
+        self.assertIs(components.tool_invocation_ledger.connection, connection)
+        self.assertIs(components.provider_usage_guard.connection, connection)
         self.assertIs(components.incident_registry.connection, connection)
         self.assertIs(components.notification_inbox.connection, connection)
         self.assertIs(components.scope_provider.workforce_port, workforce)
         self.assertEqual(runtime.activation_status, "NON_ACTIVATABLE")
+
+    def test_rejects_model_usage_guard_for_provider_reconciliation(self):
+        connection, store, ledger, guard, profiles, workforce, executor = build_dependencies()
+        incident_registry = PostgreSQLIncidentRegistry(connection)
+        notification_inbox = PostgreSQLInternalNotificationInbox(connection)
+        projector = FakeProjector(incident_registry, notification_inbox, workforce)
+        with self.assertRaisesRegex(TypeError, "PostgreSQL provider usage guard"):
+            build_postgres_tia_incident_projection_components(
+                connection, task_store=store, model_invocation_ledger=ledger,
+                model_usage_guard=guard, tool_invocation_ledger=connection.tool_invocation_ledger,
+                provider_usage_guard=guard, foundation_workforce_port=workforce,
+                foundation_authorization=FakeFoundationAuthorization(),
+                credential_provider=FakeCredentials(), incident_registry=incident_registry,
+                notification_inbox=notification_inbox, projector=projector,
+                worker_role_id="tia.agent.orchestrator",
+            )
 
     def test_rejects_unmapped_human_recipient_queue(self):
         connection, store, ledger, guard, profiles, workforce, executor = build_dependencies()
@@ -228,7 +257,9 @@ class PostgreSQLRuntimeCompositionTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "explicit configured Foundation queue mapping"):
             build_postgres_tia_incident_projection_components(
                 connection, task_store=store, model_invocation_ledger=ledger,
-                model_usage_guard=guard, foundation_workforce_port=workforce,
+                model_usage_guard=guard, tool_invocation_ledger=connection.tool_invocation_ledger,
+                provider_usage_guard=connection.provider_usage_guard,
+                foundation_workforce_port=workforce,
                 foundation_authorization=FakeFoundationAuthorization(),
                 credential_provider=FakeCredentials(), incident_registry=incident_registry,
                 notification_inbox=notification_inbox, projector=projector,
@@ -241,7 +272,9 @@ class PostgreSQLRuntimeCompositionTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "notification inbox must use the exact"):
             build_postgres_tia_incident_projection_components(
                 connection, task_store=store, model_invocation_ledger=ledger,
-                model_usage_guard=guard, foundation_workforce_port=workforce,
+                model_usage_guard=guard, tool_invocation_ledger=connection.tool_invocation_ledger,
+                provider_usage_guard=connection.provider_usage_guard,
+                foundation_workforce_port=workforce,
                 foundation_authorization=FakeFoundationAuthorization(),
                 credential_provider=FakeCredentials(),
                 incident_registry=PostgreSQLIncidentRegistry(connection),

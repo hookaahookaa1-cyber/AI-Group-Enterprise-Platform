@@ -17,6 +17,9 @@ from ai_group_platform.usage import (
     ProviderUsagePolicy, UsageSettlementExceeded, UsageReservationStatus,
 )
 from ai_group_platform.postgres_usage import PostgreSQLProviderUsageGuard
+from ai_group_platform.incidents import IncidentSeverity
+from ai_group_platform.postgres_incidents import PostgreSQLIncidentRegistry
+from ai_group_platform.postgres_internal_notifications import PostgreSQLInternalNotificationInbox
 from tia.agents.postgres_invocation_ledger import PostgreSQLTIAToolInvocationLedger
 from tia.agents.postgres_reconciliation import (
     PostgreSQLTIAReconciliationStore, PostgreSQLTIAUsageOverrunStore,
@@ -24,6 +27,7 @@ from tia.agents.postgres_reconciliation import (
 from tia.agents.reconciliation import (
     ReconciliationAction, ReconciliationNotFound, ReconciliationStatus, ReconciliationCase, VerifiedEvidence,
 )
+from tia.agents.incident_projection_recovery import TIAIncidentProjectionRecoveryWorker
 from tia.agents.usage_overrun import (
     ProviderUsageOverrunCase, UsageOverrunConflict, VerifiedOwnerFinancialApproval,
 )
@@ -75,6 +79,10 @@ class PostgreSQLTIAReconciliationTests(unittest.TestCase):
     def setUpClass(cls):
         cls.connection = psycopg.connect(DSN)
         with cls.connection.cursor() as cur:
+            cur.execute("DROP TABLE IF EXISTS platform_internal_notification_actions CASCADE")
+            cur.execute("DROP TABLE IF EXISTS platform_internal_notifications CASCADE")
+            cur.execute("DROP TABLE IF EXISTS platform_incident_events CASCADE")
+            cur.execute("DROP TABLE IF EXISTS platform_incidents CASCADE")
             cur.execute("DROP TABLE IF EXISTS tia_reconciliation_audit_outbox CASCADE")
             cur.execute("DROP TABLE IF EXISTS tia_provider_usage_overruns CASCADE")
             cur.execute("DROP TABLE IF EXISTS tia_reconciliation_cases CASCADE")
@@ -86,6 +94,7 @@ class PostgreSQLTIAReconciliationTests(unittest.TestCase):
             cur.execute(Path("db/migrations/platform/0001_create_provider_usage.sql").read_text())
             cur.execute(Path("db/migrations/tia/0016_create_tia_reconciliation.sql").read_text())
             cur.execute(Path("db/migrations/tia/0019_add_reconciliation_execution_identity.sql").read_text())
+            cur.execute(Path("db/migrations/platform/0002_create_incident_notification_stores.sql").read_text())
         cls.connection.commit()
         cls.ledger = PostgreSQLTIAToolInvocationLedger(cls.connection)
         cls.guard = PostgreSQLProviderUsageGuard(cls.connection)
@@ -93,6 +102,10 @@ class PostgreSQLTIAReconciliationTests(unittest.TestCase):
     @classmethod
     def tearDownClass(cls):
         with cls.connection.cursor() as cur:
+            cur.execute("DROP TABLE IF EXISTS platform_internal_notification_actions CASCADE")
+            cur.execute("DROP TABLE IF EXISTS platform_internal_notifications CASCADE")
+            cur.execute("DROP TABLE IF EXISTS platform_incident_events CASCADE")
+            cur.execute("DROP TABLE IF EXISTS platform_incidents CASCADE")
             cur.execute("DROP TABLE IF EXISTS tia_reconciliation_audit_outbox CASCADE")
             cur.execute("DROP TABLE IF EXISTS tia_provider_usage_overruns CASCADE")
             cur.execute("DROP TABLE IF EXISTS tia_reconciliation_cases CASCADE")
@@ -105,7 +118,8 @@ class PostgreSQLTIAReconciliationTests(unittest.TestCase):
 
     def setUp(self):
         with self.connection.cursor() as cur:
-            cur.execute("TRUNCATE tia_reconciliation_audit_outbox,tia_provider_usage_overruns,"
+            cur.execute("TRUNCATE platform_internal_notification_actions,platform_internal_notifications,"
+                        "platform_incident_events,platform_incidents,tia_reconciliation_audit_outbox,tia_provider_usage_overruns,"
                         "tia_reconciliation_cases,tia_tool_invocations,provider_usage_audit_outbox,"
                         "provider_usage_reservations,provider_usage_policies CASCADE")
         self.connection.commit()
@@ -554,6 +568,119 @@ class PostgreSQLTIAReconciliationTests(unittest.TestCase):
                 "WHERE case_id='OVR-POSITIVE' AND action='OWNER_APPROVED_USAGE_OVERRUN'"
             )
             self.assertEqual(cur.fetchone()[0], 0)
+
+
+    def test_open_reconciliation_projection_recovers_after_worker_recreation(self):
+        """A committed incident survives interruption; a new worker completes its inbox event."""
+        self.seed_invocation()
+        reservation = self.seed_reservation()
+        case = self.standard_case(reservation)
+        self.store.create_open(case)
+
+        incidents = PostgreSQLIncidentRegistry(self.connection)
+        inbox = PostgreSQLInternalNotificationInbox(self.connection)
+        source_event_id = "TIA-RECON-CASE-A"
+        projection_time = self.now
+
+        class Resolver:
+            async def resolve(self, candidate):
+                if candidate.case_id != "CASE-A":
+                    raise AssertionError("unexpected reconciliation case")
+                return {"case_id": candidate.case_id, "scope": candidate.scope}
+
+        class InterruptAfterIncident:
+            def __init__(self, incident_registry, notification_inbox):
+                self.incidents = incident_registry
+                self.inbox = notification_inbox
+                self.interrupt = True
+
+            def project(self, _context, candidate):
+                incident, _created = self.incidents.open_or_get(
+                    business_id=candidate.scope.business_id,
+                    service_id="TIA-OPERATIONAL",
+                    fingerprint="tia-source:CASE-A",
+                    severity=IncidentSeverity.HIGH,
+                    reason_code="TIA_RECONCILIATION_OPEN",
+                    incident_id="INC-CASE-A",
+                    occurred_at=projection_time,
+                    actor_id="SYSTEM",
+                )
+                if self.interrupt:
+                    self.interrupt = False
+                    raise RuntimeError("injected interruption before notification persistence")
+                with self.inbox.transaction():
+                    self.inbox.create_incident_notification(
+                        source_event_id=source_event_id,
+                        business_id=candidate.scope.business_id,
+                        group_id=candidate.scope.group_id,
+                        company_id=candidate.scope.company_id,
+                        incident_id=incident.incident_id,
+                        created_at=projection_time.isoformat(),
+                        recipient_role="D01_OPERATIONS_REVIEW",
+                        notification_type="TIA_OPERATIONAL_INCIDENT_OPENED",
+                    )
+
+        first_worker = TIAIncidentProjectionRecoveryWorker(
+            cases=self.store, context_resolver=Resolver(),
+            invoker=InterruptAfterIncident(incidents, inbox),
+        )
+        first_report = asyncio.run(first_worker.run_once(scope=self.scope))
+        self.assertEqual(first_report.failed_case_ids, ("CASE-A",))
+        self.assertEqual(first_report.projected_case_ids, ())
+        self.assertEqual(len(incidents.list_active(business_id="BUS-A")), 1)
+        self.assertEqual(
+            inbox.list_inbox(
+                business_id="BUS-A", group_id="GROUP-A", company_id="COMPANY-A",
+                recipient_kind="ROLE_QUEUE", recipient_ref="D01_OPERATIONS_REVIEW",
+            ),
+            (),
+        )
+
+        # Recreate persistence adapters and the recovery worker as a new process would.
+        restarted_incidents = PostgreSQLIncidentRegistry(self.connection)
+        restarted_inbox = PostgreSQLInternalNotificationInbox(self.connection)
+        restarted_cases = PostgreSQLTIAReconciliationStore(
+            self.connection, invocation_ledger=self.ledger, usage_guard=self.guard,
+        )
+        restarted_invoker = InterruptAfterIncident(restarted_incidents, restarted_inbox)
+        restarted_invoker.interrupt = False
+        restarted_worker = TIAIncidentProjectionRecoveryWorker(
+            cases=restarted_cases, context_resolver=Resolver(), invoker=restarted_invoker,
+        )
+        second_report = asyncio.run(restarted_worker.run_once(scope=self.scope))
+
+        self.assertEqual(second_report.projected_case_ids, ("CASE-A",))
+        self.assertEqual(second_report.failed_case_ids, ())
+        self.assertEqual(len(restarted_incidents.list_active(business_id="BUS-A")), 1)
+        notifications = restarted_inbox.list_inbox(
+            business_id="BUS-A", group_id="GROUP-A", company_id="COMPANY-A",
+            recipient_kind="ROLE_QUEUE", recipient_ref="D01_OPERATIONS_REVIEW",
+        )
+        self.assertEqual(len(notifications), 1)
+        self.assertEqual(notifications[0].source_event_id, source_event_id)
+        self.assertEqual(notifications[0].incident_id, "INC-CASE-A")
+        with self.connection.cursor() as cur:
+            cur.execute(
+                "SELECT status,COUNT(*) FROM tia_tool_invocations "
+                "WHERE task_id=%s AND tool_ref=%s AND idempotency_key=%s GROUP BY status",
+                ("TASK-A", "tool-contract-v1", "attempt-A"),
+            )
+            self.assertEqual(cur.fetchone(), ("outcome_unknown", 1))
+        # psycopg starts an implicit read transaction for the SELECT above.
+        # Close it before the inbox adapter opens its own transaction on replay.
+        self.connection.commit()
+
+        # OPEN reconciliation cases remain eligible for recovery scans. Once the
+        # incident and inbox event exist, repeating projection is intentionally
+        # idempotent rather than being represented as a skipped/no-op case.
+        third_report = asyncio.run(restarted_worker.run_once(scope=self.scope))
+        self.assertEqual(third_report.projected_case_ids, ("CASE-A",))
+        self.assertEqual(third_report.failed_case_ids, ())
+        self.assertEqual(len(restarted_incidents.list_active(business_id="BUS-A")), 1)
+        self.assertEqual(len(restarted_inbox.list_inbox(
+            business_id="BUS-A", group_id="GROUP-A", company_id="COMPANY-A",
+            recipient_kind="ROLE_QUEUE", recipient_ref="D01_OPERATIONS_REVIEW",
+        )), 1)
 
     def test_constructor_requires_exact_connection_participants(self):
         other = psycopg.connect(DSN)

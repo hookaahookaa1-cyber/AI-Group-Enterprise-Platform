@@ -145,6 +145,37 @@ class PostgreSQLTIAToolAuditOutboxTests(unittest.TestCase):
             self.outbox.record(conflict, transition_key=key)
         self.assertEqual(self.outbox.get(stored.outbox_id).envelope.outcome, "completed")
 
+    def test_exactly_eight_owner_selected_event_classes_are_allowed(self):
+        selected = (
+            "not_executed_destination_fence_unavailable",
+            "not_executed_fence_unavailable",
+            "not_executed_stale_lease",
+            "idempotent_replay",
+            "started",
+            "not_executed_before_provider",
+            "outcome_unknown",
+            "completed",
+        )
+        for index, event_class in enumerate(selected):
+            key = f"selected|TASK-{index}|TOOL-1|IDEMPOTENCY-1"
+            record = self.outbox.record(
+                self.envelope(key, event_class), transition_key=key,
+            )
+            self.assertEqual(record.envelope.producer_event_name,
+                             f"tia.tool.invoke.{event_class}")
+
+        for event_class in (
+            "denied_before_claim",
+            "start_audit_rejected",
+            "terminal_audit_rejected",
+            "claim_conflict",
+        ):
+            key = f"deferred|{event_class}|TASK-1"
+            with self.assertRaisesRegex(ValueError, "selected ToolBroker transition"):
+                self.outbox.record(
+                    self.envelope(key, event_class), transition_key=key,
+                )
+
     def test_wrong_source_event_id_or_event_name_is_rejected(self):
         key = "started|TASK-1|TOOL-1|IDEMPOTENCY-1"
         event = self.envelope(key)

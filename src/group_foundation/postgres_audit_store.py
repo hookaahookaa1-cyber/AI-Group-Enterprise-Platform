@@ -131,28 +131,19 @@ def _typed_audit_event_migrations():
                 "ALTER TABLE audit_events ADD COLUMN IF NOT EXISTS source_event_id TEXT",
                 "ALTER TABLE audit_events ADD COLUMN IF NOT EXISTS schema_version SMALLINT",
                 "ALTER TABLE audit_events ADD COLUMN IF NOT EXISTS immutable_content BYTEA",
+                """ALTER TABLE audit_events
+                   ADD CONSTRAINT audit_events_typed_fields_all_or_none_ck
+                   CHECK (
+                       (source_system IS NULL AND source_event_id IS NULL
+                        AND schema_version IS NULL AND immutable_content IS NULL)
+                       OR
+                       (source_system IS NOT NULL AND source_event_id IS NOT NULL
+                        AND schema_version IS NOT NULL AND immutable_content IS NOT NULL)
+                   )""",
                 "CREATE UNIQUE INDEX IF NOT EXISTS audit_events_event_id_uq ON audit_events(event_id)",
                 """CREATE UNIQUE INDEX IF NOT EXISTS audit_events_source_identity_uq
                    ON audit_events(source_system, source_event_id)
                    WHERE source_system IS NOT NULL AND source_event_id IS NOT NULL""",
-            ),
-            conditional_statements=(
-                (
-                    """SELECT NOT EXISTS (
-                        SELECT 1 FROM pg_constraint
-                        WHERE conrelid=to_regclass('audit_events')
-                          AND conname='audit_events_typed_fields_all_or_none_ck'
-                    )""",
-                    """ALTER TABLE audit_events
-                       ADD CONSTRAINT audit_events_typed_fields_all_or_none_ck
-                       CHECK (
-                           (source_system IS NULL AND source_event_id IS NULL
-                            AND schema_version IS NULL AND immutable_content IS NULL)
-                           OR
-                           (source_system IS NOT NULL AND source_event_id IS NOT NULL
-                            AND schema_version IS NOT NULL AND immutable_content IS NOT NULL)
-                       )""",
-                ),
             ),
             verification_queries=(
                 """SELECT COUNT(*)=14

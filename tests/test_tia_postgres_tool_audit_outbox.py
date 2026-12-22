@@ -69,7 +69,7 @@ class PostgreSQLTIAToolAuditOutboxTests(unittest.TestCase):
         base = FoundationAuditEnvelopeV1(
             source_system="tia.tool_broker",
             source_event_id=source_event_id_for_transition_key(transition_key),
-            producer_event_name=f"tia.tool.invoke.{event_class}",
+            producer_event_name="tia.tool.invoke",
             actor_ref="worker:EMP-1",
             actor_kind="worker",
             scope_ref="business:BUS-1",
@@ -161,8 +161,8 @@ class PostgreSQLTIAToolAuditOutboxTests(unittest.TestCase):
             record = self.outbox.record(
                 self.envelope(key, event_class), transition_key=key,
             )
-            self.assertEqual(record.envelope.producer_event_name,
-                             f"tia.tool.invoke.{event_class}")
+            self.assertEqual(record.envelope.producer_event_name, "tia.tool.invoke")
+            self.assertEqual(record.envelope.outcome, event_class)
 
         for event_class in (
             "denied_before_claim",
@@ -184,9 +184,14 @@ class PostgreSQLTIAToolAuditOutboxTests(unittest.TestCase):
                 replace(event, source_event_id="tia.tool.invoke:v1:00000000-0000-5000-8000-000000000000"),
                 transition_key=key,
             )
-        with self.assertRaisesRegex(ValueError, "selected ToolBroker transition"):
+        with self.assertRaisesRegex(ValueError, "fixed TIA producer action"):
             self.outbox.record(
                 replace(event, producer_event_name="tia.tool.invoke.unapproved"),
+                transition_key=key,
+            )
+        with self.assertRaisesRegex(ValueError, "eight D02-selected semantic rows"):
+            self.outbox.record(
+                replace(event, outcome="not_selected"),
                 transition_key=key,
             )
 

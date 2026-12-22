@@ -279,3 +279,12 @@ PR #1946 merged as `bb884f6a72a85b87111dd6e1015848a6786d839a`.
 - Negative tests cover missing records, altered envelope/hash and rollback-shaped head mismatch. PREPARED tail remains unresolved and is not counted as committed.
 - Exact-head validation passed 310 TIA Agent Runtime tests, Final Enterprise Batch Acceptance, W1 D05 AST Census, DB2-L AST Census and Project Activity Ledger.
 - This is local integrity verification only. Authenticated completeness, independently retained checkpoint, anti-rollback, durable independent custody and restore/failover remain open. EC-08 cross-domain acceptance remains open.
+
+
+## 18. TIA signed witness history manifests and receipts — 22 December 2026
+
+- PR #1968 merged as `c1481c10b65bc09106d0f812e01256b5af57ef7d`: TIA-specific RFC 8785 JCS / SHA-256 domain-separated / Ed25519 proof primitives and fixed TIA EC-08 domains.
+- PR #1969 merged as `fc493b6265569b2bb635374658360a9085dceb4e`: TIA signed history manifest/page/entry/final-receipt models and verifier.
+- The verifier validates manifest signature against a caller-resolved public key, exact trusted starting checkpoint, signed page count/ranges/cursor chain, page digest root, exact scope/stream/epoch, contiguous event chain and signed final receipt binding.
+- Exact-head validation for PR #1969 passed 329 TIA Agent Runtime tests, Final Enterprise Batch Acceptance, W1 D05 AST Census, DB2-L AST Census and Project Activity Ledger.
+- Authentication/completeness claims are relative to the caller-supplied key/checkpoint and signed manifest. Trusted root delegation/revocation, independent checkpoint storage/CAS, anti-rollback, provider snapshot truth/durability, independent custody and restore/failover remain open. Full PostgreSQL Agent Runtime remains NON_ACTIVATABLE.

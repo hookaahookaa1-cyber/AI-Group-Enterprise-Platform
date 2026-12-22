@@ -7056,3 +7056,11 @@
 - `2b8e092b8444` test(tia): cover root-signed witness delegation and revocation
 
 <!-- activity-event:push:2b8e092b8444f4f0a13b1f5859065f75e1fe0823 -->
+
+## 2026-12-22T15:41:21.283Z — Push to refs/heads/feat/tia-witness-trust-delegation-policy: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `8c5045d7746d` ci(tia): run witness key trust policy conformance
+
+<!-- activity-event:push:8c5045d7746df3c1898e5a3694e18dba506ed387 -->

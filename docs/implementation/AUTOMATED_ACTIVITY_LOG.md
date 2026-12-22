@@ -4549,3 +4549,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:51011817121:1:success -->
+
+## 2026-12-22T08:34:35.928Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `631784f58772` docs(ec08): record atomic source-intent integration and Owner provenance decision (#1949)
+
+<!-- activity-event:push:631784f5877291f18617f657b268abd099a9f4be -->

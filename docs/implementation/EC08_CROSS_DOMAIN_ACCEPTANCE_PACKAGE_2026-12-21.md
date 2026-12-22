@@ -118,3 +118,14 @@ The brief recommends a temporary Owner-only fail-closed operating model because 
 
 This remains an Owner decision request, not a D01 disposition or cross-domain acceptance. Until answered, UNKNOWN remains open, runtime behavior remains unchanged, and the Foundation/Architecture-Security PostgreSQL API/receipt/read-back/completeness/transaction/failure-domain gates remain blocking. PR #1932's PostgreSQL incident-projection worker-loop proof is a separate internal recovery boundary and does not close EC-08 typed audit.
 
+
+
+## 8. Owner interim operational disposition accepted — 22 December 2026
+
+The Owner accepted the two interim choices recorded in `D01_EC08_OWNER_OPERATIONAL_DECISION_BRIEF_2026-12-22.md`:
+
+1. Owner-only fail-closed operations: the Owner is the sole human case owner; no staffed queue, external alert transport, numeric SLA or on-call coverage is assumed or created.
+2. Cached READ_ONLY replay Option A: require fresh exact actor/scope authorization; return only the already-cached completed READ_ONLY result; do not re-enter the adapter or repeat the provider effect; record a distinct replay observation with its own stable identity; leave the earlier terminal append UNKNOWN until authoritative same-identity resolution.
+
+This is an interim Owner disposition, not D01 independent acceptance and not Foundation or Architecture/Security acceptance. No runtime behavior changes are authorized by this selection. The final typed-audit contract, receipt/read-back/completeness, transaction ownership, failure-domain and witness gates remain blocking; #521, #1358 and #455 remain open/gated.
+

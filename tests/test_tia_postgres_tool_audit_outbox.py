@@ -289,6 +289,14 @@ class PostgreSQLTIAToolAuditOutboxTests(unittest.TestCase):
             second_connection.rollback()
             second_connection.close()
 
+    def test_relay_requires_authoritative_exact_readback_port(self):
+        class AppendOnlyPort:
+            def append(self, envelope):
+                raise AssertionError("append must not be called")
+
+        with self.assertRaisesRegex(TypeError, "authoritative exact read-back"):
+            PostgreSQLTIAFoundationAuditOutboxRelay(self.outbox, AppendOnlyPort())
+
     def test_typed_foundation_relay_acknowledges_only_committed_exact_event(self):
         key = "started|TASK-RELAY|TOOL-1|IDEMPOTENCY-1"
         event = self.envelope(key)

@@ -19,6 +19,7 @@ from .invocation_ledger import (
 
 from .execution import AgentExecutionContext
 from .recovery import AgentEffectClass
+from .tool_audit_intents import build_tia_tool_audit_intent
 
 
 _logger = logging.getLogger(__name__)
@@ -238,6 +239,7 @@ class ToolBroker:
         audit_sink: ToolAuditSink | None = None,
         secret_gateway: TIASecretGateway | None = None,
         invocation_ledger: ToolInvocationLedger | None = None,
+        typed_audit_relay=None,
     ) -> None:
         if capability_authorizer is None:
             raise ValueError("A per-call Foundation capability authorizer is required")
@@ -254,6 +256,13 @@ class ToolBroker:
         self.audit_sink = audit_sink
         self.secret_gateway = secret_gateway
         self.invocation_ledger = invocation_ledger
+        if typed_audit_relay is not None:
+            ledger_outbox = getattr(invocation_ledger, "audit_outbox", None)
+            if ledger_outbox is None or getattr(typed_audit_relay, "outbox", None) is not ledger_outbox:
+                raise ValueError("Typed ToolBroker relay and invocation ledger must share the exact audit outbox")
+            if not callable(getattr(typed_audit_relay, "deliver_one", None)):
+                raise TypeError("typed_audit_relay must implement deliver_one")
+        self.typed_audit_relay = typed_audit_relay
         for registered_tool_id, registered_spec in registry._specs.items():
             if registered_spec.secret_alias is not None:
                 registered_adapter = self.adapters.get(registered_tool_id)
@@ -296,6 +305,15 @@ class ToolBroker:
             context.task.task_id, context.fencing_generation,
         ):
             raise ToolLeaseFenceRejected("Task lease fencing generation is stale or expired")
+
+    def _deliver_typed_audit_intent(self, intent) -> None:
+        if self.typed_audit_relay is None:
+            return
+        result = self.typed_audit_relay.deliver_one(intent.envelope.source_event_id)
+        if getattr(getattr(result, "delivery_state", None), "value", None) != "DELIVERED":
+            raise ToolBrokerError(
+                "Typed Foundation audit append was not durably COMMITTED; tool effect is blocked or remains non-replayable"
+            )
 
     async def invoke(
         self,
@@ -411,7 +429,21 @@ class ToolBroker:
                 "Policy-bound tool calls require an invocation ledger that atomically checks the lease on the task-store connection"
             )
 
+        started_intent = replay_intent = None
+        if self.typed_audit_relay is not None:
+            started_intent = build_tia_tool_audit_intent(
+                context, spec, tool_ref=tool_ref, idempotency_key=idempotency_key,
+                outcome="started", approval_ref=approval_ref,
+            )
+            replay_intent = build_tia_tool_audit_intent(
+                context, spec, tool_ref=tool_ref, idempotency_key=idempotency_key,
+                outcome="idempotent_replay", approval_ref=approval_ref,
+            )
         try:
+            audit_claim_args = (
+                {"audit_intent": started_intent, "replay_audit_intent": replay_intent}
+                if self.typed_audit_relay is not None else {}
+            )
             if policy_bound:
                 cached = self.invocation_ledger.claim_fenced(
                     task_id=context.task.task_id,
@@ -424,6 +456,7 @@ class ToolBroker:
                     fencing_generation=context.fencing_generation,
                     worker_id=context.worker_id,
                     attempt_id=context.attempt_id,
+                    **audit_claim_args,
                 )
             else:
                 cached = self.invocation_ledger.claim(
@@ -433,6 +466,7 @@ class ToolBroker:
                     idempotency_key=idempotency_key,
                     payload_digest=payload_digest,
                     allow_completed_replay=(spec.effect == ToolEffect.READ_ONLY),
+                    **audit_claim_args,
                 )
         except ToolInvocationLeaseFenceRejected as exc:
             try:
@@ -452,13 +486,28 @@ class ToolBroker:
             raise ToolBrokerError("Tool invocation ledger is unavailable; adapter was not called") from exc
 
         if cached is not None:
-            try:
-                await self.audit_sink.record_attempt(**audit_event, outcome="idempotent_replay")
-            except Exception as exc:
-                raise ToolBrokerError("Cached read result exists but replay audit failed") from exc
+            if self.typed_audit_relay is not None:
+                self._deliver_typed_audit_intent(replay_intent)
+            else:
+                try:
+                    await self.audit_sink.record_attempt(**audit_event, outcome="idempotent_replay")
+                except Exception as exc:
+                    raise ToolBrokerError("Cached read result exists but replay audit failed") from exc
             return cached
 
-        try:
+        if self.typed_audit_relay is not None:
+            self._deliver_typed_audit_intent(started_intent)
+        else:
+            try:
+                await self.audit_sink.record_attempt(**audit_event, outcome="started")
+            except Exception:
+                # Legacy sink has no typed COMMITTED receipt or exact read-back.
+                raise ToolBrokerError(
+                    "Tool start audit acknowledgement is unresolved; invocation claim is retained and requires reconciliation"
+                ) from None
+
+        # Typed path requires a durable Foundation COMMITTED receipt above before adapter entry.
+        if False:
             await self.audit_sink.record_attempt(**audit_event, outcome="started")
         except Exception:
             # The sink contract has no typed REJECTED vs UNKNOWN acknowledgement.

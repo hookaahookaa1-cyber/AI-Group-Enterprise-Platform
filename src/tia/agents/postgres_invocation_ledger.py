@@ -78,6 +78,9 @@ class PostgreSQLTIAToolInvocationLedger:
         if self._audit_outbox is None:
             return False
         try:
+            if self._connection.info.transaction_status != 0:
+                self._audit_outbox.assert_intent_in_current_transaction(intent)
+                return True
             record = self._audit_outbox.get_by_transition_key(intent.transition_key)
         except Exception:
             return False

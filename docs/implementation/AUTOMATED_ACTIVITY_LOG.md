@@ -1808,3 +1808,11 @@
 - Merge commit: 3f1233d20267d8c1b3368e90b2cf999f666d24e6
 
 <!-- activity-event:pull_request:closed:5964930683:7674ee553651e77f2e87850ad3324acae3d3d7d7 -->
+
+## 2026-12-22T01:31:31.089Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `3f1233d20267` test(tia): reject recovery after Foundation assignment revocation (#1925)
+
+<!-- activity-event:push:3f1233d20267d8c1b3368e90b2cf999f666d24e6 -->

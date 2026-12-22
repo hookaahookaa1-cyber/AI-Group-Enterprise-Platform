@@ -1,9 +1,15 @@
 import unittest
 from types import SimpleNamespace
 
+from ai_group_platform.incidents import IncidentSeverity
+from ai_group_platform.postgres_incidents import PostgreSQLIncidentRegistry
+from ai_group_platform.postgres_internal_notifications import PostgreSQLInternalNotificationInbox
 from tia.agents.postgres_model_invocation_ledger import PostgreSQLModelInvocationLedger
 from tia.agents.postgres_model_usage_governance import PostgreSQLModelUsageGuard
-from tia.agents.postgres_runtime import build_postgres_tia_agent_runtime
+from tia.agents.postgres_runtime import (
+    build_postgres_tia_agent_runtime,
+    build_postgres_tia_incident_projection_components,
+)
 from tia.agents.postgres_task_store import PostgreSQLAgentTaskStore
 from group_operating_systems.workforce.postgres_agent_repository import PostgreSQLAgentCapabilityRepository
 
@@ -13,6 +19,9 @@ class FakeConnection:
         self.info = SimpleNamespace(transaction_status=0)
 
     def cursor(self):
+        raise AssertionError("composition must not issue SQL")
+
+    def execute(self, *args, **kwargs):
         raise AssertionError("composition must not issue SQL")
 
     def transaction(self):
@@ -92,6 +101,54 @@ class FakeCredentials:
         raise AssertionError("credentials must not be requested during composition")
 
 
+class FakeContextVerifier:
+    def verify(self, context): return context
+
+
+class FakeScopedAuthorizer:
+    def require_scope(self, employee_id, permission, scope): return None
+
+
+class FakeQueueMembership:
+    def __init__(self, workforce): self.assignment_verifier = workforce
+    def is_configured_queue(self, queue):
+        return queue == "D01_OPERATIONS_REVIEW"
+
+    def is_member(self, employee_id, queue, scope):
+        return False
+
+
+class FakeIncidentService:
+    def __init__(self, registry, context_verifier, authorizer):
+        self.registry = registry
+        self.context_verifier = context_verifier
+        self.authorizer = authorizer
+
+
+class FakeNotificationService:
+    def __init__(self, inbox, workforce, context_verifier, authorizer):
+        self.inbox = inbox
+        self.context_verifier = context_verifier
+        self.authorizer = authorizer
+        self.role_membership_verifier = FakeQueueMembership(workforce)
+
+
+class FakeProjector:
+    def __init__(self, incident_registry, notification_inbox, workforce):
+        context_verifier = FakeContextVerifier()
+        authorizer = FakeScopedAuthorizer()
+        self.incident_service = FakeIncidentService(incident_registry, context_verifier, authorizer)
+        self.notification_service = FakeNotificationService(
+            notification_inbox, workforce, context_verifier, authorizer,
+        )
+        self.severity = IncidentSeverity.HIGH
+        self.recipient_role = "D01_OPERATIONS_REVIEW"
+        self.clock = lambda: None
+
+    def project(self, *args, **kwargs):
+        raise AssertionError("projection runs only when the managed worker executes")
+
+
 def build_dependencies():
     connection = FakeConnection()
     store = PostgreSQLAgentTaskStore(connection)
@@ -99,6 +156,7 @@ def build_dependencies():
     ledger._connection = connection
     guard = PostgreSQLModelUsageGuard.__new__(PostgreSQLModelUsageGuard)
     guard.connection = connection
+    guard._connection = connection
     profiles = PostgreSQLAgentCapabilityRepository.__new__(PostgreSQLAgentCapabilityRepository)
     profiles._connection = connection
     workforce = FakeWorkforcePort(connection)
@@ -131,6 +189,66 @@ class PostgreSQLRuntimeCompositionTests(unittest.TestCase):
         self.assertFalse(runtime.model_usage_audit_delivery_configured)
         self.assertFalse(hasattr(runtime, "tool_broker"))
 
+
+    def test_composes_postgres_incident_recovery_into_existing_worker_without_activation(self):
+        connection, store, ledger, guard, profiles, workforce, executor = build_dependencies()
+        foundation = FakeFoundationAuthorization()
+        credentials = FakeCredentials()
+        incident_registry = PostgreSQLIncidentRegistry(connection)
+        notification_inbox = PostgreSQLInternalNotificationInbox(connection)
+        projector = FakeProjector(incident_registry, notification_inbox, workforce)
+        components = build_postgres_tia_incident_projection_components(
+            connection, task_store=store, model_invocation_ledger=ledger,
+            model_usage_guard=guard, foundation_workforce_port=workforce,
+            foundation_authorization=foundation, credential_provider=credentials,
+            incident_registry=incident_registry, notification_inbox=notification_inbox,
+            projector=projector, worker_role_id="tia.agent.orchestrator",
+        )
+        runtime = build_postgres_tia_agent_runtime(
+            connection, store=store, foundation_authorization=foundation,
+            credential_provider=credentials, executor=executor,
+            model_invocation_ledger=ledger, model_usage_guard=guard,
+            capability_repository=profiles, incident_projection_components=components,
+        )
+        self.assertTrue(runtime.incident_projection_recovery_configured)
+        self.assertIs(runtime.worker.incident_projection_recovery_runner, components.runner)
+        self.assertIs(runtime.incident_projection_components, components)
+        self.assertIs(components.reconciliation_store.connection, connection)
+        self.assertIs(components.incident_registry.connection, connection)
+        self.assertIs(components.notification_inbox.connection, connection)
+        self.assertIs(components.scope_provider.workforce_port, workforce)
+        self.assertEqual(runtime.activation_status, "NON_ACTIVATABLE")
+
+    def test_rejects_unmapped_human_recipient_queue(self):
+        connection, store, ledger, guard, profiles, workforce, executor = build_dependencies()
+        incident_registry = PostgreSQLIncidentRegistry(connection)
+        notification_inbox = PostgreSQLInternalNotificationInbox(connection)
+        projector = FakeProjector(incident_registry, notification_inbox, workforce)
+        projector.recipient_role = "D01_UNMAPPED_REVIEW"
+        with self.assertRaisesRegex(ValueError, "explicit configured Foundation queue mapping"):
+            build_postgres_tia_incident_projection_components(
+                connection, task_store=store, model_invocation_ledger=ledger,
+                model_usage_guard=guard, foundation_workforce_port=workforce,
+                foundation_authorization=FakeFoundationAuthorization(),
+                credential_provider=FakeCredentials(), incident_registry=incident_registry,
+                notification_inbox=notification_inbox, projector=projector,
+                worker_role_id="tia.agent.orchestrator",
+            )
+
+    def test_rejects_projection_store_on_a_split_postgres_connection(self):
+        connection, store, ledger, guard, profiles, workforce, executor = build_dependencies()
+        other = FakeConnection()
+        with self.assertRaisesRegex(ValueError, "notification inbox must use the exact"):
+            build_postgres_tia_incident_projection_components(
+                connection, task_store=store, model_invocation_ledger=ledger,
+                model_usage_guard=guard, foundation_workforce_port=workforce,
+                foundation_authorization=FakeFoundationAuthorization(),
+                credential_provider=FakeCredentials(),
+                incident_registry=PostgreSQLIncidentRegistry(connection),
+                notification_inbox=PostgreSQLInternalNotificationInbox(other),
+                projector=FakeProjector(PostgreSQLIncidentRegistry(connection), PostgreSQLInternalNotificationInbox(other), workforce),
+                worker_role_id="tia.agent.orchestrator",
+            )
 
     def test_composes_model_usage_relay_only_with_separate_foundation_connection(self):
         connection, store, ledger, guard, profiles, workforce, executor = build_dependencies()

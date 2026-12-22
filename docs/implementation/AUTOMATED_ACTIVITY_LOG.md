@@ -8835,3 +8835,14 @@
 - `22cc90657095` feat(tia): add managed PostgreSQL worker resource lifecycle
 
 <!-- activity-event:push:22cc90657095a45a9a59a7a478c1ac4f018f24f5 -->
+
+## 2026-12-22T19:30:45.829Z — PR #1987 closed: feat(tia): add managed PostgreSQL worker resource lifecycle
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 35a65e18e2ca8d57976a0c46090866c0feb2dd4a
+- Base: main
+- Merged: true
+- Merge commit: 22cc90657095a45a9a59a7a478c1ac4f018f24f5
+
+<!-- activity-event:pull_request:closed:5984631122:35a65e18e2ca8d57976a0c46090866c0feb2dd4a -->

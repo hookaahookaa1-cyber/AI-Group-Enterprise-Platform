@@ -12,6 +12,7 @@ import psycopg
 from group_foundation.audit_contract import (
     AppendDisposition,
     ExactEventDisposition,
+    ExactEventLookupResult,
     FoundationAuditAppendReceipt,
     FoundationAuditEnvelopeV1,
 )
@@ -329,9 +330,7 @@ class PostgreSQLTIAToolAuditOutboxTests(unittest.TestCase):
                 self.lookup_state = ExactEventDisposition.NOT_FOUND_COMPLETE
 
             def read_exact(self, expected):
-                return __import__(
-                    "group_foundation.audit_contract", fromlist=["ExactEventLookupResult"],
-                ).ExactEventLookupResult(expected.identity, self.lookup_state)
+                return ExactEventLookupResult(expected.identity, self.lookup_state)
 
             def append(self, envelope):
                 self.append_calls += 1
@@ -349,9 +348,9 @@ class PostgreSQLTIAToolAuditOutboxTests(unittest.TestCase):
         # The append outcome was unknown and the lookup could not yet prove
         # presence or complete absence. A later exact match resolves the same ID.
         port.lookup_state = ExactEventDisposition.FOUND_MATCH
-        port.read_exact = lambda expected: __import__(
-            "group_foundation.audit_contract", fromlist=["ExactEventLookupResult"],
-        ).ExactEventLookupResult(expected.identity, ExactEventDisposition.FOUND_MATCH, expected)
+        port.read_exact = lambda expected: ExactEventLookupResult(
+            expected.identity, ExactEventDisposition.FOUND_MATCH, expected,
+        )
         recovered = relay.deliver_one(record.outbox_id)
         self.assertEqual(recovered.delivery_state, TIAAuditOutboxState.DELIVERED)
         self.assertEqual(port.append_calls, 1)
@@ -368,7 +367,6 @@ class PostgreSQLTIAToolAuditOutboxTests(unittest.TestCase):
                 self.append_calls = 0
 
             def read_exact(self, expected):
-                from group_foundation.audit_contract import ExactEventLookupResult
                 if self.stored is None:
                     return ExactEventLookupResult(
                         expected.identity, ExactEventDisposition.NOT_FOUND_COMPLETE,
@@ -400,7 +398,6 @@ class PostgreSQLTIAToolAuditOutboxTests(unittest.TestCase):
                 self.append_calls = 0
 
             def read_exact(self, expected):
-                from group_foundation.audit_contract import ExactEventLookupResult
                 return ExactEventLookupResult(
                     expected.identity, ExactEventDisposition.FOUND_CONFLICT, conflicting,
                 )

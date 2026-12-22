@@ -2295,3 +2295,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:50947511699:1:cancelled -->
+
+## 2026-12-22T01:46:16.633Z — PR #1932 synchronize: fix(tia): compose recovery with provider usage stores
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 7ea0a7a0b47dbeb070631e84d1072cc56006dedd
+- Base: main
+- Merged: false
+- Merge commit: 2c9eac4c3baef579be806b31fcab80b58092ef1f
+
+<!-- activity-event:pull_request:synchronize:5965126037:7ea0a7a0b47dbeb070631e84d1072cc56006dedd -->

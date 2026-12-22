@@ -7153,3 +7153,11 @@
 - `e36f1bbdc492` test(tia): cover monotonic checkpoint CAS and unknown outcomes
 
 <!-- activity-event:push:e36f1bbdc49251fd159f1736170a1cb98af504c3 -->
+
+## 2026-12-22T15:45:19.872Z — Push to refs/heads/feat/tia-monotonic-trusted-checkpoint-cas: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ca6dc7253adc` ci(tia): run trusted checkpoint CAS conformance tests
+
+<!-- activity-event:push:ca6dc7253adc6eaf1d33276d562be78abc0b4193 -->

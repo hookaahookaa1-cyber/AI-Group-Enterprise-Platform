@@ -16,6 +16,7 @@ except ImportError:  # pragma: no cover
 
 from ai_group_platform.postgres_schema_migrations import PostgresSchemaMigrationRunner
 from group_foundation.models import Scope
+from group_foundation.postgres_audit_store import PostgreSQLFoundationAuditStore
 from group_foundation.audit_contract import (
     AppendDisposition, ExactEventDisposition, ExactEventLookupResult,
     FoundationAuditAppendReceipt,
@@ -436,6 +437,60 @@ class PostgreSQLDiscoveryCandidateToolAdapterTests(unittest.TestCase):
                ORDER BY created_at,outbox_id"""
         ).fetchall()
         self.assertEqual(rows, [("DELIVERED", 1), ("DELIVERED", 1)])
+
+    def test_typed_tool_broker_full_journey_uses_real_postgres_foundation_store(self):
+        request = self._make_request()
+        task, worker, attempt, generation = self._make_task(request)
+        context = self._broker_context(task, worker, attempt, generation, self.store)
+        foundation_schema = "tia_foundation_e2e_" + uuid4().hex
+        foundation_connection = psycopg.connect(DSN)
+        try:
+            foundation_connection.execute(f'CREATE SCHEMA "{foundation_schema}"')
+            foundation_connection.commit()
+            foundation_connection.execute(f'SET search_path TO "{foundation_schema}"')
+            foundation_connection.commit()
+            foundation = PostgreSQLFoundationAuditStore(foundation_connection)
+            components, spec = self._typed_broker(self.adapter, foundation)
+            result = asyncio.run(components.broker.invoke(
+                context, spec.tool_id, self._payload(request),
+                idempotency_key="candidate-pg-real-foundation",
+            ))
+            self.assertTrue(result.payload["created"])
+            tool_ref = f"{spec.tool_id}|{spec.input_contract}|{spec.output_contract}"
+            status = self.connection.execute(
+                """SELECT status FROM tia_tool_invocations
+                   WHERE task_id=%s AND tool_ref=%s AND idempotency_key=%s""",
+                (task.task_id, tool_ref, "candidate-pg-real-foundation"),
+            ).fetchone()[0]
+            self.assertEqual(status, "completed")
+            rows = self.connection.execute(
+                """SELECT delivery_state,attempt_count FROM tia_tool_audit_outbox
+                   ORDER BY created_at,outbox_id"""
+            ).fetchall()
+            self.assertEqual(rows, [("DELIVERED", 1), ("DELIVERED", 1)])
+            intents = self.connection.execute(
+                """SELECT immutable_content FROM tia_tool_audit_outbox
+                   ORDER BY created_at,outbox_id"""
+            ).fetchall()
+            from group_foundation.audit_contract import FoundationAuditEnvelopeV1
+            import json
+            events = []
+            for (raw,) in intents:
+                payload = json.loads(bytes(raw).decode("utf-8"))
+                payload["provenance_refs"] = tuple(payload["provenance_refs"])
+                events.append(FoundationAuditEnvelopeV1(**payload))
+            for event in events:
+                self.assertEqual(
+                    foundation.read_exact(event).disposition,
+                    ExactEventDisposition.FOUND_MATCH,
+                )
+        finally:
+            foundation_connection.rollback()
+            foundation_connection.execute(
+                f'DROP SCHEMA IF EXISTS "{foundation_schema}" CASCADE'
+            )
+            foundation_connection.commit()
+            foundation_connection.close()
 
     def test_typed_tool_broker_never_enters_adapter_when_foundation_readback_is_unknown(self):
         request = self._make_request()

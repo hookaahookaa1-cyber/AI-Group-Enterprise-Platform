@@ -39,7 +39,7 @@ class TIAAuditIntentFactoryTests(unittest.TestCase):
         self.assertEqual(envelope.resource_id, "TASK-1")
         self.assertEqual(envelope.provenance_refs, (
             "tool_id:tool.search",
-            "tool_ref:tool.search/input.v1/output.v1",
+            "tool_ref:tool.search|input.v1|output.v1",
             "idempotency_key:KEY-1",
             "role_ref:ROLE-1",
         ))

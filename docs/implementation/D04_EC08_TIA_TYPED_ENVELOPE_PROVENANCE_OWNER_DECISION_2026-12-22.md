@@ -1,7 +1,7 @@
 # EC-08 ToolBroker — Owner Decision Brief: Typed Envelope Provenance
 
 **Date:** 22 December 2026  
-**Status:** Owner decision requested; no runtime or ToolBroker projection change  
+**Status:** OPTION A ACCEPTED BY OWNER on 22 December 2026; implementation in progress  
 **Scope:** Final D04 field allowlist for the eight D02-selected `tia.tool.invoke` semantic rows, with the D05 actor/effect constraints carried forward.
 
 ## 1. Current verified implementation
@@ -55,8 +55,8 @@ Use the typed envelope's fixed fields (actor, scope, task resource, outcome, occ
 
 **Recommend Option A**, with the exact eight prefixes listed above and the exclusions/rules stated here. It gives the minimum useful operational linkage while retaining the existing minimization principle. Do not add `payload_digest`, scope ancestry proofs, or other fields by implication.
 
-After the Owner selects A or B, the Technical Lead can finalize the syntax/encoding, strict validation and byte limits as an implementation contract, then build the ToolBroker event factory and exact-head tests. Any later retention, legal-hold, deletion or export decision remains separate and is not silently settled by this field selection.
+**Owner decision:** Option A is accepted. The Technical Lead is authorized to implement the exact allowlist above. The implementation grammar is: exactly one occurrence per prefix, fixed prefix order as listed, ASCII opaque values matching `[A-Za-z0-9._~|/-]{1,128}`, maximum eight references, and maximum 1,024 aggregate UTF-8 bytes. Reject unknown prefixes, duplicate/out-of-order refs, control characters, whitespace, empty values and over-limit values. The exact contract-qualified `tool_ref` retains its literal `|` separators. `payload_digest` remains excluded. Actor provenance is worker-attributed only when typed Foundation provenance matches exact task scope, role, worker and employee/worker equality; otherwise actor attribution is role-only and remains UNKNOWN / NOT_PROVABLE under D05. Scope reference follows the existing source-native most-specific resource convention (Business, else Company, else Group) without claiming hierarchy proof. Each cached replay observation must carry a distinct observation identity, stable across retry of that same observation. Any later retention, legal-hold, deletion or export decision remains separate and is not settled by this field selection.
 
 ## 6. No implied authorization
 
-This brief does not authorize production migration, Foundation external delivery, witness operation, credentials, live provider calls, deployment or runtime activation. The PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`. The accepted Owner-only interim operating model and cached READ_ONLY replay Option A remain unchanged.
+This accepted field selection authorizes implementation and conformance testing only. It does not authorize production migration, Foundation external delivery, witness operation, credentials, live provider calls, deployment or runtime activation. The PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`. The accepted Owner-only interim operating model and cached READ_ONLY replay Option A remain unchanged.

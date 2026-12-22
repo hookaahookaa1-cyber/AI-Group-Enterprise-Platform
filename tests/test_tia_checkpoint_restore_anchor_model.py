@@ -178,7 +178,38 @@ class TIAEC08SyntheticRestoreAnchorTests(unittest.TestCase):
         self.assertTrue(all(not thread.is_alive() for thread in threads))
         self.assertCountEqual(outcomes, ["committed", "conflict"])
 
-    def test_cp18_divergent_heads_are_quarantined_not_selected(self):
+
+    def test_cp19_authenticated_history_omitted_suffix_is_rejected(self):
+        # The reported local head looks current, but sequence 8 is omitted.
+        truncated = AuthenticatedHistorySliceModel(
+            first_sequence=5,
+            entries=((5, "x" * 64), (6, "y" * 64), (7, "z" * 64), (9, self.current.event_hash)),
+            reported_head=self.current,
+        )
+        with self.assertRaisesRegex(RestoreConflict, "omitted suffix"):
+            truncated.verify_complete_against(self.current)
+
+    def test_cp20_unavailable_or_stale_revocation_state_blocks_checkpoint(self):
+        unavailable = TrustStateSnapshotModel(version=9, revoked_key_ids=frozenset(), available=False)
+        stale = TrustStateSnapshotModel(version=4, revoked_key_ids=frozenset())
+        for snapshot in (unavailable, stale):
+            with self.subTest(snapshot=snapshot), self.assertRaises(TrustStateUnknown):
+                snapshot.require_fresh_key("history-key-1", minimum_version=9)
+
+    def test_cp20_revoked_key_cannot_authorize_checkpoint(self):
+        revoked = TrustStateSnapshotModel(version=9, revoked_key_ids=frozenset({"history-key-1"}))
+        with self.assertRaisesRegex(RestoreConflict, "revoked"):
+            revoked.require_fresh_key("history-key-1", minimum_version=9)
+
+    def test_cp22_stale_replica_read_cannot_establish_commit(self):
+        candidate = self.current
+        stale = ReadBackModel(primary=candidate, replica=self.old)
+        with self.assertRaisesRegex(RestoreUnknown, "non-primary"):
+            stale.require_exact_primary_readback(candidate, source="replica")
+        with self.assertRaisesRegex(RestoreUnknown, "does not match"):
+            stale.require_exact_primary_readback(candidate, source="primary")
+        self.assertEqual(stale.require_exact_primary_readback(candidate, source="primary"), candidate)
+\n    def test_cp18_divergent_heads_are_quarantined_not_selected(self):
         divergent = Head(
             self.current.scope_ref, self.current.stream_id, 1,
             "TIA-CHK-FORK", 9, "e" * 64, 8,

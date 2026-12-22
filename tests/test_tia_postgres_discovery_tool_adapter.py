@@ -16,11 +16,16 @@ except ImportError:  # pragma: no cover
 
 from ai_group_platform.postgres_schema_migrations import PostgresSchemaMigrationRunner
 from group_foundation.models import Scope
+from group_foundation.audit_contract import (
+    AppendDisposition, ExactEventDisposition, ExactEventLookupResult,
+    FoundationAuditAppendReceipt,
+)
 from tia.agents.catalog import TIA_ROLE_CATALOG
 from tia.agents.contracts import AgentTaskEnvelope
 from tia.agents.execution import AgentExecutionContext
 from tia.agents.invocation_ledger import ToolReconciliationRequired
 from tia.agents.postgres_invocation_ledger import PostgreSQLTIAToolInvocationLedger
+from tia.agents.postgres_tool_broker import build_postgres_tia_tool_broker
 from tia.agents.postgres_task_store import PostgreSQLAgentTaskStore
 from tia.agents.tool_broker import ToolBroker, ToolRegistry
 from tia.agents.recovery import AgentEffectClass, AgentExecutionPolicy
@@ -101,6 +106,7 @@ class PostgreSQLDiscoveryCandidateToolAdapterTests(unittest.TestCase):
             "db/migrations/tia/0001_create_trade_requests.sql",
             "db/migrations/tia/0012_create_tia_tool_invocations.sql",
             "db/migrations/tia/0013_create_tia_agent_tasks.sql",
+            "db/migrations/tia/0020_create_tia_tool_audit_outbox.sql",
         ):
             cls.connection.execute(Path(migration_path).read_text())
         cls.connection.commit()
@@ -117,7 +123,7 @@ class PostgreSQLDiscoveryCandidateToolAdapterTests(unittest.TestCase):
 
     def setUp(self):
         self.connection.execute("""
-            TRUNCATE tia_discovery_candidates,tia_tool_invocations,
+            TRUNCATE tia_discovery_candidates,tia_tool_invocations,tia_tool_audit_outbox,
                      tia_agent_task_attempt_events,tia_agent_tasks,tia_trade_requests CASCADE
         """)
         self.connection.commit()
@@ -362,6 +368,119 @@ class PostgreSQLDiscoveryCandidateToolAdapterTests(unittest.TestCase):
             audit_sink=audit, invocation_ledger=ledger,
         )
         return broker, audit, spec
+
+    def _typed_broker(self, adapter, foundation_port):
+        spec = discovery_candidate_tool_spec()
+        components = build_postgres_tia_tool_broker(
+            self.connection,
+            ToolRegistry((spec,)),
+            {spec.tool_id: adapter},
+            capability_authorizer=_PostgreSQLTestAuthorizer(),
+            audit_sink=_PostgreSQLTestAudit(),
+            foundation_append_port=foundation_port,
+        )
+        return components, spec
+
+    def test_typed_tool_broker_postgres_journey_commits_audit_before_adapter_and_terminal(self):
+        request = self._make_request()
+        task, worker, attempt, generation = self._make_task(request)
+        context = self._broker_context(task, worker, attempt, generation, self.store)
+
+        class FoundationPort:
+            def __init__(self):
+                self.events = {}
+                self.append_order = []
+
+            def read_exact(self, expected):
+                existing = self.events.get(expected.identity)
+                if existing is None:
+                    return ExactEventLookupResult(
+                        expected.identity, ExactEventDisposition.NOT_FOUND_COMPLETE,
+                    )
+                if existing.canonical_immutable_content() == expected.canonical_immutable_content():
+                    return ExactEventLookupResult(
+                        expected.identity, ExactEventDisposition.FOUND_MATCH, existing,
+                    )
+                return ExactEventLookupResult(
+                    expected.identity, ExactEventDisposition.FOUND_CONFLICT, existing,
+                )
+
+            def append(self, envelope, *, transaction_ref=None):
+                self.append_order.append(envelope.outcome)
+                self.events[envelope.identity] = envelope
+                return FoundationAuditAppendReceipt.for_envelope(
+                    envelope, AppendDisposition.COMMITTED,
+                )
+
+        foundation = FoundationPort()
+        components, spec = self._typed_broker(self.adapter, foundation)
+        result = asyncio.run(components.broker.invoke(
+            context, spec.tool_id, self._payload(request),
+            idempotency_key="candidate-pg-typed-audit",
+        ))
+        self.assertTrue(result.payload["created"])
+        self.assertEqual(foundation.append_order, ["started", "completed"])
+        self.assertEqual(
+            [item.outcome for item in foundation.events.values()],
+            ["started", "completed"],
+        )
+        tool_ref = f"{spec.tool_id}|{spec.input_contract}|{spec.output_contract}"
+        status = self.connection.execute(
+            """SELECT status FROM tia_tool_invocations
+               WHERE task_id=%s AND tool_ref=%s AND idempotency_key=%s""",
+            (task.task_id, tool_ref, "candidate-pg-typed-audit"),
+        ).fetchone()[0]
+        self.assertEqual(status, "completed")
+        rows = self.connection.execute(
+            """SELECT delivery_state,attempt_count FROM tia_tool_audit_outbox
+               ORDER BY created_at,outbox_id"""
+        ).fetchall()
+        self.assertEqual(rows, [("DELIVERED", 1), ("DELIVERED", 1)])
+
+    def test_typed_tool_broker_never_enters_adapter_when_foundation_readback_is_unknown(self):
+        request = self._make_request()
+        task, worker, attempt, generation = self._make_task(request)
+        context = self._broker_context(task, worker, attempt, generation, self.store)
+
+        class UnknownFoundationPort:
+            def __init__(self):
+                self.append_calls = 0
+
+            def read_exact(self, expected):
+                return ExactEventLookupResult(
+                    expected.identity, ExactEventDisposition.UNKNOWN,
+                )
+
+            def append(self, envelope, *, transaction_ref=None):
+                self.append_calls += 1
+                return FoundationAuditAppendReceipt.for_envelope(
+                    envelope, AppendDisposition.COMMITTED,
+                )
+
+        foundation = UnknownFoundationPort()
+        components, spec = self._typed_broker(self.adapter, foundation)
+        with self.assertRaisesRegex(Exception, "not durably COMMITTED"):
+            asyncio.run(components.broker.invoke(
+                context, spec.tool_id, self._payload(request),
+                idempotency_key="candidate-pg-typed-audit-unknown",
+            ))
+        self.assertEqual(foundation.append_calls, 0)
+        self.assertEqual(self.candidates.list_for_request(
+            request.request_id, business_id=request.scope.business_id,
+        ), ())
+        tool_ref = f"{spec.tool_id}|{spec.input_contract}|{spec.output_contract}"
+        status = self.connection.execute(
+            """SELECT status FROM tia_tool_invocations
+               WHERE task_id=%s AND tool_ref=%s AND idempotency_key=%s""",
+            (task.task_id, tool_ref, "candidate-pg-typed-audit-unknown"),
+        ).fetchone()[0]
+        self.assertEqual(status, "started")
+        self.assertEqual(
+            self.connection.execute(
+                "SELECT delivery_state FROM tia_tool_audit_outbox"
+            ).fetchone()[0],
+            "PENDING",
+        )
 
     def test_tool_broker_completes_postgres_candidate_invocation(self):
         request = self._make_request()

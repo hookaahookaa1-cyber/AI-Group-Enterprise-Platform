@@ -1,5 +1,7 @@
 import unittest
 
+from group_foundation.audit_contract import ExactEventLookupResult, ExactEventDisposition
+
 from tia.agents.postgres_tool_broker import build_postgres_tia_tool_broker
 from tia.agents.tool_broker import ToolEffect, ToolRegistry, ToolSpec
 
@@ -29,6 +31,9 @@ class FakeFoundationAppendPort:
     def append(self, envelope, *, transaction_ref=None):
         self.calls.append((envelope, transaction_ref))
         raise AssertionError("composition must not call Foundation")
+
+    def read_exact(self, envelope):
+        raise AssertionError("composition must not read Foundation")
 
 
 class PostgreSQLTIAToolBrokerCompositionTests(unittest.TestCase):

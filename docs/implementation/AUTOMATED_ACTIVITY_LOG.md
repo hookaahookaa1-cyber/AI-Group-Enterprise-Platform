@@ -6935,3 +6935,11 @@
 - Merge commit: fc493b6265569b2bb635374658360a9085dceb4e
 
 <!-- activity-event:pull_request:closed:5979817288:a2c729b7d5623cc8c425686268cb9729822d56fa -->
+
+## 2026-12-22T15:36:57.518Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `fc493b626556` feat(tia): verify signed EC-08 witness history manifests (#1969)
+
+<!-- activity-event:push:fc493b6265569b2bb635374658360a9085dceb4e -->

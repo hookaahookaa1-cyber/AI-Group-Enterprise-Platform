@@ -2997,3 +2997,11 @@
 - `8ca943ee64fb` docs(foundation): record audit compatibility migration design
 
 <!-- activity-event:push:8ca943ee64fb50a2289af1ff2d0feecde2a5f0f4 -->
+
+## 2026-12-22T02:11:04.962Z — Push to refs/heads/docs/foundation-audit-events-compatibility-design: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f377a305e63e` docs(ec08): record Foundation same-table migration constraints
+
+<!-- activity-event:push:f377a305e63e6bec85f4db55ca274925ccb821ed -->

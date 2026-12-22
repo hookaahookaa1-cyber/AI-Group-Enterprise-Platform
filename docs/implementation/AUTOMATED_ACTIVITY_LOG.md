@@ -2681,3 +2681,11 @@
 - `be686ed80cbb` docs(tia): record D01 Owner decision request and next gate
 
 <!-- activity-event:push:be686ed80cbb62a71a9b10fcbbf815dbd75c1845 -->
+
+## 2026-12-22T01:59:22.682Z — Push to refs/heads/docs/tia-d01-owner-decision-handoff: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `af62ce4ece2b` docs(ec08): link Owner operational decision brief
+
+<!-- activity-event:push:af62ce4ece2b0a8ac16a78678e9ad49b2b5ad668 -->

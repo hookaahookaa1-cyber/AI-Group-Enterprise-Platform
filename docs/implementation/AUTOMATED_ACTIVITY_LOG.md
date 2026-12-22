@@ -7858,3 +7858,11 @@
 - `5968d5c9f1e9` test(tia): add deterministic checkpoint fault harness
 
 <!-- activity-event:push:5968d5c9f1e9b6abf914cf20fdab12dcebdce907 -->
+
+## 2026-12-22T18:47:45.985Z — Push to refs/heads/feat/tia-ec08-checkpoint-fault-harness: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f8513a6d39ab` test(tia): exercise checkpoint fault harness
+
+<!-- activity-event:push:f8513a6d39abb027c750f8d087b3c711dd1fc8fe -->

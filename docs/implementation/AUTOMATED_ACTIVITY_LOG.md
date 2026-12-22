@@ -7978,3 +7978,11 @@
 - `9a36de468ec1` test(tia): remove unused duplicate checkpoint harness
 
 <!-- activity-event:push:9a36de468ec18c89abe5dfaecd4634202c52949b -->
+
+## 2026-12-22T18:52:45.557Z — Push to refs/heads/feat/tia-ec08-checkpoint-fault-harness: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `1b31c7b69cd9` ci(tia): include checkpoint fault harness tests
+
+<!-- activity-event:push:1b31c7b69cd923fdacd38a0ee5c7aa22c1583509 -->

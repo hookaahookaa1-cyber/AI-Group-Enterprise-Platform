@@ -8729,3 +8729,14 @@
 - `6c491c49c017` feat(tia): add explicit managed PostgreSQL worker lifecycle adapter
 
 <!-- activity-event:push:6c491c49c017fb09fce2e6811ef9de7e27b75f8e -->
+
+## 2026-12-22T19:27:57.740Z — PR #1987 opened: feat(tia): add managed PostgreSQL worker resource lifecycle
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 6943470f08327515a69fc776a9131d1d9419d9c3
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:5984631122:6943470f08327515a69fc776a9131d1d9419d9c3 -->

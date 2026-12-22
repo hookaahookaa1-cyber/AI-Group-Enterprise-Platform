@@ -1078,3 +1078,14 @@ Statuses unchanged: W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 a
 - ToolBroker event construction and Foundation relay-before-effect remain unimplemented; legacy sink remains. No production migration or runtime activation.
 - Added `D04_EC08_TIA_TYPED_ENVELOPE_PROVENANCE_OWNER_DECISION_2026-12-22.md`. Owner decision required: Option A bounded provenance (recommended) or Option B minimal envelope. D04 size/lifecycle and D05/foundation acceptance gates remain open.
 
+
+
+
+## 24. EC-08 Owner Option A and typed ToolBroker relay — 22 December 2026
+
+- Owner accepted Option A bounded provenance from `D04_EC08_TIA_TYPED_ENVELOPE_PROVENANCE_OWNER_DECISION_2026-12-22.md`.
+- PR #1950 merged as `e943e96c6f24de1ef8b014ee35f239ef66ef18d0`: bounded typed envelope intent factory, exact source-native scope mapping, role-only fallback unless typed Foundation actor provenance matches exact scope/role/worker/employee, replay observation identity and strict provenance grammar.
+- PR #1951 merged as `5483bf696bd6b7829ac6690b96cece69bfde46b0`: optional ToolBroker typed relay wiring. Start and cached READ_ONLY replay intents are atomically stored with invocation claim; Foundation COMMITTED is required before adapter entry or cached return. Terminal state transitions are atomically paired with their typed intents.
+- Exact-head workflows passed: TIA Governed Tool Broker, PostgreSQL Persistence Conformance, TIA Agent Runtime, Governed Provider Integration, TIA Reconciliation, Final Enterprise Batch Acceptance, W1 D05 AST Census, DB2-L AST Census and Project Activity Ledger.
+- Runtime composition is still caller-opt-in and not included in `build_postgres_tia_agent_runtime`; no Foundation live endpoint or production relay was activated. The legacy sink remains the default where no typed relay is injected.
+- Remaining: caller-owned PostgreSQL composition factory; real PostgreSQL integration of the full ToolBroker relay-before-effect journey; typed Foundation authoritative read-back and complete-absence proof; independent witness durability; failure-domain/restore evidence; remaining D04 lifecycle and cross-domain acceptance. PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`.

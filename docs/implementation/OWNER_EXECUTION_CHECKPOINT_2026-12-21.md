@@ -1186,3 +1186,11 @@ Statuses unchanged: W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 a
 - PR #1969 merged as `fc493b6265569b2bb635374658360a9085dceb4e`: signed manifest/page/receipt verifier with strict scope, checkpoint, pagination, count, page-root, sequence and event-chain validation.
 - Exact-head PR #1969 validation passed 329 TIA Agent Runtime tests, Final Enterprise Batch Acceptance, W1 D05 AST Census, DB2-L AST Census and Project Activity Ledger.
 - Trust root/delegation, key custody, independent checkpoint persistence/CAS, anti-rollback, provider durability/snapshot guarantees and failure-domain evidence remain open. No production activation.
+
+
+## 35. TIA EC-08 trust delegation and monotonic checkpoint reference — 22 December 2026
+
+- PR #1971 merged as `8f7e86a9dbea6fc68a8dc888400b4e3d4d5336d0`: root-signed TIA key delegation/revocation/epoch-transition verification; exact scope/purpose/sequence and compromise-boundary enforcement.
+- PR #1972 merged as `f69d40490944c913019e3a2da130166803bb04fc`: signed checkpoint candidate, verified-history binding, delegated checkpoint-signing key and provider-neutral atomic CAS contract with in-memory test adapter.
+- Validation: #1971 338 TIA Agent Runtime tests + Final Enterprise Batch Acceptance + Project Activity Ledger; #1972 347 TIA Agent Runtime tests + Final Enterprise Batch Acceptance + W1 D05 AST Census + DB2-L AST Census + Project Activity Ledger.
+- No production root/key custody, durable revocation store, independent checkpoint service, production CAS/anti-rollback or epoch-transition persistence. Production remains NON_ACTIVATABLE.

@@ -1719,3 +1719,11 @@ Latest verified code baseline remains PR #1932 merge `560e4418d048f5dcf3562367fa
 - Verifier requires caller-supplied resolved trusted public key/key ID and exact trusted starting checkpoint; verifies signed manifest and final receipt, page count/order/IDs/cursors/digest root, scope/stream/epoch, contiguous event hash chain and terminal head.
 - Exact-head PR #1969 validation: 329 TIA Agent Runtime tests, Final Enterprise Batch Acceptance, W1 D05 AST Census, DB2-L AST Census and Project Activity Ledger passed.
 - This is a provider-neutral reference verifier only. No root trust bootstrap/delegation, key custody, durable provider, independent trusted checkpoint store/CAS, anti-rollback or restore/failover proof exists. The result keeps anti-rollback false. Full PostgreSQL Agent Runtime remains NON_ACTIVATABLE.
+
+
+## 92. TIA EC-08 root trust and monotonic checkpoint reference merged — 22 December 2026
+
+- PR #1971 merged as `8f7e86a9dbea6fc68a8dc888400b4e3d4d5336d0`. Adds TIA-only root-signed delegation/revocation/epoch-transition policy. Delegations bind exact scope/stream/epoch/purpose/sequence range; overlap is ambiguous; unknown compromise boundary revokes all sequences; epoch transitions require exact prior checkpoint and one-epoch increment.
+- PR #1972 merged as `f69d40490944c913019e3a2da130166803bb04fc`. Adds TIA signed checkpoint attestation, checkpoint-store CAS port/coordinator and in-memory test adapter. Candidate binds verified history manifest, exact prior checkpoint and terminal sequence/hash; checkpoint key must be delegated for `tia-ec08-checkpoint-signing`; same-candidate retries and unknown CAS responses resolve by stable identity.
+- Exact-head CI: 338 TIA Agent Runtime tests + enterprise acceptance for #1971; 347 TIA Agent Runtime tests + enterprise acceptance, W1 D05 AST Census, DB2-L AST Census and Project Activity Ledger for #1972.
+- In-memory checkpoint store is not independent/durable. No root trust bootstrap, production key custody, durable revocation feed, external checkpoint CAS, restore/rollback evidence or epoch-transition persistence adapter exists. Same-epoch CAS only. Full PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`.

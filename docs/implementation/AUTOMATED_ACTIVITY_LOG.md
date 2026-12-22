@@ -6397,3 +6397,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:51082557329:1:success -->
+
+## 2026-12-22T14:30:08.841Z — Push to refs/heads/fix/tia-witness-policy-allowlist: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `884c9b0eacf4` test(tia): exercise transaction-capability validation after cursor check
+
+<!-- activity-event:push:884c9b0eacf4401e43a3bfcc2a7924c615806153 -->

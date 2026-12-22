@@ -299,7 +299,7 @@ class PostgreSQLTIAToolAuditOutboxTests(unittest.TestCase):
             second_connection.rollback()
             second_connection.close()
 
-    def test_foundation_commit_does_not_acknowledge_d05_witness_required_event(self):
+    def test_foundation_only_relay_does_not_enter_append_for_d05_witness_required_event(self):
         key = "internal_write|TASK-WITNESS|TOOL-1|IDEMPOTENCY-1"
         event = replace(
             self.envelope(key),
@@ -333,17 +333,16 @@ class PostgreSQLTIAToolAuditOutboxTests(unittest.TestCase):
         result = relay.deliver_one(record.outbox_id)
         self.assertEqual(result.delivery_state, TIAAuditOutboxState.PENDING)
         self.assertEqual(result.hold_code, "FOUNDATION_WITNESS_REQUIRED")
-        self.assertEqual(port.append_calls, 1)
+        self.assertEqual(port.append_calls, 0)
         self.assertEqual(
             self.outbox.get(record.outbox_id).delivery_state,
             TIAAuditOutboxState.PENDING,
         )
-        # Exact Foundation match on a later pass still cannot substitute for
-        # the independent witness receipt required by the D05 disposition.
+        # Without a TIA witness coordinator, no Foundation append is attempted.
         again = relay.deliver_one(record.outbox_id)
         self.assertEqual(again.delivery_state, TIAAuditOutboxState.PENDING)
         self.assertEqual(again.hold_code, "FOUNDATION_WITNESS_REQUIRED")
-        self.assertEqual(port.append_calls, 1)
+        self.assertEqual(port.append_calls, 0)
 
     def test_witness_required_relay_acknowledges_only_after_tia_committed_receipt(self):
         key = "internal_write|TASK-WITNESS-ACK|TOOL-1|IDEMPOTENCY-1"

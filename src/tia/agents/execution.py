@@ -67,14 +67,16 @@ class AgentActorProvenance:
 @dataclass(frozen=True, slots=True)
 class AgentAuthorizationResult:
     capabilities: frozenset[str]
-    actor_provenance: AgentActorProvenance
+    actor_provenance: AgentActorProvenance | None
 
     def __post_init__(self) -> None:
         capabilities = frozenset(self.capabilities)
         if any(not isinstance(item, str) or not item.strip() for item in capabilities):
             raise ValueError("authorization capabilities must be non-empty strings")
-        if not isinstance(self.actor_provenance, AgentActorProvenance):
-            raise TypeError("policy-bound authorization requires typed actor provenance")
+        if self.actor_provenance is not None and not isinstance(
+            self.actor_provenance, AgentActorProvenance,
+        ):
+            raise TypeError("actor_provenance must be a typed Foundation snapshot or None")
         object.__setattr__(self, "capabilities", capabilities)
 
 
@@ -191,7 +193,7 @@ class AgentExecutionService:
                 if not isinstance(authorization, AgentAuthorizationResult):
                     raise AgentWorkerIdentityDenied("Foundation authorizer returned no typed worker provenance")
                 actor_provenance = authorization.actor_provenance
-                if (
+                if actor_provenance is not None and (
                     actor_provenance.worker_id != worker_id
                     or actor_provenance.employee_id != worker_id
                     or actor_provenance.role_id != role.role_id

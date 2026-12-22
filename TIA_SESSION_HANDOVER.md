@@ -1745,3 +1745,12 @@ Latest verified code baseline remains PR #1932 merge `560e4418d048f5dcf3562367fa
 - Exact read-back failure after CAS becomes typed `TIAWitnessCheckpointUnavailable`, preserving UNKNOWN semantics.
 - Exact-head CI: 349 TIA Agent Runtime tests; TIA DB2-L AST Census; W1 D05 AST Census; Final Enterprise Batch Acceptance; Project Activity Ledger — all passed.
 - Production checkpoint storage, independent anti-rollback domain and root-key custody remain unimplemented.
+
+
+## 95. EC-08 epoch transition is now composed with checkpoint CAS — PR #1978
+
+- PR #1978 merged as `a0dd9e1f7ea60171067032b465f53c44eb4b3384`.
+- The checkpoint coordinator verifies root-signed epoch transitions against the exact trusted prior checkpoint and calls atomic `advance_epoch` on the store.
+- The target must be exactly epoch + 1, sequence zero, carrying the previous terminal hash. Stable transition ID and full transition content are retained; exact replay is idempotent and lost acknowledgement is resolved by same identity.
+- Exact-head CI: 354 TIA Agent Runtime tests + TIA DB2-L AST Census + W1 D05 AST Census + Final Enterprise Batch Acceptance + Project Activity Ledger — all passed.
+- No durable production checkpoint store, independent anti-rollback domain, root custody or restore/failover proof exists. Full PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`.

@@ -2870,3 +2870,14 @@
 - `7a4878d12a5b` docs(d02): define EC-08 durable source transition identity (#1937)
 
 <!-- activity-event:push:7a4878d12a5bb4e7eea09bba2084173c18cc6c7f -->
+
+## 2026-12-22T02:06:43.671Z — PR #1937 closed: docs(d02): define EC-08 durable source transition identity
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: fa6ce009091d21c861af87ce1eaf48450107bf98
+- Base: main
+- Merged: true
+- Merge commit: 7a4878d12a5bb4e7eea09bba2084173c18cc6c7f
+
+<!-- activity-event:pull_request:closed:5965433676:fa6ce009091d21c861af87ce1eaf48450107bf98 -->

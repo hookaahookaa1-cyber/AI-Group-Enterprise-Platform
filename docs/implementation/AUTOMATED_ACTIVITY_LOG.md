@@ -4600,3 +4600,11 @@
 - `9c763250b7c3` fix(tia): preserve exact contract-qualified tool refs in provenance identity
 
 <!-- activity-event:push:9c763250b7c37f2c06f9e27131d09dbd91c12344 -->
+
+## 2026-12-22T08:37:55.390Z — Push to refs/heads/feat/tia-toolbroker-typed-audit-intents: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `e998562141fa` test(tia): assert exact contract-qualified tool reference
+
+<!-- activity-event:push:e998562141facdf9050f98b4923f80a50cc207bf -->

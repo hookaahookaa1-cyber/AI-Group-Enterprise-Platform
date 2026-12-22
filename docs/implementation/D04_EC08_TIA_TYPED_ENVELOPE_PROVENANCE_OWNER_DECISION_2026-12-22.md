@@ -60,3 +60,13 @@ Use the typed envelope's fixed fields (actor, scope, task resource, outcome, occ
 ## 6. No implied authorization
 
 This accepted field selection authorizes implementation and conformance testing only. It does not authorize production migration, Foundation external delivery, witness operation, credentials, live provider calls, deployment or runtime activation. The PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`. The accepted Owner-only interim operating model and cached READ_ONLY replay Option A remain unchanged.
+
+
+
+## 7. Implementation evidence — 22 December 2026
+
+- Owner accepted Option A. The bounded grammar and typed intent factory merged in PR #1950 (`e943e96c6f24de1ef8b014ee35f239ef66ef18d0`).
+- Optional ToolBroker wiring merged in PR #1951 (`5483bf696bd6b7829ac6690b96cece69bfde46b0`). In typed mode, invocation claim + start/replay source intent are atomic; Foundation COMMITTED is required before adapter entry or cached replay return. Terminal intent/state pairs are atomic before relay.
+- Exact-head CI passed: TIA Governed Tool Broker, PostgreSQL Persistence Conformance, TIA Agent Runtime, Governed Provider Integration, TIA Reconciliation, Final Enterprise Batch Acceptance, W1 D05 AST Census, DB2-L AST Census and Project Activity Ledger.
+- The optional relay is not automatically composed by the PostgreSQL runtime builder. Existing callers remain on the legacy sink unless they explicitly inject the exact shared typed relay/outbox. This is an implementation capability, not a live delivery or production activation claim.
+- Remaining: real PostgreSQL end-to-end ToolBroker relay journey; Foundation primary read-back and complete-absence proof; independent witness durability; failure-domain/restore evidence; D04 retention/legal-hold/deletion/export lifecycle; cross-domain EC-08 acceptance. Runtime remains `NON_ACTIVATABLE`.

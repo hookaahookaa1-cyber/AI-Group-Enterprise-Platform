@@ -6524,3 +6524,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:51083279039:1:success -->
+
+## 2026-12-22T14:33:33.046Z — PR #1965 closed: docs(tia): record exact D05 witness policy enforcement
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 91cd14ae2dac770f8cf23c567a7eaa8a3ad7f5e8
+- Base: main
+- Merged: true
+- Merge commit: 68cee3bb93761ebe73dde0e722dea827f6c1a6e4
+
+<!-- activity-event:pull_request:closed:5978417876:91cd14ae2dac770f8cf23c567a7eaa8a3ad7f5e8 -->

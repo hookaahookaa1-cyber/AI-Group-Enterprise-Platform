@@ -14,9 +14,11 @@ from tia.agents.tool_broker import ToolRegistry, ToolSpec, ToolEffect
 from tia.agents.postgres_runtime import (
     build_postgres_tia_agent_runtime,
     build_postgres_tia_incident_projection_components,
+    manage_postgres_tia_agent_runtime,
 )
 from tia.agents.postgres_task_store import PostgreSQLAgentTaskStore
 from group_operating_systems.workforce.postgres_agent_repository import PostgreSQLAgentCapabilityRepository
+from tia.agents.worker_runner import validate_managed_runtime
 
 
 class FakeConnection:
@@ -281,6 +283,42 @@ class PostgreSQLRuntimeCompositionTests(unittest.TestCase):
                 foundation_agent_authorizer=other_authorizer,
                 tool_broker_components=broker_components,
             )
+
+    def test_managed_runtime_requires_and_runs_explicit_resource_cleanup(self):
+        connection, store, ledger, guard, profiles, workforce, executor = build_dependencies()
+        runtime = build_postgres_tia_agent_runtime(
+            connection, store=store,
+            foundation_authorization=FakeFoundationAuthorization(),
+            credential_provider=FakeCredentials(), executor=executor,
+            model_invocation_ledger=ledger, model_usage_guard=guard,
+            capability_repository=profiles, foundation_workforce_port=workforce,
+        )
+        closed = []
+        managed = manage_postgres_tia_agent_runtime(
+            runtime, close_resources=lambda: closed.append("released"),
+        )
+        worker, close = validate_managed_runtime(managed)
+        self.assertIs(worker, runtime.worker)
+        self.assertTrue(callable(close))
+        self.assertEqual(managed.activation_status, "NON_ACTIVATABLE")
+        self.assertIs(connection, runtime.store.connection)
+        self.assertEqual(closed, [])
+        managed.close()
+        managed.close()
+        self.assertEqual(closed, ["released"])
+        self.assertIs(connection, runtime.store.connection)
+
+    def test_managed_runtime_rejects_missing_resource_cleanup(self):
+        connection, store, ledger, guard, profiles, workforce, executor = build_dependencies()
+        runtime = build_postgres_tia_agent_runtime(
+            connection, store=store,
+            foundation_authorization=FakeFoundationAuthorization(),
+            credential_provider=FakeCredentials(), executor=executor,
+            model_invocation_ledger=ledger, model_usage_guard=guard,
+            capability_repository=profiles, foundation_workforce_port=workforce,
+        )
+        with self.assertRaisesRegex(TypeError, "explicit caller resource cleanup"):
+            manage_postgres_tia_agent_runtime(runtime, close_resources=None)
 
     def test_composes_postgres_incident_recovery_into_existing_worker_without_activation(self):
         connection, store, ledger, guard, profiles, workforce, executor = build_dependencies()

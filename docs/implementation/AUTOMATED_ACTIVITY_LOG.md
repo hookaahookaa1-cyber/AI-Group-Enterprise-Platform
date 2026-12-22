@@ -6870,3 +6870,11 @@
 - `8988c03757ff` fix(tia): correct UTC timestamp proof validation regex
 
 <!-- activity-event:push:8988c03757ffae492dfaa73ff7ff98205316a8ff -->
+
+## 2026-12-22T15:34:42.597Z — Push to refs/heads/feat/tia-signed-witness-history-manifests: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `eceffa5c48d8` test(tia): cover signed witness history manifests and receipts
+
+<!-- activity-event:push:eceffa5c48d892059cc70a2a7fb0ccb76be08f36 -->

@@ -601,6 +601,8 @@ class PostgreSQLFoundationAuditStore:
             return None
         try:
             with self._connection.transaction():
+                if self._connection.execute("SELECT pg_is_in_recovery()").fetchone()[0]:
+                    return None
                 row = self._connection.execute(
                     "SELECT source_system,source_event_id FROM audit_events WHERE event_id=%s",
                     (self._typed_legacy_event_id(envelope.identity),),

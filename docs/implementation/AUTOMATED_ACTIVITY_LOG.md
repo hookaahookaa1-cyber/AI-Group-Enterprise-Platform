@@ -5446,3 +5446,11 @@
 - `722da816ee70` test(tia): gate internal writes and verify real Foundation read-only path
 
 <!-- activity-event:push:722da816ee70f7fda01bf972c553f737183d1d46 -->
+
+## 2026-12-22T09:14:57.247Z — Push to refs/heads/feat/tia-d05-effect-witness-gate: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `4a3c4fe54ecb` test(tia): bind authenticated worker provenance in PostgreSQL ToolBroker context
+
+<!-- activity-event:push:4a3c4fe54ecbee783ec6e851e81b115bf8f70e6a -->

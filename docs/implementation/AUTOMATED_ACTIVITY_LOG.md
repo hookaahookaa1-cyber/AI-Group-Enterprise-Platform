@@ -10713,3 +10713,11 @@
 - `662d9d89db89` feat: bind D03 evidence receipts to transfer authorization provenance
 
 <!-- activity-event:push:662d9d89db8906aec9c7453176dc7d8fc5eb3063 -->
+
+## 2026-12-23T17:00:01.054Z — Push to refs/heads/feat/d03-batched-evidence-readback-receipts: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `329c5cc3570a` feat: support batch D03 evidence read-back under one transfer decision
+
+<!-- activity-event:push:329c5cc3570aa787a02a5a8c62440b5011acab0e -->

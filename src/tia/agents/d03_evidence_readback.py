@@ -46,6 +46,7 @@ class D03ResearchEvidenceReadBackAdapter:
             receipt = self._service.read_model_processing_evidence_object(
                 context,
                 evidence_id=evidence_id,
+                evidence_version=evidence_version,
                 source_id=source_id,
                 source_version=source_version,
                 project_id=project_id,

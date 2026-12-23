@@ -10591,3 +10591,14 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:6007530414:d147ef91df06ff5807d2894cfebe44c65158fbf7 -->
+
+## 2026-12-23T16:57:08.395Z — PR #2005 closed: docs: record D03 evidence byte read-back and remaining gates
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 0b20b1dc06563d2b2c0c447e6eb9bb288cba8e9b
+- Base: main
+- Merged: true
+- Merge commit: ad42bcaf26b1883ac1b451ded9be9e65c3e8253b
+
+<!-- activity-event:pull_request:closed:6007486701:0b20b1dc06563d2b2c0c447e6eb9bb288cba8e9b -->

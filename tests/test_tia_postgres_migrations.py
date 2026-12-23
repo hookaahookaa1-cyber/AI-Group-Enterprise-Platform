@@ -143,6 +143,10 @@ class TIABusinessPostgresMigrationTests(unittest.TestCase):
                     value = "BUS-RLS-PROBE"
                 elif column == "record_json":
                     value = "{}"
+                elif column == "prior_version":
+                    value = 1
+                elif column == "next_version":
+                    value = 2
                 elif column.endswith("_version") or column == "version":
                     value = 1
                 elif data_type in ("smallint", "integer", "bigint"):

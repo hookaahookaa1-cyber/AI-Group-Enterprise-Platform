@@ -12005,3 +12005,11 @@
 - `729bed868f34` test: assert exact D03 digest and payload digest binding
 
 <!-- activity-event:push:729bed868f346cf90ab36e046a3d8c8451bcfc3e -->
+
+## 2026-12-23T20:25:52.883Z — Push to refs/heads/feat/tia-intake-task-payload-plan-builder: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a7862c9dd750` fix: bind deterministic Intake plan identity to exact D03 evidence versions
+
+<!-- activity-event:push:a7862c9dd7500a656832fe4a66a53cf6ffb727b0 -->

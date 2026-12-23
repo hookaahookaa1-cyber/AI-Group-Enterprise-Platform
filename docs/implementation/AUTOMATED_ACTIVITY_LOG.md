@@ -11965,3 +11965,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:feat/tia-intake-task-payload-plan-builder:f1882878ff123600a9f155b2b7e8c4c45457e3e8 -->
+
+## 2026-12-23T20:25:00.654Z — Push to refs/heads/feat/tia-intake-task-payload-plan-builder: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a9fe69249e9f` fix: import Intake provenance packet from its owning module
+
+<!-- activity-event:push:a9fe69249e9f7601cb3a0e24ca1cac0ce0906ea3 -->

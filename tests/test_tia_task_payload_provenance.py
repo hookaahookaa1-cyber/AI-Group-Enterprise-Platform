@@ -7,6 +7,7 @@ from group_foundation.models import Scope
 from tia.agents.model_routing import DataClassification
 from tia.agents.task_payload_classification import canonical_payload_digest
 from tia.agents.task_payload_provenance import (
+    D03EvidenceIntegrityReceipt,
     TaskPayloadEvidenceBinding,
     TaskPayloadFieldBinding,
     TaskPayloadProvenanceError,
@@ -35,17 +36,23 @@ class TaskPayloadProvenanceManifestTests(unittest.TestCase):
             scope=Scope(group_id="g1", company_id="c1", business_id="b1"),
             input_payload={"query": "industrial pumps", "country": "EG"},
         )
+        self.receipt = D03EvidenceIntegrityReceipt(
+            document_ref="object://d03/research-evidence-1",
+            content_hash="sha256:" + "a" * 64,
+            size_bytes=128,
+            scope=self.task.scope,
+            storage_verifier_id="d03-document-storage-verifier",
+            verification_ref="d03-integrity-verification-1",
+            verified_at=self.now - timedelta(seconds=30),
+        )
         self.evidence = TaskPayloadEvidenceBinding(
             research_evidence_id="research-evidence-1",
-            foundation_evidence_id="foundation-evidence-1",
-            foundation_evidence_ref="evidence://foundation-evidence-1",
+            document_ref=self.receipt.document_ref,
+            content_hash=self.receipt.content_hash,
             project_id="project-1",
             source_id="source-1",
             source_version=4,
-            content_sha256="a" * 64,
-            size_bytes=128,
-            integrity_verification_ref="audit:evidence:integrity:foundation-evidence-1:abc",
-            integrity_verified_at=self.now - timedelta(minutes=2),
+            integrity_receipt=self.receipt,
         )
 
     def binding(self, path):
@@ -126,6 +133,23 @@ class TaskPayloadProvenanceManifestTests(unittest.TestCase):
         wrong_source = replace(self.evidence, source_id="other-source")
         with self.assertRaises(ValueError):
             replace(self.binding("/query"), evidence=(wrong_source,))
+        with self.assertRaises(ValueError):
+            replace(self.evidence, document_ref="object://d03/other")
+
+    def test_integrity_receipt_must_match_exact_d03_scope(self):
+        wrong_scope_receipt = replace(
+            self.receipt,
+            scope=Scope(group_id="g1", company_id="c1", business_id="b2"),
+        )
+        wrong_scope_evidence = replace(
+            self.evidence, integrity_receipt=wrong_scope_receipt,
+        )
+        manifest = self.manifest((
+            replace(self.binding("/query"), evidence=(wrong_scope_evidence,)),
+            self.binding("/country"),
+        ))
+        with self.assertRaises(TaskPayloadProvenanceError):
+            validate_task_payload_provenance(self.task, manifest, now=self.now)
 
     def test_policy_destination_denial_and_expiry_rejected(self):
         denied = replace(self.binding("/query"), transfer_allowed=False)
@@ -146,6 +170,20 @@ class TaskPayloadProvenanceManifestTests(unittest.TestCase):
                 self.manifest(expires=self.now - timedelta(seconds=1)),
                 now=self.now,
             )
+
+    def test_stale_d03_readback_receipt_is_rejected(self):
+        stale_receipt = replace(
+            self.receipt, verified_at=self.now - timedelta(minutes=2),
+        )
+        stale_evidence = replace(
+            self.evidence, integrity_receipt=stale_receipt,
+        )
+        manifest = self.manifest((
+            replace(self.binding("/query"), evidence=(stale_evidence,)),
+            self.binding("/country"),
+        ))
+        with self.assertRaises(TaskPayloadProvenanceError):
+            validate_task_payload_provenance(self.task, manifest, now=self.now)
 
     def test_manifest_resolver_implements_existing_runtime_port(self):
         resolver = ManifestTaskClassificationResolver(

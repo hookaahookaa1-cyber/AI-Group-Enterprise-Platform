@@ -1305,3 +1305,14 @@ Statuses unchanged: W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 a
 - Synthetic/disposable integration evidence only. No live retrieval/outreach/provider call, trusted HTTP authentication, positive RLS tenant acceptance, migration/policy/permission change, deployment or runtime activation.
 - This is not production acceptance; PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`, and W0/W1, DB2-L #1358 and TIA Production #455 remain open/gated.
 - Next: extend the vertical slice to the remaining optional analyses with explicit partial/blocked states and source provenance; never fabricate absent commercial or regulatory inputs. Then reconcile provider/model routing and the free-first usage guard (#417), without paid calls or external activation.
+
+
+## 32. Seven operational analyses in PostgreSQL vertical slice — PR #1993
+
+- Merged to main as `a6b214da286846c1bc9c265128298e199ad7ccd9`; exact validated PR head: `5c84ead357f9b6db5582217672c8750c12222e2e`.
+- Extended the disposable-PostgreSQL request-to-report integration test to select and assess all seven operational modules.
+- Expected persisted statuses: shipping feasibility `READY_FOR_ANALYST`; landed cost, profitability and freight/insurance `INCOMPLETE`; licensing/compliance, customs/trade and tax `REVIEW_REQUIRED`.
+- The test reads back the persisted assessment and verifies synthetic official-rule, tariff and tax provenance references. It also verifies all seven status lines in the report and the explicit disclaimer that no legal/customs/tax clearance is implied.
+- Exact-head PostgreSQL Conformance, Enterprise Batch Tests, Census and Append Event checks succeeded.
+- Synthetic/disposable PostgreSQL only. No live source/provider activity or production activation. Incomplete commercial/regulatory inputs remain incomplete/review-required; no prices, tariffs, tax, freight, insurance or clearances are inferred. Full PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`; W0/W1, DB2-L #1358 and TIA Production #455 remain open/gated.
+- Next: reconcile #417 model/provider usage governance against current main; retain LOCAL/FREE-only enforcement and existing usage outbox, with paid targets and live provider activation disabled.

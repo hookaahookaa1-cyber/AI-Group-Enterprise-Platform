@@ -1843,3 +1843,14 @@ Latest verified code baseline remains PR #1932 merge `560e4418d048f5dcf3562367fa
 - Scope boundary: deterministic synthetic fixtures and disposable PostgreSQL only. No live discovery, websites, supplier outreach, provider calls, trusted HTTP authentication, positive RLS tenant acceptance, migrations, policy/permission changes, deployment or runtime activation.
 - This establishes a useful composed request-to-report integration baseline, not production acceptance. Full PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`; W0/W1, DB2-L #1358 and TIA Production #455 remain open/gated.
 - Next: extend the same vertical slice across the remaining optional operational analyses, preserving independent partial/blocked states and provenance when source data is absent. Do not fabricate prices, tax, freight, insurance, customs, inland-delivery or regulatory inputs. Then reconcile model/provider routing and free-first usage guard (#417) without paid calls or external activation.
+
+
+## PostgreSQL request-to-report: all seven operational analyses — PR #1993
+
+- PR [#1993](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/1993) merged to main as `a6b214da286846c1bc9c265128298e199ad7ccd9` from exact head `5c84ead357f9b6db5582217672c8750c12222e2e`.
+- Extended the existing disposable-PostgreSQL request-to-report journey so the request selects and assesses all seven operational modules: shipping feasibility, landed cost, profitability, licensing/compliance, customs/trade, freight/insurance and tax.
+- Verified expected independent states: shipping feasibility `READY_FOR_ANALYST`; landed cost, profitability and freight/insurance `INCOMPLETE`; licensing/compliance, customs/trade and tax `REVIEW_REQUIRED`.
+- Verified the persisted PostgreSQL assessment record retains synthetic official-rule, tariff and tax provenance references. The report asserts all seven readiness statuses and explicitly states that no legal/customs/tax clearance is implied.
+- Exact-head checks on `5c84ead357f9b6db5582217672c8750c12222e2e` all succeeded: PostgreSQL Conformance, Enterprise Batch Tests, Census and Append Event.
+- Synthetic-only integration conformance. No live tariffs/taxes/freight quotes/insurance premiums/licensing decisions, external provider calls, migration/policy/permission changes, deployment or runtime activation. This is not production acceptance; PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`; W0/W1, DB2-L #1358 and TIA Production #455 remain open/gated.
+- Next: continue the free-first model/provider governance reconciliation in #417 on current main, focusing on remaining Foundation-backed policy/identity/receipt and production acceptance gaps. Do not enable paid targets, live credentials, provider calls or production activation.

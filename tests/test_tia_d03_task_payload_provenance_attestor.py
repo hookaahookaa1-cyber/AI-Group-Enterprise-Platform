@@ -206,11 +206,13 @@ class D03TaskPayloadProvenanceAttestorTests(unittest.TestCase):
         self.assertEqual(len(self.readback.calls), 1)
 
     def test_manifest_plan_lifetime_is_bounded(self):
-        with self.assertRaises(ValueError):
-            replace(
-                self.plan,
-                expires_at=self.plan.issued_at + timedelta(minutes=6),
-            )
+        self.plans.plan = replace(
+            self.plan,
+            expires_at=self.plan.issued_at + timedelta(minutes=6),
+        )
+        with self.assertRaises(TaskPayloadProvenanceError):
+            self.attestor.attest_task_payload(self.task)
+        self.assertEqual(self.readback.calls, [])
 
 
 if __name__ == "__main__":

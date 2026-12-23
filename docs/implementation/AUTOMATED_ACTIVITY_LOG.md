@@ -12879,3 +12879,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:51443369561:1:cancelled -->
+
+## 2026-12-23T21:34:56.096Z — Push to refs/heads/feat/tia-postgres-intake-persistence: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `76a2f31d2235` test(tia): reuse single Intake owner seed for transition RLS probe
+
+<!-- activity-event:push:76a2f31d223587950b2f922ca4d9bcd3429112b7 -->

@@ -227,6 +227,7 @@ class PostgreSQLAuthenticatedD03TaskProvenanceReader:
 
     def verify_evidence_readback(
         self, context: TrustedRequestContext, packet: IntakeSignalProvenancePacket,
+        approved_sources,
     ) -> bool:
         self._require_context(context)
         if not isinstance(packet, IntakeSignalProvenancePacket) or not packet.assembled:
@@ -239,8 +240,16 @@ class PostgreSQLAuthenticatedD03TaskProvenanceReader:
         if not evidence or len(evidence) > 50:
             raise AuthenticatedD03IntakeReaderError("D03 evidence read-back must contain 1–50 unique records")
         scope = next(iter(evidence.values())).scope
-        sources = self.load_current_approved_sources(context, packet)
-        source_by_id = {item.source_id: item for item in sources}
+        if not isinstance(approved_sources, tuple):
+            raise AuthenticatedD03IntakeReaderError("The exact approved-source snapshot is required")
+        source_by_id = {item.source_id: item for item in approved_sources}
+        expected_source_ids = {item.source_id for item in evidence.values()}
+        if (
+            len(source_by_id) != len(approved_sources)
+            or set(source_by_id) != expected_source_ids
+            or any(item.scope != scope or item.status != "approved" for item in approved_sources)
+        ):
+            raise AuthenticatedD03IntakeReaderError("Approved source snapshot does not exactly cover the evidence sources")
         grouped = defaultdict(list)
         for item in evidence.values():
             source = source_by_id.get(item.source_id)

@@ -1959,3 +1959,16 @@ Latest verified code baseline remains PR #1932 merge `560e4418d048f5dcf3562367fa
 - Boundary: composition only. No production Intake plan builder, authenticated Foundation context provider or concrete D03 object-storage reader. No provider invocation, external transfer, credentials, paid usage, deployment or activation.
 - Next: connect the real TIA task-intake creation path to build and atomically enqueue trusted plans; resolve the worker's exact Foundation TrustedRequestContext without deriving identity from role IDs; implement the approved D03 byte reader. Until all three are available, resolver injection stays opt-in and no external model transfer is enabled.
 - Full PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`; W0/W1, DB2-L #1358 and TIA Production #455 remain open/gated.
+
+
+## Foundation-authenticated D03 task provenance context — PR #2020
+
+- PR [#2020](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/2020) merged as `2587b1d180c5486b8fce6b78c0618484917e6b0d`; exact validated head `9da9b8d83dd81a891d5e7d687065ef9faad71f80`.
+- Added `FoundationTaskTrustedContextProvider`: a fresh credential is requested just in time for the exact verified task worker, role, task execution policy and Group/Company/Business scope. Foundation authentication must return the same principal and employee identity as the already verified actor provenance; role IDs are not used to infer principal identity.
+- D03 attestation now receives the actual `AgentExecutionContext`, and the temporary Foundation session is revoked in a `finally` block after evidence reads; a mismatched authenticated identity is revoked immediately.
+- `ManifestTaskClassificationResolver.resolve_for_execution` passes this exact execution context to the attestor. `RoutedLLMRoleExecutor` resolves classification before target selection, and `LLMRoleExecutor` receives the same effective class before provider invocation.
+- Exact-head checks all succeeded: TIA Agent Runtime, PostgreSQL Persistence Conformance, Enterprise Batch Acceptance, both Census checks and both Append Event checks. A compatibility failure in task-only resolver tests and a PostgreSQL fixture missing explicit session cleanup were corrected before final green CI.
+- No Foundation context is persisted or passed to the model adapter. No provider call, external transfer, credentials, paid usage, deployment or production activation occurred.
+- Remaining production gaps: authenticated trusted Intake plan construction and real task-intake wiring; concrete approved D03 evidence-byte reader/storage integrity implementation; actual Foundation workload credential issuer/lifecycle and authorization-backed runtime composition. The current provider is a typed adapter over injected Foundation ports, not evidence that a production credential source is configured.
+- Next: integrate trusted Intake plan construction into the actual PostgreSQL task enqueue path, using the exact authenticated request/actor/scope and D03 source/evidence versions; then add pre-provider denial and positive acceptance tests across the composed PostgreSQL worker. Keep transfer fail-closed until byte-level D03 read-back and Foundation dependencies are genuinely configured.
+- Full PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`; W0/W1, DB2-L #1358 and TIA Production #455 remain open/gated.

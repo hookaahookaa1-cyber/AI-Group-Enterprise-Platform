@@ -268,8 +268,8 @@ class ResearchIntelligenceAcceptanceTests(unittest.TestCase):
         source = self.repo.get("source", "SRC-001")
         receipt = self.service.read_model_processing_evidence_object(
             _actor("EMP-STRATEGY", "p-strategy"),
-            evidence_id="EVD-001", source_id="SRC-001",
-            source_version=source.version, project_id="PROJ-001",
+            evidence_id="EVD-001", evidence_version=self.repo.get("evidence", "EVD-001").version,
+            source_id="SRC-001", source_version=source.version, project_id="PROJ-001",
             scope=self.scope,
             destination_class=UNPAID_EXTERNAL_MODEL_DESTINATION,
             correlation_id="model-evidence-readback-1",

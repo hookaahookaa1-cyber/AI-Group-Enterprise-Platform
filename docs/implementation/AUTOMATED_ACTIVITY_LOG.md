@@ -9950,3 +9950,11 @@
 - `862237ea2287` feat: adapt trusted provenance manifests to TIA classification resolver
 
 <!-- activity-event:push:862237ea22876c150910e98d13183ff59795dc19 -->
+
+## 2026-12-23T16:29:00.959Z — Push to refs/heads/feat/tia-intake-provenance-manifest: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b11139e71b94` test: prove provenance manifest adapts to TIA classification port
+
+<!-- activity-event:push:b11139e71b94c812a8cd4aaeb22f4b2bb433eead -->

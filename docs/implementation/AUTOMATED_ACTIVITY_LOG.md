@@ -10867,3 +10867,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:6007660241:42d83c6d4fae98c9354f3b8ca92934a1314658b0 -->
+
+## 2026-12-23T17:03:12.953Z — Push to refs/heads/feat/tia-batched-d03-evidence-provenance: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `42d83c6d4fae` test: match field binding to exact D03 receipt authorization refs
+
+<!-- activity-event:push:42d83c6d4fae98c9354f3b8ca92934a1314658b0 -->

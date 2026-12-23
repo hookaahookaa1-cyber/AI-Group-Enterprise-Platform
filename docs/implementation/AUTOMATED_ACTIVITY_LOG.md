@@ -11535,3 +11535,14 @@
 - `04c53eab5ff9` feat: export PostgreSQL D03 task provenance composition
 
 <!-- activity-event:push:04c53eab5ff9b9193978c7db87a727b3af82a1cc -->
+
+## 2026-12-23T17:21:30.525Z — PR #2017 opened: feat: compose PostgreSQL task provenance with D03 resolver
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 04c53eab5ff9b9193978c7db87a727b3af82a1cc
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6008022822:04c53eab5ff9b9193978c7db87a727b3af82a1cc -->

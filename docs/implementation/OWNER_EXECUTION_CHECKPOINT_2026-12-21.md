@@ -1494,3 +1494,11 @@ Statuses unchanged: W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 a
 - RLS probe fixture now seeds exactly one Intake parent row and reuses it for transition FK validation.
 - Exact-head CI succeeded: TIA Agent Runtime, Enterprise Batch Tests, PostgreSQL Conformance, Append Event, Census (both), Operational Acceptance.
 - Scope remains limited: no concrete production Foundation request provider, persisted Intake payload-mapping reader, production D03 provenance host adapter/task factory, permission grant/beneficiary activation, live model transfer, or production runtime activation. TIA Production #455 and related gates remain open.
+
+
+### PR work in progress — PostgreSQL Intake payload field mappings
+- New branch `feat/tia-postgres-intake-payload-mappings` adds `PostgreSQLIntakePayloadMappingRepository` for exact signal/request/payload-path mapping records, idempotent identical inserts, changed-content conflict, exact persisted Business parent check, typed reads, and database UPDATE/DELETE rejection.
+- Adds ordered migration and includes the table in the TIA Business RLS inventory.
+- `PostgreSQLAuthenticatedIntakeSignalReader` now rejects a mapping reader on a different connection from the signal repository; tests cover the shared-connection invariant.
+- Exact-head CI is pending. The repository is a persistence adapter, not a public authorization boundary; a trusted application caller must perform Foundation scope authorization before writing mappings.
+- Remaining after this slice: compose a concrete D03 provenance reader around the authorized D03 application service and actual evidence-byte read-back, then integrate with the host and end-to-end worker journey. No live model provider transfer or production activation.

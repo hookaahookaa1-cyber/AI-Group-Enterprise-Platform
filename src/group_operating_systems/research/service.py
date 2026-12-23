@@ -223,6 +223,7 @@ class ResearchIntelligenceApplicationService:
                 source_id=source_id,
                 source_version=source_version,
                 scope=scope,
+                evidence_ids=evidence_ids,
                 destination_class=destination_class,
                 correlation_id=correlation_id,
             )

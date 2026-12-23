@@ -234,6 +234,17 @@ class TIARequestToReportPostgreSQLVerticalSliceTests(unittest.TestCase):
         self.assertEqual(statuses[OperationalModule.FREIGHT_INSURANCE], OperationalAnalysisStatus.INCOMPLETE)
         self.assertEqual(statuses[OperationalModule.TAX], OperationalAnalysisStatus.REVIEW_REQUIRED)
 
+        # Verify provenance in the durable PostgreSQL assessment record, not
+        # in the human-facing report rendering (which summarizes readiness).
+        persisted_assessment = app.operational_assessment.assessments.latest_for_request(
+            request.request_id, business_id=scope.business_id,
+        )
+        self.assertEqual(persisted_assessment, operational_run.record)
+        persisted_input_refs = {item.source_reference for item in persisted_assessment.inputs}
+        self.assertTrue({
+            "SYNTHETIC-RULE-REF", "SYNTHETIC-TARIFF-REF", "SYNTHETIC-TAX-REF",
+        }.issubset(persisted_input_refs))
+
         report = app.reporting.generate(
             request_id=request.request_id, business_id=scope.business_id,
             generated_by="TEST-OWNER", generated_at=now,
@@ -265,8 +276,6 @@ class TIARequestToReportPostgreSQLVerticalSliceTests(unittest.TestCase):
         self.assertIn("customs_trade: review_required", report.markdown)
         self.assertIn("freight_insurance: incomplete", report.markdown)
         self.assertIn("tax: review_required", report.markdown)
-        self.assertIn("SYNTHETIC-RULE-REF", report.markdown)
-        self.assertIn("SYNTHETIC-TARIFF-REF", report.markdown)
         self.assertIn("No legal/customs/tax clearance is implied", report.markdown)
 
 

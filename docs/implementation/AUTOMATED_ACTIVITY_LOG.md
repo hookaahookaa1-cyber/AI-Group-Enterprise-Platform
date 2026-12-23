@@ -9504,3 +9504,14 @@
 - `ee41c3daf0d7` test(tia): cover exact payload classification attestation
 
 <!-- activity-event:push:ee41c3daf0d7a33170b43bc8ef157ffdc9ed74b0 -->
+
+## 2026-12-23T13:04:43.849Z — PR #1995 opened: feat(tia): bind model classification to exact payload provenance
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: ee41c3daf0d7a33170b43bc8ef157ffdc9ed74b0
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6002688711:ee41c3daf0d7a33170b43bc8ef157ffdc9ed74b0 -->

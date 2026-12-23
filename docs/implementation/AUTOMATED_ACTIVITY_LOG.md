@@ -11981,3 +11981,11 @@
 - `0e4d07b95669` test: cover trusted Intake to D03 task provenance plan construction
 
 <!-- activity-event:push:0e4d07b95669bdb96041b2a95802bcbf5d148470 -->
+
+## 2026-12-23T20:25:29.235Z — Push to refs/heads/feat/tia-intake-task-payload-plan-builder: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `c410176392b6` feat: export trusted Intake task provenance plan builder
+
+<!-- activity-event:push:c410176392b662fd457cea3150e2428a98acd1b0 -->

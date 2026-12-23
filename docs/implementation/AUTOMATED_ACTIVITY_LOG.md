@@ -13292,3 +13292,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:51448346943:1:cancelled -->
+
+## 2026-12-23T22:02:45.224Z — Push to refs/heads/feat/tia-authenticated-d03-intake-reader: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `46e9aa8628ea` fix(tia): preserve authoritative D03 snapshot envelope
+
+<!-- activity-event:push:46e9aa8628ea73008ea7e26c71edcba45d6d0e0f -->

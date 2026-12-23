@@ -98,6 +98,9 @@ class PostgreSQLAuthenticatedIntakeSignalReader:
             raise TypeError("PostgreSQLIntakeSignalRepository is required")
         if not callable(getattr(self.mapping_reader, "load_payload_field_mappings", None)):
             raise TypeError("authenticated payload mapping reader is required")
+        mapping_connection = getattr(self.mapping_reader, "connection", None)
+        if mapping_connection is not None and mapping_connection is not self.repository.connection:
+            raise ValueError("Intake signal and payload mapping readers must share the exact PostgreSQL connection")
 
     @property
     def connection(self):

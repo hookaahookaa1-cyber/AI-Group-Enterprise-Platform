@@ -291,6 +291,50 @@ class ResearchIntelligenceAcceptanceTests(unittest.TestCase):
             "research.evidence.object.read_back_verified",
         )
 
+    def test_model_processing_batch_readback_uses_one_exact_transfer_decision(self):
+        self.prepare_report()
+        self.service.model_processing_transfer_permission_ref = "p.model_processing_transfer"
+        self.service.model_processing_source_authorizer = _ModelProcessingAuthorizer()
+        first = self.repo.get("evidence", "EVD-001")
+        second = ResearchEvidence(
+            "EVD-002", first.project_id, first.source_id, first.scope,
+            first.source_url, first.publisher, first.title, first.published_at,
+            first.retrieved_at, "object://verified/evidence/002",
+            first.content_hash, first.source_version, first.extraction_method,
+            "EMP-RESEARCHER",
+        )
+        self.service.capture_evidence(
+            _actor("EMP-RESEARCHER", "p-research"), second, correlation_id="batch-capture",
+        )
+        self.service.verify_evidence(
+            _actor("EMP-REVIEWER", "p-reviewer"), "EVD-002", correlation_id="batch-verify",
+        )
+        source = self.repo.get("source", "SRC-001")
+        evidence_ids = ("EVD-001", "EVD-002")
+        versions = tuple(self.repo.get("evidence", item).version for item in evidence_ids)
+        receipts = self.service.read_model_processing_evidence_objects(
+            _actor("EMP-STRATEGY", "p-strategy"),
+            evidence_ids=evidence_ids,
+            evidence_versions=versions,
+            source_id="SRC-001",
+            source_version=source.version,
+            project_id="PROJ-001",
+            scope=self.scope,
+            destination_class=UNPAID_EXTERNAL_MODEL_DESTINATION,
+            correlation_id="model-evidence-batch-readback",
+        )
+        self.assertEqual(tuple(item.evidence_id for item in receipts), evidence_ids)
+        self.assertEqual(
+            len({item.transfer_authorization_ref for item in receipts}), 1,
+        )
+        self.assertEqual(
+            len({item.policy_verification_ref for item in receipts}), 1,
+        )
+        self.assertEqual(
+            self.service.model_processing_source_authorizer.evidence_ids,
+            evidence_ids,
+        )
+
     def test_model_processing_evidence_readback_rejects_changed_bytes(self):
         self.prepare_report()
         self.service.model_processing_transfer_permission_ref = "p.model_processing_transfer"

@@ -10602,3 +10602,11 @@
 - Merge commit: ad42bcaf26b1883ac1b451ded9be9e65c3e8253b
 
 <!-- activity-event:pull_request:closed:6007486701:0b20b1dc06563d2b2c0c447e6eb9bb288cba8e9b -->
+
+## 2026-12-23T16:57:24.793Z — Push to refs/heads/feat/tia-d03-evidence-readback-adapter: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `139458a4e87b` test: assert D03 receipt identity mismatches at binding construction
+
+<!-- activity-event:push:139458a4e87bbcf5e7c5cf6d3f9e2f708781c297 -->

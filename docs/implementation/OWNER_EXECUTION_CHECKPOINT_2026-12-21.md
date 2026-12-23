@@ -1354,3 +1354,14 @@ Statuses unchanged: W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 a
 - No concrete production object-storage reader exists in repository; tests use a synthetic byte reader. This is not yet real evidence read-back or production transfer.
 - Next: TIA adapter for exact D03 receipt translation; compose trusted manifest attestor; runtime resolver injection and pre-provider denial tests. Real storage adapter remains a separate dependency.
 - PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`; W0/W1, DB2-L #1358 and TIA Production #455 remain open/gated.
+
+
+## 36. TIA adapter for exact D03 evidence read-back — PR #2006
+
+- PR #2006 merged as `87a996c4479a4b5edf31ecd422743db47ea2a2c1`; exact validated head `139458a4e87bbcf5e7c5cf6d3f9e2f708781c297`.
+- Added TIA `D03ResearchEvidenceReadBackAdapter` to call the D03 application service with exact evidence ID/version, source/version, project, document/hash, scope, trusted context and correlation ID. It validates the typed D03 receipt and translates it to TIA's provenance receipt.
+- TIA receipt and binding now require matching D03 evidence ID/version, project, source/source-record version, document ref, hash, size, scope, verifier, verification ref and timestamp. D03 rejects stale evidence record versions before byte read.
+- Exact-head TIA Agent Runtime (390 focused tests), Contract Tests, Enterprise Batch Tests, both Census and both Append Event checks succeeded.
+- No complete trusted manifest attestor, payload-to-evidence builder, concrete production object storage reader or runtime resolver injection yet. Synthetic storage only; no provider call/transfer/deployment.
+- Next: compose trusted D03 manifest attestor and exact per-leaf provenance, then runtime resolver injection with pre-provider denial tests.
+- PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`; W0/W1, DB2-L #1358 and TIA Production #455 remain open/gated.

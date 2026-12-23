@@ -11306,3 +11306,14 @@
 - `7f45486eaf97` feat: export D03 task provenance composition contracts
 
 <!-- activity-event:push:7f45486eaf9742db04a0ff20c83d2e1f3d48c00c -->
+
+## 2026-12-23T17:14:00.760Z — PR #2014 opened: feat: add D03 provenance resolver composition root
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 720e74fd7273d80f877dd3c92602d0b51dda8b32
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6007874509:720e74fd7273d80f877dd3c92602d0b51dda8b32 -->

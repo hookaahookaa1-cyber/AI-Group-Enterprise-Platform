@@ -12642,3 +12642,11 @@
 - `d79cc3021103` test(tia): include Intake tables in PostgreSQL RLS acceptance
 
 <!-- activity-event:push:d79cc3021103a49af32f6b11a2d8c07b4e4e1a22 -->
+
+## 2026-12-23T21:30:06.927Z — Push to refs/heads/feat/tia-postgres-intake-persistence: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ea09ae52fdd2` test(tia): seed Intake transition parent in RLS probes
+
+<!-- activity-event:push:ea09ae52fdd2f76b636b0ee43544a58cbae31f79 -->

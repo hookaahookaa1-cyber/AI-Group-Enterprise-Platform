@@ -147,6 +147,7 @@ class AuthenticatedD03TaskProvenanceReader(Protocol):
 
     def verify_evidence_readback(
         self, context: TrustedRequestContext, packet: IntakeSignalProvenancePacket,
+        approved_sources: tuple[ResearchSourceMetadata, ...],
     ) -> bool:
         """Read exact stored bytes and verify each referenced content hash."""
 
@@ -272,13 +273,15 @@ class AuthenticatedIntakeTaskHost:
                     raise AuthenticatedIntakeHostError(
                         "D03 provenance packet is incomplete or mismatched"
                     )
-                if self.d03_reader.verify_evidence_readback(context, packet) is not True:
-                    raise AuthenticatedIntakeHostError(
-                        "D03 evidence byte read-back/integrity verification failed"
-                    )
                 approved_sources = self.d03_reader.load_current_approved_sources(
                     context, packet,
                 )
+                if self.d03_reader.verify_evidence_readback(
+                    context, packet, approved_sources,
+                ) is not True:
+                    raise AuthenticatedIntakeHostError(
+                        "D03 evidence byte read-back/integrity verification failed"
+                    )
                 task = self.task_factory.build_task(
                     context, signal, submission.request_id,
                 )

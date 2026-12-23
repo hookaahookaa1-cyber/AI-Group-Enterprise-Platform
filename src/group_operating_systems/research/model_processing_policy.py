@@ -136,6 +136,7 @@ class ModelProcessingSourceAuthorizer(Protocol):
         source_id: str,
         source_version: int,
         scope: Scope,
+        evidence_ids: tuple[str, ...],
         destination_class: str,
         correlation_id: str,
     ) -> ModelProcessingSourceAuthorization:

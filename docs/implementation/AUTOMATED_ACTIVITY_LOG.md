@@ -10572,3 +10572,11 @@
 - `d147ef91df06` test: supply exact D03 evidence version for no-reader rejection
 
 <!-- activity-event:push:d147ef91df06ff5807d2894cfebe44c65158fbf7 -->
+
+## 2026-12-23T16:56:50.392Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ad42bcaf26b1` docs: record D03 evidence byte read-back and remaining gates (#2005)
+
+<!-- activity-event:push:ad42bcaf26b1883ac1b451ded9be9e65c3e8253b -->

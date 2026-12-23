@@ -1412,3 +1412,14 @@ Statuses unchanged: W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 a
 - Still missing: real trusted Intake plan builder and task-intake integration, exact Foundation context provider, and concrete approved D03 storage reader. No production model transfer.
 - Next: connect trusted task intake and Foundation context acquisition, then implement approved D03 byte reader and run composed PostgreSQL worker pre-provider denial/positive acceptance.
 - PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`; W0/W1, DB2-L #1358 and TIA Production #455 remain open/gated.
+
+
+## 41. Foundation-authenticated D03 task provenance context — PR #2020
+
+- PR #2020 merged as `2587b1d180c5486b8fce6b78c0618484917e6b0d`; exact validated head `9da9b8d83dd81a891d5e7d687065ef9faad71f80`.
+- Added a Foundation task-context provider requiring the exact verified worker, role, execution policy and scope. It authenticates a fresh short-lived context and checks the returned principal/employee against the verified actor provenance; mismatches fail closed and revoke the session.
+- D03 attestation receives the exact AgentExecutionContext and closes the temporary Foundation session after evidence reads. The manifest resolver exposes `resolve_for_execution`, and routed model execution now resolves before target selection using the same execution context.
+- Exact-head TIA Agent Runtime, PostgreSQL Conformance, Enterprise Batch Acceptance, Census x2 and Append Event x2 all succeeded.
+- No provider transfer or activation. Foundation credential issuer and concrete D03 evidence-byte reader are still injected dependencies; no production instance has been established.
+- Next: integrate the trusted Intake planner into actual PostgreSQL task creation and add composed-worker pre-provider tests. Then implement/verify the concrete D03 byte reader and Foundation runtime composition.
+- PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`; W0/W1, DB2-L #1358 and TIA Production #455 remain open/gated.

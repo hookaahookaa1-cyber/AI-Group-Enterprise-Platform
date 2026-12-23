@@ -12021,3 +12021,14 @@
 - `9fe141d0b38d` feat: build exact TIA task provenance plans from trusted Intake evidence
 
 <!-- activity-event:push:9fe141d0b38d57188e7468bf76f1baef6b0b3365 -->
+
+## 2026-12-23T20:26:05.780Z — PR #2022 opened: feat: build exact Intake-to-D03 task provenance plans
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: a7862c9dd7500a656832fe4a66a53cf6ffb727b0
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6011594235:a7862c9dd7500a656832fe4a66a53cf6ffb727b0 -->

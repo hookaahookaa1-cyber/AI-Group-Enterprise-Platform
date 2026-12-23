@@ -237,8 +237,12 @@ def validate_task_payload_provenance(
                 receipt = evidence.integrity_receipt
                 if receipt.scope != manifest.scope:
                     raise TaskPayloadProvenanceError("D03 evidence read-back scope does not match the task")
-                if receipt.verified_at.astimezone(timezone.utc) > current:
-                    raise TaskPayloadProvenanceError("evidence integrity verification is from the future")
+                verified_at = receipt.verified_at.astimezone(timezone.utc)
+                issued_at = manifest.issued_at.astimezone(timezone.utc)
+                if not issued_at <= verified_at <= current:
+                    raise TaskPayloadProvenanceError(
+                        "D03 evidence read-back receipt must be fresh within this manifest attestation window"
+                    )
             classes.append(binding.classification)
         if covered != required:
             raise TaskPayloadProvenanceError("manifest does not cover every payload leaf")

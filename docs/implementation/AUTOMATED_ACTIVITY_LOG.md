@@ -13200,3 +13200,14 @@
 - `25d52a812fec` Reject malformed persisted Intake evidence reference arrays (#2030)
 
 <!-- activity-event:push:25d52a812fec3cae678c6ddfc0f01cae8f5581c1 -->
+
+## 2026-12-23T21:59:18.398Z — PR #2030 closed: Reject malformed persisted Intake evidence reference arrays
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 98cbe20ff9e44734d8fec334c00827549adb4827
+- Base: main
+- Merged: true
+- Merge commit: 25d52a812fec3cae678c6ddfc0f01cae8f5581c1
+
+<!-- activity-event:pull_request:closed:6013297701:98cbe20ff9e44734d8fec334c00827549adb4827 -->

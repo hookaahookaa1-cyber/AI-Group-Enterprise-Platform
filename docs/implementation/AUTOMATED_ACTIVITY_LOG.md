@@ -10524,3 +10524,11 @@
 - `7d61bb0115cf` ci: run TIA D03 evidence read-back adapter tests
 
 <!-- activity-event:push:7d61bb0115cf70aec651a08d5b52dba5ef0b74ea -->
+
+## 2026-12-23T16:55:53.305Z — Push to refs/heads/feat/tia-d03-evidence-readback-adapter: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `255f610f9a00` fix: bind D03 byte read-back to exact evidence record version
+
+<!-- activity-event:push:255f610f9a00114a97a7cdbeb7eb5ea1218f29cb -->

@@ -12528,3 +12528,11 @@
 - `d17510d80f36` feat(tia): export PostgreSQL Intake repository
 
 <!-- activity-event:push:d17510d80f365aeec504a0fdfa9dbdbe7e94ccad -->
+
+## 2026-12-23T21:28:09.762Z — Push to refs/heads/feat/tia-postgres-intake-persistence: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `eb5074a7f0f6` fix(tia): persist Business scope on Intake transitions
+
+<!-- activity-event:push:eb5074a7f0f6d59edb96409ac07ac49867ed9ebb -->

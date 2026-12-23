@@ -133,9 +133,8 @@ class TaskPayloadProvenanceManifestTests(unittest.TestCase):
         wrong_source = replace(self.evidence, source_id="other-source")
         with self.assertRaises(ValueError):
             replace(self.binding("/query"), evidence=(wrong_source,))
-        wrong_document = replace(self.evidence, document_ref="object://d03/other")
         with self.assertRaises(ValueError):
-            replace(self.binding("/query"), evidence=(wrong_document,))
+            replace(self.evidence, document_ref="object://d03/other")
 
     def test_integrity_receipt_must_match_exact_d03_scope(self):
         wrong_scope_receipt = replace(

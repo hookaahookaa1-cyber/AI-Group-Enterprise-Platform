@@ -11492,3 +11492,14 @@
 - `628945ee8129` docs: record PostgreSQL task provenance plan persistence
 
 <!-- activity-event:push:628945ee8129e04bf6768b2cadb85eda3dc6a02b -->
+
+## 2026-12-23T17:20:52.932Z — PR #2016 opened: docs: record PostgreSQL task provenance plan store
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 628945ee8129e04bf6768b2cadb85eda3dc6a02b
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6008011447:628945ee8129e04bf6768b2cadb85eda3dc6a02b -->

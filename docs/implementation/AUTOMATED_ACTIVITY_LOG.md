@@ -12781,3 +12781,11 @@
 - `5e7fc2bea447` test(tia): satisfy Intake transition version invariant in RLS probe
 
 <!-- activity-event:push:5e7fc2bea44761a7bf3376c948b4c3e44dcececc -->
+
+## 2026-12-23T21:32:45.950Z — Push to refs/heads/feat/tia-postgres-intake-persistence: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b8647dce4c76` fix(tia): enforce shared transaction connection for Intake enqueue
+
+<!-- activity-event:push:b8647dce4c76dc3b0bcc63bab4095f2a0342231d -->

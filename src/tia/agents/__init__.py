@@ -54,9 +54,11 @@ from .audit_sink import FoundationRegistryToolAuditSink
 from .postgres_invocation_ledger import PostgreSQLTIAToolInvocationLedger
 from .postgres_task_store import PostgreSQLAgentTaskStore
 from .postgres_task_provenance import (
+    PostgreSQLD03TaskProvenanceComposition,
     PostgreSQLTaskPayloadProvenancePlanStore,
     TaskPayloadProvenancePlanConflict,
     TaskPayloadProvenancePlanStoreError,
+    build_postgres_d03_task_provenance_composition,
 )
 from .invocation_ledger import (
     SQLiteTIAToolInvocationLedger, ToolIdempotencyConflict,
@@ -149,6 +151,8 @@ __all__ = [
     "TaskPayloadProvenanceError", "TaskPayloadProvenanceManifest",
     "ConfiguredModelRouter", "DataClassification", "ModelRoute", "ModelRouteNotFound",
     "ModelSelection", "ModelTarget", "ModelTier", "ModelRoutingError", "NoEligibleModel",
+    "PostgreSQLD03TaskProvenanceComposition",
     "PostgreSQLTaskPayloadProvenancePlanStore",
     "TaskPayloadProvenancePlanConflict", "TaskPayloadProvenancePlanStoreError",
+    "build_postgres_d03_task_provenance_composition",
 ]

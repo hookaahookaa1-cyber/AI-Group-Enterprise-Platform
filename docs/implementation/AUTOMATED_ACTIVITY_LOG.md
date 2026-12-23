@@ -13146,3 +13146,11 @@
 - `9fcc5e2ba848` Add PostgreSQL persistence for TIA Intake payload provenance mappings (#2029)
 
 <!-- activity-event:push:9fcc5e2ba848eea83e1b643f02cc525cf11b1c2c -->
+
+## 2026-12-23T21:57:51.932Z — Git ref create: branch fix/tia-intake-mapping-json-decoding
+
+- Actor: hookaahookaa1-cyber
+- Event: create
+- Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
+
+<!-- activity-event:create:branch:fix/tia-intake-mapping-json-decoding:5874a1dee6683a3808dc46465d9c8df0e6634917 -->

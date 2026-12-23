@@ -74,11 +74,13 @@ class TIABusinessPostgresMigrationTests(unittest.TestCase):
                         "tia_operational_assessments",
                         "tia_d03_research_project_links",
                         "tia_verification_checks",
+                        "tia_intake_signals",
+                        "tia_intake_signal_transitions",
                         "ai_group_schema_migrations",
                     ],
                 ),
             )
-            self.assertEqual(cur.fetchone()[0], 14)
+            self.assertEqual(cur.fetchone()[0], 16)
             cur.execute(
                 """
                 SELECT to_regclass(%s), to_regclass(%s)
@@ -109,6 +111,8 @@ class TIABusinessPostgresMigrationTests(unittest.TestCase):
             "tia_operational_assessments",
             "tia_d03_research_project_links",
             "tia_verification_checks",
+            "tia_intake_signals",
+            "tia_intake_signal_transitions",
         )
 
         def insert_probe_row(connection, table, suffix):
@@ -139,6 +143,10 @@ class TIABusinessPostgresMigrationTests(unittest.TestCase):
                     value = "BUS-RLS-PROBE"
                 elif column == "record_json":
                     value = "{}"
+                elif column == "prior_version":
+                    value = 1
+                elif column == "next_version":
+                    value = 2
                 elif column.endswith("_version") or column == "version":
                     value = 1
                 elif data_type in ("smallint", "integer", "bigint"):
@@ -151,6 +159,13 @@ class TIABusinessPostgresMigrationTests(unittest.TestCase):
 
             if not columns:
                 raise AssertionError(f"No required columns discovered for {table}")
+            if table == "tia_intake_signal_transitions":
+                # Reuse the single owner-seeded Intake signal as the FK parent;
+                # do not create an extra parent row that would skew row-count checks.
+                values[columns.index("signal_id")] = (
+                    "RLS-tia_intake_signals-signal_id-OWNER"
+                )
+
             statement = sql.SQL("INSERT INTO {} ({}) VALUES ({})").format(
                 sql.Identifier(table),
                 sql.SQL(", ").join([sql.Identifier(column) for column in columns]),

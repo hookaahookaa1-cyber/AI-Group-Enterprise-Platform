@@ -1463,3 +1463,24 @@ Statuses unchanged: W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 a
 - The permission is explicit configuration. The repository does not yet prove a dedicated approved Intake-task-enqueue permission grant, a concrete authenticated request provider, persisted Intake repository, D03 object-store reader/verifier or production task factory.
 - Added fail-closed tests for expired/revoked sessions, scope denial before detail reads and no per-request session revocation. Exact-head CI pending; merge remains blocked pending all required checks.
 - PostgreSQL Agent Runtime remains NON_ACTIVATABLE; W0/W1, DB2-L #1358 and TIA Production #455 remain open/gated.
+
+
+## 46. PostgreSQL Intake persistence — PR #2028 (open)
+
+- Added `PostgreSQLIntakeSignalRepository` with typed snapshot codec, exact Business-scope lookup, scope-only pre-authorization lookup, compare-and-set lifecycle transitions and transition persistence using the caller-owned PostgreSQL connection.
+- Added migration plan and focused repository contract tests. Exact-head disposable PostgreSQL CI and full acceptance checks are pending; do not merge until final-head results are green.
+- PR #2027 is merged as `ba44f01cee86b801a0b32c5df1ec14623319cb31`; request-boundary semantics now use the actual Foundation request context without revoking the human session.
+- Owner approved a dedicated `tia.intake.task.enqueue` permission and narrow Business-scoped grant after beneficiary identification. The beneficiary, role and exact target Business must be resolved from trusted Foundation records before granting; no speculative role or scope assignment.
+- Next: complete PostgreSQL test coverage, then resolve the beneficiary from Foundation's authoritative principal/role records and execute the approved permission lifecycle only after exact identity/scope are established.
+- PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`; W0/W1, DB2-L #1358 and TIA Production #455 remain open/gated.
+
+
+### PR #2028 follow-up — ordered migrations and authenticated reader
+
+- Registered `POSTGRES_INTAKE_SIGNAL_MIGRATIONS` in `TIA_BUSINESS_POSTGRES_MIGRATION_PLAN` and added both Intake tables to the business RLS baseline and disposable PostgreSQL RLS acceptance inventory.
+- Added `PostgreSQLAuthenticatedIntakeSignalReader`, which separates scope-only resolution from Business-filtered signal detail reads and delegates payload mappings to an explicit authenticated repository port.
+- Added RLS probe parent-row setup for the transition FK. No RLS policy was widened and no live identity/permission grant has been seeded.
+- Revalidate exact-head PostgreSQL conformance, operational acceptance, censuses, append-event and enterprise batch before merge.
+
+
+- #2028 latest follow-up: corrected PostgreSQL RLS probe transition version values to satisfy the database invariant; host now rejects a PostgreSQL Intake reader whose connection is not the exact task/provenance connection. Updated boundary test fixture. Re-run all required checks on current head `af432c56af105656b2d0ea59e8932b9314c9b9df` before merge.

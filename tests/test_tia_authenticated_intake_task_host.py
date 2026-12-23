@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from contextlib import contextmanager
 from dataclasses import dataclass
+from types import SimpleNamespace
 
 import pytest
 
@@ -105,6 +106,7 @@ def _host(*, guard=None, foundation=None, scope_reader=None, provider=None):
         Scope("GROUP-1", "COMPANY-1", "BUSINESS-1")
     )
     composition = object.__new__(PostgreSQLD03TaskProvenanceComposition)
+    composition.task_store = SimpleNamespace(connection=None)
     host = AuthenticatedIntakeTaskHost(
         request_provider=provider,
         request_guard=guard,

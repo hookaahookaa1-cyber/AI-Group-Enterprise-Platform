@@ -48,6 +48,10 @@ class TaskPayloadProvenanceManifestTests(unittest.TestCase):
             scope=self.task.scope,
             storage_verifier_id="d03-document-storage-verifier",
             verification_ref="d03-integrity-verification-1",
+            policy_verification_ref="d03-policy-verification-1",
+            transfer_authorization_ref="d03-transfer-authorization-1",
+            purpose="model_processing",
+            destination_class="unpaid_external_model",
             verified_at=self.now - timedelta(seconds=30),
         )
         self.evidence = TaskPayloadEvidenceBinding(
@@ -68,10 +72,10 @@ class TaskPayloadProvenanceManifestTests(unittest.TestCase):
             source_version=4,
             project_id="project-1",
             evidence=(self.evidence,),
-            policy_verification_ref="policy-verification-1",
+            policy_verification_ref="d03-policy-verification-1",
             permitted_use="model_processing",
             destination_class="unpaid_external_model",
-            transfer_authorization_ref="transfer-authorization-1",
+            transfer_authorization_ref="d03-transfer-authorization-1",
             transfer_allowed=True,
             classification=DataClassification.PUBLIC,
         )
@@ -161,12 +165,8 @@ class TaskPayloadProvenanceManifestTests(unittest.TestCase):
                 self.task, self.manifest((denied, self.binding("/country"))),
                 now=self.now,
             )
-        wrong_destination = replace(self.binding("/query"), destination_class="internal_only")
-        with self.assertRaises(TaskPayloadProvenanceError):
-            validate_task_payload_provenance(
-                self.task, self.manifest((wrong_destination, self.binding("/country"))),
-                now=self.now,
-            )
+        with self.assertRaises(ValueError):
+            replace(self.binding("/query"), destination_class="internal_only")
         with self.assertRaises(TaskPayloadProvenanceError):
             validate_task_payload_provenance(
                 self.task,

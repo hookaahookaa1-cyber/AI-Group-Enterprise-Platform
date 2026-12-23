@@ -1434,3 +1434,14 @@ Statuses unchanged: W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 a
 - This is not yet the authenticated Intake orchestrator or production task factory. It validates records supplied by the trusted caller; the caller must obtain them through authenticated Intake/D03 services and atomically enqueue task + plan.
 - Next: build that authenticated orchestration and a composed PostgreSQL worker pre-provider denial/positive test.
 - PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`; W0/W1, DB2-L #1358 and TIA Production #455 remain open/gated.
+
+
+## 43. PostgreSQL trusted Intake task enqueue — PR #2024
+
+- PR #2024 merged as `0775947c3c97e4210102d7029427cc4cab041b3a`; exact validated head `cc94b2b8fae84a1a4381a90651f38d1e177a1765`.
+- Added `enqueue_trusted_intake_task` to the PostgreSQL D03 composition. It validates the trusted Intake/D03 mapping through the new plan builder, then atomically persists task + immutable plan on the same connection.
+- Exact duplicate submission is idempotent; altered mappings remain subject to immutable plan conflict checks.
+- Exact-head TIA Agent Runtime, PostgreSQL Conformance, Enterprise Batch, Census x2 and Append Event x2 all succeeded.
+- This is not yet an authenticated Intake API/host or configured production task creator. The host must retrieve records through authenticated Intake/D03 services and supply them to the method.
+- Next: build the authenticated Intake host adapter and connect the real task creation path, then test the composed PostgreSQL worker's pre-provider fail-closed behavior.
+- PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`; W0/W1, DB2-L #1358 and TIA Production #455 remain open/gated.

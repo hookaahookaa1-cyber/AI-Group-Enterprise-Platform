@@ -64,6 +64,7 @@ class D03ResearchEvidenceReadBackAdapterTests(unittest.TestCase):
         context, forwarded = self.service.calls[0]
         self.assertIs(context, self.context)
         self.assertEqual(forwarded["evidence_id"], "EVD-1")
+        self.assertEqual(forwarded["evidence_version"], 3)
         self.assertEqual(forwarded["source_version"], 5)
         self.assertEqual(forwarded["scope"], self.scope)
 

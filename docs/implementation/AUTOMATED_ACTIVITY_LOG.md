@@ -13254,3 +13254,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:6013351823:802cf8cfdb56beab43303a6be7c43a156326c827 -->
+
+## 2026-12-23T22:02:17.039Z — Push to refs/heads/feat/tia-authenticated-d03-intake-reader: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `fcf48e52ded2` fix(tia): pin D03 approved source versions across read-back
+
+<!-- activity-event:push:fcf48e52ded2ede1535176c5700f948eb134bce4 -->

@@ -10748,3 +10748,14 @@
 - `774c8fc6f451` test: prove batch D03 read-back shares one exact transfer decision
 
 <!-- activity-event:push:774c8fc6f451aa0c6faf6ad3ba22504278aa8ab0 -->
+
+## 2026-12-23T17:00:41.718Z — PR #2007 closed: docs: record TIA D03 read-back adapter and remaining work
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 553e89059ae078dfee997d3d619cf65b4c997395
+- Base: main
+- Merged: true
+- Merge commit: cf25cc4a113e533a71a2845451e4ed75414182db
+
+<!-- activity-event:pull_request:closed:6007576257:553e89059ae078dfee997d3d619cf65b4c997395 -->

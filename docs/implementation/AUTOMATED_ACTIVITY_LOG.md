@@ -13243,3 +13243,14 @@
 - `f948abdc991b` test(tia): cover authenticated D03 Intake reader boundaries
 
 <!-- activity-event:push:f948abdc991bfe5fa27ad1ba82a22cc9ceebe8b2 -->
+
+## 2026-12-23T22:01:25.045Z — PR #2031 opened: Compose authenticated Intake with exact D03 project and evidence provenance
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 802cf8cfdb56beab43303a6be7c43a156326c827
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6013351823:802cf8cfdb56beab43303a6be7c43a156326c827 -->

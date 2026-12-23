@@ -10129,3 +10129,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:6007038962:a02894416ad2faef9358271c3ec718d295861935 -->
+
+## 2026-12-23T16:32:28.355Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `24a6b1f851ad` docs: update TIA handover after intake provenance manifest (#2001)
+
+<!-- activity-event:push:24a6b1f851ad0544bf1de816983d8282a649c759 -->

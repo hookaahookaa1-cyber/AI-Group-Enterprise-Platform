@@ -9977,3 +9977,14 @@
 - `7257940904fe` docs: update TIA handover after D03 transfer authorization (#1999)
 
 <!-- activity-event:push:7257940904fe4b98494da584dbd198fd972dde49 -->
+
+## 2026-12-23T16:29:28.646Z — PR #2000 opened: feat: add exact per-field TIA intake provenance manifest
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: b11139e71b94c812a8cd4aaeb22f4b2bb433eead
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6006976922:b11139e71b94c812a8cd4aaeb22f4b2bb433eead -->

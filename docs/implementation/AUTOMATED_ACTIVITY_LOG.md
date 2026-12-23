@@ -11802,3 +11802,11 @@
 - Merge commit: f3992d5705c09d685088aa191ad21af78aac9d65
 
 <!-- activity-event:pull_request:closed:6008099110:e556dff8f8439499e506088b27d88250d7a087cd -->
+
+## 2026-12-23T20:19:29.618Z — Push to refs/heads/feat/foundation-context-for-d03-provenance: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `de5565464d99` fix: preserve task-only attestor compatibility without execution context
+
+<!-- activity-event:push:de5565464d99ae0c321abb305af07ae62bb05ede -->

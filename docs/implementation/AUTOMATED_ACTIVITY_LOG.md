@@ -12395,3 +12395,11 @@
 - Merge commit: 4326862294105074fda0f893f44da221bd1261de
 
 <!-- activity-event:pull_request:synchronize:6012505700:29c41bcf684bd6762fe964c39da68402f5a6f0be -->
+
+## 2026-12-23T21:20:56.679Z — Push to refs/heads/fix/tia-intake-context-revocation: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `e1e69257de81` test(tia): enforce request-bound Intake scope authorization
+
+<!-- activity-event:push:e1e69257de81789fd078ed857623bd41dc87d676 -->

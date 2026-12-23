@@ -20,6 +20,11 @@ from .retrieval_policy import (
     SourceRetrievalAuthorizationGrant,
     SourcePolicyVerificationReceipt,
 )
+from .model_processing_policy import (
+    MODEL_PROCESSING_PURPOSE,
+    ModelProcessingSourceAuthorization,
+    UNPAID_EXTERNAL_MODEL_DESTINATION,
+)
 from group_operating_systems.jurisdiction import ActivityJurisdictionContext, JurisdictionContextError, validate_context_transition
 
 
@@ -36,7 +41,9 @@ class ResearchIntelligenceApplicationService:
                  repository:SQLiteResearchRepository,audit_sink,
                  transaction_context:Callable[[],object],permission_refs:dict[str,str],
                  clock:Callable[[],str],read_cursor_signer=None,coverage_audit_sink=None,
-                 retrieval_grant_permission_refs:dict[str,str]|None=None):
+                 retrieval_grant_permission_refs:dict[str,str]|None=None,
+                 model_processing_transfer_permission_ref:str|None=None,
+                 model_processing_source_authorizer=None):
         required={"source.create","source.review","source.approve","project.create","project.activate",
             "evidence.capture","evidence.verify","finding.create","finding.review",
             "report.create","report.review","report.approve","research.read"}
@@ -52,6 +59,13 @@ class ResearchIntelligenceApplicationService:
         self.transaction_context=transaction_context; self.permission_refs=dict(permission_refs); self.clock=clock
         self.read_cursor_signer=read_cursor_signer
         self.coverage_audit_sink=coverage_audit_sink
+        self.model_processing_transfer_permission_ref = model_processing_transfer_permission_ref
+        self.model_processing_source_authorizer = model_processing_source_authorizer
+        if model_processing_transfer_permission_ref is not None and (
+            not isinstance(model_processing_transfer_permission_ref, str)
+            or not model_processing_transfer_permission_ref.strip()
+        ):
+            raise ValueError("Model-processing transfer permission reference must be non-empty")
         if retrieval_grant_permission_refs is not None:
             if (not isinstance(retrieval_grant_permission_refs, dict)
                 or set(retrieval_grant_permission_refs) != {"create", "read", "revoke"}
@@ -137,6 +151,109 @@ class ResearchIntelligenceApplicationService:
                 "D03 source policy receipt is unverified, stale, incomplete or mismatched"
             )
         return receipt
+
+
+    def authorize_model_processing_transfer(
+        self, context, *, source_id, source_version, scope, evidence_ids,
+        destination_class, correlation_id,
+    ):
+        """Issue a D03 transfer decision from exact current source/evidence state.
+
+        This method is intentionally unavailable unless both a dedicated
+        permission reference and a trusted transfer authorizer are composed.
+        It never treats ordinary source approval as provider-transfer consent.
+        """
+        trusted = self._trusted(context)
+        self._validate_read_scope(scope)
+        permission_ref = self.model_processing_transfer_permission_ref
+        authorizer = self.model_processing_source_authorizer
+        if not permission_ref or not callable(
+            getattr(authorizer, "authorize_model_processing_source", None)
+        ):
+            raise ResearchServiceError(
+                "D03 model-processing transfer authorization is not configured"
+            )
+        self.authorizer.require_scope(
+            trusted.principal.employee_id, permission_ref, scope,
+        )
+        if (
+            not isinstance(source_id, str) or not source_id.strip()
+            or isinstance(source_version, bool) or not isinstance(source_version, int)
+            or source_version < 1
+            or destination_class != UNPAID_EXTERNAL_MODEL_DESTINATION
+            or not isinstance(evidence_ids, tuple) or not evidence_ids
+            or any(not isinstance(item, str) or not item.strip() for item in evidence_ids)
+            or len(set(evidence_ids)) != len(evidence_ids)
+        ):
+            raise ResearchServiceError("Exact source, destination and evidence identities are required")
+        try:
+            source = self.repository.get("source", source_id)
+        except ResearchRecordNotFound as exc:
+            raise ResearchServiceError("Exact D03 source was not found") from exc
+        if (
+            source.status is not ResearchStatus.APPROVED
+            or source.version != source_version or source.scope != scope
+        ):
+            raise ResearchServiceError("Model-processing transfer requires the exact current approved source version")
+        projects = []
+        for evidence_id in evidence_ids:
+            try:
+                evidence = self.repository.get("evidence", evidence_id)
+                project = self.repository.get("project", evidence.project_id)
+            except ResearchRecordNotFound as exc:
+                raise ResearchServiceError("Exact project or evidence record was not found") from exc
+            if (
+                evidence.status is not ResearchEvidenceStatus.VERIFIED
+                or evidence.source_id != source_id or evidence.scope != scope
+                or project.status is not ResearchStatus.ACTIVE
+                or project.scope != scope or source_id not in project.source_ids
+            ):
+                raise ResearchServiceError(
+                    "Transfer evidence must be independently verified and linked to the exact active project and source version"
+                )
+            projects.append(project.project_id)
+        if len(set(projects)) != 1:
+            raise ResearchServiceError("Transfer evidence must belong to one exact research project")
+        policy_receipt = self._verify_source_policy_receipt(
+            source, purpose=MODEL_PROCESSING_PURPOSE,
+        )
+        try:
+            authorization = authorizer.authorize_model_processing_source(
+                context,
+                source_id=source_id,
+                source_version=source_version,
+                scope=scope,
+                evidence_ids=evidence_ids,
+                destination_class=destination_class,
+                correlation_id=correlation_id,
+            )
+        except Exception as exc:
+            raise ResearchServiceError(
+                "D03 model-processing transfer authorization could not be established"
+            ) from exc
+        if not isinstance(authorization, ModelProcessingSourceAuthorization):
+            raise ResearchServiceError("D03 transfer authorizer must return a typed decision")
+        if not authorization.permits(
+            source_id=source_id,
+            source_version=source_version,
+            scope=scope,
+            purpose=MODEL_PROCESSING_PURPOSE,
+            destination_class=destination_class,
+            policy_receipt=policy_receipt,
+            now=self.clock(),
+        ):
+            raise ResearchServiceError("D03 model-processing provider transfer is denied or unproven")
+        self.audit_sink.record_research_event(
+            principal_id=trusted.principal.principal_id,
+            employee_id=trusted.principal.employee_id,
+            scope=scope, record_type="model_processing_transfer_authorization",
+            record_id=authorization.authorization_ref, status="allowed",
+            version=source_version,
+            action="research.source.model_processing_transfer.authorized",
+            purpose=MODEL_PROCESSING_PURPOSE,
+            correlation_id=correlation_id,
+        )
+        return authorization
 
     def create_source_draft(self,context,source:ResearchSource,*,correlation_id):
         trusted=self._trusted(context); self._authorize(trusted,"source.create",source.scope)

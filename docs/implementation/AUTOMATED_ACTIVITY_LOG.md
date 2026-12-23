@@ -10740,3 +10740,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:51388317484:1:success -->
+
+## 2026-12-23T17:00:23.420Z — Push to refs/heads/feat/d03-batched-evidence-readback-receipts: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `774c8fc6f451` test: prove batch D03 read-back shares one exact transfer decision
+
+<!-- activity-event:push:774c8fc6f451aa0c6faf6ad3ba22504278aa8ab0 -->

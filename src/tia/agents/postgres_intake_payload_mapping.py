@@ -124,13 +124,25 @@ class PostgreSQLIntakePayloadMappingRepository:
             )
             rows = cur.fetchall()
         from .model_routing import DataClassification
+
+        def decode_reference_ids(raw: object) -> tuple[str, ...]:
+            decoded = json.loads(raw) if isinstance(raw, str) else raw
+            if (
+                not isinstance(decoded, list)
+                or not decoded
+                or any(not isinstance(item, str) or not item.strip() for item in decoded)
+                or len(set(decoded)) != len(decoded)
+            ):
+                raise ValueError("persisted evidence references must be a non-empty unique JSON string array")
+            return tuple(decoded)
+
         try:
             return tuple(
                 IntakeTaskPayloadFieldMapping(
                     payload_path=row[0],
                     hypothesis_id=row[1],
-                    tia_evidence_ids=tuple(json.loads(row[2])),
-                    d03_evidence_ids=tuple(json.loads(row[3])),
+                    tia_evidence_ids=decode_reference_ids(row[2]),
+                    d03_evidence_ids=decode_reference_ids(row[3]),
                     classification=DataClassification(row[4]),
                 )
                 for row in rows

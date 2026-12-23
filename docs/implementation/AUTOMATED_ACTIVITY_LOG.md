@@ -10959,3 +10959,11 @@
 - `4e0ed3c08e9b` docs: record batched D03 evidence provenance and TIA binding
 
 <!-- activity-event:push:4e0ed3c08e9b8710473b2d3ddef5ddab563930a3 -->
+
+## 2026-12-23T17:05:34.704Z — Push to refs/heads/docs/tia-handover-batched-d03-provenance: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `287fb6fc98f5` docs: record batched D03 evidence provenance and TIA binding
+
+<!-- activity-event:push:287fb6fc98f5e3e53aca7648085b9b07246b5949 -->

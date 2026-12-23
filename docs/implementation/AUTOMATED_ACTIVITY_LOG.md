@@ -10540,3 +10540,11 @@
 - `91e6fcff521d` fix: forward exact D03 evidence record version to read-back service
 
 <!-- activity-event:push:91e6fcff521dda53da503e32e3f8cd80782188af -->
+
+## 2026-12-23T16:56:04.449Z — Push to refs/heads/feat/tia-d03-evidence-readback-adapter: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `06b33149c5f1` test: assert exact D03 evidence version before byte read-back
+
+<!-- activity-event:push:06b33149c5f1b8ea50258be4c9a1ae00fd558ec3 -->

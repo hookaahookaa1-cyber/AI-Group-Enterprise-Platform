@@ -10824,3 +10824,11 @@
 - `77546dd3d0af` feat: bind field provenance to D03 policy and transfer receipts
 
 <!-- activity-event:push:77546dd3d0af18102937bb0d950be4d927853ac9 -->
+
+## 2026-12-23T17:02:21.529Z — Push to refs/heads/feat/tia-batched-d03-evidence-provenance: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `74d43739808e` feat: batch TIA D03 evidence read-back under one transfer decision
+
+<!-- activity-event:push:74d43739808e10f18c7461f0ebcf0cdbde47f555 -->

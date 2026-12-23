@@ -13059,3 +13059,14 @@
 - `993a3d4d1164` docs(tia): record PostgreSQL Intake payload mapping work
 
 <!-- activity-event:push:993a3d4d116447b15ccd5d3fd3baa7afb5fe08f6 -->
+
+## 2026-12-23T21:38:52.742Z — PR #2029 opened: Add PostgreSQL persistence for TIA Intake payload provenance mappings
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 993a3d4d116447b15ccd5d3fd3baa7afb5fe08f6
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6012947346:993a3d4d116447b15ccd5d3fd3baa7afb5fe08f6 -->

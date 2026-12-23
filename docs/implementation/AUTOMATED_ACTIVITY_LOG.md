@@ -10194,3 +10194,14 @@
 - `dbfedd2bfb70` test: reject stale D03 evidence read-back receipts
 
 <!-- activity-event:push:dbfedd2bfb70f5cc6c5eb8f537f211362c9f3859 -->
+
+## 2026-12-23T16:33:28.553Z — PR #2002 synchronize: fix: preserve D03 as canonical research evidence owner
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: dbfedd2bfb70f5cc6c5eb8f537f211362c9f3859
+- Base: main
+- Merged: false
+- Merge commit: 172fc8cc771d6f09b948e9c39c9a5083870dc0e4
+
+<!-- activity-event:pull_request:synchronize:6007038962:dbfedd2bfb70f5cc6c5eb8f537f211362c9f3859 -->

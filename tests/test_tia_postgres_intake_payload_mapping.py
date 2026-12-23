@@ -37,9 +37,7 @@ class _Cursor:
         elif normalized.startswith("SELECT hypothesis_id"):
             self.one = None
         elif normalized.startswith("SELECT m.payload_path"):
-            self.all = [(
-                "/supplier/name", "HYP-1", '["TIA-EV-1"]', '["D03-EV-1"]', "internal",
-            )]
+            self.all = [self.connection.mapping_row]
 
     def fetchone(self):
         return self.one
@@ -51,6 +49,9 @@ class _Cursor:
 class _Connection:
     def __init__(self):
         self.calls = []
+        self.mapping_row = (
+            "/supplier/name", "HYP-1", '["TIA-EV-1"]', '["D03-EV-1"]', "internal",
+        )
 
     def cursor(self):
         return _Cursor(self)
@@ -114,6 +115,34 @@ class PostgreSQLIntakePayloadMappingTests(unittest.TestCase):
         repository = PostgreSQLIntakePayloadMappingRepository(_Connection())
         with self.assertRaises(TypeError):
             repository.load_payload_field_mappings(object(), "SIG-1", "REQ-1")
+
+    def test_load_rejects_non_array_or_malformed_evidence_reference_json(self):
+        malformed = (
+            '"TIA-EV-1"',
+            '{"id":"TIA-EV-1"}',
+            '[]',
+            '["TIA-EV-1", "TIA-EV-1"]',
+            '[1]',
+            '[" "]',
+        )
+        for raw in malformed:
+            with self.subTest(raw=raw):
+                connection = _Connection()
+                connection.mapping_row = (
+                    "/supplier/name", "HYP-1", raw, '["D03-EV-1"]', "internal",
+                )
+                repository = PostgreSQLIntakePayloadMappingRepository(connection)
+                with self.assertRaises(IntakePayloadMappingError):
+                    repository.load_payload_field_mappings(_context(), "SIG-1", "REQ-1")
+
+    def test_load_rejects_non_array_d03_reference_json(self):
+        connection = _Connection()
+        connection.mapping_row = (
+            "/supplier/name", "HYP-1", '["TIA-EV-1"]', '{"id":"D03-EV-1"}', "internal",
+        )
+        repository = PostgreSQLIntakePayloadMappingRepository(connection)
+        with self.assertRaises(IntakePayloadMappingError):
+            repository.load_payload_field_mappings(_context(), "SIG-1", "REQ-1")
 
     def test_authenticated_signal_reader_rejects_split_mapping_connection(self):
         signal_connection = _Connection()

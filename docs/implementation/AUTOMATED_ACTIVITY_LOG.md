@@ -10516,3 +10516,11 @@
 - `279ad836812b` test: cover exact D03 evidence read-back adapter
 
 <!-- activity-event:push:279ad836812b889d6e53ba86edd256105a829272 -->
+
+## 2026-12-23T16:55:39.363Z — Push to refs/heads/feat/tia-d03-evidence-readback-adapter: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `7d61bb0115cf` ci: run TIA D03 evidence read-back adapter tests
+
+<!-- activity-event:push:7d61bb0115cf70aec651a08d5b52dba5ef0b74ea -->

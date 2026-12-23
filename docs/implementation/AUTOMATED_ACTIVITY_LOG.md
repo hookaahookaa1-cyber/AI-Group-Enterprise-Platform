@@ -10500,3 +10500,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:51387424670:1:success -->
+
+## 2026-12-23T16:55:36.011Z — Push to refs/heads/feat/tia-d03-evidence-readback-adapter: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `8a9274fc665e` test: assert exact D03 read-back request forwarding
+
+<!-- activity-event:push:8a9274fc665e235e04e64d07cbe71c8c87cccf73 -->

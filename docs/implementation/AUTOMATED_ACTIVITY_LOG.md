@@ -10167,3 +10167,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:51382740414:1:success -->
+
+## 2026-12-23T16:33:08.503Z — PR #2002 synchronize: fix: preserve D03 as canonical research evidence owner
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 627b54ec051b83c11819de5877dfa3c10cc26c2d
+- Base: main
+- Merged: false
+- Merge commit: c5e10ac41a1eb5d0434bfb0b0e6f0568439a0d87
+
+<!-- activity-event:pull_request:synchronize:6007038962:627b54ec051b83c11819de5877dfa3c10cc26c2d -->

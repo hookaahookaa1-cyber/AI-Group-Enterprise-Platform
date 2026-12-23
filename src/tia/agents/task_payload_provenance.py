@@ -33,6 +33,11 @@ class TaskPayloadProvenanceError(RuntimeError):
 class D03EvidenceIntegrityReceipt:
     """Receipt from a trusted read-back of the canonical D03 evidence object."""
 
+    evidence_id: str
+    evidence_version: int
+    project_id: str
+    source_id: str
+    source_version: int
     document_ref: str
     content_hash: str
     size_bytes: int
@@ -43,14 +48,16 @@ class D03EvidenceIntegrityReceipt:
 
     def __post_init__(self) -> None:
         for name in (
-            "document_ref", "content_hash", "storage_verifier_id",
-            "verification_ref",
+            "evidence_id", "project_id", "source_id", "document_ref",
+            "content_hash", "storage_verifier_id", "verification_ref",
         ):
             value = getattr(self, name)
             if not isinstance(value, str) or not value.strip():
                 raise ValueError(f"{name} is required")
-        if isinstance(self.size_bytes, bool) or not isinstance(self.size_bytes, int) or self.size_bytes < 1:
-            raise ValueError("size_bytes must be a positive integer")
+        for name in ("evidence_version", "source_version", "size_bytes"):
+            value = getattr(self, name)
+            if isinstance(value, bool) or not isinstance(value, int) or value < 1:
+                raise ValueError(f"{name} must be a positive integer")
         if not isinstance(self.scope, Scope):
             raise ValueError("exact D03/Foundation scope is required")
         if not isinstance(self.verified_at, datetime) or self.verified_at.tzinfo is None or self.verified_at.utcoffset() is None:
@@ -61,9 +68,12 @@ class D03EvidenceObjectReadBackVerifier(Protocol):
     """Trusted port that reads bytes from D03's canonical document storage."""
 
     def read_and_verify_evidence_object(
-        self, document_ref: str, *, content_hash: str, scope: Scope,
+        self, evidence_id: str, *, evidence_version: int, project_id: str,
+        source_id: str, source_version: int, document_ref: str,
+        content_hash: str, scope: Scope, context: object,
+        destination_class: str, correlation_id: str,
     ) -> D03EvidenceIntegrityReceipt:
-        """Return exact read-back evidence or raise on missing/mismatched bytes."""
+        """Re-authorize and read the exact D03 evidence row/object or raise."""
         ...
 
 
@@ -77,6 +87,7 @@ class TaskPayloadEvidenceBinding:
     project_id: str
     source_id: str
     source_version: int
+    evidence_version: int
     integrity_receipt: D03EvidenceIntegrityReceipt
 
     def __post_init__(self) -> None:
@@ -87,15 +98,23 @@ class TaskPayloadEvidenceBinding:
             value = getattr(self, name)
             if not isinstance(value, str) or not value.strip():
                 raise ValueError(f"{name} is required")
-        if isinstance(self.source_version, bool) or not isinstance(self.source_version, int) or self.source_version < 1:
-            raise ValueError("source_version must be a positive D03 source-record version")
+        for name in ("source_version", "evidence_version"):
+            value = getattr(self, name)
+            if isinstance(value, bool) or not isinstance(value, int) or value < 1:
+                raise ValueError(f"{name} must be a positive D03 record version")
         if not isinstance(self.integrity_receipt, D03EvidenceIntegrityReceipt):
             raise ValueError("typed D03 evidence integrity receipt is required")
+        receipt = self.integrity_receipt
         if (
-            self.integrity_receipt.document_ref != self.document_ref
-            or self.integrity_receipt.content_hash != self.content_hash
+            receipt.evidence_id != self.research_evidence_id
+            or receipt.evidence_version != self.evidence_version
+            or receipt.project_id != self.project_id
+            or receipt.source_id != self.source_id
+            or receipt.source_version != self.source_version
+            or receipt.document_ref != self.document_ref
+            or receipt.content_hash != self.content_hash
         ):
-            raise ValueError("D03 integrity receipt must match the exact evidence document and content hash")
+            raise ValueError("D03 integrity receipt must match the exact evidence, source, project, version, document and content hash")
 
 
 @dataclass(frozen=True, slots=True)

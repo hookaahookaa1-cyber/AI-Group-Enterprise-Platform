@@ -257,8 +257,8 @@ class ResearchIntelligenceApplicationService:
         return authorization
 
     def read_model_processing_evidence_object(
-        self, context, *, evidence_id, source_id, source_version, project_id,
-        scope, destination_class, correlation_id,
+        self, context, *, evidence_id, evidence_version, source_id, source_version,
+        project_id, scope, destination_class, correlation_id,
     ):
         """Re-read one verified D03 evidence object after fresh transfer authorization.
 
@@ -269,8 +269,10 @@ class ResearchIntelligenceApplicationService:
         if (
             not isinstance(evidence_id, str) or not evidence_id.strip()
             or not isinstance(project_id, str) or not project_id.strip()
+            or isinstance(evidence_version, bool) or not isinstance(evidence_version, int)
+            or evidence_version < 1
         ):
-            raise ResearchServiceError("Exact D03 evidence and project identities are required")
+            raise ResearchServiceError("Exact D03 evidence identity, version and project are required")
         authorization = self.authorize_model_processing_transfer(
             context,
             source_id=source_id,
@@ -287,7 +289,8 @@ class ResearchIntelligenceApplicationService:
         except ResearchRecordNotFound as exc:
             raise ResearchServiceError("Exact D03 evidence, project or source record was not found") from exc
         if (
-            evidence.project_id != project_id
+            evidence.version != evidence_version
+            or evidence.project_id != project_id
             or evidence.source_id != source_id
             or evidence.scope != scope
             or evidence.status is not ResearchEvidenceStatus.VERIFIED

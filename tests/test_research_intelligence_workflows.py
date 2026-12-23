@@ -268,8 +268,8 @@ class ResearchIntelligenceAcceptanceTests(unittest.TestCase):
         source = self.repo.get("source", "SRC-001")
         receipt = self.service.read_model_processing_evidence_object(
             _actor("EMP-STRATEGY", "p-strategy"),
-            evidence_id="EVD-001", source_id="SRC-001",
-            source_version=source.version, project_id="PROJ-001",
+            evidence_id="EVD-001", evidence_version=self.repo.get("evidence", "EVD-001").version,
+            source_id="SRC-001", source_version=source.version, project_id="PROJ-001",
             scope=self.scope,
             destination_class=UNPAID_EXTERNAL_MODEL_DESTINATION,
             correlation_id="model-evidence-readback-1",
@@ -296,11 +296,27 @@ class ResearchIntelligenceAcceptanceTests(unittest.TestCase):
         with self.assertRaises(ResearchServiceError):
             self.service.read_model_processing_evidence_object(
                 _actor("EMP-STRATEGY", "p-strategy"),
-                evidence_id="EVD-001", source_id="SRC-001",
-                source_version=source.version, project_id="PROJ-001",
+                evidence_id="EVD-001", evidence_version=self.repo.get("evidence", "EVD-001").version,
+                source_id="SRC-001", source_version=source.version, project_id="PROJ-001",
                 scope=self.scope,
                 destination_class=UNPAID_EXTERNAL_MODEL_DESTINATION,
                 correlation_id="model-evidence-readback-mismatch",
+            )
+
+    def test_model_processing_evidence_readback_rejects_stale_evidence_version(self):
+        self.prepare_report()
+        self.service.model_processing_transfer_permission_ref = "p.model_processing_transfer"
+        self.service.model_processing_source_authorizer = _ModelProcessingAuthorizer()
+        source = self.repo.get("source", "SRC-001")
+        evidence = self.repo.get("evidence", "EVD-001")
+        with self.assertRaises(ResearchServiceError):
+            self.service.read_model_processing_evidence_object(
+                _actor("EMP-STRATEGY", "p-strategy"),
+                evidence_id="EVD-001", evidence_version=evidence.version + 1,
+                source_id="SRC-001", source_version=source.version,
+                project_id="PROJ-001", scope=self.scope,
+                destination_class=UNPAID_EXTERNAL_MODEL_DESTINATION,
+                correlation_id="model-evidence-readback-stale-version",
             )
 
     def test_model_processing_evidence_readback_fails_closed_without_byte_reader(self):
@@ -312,8 +328,8 @@ class ResearchIntelligenceAcceptanceTests(unittest.TestCase):
         with self.assertRaises(ResearchServiceError):
             self.service.read_model_processing_evidence_object(
                 _actor("EMP-STRATEGY", "p-strategy"),
-                evidence_id="EVD-001", source_id="SRC-001",
-                source_version=source.version, project_id="PROJ-001",
+                evidence_id="EVD-001", evidence_version=self.repo.get("evidence", "EVD-001").version,
+                source_id="SRC-001", source_version=source.version, project_id="PROJ-001",
                 scope=self.scope,
                 destination_class=UNPAID_EXTERNAL_MODEL_DESTINATION,
                 correlation_id="model-evidence-readback-no-reader",

@@ -27,6 +27,7 @@ on:
       - "tests/test_tia_postgres_runtime_composition.py"
       - "tests/test_tia_model_*.py"
       - "tests/test_tia_task_payload_provenance.py"
+      - "tests/test_tia_d03_evidence_readback_adapter.py"
       - "tests/test_provider_execution.py"
       - ".github/workflows/tia-agent-tests.yml"
       - "docs/implementation/TIA_ROUTED_PROVIDER_ADAPTER_REGISTRY.md"
@@ -71,6 +72,7 @@ jobs:
             tests.test_tia_model_routing \
             tests.test_tia_model_runtime \
             tests.test_tia_task_payload_provenance \
+            tests.test_tia_d03_evidence_readback_adapter \
             tests.test_tia_foundation_secret_gateway \
             tests.test_tia_model_usage_governance \
             tests.test_tia_agent_execution \

@@ -53,6 +53,11 @@ from .model_routing import (
 from .audit_sink import FoundationRegistryToolAuditSink
 from .postgres_invocation_ledger import PostgreSQLTIAToolInvocationLedger
 from .postgres_task_store import PostgreSQLAgentTaskStore
+from .postgres_task_provenance import (
+    PostgreSQLTaskPayloadProvenancePlanStore,
+    TaskPayloadProvenancePlanConflict,
+    TaskPayloadProvenancePlanStoreError,
+)
 from .invocation_ledger import (
     SQLiteTIAToolInvocationLedger, ToolIdempotencyConflict,
     ToolInvocationLedger, ToolInvocationLeaseFenceRejected, ToolReconciliationRequired,
@@ -144,4 +149,6 @@ __all__ = [
     "TaskPayloadProvenanceError", "TaskPayloadProvenanceManifest",
     "ConfiguredModelRouter", "DataClassification", "ModelRoute", "ModelRouteNotFound",
     "ModelSelection", "ModelTarget", "ModelTier", "ModelRoutingError", "NoEligibleModel",
+    "PostgreSQLTaskPayloadProvenancePlanStore",
+    "TaskPayloadProvenancePlanConflict", "TaskPayloadProvenancePlanStoreError",
 ]

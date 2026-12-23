@@ -111,6 +111,25 @@ class PostgreSQLAgentTaskStore:
                     raise AgentTaskConflict("idempotency key already belongs to a different task")
                 return False
 
+    def enqueue_with_provenance(
+        self, task: AgentTaskEnvelope, plan, *, provenance_store,
+        now: datetime | None = None, max_attempts: int | None = None,
+    ) -> bool:
+        """Atomically enqueue one task and its immutable D03 provenance plan.
+
+        The plan store must use this exact caller-owned PostgreSQL connection.
+        Nested component transactions are savepoints under this outer boundary;
+        if either task enqueue or provenance persistence fails, both roll back.
+        """
+        if getattr(provenance_store, "connection", None) is not self._connection:
+            raise ValueError("task and provenance plan stores must share the exact PostgreSQL connection")
+        if not callable(getattr(provenance_store, "save_for_task", None)):
+            raise TypeError("a PostgreSQL task provenance plan store is required")
+        with self._connection.transaction():
+            inserted = self.enqueue(task, now=now, max_attempts=max_attempts)
+            provenance_store.save_for_task(task, plan)
+            return inserted
+
     def configure_workforce_candidate_resolution(
         self, resolver, *, required=True, allow_initial_alternate_claims=False,
     ):

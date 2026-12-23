@@ -34,6 +34,7 @@ on:
       - "src/tia/agents/__init__.py"
       - "src/tia/agents/task_store.py"
       - "src/tia/agents/postgres_task_store.py"
+      - "src/tia/agents/postgres_task_provenance.py"
       - "src/tia/agents/postgres_runtime.py"
       - "src/tia/reporting/service.py"
       - "src/tia/application.py"
@@ -103,6 +104,7 @@ on:
       - "docs/implementation/TIA_DB3_SUPABASE_NEON_RESILIENCE_ACCEPTANCE_2026-12-15.md"
       - "tests/test_platform_postgres_usage.py"
       - "tests/test_tia_postgres_agent_task_store.py"
+      - "tests/test_tia_postgres_task_payload_provenance.py"
       - "tests/test_tia_postgres_runtime_composition.py"
       - "tests/test_tia_postgres_request_to_report.py"
       - "tests/test_tia_postgres_discovery_tool_adapter.py"
@@ -280,6 +282,7 @@ jobs:
             tests/test_tia_postgres_tool_invocation_ledger.py \
             tests/test_tia_postgres_tool_audit_outbox.py \
             tests/test_tia_postgres_agent_task_store.py \
+            tests/test_tia_postgres_task_payload_provenance.py \
             tests/test_tia_postgres_discovery_tool_adapter.py \
             tests/test_tia_postgres_governed_workforce_integration.py \
             tests/test_tia_postgres_model_invocation_ledger.py \

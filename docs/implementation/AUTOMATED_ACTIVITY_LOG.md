@@ -9717,3 +9717,14 @@
 - `c571c13e6b3b` test(research): cover D03 model transfer authorization service
 
 <!-- activity-event:push:c571c13e6b3b38ea5f0834a18a33b8437034e742 -->
+
+## 2026-12-23T15:39:04.773Z — PR #1998 opened: feat(research): issue model transfer decisions from verified D03 evidence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: c571c13e6b3b38ea5f0834a18a33b8437034e742
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6005954211:c571c13e6b3b38ea5f0834a18a33b8437034e742 -->

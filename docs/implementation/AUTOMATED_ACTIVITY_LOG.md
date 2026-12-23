@@ -10148,3 +10148,11 @@
 - Merge commit: 24a6b1f851ad0544bf1de816983d8282a649c759
 
 <!-- activity-event:pull_request:closed:6007010659:20bb0f943e879eb392e2b99f76cf0511f84a839f -->
+
+## 2026-12-23T16:33:03.103Z — Push to refs/heads/fix/tia-provenance-d03-canonical-evidence: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `627b54ec051b` test: assert D03 document receipt mismatch at construction boundary
+
+<!-- activity-event:push:627b54ec051b83c11819de5877dfa3c10cc26c2d -->

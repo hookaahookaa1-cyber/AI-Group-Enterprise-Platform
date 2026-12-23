@@ -242,6 +242,7 @@ class ResearchIntelligenceAcceptanceTests(unittest.TestCase):
             correlation_id="model-transfer-1",
         )
         self.assertEqual(decision.disposition, ProviderTransferDisposition.ALLOW)
+        self.assertEqual(self.service.model_processing_source_authorizer.evidence_ids, ("EVD-001",))
         self.assertEqual(
             self.audit.events[-1]["action"],
             "research.source.model_processing_transfer.authorized",

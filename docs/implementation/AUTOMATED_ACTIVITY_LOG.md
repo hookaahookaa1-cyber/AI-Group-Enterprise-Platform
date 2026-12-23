@@ -10072,3 +10072,14 @@
 - `20bb0f943e87` docs: record TIA intake provenance manifest implementation
 
 <!-- activity-event:push:20bb0f943e879eb392e2b99f76cf0511f84a839f -->
+
+## 2026-12-23T16:30:56.250Z — PR #2001 opened: docs: update TIA handover after intake provenance manifest
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 20bb0f943e879eb392e2b99f76cf0511f84a839f
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6007010659:20bb0f943e879eb392e2b99f76cf0511f84a839f -->

@@ -10580,3 +10580,14 @@
 - `ad42bcaf26b1` docs: record D03 evidence byte read-back and remaining gates (#2005)
 
 <!-- activity-event:push:ad42bcaf26b1883ac1b451ded9be9e65c3e8253b -->
+
+## 2026-12-23T16:56:52.741Z — PR #2006 opened: feat: adapt exact D03 evidence read-back into TIA provenance
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: d147ef91df06ff5807d2894cfebe44c65158fbf7
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6007530414:d147ef91df06ff5807d2894cfebe44c65158fbf7 -->

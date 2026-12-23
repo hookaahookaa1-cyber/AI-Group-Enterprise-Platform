@@ -11716,3 +11716,11 @@
 - `e65ec2f350da` feat: resolve D03 provenance with exact execution context
 
 <!-- activity-event:push:e65ec2f350da66958fe1bb2c08563b347c11a4cf -->
+
+## 2026-12-23T17:28:05.624Z — Push to refs/heads/feat/foundation-context-for-d03-provenance: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `d5d5f71884ce` feat: supply Foundation worker context to D03 provenance resolver
+
+<!-- activity-event:push:d5d5f71884cee1a4c1d7a8a2ee0f812623c19801 -->

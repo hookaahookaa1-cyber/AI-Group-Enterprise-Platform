@@ -43,7 +43,7 @@ class TaskPayloadProvenanceManifestTests(unittest.TestCase):
             scope=self.task.scope,
             storage_verifier_id="d03-document-storage-verifier",
             verification_ref="d03-integrity-verification-1",
-            verified_at=self.now - timedelta(minutes=2),
+            verified_at=self.now - timedelta(seconds=30),
         )
         self.evidence = TaskPayloadEvidenceBinding(
             research_evidence_id="research-evidence-1",
@@ -170,6 +170,20 @@ class TaskPayloadProvenanceManifestTests(unittest.TestCase):
                 self.manifest(expires=self.now - timedelta(seconds=1)),
                 now=self.now,
             )
+
+    def test_stale_d03_readback_receipt_is_rejected(self):
+        stale_receipt = replace(
+            self.receipt, verified_at=self.now - timedelta(minutes=2),
+        )
+        stale_evidence = replace(
+            self.evidence, integrity_receipt=stale_receipt,
+        )
+        manifest = self.manifest((
+            replace(self.binding("/query"), evidence=(stale_evidence,)),
+            self.binding("/country"),
+        ))
+        with self.assertRaises(TaskPayloadProvenanceError):
+            validate_task_payload_provenance(self.task, manifest, now=self.now)
 
     def test_manifest_resolver_implements_existing_runtime_port(self):
         resolver = ManifestTaskClassificationResolver(

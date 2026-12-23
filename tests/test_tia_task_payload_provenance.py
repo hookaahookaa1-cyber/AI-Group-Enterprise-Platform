@@ -165,12 +165,8 @@ class TaskPayloadProvenanceManifestTests(unittest.TestCase):
                 self.task, self.manifest((denied, self.binding("/country"))),
                 now=self.now,
             )
-        wrong_destination = replace(self.binding("/query"), destination_class="internal_only")
-        with self.assertRaises(TaskPayloadProvenanceError):
-            validate_task_payload_provenance(
-                self.task, self.manifest((wrong_destination, self.binding("/country"))),
-                now=self.now,
-            )
+        with self.assertRaises(ValueError):
+            replace(self.binding("/query"), destination_class="internal_only")
         with self.assertRaises(TaskPayloadProvenanceError):
             validate_task_payload_provenance(
                 self.task,

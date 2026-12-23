@@ -9701,3 +9701,11 @@
 - `484fc823b56f` feat(research): enforce exact D03 model transfer authorization
 
 <!-- activity-event:push:484fc823b56f50cd43ba267f510071fec5bbb10a -->
+
+## 2026-12-23T15:38:42.386Z — Push to refs/heads/feat/d03-model-processing-authorization-service: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `7e07f454a048` fix(research): distinguish source record version from evidence content version
+
+<!-- activity-event:push:7e07f454a04824c64940ba56477087baafc0fe21 -->

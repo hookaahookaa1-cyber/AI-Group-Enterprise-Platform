@@ -10178,3 +10178,11 @@
 - Merge commit: c5e10ac41a1eb5d0434bfb0b0e6f0568439a0d87
 
 <!-- activity-event:pull_request:synchronize:6007038962:627b54ec051b83c11819de5877dfa3c10cc26c2d -->
+
+## 2026-12-23T16:33:19.322Z — Push to refs/heads/fix/tia-provenance-d03-canonical-evidence: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ea0a7e0acf22` fix: require D03 evidence read-back within manifest validity window
+
+<!-- activity-event:push:ea0a7e0acf2257c897bbeeae6c17026205ba2f27 -->

@@ -190,6 +190,15 @@ def build_intake_task_payload_provenance_plan(
             "d03_evidence_ids": sorted(mapping.d03_evidence_ids),
             "source_id": source_id,
             "source_version": source.source_version,
+            "evidence": [
+                {
+                    "evidence_id": item.evidence_id,
+                    "evidence_version": item.version,
+                    "document_ref": item.document_ref,
+                    "content_hash": item.content_hash,
+                }
+                for item in sorted(selected_d03, key=lambda value: value.evidence_id)
+            ],
             "classification": mapping.classification.value,
         })
 

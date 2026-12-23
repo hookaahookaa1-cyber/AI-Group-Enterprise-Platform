@@ -10010,3 +10010,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:51382056951:1:cancelled -->
+
+## 2026-12-23T16:29:41.620Z — Push to refs/heads/feat/tia-intake-provenance-manifest: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `44d59681b1dc` ci: run exact TIA intake provenance manifest tests
+
+<!-- activity-event:push:44d59681b1dc5602e7c3f72907a79377765fd011 -->

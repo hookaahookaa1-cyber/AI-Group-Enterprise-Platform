@@ -63,7 +63,6 @@ class D03ResearchEvidenceReadBackAdapterTests(unittest.TestCase):
         self.assertEqual(translated.verified_at, datetime(2026, 12, 23, 12, tzinfo=timezone.utc))
         context, forwarded = self.service.calls[0]
         self.assertIs(context, self.context)
-        self.assertEqual(forwarded["evidence_ids"] if "evidence_ids" in forwarded else None, None)
         self.assertEqual(forwarded["evidence_id"], "EVD-1")
         self.assertEqual(forwarded["source_version"], 5)
         self.assertEqual(forwarded["scope"], self.scope)

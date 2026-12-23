@@ -11379,3 +11379,11 @@
 - `853e5982c8c7` db: add immutable TIA task provenance plan table
 
 <!-- activity-event:push:853e5982c8c7eeebc6ccf4933f660fccbf7d9577 -->
+
+## 2026-12-23T17:17:47.365Z — Push to refs/heads/feat/postgres-tia-task-provenance-plan-store: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `92844ebf819a` feat: atomically enqueue task with its immutable provenance plan
+
+<!-- activity-event:push:92844ebf819ac2c7e3dc425416567f299d582745 -->

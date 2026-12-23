@@ -43,6 +43,10 @@ class D03EvidenceIntegrityReceipt:
     size_bytes: int
     scope: Scope
     storage_verifier_id: str
+    policy_verification_ref: str
+    transfer_authorization_ref: str
+    purpose: str
+    destination_class: str
     verification_ref: str
     verified_at: datetime
 
@@ -50,6 +54,8 @@ class D03EvidenceIntegrityReceipt:
         for name in (
             "evidence_id", "project_id", "source_id", "document_ref",
             "content_hash", "storage_verifier_id", "verification_ref",
+            "policy_verification_ref", "transfer_authorization_ref",
+            "purpose", "destination_class",
         ):
             value = getattr(self, name)
             if not isinstance(value, str) or not value.strip():
@@ -60,6 +66,10 @@ class D03EvidenceIntegrityReceipt:
                 raise ValueError(f"{name} must be a positive integer")
         if not isinstance(self.scope, Scope):
             raise ValueError("exact D03/Foundation scope is required")
+        if self.purpose != MODEL_PROCESSING_PURPOSE:
+            raise ValueError("D03 receipt purpose must be model_processing")
+        if self.destination_class != UNPAID_EXTERNAL_MODEL_DESTINATION:
+            raise ValueError("D03 receipt destination must be unpaid_external_model")
         if not isinstance(self.verified_at, datetime) or self.verified_at.tzinfo is None or self.verified_at.utcoffset() is None:
             raise ValueError("verified_at must be timezone-aware")
 
@@ -159,6 +169,14 @@ class TaskPayloadFieldBinding:
                 self.source_id, self.source_version, self.project_id,
             ):
                 raise ValueError("D03 evidence must match the exact source version and project")
+            receipt = item.integrity_receipt
+            if (
+                receipt.policy_verification_ref != self.policy_verification_ref
+                or receipt.transfer_authorization_ref != self.transfer_authorization_ref
+                or receipt.purpose != self.permitted_use
+                or receipt.destination_class != self.destination_class
+            ):
+                raise ValueError("D03 evidence receipts must share this exact field-level policy and transfer decision")
         object.__setattr__(self, "evidence", evidence)
 
 

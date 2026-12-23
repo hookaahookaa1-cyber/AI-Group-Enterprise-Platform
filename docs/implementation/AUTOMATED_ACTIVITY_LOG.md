@@ -13089,3 +13089,14 @@
 - `7ea1d0e3aba6` test(tia): include intake payload mappings in migration RLS inventory
 
 <!-- activity-event:push:7ea1d0e3aba6079f4a96365891391f04612aa761 -->
+
+## 2026-12-23T21:41:24.608Z — PR #2029 synchronize: Add PostgreSQL persistence for TIA Intake payload provenance mappings
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 7ea1d0e3aba6079f4a96365891391f04612aa761
+- Base: main
+- Merged: false
+- Merge commit: ac94af5097130ed740aef735dce7cbcd6674c0cd
+
+<!-- activity-event:pull_request:synchronize:6012947346:7ea1d0e3aba6079f4a96365891391f04612aa761 -->

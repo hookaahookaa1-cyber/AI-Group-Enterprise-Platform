@@ -194,8 +194,11 @@ class TIAProviderRegistryTests(unittest.TestCase):
                 return plan
 
         class ContextProvider:
-            def context_for_task(self, received_task):
+            def context_for_task(self, received_task, *, execution_context=None):
                 return object()
+
+            def close_context(self, context):
+                return None
 
         class DenyingD03ResearchService:
             def read_model_processing_evidence_object(self, context, **kwargs):

@@ -13027,3 +13027,11 @@
 - `7c0b81feb2bc` feat(tia): export PostgreSQL Intake payload mapping adapter
 
 <!-- activity-event:push:7c0b81feb2bcc90a7994647ae449dbbc0c7c66f7 -->
+
+## 2026-12-23T21:38:18.921Z — Push to refs/heads/feat/tia-postgres-intake-payload-mappings: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `c2165d552603` fix(tia): require shared connection for Intake signal and payload mapping reads
+
+<!-- activity-event:push:c2165d552603f921c3742eac06ca1bd7dd0327d6 -->

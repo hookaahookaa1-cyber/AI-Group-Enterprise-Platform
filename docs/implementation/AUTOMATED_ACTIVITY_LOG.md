@@ -10481,3 +10481,11 @@
 - `6af81468208d` test: require exact D03 evidence identity in integrity receipts
 
 <!-- activity-event:push:6af81468208d55ca5c539a8b52cd6c112c18a823 -->
+
+## 2026-12-23T16:55:22.943Z — Push to refs/heads/feat/tia-d03-evidence-readback-adapter: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `dc074f68f4d1` feat: add TIA adapter for D03 evidence read-back
+
+<!-- activity-event:push:dc074f68f4d13dad53558a43a1be0d2f5bb7bbe1 -->

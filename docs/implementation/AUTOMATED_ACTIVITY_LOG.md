@@ -10137,3 +10137,14 @@
 - `24a6b1f851ad` docs: update TIA handover after intake provenance manifest (#2001)
 
 <!-- activity-event:push:24a6b1f851ad0544bf1de816983d8282a649c759 -->
+
+## 2026-12-23T16:32:47.938Z — PR #2001 closed: docs: update TIA handover after intake provenance manifest
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 20bb0f943e879eb392e2b99f76cf0511f84a839f
+- Base: main
+- Merged: true
+- Merge commit: 24a6b1f851ad0544bf1de816983d8282a649c759
+
+<!-- activity-event:pull_request:closed:6007010659:20bb0f943e879eb392e2b99f76cf0511f84a839f -->

@@ -1294,3 +1294,14 @@ Statuses unchanged: W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 a
 - Verified exact shared Foundation agent authorizer, caller-owned connection identity, and shared ToolBroker invocation ledger for reconciliation. The composition remains `NON_ACTIVATABLE`.
 - Exact-head TIA Agent Runtime, PostgreSQL Persistence Conformance, DB2-L AST Census, Final Enterprise Batch Acceptance, and Project Activity Ledger all succeeded.
 - Construction-only test; no live Foundation operation, provider effect, migration, deployment, or production activation. Production host resource ownership/cleanup, live identity, independent witness, RLS app-role acceptance, cross-domain acceptance and operational recovery remain open.
+
+
+## 31. PostgreSQL request-to-report vertical slice — PR #1991
+
+- Merged as `43949ebdd3dff8fa13e9fe8b53a2d9b82055278d`.
+- Added a disposable-PostgreSQL integration journey through the composed TIA business repositories/services: request creation and lifecycle, deterministic synthetic discovery, candidate/counterparty, evidence/verification, RFQ draft, offer intake, commercial analysis, manual risk review, and persisted report traceability.
+- The report preserves incomplete ranking rather than inventing missing landed-cost values: freight, insurance, customs and inland delivery are required; the fixture intentionally leaves customs/inland delivery missing and asserts `ranking complete: False` plus explicit missing fields. Synthetic provenance is present in the rendered report.
+- Final exact PR-head `d3f363a02e05dd812e7ac5b451724cd5f19502fc`: PostgreSQL Conformance, Final Enterprise Batch Acceptance, TIA DB2-L AST Census, Project Activity Ledger and Push Activity Ledger all succeeded.
+- Synthetic/disposable integration evidence only. No live retrieval/outreach/provider call, trusted HTTP authentication, positive RLS tenant acceptance, migration/policy/permission change, deployment or runtime activation.
+- This is not production acceptance; PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`, and W0/W1, DB2-L #1358 and TIA Production #455 remain open/gated.
+- Next: extend the vertical slice to the remaining optional analyses with explicit partial/blocked states and source provenance; never fabricate absent commercial or regulatory inputs. Then reconcile provider/model routing and the free-first usage guard (#417), without paid calls or external activation.

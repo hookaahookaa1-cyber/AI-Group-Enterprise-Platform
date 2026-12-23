@@ -1481,3 +1481,6 @@ Statuses unchanged: W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 a
 - Added `PostgreSQLAuthenticatedIntakeSignalReader`, which separates scope-only resolution from Business-filtered signal detail reads and delegates payload mappings to an explicit authenticated repository port.
 - Added RLS probe parent-row setup for the transition FK. No RLS policy was widened and no live identity/permission grant has been seeded.
 - Revalidate exact-head PostgreSQL conformance, operational acceptance, censuses, append-event and enterprise batch before merge.
+
+
+- #2028 latest follow-up: corrected PostgreSQL RLS probe transition version values to satisfy the database invariant; host now rejects a PostgreSQL Intake reader whose connection is not the exact task/provenance connection. Updated boundary test fixture. Re-run all required checks on current head `af432c56af105656b2d0ea59e8932b9314c9b9df` before merge.

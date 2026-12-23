@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import datetime, timezone
-from typing import Iterable
+from typing import Protocol
 
 from group_foundation.models import Scope
 from .model_routing import DataClassification
@@ -215,3 +215,34 @@ def validate_task_payload_provenance(
         raise
     except (TaskPayloadClassificationError, TypeError, ValueError, AttributeError) as exc:
         raise TaskPayloadProvenanceError("trusted payload provenance could not be validated") from exc
+
+
+class TaskPayloadProvenanceAttestor(Protocol):
+    """Trusted intake adapter that reads exact D03 and Foundation evidence state."""
+
+    def attest_task_payload(self, task: object) -> TaskPayloadProvenanceManifest:
+        """Return a short-lived exact-task manifest or raise on any uncertainty."""
+        ...
+
+
+class ManifestTaskClassificationResolver:
+    """Adapt trusted provenance manifests to TIA's existing classification port."""
+
+    def __init__(self, attestor: TaskPayloadProvenanceAttestor, *, clock=None) -> None:
+        if not callable(getattr(attestor, "attest_task_payload", None)):
+            raise TypeError("trusted task payload provenance attestor is required")
+        self._attestor = attestor
+        self._clock = clock or (lambda: datetime.now(timezone.utc))
+
+    def resolve(self, task: object) -> DataClassification:
+        try:
+            manifest = self._attestor.attest_task_payload(task)
+            return validate_task_payload_provenance(
+                task, manifest, now=self._clock(),
+            )
+        except TaskPayloadProvenanceError:
+            raise
+        except Exception as exc:
+            raise TaskPayloadProvenanceError(
+                "trusted task payload provenance attestation could not be established"
+            ) from exc

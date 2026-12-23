@@ -1377,3 +1377,15 @@ Statuses unchanged: W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 a
 - Still missing: real production storage reader, trusted task/field-to-evidence plan provider, complete manifest attestor and PostgreSQL runtime resolver injection. No production data read/provider transfer.
 - Next: trusted Intake/D03 manifest attestor and field-coverage proof; then runtime resolver injection with explicit pre-provider denial tests.
 - PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`; W0/W1, DB2-L #1358 and TIA Production #455 remain open/gated.
+
+
+## 38. Trusted TIA D03 task-payload attestor and pre-provider gate proof — PRs #2011/#2012
+
+- PR #2011 merged as `ac477e9de81accdb45bcaa4836405e2fccb0c674`; exact validated head `065c6ece30ff092dd8221cc4d7193bcdbbd9e44b`.
+- PR #2012 merged as `a3060d2bc550d4d15eea35539800822248da866d`; exact validated head `ce84069db5f8e7e518279662d8b09b0a205b1c83`.
+- Added typed trusted Intake plan contracts and `D03TaskPayloadProvenanceAttestor`. It binds to exact task identity/scope/payload digest, requires full unique JSON-leaf coverage, enforces max five-minute plan lifetime, obtains exact D03 batch read-back receipts, reconciles policy/transfer refs, and issues the TIA manifest only after validation.
+- Fixed canonical payload handling for actual `AgentTaskEnvelope` immutable MappingProxy/tuple input. Canonical digest and leaf paths are now consistent with equivalent JSON dict/list values.
+- Exact-head checks for #2012 all succeeded: TIA Agent Runtime, Enterprise Batch, Census x2, Append Event x3. Pre-provider test proves synthetic D03 denial occurs before adapter invocation and before a model invocation ledger record.
+- No production Intake plan provider, Foundation context provider, or concrete D03 object-storage reader. No real evidence bytes read or provider transfer.
+- Next: bind plan provider to actual trusted Intake records, verify Foundation context resolver, obtain the approved D03 storage reader, then test composed D03+PostgreSQL worker runtime with pre-provider denial.
+- PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`; W0/W1, DB2-L #1358 and TIA Production #455 remain open/gated.

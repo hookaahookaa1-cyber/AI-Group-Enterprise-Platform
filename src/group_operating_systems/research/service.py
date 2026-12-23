@@ -13,7 +13,7 @@ from group_foundation.models import Scope
 from .models import (
     ResearchSource,ResearchProject,ResearchEvidence,ResearchFinding,ResearchReport,
     ResearchStatus,ResearchEvidenceStatus,ResearchFindingStatus,ResearchTrustTier,
-    ResearchReadOutcome,ResearchReadPage,
+    ResearchReadOutcome,ResearchReadPage,ResearchEvidenceObjectReadReceipt,
 )
 from .repository import SQLiteResearchRepository,ResearchRecordNotFound
 from .retrieval_policy import (
@@ -254,6 +254,108 @@ class ResearchIntelligenceApplicationService:
             correlation_id=correlation_id,
         )
         return authorization
+
+    def read_model_processing_evidence_object(
+        self, context, *, evidence_id, source_id, source_version, project_id,
+        scope, destination_class, correlation_id,
+    ):
+        """Re-read one verified D03 evidence object after fresh transfer authorization.
+
+        The storage verifier must expose read_evidence_object(document_ref, scope=...)
+        and verifier_id. A legacy Boolean verify_evidence_object result is not a
+        substitute for reading and hashing the actual bytes.
+        """
+        if (
+            not isinstance(evidence_id, str) or not evidence_id.strip()
+            or not isinstance(project_id, str) or not project_id.strip()
+        ):
+            raise ResearchServiceError("Exact D03 evidence and project identities are required")
+        authorization = self.authorize_model_processing_transfer(
+            context,
+            source_id=source_id,
+            source_version=source_version,
+            scope=scope,
+            evidence_ids=(evidence_id,),
+            destination_class=destination_class,
+            correlation_id=correlation_id,
+        )
+        try:
+            evidence = self.repository.get("evidence", evidence_id)
+            project = self.repository.get("project", project_id)
+            source = self.repository.get("source", source_id)
+        except ResearchRecordNotFound as exc:
+            raise ResearchServiceError("Exact D03 evidence, project or source record was not found") from exc
+        if (
+            evidence.project_id != project_id
+            or evidence.source_id != source_id
+            or evidence.scope != scope
+            or evidence.status is not ResearchEvidenceStatus.VERIFIED
+            or project.scope != scope
+            or project.status is not ResearchStatus.ACTIVE
+            or source.scope != scope
+            or source.status is not ResearchStatus.APPROVED
+            or source.version != source_version
+        ):
+            raise ResearchServiceError("Evidence object is not bound to the exact verified D03 source and project")
+        reader = getattr(self.document_storage_verifier, "read_evidence_object", None)
+        verifier_id = getattr(self.document_storage_verifier, "verifier_id", None)
+        if not callable(reader) or not isinstance(verifier_id, str) or not verifier_id.strip():
+            raise ResearchServiceError("D03 byte-level evidence object reader is not configured")
+        try:
+            content = reader(evidence.document_ref, scope=scope)
+        except Exception as exc:
+            raise ResearchServiceError("D03 evidence object read-back failed") from exc
+        if not isinstance(content, bytes) or not content:
+            raise ResearchServiceError("D03 evidence object reader must return non-empty immutable bytes")
+        if len(content) > 25 * 1024 * 1024:
+            raise ResearchServiceError("D03 evidence object exceeds the bounded read-back size")
+        actual_digest = hashlib.sha256(content).hexdigest()
+        expected_digest = evidence.content_hash.removeprefix("sha256:")
+        if (
+            len(expected_digest) != 64
+            or any(char not in "0123456789abcdef" for char in expected_digest)
+            or actual_digest != expected_digest
+        ):
+            raise ResearchServiceError("D03 evidence object bytes do not match the registered SHA-256 digest")
+        verified_at = self.clock()
+        try:
+            parsed_time = __import__("datetime").datetime.fromisoformat(
+                verified_at.replace("Z", "+00:00")
+            )
+        except (AttributeError, TypeError, ValueError) as exc:
+            raise ResearchServiceError("D03 read-back clock must return a valid UTC timestamp") from exc
+        if parsed_time.tzinfo is None or parsed_time.utcoffset() != __import__("datetime").timezone.utc.utcoffset(parsed_time):
+            raise ResearchServiceError("D03 read-back clock must return a valid UTC timestamp")
+        verification_ref = (
+            "d03-evidence-readback:" + evidence.evidence_id + ":" + actual_digest
+        )
+        receipt = ResearchEvidenceObjectReadReceipt(
+            evidence_id=evidence.evidence_id,
+            evidence_version=evidence.version,
+            project_id=project.project_id,
+            source_id=source.source_id,
+            source_record_version=source.version,
+            document_ref=evidence.document_ref,
+            content_hash="sha256:" + actual_digest,
+            size_bytes=len(content),
+            scope=scope,
+            verifier_id=verifier_id,
+            verification_ref=verification_ref,
+            verified_at=verified_at,
+        )
+        self.audit_sink.record_research_event(
+            principal_id=self._trusted(context).principal.principal_id,
+            employee_id=self._trusted(context).principal.employee_id,
+            scope=scope,
+            record_type="evidence_object_read_back",
+            record_id=verification_ref,
+            status="verified",
+            version=evidence.version,
+            action="research.evidence.object.read_back_verified",
+            purpose=MODEL_PROCESSING_PURPOSE,
+            correlation_id=correlation_id,
+        )
+        return receipt
 
     def create_source_draft(self,context,source:ResearchSource,*,correlation_id):
         trusted=self._trusted(context); self._authorize(trusted,"source.create",source.scope)

@@ -10856,3 +10856,14 @@
 - `f110aadb4f8c` test: simplify typed D03 batch request fixture
 
 <!-- activity-event:push:f110aadb4f8c5e8cb2364673320ed0240e11668a -->
+
+## 2026-12-23T17:03:10.876Z — PR #2009 opened: feat: bind TIA field provenance to batched D03 authorization receipts
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 42d83c6d4fae98c9354f3b8ca92934a1314658b0
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6007660241:42d83c6d4fae98c9354f3b8ca92934a1314658b0 -->

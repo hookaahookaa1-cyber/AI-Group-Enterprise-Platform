@@ -10721,3 +10721,11 @@
 - `329c5cc3570a` feat: support batch D03 evidence read-back under one transfer decision
 
 <!-- activity-event:push:329c5cc3570aa787a02a5a8c62440b5011acab0e -->
+
+## 2026-12-23T17:00:02.104Z — Push to refs/heads/feat/d03-batched-evidence-readback-receipts: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `59fe7a617512` test: assert D03 read-back receipt includes transfer authorization provenance
+
+<!-- activity-event:push:59fe7a617512d50ce8e5dc1fd79149cab1a885ab -->

@@ -113,6 +113,7 @@ class TIABusinessPostgresMigrationTests(unittest.TestCase):
             "tia_verification_checks",
             "tia_intake_signals",
             "tia_intake_signal_transitions",
+            "tia_intake_payload_field_mappings",
         )
 
         def insert_probe_row(connection, table, suffix):
@@ -141,8 +142,10 @@ class TIABusinessPostgresMigrationTests(unittest.TestCase):
                     value = "COMP-RLS-PROBE"
                 elif column == "business_id":
                     value = "BUS-RLS-PROBE"
-                elif column == "record_json":
-                    value = "{}"
+                elif column in {"record_json", "tia_evidence_ids_json", "d03_evidence_ids_json"}:
+                    value = "{}" if column == "record_json" else "[]"
+                elif column == "classification":
+                    value = "public"
                 elif column == "prior_version":
                     value = 1
                 elif column == "next_version":
@@ -159,7 +162,7 @@ class TIABusinessPostgresMigrationTests(unittest.TestCase):
 
             if not columns:
                 raise AssertionError(f"No required columns discovered for {table}")
-            if table == "tia_intake_signal_transitions":
+            if table in {"tia_intake_signal_transitions", "tia_intake_payload_field_mappings"}:
                 # Reuse the single owner-seeded Intake signal as the FK parent;
                 # do not create an extra parent row that would skew row-count checks.
                 values[columns.index("signal_id")] = (

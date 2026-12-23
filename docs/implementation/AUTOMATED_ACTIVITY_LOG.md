@@ -10351,3 +10351,14 @@
 - `8d96ef9af87d` fix: preserve canonical D03 evidence hash representation in receipt
 
 <!-- activity-event:push:8d96ef9af87d46d6ee668d13d618d6def4ac22f5 -->
+
+## 2026-12-23T16:52:06.036Z — PR #2004 opened: feat: add authorized D03 evidence byte read-back
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 8d96ef9af87d46d6ee668d13d618d6def4ac22f5
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6007436988:8d96ef9af87d46d6ee668d13d618d6def4ac22f5 -->

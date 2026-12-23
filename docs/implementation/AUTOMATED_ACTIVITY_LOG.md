@@ -9942,3 +9942,11 @@
 - `e0a0c2d9e20f` test: correct evidence binding mismatch assertions
 
 <!-- activity-event:push:e0a0c2d9e20f2274365443396b22ab87aa6843d9 -->
+
+## 2026-12-23T16:28:50.781Z — Push to refs/heads/feat/tia-intake-provenance-manifest: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `862237ea2287` feat: adapt trusted provenance manifests to TIA classification resolver
+
+<!-- activity-event:push:862237ea22876c150910e98d13183ff59795dc19 -->

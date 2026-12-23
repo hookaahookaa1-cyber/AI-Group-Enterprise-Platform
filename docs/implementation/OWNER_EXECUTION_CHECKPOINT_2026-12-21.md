@@ -1330,3 +1330,15 @@ Statuses unchanged: W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 a
 - Synthetic authorizer only. No production Foundation-backed authorizer, actual evidence-byte read-back or immutable digest verification, Intake Provenance Manifest, TIA classification resolver/runtime wiring, provider call, external transfer, credentials, paid usage, deployment or activation.
 - This does not close W1/DB2-L/TIA Production gates and does not make the PostgreSQL Agent Runtime activatable.
 - Next: per-field Intake Provenance Manifest; trusted evidence object read-back/integrity; Foundation-backed permission/evidence authorizer if an authoritative API exists; resolver-to-runtime integration and pre-provider denial tests. Maintain fail-closed behavior and no external transfer without Owner approval.
+
+
+## 34. TIA per-field Intake Provenance Manifest contract — PR #2000
+
+- Merged to main as `df77b9cdc8277dec426a051a6b247dfd0698c07c`; exact validated PR head `44d59681b1dc5602e7c3f72907a79377765fd011`.
+- Added typed manifest contract and validator for per-JSON-pointer provenance. Every leaf is bound to exact D03 source record/version/project, evidence identities, policy verification, purpose, destination, explicit transfer decision and classification.
+- Each D03 evidence identity is explicitly distinguished from its Foundation evidence object identity and carries expected SHA-256, size, integrity verification reference and timestamp. Source-version consistency is enforced without confusing D03 source record version with external ResearchEvidence content version.
+- Added `ManifestTaskClassificationResolver` implementing the existing runtime classification resolver shape; it returns the most restrictive source classification and fails closed on invalid/missing attestation.
+- Focused manifest tests are explicitly invoked by `.github/workflows/tia-agent-tests.yml`.
+- Exact-head TIA Agent Runtime, Enterprise Batch Tests, both Census and both Append Event checks succeeded.
+- Contract/synthetic evidence only. No concrete production attestor, actual Foundation object read-back, D03↔Foundation evidence identity mapping or Foundation integrity receipt issuance. No model adapter/provider integration, external transfer, credentials, paid usage, deployment or activation.
+- Next: implement trusted exact evidence mapping/read-back against real Foundation/D03 APIs, obtain an authoritative integrity audit reference, compose D03 transfer authorization into the attestor, inject the manifest resolver into PostgreSQL runtime composition, and test pre-provider denial. Preserve conservative default classification and all production gates.

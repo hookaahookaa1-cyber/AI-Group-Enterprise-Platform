@@ -31,6 +31,21 @@ from .model_pool import (
     ModelPoolConfig, ModelPoolKey, ModelPoolManager, ModelPoolSnapshot,
     ModelPoolUnavailable, ModelRateLimitError, PooledModelAdapter,
 )
+from .task_payload_provenance_attestor import (
+    D03TaskPayloadProvenanceAttestor,
+    TaskPayloadEvidencePlan,
+    TaskPayloadFieldPlan,
+    TaskPayloadProvenancePlan,
+    build_d03_task_payload_classification_resolver,
+)
+from .task_payload_provenance import (
+    D03EvidenceIntegrityReceipt,
+    ManifestTaskClassificationResolver,
+    TaskPayloadEvidenceBinding,
+    TaskPayloadFieldBinding,
+    TaskPayloadProvenanceError,
+    TaskPayloadProvenanceManifest,
+)
 from .model_routing import (
     ConfiguredModelRouter, DataClassification, ModelRoute, ModelRouteNotFound,
     ModelSelection, ModelTarget, ModelTier, ModelRoutingError, NoEligibleModel,
@@ -121,6 +136,12 @@ __all__ = [
     "ModelEvaluationReport", "ModelEvaluationRunner",
     "ModelPoolConfig", "ModelPoolKey", "ModelPoolManager", "ModelPoolSnapshot",
     "ModelPoolUnavailable", "ModelRateLimitError", "PooledModelAdapter",
+    "D03TaskPayloadProvenanceAttestor", "TaskPayloadEvidencePlan",
+    "TaskPayloadFieldPlan", "TaskPayloadProvenancePlan",
+    "build_d03_task_payload_classification_resolver",
+    "D03EvidenceIntegrityReceipt", "ManifestTaskClassificationResolver",
+    "TaskPayloadEvidenceBinding", "TaskPayloadFieldBinding",
+    "TaskPayloadProvenanceError", "TaskPayloadProvenanceManifest",
     "ConfiguredModelRouter", "DataClassification", "ModelRoute", "ModelRouteNotFound",
     "ModelSelection", "ModelTarget", "ModelTier", "ModelRoutingError", "NoEligibleModel",
 ]

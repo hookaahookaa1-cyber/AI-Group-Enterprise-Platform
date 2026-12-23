@@ -205,7 +205,6 @@ class ResearchIntelligenceApplicationService:
             if (
                 evidence.status is not ResearchEvidenceStatus.VERIFIED
                 or evidence.source_id != source_id or evidence.scope != scope
-                or evidence.source_version != str(source_version)
                 or project.status is not ResearchStatus.ACTIVE
                 or project.scope != scope or source_id not in project.source_ids
             ):

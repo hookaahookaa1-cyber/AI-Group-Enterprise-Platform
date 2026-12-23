@@ -10102,3 +10102,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:51382432157:1:success -->
+
+## 2026-12-23T16:32:03.782Z — Push to refs/heads/fix/tia-provenance-d03-canonical-evidence: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `7d4638831fbf` fix: keep TIA provenance bound to canonical D03 evidence storage
+
+<!-- activity-event:push:7d4638831fbfe25a647e9e6a8604a6f425b1edf4 -->

@@ -1948,3 +1948,14 @@ Latest verified code baseline remains PR #1932 merge `560e4418d048f5dcf3562367fa
 - Boundary: this adds durable task-to-D03 linkage and atomic enqueue, not a production trusted Intake planner. The task creator must still derive the field-to-evidence plan from authenticated Intake records and call `enqueue_with_provenance`. No Foundation actor/context provider or concrete D03 object-storage reader exists; no real evidence bytes/provider transfer.
 - Next: add a PostgreSQL resolver composition helper bound to the exact `PostgreSQLAgentTaskStore.connection`, then wire the resulting resolver into the host's `RoutedLLMRoleExecutor`. The remaining production blockers are trusted Intake plan construction, Foundation context acquisition, and approved D03 byte storage reader.
 - Full PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`; W0/W1, DB2-L #1358 and TIA Production #455 remain open/gated.
+
+
+## PostgreSQL D03 provenance composition root — PR #2017
+
+- PR [#2017](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/2017) merged as `4805851b86afb345d97142bde1a474c018c731b2`; exact validated head `04c53eab5ff9b9193978c7db87a727b3af82a1cc`.
+- Added `build_postgres_d03_task_provenance_composition`: takes the exact `PostgreSQLAgentTaskStore`, creates `PostgreSQLTaskPayloadProvenancePlanStore` on the same connection, and composes the generic D03 adapter + trusted Foundation context port + task attestor + `ManifestTaskClassificationResolver`.
+- Returns a typed composition with `task_store`, `plan_store`, and `classification_resolver`. The task creator uses `task_store.enqueue_with_provenance(task, plan, provenance_store=plan_store)`; the host injects `classification_resolver` into `RoutedLLMRoleExecutor`.
+- Exact-head checks all succeeded: TIA Agent Runtime, Enterprise Batch Tests, PostgreSQL Persistence Conformance, both Census checks and both Append Event checks.
+- Boundary: composition only. No production Intake plan builder, authenticated Foundation context provider or concrete D03 object-storage reader. No provider invocation, external transfer, credentials, paid usage, deployment or activation.
+- Next: connect the real TIA task-intake creation path to build and atomically enqueue trusted plans; resolve the worker's exact Foundation TrustedRequestContext without deriving identity from role IDs; implement the approved D03 byte reader. Until all three are available, resolver injection stays opt-in and no external model transfer is enabled.
+- Full PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`; W0/W1, DB2-L #1358 and TIA Production #455 remain open/gated.

@@ -9326,3 +9326,13 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:51242176863:1:success -->
+
+## 2026-12-23T10:56:49.634Z — Issue #1529 comment created
+
+- Actor: danimoya
+- Event: issue_comment
+- Author: danimoya
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/1529#issuecomment-7989871650
+- First line: The 495-pass conformance suite is a solid signal, but I’d be wary of treating the sequence-reseed test as proof that split-brain fencing is handled. In my experience, logical replication lag and sequence state drift are the classic failure 
+
+<!-- activity-event:comment:7989871650 -->

@@ -6,6 +6,7 @@ from group_foundation.models import Scope
 from tia.agents.contracts import AgentTaskEnvelope
 from tia.agents.model_routing import DataClassification
 from tia.agents.recovery import AgentEffectClass, AgentExecutionPolicy
+from tia.agents.task_payload_classification import canonical_payload_digest
 from tia.agents.task_payload_intake_planner import (
     IntakeTaskPayloadFieldMapping,
     IntakeTaskPayloadPlanError,
@@ -13,7 +14,6 @@ from tia.agents.task_payload_intake_planner import (
 )
 from tia.intake.models import (
     HypothesisKind,
-    IntakeGeography,
     IntakeOriginKind,
     IntakeSignalKind,
     IntakeSignalStatus,
@@ -170,7 +170,7 @@ class IntakeTaskPayloadPlanBuilderTests(unittest.TestCase):
 
         self.assertEqual(plan.task_id, self.task.task_id)
         self.assertEqual(plan.request_id, self.task.request_id)
-        self.assertEqual(plan.payload_sha256, plan.payload_sha256)
+        self.assertEqual(plan.payload_sha256, canonical_payload_digest(self.task.input_payload))
         self.assertEqual(
             tuple(item.payload_path for item in plan.field_plans),
             ("/country", "/query"),
@@ -178,6 +178,7 @@ class IntakeTaskPayloadPlanBuilderTests(unittest.TestCase):
         self.assertEqual(plan.field_plans[0].source_id, "SRC-1")
         self.assertEqual(plan.field_plans[0].source_version, 4)
         self.assertEqual(plan.field_plans[0].evidence[0].evidence_version, 3)
+        self.assertEqual(plan.field_plans[0].evidence[0].content_hash, "sha256:" + "a" * 64)
         self.assertEqual(plan.expires_at, NOW + timedelta(minutes=5))
 
     def test_rejects_incomplete_or_duplicate_payload_leaf_coverage(self):

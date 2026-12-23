@@ -2033,3 +2033,6 @@ Latest verified code baseline remains PR #1932 merge `560e4418d048f5dcf3562367fa
 - Added `PostgreSQLAuthenticatedIntakeSignalReader` to bridge the authenticated host to the caller-managed signal repository. It exposes scope-only lookup separately from Business-filtered detail read and delegates payload mapping reads to a separate authenticated port.
 - Updated PostgreSQL migration/RLS tests to include the two Intake tables and parent-FK setup for transition-table probes.
 - Exact-head CI must be rechecked after these follow-up commits; PR remains open until PostgreSQL conformance and all enterprise acceptance checks pass.
+
+
+- Follow-up verification on #2028 found the Intake RLS probe needed `next_version = prior_version + 1`; corrected the probe fixture. Added an exact-connection invariant to `AuthenticatedIntakeTaskHost` and updated the host test fixture accordingly. Latest branch head `af432c56af105656b2d0ea59e8932b9314c9b9df` is undergoing a fresh exact-head CI run; prior-head successes are not treated as proof for this head.

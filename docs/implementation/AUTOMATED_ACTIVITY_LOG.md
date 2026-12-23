@@ -11419,3 +11419,11 @@
 - `8cf1910f1447` feat: export PostgreSQL task provenance plan store
 
 <!-- activity-event:push:8cf1910f1447673af59dcc8c4b7878019b295bbe -->
+
+## 2026-12-23T17:18:39.552Z — Push to refs/heads/feat/postgres-tia-task-provenance-plan-store: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `12690494929d` ci: run PostgreSQL task provenance plan conformance tests
+
+<!-- activity-event:push:12690494929d3fce6a8000121cc24960a83e18ea -->

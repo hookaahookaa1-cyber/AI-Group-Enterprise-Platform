@@ -10654,3 +10654,11 @@
 - Merge commit: 87a996c4479a4b5edf31ecd422743db47ea2a2c1
 
 <!-- activity-event:pull_request:closed:6007530414:139458a4e87bbcf5e7c5cf6d3f9e2f708781c297 -->
+
+## 2026-12-23T16:58:29.327Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `87a996c4479a` feat: adapt exact D03 evidence read-back into TIA provenance (#2006)
+
+<!-- activity-event:push:87a996c4479a4b5edf31ecd422743db47ea2a2c1 -->

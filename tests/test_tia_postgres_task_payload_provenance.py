@@ -38,7 +38,7 @@ class PostgreSQLTaskPayloadProvenancePlanStoreTests(unittest.TestCase):
             cur.execute("DROP TABLE IF EXISTS tia_agent_task_provenance_plans CASCADE")
             cur.execute("DROP TABLE IF EXISTS tia_agent_task_attempt_events CASCADE")
             cur.execute("DROP TABLE IF EXISTS tia_agent_tasks CASCADE")
-            cur.execute("DROP FUNCTION IF EXISTS tia_reject_task_attempt_event_mutation() CASCADE")
+            cur.execute("DROP FUNCTION IF EXISTS tia_reject_agent_attempt_event_mutation() CASCADE")
             cur.execute("DROP FUNCTION IF EXISTS tia_reject_task_provenance_plan_mutation() CASCADE")
             cur.execute(Path("db/migrations/tia/0013_create_tia_agent_tasks.sql").read_text())
             cur.execute(Path("db/migrations/tia/0022_create_tia_agent_task_provenance_plans.sql").read_text())

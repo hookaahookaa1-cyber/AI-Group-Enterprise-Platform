@@ -11395,3 +11395,11 @@
 - `04878c526a2b` fix: bound provenance plan reads to caller transaction scope
 
 <!-- activity-event:push:04878c526a2b1d64486b77f3d06450c9e92ae866 -->
+
+## 2026-12-23T17:18:24.065Z — Push to refs/heads/feat/postgres-tia-task-provenance-plan-store: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `c6abf775515e` test: cover PostgreSQL task provenance plan persistence and atomic enqueue
+
+<!-- activity-event:push:c6abf775515e93664835b5ed349235ec313ef644 -->

@@ -221,7 +221,7 @@ class D03TaskPayloadProvenanceAttestor:
                 raise TaskPayloadProvenanceError("trusted D03 actor context is unavailable")
 
             try:
-                    field_bindings = []
+                field_bindings = []
                 task_correlation = getattr(task, "correlation_id", None)
                 if not isinstance(task_correlation, str) or not task_correlation.strip():
                     raise TaskPayloadProvenanceError("exact task correlation ID is required")

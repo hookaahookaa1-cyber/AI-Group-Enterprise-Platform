@@ -13192,3 +13192,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:51447762005:1:success -->
+
+## 2026-12-23T21:59:16.984Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `25d52a812fec` Reject malformed persisted Intake evidence reference arrays (#2030)
+
+<!-- activity-event:push:25d52a812fec3cae678c6ddfc0f01cae8f5581c1 -->

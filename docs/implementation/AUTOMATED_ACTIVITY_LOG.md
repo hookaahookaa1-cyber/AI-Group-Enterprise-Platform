@@ -11013,3 +11013,11 @@
 - `8bdd4d76d8c7` test: cover trusted D03 task payload provenance attestor
 
 <!-- activity-event:push:8bdd4d76d8c7a82b05594b77afa6c27749124749 -->
+
+## 2026-12-23T17:07:04.187Z — Push to refs/heads/feat/tia-d03-task-payload-provenance-attestor: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `edf9df83b686` test: assert attestor rejects excessive manifest lifetime
+
+<!-- activity-event:push:edf9df83b686f050e3f9c1852c1a33bc553372f6 -->

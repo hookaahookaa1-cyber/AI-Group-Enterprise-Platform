@@ -10556,3 +10556,11 @@
 - `fd06bb1e251a` test: assert exact evidence version is forwarded to D03
 
 <!-- activity-event:push:fd06bb1e251a6381f5d9409b3691475f095ab043 -->
+
+## 2026-12-23T16:56:26.382Z — Push to refs/heads/feat/tia-d03-evidence-readback-adapter: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `1abde70be4cf` test: reject stale D03 evidence record versions before read-back
+
+<!-- activity-event:push:1abde70be4cfd7fc1e4df3d87b1835c979761341 -->

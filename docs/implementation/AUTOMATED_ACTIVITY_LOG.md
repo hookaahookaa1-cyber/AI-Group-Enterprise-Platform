@@ -11579,3 +11579,14 @@
 - Merge commit: 4805851b86afb345d97142bde1a474c018c731b2
 
 <!-- activity-event:pull_request:closed:6008022822:04c53eab5ff9b9193978c7db87a727b3af82a1cc -->
+
+## 2026-12-23T17:23:15.744Z — PR #2016 closed: docs: record PostgreSQL task provenance plan store
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 628945ee8129e04bf6768b2cadb85eda3dc6a02b
+- Base: main
+- Merged: true
+- Merge commit: f0a406d9611ae47455ba59b58b71896b9d895d9a
+
+<!-- activity-event:pull_request:closed:6008011447:628945ee8129e04bf6768b2cadb85eda3dc6a02b -->

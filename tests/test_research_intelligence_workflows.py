@@ -12,6 +12,10 @@ from group_operating_systems.research.repository import SQLiteResearchRepository
 from group_operating_systems.research.retrieval_policy import (
     PolicyVerification, SourcePolicyVerificationReceipt,
 )
+from group_operating_systems.research.model_processing_policy import (
+    MODEL_PROCESSING_PURPOSE, ModelProcessingSourceAuthorization,
+    ProviderTransferDisposition, UNPAID_EXTERNAL_MODEL_DESTINATION,
+)
 from group_operating_systems.research.service import ResearchIntelligenceApplicationService,ResearchServiceError
 
 
@@ -63,6 +67,29 @@ class _SourcePolicy:
             access_evidence_ref="evidence://access" if valid else None,
             robots_evidence_ref="evidence://robots" if valid else None,
             verified_at=now, expires_at="2027-01-20T10:00:00Z",
+        )
+
+
+
+class _ModelProcessingAuthorizer:
+    def authorize_model_processing_source(
+        self, context, *, source_id, source_version, scope,
+        destination_class, correlation_id,
+    ):
+        return ModelProcessingSourceAuthorization(
+            authorization_ref="transfer:" + source_id,
+            authorizer_id="synthetic-transfer-authorizer",
+            source_id=source_id, source_version=source_version, scope=scope,
+            purpose=MODEL_PROCESSING_PURPOSE,
+            destination_class=destination_class,
+            disposition=ProviderTransferDisposition.ALLOW,
+            policy_verification_ref="policy-verification:" + source_id,
+            verified_evidence_refs=(
+                "evidence://terms", "evidence://license",
+                "evidence://access", "evidence://robots",
+            ),
+            issued_at="2026-11-28T14:55:00Z",
+            expires_at="2026-11-28T15:10:00Z",
         )
 
 
@@ -200,6 +227,37 @@ class ResearchIntelligenceAcceptanceTests(unittest.TestCase):
             "Community report is unverified secondary signal","EMP-RESEARCHER","2026-11-28T11:00:00Z")
         with self.assertRaises(ResearchServiceError):
             self.service.create_finding(_actor("EMP-RESEARCHER","p-research"),finding,correlation_id="s8")
+
+
+    def test_model_processing_transfer_requires_exact_d03_policy_and_verified_evidence(self):
+        self.prepare_report()
+        self.service.model_processing_transfer_permission_ref = "p.model_processing_transfer"
+        self.service.model_processing_source_authorizer = _ModelProcessingAuthorizer()
+        source = self.repo.get("source", "SRC-001")
+        decision = self.service.authorize_model_processing_transfer(
+            _actor("EMP-STRATEGY", "p-strategy"),
+            source_id="SRC-001", source_version=source.version, scope=self.scope,
+            evidence_ids=("EVD-001",),
+            destination_class=UNPAID_EXTERNAL_MODEL_DESTINATION,
+            correlation_id="model-transfer-1",
+        )
+        self.assertEqual(decision.disposition, ProviderTransferDisposition.ALLOW)
+        self.assertEqual(
+            self.audit.events[-1]["action"],
+            "research.source.model_processing_transfer.authorized",
+        )
+
+    def test_model_processing_transfer_fails_closed_without_dedicated_authorizer(self):
+        self.prepare_report()
+        source = self.repo.get("source", "SRC-001")
+        with self.assertRaises(ResearchServiceError):
+            self.service.authorize_model_processing_transfer(
+                _actor("EMP-STRATEGY", "p-strategy"),
+                source_id="SRC-001", source_version=source.version, scope=self.scope,
+                evidence_ids=("EVD-001",),
+                destination_class=UNPAID_EXTERNAL_MODEL_DESTINATION,
+                correlation_id="model-transfer-denied",
+            )
 
 
 if __name__=="__main__":

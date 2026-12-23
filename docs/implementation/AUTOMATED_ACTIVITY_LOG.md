@@ -9545,3 +9545,11 @@
 - `d23a01315238` feat(tia): bind model classification to exact payload provenance
 
 <!-- activity-event:push:d23a01315238116bddeeec321e8b18f446d49a86 -->
+
+## 2026-12-23T15:02:12.369Z — Git ref create: branch docs/tia-handover-pr-1995-classification
+
+- Actor: hookaahookaa1-cyber
+- Event: create
+- Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
+
+<!-- activity-event:create:branch:docs/tia-handover-pr-1995-classification:d23a01315238116bddeeec321e8b18f446d49a86 -->

@@ -196,6 +196,12 @@ class AuthenticatedIntakeTaskHost:
             raise TypeError("an explicit Foundation scope permission is required")
         if not isinstance(self.task_composition, PostgreSQLD03TaskProvenanceComposition):
             raise TypeError("PostgreSQLD03TaskProvenanceComposition is required")
+        intake_connection = getattr(self.intake_reader, "connection", None)
+        task_connection = self.task_composition.task_store.connection
+        if intake_connection is not None and intake_connection is not task_connection:
+            raise ValueError(
+                "PostgreSQL Intake reader and task/provenance stores must share the exact connection"
+            )
         if self.clock is not None and not callable(self.clock):
             raise TypeError("clock must be callable")
 

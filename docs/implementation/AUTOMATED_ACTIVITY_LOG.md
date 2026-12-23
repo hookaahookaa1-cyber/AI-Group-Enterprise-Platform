@@ -11108,3 +11108,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:6007784227:496d975cc1050b5c3cd237a62101e65bea17741b -->
+
+## 2026-12-23T17:09:29.860Z — Push to refs/heads/test/tia-provenance-pre-provider-block: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `496d975cc105` test: prove D03 provenance denial blocks before provider and ledger
+
+<!-- activity-event:push:496d975cc1050b5c3cd237a62101e65bea17741b -->

@@ -10118,3 +10118,14 @@
 - `a02894416ad2` test: bind evidence provenance to canonical D03 document receipts
 
 <!-- activity-event:push:a02894416ad2faef9358271c3ec718d295861935 -->
+
+## 2026-12-23T16:32:23.711Z — PR #2002 opened: fix: preserve D03 as canonical research evidence owner
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: a02894416ad2faef9358271c3ec718d295861935
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6007038962:a02894416ad2faef9358271c3ec718d295861935 -->

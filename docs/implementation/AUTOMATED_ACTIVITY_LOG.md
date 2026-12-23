@@ -12995,3 +12995,11 @@
 - `75ebb295108c` fix(tia): match authenticated payload mapping reader protocol
 
 <!-- activity-event:push:75ebb295108c78b6be706a16b96cb8a8b5009741 -->
+
+## 2026-12-23T21:37:42.981Z — Push to refs/heads/feat/tia-postgres-intake-payload-mappings: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `77674d8323f0` test(tia): include Intake payload mapping table in RLS conformance
+
+<!-- activity-event:push:77674d8323f06cf627b750fdbaf5c7a60567b2d9 -->

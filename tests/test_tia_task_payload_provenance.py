@@ -11,8 +11,17 @@ from tia.agents.task_payload_provenance import (
     TaskPayloadFieldBinding,
     TaskPayloadProvenanceError,
     TaskPayloadProvenanceManifest,
+    ManifestTaskClassificationResolver,
     validate_task_payload_provenance,
 )
+
+
+class _ManifestAttestor:
+    def __init__(self, manifest):
+        self.manifest = manifest
+
+    def attest_task_payload(self, task):
+        return self.manifest
 
 
 class TaskPayloadProvenanceManifestTests(unittest.TestCase):
@@ -137,6 +146,23 @@ class TaskPayloadProvenanceManifestTests(unittest.TestCase):
                 self.manifest(expires=self.now - timedelta(seconds=1)),
                 now=self.now,
             )
+
+    def test_manifest_resolver_implements_existing_runtime_port(self):
+        resolver = ManifestTaskClassificationResolver(
+            _ManifestAttestor(self.manifest()), clock=lambda: self.now,
+        )
+        self.assertEqual(resolver.resolve(self.task), DataClassification.PUBLIC)
+
+    def test_manifest_resolver_fails_closed_when_attestor_fails(self):
+        class BrokenAttestor:
+            def attest_task_payload(self, task):
+                raise RuntimeError("unavailable")
+
+        resolver = ManifestTaskClassificationResolver(
+            BrokenAttestor(), clock=lambda: self.now,
+        )
+        with self.assertRaises(TaskPayloadProvenanceError):
+            resolver.resolve(self.task)
 
     def test_mixed_classification_is_most_restrictive(self):
         confidential = replace(

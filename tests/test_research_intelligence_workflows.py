@@ -73,9 +73,10 @@ class _SourcePolicy:
 
 class _ModelProcessingAuthorizer:
     def authorize_model_processing_source(
-        self, context, *, source_id, source_version, scope,
+        self, context, *, source_id, source_version, scope, evidence_ids,
         destination_class, correlation_id,
     ):
+        self.evidence_ids = evidence_ids
         return ModelProcessingSourceAuthorization(
             authorization_ref="transfer:" + source_id,
             authorizer_id="synthetic-transfer-authorizer",
@@ -242,6 +243,7 @@ class ResearchIntelligenceAcceptanceTests(unittest.TestCase):
             correlation_id="model-transfer-1",
         )
         self.assertEqual(decision.disposition, ProviderTransferDisposition.ALLOW)
+        self.assertEqual(self.service.model_processing_source_authorizer.evidence_ids, ("EVD-001",))
         self.assertEqual(self.service.model_processing_source_authorizer.evidence_ids, ("EVD-001",))
         self.assertEqual(
             self.audit.events[-1]["action"],

@@ -10967,3 +10967,14 @@
 - `287fb6fc98f5` docs: record batched D03 evidence provenance and TIA binding
 
 <!-- activity-event:push:287fb6fc98f5e3e53aca7648085b9b07246b5949 -->
+
+## 2026-12-23T17:05:39.856Z — PR #2010 opened: docs: update TIA handover after batched D03 provenance
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 287fb6fc98f5e3e53aca7648085b9b07246b5949
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6007710617:287fb6fc98f5e3e53aca7648085b9b07246b5949 -->

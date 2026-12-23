@@ -11732,3 +11732,11 @@
 - `c5217ed807f8` feat: pass exact execution context to trusted task classification
 
 <!-- activity-event:push:c5217ed807f848c94d1cf700bf3b598cb92a1b06 -->
+
+## 2026-12-23T17:28:25.703Z — Push to refs/heads/feat/foundation-context-for-d03-provenance: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ac23b0e79dd6` test: adapt pre-provider context provider to explicit cleanup contract
+
+<!-- activity-event:push:ac23b0e79dd6109be833b5a228d5e958f89b9357 -->

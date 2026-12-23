@@ -2025,3 +2025,11 @@ Latest verified code baseline remains PR #1932 merge `560e4418d048f5dcf3562367fa
 - PR #2027 is merged as `ba44f01cee86b801a0b32c5df1ec14623319cb31` after exact-head acceptance checks succeeded. Its request-boundary correction does not itself configure production authentication.
 - Owner approved creation/activation of `tia.intake.task.enqueue` and a narrowly scoped grant once the beneficiary is identified. No grant has been created yet because the recipient principal/role and target Business scope have not been established from trusted Foundation records.
 - PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`; W0/W1, DB2-L #1358 and TIA Production #455 remain open/gated.
+
+
+### PR #2028 follow-up — migration registration and host adapter
+
+- Registered Intake signal and transition migrations in the ordered `TIA_BUSINESS_POSTGRES_MIGRATION_PLAN` and included both tables in the TIA business RLS migration/acceptance inventory. Intake tables therefore receive the same default-deny RLS baseline as other business tables; no permissive policies were added.
+- Added `PostgreSQLAuthenticatedIntakeSignalReader` to bridge the authenticated host to the caller-managed signal repository. It exposes scope-only lookup separately from Business-filtered detail read and delegates payload mapping reads to a separate authenticated port.
+- Updated PostgreSQL migration/RLS tests to include the two Intake tables and parent-FK setup for transition-table probes.
+- Exact-head CI must be rechecked after these follow-up commits; PR remains open until PostgreSQL conformance and all enterprise acceptance checks pass.

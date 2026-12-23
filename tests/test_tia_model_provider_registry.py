@@ -34,15 +34,12 @@ from tia.agents.gemini_model_adapter import (
     GEMINI_FREE_MODEL_IDS, GEMINI_INTERACTIONS_API_SURFACE, GEMINI_INTERACTIONS_URL,
 )
 from tia.agents.gemini_provider_registration import build_gemini_interactions_registration
-from tia.agents.task_payload_provenance import (
-    ManifestTaskClassificationResolver,
-    TaskPayloadProvenanceError,
-)
+from tia.agents.task_payload_provenance import TaskPayloadProvenanceError
 from tia.agents.task_payload_provenance_attestor import (
-    D03TaskPayloadProvenanceAttestor,
     TaskPayloadEvidencePlan,
     TaskPayloadFieldPlan,
     TaskPayloadProvenancePlan,
+    build_d03_task_payload_classification_resolver,
 )
 from tia.agents.task_payload_classification import canonical_payload_digest
 
@@ -200,18 +197,20 @@ class TIAProviderRegistryTests(unittest.TestCase):
             def context_for_task(self, received_task):
                 return object()
 
-        class DenyingReadBack:
-            def read_and_verify_evidence_objects(
-                self, requests, *, scope, context, destination_class, correlation_id,
-            ):
+        class DenyingD03ResearchService:
+            def read_model_processing_evidence_object(self, context, **kwargs):
                 raise TaskPayloadProvenanceError("D03 transfer or evidence read-back denied")
 
-        attestor = D03TaskPayloadProvenanceAttestor(
-            PlanProvider(), DenyingReadBack(), ContextProvider(),
+            def read_model_processing_evidence_objects(self, context, **kwargs):
+                raise TaskPayloadProvenanceError("D03 transfer or evidence read-back denied")
+
+        resolver = build_d03_task_payload_classification_resolver(
+            plan_provider=PlanProvider(),
+            context_provider=ContextProvider(),
+            research_application_service=DenyingD03ResearchService(),
             attestor_id="tia-d03-provenance-attestor-v1",
             clock=lambda: now,
         )
-        resolver = ManifestTaskClassificationResolver(attestor, clock=lambda: now)
         registry = ModelProviderAdapterRegistry((ModelAdapterRegistration(
             "provider-a", "1.0.0", self.adapter_a, ("model-a",),
             readiness_check=lambda: True,

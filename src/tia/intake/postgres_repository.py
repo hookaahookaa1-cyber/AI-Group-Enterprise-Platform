@@ -177,9 +177,10 @@ class PostgreSQLIntakeSignalRepository:
                 raise IntakeSignalConcurrencyConflict(signal.signal_id)
             cur.execute(
                 """INSERT INTO tia_intake_signal_transitions
-                   (signal_id, prior_version, next_version, transition_json)
-                   VALUES (%s, %s, %s, %s)""",
-                (intent.signal_id, intent.prior_version, intent.next_version, _dump_intent(intent)),
+                   (signal_id, prior_version, next_version, business_id, transition_json)
+                   VALUES (%s, %s, %s, %s, %s)""",
+                (intent.signal_id, intent.prior_version, intent.next_version,
+                 signal.scope.business_id, _dump_intent(intent)),
             )
         return signal
 

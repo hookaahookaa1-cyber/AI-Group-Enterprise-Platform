@@ -23,6 +23,13 @@ from .models import (
     TIAIntakeSignal,
 )
 from .validation import IntakeReferenceError, validate_intake_signal_references
+from .postgres_repository import (
+    IntakeSignalAlreadyExists,
+    IntakeSignalConcurrencyConflict,
+    IntakeSignalNotFound,
+    PostgreSQLIntakeSignalRepository,
+    POSTGRES_INTAKE_SIGNAL_MIGRATIONS,
+)
 
 __all__ = [
     "BuyerResearchLayer",
@@ -39,6 +46,11 @@ __all__ = [
     "IntakeReviewError",
     "IntakeSignalKind",
     "IntakeSignalStatus",
+    "IntakeSignalAlreadyExists",
+    "IntakeSignalConcurrencyConflict",
+    "IntakeSignalNotFound",
+    "PostgreSQLIntakeSignalRepository",
+    "POSTGRES_INTAKE_SIGNAL_MIGRATIONS",
     "IntakeTransitionError",
     "IntakeTransitionIntent",
     "SignalHypothesis",

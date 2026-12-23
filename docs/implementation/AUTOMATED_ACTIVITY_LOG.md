@@ -12987,3 +12987,11 @@
 - `982a526e3281` feat(tia): register Intake payload mappings in PostgreSQL migration and RLS plan
 
 <!-- activity-event:push:982a526e328109c2299d82e4b9bd74b393b303b3 -->
+
+## 2026-12-23T21:37:39.054Z — Push to refs/heads/feat/tia-postgres-intake-payload-mappings: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `75ebb295108c` fix(tia): match authenticated payload mapping reader protocol
+
+<!-- activity-event:push:75ebb295108c78b6be706a16b96cb8a8b5009741 -->

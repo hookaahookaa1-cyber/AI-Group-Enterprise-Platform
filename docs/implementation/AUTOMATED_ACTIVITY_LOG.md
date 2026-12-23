@@ -10186,3 +10186,11 @@
 - `ea0a7e0acf22` fix: require D03 evidence read-back within manifest validity window
 
 <!-- activity-event:push:ea0a7e0acf2257c897bbeeae6c17026205ba2f27 -->
+
+## 2026-12-23T16:33:23.319Z — Push to refs/heads/fix/tia-provenance-d03-canonical-evidence: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `dbfedd2bfb70` test: reject stale D03 evidence read-back receipts
+
+<!-- activity-event:push:dbfedd2bfb70f5cc6c5eb8f537f211362c9f3859 -->

@@ -12403,3 +12403,14 @@
 - `e1e69257de81` test(tia): enforce request-bound Intake scope authorization
 
 <!-- activity-event:push:e1e69257de81789fd078ed857623bd41dc87d676 -->
+
+## 2026-12-23T21:20:58.578Z — PR #2027 synchronize: fix(tia): revoke authenticated Intake context after enqueue
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: e1e69257de81789fd078ed857623bd41dc87d676
+- Base: main
+- Merged: false
+- Merge commit: 157e9b213c6599f049d5e21fb6501553fe5ab936
+
+<!-- activity-event:pull_request:synchronize:6012505700:e1e69257de81789fd078ed857623bd41dc87d676 -->

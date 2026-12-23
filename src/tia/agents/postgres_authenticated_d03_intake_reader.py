@@ -15,7 +15,7 @@ from tia.requests.models import TradeRequest
 
 from .d03_evidence_readback import D03EvidenceReadBackRequest
 from .task_payload_provenance import UNPAID_EXTERNAL_MODEL_DESTINATION
-from ..research_integration.contracts import ResearchReadOutcome
+from ..research_integration.contracts import ResearchReadOutcome, ResearchReadPage
 from ..research_integration.intake_evidence import (
     IntakeSignalProvenancePacket,
     link_intake_signal_to_d03_evidence,
@@ -69,7 +69,7 @@ class PostgreSQLAuthenticatedD03TaskProvenanceReader:
             raise TypeError("Foundation TrustedRequestContext is required")
 
     @staticmethod
-    def _collect_complete_pages(fetch, *, scope):
+    def _collect_complete_page(fetch, *, scope):
         cursor = None
         query_fingerprint = snapshot_ref = ordering = None
         collected = []
@@ -83,6 +83,8 @@ class PostgreSQLAuthenticatedD03TaskProvenanceReader:
                 query_fingerprint = page.query_fingerprint
                 snapshot_ref = page.snapshot_ref
                 ordering = page.ordering
+                if not snapshot_ref or not ordering:
+                    raise AuthenticatedD03IntakeReaderError("D03 pagination requires a pinned snapshot and deterministic ordering")
             elif (
                 page.query_fingerprint != query_fingerprint
                 or page.snapshot_ref != snapshot_ref
@@ -91,11 +93,24 @@ class PostgreSQLAuthenticatedD03TaskProvenanceReader:
                 raise AuthenticatedD03IntakeReaderError("D03 pagination changed its exact query or snapshot")
             collected.extend(page.items)
             if page.outcome is ResearchReadOutcome.COMPLETE:
-                return tuple(collected)
+                return ResearchReadPage(
+                    outcome=ResearchReadOutcome.COMPLETE,
+                    scope=scope,
+                    query_fingerprint=query_fingerprint,
+                    snapshot_ref=snapshot_ref,
+                    ordering=ordering,
+                    terminal_page=True,
+                    next_cursor=None,
+                    items=tuple(collected),
+                )
             if page.terminal_page or not page.next_cursor:
                 raise AuthenticatedD03IntakeReaderError("D03 evidence collection is incomplete without a continuation")
             cursor = page.next_cursor
         raise AuthenticatedD03IntakeReaderError("D03 evidence collection exceeded the bounded page limit")
+
+    @classmethod
+    def _collect_complete_pages(cls, fetch, *, scope):
+        return cls._collect_complete_page(fetch, scope=scope).items
 
     @staticmethod
     def _correlation(signal_id: str, request_id: str, operation: str) -> str:
@@ -144,7 +159,7 @@ class PostgreSQLAuthenticatedD03TaskProvenanceReader:
         ):
             raise AuthenticatedD03IntakeReaderError("D03 active project does not match the immutable linked project version")
 
-        d03_evidence = self._collect_complete_pages(
+        d03_evidence_page = self._collect_complete_page(
             lambda cursor: self._d03.list_project_evidence(
                 context,
                 scope=signal.scope,
@@ -156,6 +171,7 @@ class PostgreSQLAuthenticatedD03TaskProvenanceReader:
             ),
             scope=signal.scope,
         )
+        d03_evidence = d03_evidence_page.items
         if any(item.project_id != link.project_id or item.scope != signal.scope for item in d03_evidence):
             raise AuthenticatedD03IntakeReaderError("D03 evidence page contains a cross-project or cross-scope record")
 
@@ -171,7 +187,7 @@ class PostgreSQLAuthenticatedD03TaskProvenanceReader:
         packet = link_intake_signal_to_d03_evidence(
             signal,
             tuple(tia_items),
-            self._complete_page(d03_evidence, signal.scope),
+            d03_evidence_page,
             project_id=link.project_id,
             scope=signal.scope,
         )
@@ -179,19 +195,6 @@ class PostgreSQLAuthenticatedD03TaskProvenanceReader:
             raise AuthenticatedD03IntakeReaderError("TIA source evidence is not completely linked to exact D03 project evidence")
         return packet
 
-    @staticmethod
-    def _complete_page(items, scope):
-        from ..research_integration.contracts import ResearchReadPage
-        return ResearchReadPage(
-            outcome=ResearchReadOutcome.COMPLETE,
-            scope=scope,
-            query_fingerprint="authenticated-intake-complete-d03-evidence",
-            snapshot_ref="authenticated-intake-d03-snapshot",
-            ordering="evidence_id ASC",
-            terminal_page=True,
-            next_cursor=None,
-            items=tuple(items),
-        )
 
     def load_current_approved_sources(
         self, context: TrustedRequestContext, packet: IntakeSignalProvenancePacket,

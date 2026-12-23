@@ -31,6 +31,11 @@ from .model_pool import (
     ModelPoolConfig, ModelPoolKey, ModelPoolManager, ModelPoolSnapshot,
     ModelPoolUnavailable, ModelRateLimitError, PooledModelAdapter,
 )
+from .task_payload_intake_planner import (
+    IntakeTaskPayloadFieldMapping,
+    IntakeTaskPayloadPlanError,
+    build_intake_task_payload_provenance_plan,
+)
 from .task_payload_provenance_attestor import (
     D03TaskPayloadProvenanceAttestor,
     TaskPayloadEvidencePlan,

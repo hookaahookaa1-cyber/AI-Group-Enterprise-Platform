@@ -1,6 +1,7 @@
 """Authorized research source governance, evidence capture and report workflows."""
 from __future__ import annotations
 from dataclasses import replace
+from datetime import datetime, timezone
 import hashlib
 import json
 import logging
@@ -319,12 +320,12 @@ class ResearchIntelligenceApplicationService:
             raise ResearchServiceError("D03 evidence object bytes do not match the registered SHA-256 digest")
         verified_at = self.clock()
         try:
-            parsed_time = __import__("datetime").datetime.fromisoformat(
+            parsed_time = datetime.fromisoformat(
                 verified_at.replace("Z", "+00:00")
             )
         except (AttributeError, TypeError, ValueError) as exc:
             raise ResearchServiceError("D03 read-back clock must return a valid UTC timestamp") from exc
-        if parsed_time.tzinfo is None or parsed_time.utcoffset() != __import__("datetime").timezone.utc.utcoffset(parsed_time):
+        if parsed_time.tzinfo is None or parsed_time.utcoffset() != timezone.utc.utcoffset(parsed_time):
             raise ResearchServiceError("D03 read-back clock must return a valid UTC timestamp")
         verification_ref = (
             "d03-evidence-readback:" + evidence.evidence_id + ":" + actual_digest
@@ -336,7 +337,7 @@ class ResearchIntelligenceApplicationService:
             source_id=source.source_id,
             source_record_version=source.version,
             document_ref=evidence.document_ref,
-            content_hash="sha256:" + actual_digest,
+            content_hash=evidence.content_hash,
             size_bytes=len(content),
             scope=scope,
             verifier_id=verifier_id,

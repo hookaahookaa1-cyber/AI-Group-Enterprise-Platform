@@ -10848,3 +10848,11 @@
 - `7280e5068a0e` test: cover batched D03 read-back and shared transfer authorization
 
 <!-- activity-event:push:7280e5068a0eed4cc178671534c3d06a61cfd48b -->
+
+## 2026-12-23T17:02:50.518Z — Push to refs/heads/feat/tia-batched-d03-evidence-provenance: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f110aadb4f8c` test: simplify typed D03 batch request fixture
+
+<!-- activity-event:push:f110aadb4f8c5e8cb2364673320ed0240e11668a -->

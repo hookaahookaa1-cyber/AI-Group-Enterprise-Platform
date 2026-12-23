@@ -1,8 +1,9 @@
-"""Fail-closed host boundary for authenticated TIA Intake task enqueue.
+"""Fail-closed authenticated TIA Intake task enqueue boundary.
 
-This module deliberately defines ports, not an authentication implementation.
-The host obtains its trusted context from the active Foundation-authenticated
-request/session; callers cannot pass or construct that context themselves.
+The request envelope is issued by Foundation's RequestAuthenticationGuard.
+The host binds/revalidates it for the operation and authorizes the exact
+persisted Business scope before loading Intake or D03 detail. It never revokes
+the user's authenticated session at the end of an ordinary request.
 """
 from __future__ import annotations
 
@@ -11,6 +12,8 @@ from datetime import datetime, timezone
 from typing import Protocol
 
 from group_foundation.models import Scope
+from group_foundation.request_boundary import AuthenticatedRequest, RequestAuthenticationGuard
+from group_foundation.trusted_identity import TrustedRequestContext
 from tia.intake.models import TIAIntakeSignal
 from tia.research_integration.contracts import ResearchSourceMetadata
 from tia.research_integration.intake_evidence import IntakeSignalProvenancePacket
@@ -38,37 +41,32 @@ class IntakeTaskSubmission:
                 raise ValueError(f"{name} is required")
 
 
-class FoundationAuthenticatedRequestContext(Protocol):
-    """Opaque context returned only by the trusted Foundation context provider."""
+class AuthenticatedRequestProvider(Protocol):
+    """Transport adapter returning a Foundation-issued request envelope."""
 
-    @property
-    def actor_ref(self) -> str: ...
-
-    @property
-    def scope(self) -> Scope: ...
-
-    @property
-    def expires_at(self) -> datetime: ...
+    def resolve_current_request(self) -> AuthenticatedRequest:
+        """Authenticate/resume the host request; never accept actor or scope claims."""
+        ...
 
 
-class FoundationRequestContextProvider(Protocol):
-    """Resolve the authenticated principal from host-managed request state."""
+class AuthenticatedIntakeScopeReader(Protocol):
+    """Resolve only the persisted scope for a signal selector, not its details."""
 
-    def resolve_current_context(self) -> FoundationAuthenticatedRequestContext:
-        """Return a freshly authenticated context; never accept identity from body."""
+    def resolve_signal_scope(
+        self, context: TrustedRequestContext, signal_id: str,
+    ) -> Scope:
         ...
 
 
 class AuthenticatedIntakeReader(Protocol):
-    """Read persisted Intake signal and field mappings under Foundation context."""
+    """Read persisted Intake signal and field mappings after scope authorization."""
 
     def load_signal(
-        self, context: FoundationAuthenticatedRequestContext, signal_id: str
+        self, context: TrustedRequestContext, signal_id: str,
     ) -> TIAIntakeSignal: ...
 
     def load_payload_field_mappings(
-        self, context: FoundationAuthenticatedRequestContext, signal_id: str,
-        request_id: str,
+        self, context: TrustedRequestContext, signal_id: str, request_id: str,
     ) -> tuple[IntakeTaskPayloadFieldMapping, ...]: ...
 
 
@@ -76,18 +74,15 @@ class AuthenticatedD03TaskProvenanceReader(Protocol):
     """Read exact D03 provenance records and verify evidence bytes under context."""
 
     def load_provenance_packet(
-        self, context: FoundationAuthenticatedRequestContext,
-        signal: TIAIntakeSignal,
+        self, context: TrustedRequestContext, signal: TIAIntakeSignal,
     ) -> IntakeSignalProvenancePacket: ...
 
     def load_current_approved_sources(
-        self, context: FoundationAuthenticatedRequestContext,
-        packet: IntakeSignalProvenancePacket,
+        self, context: TrustedRequestContext, packet: IntakeSignalProvenancePacket,
     ) -> tuple[ResearchSourceMetadata, ...]: ...
 
     def verify_evidence_readback(
-        self, context: FoundationAuthenticatedRequestContext,
-        packet: IntakeSignalProvenancePacket,
+        self, context: TrustedRequestContext, packet: IntakeSignalProvenancePacket,
     ) -> bool:
         """Read exact stored bytes and verify each referenced content hash."""
 
@@ -96,23 +91,25 @@ class AuthenticatedTaskFactory(Protocol):
     """Create a worker-bound task from authenticated request and persisted Intake."""
 
     def build_task(
-        self, context: FoundationAuthenticatedRequestContext,
-        signal: TIAIntakeSignal, request_id: str,
+        self, context: TrustedRequestContext, signal: TIAIntakeSignal, request_id: str,
     ) -> AgentTaskEnvelope: ...
 
 
 @dataclass(frozen=True, slots=True)
 class AuthenticatedIntakeTaskHost:
-    """Orchestrate trusted Intake/D03 reads before atomic PostgreSQL task enqueue.
+    """Authorize exact Business scope, verify provenance, then enqueue atomically.
 
-    Concrete context provider, repositories, task factory and D03 authorizer are
-    host-owned dependencies. This adapter does not manufacture trusted identity
-    or implement those dependencies. Missing/unconfigured dependencies fail
-    closed. The task store and immutable provenance plan store must already be
-    composed over the same caller-owned PostgreSQL connection.
+    The permission is explicit host configuration because this repository does
+    not yet define a dedicated, approved Intake-task-enqueue permission grant.
+    The configured value is checked by Foundation against the exact persisted
+    Business scope; it is not inferred from role IDs or caller-supplied scope.
     """
 
-    context_provider: FoundationRequestContextProvider
+    request_provider: AuthenticatedRequestProvider
+    request_guard: RequestAuthenticationGuard
+    foundation: object
+    scope_reader: AuthenticatedIntakeScopeReader
+    scope_permission: str
     intake_reader: AuthenticatedIntakeReader
     d03_reader: AuthenticatedD03TaskProvenanceReader
     task_factory: AuthenticatedTaskFactory
@@ -121,7 +118,10 @@ class AuthenticatedIntakeTaskHost:
 
     def __post_init__(self) -> None:
         required = (
-            (self.context_provider, "resolve_current_context"),
+            (self.request_provider, "resolve_current_request"),
+            (self.request_guard, "bind"),
+            (self.foundation, "check_scope_access_as"),
+            (self.scope_reader, "resolve_signal_scope"),
             (self.intake_reader, "load_signal"),
             (self.intake_reader, "load_payload_field_mappings"),
             (self.d03_reader, "load_provenance_packet"),
@@ -131,69 +131,104 @@ class AuthenticatedIntakeTaskHost:
         )
         if any(not callable(getattr(owner, method, None)) for owner, method in required):
             raise TypeError("all authenticated Intake host ports must be configured")
+        if not isinstance(self.scope_permission, str) or not self.scope_permission.strip():
+            raise TypeError("an explicit Foundation scope permission is required")
         if not isinstance(self.task_composition, PostgreSQLD03TaskProvenanceComposition):
             raise TypeError("PostgreSQLD03TaskProvenanceComposition is required")
         if self.clock is not None and not callable(self.clock):
             raise TypeError("clock must be callable")
 
     def enqueue(self, submission: IntakeTaskSubmission) -> bool:
-        """Resolve identity internally, re-read exact records, then enqueue atomically."""
+        """Revalidate request, authorize exact scope, then enqueue task + plan."""
         if not isinstance(submission, IntakeTaskSubmission):
             raise TypeError("an IntakeTaskSubmission selector is required")
 
         try:
-            context = self.context_provider.resolve_current_context()
-            now = self.clock() if self.clock is not None else datetime.now(timezone.utc)
-            if context is None or not isinstance(context.actor_ref, str) or not context.actor_ref.strip():
-                raise AuthenticatedIntakeHostError("Foundation did not provide an authenticated actor")
-            if not isinstance(context.scope, Scope):
-                raise AuthenticatedIntakeHostError("Foundation did not provide an exact authorized scope")
-            if (
-                not isinstance(context.expires_at, datetime)
-                or context.expires_at.tzinfo is None
-                or context.expires_at.utcoffset() is None
-                or not isinstance(now, datetime)
-                or now.tzinfo is None
-                or now.utcoffset() is None
-                or not now < context.expires_at
-            ):
-                raise AuthenticatedIntakeHostError("Foundation request context is expired or has invalid time bounds")
+            request = self.request_provider.resolve_current_request()
+            if not isinstance(request, AuthenticatedRequest):
+                raise AuthenticatedIntakeHostError(
+                    "Foundation did not provide an authenticated request envelope"
+                )
 
-            signal = self.intake_reader.load_signal(context, submission.signal_id)
-            if not isinstance(signal, TIAIntakeSignal) or signal.scope != context.scope:
-                raise AuthenticatedIntakeHostError("persisted Intake signal is missing or outside authenticated scope")
-            mappings = self.intake_reader.load_payload_field_mappings(
-                context, submission.signal_id, submission.request_id,
-            )
-            packet = self.d03_reader.load_provenance_packet(context, signal)
-            if (
-                not isinstance(packet, IntakeSignalProvenancePacket)
-                or packet.signal_id != signal.signal_id
-                or not packet.assembled
-                or not packet.project_id
-            ):
-                raise AuthenticatedIntakeHostError("D03 provenance packet is incomplete or mismatched")
-            if self.d03_reader.verify_evidence_readback(context, packet) is not True:
-                raise AuthenticatedIntakeHostError("D03 evidence byte read-back/integrity verification failed")
-            approved_sources = self.d03_reader.load_current_approved_sources(context, packet)
-            task = self.task_factory.build_task(context, signal, submission.request_id)
-            if (
-                not isinstance(task, AgentTaskEnvelope)
-                or task.request_id != submission.request_id
-                or task.scope != context.scope
-            ):
-                raise AuthenticatedIntakeHostError("task factory returned a mismatched or untrusted task envelope")
+            # bind() revalidates the Foundation-issued context/session and binds
+            # correlation for every downstream operation. It does not revoke the
+            # user's long-lived session when the request completes.
+            with self.request_guard.bind(request) as context:
+                if not isinstance(context, TrustedRequestContext):
+                    raise AuthenticatedIntakeHostError(
+                        "Foundation request boundary returned an invalid trusted context"
+                    )
+                now = self.clock() if self.clock is not None else datetime.now(timezone.utc)
+                if (
+                    not isinstance(now, datetime)
+                    or now.tzinfo is None
+                    or now.utcoffset() is None
+                ):
+                    raise AuthenticatedIntakeHostError("host clock returned invalid time bounds")
 
-            # The composition revalidates exact leaf/source/evidence bindings and
-            # atomically writes task + immutable plan on its shared connection.
-            return self.task_composition.enqueue_trusted_intake_task(
-                task=task,
-                signal=signal,
-                provenance_packet=packet,
-                field_mappings=mappings,
-                approved_sources=approved_sources,
-                issued_at=now,
-            )
+                # This first read returns only the persisted scope for the opaque
+                # selector. No signal details, payload mappings or D03 evidence
+                # may be loaded until Foundation accepts this exact scope.
+                exact_scope = self.scope_reader.resolve_signal_scope(
+                    context, submission.signal_id,
+                )
+                if not isinstance(exact_scope, Scope) or not exact_scope.business_id:
+                    raise AuthenticatedIntakeHostError(
+                        "persisted Intake signal has no exact Business scope"
+                    )
+                self.foundation.check_scope_access_as(
+                    context,
+                    permission=self.scope_permission,
+                    scope=exact_scope,
+                )
+
+                signal = self.intake_reader.load_signal(context, submission.signal_id)
+                if not isinstance(signal, TIAIntakeSignal) or signal.scope != exact_scope:
+                    raise AuthenticatedIntakeHostError(
+                        "persisted Intake signal is missing or its scope changed"
+                    )
+                mappings = self.intake_reader.load_payload_field_mappings(
+                    context, submission.signal_id, submission.request_id,
+                )
+                packet = self.d03_reader.load_provenance_packet(context, signal)
+                if (
+                    not isinstance(packet, IntakeSignalProvenancePacket)
+                    or packet.signal_id != signal.signal_id
+                    or not packet.assembled
+                    or not packet.project_id
+                ):
+                    raise AuthenticatedIntakeHostError(
+                        "D03 provenance packet is incomplete or mismatched"
+                    )
+                if self.d03_reader.verify_evidence_readback(context, packet) is not True:
+                    raise AuthenticatedIntakeHostError(
+                        "D03 evidence byte read-back/integrity verification failed"
+                    )
+                approved_sources = self.d03_reader.load_current_approved_sources(
+                    context, packet,
+                )
+                task = self.task_factory.build_task(
+                    context, signal, submission.request_id,
+                )
+                if (
+                    not isinstance(task, AgentTaskEnvelope)
+                    or task.request_id != submission.request_id
+                    or task.scope != exact_scope
+                ):
+                    raise AuthenticatedIntakeHostError(
+                        "task factory returned a mismatched or untrusted task envelope"
+                    )
+
+                # Revalidates exact leaf/source/evidence bindings and atomically
+                # persists task + immutable plan on the shared PostgreSQL connection.
+                return self.task_composition.enqueue_trusted_intake_task(
+                    task=task,
+                    signal=signal,
+                    provenance_packet=packet,
+                    field_mappings=mappings,
+                    approved_sources=approved_sources,
+                    issued_at=now,
+                )
         except AuthenticatedIntakeHostError:
             raise
         except Exception as exc:

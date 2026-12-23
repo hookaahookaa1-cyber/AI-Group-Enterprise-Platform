@@ -1365,3 +1365,15 @@ Statuses unchanged: W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 a
 - No complete trusted manifest attestor, payload-to-evidence builder, concrete production object storage reader or runtime resolver injection yet. Synthetic storage only; no provider call/transfer/deployment.
 - Next: compose trusted D03 manifest attestor and exact per-leaf provenance, then runtime resolver injection with pre-provider denial tests.
 - PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`; W0/W1, DB2-L #1358 and TIA Production #455 remain open/gated.
+
+
+## 37. Batched D03 read-back and TIA receipt binding — PRs #2008/#2009
+
+- PR #2008 merged as `15ccc5fc16e5e3f24bd3fe45c4fd3503dd3d5ef2`; exact validated head `774c8fc6f451aa0c6faf6ad3ba22504278aa8ab0`.
+- PR #2009 merged as `2ebb929b09966b742fe56b1a87144157376c1e04`; exact validated head `43554492a4058bdb4cc47aa65313b2924498fd17`.
+- D03 batch read-back authorizes an exact set of up to 50 evidence IDs/versions under one fresh transfer decision and emits receipts sharing policy/transfer refs. Single-object API delegates to batch API.
+- TIA receipt binds D03 evidence identity/version, source/source-record version, project, document/hash/size/scope, verifier, read-back ref/time and exact policy/transfer refs, purpose and destination. TIA adapter rejects mixed source/project requests and mismatched or incomplete receipts.
+- Exact-head checks passed for both PRs: #2008 Contract Tests + Enterprise Batch + Census x2 + Append Event x2; #2009 TIA Agent Runtime + Enterprise Batch + Census x2 + Append Event x2.
+- Still missing: real production storage reader, trusted task/field-to-evidence plan provider, complete manifest attestor and PostgreSQL runtime resolver injection. No production data read/provider transfer.
+- Next: trusted Intake/D03 manifest attestor and field-coverage proof; then runtime resolver injection with explicit pre-provider denial tests.
+- PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`; W0/W1, DB2-L #1358 and TIA Production #455 remain open/gated.

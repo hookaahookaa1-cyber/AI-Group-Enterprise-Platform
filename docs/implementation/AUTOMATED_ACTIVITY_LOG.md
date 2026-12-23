@@ -10883,3 +10883,11 @@
 - `e7f2a9f70bb2` test: reject mismatched D03 destination at receipt binding boundary
 
 <!-- activity-event:push:e7f2a9f70bb22e3a335f1d0b12c302d832d7d5ca -->
+
+## 2026-12-23T17:03:50.732Z — Push to refs/heads/feat/tia-batched-d03-evidence-provenance: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `43554492a405` test: assert batch D03 request identity forwarding
+
+<!-- activity-event:push:43554492a4058bdb4cc47aa65313b2924498fd17 -->

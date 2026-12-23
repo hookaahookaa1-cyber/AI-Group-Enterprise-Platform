@@ -1984,3 +1984,14 @@ Latest verified code baseline remains PR #1932 merge `560e4418d048f5dcf3562367fa
 - Boundary: pure trusted-plan builder/validator only. It does not create or authenticate the Intake field mapping, fetch the signal/D03 records, or provide a production task-enqueue host. The caller must obtain those inputs through authenticated Intake and D03 application services, then atomically call `PostgreSQLAgentTaskStore.enqueue_with_provenance`. No external model transfer.
 - Next: implement the authenticated Intake orchestration that obtains the explicit field mapping, current D03 evidence page and approved source metadata, invokes this builder, and atomically enqueues task+plan on the same PostgreSQL connection. Add a composed worker test proving denial before provider invocation when any mapping/source/evidence/policy check fails, and positive synthetic conformance when all pass.
 - Full PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`; W0/W1, DB2-L #1358 and TIA Production #455 remain open/gated.
+
+
+## PostgreSQL trusted Intake task enqueue — PR #2024
+
+- PR [#2024](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/2024) merged as `0775947c3c97e4210102d7029427cc4cab041b3a`; exact validated head `cc94b2b8fae84a1a4381a90651f38d1e177a1765`.
+- Added `PostgreSQLD03TaskProvenanceComposition.enqueue_trusted_intake_task`: accepts the exact task, trusted Intake signal, D03 provenance packet, explicit per-leaf mappings and current approved D03 source metadata; invokes the strict plan builder; atomically enqueues task and immutable plan through the exact shared PostgreSQL connection.
+- Deterministic plan identity and bounded lifetime make exact duplicate submission idempotent; immutable plan conflicts protect changed mapping reuse.
+- Exact-head TIA Agent Runtime, PostgreSQL Persistence Conformance (including the new end-to-end task+plan enqueue test), Enterprise Batch Acceptance, both Census checks and both Append Event checks all succeeded.
+- Boundary: this is the trusted Intake-to-PostgreSQL handoff, not an authenticated Intake application/HTTP host. The caller must still fetch signal/mapping/D03 records and approved source metadata through authenticated application services. No actual production task creator/worker factory is configured in the repository.
+- Next: implement the authenticated Intake host adapter and connect its actual task creation path to this method. Then run composed worker tests proving pre-provider denial for stale/missing evidence, wrong scope/source version, policy denial, and expired plans. Maintain fail-closed transfer until the host's Foundation identity/permission and D03 byte-storage dependencies are concretely configured.
+- Full PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`; W0/W1, DB2-L #1358 and TIA Production #455 remain open/gated.

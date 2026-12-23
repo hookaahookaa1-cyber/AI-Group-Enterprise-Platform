@@ -37,6 +37,11 @@ class TaskPayloadProvenanceManifestTests(unittest.TestCase):
             input_payload={"query": "industrial pumps", "country": "EG"},
         )
         self.receipt = D03EvidenceIntegrityReceipt(
+            evidence_id="research-evidence-1",
+            evidence_version=2,
+            project_id="project-1",
+            source_id="source-1",
+            source_version=4,
             document_ref="object://d03/research-evidence-1",
             content_hash="sha256:" + "a" * 64,
             size_bytes=128,
@@ -52,6 +57,7 @@ class TaskPayloadProvenanceManifestTests(unittest.TestCase):
             project_id="project-1",
             source_id="source-1",
             source_version=4,
+            evidence_version=2,
             integrity_receipt=self.receipt,
         )
 

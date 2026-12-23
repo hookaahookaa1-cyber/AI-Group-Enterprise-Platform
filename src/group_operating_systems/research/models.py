@@ -256,6 +256,44 @@ class ResearchEvidence:
 
 
 @dataclass(frozen=True, slots=True)
+class ResearchEvidenceObjectReadReceipt:
+    """D03 receipt for a fresh byte-level read-back of one canonical evidence object."""
+
+    evidence_id: str
+    evidence_version: int
+    project_id: str
+    source_id: str
+    source_record_version: int
+    document_ref: str
+    content_hash: str
+    size_bytes: int
+    scope: Scope
+    verifier_id: str
+    verification_ref: str
+    verified_at: str
+
+    def __post_init__(self):
+        for key in (
+            "evidence_id", "project_id", "source_id", "document_ref",
+            "content_hash", "verifier_id", "verification_ref",
+        ):
+            value = getattr(self, key)
+            if not isinstance(value, str) or not value.strip():
+                raise ValueError(f"{key} is required")
+        for key in ("evidence_version", "source_record_version", "size_bytes"):
+            value = getattr(self, key)
+            if isinstance(value, bool) or not isinstance(value, int) or value < 1:
+                raise ValueError(f"{key} must be a positive integer")
+        if not isinstance(self.scope, Scope):
+            raise ValueError("Exact Foundation scope is required")
+        if not _valid_utc_timestamp(self.verified_at):
+            raise ValueError("verified_at must be a valid UTC timestamp")
+        digest = self.content_hash.removeprefix("sha256:")
+        if len(digest) != 64 or any(char not in "0123456789abcdef" for char in digest):
+            raise ValueError("content_hash must contain a canonical SHA-256 digest")
+
+
+@dataclass(frozen=True, slots=True)
 class ResearchCoverageAssertion:
     """D03-governed, source-version-bound coverage metadata; no evidence bytes."""
 

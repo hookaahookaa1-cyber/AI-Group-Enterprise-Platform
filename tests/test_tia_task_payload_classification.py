@@ -1,5 +1,5 @@
 from datetime import datetime, timedelta, timezone
-from types import SimpleNamespace
+from types import MappingProxyType, SimpleNamespace
 import unittest
 
 from group_foundation.models import Scope
@@ -39,6 +39,30 @@ class TaskPayloadClassificationTests(unittest.TestCase):
 
     def resolver(self, receipt):
         return AttestedTaskClassificationResolver(Attestor(receipt), clock=lambda: self.now)
+
+    def test_canonical_digest_and_leaf_paths_support_immutable_task_payloads(self):
+        immutable = MappingProxyType({
+            "query": "industrial pumps",
+            "filters": (MappingProxyType({"country": "EG"}),),
+        })
+        mutable_equivalent = {
+            "query": "industrial pumps",
+            "filters": [{"country": "EG"}],
+        }
+        self.assertEqual(
+            canonical_payload_digest(immutable),
+            canonical_payload_digest(mutable_equivalent),
+        )
+        self.assertEqual(
+            payload_leaf_paths(immutable),
+            ("/filters/0/country", "/query"),
+        )
+
+    def test_non_string_immutable_mapping_keys_are_rejected(self):
+        with self.assertRaises(TaskPayloadClassificationError):
+            canonical_payload_digest(MappingProxyType({1: "not-json"}))
+        with self.assertRaises(TaskPayloadClassificationError):
+            payload_leaf_paths(MappingProxyType({1: "not-json"}))
 
     def test_exact_complete_public_attestation(self):
         self.assertEqual(self.resolver(self.receipt()).resolve(self.task), DataClassification.PUBLIC)

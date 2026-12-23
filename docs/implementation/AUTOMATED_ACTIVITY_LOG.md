@@ -11775,3 +11775,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:6011452520:78a93451c827c6a7a2298e690bfa98ff786172d8 -->
+
+## 2026-12-23T20:18:45.767Z — Push to refs/heads/feat/foundation-context-for-d03-provenance: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `78a93451c827` test: ensure D03 resolver receives exact worker execution context
+
+<!-- activity-event:push:78a93451c827c6a7a2298e690bfa98ff786172d8 -->

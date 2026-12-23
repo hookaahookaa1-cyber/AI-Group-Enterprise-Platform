@@ -1502,3 +1502,14 @@ Statuses unchanged: W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 a
 - `PostgreSQLAuthenticatedIntakeSignalReader` now rejects a mapping reader on a different connection from the signal repository; tests cover the shared-connection invariant.
 - Exact-head CI is pending. The repository is a persistence adapter, not a public authorization boundary; a trusted application caller must perform Foundation scope authorization before writing mappings.
 - Remaining after this slice: compose a concrete D03 provenance reader around the authorized D03 application service and actual evidence-byte read-back, then integrate with the host and end-to-end worker journey. No live model provider transfer or production activation.
+
+
+## 47. PostgreSQL Intake payload field mappings — PR #2029 (MERGED)
+
+- Merged by squash as `9fcc5e2ba848eea83e1b643f02cc525cf11b1c2c` from final validated head `7ea1d0e3aba6079f4a96365891391f04612aa761`.
+- Persists immutable exact signal/request/payload-path mapping records, checks the persisted parent Business, supports identical retry and rejects changed-content reuse; database trigger blocks UPDATE/DELETE.
+- Registers the migration and table in the ordered PostgreSQL plan and default-deny business RLS inventory. Signal and mapping readers must share the exact same connection.
+- Initial PostgreSQL Conformance failure exposed a stale test inventory count; corrected the inventory to include the new mapping table. All final-head required checks passed: TIA Agent Runtime, Enterprise Batch, PostgreSQL Conformance, two Census and two Append Event checks.
+- Adapter is not a public authorization boundary. It does not establish concrete Foundation request authentication, approved beneficiary/Business permission grant, D03 evidence byte integrity, production task factory, provider transfer or runtime activation.
+- Next: implement an authorized D03 provenance/evidence reader against actual application APIs, including exact source/evidence version/scope and byte read-back integrity; compose it into the authenticated Intake host and prove the complete disposable PostgreSQL request-to-worker path with fail-closed pre-provider behavior.
+- PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`; W0/W1, DB2-L #1358 and TIA Production #455 remain open/gated.

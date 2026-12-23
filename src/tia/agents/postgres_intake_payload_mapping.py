@@ -6,6 +6,7 @@ from datetime import datetime
 from typing import Any
 
 from group_foundation.trusted_identity import TrustedRequestContext
+from ai_group_platform.schema_migrations import SchemaMigration
 
 from .task_payload_intake_planner import IntakeTaskPayloadFieldMapping
 
@@ -101,7 +102,7 @@ class PostgreSQLIntakePayloadMappingRepository:
                     raise IntakePayloadMappingError("immutable payload mapping identity conflicts with stored content")
         return mappings
 
-    def load_for_request(
+    def load_payload_field_mappings(
         self, context: TrustedRequestContext, *, signal_id: str, request_id: str,
     ) -> tuple[IntakeTaskPayloadFieldMapping, ...]:
         """Read mappings only through the exact persisted parent Business."""
@@ -139,7 +140,7 @@ class PostgreSQLIntakePayloadMappingRepository:
 
 
 POSTGRES_INTAKE_PAYLOAD_MAPPING_MIGRATIONS = (
-    __import__("ai_group_platform.schema_migrations", fromlist=["SchemaMigration"]).SchemaMigration(
+    SchemaMigration(
         version=1,
         name="create_tia_intake_payload_field_mappings",
         statements=(

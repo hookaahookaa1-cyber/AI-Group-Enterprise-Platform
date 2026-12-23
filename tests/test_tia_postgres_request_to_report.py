@@ -240,10 +240,21 @@ class TIARequestToReportPostgreSQLVerticalSliceTests(unittest.TestCase):
             request.request_id, business_id=scope.business_id,
         )
         self.assertEqual(persisted_assessment, operational_run.record)
-        persisted_input_refs = {item.source_reference for item in persisted_assessment.inputs}
-        self.assertTrue({
-            "SYNTHETIC-RULE-REF", "SYNTHETIC-TARIFF-REF", "SYNTHETIC-TAX-REF",
-        }.issubset(persisted_input_refs))
+        persisted_input_values = {
+            item.key: item.value for item in persisted_assessment.inputs
+        }
+        self.assertEqual(
+            persisted_input_values["official_rule_evidence_ref"],
+            "SYNTHETIC-RULE-REF",
+        )
+        self.assertEqual(
+            persisted_input_values["official_tariff_evidence_ref"],
+            "SYNTHETIC-TARIFF-REF",
+        )
+        self.assertEqual(
+            persisted_input_values["official_tax_evidence_ref"],
+            "SYNTHETIC-TAX-REF",
+        )
 
         report = app.reporting.generate(
             request_id=request.request_id, business_id=scope.business_id,

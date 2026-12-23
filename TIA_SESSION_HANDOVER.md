@@ -2054,3 +2054,14 @@ Latest verified code baseline remains PR #1932 merge `560e4418d048f5dcf3562367fa
 - `PostgreSQLAuthenticatedIntakeSignalReader` now rejects a mapping reader on a different connection from the signal repository; tests cover the shared-connection invariant.
 - Exact-head CI is pending. The repository is a persistence adapter, not a public authorization boundary; a trusted application caller must perform Foundation scope authorization before writing mappings.
 - Remaining after this slice: compose a concrete D03 provenance reader around the authorized D03 application service and actual evidence-byte read-back, then integrate with the host and end-to-end worker journey. No live model provider transfer or production activation.
+
+
+### PR #2029 — PostgreSQL Intake payload field mappings (MERGED)
+- Merged by squash as `9fcc5e2ba848eea83e1b643f02cc525cf11b1c2c`; final validated PR head was `7ea1d0e3aba6079f4a96365891391f04612aa761`.
+- Adds `PostgreSQLIntakePayloadMappingRepository` for immutable exact signal/request/payload-path mappings, typed persistence, same-content idempotency, changed-content conflict detection, exact persisted Business-parent check, and database UPDATE/DELETE rejection.
+- Registers the migration in the ordered TIA PostgreSQL plan and the default-deny business RLS baseline. The authenticated Intake reader enforces exact connection identity between signal and mapping readers.
+- Initial PostgreSQL Conformance failure was a stale migration RLS inventory expectation (16 actual vs 17 expected); the test inventory was corrected to include `tia_intake_payload_field_mappings`.
+- Exact final-head checks all succeeded: TIA Agent Runtime, Enterprise Batch Tests, PostgreSQL Conformance, both Census checks, and both Append Event checks. PR mergeability was true before squash merge.
+- This remains a persistence adapter, not an authorization boundary. No concrete production Foundation request provider, beneficiary/Business permission grant, D03 evidence byte reader/verifier, production task factory, live provider transfer, or runtime activation is claimed.
+- Next implementation slice: inspect the actual D03 application/evidence APIs, build a Foundation-authorized D03 provenance reader with exact source/evidence version and scope checks plus byte read-back/integrity verification, then compose it into `AuthenticatedIntakeTaskHost` and add the full disposable PostgreSQL Intake-to-worker fail-closed journey.
+- PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`; W0/W1, DB2-L #1358 and TIA Production #455 remain open/gated.

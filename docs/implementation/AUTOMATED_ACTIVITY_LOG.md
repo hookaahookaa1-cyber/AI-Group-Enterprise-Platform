@@ -10473,3 +10473,11 @@
 - `aa4d4d9243e9` feat: bind TIA D03 integrity receipts to exact evidence record versions
 
 <!-- activity-event:push:aa4d4d9243e955bc86259ae677954e00cdc7b0d2 -->
+
+## 2026-12-23T16:55:07.625Z — Push to refs/heads/feat/tia-d03-evidence-readback-adapter: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `6af81468208d` test: require exact D03 evidence identity in integrity receipts
+
+<!-- activity-event:push:6af81468208d55ca5c539a8b52cd6c112c18a823 -->

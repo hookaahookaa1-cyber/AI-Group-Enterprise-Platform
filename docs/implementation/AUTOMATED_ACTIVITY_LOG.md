@@ -9296,3 +9296,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:51236157017:1:success -->
+
+## 2026-12-23T03:56:05.817Z — Push to refs/heads/test/tia-postgres-seven-operational-analyses: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f32a70e509f3` test(tia): assert provenance on persisted operational assessment
+
+<!-- activity-event:push:f32a70e509f3876fc718e7f6e06e4cf7ce8e853d -->

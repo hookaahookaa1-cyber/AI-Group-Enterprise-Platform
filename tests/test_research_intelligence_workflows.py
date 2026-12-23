@@ -1,5 +1,6 @@
 """Prepared final-batch acceptance tests for D03 research and intelligence."""
 import sqlite3
+import hashlib
 import unittest
 from decimal import Decimal
 from group_foundation.models import Scope
@@ -100,8 +101,18 @@ class _Capture:
 
 
 class _DocumentStorage:
+    verifier_id = "synthetic-d03-document-storage-reader"
+
+    def __init__(self):
+        self.payload = b"synthetic canonical D03 evidence object bytes"
+
     def verify_evidence_object(self,ref,*,content_hash,scope):
         return ref.startswith("object://verified/") and len(content_hash)>=32
+
+    def read_evidence_object(self,ref,*,scope):
+        if not ref.startswith("object://verified/") or not isinstance(scope,Scope):
+            raise ValueError("exact D03 object and scope required")
+        return self.payload
 
 
 class _Qualified:
@@ -169,7 +180,7 @@ class ResearchIntelligenceAcceptanceTests(unittest.TestCase):
         evidence=ResearchEvidence("EVD-001","PROJ-001","SRC-001",self.scope,
             "https://registry.example.invalid/entity/001","Official registry",
             "Published company record","2026-10-01","2026-11-28T10:00:00Z",
-            "object://verified/evidence/001","a"*64,"registry-2026-10",
+            "object://verified/evidence/001",hashlib.sha256(self.service.document_storage_verifier.payload).hexdigest(),"registry-2026-10",
             "manual_reference_capture","EMP-RESEARCHER")
         self.service.capture_evidence(_actor("EMP-RESEARCHER","p-research"),evidence,correlation_id="r6")
         self.service.verify_evidence(_actor("EMP-REVIEWER","p-reviewer"),"EVD-001",correlation_id="r7")
@@ -249,6 +260,64 @@ class ResearchIntelligenceAcceptanceTests(unittest.TestCase):
             self.audit.events[-1]["action"],
             "research.source.model_processing_transfer.authorized",
         )
+
+    def test_model_processing_evidence_readback_hashes_actual_d03_bytes(self):
+        self.prepare_report()
+        self.service.model_processing_transfer_permission_ref = "p.model_processing_transfer"
+        self.service.model_processing_source_authorizer = _ModelProcessingAuthorizer()
+        source = self.repo.get("source", "SRC-001")
+        receipt = self.service.read_model_processing_evidence_object(
+            _actor("EMP-STRATEGY", "p-strategy"),
+            evidence_id="EVD-001", source_id="SRC-001",
+            source_version=source.version, project_id="PROJ-001",
+            scope=self.scope,
+            destination_class=UNPAID_EXTERNAL_MODEL_DESTINATION,
+            correlation_id="model-evidence-readback-1",
+        )
+        self.assertEqual(receipt.evidence_id, "EVD-001")
+        self.assertEqual(receipt.project_id, "PROJ-001")
+        self.assertEqual(receipt.source_record_version, source.version)
+        self.assertEqual(receipt.size_bytes, len(self.service.document_storage_verifier.payload))
+        self.assertEqual(
+            receipt.content_hash,
+            hashlib.sha256(self.service.document_storage_verifier.payload).hexdigest(),
+        )
+        self.assertEqual(
+            self.audit.events[-1]["action"],
+            "research.evidence.object.read_back_verified",
+        )
+
+    def test_model_processing_evidence_readback_rejects_changed_bytes(self):
+        self.prepare_report()
+        self.service.model_processing_transfer_permission_ref = "p.model_processing_transfer"
+        self.service.model_processing_source_authorizer = _ModelProcessingAuthorizer()
+        self.service.document_storage_verifier.payload = b"changed bytes do not match D03 evidence hash"
+        source = self.repo.get("source", "SRC-001")
+        with self.assertRaises(ResearchServiceError):
+            self.service.read_model_processing_evidence_object(
+                _actor("EMP-STRATEGY", "p-strategy"),
+                evidence_id="EVD-001", source_id="SRC-001",
+                source_version=source.version, project_id="PROJ-001",
+                scope=self.scope,
+                destination_class=UNPAID_EXTERNAL_MODEL_DESTINATION,
+                correlation_id="model-evidence-readback-mismatch",
+            )
+
+    def test_model_processing_evidence_readback_fails_closed_without_byte_reader(self):
+        self.prepare_report()
+        self.service.model_processing_transfer_permission_ref = "p.model_processing_transfer"
+        self.service.model_processing_source_authorizer = _ModelProcessingAuthorizer()
+        self.service.document_storage_verifier = object()
+        source = self.repo.get("source", "SRC-001")
+        with self.assertRaises(ResearchServiceError):
+            self.service.read_model_processing_evidence_object(
+                _actor("EMP-STRATEGY", "p-strategy"),
+                evidence_id="EVD-001", source_id="SRC-001",
+                source_version=source.version, project_id="PROJ-001",
+                scope=self.scope,
+                destination_class=UNPAID_EXTERNAL_MODEL_DESTINATION,
+                correlation_id="model-evidence-readback-no-reader",
+            )
 
     def test_model_processing_transfer_fails_closed_without_dedicated_authorizer(self):
         self.prepare_report()

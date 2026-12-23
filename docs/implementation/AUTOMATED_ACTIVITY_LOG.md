@@ -10040,3 +10040,11 @@
 - Merge commit: df77b9cdc8277dec426a051a6b247dfd0698c07c
 
 <!-- activity-event:pull_request:closed:6006976922:44d59681b1dc5602e7c3f72907a79377765fd011 -->
+
+## 2026-12-23T16:30:34.189Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `df77b9cdc827` feat: add exact per-field TIA intake provenance manifest (#2000)
+
+<!-- activity-event:push:df77b9cdc8277dec426a051a6b247dfd0698c07c -->

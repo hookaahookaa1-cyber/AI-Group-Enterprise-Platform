@@ -256,32 +256,12 @@ class ResearchIntelligenceApplicationService:
         )
         return authorization
 
-    def read_model_processing_evidence_object(
-        self, context, *, evidence_id, evidence_version, source_id, source_version,
-        project_id, scope, destination_class, correlation_id,
+    def _read_authorized_model_processing_evidence_object(
+        self, context, authorization, *, evidence_id, evidence_version,
+        source_id, source_version, project_id, scope, destination_class,
+        correlation_id,
     ):
-        """Re-read one verified D03 evidence object after fresh transfer authorization.
-
-        The storage verifier must expose read_evidence_object(document_ref, scope=...)
-        and verifier_id. A legacy Boolean verify_evidence_object result is not a
-        substitute for reading and hashing the actual bytes.
-        """
-        if (
-            not isinstance(evidence_id, str) or not evidence_id.strip()
-            or not isinstance(project_id, str) or not project_id.strip()
-            or isinstance(evidence_version, bool) or not isinstance(evidence_version, int)
-            or evidence_version < 1
-        ):
-            raise ResearchServiceError("Exact D03 evidence identity, version and project are required")
-        authorization = self.authorize_model_processing_transfer(
-            context,
-            source_id=source_id,
-            source_version=source_version,
-            scope=scope,
-            evidence_ids=(evidence_id,),
-            destination_class=destination_class,
-            correlation_id=correlation_id,
-        )
+        """Read one exact evidence object under an already-issued batch decision."""
         try:
             evidence = self.repository.get("evidence", evidence_id)
             project = self.repository.get("project", project_id)
@@ -323,16 +303,12 @@ class ResearchIntelligenceApplicationService:
             raise ResearchServiceError("D03 evidence object bytes do not match the registered SHA-256 digest")
         verified_at = self.clock()
         try:
-            parsed_time = datetime.fromisoformat(
-                verified_at.replace("Z", "+00:00")
-            )
+            parsed_time = datetime.fromisoformat(verified_at.replace("Z", "+00:00"))
         except (AttributeError, TypeError, ValueError) as exc:
             raise ResearchServiceError("D03 read-back clock must return a valid UTC timestamp") from exc
         if parsed_time.tzinfo is None or parsed_time.utcoffset() != timezone.utc.utcoffset(parsed_time):
             raise ResearchServiceError("D03 read-back clock must return a valid UTC timestamp")
-        verification_ref = (
-            "d03-evidence-readback:" + evidence.evidence_id + ":" + actual_digest
-        )
+        verification_ref = "d03-evidence-readback:" + evidence.evidence_id + ":" + actual_digest
         receipt = ResearchEvidenceObjectReadReceipt(
             evidence_id=evidence.evidence_id,
             evidence_version=evidence.version,
@@ -345,11 +321,16 @@ class ResearchIntelligenceApplicationService:
             scope=scope,
             verifier_id=verifier_id,
             verification_ref=verification_ref,
+            policy_verification_ref=authorization.policy_verification_ref,
+            transfer_authorization_ref=authorization.authorization_ref,
+            purpose=MODEL_PROCESSING_PURPOSE,
+            destination_class=destination_class,
             verified_at=verified_at,
         )
+        trusted = self._trusted(context)
         self.audit_sink.record_research_event(
-            principal_id=self._trusted(context).principal.principal_id,
-            employee_id=self._trusted(context).principal.employee_id,
+            principal_id=trusted.principal.principal_id,
+            employee_id=trusted.principal.employee_id,
             scope=scope,
             record_type="evidence_object_read_back",
             record_id=verification_ref,
@@ -357,9 +338,69 @@ class ResearchIntelligenceApplicationService:
             version=evidence.version,
             action="research.evidence.object.read_back_verified",
             purpose=MODEL_PROCESSING_PURPOSE,
+            transfer_authorization_ref=authorization.authorization_ref,
             correlation_id=correlation_id,
         )
         return receipt
+
+    def read_model_processing_evidence_objects(
+        self, context, *, evidence_ids, evidence_versions, source_id,
+        source_version, project_id, scope, destination_class, correlation_id,
+    ):
+        """Read a bounded exact evidence set under one D03 transfer decision."""
+        if (
+            not isinstance(evidence_ids, tuple) or not evidence_ids
+            or any(not isinstance(item, str) or not item.strip() for item in evidence_ids)
+            or len(set(evidence_ids)) != len(evidence_ids)
+            or not isinstance(evidence_versions, tuple)
+            or len(evidence_versions) != len(evidence_ids)
+            or any(isinstance(item, bool) or not isinstance(item, int) or item < 1
+                   for item in evidence_versions)
+            or len(evidence_ids) > 50
+            or not isinstance(project_id, str) or not project_id.strip()
+        ):
+            raise ResearchServiceError("Exact bounded D03 evidence identities and versions are required")
+        authorization = self.authorize_model_processing_transfer(
+            context,
+            source_id=source_id,
+            source_version=source_version,
+            scope=scope,
+            evidence_ids=evidence_ids,
+            destination_class=destination_class,
+            correlation_id=correlation_id,
+        )
+        receipts = tuple(
+            self._read_authorized_model_processing_evidence_object(
+                context, authorization,
+                evidence_id=evidence_id,
+                evidence_version=evidence_version,
+                source_id=source_id,
+                source_version=source_version,
+                project_id=project_id,
+                scope=scope,
+                destination_class=destination_class,
+                correlation_id=correlation_id,
+            )
+            for evidence_id, evidence_version in zip(evidence_ids, evidence_versions)
+        )
+        return receipts
+
+    def read_model_processing_evidence_object(
+        self, context, *, evidence_id, evidence_version, source_id, source_version,
+        project_id, scope, destination_class, correlation_id,
+    ):
+        """Read one evidence object through the same one-decision batch contract."""
+        return self.read_model_processing_evidence_objects(
+            context,
+            evidence_ids=(evidence_id,),
+            evidence_versions=(evidence_version,),
+            source_id=source_id,
+            source_version=source_version,
+            project_id=project_id,
+            scope=scope,
+            destination_class=destination_class,
+            correlation_id=correlation_id,
+        )[0]
 
     def create_source_draft(self,context,source:ResearchSource,*,correlation_id):
         trusted=self._trusted(context); self._authorize(trusted,"source.create",source.scope)

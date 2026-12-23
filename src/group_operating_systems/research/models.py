@@ -270,12 +270,18 @@ class ResearchEvidenceObjectReadReceipt:
     scope: Scope
     verifier_id: str
     verification_ref: str
+    policy_verification_ref: str
+    transfer_authorization_ref: str
+    purpose: str
+    destination_class: str
     verified_at: str
 
     def __post_init__(self):
         for key in (
             "evidence_id", "project_id", "source_id", "document_ref",
             "content_hash", "verifier_id", "verification_ref",
+            "policy_verification_ref", "transfer_authorization_ref",
+            "purpose", "destination_class",
         ):
             value = getattr(self, key)
             if not isinstance(value, str) or not value.strip():

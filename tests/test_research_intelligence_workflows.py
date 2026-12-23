@@ -280,7 +280,7 @@ class ResearchIntelligenceAcceptanceTests(unittest.TestCase):
         self.assertEqual(receipt.size_bytes, len(self.service.document_storage_verifier.payload))
         self.assertEqual(
             receipt.content_hash,
-            "sha256:" + hashlib.sha256(self.service.document_storage_verifier.payload).hexdigest(),
+            hashlib.sha256(self.service.document_storage_verifier.payload).hexdigest(),
         )
         self.assertEqual(
             self.audit.events[-1]["action"],

@@ -11387,3 +11387,11 @@
 - `92844ebf819a` feat: atomically enqueue task with its immutable provenance plan
 
 <!-- activity-event:push:92844ebf819ac2c7e3dc425416567f299d582745 -->
+
+## 2026-12-23T17:18:23.771Z — Push to refs/heads/feat/postgres-tia-task-provenance-plan-store: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `04878c526a2b` fix: bound provenance plan reads to caller transaction scope
+
+<!-- activity-event:push:04878c526a2b1d64486b77f3d06450c9e92ae866 -->

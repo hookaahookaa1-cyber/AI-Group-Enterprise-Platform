@@ -13162,3 +13162,11 @@
 - `98cbe20ff9e4` test(tia): reject malformed persisted intake evidence arrays
 
 <!-- activity-event:push:98cbe20ff9e44734d8fec334c00827549adb4827 -->
+
+## 2026-12-23T21:58:04.275Z — Push to refs/heads/fix/tia-intake-mapping-json-decoding: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `2854cceccdfe` fix(tia): validate persisted intake evidence reference arrays
+
+<!-- activity-event:push:2854cceccdfe26afd15d4008d6d622c4ee4035a4 -->

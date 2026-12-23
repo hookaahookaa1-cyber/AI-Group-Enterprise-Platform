@@ -4,6 +4,8 @@ import json
 import unittest
 
 from tia.agents.model_routing import DataClassification
+from tia.agents.authenticated_intake_task_host import PostgreSQLAuthenticatedIntakeSignalReader
+from tia.intake.postgres_repository import PostgreSQLIntakeSignalRepository
 from tia.agents.postgres_intake_payload_mapping import (
     IntakePayloadMappingError,
     PostgreSQLIntakePayloadMappingRepository,
@@ -77,6 +79,15 @@ def _context():
     )
 
 
+
+class _MappingReader:
+    def __init__(self, connection):
+        self.connection = connection
+
+    def load_payload_field_mappings(self, context, signal_id, request_id):
+        return ()
+
+
 class PostgreSQLIntakePayloadMappingTests(unittest.TestCase):
     def test_save_uses_exact_parent_business_and_caller_connection(self):
         connection = _Connection()
@@ -103,6 +114,21 @@ class PostgreSQLIntakePayloadMappingTests(unittest.TestCase):
         repository = PostgreSQLIntakePayloadMappingRepository(_Connection())
         with self.assertRaises(TypeError):
             repository.load_payload_field_mappings(object(), "SIG-1", "REQ-1")
+
+    def test_authenticated_signal_reader_rejects_split_mapping_connection(self):
+        signal_connection = _Connection()
+        mapping_connection = _Connection()
+        repository = PostgreSQLIntakeSignalRepository(signal_connection)
+        with self.assertRaises(ValueError):
+            PostgreSQLAuthenticatedIntakeSignalReader(
+                repository=repository,
+                mapping_reader=_MappingReader(mapping_connection),
+            )
+        reader = PostgreSQLAuthenticatedIntakeSignalReader(
+            repository=repository,
+            mapping_reader=_MappingReader(signal_connection),
+        )
+        self.assertIs(reader.connection, signal_connection)
 
     def test_mapping_identity_is_unique_and_migration_is_append_only(self):
         migration = POSTGRES_INTAKE_PAYLOAD_MAPPING_MIGRATIONS[0]

@@ -48,6 +48,10 @@ class TaskPayloadProvenanceManifestTests(unittest.TestCase):
             scope=self.task.scope,
             storage_verifier_id="d03-document-storage-verifier",
             verification_ref="d03-integrity-verification-1",
+            policy_verification_ref="d03-policy-verification-1",
+            transfer_authorization_ref="d03-transfer-authorization-1",
+            purpose="model_processing",
+            destination_class="unpaid_external_model",
             verified_at=self.now - timedelta(seconds=30),
         )
         self.evidence = TaskPayloadEvidenceBinding(

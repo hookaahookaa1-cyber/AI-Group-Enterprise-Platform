@@ -160,15 +160,11 @@ class TIABusinessPostgresMigrationTests(unittest.TestCase):
             if not columns:
                 raise AssertionError(f"No required columns discovered for {table}")
             if table == "tia_intake_signal_transitions":
-                # Satisfy the transition's parent FK for the table-owner seed.
-                signal_id = values[columns.index("signal_id")]
-                with connection.cursor() as cur:
-                    cur.execute(
-                        "INSERT INTO tia_intake_signals "
-                        "(signal_id, group_id, company_id, business_id, status, version, record_json) "
-                        "VALUES (%s, %s, NULL, %s, %s, 1, '{}')",
-                        (signal_id, "GRP-RLS-PROBE", "BUS-RLS-PROBE", "received"),
-                    )
+                # Reuse the single owner-seeded Intake signal as the FK parent;
+                # do not create an extra parent row that would skew row-count checks.
+                values[columns.index("signal_id")] = (
+                    "RLS-tia_intake_signals-signal_id-OWNER"
+                )
 
             statement = sql.SQL("INSERT INTO {} ({}) VALUES ({})").format(
                 sql.Identifier(table),

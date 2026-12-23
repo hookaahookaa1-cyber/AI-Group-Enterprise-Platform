@@ -9823,3 +9823,14 @@
 - `0859dce013c3` test: accept and assert exact evidence ids in D03 authorizer
 
 <!-- activity-event:push:0859dce013c30fe8d7bea12280c7504e31497b43 -->
+
+## 2026-12-23T16:25:36.569Z — PR #1998 synchronize: feat(research): issue model transfer decisions from verified D03 evidence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 0859dce013c30fe8d7bea12280c7504e31497b43
+- Base: main
+- Merged: false
+- Merge commit: 8c668c36db0330e120fd778eb5cb56326a3cc851
+
+<!-- activity-event:pull_request:synchronize:6005954211:0859dce013c30fe8d7bea12280c7504e31497b43 -->

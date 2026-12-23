@@ -10300,3 +10300,14 @@
 - `c2296513fe2c` docs: align TIA provenance handover with canonical D03 evidence (#2003)
 
 <!-- activity-event:push:c2296513fe2c6c742d7a243aa40a39f6ab0ed9d9 -->
+
+## 2026-12-23T16:50:17.097Z — PR #2003 closed: docs: align TIA provenance handover with canonical D03 evidence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 0a55a91b083fdc130eb02fd4114c1a15d17b5ca4
+- Base: main
+- Merged: true
+- Merge commit: c2296513fe2c6c742d7a243aa40a39f6ab0ed9d9
+
+<!-- activity-event:pull_request:closed:6007092010:0a55a91b083fdc130eb02fd4114c1a15d17b5ca4 -->

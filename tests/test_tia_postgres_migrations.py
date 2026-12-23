@@ -76,6 +76,7 @@ class TIABusinessPostgresMigrationTests(unittest.TestCase):
                         "tia_verification_checks",
                         "tia_intake_signals",
                         "tia_intake_signal_transitions",
+                        "tia_intake_payload_field_mappings",
                         "ai_group_schema_migrations",
                     ],
                 ),

@@ -11892,3 +11892,11 @@
 - `2587b1d180c5` feat: bind D03 provenance attestation to authenticated worker context (#2020)
 
 <!-- activity-event:push:2587b1d180c5486b8fce6b78c0618484917e6b0d -->
+
+## 2026-12-23T20:22:17.575Z — Git ref create: branch docs/tia-handover-foundation-d03-context
+
+- Actor: hookaahookaa1-cyber
+- Event: create
+- Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
+
+<!-- activity-event:create:branch:docs/tia-handover-foundation-d03-context:2587b1d180c5486b8fce6b78c0618484917e6b0d -->

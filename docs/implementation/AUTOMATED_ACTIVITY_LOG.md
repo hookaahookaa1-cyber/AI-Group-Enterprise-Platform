@@ -13019,3 +13019,11 @@
 - `7ca5c07d73d4` test(tia): cover PostgreSQL Intake payload mapping persistence
 
 <!-- activity-event:push:7ca5c07d73d40167166410b50ffcc95dbe66222a -->
+
+## 2026-12-23T21:38:13.432Z — Push to refs/heads/feat/tia-postgres-intake-payload-mappings: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `7c0b81feb2bc` feat(tia): export PostgreSQL Intake payload mapping adapter
+
+<!-- activity-event:push:7c0b81feb2bcc90a7994647ae449dbbc0c7c66f7 -->

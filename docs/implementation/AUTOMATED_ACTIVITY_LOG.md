@@ -10254,3 +10254,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:docs/tia-handover-d03-evidence-correction:361e15bc5473dde6e8f7df85cbbb461c8712b2e3 -->
+
+## 2026-12-23T16:34:53.078Z — Push to refs/heads/docs/tia-handover-d03-evidence-correction: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `895e6dcbfd12` docs: correct TIA evidence provenance to canonical D03 storage
+
+<!-- activity-event:push:895e6dcbfd12de2953ed4a3c2af073f37acacda3 -->

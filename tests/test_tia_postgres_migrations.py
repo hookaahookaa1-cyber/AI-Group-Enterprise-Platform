@@ -80,7 +80,7 @@ class TIABusinessPostgresMigrationTests(unittest.TestCase):
                     ],
                 ),
             )
-            self.assertEqual(cur.fetchone()[0], 16)
+            self.assertEqual(cur.fetchone()[0], 17)
             cur.execute(
                 """
                 SELECT to_regclass(%s), to_regclass(%s)

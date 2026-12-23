@@ -2004,3 +2004,13 @@ Latest verified code baseline remains PR #1932 merge `560e4418d048f5dcf3562367fa
 - Exact PR-head checks all succeeded: TIA Agent Runtime, Enterprise Batch Tests, Census x2 and Append Event x2.
 - Follow-up hardening identified and is being implemented separately: require explicit context revocation in a `finally` path and test that failed validation still closes the short-lived authenticated context.
 - Full PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`; W0/W1, DB2-L #1358 and TIA Production #455 remain open/gated.
+
+## Authenticated Intake request-boundary correction — PR #2027
+
+- PR #2027 no longer implements session revocation. The original close_context proposal was rejected after checking the real Foundation boundary: human request sessions are long-lived authenticated sessions and must not be revoked after each enqueue.
+- Replaced the fictional actor_ref / Scope / datetime-expiry context with Foundation's actual AuthenticatedRequest, TrustedRequestContext and RequestAuthenticationGuard.bind() contract. Binding revalidates the request/session and binds correlation; it does not revoke the session.
+- Added a minimal scope-resolution port that returns only the persisted scope for the caller's signal selector. The host calls FoundationApplication.check_scope_access_as() against that exact scope before loading Intake details, mappings or D03 evidence.
+- The required scope permission is explicit host configuration (scope_permission). No dedicated approved tia.intake.task.enqueue permission grant or production host configuration is claimed to exist. Until the exact permission is registered/granted and the concrete authenticated request provider, persisted Intake scope reader, D03 object reader/verifier and task factory are composed, this remains a fail-closed host contract.
+- Tests now assert expired/revoked request rejection before scope lookup, exact Foundation scope authorization before detail reads, and absence of per-request session revocation.
+- Validation is pending exact-head CI. Do not merge until TIA Agent Runtime and Final Enterprise Batch Acceptance pass on the final head.
+- PostgreSQL Agent Runtime remains NON_ACTIVATABLE; W0/W1, DB2-L #1358 and TIA Production #455 remain open/gated.

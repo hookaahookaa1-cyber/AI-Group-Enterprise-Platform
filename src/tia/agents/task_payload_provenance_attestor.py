@@ -27,6 +27,7 @@ from .task_payload_provenance import (
     TaskPayloadFieldBinding,
     TaskPayloadProvenanceError,
     TaskPayloadProvenanceManifest,
+    ManifestTaskClassificationResolver,
     validate_task_payload_provenance,
 )
 
@@ -288,3 +289,31 @@ class D03TaskPayloadProvenanceAttestor:
             raise TaskPayloadProvenanceError(
                 "trusted Intake/D03 provenance attestation could not be established"
             ) from exc
+
+
+def build_d03_task_payload_classification_resolver(
+    *,
+    plan_provider: TaskPayloadProvenancePlanProvider,
+    context_provider: TaskTrustedContextProvider,
+    research_application_service: object,
+    attestor_id: str,
+    clock: Callable[[], datetime] | None = None,
+    maximum_manifest_lifetime: timedelta = timedelta(minutes=5),
+) -> ManifestTaskClassificationResolver:
+    """Compose the provider-neutral D03/Intake resolver for RoutedLLMRoleExecutor.
+
+    The host must supply trusted Intake plan and Foundation context providers.
+    The D03 application service must itself be configured with an approved
+    byte-level storage reader. Missing dependencies fail at construction or
+    fail closed during task resolution.
+    """
+    readback = D03ResearchEvidenceReadBackAdapter(research_application_service)
+    attestor = D03TaskPayloadProvenanceAttestor(
+        plan_provider,
+        readback,
+        context_provider,
+        attestor_id=attestor_id,
+        clock=clock,
+        maximum_manifest_lifetime=maximum_manifest_lifetime,
+    )
+    return ManifestTaskClassificationResolver(attestor, clock=clock)

@@ -92,6 +92,7 @@ from .tool_broker import (
 )
 from .foundation_authorizer import (
     FoundationProviderUsageOverrunAuthorizer, FoundationTIAIncidentProjectionInvoker,
+    FoundationTaskTrustedContextProvider,
 )
 from .runtime import TIAAgentRuntime, build_tia_agent_runtime, build_sqlite_tia_usage_overrun_service
 from .usage_overrun import (
@@ -106,6 +107,7 @@ from .execution import (
 __all__ = [
     "AgentRoleSpec", "RoleCatalog", "SkillSpec", "TIA_ROLE_CATALOG",
     "FoundationProviderUsageOverrunAuthorizer", "FoundationTIAIncidentProjectionInvoker",
+    "FoundationTaskTrustedContextProvider",
     "FoundationOwnerFinancialApprovalVerifier",
     "ProviderUsageOverrunCase", "TIAProviderUsageOverrunService",
     "VerifiedOwnerFinancialApproval", "TIAAgentRuntime", "build_tia_agent_runtime",

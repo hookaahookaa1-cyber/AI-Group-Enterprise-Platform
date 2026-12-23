@@ -74,11 +74,13 @@ class TIABusinessPostgresMigrationTests(unittest.TestCase):
                         "tia_operational_assessments",
                         "tia_d03_research_project_links",
                         "tia_verification_checks",
+                        "tia_intake_signals",
+                        "tia_intake_signal_transitions",
                         "ai_group_schema_migrations",
                     ],
                 ),
             )
-            self.assertEqual(cur.fetchone()[0], 14)
+            self.assertEqual(cur.fetchone()[0], 16)
             cur.execute(
                 """
                 SELECT to_regclass(%s), to_regclass(%s)
@@ -109,6 +111,8 @@ class TIABusinessPostgresMigrationTests(unittest.TestCase):
             "tia_operational_assessments",
             "tia_d03_research_project_links",
             "tia_verification_checks",
+            "tia_intake_signals",
+            "tia_intake_signal_transitions",
         )
 
         def insert_probe_row(connection, table, suffix):

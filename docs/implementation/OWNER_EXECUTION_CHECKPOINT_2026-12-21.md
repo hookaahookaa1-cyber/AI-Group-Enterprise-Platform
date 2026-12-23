@@ -1445,3 +1445,12 @@ Statuses unchanged: W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 a
 - This is not yet an authenticated Intake API/host or configured production task creator. The host must retrieve records through authenticated Intake/D03 services and supply them to the method.
 - Next: build the authenticated Intake host adapter and connect the real task creation path, then test the composed PostgreSQL worker's pre-provider fail-closed behavior.
 - PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`; W0/W1, DB2-L #1358 and TIA Production #455 remain open/gated.
+
+## 44. Authenticated Intake host boundary — PR #2026
+
+- PR [#2026](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/2026) merged as `10c53c4ef9b1c0462b6b4112117042213b275eb4`.
+- The host orchestration resolves Foundation context internally and performs scoped Intake/D03 reads, explicit evidence byte read-back verification, task construction and atomic PostgreSQL task+provenance enqueue. Callers cannot supply actor, role, scope or authorization claims.
+- This is a host adapter contract, not a concrete Foundation auth issuer, Intake persistence service, D03 object-store verifier or configured production task factory. No live provider invocation or external data transfer.
+- Exact-head TIA Agent Runtime, Enterprise Batch Tests, Census x2 and Append Event x2 succeeded.
+- Security follow-up: context revocation must be mandatory on every path, including validation/read failures; a dedicated test and implementation hardening are in progress.
+- PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`; W0/W1, DB2-L #1358 and TIA Production #455 remain open/gated.

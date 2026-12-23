@@ -72,10 +72,10 @@ class TaskPayloadProvenanceManifestTests(unittest.TestCase):
             source_version=4,
             project_id="project-1",
             evidence=(self.evidence,),
-            policy_verification_ref="policy-verification-1",
+            policy_verification_ref="d03-policy-verification-1",
             permitted_use="model_processing",
             destination_class="unpaid_external_model",
-            transfer_authorization_ref="transfer-authorization-1",
+            transfer_authorization_ref="d03-transfer-authorization-1",
             transfer_allowed=True,
             classification=DataClassification.PUBLIC,
         )

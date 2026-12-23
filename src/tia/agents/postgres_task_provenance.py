@@ -207,14 +207,15 @@ class PostgreSQLTaskPayloadProvenancePlanStore:
         if not isinstance(task, AgentTaskEnvelope):
             raise TypeError("task must be an AgentTaskEnvelope")
         try:
-            with self._connection.cursor() as cur:
-                cur.execute(
-                    """SELECT plan_ref,request_id,role_id,input_contract,group_id,
-                              company_id,business_id,payload_sha256,plan_json
-                       FROM tia_agent_task_provenance_plans WHERE task_id=%s""",
-                    (task.task_id,),
-                )
-                row = cur.fetchone()
+            with self._connection.transaction():
+                with self._connection.cursor() as cur:
+                    cur.execute(
+                        """SELECT plan_ref,request_id,role_id,input_contract,group_id,
+                                  company_id,business_id,payload_sha256,plan_json
+                           FROM tia_agent_task_provenance_plans WHERE task_id=%s""",
+                        (task.task_id,),
+                    )
+                    row = cur.fetchone()
         except Exception as exc:
             raise TaskPayloadProvenancePlanStoreError(
                 "PostgreSQL task provenance plan lookup failed"

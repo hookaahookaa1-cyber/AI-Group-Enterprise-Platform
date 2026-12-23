@@ -11427,3 +11427,14 @@
 - `12690494929d` ci: run PostgreSQL task provenance plan conformance tests
 
 <!-- activity-event:push:12690494929d3fce6a8000121cc24960a83e18ea -->
+
+## 2026-12-23T17:18:55.320Z — PR #2015 opened: feat: persist immutable task provenance plans with PostgreSQL enqueue
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 12690494929d3fce6a8000121cc24960a83e18ea
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6007972701:12690494929d3fce6a8000121cc24960a83e18ea -->

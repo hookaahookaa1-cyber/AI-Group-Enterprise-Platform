@@ -13154,3 +13154,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:fix/tia-intake-mapping-json-decoding:5874a1dee6683a3808dc46465d9c8df0e6634917 -->
+
+## 2026-12-23T21:58:04.315Z — Push to refs/heads/fix/tia-intake-mapping-json-decoding: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `98cbe20ff9e4` test(tia): reject malformed persisted intake evidence arrays
+
+<!-- activity-event:push:98cbe20ff9e44734d8fec334c00827549adb4827 -->

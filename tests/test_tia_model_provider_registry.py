@@ -34,6 +34,17 @@ from tia.agents.gemini_model_adapter import (
     GEMINI_FREE_MODEL_IDS, GEMINI_INTERACTIONS_API_SURFACE, GEMINI_INTERACTIONS_URL,
 )
 from tia.agents.gemini_provider_registration import build_gemini_interactions_registration
+from tia.agents.task_payload_provenance import (
+    ManifestTaskClassificationResolver,
+    TaskPayloadProvenanceError,
+)
+from tia.agents.task_payload_provenance_attestor import (
+    D03TaskPayloadProvenanceAttestor,
+    TaskPayloadEvidencePlan,
+    TaskPayloadFieldPlan,
+    TaskPayloadProvenancePlan,
+)
+from tia.agents.task_payload_classification import canonical_payload_digest
 
 
 class FakeAdapter:
@@ -149,6 +160,74 @@ class TIAProviderRegistryTests(unittest.TestCase):
             model_usage_policy_ids={("BUSINESS-TIA","provider-a","model-a"):"MODEL-POLICY-A"},
         )
         return executor, guard
+
+    def test_d03_provenance_denial_blocks_before_model_adapter_and_invocation_ledger(self):
+        now = datetime.now(timezone.utc)
+        task = self.context.task
+        plan = TaskPayloadProvenancePlan(
+            plan_ref="plan-pre-provider-denial",
+            planner_id="trusted-intake-planner-v1",
+            task_id=task.task_id,
+            request_id=task.request_id,
+            role_id=task.role_id,
+            input_contract=task.input_contract,
+            scope=task.scope,
+            payload_sha256=canonical_payload_digest(task.input_payload),
+            issued_at=now - timedelta(seconds=10),
+            expires_at=now + timedelta(minutes=2),
+            field_plans=(
+                TaskPayloadFieldPlan(
+                    payload_path="/product",
+                    source_id="SRC-1",
+                    source_version=1,
+                    project_id="PROJ-1",
+                    evidence=(
+                        TaskPayloadEvidencePlan(
+                            "EVD-1", 1, "object://d03/evidence/1", "a" * 64,
+                        ),
+                    ),
+                    classification=DataClassification.PUBLIC,
+                ),
+            ),
+        )
+
+        class PlanProvider:
+            def plan_task_payload(self, received_task):
+                self.asserted_task = received_task
+                return plan
+
+        class ContextProvider:
+            def context_for_task(self, received_task):
+                return object()
+
+        class DenyingReadBack:
+            def read_and_verify_evidence_objects(
+                self, requests, *, scope, context, destination_class, correlation_id,
+            ):
+                raise TaskPayloadProvenanceError("D03 transfer or evidence read-back denied")
+
+        attestor = D03TaskPayloadProvenanceAttestor(
+            PlanProvider(), DenyingReadBack(), ContextProvider(),
+            attestor_id="tia-d03-provenance-attestor-v1",
+            clock=lambda: now,
+        )
+        resolver = ManifestTaskClassificationResolver(attestor, clock=lambda: now)
+        registry = ModelProviderAdapterRegistry((ModelAdapterRegistration(
+            "provider-a", "1.0.0", self.adapter_a, ("model-a",),
+            readiness_check=lambda: True,
+        ),))
+        executor = RoutedLLMRoleExecutor(
+            router=self.router, registry=registry, validator=Validator(),
+            prompts=DEFAULT_PROMPTS, invocation_ledger=self.ledger,
+            classification_resolver=resolver,
+        )
+        with self.assertRaises(ModelAdapterRegistryError):
+            asyncio.run(executor.run(self.context))
+        self.assertEqual(self.adapter_a.calls, 0)
+        self.assertEqual(
+            self.db.execute("SELECT COUNT(*) FROM tia_model_invocations").fetchone()[0],
+            0,
+        )
 
     def test_routed_executor_composes_explicit_task_classification_resolver(self):
         target = ModelTarget(

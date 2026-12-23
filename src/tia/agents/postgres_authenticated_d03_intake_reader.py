@@ -269,5 +269,5 @@ class PostgreSQLAuthenticatedD03TaskProvenanceReader:
         return (
             len(receipts) == len(evidence)
             and {item.evidence_id for item in receipts} == set(evidence)
-            and len({item.transfer_authorization_ref for item in receipts}) == len(grouped)
+            and all(item.scope == scope for item in receipts)
         )

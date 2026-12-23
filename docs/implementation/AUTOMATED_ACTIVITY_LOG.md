@@ -11116,3 +11116,11 @@
 - `496d975cc105` test: prove D03 provenance denial blocks before provider and ledger
 
 <!-- activity-event:push:496d975cc1050b5c3cd237a62101e65bea17741b -->
+
+## 2026-12-23T17:10:20.034Z — Push to refs/heads/test/tia-provenance-pre-provider-block: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `171427c74ce7` fix: canonicalize immutable mapping and tuple task payloads
+
+<!-- activity-event:push:171427c74ce7f55d573aba5b938ee07e023a7592 -->

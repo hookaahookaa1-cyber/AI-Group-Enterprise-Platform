@@ -17,6 +17,8 @@ except ImportError:  # pragma: no cover
 
 from group_foundation.models import Scope
 from tia.analysis import CostComponent, LandedCostScenario, RiskDisposition, RiskFlag, RiskSeverity
+from tia.analysis.operational import OperationalAnalysisStatus, OperationalInput
+from tia.requests import OperationalModule
 from tia.companies import CounterpartyProfile, CounterpartyRole
 from tia.discovery import CandidateSeed
 from tia.evidence import EvidenceItem, EvidencePolarity
@@ -68,6 +70,7 @@ class TIARequestToReportPostgreSQLVerticalSliceTests(unittest.TestCase):
             product=ProductRequirements("Crude Fish Oil", "Food-grade raw material"),
             target_countries=("Peru",), annual_quantity_tonnes=Decimal("12000"),
             open_questions=("Confirm buyer TOTOX requirement.",),
+            selected_operational_modules=tuple(OperationalModule),
             created_by="TEST-OWNER", created_at=now,
         )
         repos["trade_requests"].create(request)
@@ -178,6 +181,81 @@ class TIARequestToReportPostgreSQLVerticalSliceTests(unittest.TestCase):
                 mitigation="Obtain independent registry or shipment evidence.",
             ),),
         )
+        operational_inputs = (
+            # Shipping feasibility is ready for analyst assessment.
+            OperationalInput("origin_port", "Callao", "SYNTHETIC-PORTS", now),
+            OperationalInput("destination_port", "Shanghai", "SYNTHETIC-PORTS", now),
+            OperationalInput("cargo_description", "Crude fish oil", "SYNTHETIC-REQUEST", now),
+            OperationalInput("cargo_quantity", "500", "SYNTHETIC-REQUEST", now),
+            OperationalInput("ready_date", "2027-01-15", "SYNTHETIC-REQUEST", now),
+            OperationalInput("transport_mode", "ocean", "SYNTHETIC-REQUEST", now),
+            # Licensing, customs and tax have complete *input presence* only;
+            # each remains qualified-review-required, not cleared/approved.
+            OperationalInput("product_classification", "Synthetic classification pending validation", "SYNTHETIC-CLASS", now),
+            OperationalInput("origin_country", "Peru", "SYNTHETIC-REQUEST", now),
+            OperationalInput("destination_country", "China", "SYNTHETIC-REQUEST", now),
+            OperationalInput("end_use", "Industrial processing", "SYNTHETIC-REQUEST", now),
+            OperationalInput("parties_screening_status", "not independently screened", "SYNTHETIC-STATUS", now),
+            OperationalInput("official_rule_evidence_ref", "SYNTHETIC-RULE-REF", now),
+            OperationalInput("qualified_review_ref", "SYNTHETIC-REVIEW-REF", now),
+            OperationalInput("hs_code", "UNCONFIRMED-SYNTHETIC-HS", "SYNTHETIC-CLASS", now),
+            OperationalInput("customs_regime", "unknown-pending-review", "SYNTHETIC-STATUS", now),
+            OperationalInput("customs_value", "1250", "SYNTHETIC-OFFER", now),
+            OperationalInput("customs_value_currency", "USD", "SYNTHETIC-OFFER", now),
+            OperationalInput("incoterm", "CIF", "SYNTHETIC-OFFER", now),
+            OperationalInput("official_tariff_evidence_ref", "SYNTHETIC-TARIFF-REF", now),
+            OperationalInput("transaction_structure", "pending-legal-review", "SYNTHETIC-STATUS", now),
+            OperationalInput("legal_entities", "synthetic buyer and supplier", "SYNTHETIC-REQUEST", now),
+            OperationalInput("relevant_jurisdictions", "Peru; China", "SYNTHETIC-REQUEST", now),
+            OperationalInput("title_transfer", "not established", "SYNTHETIC-STATUS", now),
+            OperationalInput("tax_base", "1250", "SYNTHETIC-OFFER", now),
+            OperationalInput("tax_base_currency", "USD", "SYNTHETIC-OFFER", now),
+            OperationalInput("official_tax_evidence_ref", "SYNTHETIC-TAX-REF", now),
+            OperationalInput("qualified_tax_review_ref", "SYNTHETIC-TAX-REVIEW-REF", now),
+            # Landed cost deliberately lacks required cost components;
+            # profitability and freight/insurance remain independently incomplete.
+            OperationalInput("offer_price", "1250", "SYNTHETIC-OFFER", now),
+            OperationalInput("offer_currency", "USD", "SYNTHETIC-OFFER", now),
+            OperationalInput("offer_fx_rate", "1", "SYNTHETIC-FX", now),
+        )
+        operational_run = app.operational_assessment.assess(
+            request_id=request.request_id, business_id=scope.business_id,
+            inputs=operational_inputs, assessed_at=now,
+        )
+        self.assertFalse(operational_run.reused)
+        self.assertEqual(operational_run.record.version, 1)
+        statuses = {item.module: item.status for item in operational_run.record.results}
+        self.assertEqual(len(statuses), 7)
+        self.assertEqual(statuses[OperationalModule.SHIPPING_FEASIBILITY], OperationalAnalysisStatus.READY_FOR_ANALYST)
+        self.assertEqual(statuses[OperationalModule.LANDED_COST], OperationalAnalysisStatus.INCOMPLETE)
+        self.assertEqual(statuses[OperationalModule.PROFITABILITY], OperationalAnalysisStatus.INCOMPLETE)
+        self.assertEqual(statuses[OperationalModule.LICENSING_COMPLIANCE], OperationalAnalysisStatus.REVIEW_REQUIRED)
+        self.assertEqual(statuses[OperationalModule.CUSTOMS_TRADE], OperationalAnalysisStatus.REVIEW_REQUIRED)
+        self.assertEqual(statuses[OperationalModule.FREIGHT_INSURANCE], OperationalAnalysisStatus.INCOMPLETE)
+        self.assertEqual(statuses[OperationalModule.TAX], OperationalAnalysisStatus.REVIEW_REQUIRED)
+
+        # Verify provenance in the durable PostgreSQL assessment record, not
+        # in the human-facing report rendering (which summarizes readiness).
+        persisted_assessment = app.operational_assessment.assessments.latest_for_request(
+            request.request_id, business_id=scope.business_id,
+        )
+        self.assertEqual(persisted_assessment, operational_run.record)
+        persisted_input_values = {
+            item.key: item.value for item in persisted_assessment.inputs
+        }
+        self.assertEqual(
+            persisted_input_values["official_rule_evidence_ref"],
+            "SYNTHETIC-RULE-REF",
+        )
+        self.assertEqual(
+            persisted_input_values["official_tariff_evidence_ref"],
+            "SYNTHETIC-TARIFF-REF",
+        )
+        self.assertEqual(
+            persisted_input_values["official_tax_evidence_ref"],
+            "SYNTHETIC-TAX-REF",
+        )
+
         report = app.reporting.generate(
             request_id=request.request_id, business_id=scope.business_id,
             generated_by="TEST-OWNER", generated_at=now,
@@ -201,6 +279,15 @@ class TIARequestToReportPostgreSQLVerticalSliceTests(unittest.TestCase):
         self.assertIn("Synthetic fixture only", report.markdown)
         self.assertIn("ranking complete: False", report.markdown)
         self.assertIn("missing: customs, inland_delivery", report.markdown)
+        self.assertIn("7A. Operational Analysis Readiness & History", report.markdown)
+        self.assertIn("shipping_feasibility: ready_for_analyst", report.markdown)
+        self.assertIn("landed_cost: incomplete", report.markdown)
+        self.assertIn("profitability: incomplete", report.markdown)
+        self.assertIn("licensing_compliance: review_required", report.markdown)
+        self.assertIn("customs_trade: review_required", report.markdown)
+        self.assertIn("freight_insurance: incomplete", report.markdown)
+        self.assertIn("tax: review_required", report.markdown)
+        self.assertIn("no legal/customs/tax clearance is implied", report.markdown.lower())
 
 
 if __name__ == "__main__":

@@ -316,11 +316,17 @@ def resolve_effective_data_classification(
     task: object,
     prompt: AgentPromptSpec,
     resolver: TaskClassificationResolver | None = None,
+    *,
+    execution_context: AgentExecutionContext | None = None,
 ) -> DataClassification:
     """Resolve the most restrictive task/prompt/authoritative class before routing."""
     classification_resolver = resolver or FailClosedTaskClassificationResolver()
     try:
-        authoritative = classification_resolver.resolve(task)
+        resolve_for_execution = getattr(classification_resolver, "resolve_for_execution", None)
+        if execution_context is not None and callable(resolve_for_execution):
+            authoritative = resolve_for_execution(execution_context)
+        else:
+            authoritative = classification_resolver.resolve(task)
     except Exception as exc:
         raise ModelRuntimeError("Trusted task classification could not be resolved") from exc
     if not isinstance(authoritative, DataClassification):
@@ -369,6 +375,7 @@ class LLMRoleExecutor(AgentExecutor):
             if effective_data_classification is not None
             else resolve_effective_data_classification(
                 task, prompt, self.classification_resolver,
+                execution_context=context,
             )
         )
         if not isinstance(effective_classification, DataClassification):

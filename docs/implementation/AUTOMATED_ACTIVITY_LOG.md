@@ -9988,3 +9988,14 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:6006976922:b11139e71b94c812a8cd4aaeb22f4b2bb433eead -->
+
+## 2026-12-23T16:29:32.522Z — PR #2000 synchronize: feat: add exact per-field TIA intake provenance manifest
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 44d59681b1dc5602e7c3f72907a79377765fd011
+- Base: main
+- Merged: false
+- Merge commit: a5df986a12b591202d58d748dbcc8f422d4030ce
+
+<!-- activity-event:pull_request:synchronize:6006976922:44d59681b1dc5602e7c3f72907a79377765fd011 -->

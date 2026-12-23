@@ -2036,3 +2036,13 @@ Latest verified code baseline remains PR #1932 merge `560e4418d048f5dcf3562367fa
 
 
 - Follow-up verification on #2028 found the Intake RLS probe needed `next_version = prior_version + 1`; corrected the probe fixture. Added an exact-connection invariant to `AuthenticatedIntakeTaskHost` and updated the host test fixture accordingly. Latest branch head `af432c56af105656b2d0ea59e8932b9314c9b9df` is undergoing a fresh exact-head CI run; prior-head successes are not treated as proof for this head.
+
+
+### PR #2028 — PostgreSQL TIA Intake signal persistence (MERGED)
+- Merged by squash as `0375a633ebb503ffd3a5f9c76ca2ff84fe73901b` after exact-head checks all succeeded on `76a2f31d223587950b2f922ca4d9bcd3429112b7`.
+- Adds caller-managed PostgreSQL persistence for TIA Intake signal snapshots and versioned lifecycle transitions; scope-only lookup supports authorization before detail reads.
+- Registers Intake migrations in ordered TIA PostgreSQL migration plan and RLS inventory.
+- Adds PostgreSQL-backed authenticated Intake signal reader and enforces that its connection is object-identical to the task/provenance store connection.
+- RLS probe fixture now seeds exactly one Intake parent row and reuses it for transition FK validation.
+- Exact-head CI succeeded: TIA Agent Runtime, Enterprise Batch Tests, PostgreSQL Conformance, Append Event, Census (both), Operational Acceptance.
+- Scope remains limited: no concrete production Foundation request provider, persisted Intake payload-mapping reader, production D03 provenance host adapter/task factory, permission grant/beneficiary activation, live model transfer, or production runtime activation. TIA Production #455 and related gates remain open.

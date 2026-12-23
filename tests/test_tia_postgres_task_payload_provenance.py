@@ -13,6 +13,14 @@ except ImportError:  # pragma: no cover
 from group_foundation.models import Scope
 from tia.agents.contracts import AgentTaskEnvelope
 from tia.agents.model_routing import DataClassification
+from tia.agents.recovery import AgentEffectClass, AgentExecutionPolicy
+from tia.agents.task_payload_intake_planner import IntakeTaskPayloadFieldMapping
+from tia.intake.models import (
+    HypothesisKind, IntakeOriginKind, IntakeSignalKind, IntakeSignalStatus,
+    SignalHypothesis, TIAIntakeSignal,
+)
+from tia.research_integration.contracts import D03EvidenceStatus, ResearchEvidenceReference, ResearchSourceMetadata
+from tia.research_integration.intake_evidence import IntakeSignalProvenancePacket, IntakeSourceEvidenceLink
 from tia.agents.postgres_task_store import PostgreSQLAgentTaskStore
 from tia.agents.postgres_task_provenance import (
     PostgreSQLTaskPayloadProvenancePlanStore,
@@ -117,6 +125,125 @@ class PostgreSQLTaskPayloadProvenancePlanStoreTests(unittest.TestCase):
                 ),
             ),
         )
+
+    def test_composition_atomically_enqueues_trusted_intake_task_and_exact_plan(self):
+        task = replace(
+            self.task,
+            execution_policy=AgentExecutionPolicy(
+                policy_version="v1",
+                primary_worker_id="EMP-TIA-1",
+                allowed_alternate_worker_ids=(),
+                allowed_role_ids=("tia.agent.discovery",),
+                effect_class=AgentEffectClass.READ_ONLY,
+            ),
+        )
+        signal = TIAIntakeSignal(
+            signal_id="SIG-PG-1",
+            scope=task.scope,
+            kind=IntakeSignalKind.CAPABILITY,
+            origin_kind=IntakeOriginKind.PUBLIC_SOURCE,
+            origin_reference="https://registry.example/source/1",
+            title="Industrial pump capability",
+            statement="Source states industrial pump capability",
+            captured_by="EMP-INTAKE-1",
+            captured_at=self.now.isoformat(),
+            source_evidence_ids=("TIA-EVD-1",),
+            hypotheses=(SignalHypothesis(
+                hypothesis_id="HYP-PG-1",
+                kind=HypothesisKind.SOLUTION,
+                statement="Industrial pump capability",
+                evidence_ids=("TIA-EVD-1",),
+            ),),
+            status=IntakeSignalStatus.RESEARCH,
+        )
+        evidence = ResearchEvidenceReference(
+            evidence_id="D03-EVD-PG-1",
+            project_id="PROJ-PG-1",
+            source_id="SRC-PG-1",
+            version=2,
+            status=D03EvidenceStatus.VERIFIED,
+            scope=task.scope,
+            source_url="https://registry.example/source/1",
+            document_ref="object://d03/evidence/pg-1",
+            content_hash="sha256:" + "b" * 64,
+            source_version="snapshot-v2",
+            publisher="Official registry",
+            title="Industrial pump catalogue",
+            published_at="2026-12-01T00:00:00Z",
+            retrieved_at="2026-12-20T10:00:00Z",
+        )
+        packet = IntakeSignalProvenancePacket(
+            signal_id=signal.signal_id,
+            project_id="PROJ-PG-1",
+            source_links=(IntakeSourceEvidenceLink(
+                tia_evidence_id="TIA-EVD-1",
+                source_url=evidence.source_url,
+                d03_evidence=(evidence,),
+            ),),
+            gaps=(),
+            warnings=(),
+        )
+        source = ResearchSourceMetadata(
+            source_id="SRC-PG-1",
+            source_version=7,
+            status="approved",
+            scope=task.scope,
+            trust_tier="official",
+            permitted_use="research",
+            coverage={},
+            metadata_version="v1",
+        )
+        mappings = (
+            IntakeTaskPayloadFieldMapping(
+                payload_path="/product",
+                hypothesis_id="HYP-PG-1",
+                tia_evidence_ids=("TIA-EVD-1",),
+                d03_evidence_ids=("D03-EVD-PG-1",),
+                classification=DataClassification.BUSINESS_CONFIDENTIAL,
+            ),
+            IntakeTaskPayloadFieldMapping(
+                payload_path="/country",
+                hypothesis_id="HYP-PG-1",
+                tia_evidence_ids=("TIA-EVD-1",),
+                d03_evidence_ids=("D03-EVD-PG-1",),
+                classification=DataClassification.BUSINESS_CONFIDENTIAL,
+            ),
+        )
+        class Resolver:
+            def resolve(self, received_task):
+                return received_task.data_classification
+
+        from tia.agents.postgres_task_provenance import PostgreSQLD03TaskProvenanceComposition
+        composition = PostgreSQLD03TaskProvenanceComposition(
+            task_store=self.task_store,
+            plan_store=self.plan_store,
+            classification_resolver=Resolver(),
+        )
+
+        inserted = composition.enqueue_trusted_intake_task(
+            task=task,
+            signal=signal,
+            provenance_packet=packet,
+            field_mappings=mappings,
+            approved_sources=(source,),
+            issued_at=self.now,
+            maximum_plan_lifetime=timedelta(minutes=4),
+        )
+
+        self.assertTrue(inserted)
+        self.assertIsNotNone(self.task_store.get(task.task_id))
+        plan = self.plan_store.plan_task_payload(task)
+        self.assertEqual(plan.field_plans[0].source_version, 7)
+        self.assertEqual(plan.field_plans[0].evidence[0].evidence_version, 2)
+        self.assertFalse(composition.enqueue_trusted_intake_task(
+            task=task,
+            signal=signal,
+            provenance_packet=packet,
+            field_mappings=mappings,
+            approved_sources=(source,),
+            issued_at=self.now,
+            maximum_plan_lifetime=timedelta(minutes=4),
+        ))
 
     def test_postgres_d03_composition_binds_plan_store_to_exact_task_store_connection(self):
         class ContextProvider:

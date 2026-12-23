@@ -1343,3 +1343,14 @@ Statuses unchanged: W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 a
 - Synthetic contract tests only. No concrete implementation of the typed D03 read-back verifier; the existing D03 boolean `verify_evidence_object` interface does not produce an auditable typed receipt. No production manifest attestor, actual D03 byte read-back, concrete transfer authorizer, provider/runtime wiring, external transfer, credentials, paid usage, deployment or activation.
 - Next: implement the typed verifier against the real approved D03 document-storage adapter; compose it with D03 policy/transfer authorization; inject the manifest resolver into PostgreSQL runtime composition; prove pre-provider blocking on missing, stale, mismatched or denied evidence.
 - PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`; W0/W1, DB2-L #1358 and TIA Production #455 remain open/gated.
+
+
+## 35. D03 authorized evidence byte read-back — PR #2004
+
+- PR #2004 merged as `6351e3ec4716b403683a0533d9b748448694362b`; exact validated head `590378e39dd6e3ec83017a35ce54a85fc7985144`.
+- D03 now has a typed `ResearchEvidenceObjectReadReceipt` and an application-service method that re-authorizes exact model-processing transfer, verifies current source/project/evidence records, reads actual immutable bytes through an injected storage reader, computes SHA-256 and compares it with the canonical D03 evidence hash.
+- Receipt binds evidence ID/version, project, source/source-record version, document ref, hash, size, exact scope, verifier ID, verification ref and timestamp. Success is audited. Missing reader or mismatch fails closed. Per-object read bound: 25 MiB.
+- Exact-head Contract Tests, Enterprise Batch Tests, both Census and both Append Event checks succeeded.
+- No concrete production object-storage reader exists in repository; tests use a synthetic byte reader. This is not yet real evidence read-back or production transfer.
+- Next: TIA adapter for exact D03 receipt translation; compose trusted manifest attestor; runtime resolver injection and pre-provider denial tests. Real storage adapter remains a separate dependency.
+- PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`; W0/W1, DB2-L #1358 and TIA Production #455 remain open/gated.

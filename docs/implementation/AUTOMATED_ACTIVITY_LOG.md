@@ -10343,3 +10343,11 @@
 - `86c8ee1115d7` feat: verify D03 model evidence from actual stored bytes
 
 <!-- activity-event:push:86c8ee1115d7456d3e292ad02b68bc5bac5eba0a -->
+
+## 2026-12-23T16:52:05.848Z — Push to refs/heads/feat/d03-verified-evidence-object-readback: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `8d96ef9af87d` fix: preserve canonical D03 evidence hash representation in receipt
+
+<!-- activity-event:push:8d96ef9af87d46d6ee668d13d618d6def4ac22f5 -->

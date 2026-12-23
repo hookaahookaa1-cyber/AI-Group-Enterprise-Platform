@@ -10227,3 +10227,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:51382979914:1:success -->
+
+## 2026-12-23T16:34:29.512Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `361e15bc5473` fix: preserve D03 as canonical research evidence owner (#2002)
+
+<!-- activity-event:push:361e15bc5473dde6e8f7df85cbbb461c8712b2e3 -->

@@ -104,6 +104,7 @@ on:
       - "tests/test_platform_postgres_usage.py"
       - "tests/test_tia_postgres_agent_task_store.py"
       - "tests/test_tia_postgres_runtime_composition.py"
+      - "tests/test_tia_postgres_request_to_report.py"
       - "tests/test_tia_postgres_discovery_tool_adapter.py"
       - "tests/test_tia_postgres_governed_workforce_integration.py"
       - "tests/test_tia_trade_request_conformance.py"
@@ -264,6 +265,7 @@ jobs:
             tests/test_tia_application.py \
             tests/test_tia_trade_requests.py \
             tests/test_tia_postgres_repository.py \
+            tests/test_tia_postgres_request_to_report.py \
             tests/test_foundation_postgres_workload_replay.py \
             tests/test_foundation_postgres_identity_stores.py \
             tests/test_foundation_postgres_audit_store.py \

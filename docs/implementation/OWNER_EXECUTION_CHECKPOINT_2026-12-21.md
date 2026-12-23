@@ -1318,3 +1318,15 @@ Statuses unchanged: W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 a
 - Exact-head PostgreSQL Conformance, Enterprise Batch Tests, Census and Append Event checks succeeded.
 - Synthetic/disposable PostgreSQL only. No live source/provider activity or production activation. Incomplete commercial/regulatory inputs remain incomplete/review-required; no prices, tariffs, tax, freight, insurance or clearances are inferred. Full PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`; W0/W1, DB2-L #1358 and TIA Production #455 remain open/gated.
 - Next: reconcile #417 model/provider usage governance against current main; retain LOCAL/FREE-only enforcement and existing usage outbox, with paid targets and live provider activation disabled.
+
+
+## 33. D03 model-processing transfer authorization composition — PR #1998
+
+- Merged to main as `703112ff146176ebb5e2bc6553dc6eb5bb706b24`; exact validated PR head `0859dce013c30fe8d7bea12280c7504e31497b43`.
+- Added `ResearchService.authorize_model_processing_transfer(...)` with trusted-context/read-scope validation, dedicated permission check, exact current approved D03 source/version/scope, independently VERIFIED evidence records, exact active project and scope, D03 model-processing policy receipt, and typed exact-destination transfer authorization.
+- The injected trusted authorizer receives the exact `evidence_ids` tuple; the synthetic positive-path test asserts the exact tuple is propagated. Missing authorizer/permission and mismatched or unproven typed decisions fail closed.
+- Updated the W1 D05 census for the one additional D03 `require_scope` call (44 → 45; injected authorizer port 38 → 39). Both census checks passed.
+- Exact-head Enterprise Batch Tests, Contract Tests, both Census checks and both Append Event checks all succeeded.
+- Synthetic authorizer only. No production Foundation-backed authorizer, actual evidence-byte read-back or immutable digest verification, Intake Provenance Manifest, TIA classification resolver/runtime wiring, provider call, external transfer, credentials, paid usage, deployment or activation.
+- This does not close W1/DB2-L/TIA Production gates and does not make the PostgreSQL Agent Runtime activatable.
+- Next: per-field Intake Provenance Manifest; trusted evidence object read-back/integrity; Foundation-backed permission/evidence authorizer if an authoritative API exists; resolver-to-runtime integration and pre-provider denial tests. Maintain fail-closed behavior and no external transfer without Owner approval.

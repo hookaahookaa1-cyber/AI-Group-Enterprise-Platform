@@ -11040,3 +11040,14 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:6007742761:065c6ece30ff092dd8221cc4d7193bcdbbd9e44b -->
+
+## 2026-12-23T17:07:28.203Z — PR #2010 closed: docs: update TIA handover after batched D03 provenance
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 287fb6fc98f5e3e53aca7648085b9b07246b5949
+- Base: main
+- Merged: true
+- Merge commit: eb68e3bb9330ea0137354137aa637df3fd651e4b
+
+<!-- activity-event:pull_request:closed:6007710617:287fb6fc98f5e3e53aca7648085b9b07246b5949 -->

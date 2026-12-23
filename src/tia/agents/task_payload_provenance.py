@@ -309,9 +309,12 @@ class ManifestTaskClassificationResolver:
 
     def _resolve(self, task: object, *, execution_context=None) -> DataClassification:
         try:
-            manifest = self._attestor.attest_task_payload(
-                task, execution_context=execution_context,
-            )
+            if execution_context is None:
+                manifest = self._attestor.attest_task_payload(task)
+            else:
+                manifest = self._attestor.attest_task_payload(
+                    task, execution_context=execution_context,
+                )
             return validate_task_payload_provenance(
                 task, manifest, now=self._clock(),
             )

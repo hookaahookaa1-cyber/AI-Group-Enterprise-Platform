@@ -17,7 +17,9 @@ from tia.agents.postgres_task_store import PostgreSQLAgentTaskStore
 from tia.agents.postgres_task_provenance import (
     PostgreSQLTaskPayloadProvenancePlanStore,
     TaskPayloadProvenancePlanConflict,
+    build_postgres_d03_task_provenance_composition,
 )
+from tia.agents.task_payload_provenance import ManifestTaskClassificationResolver
 from tia.agents.task_payload_classification import canonical_payload_digest
 from tia.agents.task_payload_provenance import TaskPayloadProvenanceError
 from tia.agents.task_payload_provenance_attestor import (
@@ -114,6 +116,31 @@ class PostgreSQLTaskPayloadProvenancePlanStoreTests(unittest.TestCase):
                     classification=DataClassification.BUSINESS_CONFIDENTIAL,
                 ),
             ),
+        )
+
+    def test_postgres_d03_composition_binds_plan_store_to_exact_task_store_connection(self):
+        class ContextProvider:
+            def context_for_task(self, task):
+                return object()
+
+        class D03ApplicationService:
+            def read_model_processing_evidence_object(self, context, **kwargs):
+                raise AssertionError("no read-back during composition")
+
+            def read_model_processing_evidence_objects(self, context, **kwargs):
+                raise AssertionError("no read-back during composition")
+
+        composition = build_postgres_d03_task_provenance_composition(
+            task_store=self.task_store,
+            context_provider=ContextProvider(),
+            research_application_service=D03ApplicationService(),
+            attestor_id="tia-d03-provenance-attestor-v1",
+            clock=lambda: self.now,
+        )
+        self.assertIs(composition.plan_store.connection, self.task_store.connection)
+        self.assertIsInstance(
+            composition.classification_resolver,
+            ManifestTaskClassificationResolver,
         )
 
     def test_atomic_enqueue_persists_exact_immutable_plan_and_provider_reads_it(self):

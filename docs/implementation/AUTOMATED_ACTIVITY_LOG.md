@@ -12376,3 +12376,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:51439623857:1:success -->
+
+## 2026-12-23T21:20:43.097Z — Push to refs/heads/fix/tia-intake-context-revocation: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `29c41bcf684b` fix(tia): use Foundation request boundary for Intake host
+
+<!-- activity-event:push:29c41bcf684bd6762fe964c39da68402f5a6f0be -->

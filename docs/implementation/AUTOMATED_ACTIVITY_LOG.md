@@ -12604,3 +12604,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:51442303016:1:success -->
+
+## 2026-12-23T21:29:45.285Z — Push to refs/heads/feat/tia-postgres-intake-persistence: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `d18a3aaa6763` feat(tia): register Intake schema in ordered PostgreSQL plan
+
+<!-- activity-event:push:d18a3aaa6763fc43543b0d34be54290cb5ad47a0 -->

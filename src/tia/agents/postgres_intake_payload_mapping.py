@@ -103,7 +103,7 @@ class PostgreSQLIntakePayloadMappingRepository:
         return mappings
 
     def load_payload_field_mappings(
-        self, context: TrustedRequestContext, *, signal_id: str, request_id: str,
+        self, context: TrustedRequestContext, signal_id: str, request_id: str,
     ) -> tuple[IntakeTaskPayloadFieldMapping, ...]:
         """Read mappings only through the exact persisted parent Business."""
         if not isinstance(context, TrustedRequestContext):

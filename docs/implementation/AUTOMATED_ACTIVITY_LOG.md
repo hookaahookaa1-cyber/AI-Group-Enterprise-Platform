@@ -10643,3 +10643,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:51388029775:1:success -->
+
+## 2026-12-23T16:58:29.797Z — PR #2006 closed: feat: adapt exact D03 evidence read-back into TIA provenance
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 139458a4e87bbcf5e7c5cf6d3f9e2f708781c297
+- Base: main
+- Merged: true
+- Merge commit: 87a996c4479a4b5edf31ecd422743db47ea2a2c1
+
+<!-- activity-event:pull_request:closed:6007530414:139458a4e87bbcf5e7c5cf6d3f9e2f708781c297 -->

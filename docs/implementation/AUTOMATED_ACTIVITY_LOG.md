@@ -10110,3 +10110,11 @@
 - `7d4638831fbf` fix: keep TIA provenance bound to canonical D03 evidence storage
 
 <!-- activity-event:push:7d4638831fbfe25a647e9e6a8604a6f425b1edf4 -->
+
+## 2026-12-23T16:32:14.149Z — Push to refs/heads/fix/tia-provenance-d03-canonical-evidence: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a02894416ad2` test: bind evidence provenance to canonical D03 document receipts
+
+<!-- activity-event:push:a02894416ad2faef9358271c3ec718d295861935 -->

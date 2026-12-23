@@ -12971,3 +12971,11 @@
 - `084a00ba1e7e` feat(tia): add immutable PostgreSQL Intake payload mapping store
 
 <!-- activity-event:push:084a00ba1e7e3d710ce63bd9ba4474b3da20b0cd -->
+
+## 2026-12-23T21:37:19.598Z — Push to refs/heads/feat/tia-postgres-intake-payload-mappings: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `bcbdd36801c4` refactor(tia): align payload mapping reader and migration types
+
+<!-- activity-event:push:bcbdd36801c4fe7c9a8acf82838498d2f5fa8312 -->

@@ -11176,3 +11176,14 @@
 - Merge commit: 84acfcf24719aa85ffcc8ac17f32f25a77947760
 
 <!-- activity-event:pull_request:synchronize:6007784227:ce84069db5f8e7e518279662d8b09b0a205b1c83 -->
+
+## 2026-12-23T17:10:45.040Z — PR #2012 edited: fix: canonicalize immutable task payloads and prove pre-provider provenance gate
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: ce84069db5f8e7e518279662d8b09b0a205b1c83
+- Base: main
+- Merged: false
+- Merge commit: 6fba00e788b47ce1cfe243dc9dc4367c64c4910f
+
+<!-- activity-event:pull_request:edited:6007784227:ce84069db5f8e7e518279662d8b09b0a205b1c83 -->

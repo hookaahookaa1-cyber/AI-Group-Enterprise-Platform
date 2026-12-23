@@ -11411,3 +11411,11 @@
 - `883c48d40b5c` test: clean up exact TIA task attempt mutation function
 
 <!-- activity-event:push:883c48d40b5c9f83e529a1882621fc03af67899f -->
+
+## 2026-12-23T17:18:34.631Z — Push to refs/heads/feat/postgres-tia-task-provenance-plan-store: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `8cf1910f1447` feat: export PostgreSQL task provenance plan store
+
+<!-- activity-event:push:8cf1910f1447673af59dcc8c4b7878019b295bbe -->

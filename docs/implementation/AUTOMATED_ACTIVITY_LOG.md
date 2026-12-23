@@ -11198,3 +11198,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:51390801981:1:success -->
+
+## 2026-12-23T17:11:35.270Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a3060d2bc550` fix: canonicalize immutable task payloads and prove pre-provider provenance gate (#2012)
+
+<!-- activity-event:push:a3060d2bc550d4d15eea35539800822248da866d -->

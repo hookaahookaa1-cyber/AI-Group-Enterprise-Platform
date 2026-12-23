@@ -10465,3 +10465,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:feat/tia-d03-evidence-readback-adapter:6351e3ec4716b403683a0533d9b748448694362b -->
+
+## 2026-12-23T16:55:04.195Z — Push to refs/heads/feat/tia-d03-evidence-readback-adapter: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `aa4d4d9243e9` feat: bind TIA D03 integrity receipts to exact evidence record versions
+
+<!-- activity-event:push:aa4d4d9243e955bc86259ae677954e00cdc7b0d2 -->

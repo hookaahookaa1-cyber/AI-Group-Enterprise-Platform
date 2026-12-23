@@ -130,15 +130,12 @@ class TaskPayloadProvenanceManifestTests(unittest.TestCase):
             )
 
     def test_source_version_project_and_evidence_identity_must_match(self):
-        wrong_version = replace(self.evidence, source_version=3)
         with self.assertRaises(ValueError):
-            replace(self.binding("/query"), evidence=(wrong_version,))
-        wrong_project = replace(self.evidence, project_id="other-project")
+            replace(self.evidence, source_version=3)
         with self.assertRaises(ValueError):
-            replace(self.binding("/query"), evidence=(wrong_project,))
-        wrong_source = replace(self.evidence, source_id="other-source")
+            replace(self.evidence, project_id="other-project")
         with self.assertRaises(ValueError):
-            replace(self.binding("/query"), evidence=(wrong_source,))
+            replace(self.evidence, source_id="other-source")
         with self.assertRaises(ValueError):
             replace(self.evidence, document_ref="object://d03/other")
 

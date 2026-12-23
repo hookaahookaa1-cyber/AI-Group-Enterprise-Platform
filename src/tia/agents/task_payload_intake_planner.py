@@ -171,7 +171,7 @@ def build_intake_task_payload_provenance_plan(
                 evidence_id=item.evidence_id,
                 evidence_version=item.version,
                 document_ref=item.document_ref,
-                content_hash=item.content_hash.removeprefix("sha256:"),
+                content_hash=item.content_hash,
             )
             for item in selected_d03
         ), key=lambda item: item.evidence_id))

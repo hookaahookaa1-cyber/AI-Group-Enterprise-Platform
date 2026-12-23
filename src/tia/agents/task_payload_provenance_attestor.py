@@ -131,8 +131,12 @@ class TaskPayloadProvenancePlanProvider(Protocol):
 class TaskTrustedContextProvider(Protocol):
     """Resolve the authenticated Foundation context used for D03 re-authorization."""
 
-    def context_for_task(self, task: object) -> object:
-        """Return a fresh TrustedRequestContext for the exact task actor/scope."""
+    def context_for_task(self, task: object, *, execution_context=None) -> object:
+        """Return a fresh TrustedRequestContext for the exact task worker/scope."""
+        ...
+
+    def close_context(self, context: object) -> None:
+        """Close the temporary Foundation authentication session."""
         ...
 
 
@@ -153,8 +157,11 @@ class D03TaskPayloadProvenanceAttestor:
             raise TypeError("trusted Intake provenance plan provider is required")
         if not callable(getattr(evidence_readback, "read_and_verify_evidence_objects", None)):
             raise TypeError("D03 batch evidence read-back adapter is required")
-        if not callable(getattr(context_provider, "context_for_task", None)):
-            raise TypeError("trusted task context provider is required")
+        if (
+            not callable(getattr(context_provider, "context_for_task", None))
+            or not callable(getattr(context_provider, "close_context", None))
+        ):
+            raise TypeError("trusted task context provider with explicit session cleanup is required")
         if not isinstance(attestor_id, str) or not attestor_id.strip():
             raise ValueError("attestor_id is required")
         if (
@@ -170,7 +177,9 @@ class D03TaskPayloadProvenanceAttestor:
         self._clock = clock or (lambda: datetime.now(timezone.utc))
         self._maximum_manifest_lifetime = maximum_manifest_lifetime
 
-    def attest_task_payload(self, task: object) -> TaskPayloadProvenanceManifest:
+    def attest_task_payload(
+        self, task: object, *, execution_context=None,
+    ) -> TaskPayloadProvenanceManifest:
         try:
             plan = self._plans.plan_task_payload(task)
             if not isinstance(plan, TaskPayloadProvenancePlan):
@@ -205,84 +214,89 @@ class D03TaskPayloadProvenanceAttestor:
             planned_paths = tuple(item.payload_path for item in plan.field_plans)
             if len(set(planned_paths)) != len(planned_paths) or set(planned_paths) != required_paths:
                 raise TaskPayloadProvenanceError("Intake plan must cover every payload leaf exactly once")
-            context = self._contexts.context_for_task(task)
+            context = self._contexts.context_for_task(
+                task, execution_context=execution_context,
+            )
             if context is None:
                 raise TaskPayloadProvenanceError("trusted D03 actor context is unavailable")
 
-            field_bindings = []
-            task_correlation = getattr(task, "correlation_id", None)
-            if not isinstance(task_correlation, str) or not task_correlation.strip():
-                raise TaskPayloadProvenanceError("exact task correlation ID is required")
-            for index, field_plan in enumerate(plan.field_plans):
-                requests = tuple(
-                    D03EvidenceReadBackRequest(
-                        evidence_id=item.evidence_id,
-                        evidence_version=item.evidence_version,
-                        project_id=field_plan.project_id,
+            try:
+                    field_bindings = []
+                task_correlation = getattr(task, "correlation_id", None)
+                if not isinstance(task_correlation, str) or not task_correlation.strip():
+                    raise TaskPayloadProvenanceError("exact task correlation ID is required")
+                for index, field_plan in enumerate(plan.field_plans):
+                    requests = tuple(
+                        D03EvidenceReadBackRequest(
+                            evidence_id=item.evidence_id,
+                            evidence_version=item.evidence_version,
+                            project_id=field_plan.project_id,
+                            source_id=field_plan.source_id,
+                            source_version=field_plan.source_version,
+                            document_ref=item.document_ref,
+                            content_hash=item.content_hash,
+                        )
+                        for item in field_plan.evidence
+                    )
+                    receipts = self._readback.read_and_verify_evidence_objects(
+                        requests,
+                        scope=plan.scope,
+                        context=context,
+                        destination_class=UNPAID_EXTERNAL_MODEL_DESTINATION,
+                        correlation_id=f"{task_correlation}:provenance:{plan.plan_ref}:{index}",
+                    )
+                    if len(receipts) != len(field_plan.evidence) or not receipts:
+                        raise TaskPayloadProvenanceError("D03 did not return a complete evidence receipt set")
+                    if any(not isinstance(item, D03EvidenceIntegrityReceipt) for item in receipts):
+                        raise TaskPayloadProvenanceError("D03 returned an untyped evidence integrity receipt")
+                    policy_refs = {item.policy_verification_ref for item in receipts}
+                    transfer_refs = {item.transfer_authorization_ref for item in receipts}
+                    if len(policy_refs) != 1 or len(transfer_refs) != 1:
+                        raise TaskPayloadProvenanceError("D03 evidence set lacks one shared policy and transfer decision")
+                    first_receipt = receipts[0]
+                    evidence_bindings = tuple(
+                        TaskPayloadEvidenceBinding(
+                            research_evidence_id=planned.evidence_id,
+                            document_ref=planned.document_ref,
+                            content_hash=planned.content_hash,
+                            project_id=field_plan.project_id,
+                            source_id=field_plan.source_id,
+                            source_version=field_plan.source_version,
+                            evidence_version=planned.evidence_version,
+                            integrity_receipt=receipt,
+                        )
+                        for planned, receipt in zip(field_plan.evidence, receipts)
+                    )
+                    field_bindings.append(TaskPayloadFieldBinding(
+                        payload_path=field_plan.payload_path,
                         source_id=field_plan.source_id,
                         source_version=field_plan.source_version,
-                        document_ref=item.document_ref,
-                        content_hash=item.content_hash,
-                    )
-                    for item in field_plan.evidence
-                )
-                receipts = self._readback.read_and_verify_evidence_objects(
-                    requests,
+                        project_id=field_plan.project_id,
+                        evidence=evidence_bindings,
+                        policy_verification_ref=first_receipt.policy_verification_ref,
+                        permitted_use=MODEL_PROCESSING_PURPOSE,
+                        destination_class=UNPAID_EXTERNAL_MODEL_DESTINATION,
+                        transfer_authorization_ref=first_receipt.transfer_authorization_ref,
+                        transfer_allowed=True,
+                        classification=field_plan.classification,
+                    ))
+                manifest = TaskPayloadProvenanceManifest(
+                    manifest_ref=plan.plan_ref,
+                    attestor_id=self._attestor_id,
+                    task_id=plan.task_id,
+                    request_id=plan.request_id,
+                    role_id=plan.role_id,
+                    input_contract=plan.input_contract,
                     scope=plan.scope,
-                    context=context,
-                    destination_class=UNPAID_EXTERNAL_MODEL_DESTINATION,
-                    correlation_id=f"{task_correlation}:provenance:{plan.plan_ref}:{index}",
+                    payload_sha256=plan.payload_sha256,
+                    issued_at=plan.issued_at,
+                    expires_at=plan.expires_at,
+                    field_bindings=tuple(field_bindings),
                 )
-                if len(receipts) != len(field_plan.evidence) or not receipts:
-                    raise TaskPayloadProvenanceError("D03 did not return a complete evidence receipt set")
-                if any(not isinstance(item, D03EvidenceIntegrityReceipt) for item in receipts):
-                    raise TaskPayloadProvenanceError("D03 returned an untyped evidence integrity receipt")
-                policy_refs = {item.policy_verification_ref for item in receipts}
-                transfer_refs = {item.transfer_authorization_ref for item in receipts}
-                if len(policy_refs) != 1 or len(transfer_refs) != 1:
-                    raise TaskPayloadProvenanceError("D03 evidence set lacks one shared policy and transfer decision")
-                first_receipt = receipts[0]
-                evidence_bindings = tuple(
-                    TaskPayloadEvidenceBinding(
-                        research_evidence_id=planned.evidence_id,
-                        document_ref=planned.document_ref,
-                        content_hash=planned.content_hash,
-                        project_id=field_plan.project_id,
-                        source_id=field_plan.source_id,
-                        source_version=field_plan.source_version,
-                        evidence_version=planned.evidence_version,
-                        integrity_receipt=receipt,
-                    )
-                    for planned, receipt in zip(field_plan.evidence, receipts)
-                )
-                field_bindings.append(TaskPayloadFieldBinding(
-                    payload_path=field_plan.payload_path,
-                    source_id=field_plan.source_id,
-                    source_version=field_plan.source_version,
-                    project_id=field_plan.project_id,
-                    evidence=evidence_bindings,
-                    policy_verification_ref=first_receipt.policy_verification_ref,
-                    permitted_use=MODEL_PROCESSING_PURPOSE,
-                    destination_class=UNPAID_EXTERNAL_MODEL_DESTINATION,
-                    transfer_authorization_ref=first_receipt.transfer_authorization_ref,
-                    transfer_allowed=True,
-                    classification=field_plan.classification,
-                ))
-            manifest = TaskPayloadProvenanceManifest(
-                manifest_ref=plan.plan_ref,
-                attestor_id=self._attestor_id,
-                task_id=plan.task_id,
-                request_id=plan.request_id,
-                role_id=plan.role_id,
-                input_contract=plan.input_contract,
-                scope=plan.scope,
-                payload_sha256=plan.payload_sha256,
-                issued_at=plan.issued_at,
-                expires_at=plan.expires_at,
-                field_bindings=tuple(field_bindings),
-            )
-            validate_task_payload_provenance(task, manifest, now=now)
-            return manifest
+                validate_task_payload_provenance(task, manifest, now=now)
+                return manifest
+            finally:
+                self._contexts.close_context(context)
         except TaskPayloadProvenanceError:
             raise
         except Exception as exc:

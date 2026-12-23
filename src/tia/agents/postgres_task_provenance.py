@@ -25,6 +25,10 @@ from .task_payload_provenance_attestor import (
     build_d03_task_payload_classification_resolver,
 )
 from .postgres_task_store import PostgreSQLAgentTaskStore
+from .task_payload_intake_planner import (
+    IntakeTaskPayloadFieldMapping,
+    build_intake_task_payload_provenance_plan,
+)
 
 
 class TaskPayloadProvenancePlanStoreError(RuntimeError):
@@ -251,6 +255,43 @@ class PostgreSQLD03TaskProvenanceComposition:
     task_store: PostgreSQLAgentTaskStore
     plan_store: PostgreSQLTaskPayloadProvenancePlanStore
     classification_resolver: object
+
+    def enqueue_trusted_intake_task(
+        self,
+        *,
+        task: AgentTaskEnvelope,
+        signal,
+        provenance_packet,
+        field_mappings: tuple[IntakeTaskPayloadFieldMapping, ...],
+        approved_sources: tuple,
+        issued_at: datetime | None = None,
+        maximum_plan_lifetime: timedelta = timedelta(minutes=5),
+        max_attempts: int | None = None,
+    ) -> bool:
+        """Build and atomically enqueue a task from authenticated Intake/D03 records.
+
+        The caller must fetch signal, field mappings, D03 provenance links and
+        approved source metadata through their authenticated application
+        services. This method validates that handoff and persists the task plus
+        immutable plan through the exact shared PostgreSQL connection.
+        """
+        now = issued_at or datetime.now(timezone.utc)
+        plan = build_intake_task_payload_provenance_plan(
+            task=task,
+            signal=signal,
+            provenance_packet=provenance_packet,
+            field_mappings=field_mappings,
+            approved_sources=approved_sources,
+            issued_at=now,
+            maximum_lifetime=maximum_plan_lifetime,
+        )
+        return self.task_store.enqueue_with_provenance(
+            task,
+            plan,
+            provenance_store=self.plan_store,
+            now=now,
+            max_attempts=max_attempts,
+        )
 
     def __post_init__(self) -> None:
         if not isinstance(self.task_store, PostgreSQLAgentTaskStore):

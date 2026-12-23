@@ -10548,3 +10548,11 @@
 - `06b33149c5f1` test: assert exact D03 evidence version before byte read-back
 
 <!-- activity-event:push:06b33149c5f1b8ea50258be4c9a1ae00fd558ec3 -->
+
+## 2026-12-23T16:56:09.507Z — Push to refs/heads/feat/tia-d03-evidence-readback-adapter: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `fd06bb1e251a` test: assert exact evidence version is forwarded to D03
+
+<!-- activity-event:push:fd06bb1e251a6381f5d9409b3691475f095ab043 -->

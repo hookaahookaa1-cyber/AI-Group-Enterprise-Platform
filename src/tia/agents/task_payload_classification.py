@@ -11,6 +11,7 @@ from datetime import datetime, timezone
 from hashlib import sha256
 import json
 from typing import Callable, Protocol
+from collections.abc import Mapping
 
 from group_foundation.models import Scope
 from .model_routing import DataClassification
@@ -27,9 +28,26 @@ class TaskPayloadClassificationError(RuntimeError):
     """Exact task payload classification is missing, stale, or inconsistent."""
 
 
+def _canonical_payload_value(value: object) -> object:
+    """Convert immutable Mapping/tuple task payloads to canonical JSON values."""
+    if isinstance(value, Mapping):
+        if any(not isinstance(key, str) for key in value):
+            raise TaskPayloadClassificationError("payload keys must be strings")
+        return {
+            key: _canonical_payload_value(value[key])
+            for key in sorted(value)
+        }
+    if isinstance(value, (list, tuple)):
+        return [_canonical_payload_value(item) for item in value]
+    if value is None or isinstance(value, (str, int, float, bool)):
+        return value
+    raise TaskPayloadClassificationError("task payload contains a non-JSON value")
+
+
 def canonical_payload_digest(payload: object) -> str:
     try:
-        raw = json.dumps(payload, sort_keys=True, separators=(",", ":"),
+        normalized = _canonical_payload_value(payload)
+        raw = json.dumps(normalized, sort_keys=True, separators=(",", ":"),
                          ensure_ascii=False, allow_nan=False).encode("utf-8")
     except (TypeError, ValueError, UnicodeError) as exc:
         raise TaskPayloadClassificationError("task payload cannot be fingerprinted") from exc
@@ -37,7 +55,7 @@ def canonical_payload_digest(payload: object) -> str:
 
 
 def payload_leaf_paths(value: object, prefix: str = "") -> tuple[str, ...]:
-    if isinstance(value, dict) and value:
+    if isinstance(value, Mapping) and value:
         paths = []
         for key in value:
             if not isinstance(key, str):
@@ -46,7 +64,7 @@ def payload_leaf_paths(value: object, prefix: str = "") -> tuple[str, ...]:
             escaped = key.replace("~", "~0").replace("/", "~1")
             paths.extend(payload_leaf_paths(value[key], f"{prefix}/{escaped}"))
         return tuple(paths)
-    if isinstance(value, list) and value:
+    if isinstance(value, (list, tuple)) and value:
         return tuple(path for i, item in enumerate(value)
                      for path in payload_leaf_paths(item, f"{prefix}/{i}"))
     return (prefix or "$",)

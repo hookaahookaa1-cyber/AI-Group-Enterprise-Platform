@@ -10610,3 +10610,14 @@
 - `139458a4e87b` test: assert D03 receipt identity mismatches at binding construction
 
 <!-- activity-event:push:139458a4e87bbcf5e7c5cf6d3f9e2f708781c297 -->
+
+## 2026-12-23T16:57:36.856Z — PR #2006 synchronize: feat: adapt exact D03 evidence read-back into TIA provenance
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 139458a4e87bbcf5e7c5cf6d3f9e2f708781c297
+- Base: main
+- Merged: false
+- Merge commit: 9244f8a43467359593db19fcbf3c1e0574ccac14
+
+<!-- activity-event:pull_request:synchronize:6007530414:139458a4e87bbcf5e7c5cf6d3f9e2f708781c297 -->

@@ -4,7 +4,10 @@ import unittest
 
 from group_foundation.models import Scope
 from group_operating_systems.research.models import ResearchEvidenceObjectReadReceipt
-from tia.agents.d03_evidence_readback import D03ResearchEvidenceReadBackAdapter
+from tia.agents.d03_evidence_readback import (
+    D03EvidenceReadBackRequest,
+    D03ResearchEvidenceReadBackAdapter,
+)
 from tia.agents.task_payload_provenance import TaskPayloadProvenanceError
 
 
@@ -103,9 +106,7 @@ class D03ResearchEvidenceReadBackAdapterTests(unittest.TestCase):
             self.adapter.read_and_verify_evidence_object(**self.kwargs)
 
     def test_batch_uses_one_policy_and_transfer_decision_for_exact_evidence_set(self):
-        second_request = type(self.kwargs and __import__(
-            "tia.agents.d03_evidence_readback", fromlist=["D03EvidenceReadBackRequest"]
-        ).D03EvidenceReadBackRequest)(
+        second_request = D03EvidenceReadBackRequest(
             evidence_id="EVD-2",
             evidence_version=4,
             project_id="PROJ-1",
@@ -133,7 +134,6 @@ class D03ResearchEvidenceReadBackAdapterTests(unittest.TestCase):
             verified_at="2026-12-23T12:00:00Z",
         )
         self.service.receipts = (self.receipt, second_receipt)
-        from tia.agents.d03_evidence_readback import D03EvidenceReadBackRequest
         first_request = D03EvidenceReadBackRequest(
             evidence_id="EVD-1", evidence_version=3, project_id="PROJ-1",
             source_id="SRC-1", source_version=5,

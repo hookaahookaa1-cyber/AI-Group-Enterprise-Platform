@@ -108,18 +108,15 @@ class TaskPayloadProvenanceManifestTests(unittest.TestCase):
             )
 
     def test_source_version_project_and_evidence_identity_must_match(self):
-        wrong_evidence = replace(self.evidence, source_version=3)
-        wrong_binding = replace(self.binding("/query"), evidence=(wrong_evidence,))
+        wrong_version = replace(self.evidence, source_version=3)
         with self.assertRaises(ValueError):
-            validate_task_payload_provenance(
-                self.task, self.manifest((wrong_binding, self.binding("/country"))),
-                now=self.now,
-            )
+            replace(self.binding("/query"), evidence=(wrong_version,))
         wrong_project = replace(self.evidence, project_id="other-project")
         with self.assertRaises(ValueError):
-            self.binding("/query").__class__(
-                **{**self.binding("/query").__dict__, "evidence": (wrong_project,)},
-            )
+            replace(self.binding("/query"), evidence=(wrong_project,))
+        wrong_source = replace(self.evidence, source_id="other-source")
+        with self.assertRaises(ValueError):
+            replace(self.binding("/query"), evidence=(wrong_source,))
 
     def test_policy_destination_denial_and_expiry_rejected(self):
         denied = replace(self.binding("/query"), transfer_allowed=False)

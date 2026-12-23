@@ -291,7 +291,7 @@ def test_service():
         source_root = Path(__file__).resolve().parents[1] / "src"
         report = build_census(source_root, reference_roots=[source_root.parent / "tests"])
         self.assertEqual(report["parse_error_count"], 0)
-        self.assertEqual(report["require_scope_call_count"], 44)
+        self.assertEqual(report["require_scope_call_count"], 45)
         self.assertEqual(report["require_scope_caller_file_count"], 37)
         self.assertEqual(report["require_scope_target_class_count"], 38)
         # Reviewed baseline history (reference-side candidates only):
@@ -315,6 +315,10 @@ def test_service():
         # Both fixtures exercise the runtime composition factory and contribute
         # two additional reference-side constructor candidates; source-side
         # require_scope calls/classes and authorization boundaries are unchanged.
+        # 44 -> 45: PR #1998 adds one explicit D03 model-processing transfer
+        # permission check through the injected Foundation authorizer port.
+        # This is a new source-side authorization call in the existing D03
+        # application service; it does not add a new caller file or target class.
         # These are test/reference candidates only. No automatic baseline
         # increments are permitted; each future delta must be inspected.
         self.assertEqual(report["require_scope_constructor_call_candidate_count"], 210)
@@ -335,7 +339,7 @@ def test_service():
             {
                 "direct_foundation_access": 5,
                 "group_tool_broker_adapter": 1,
-                "injected_authorizer_port": 38,
+                "injected_authorizer_port": 39,
             },
         )
 

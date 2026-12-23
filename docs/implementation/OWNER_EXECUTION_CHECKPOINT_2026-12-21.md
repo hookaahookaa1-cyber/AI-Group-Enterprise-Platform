@@ -1473,3 +1473,11 @@ Statuses unchanged: W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 a
 - Owner approved a dedicated `tia.intake.task.enqueue` permission and narrow Business-scoped grant after beneficiary identification. The beneficiary, role and exact target Business must be resolved from trusted Foundation records before granting; no speculative role or scope assignment.
 - Next: complete PostgreSQL test coverage, then resolve the beneficiary from Foundation's authoritative principal/role records and execute the approved permission lifecycle only after exact identity/scope are established.
 - PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`; W0/W1, DB2-L #1358 and TIA Production #455 remain open/gated.
+
+
+### PR #2028 follow-up — ordered migrations and authenticated reader
+
+- Registered `POSTGRES_INTAKE_SIGNAL_MIGRATIONS` in `TIA_BUSINESS_POSTGRES_MIGRATION_PLAN` and added both Intake tables to the business RLS baseline and disposable PostgreSQL RLS acceptance inventory.
+- Added `PostgreSQLAuthenticatedIntakeSignalReader`, which separates scope-only resolution from Business-filtered signal detail reads and delegates payload mappings to an explicit authenticated repository port.
+- Added RLS probe parent-row setup for the transition FK. No RLS policy was widened and no live identity/permission grant has been seeded.
+- Revalidate exact-head PostgreSQL conformance, operational acceptance, censuses, append-event and enterprise batch before merge.

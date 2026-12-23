@@ -120,8 +120,11 @@ class PostgreSQLTaskPayloadProvenancePlanStoreTests(unittest.TestCase):
 
     def test_postgres_d03_composition_binds_plan_store_to_exact_task_store_connection(self):
         class ContextProvider:
-            def context_for_task(self, task):
+            def context_for_task(self, task, *, execution_context=None):
                 return object()
+
+            def close_context(self, context):
+                return None
 
         class D03ApplicationService:
             def read_model_processing_evidence_object(self, context, **kwargs):

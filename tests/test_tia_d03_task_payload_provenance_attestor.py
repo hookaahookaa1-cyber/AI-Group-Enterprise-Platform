@@ -34,10 +34,15 @@ class _ContextProvider:
     def __init__(self, context=None):
         self.context = context or object()
         self.calls = 0
+        self.closed = 0
 
-    def context_for_task(self, task):
+    def context_for_task(self, task, *, execution_context=None):
         self.calls += 1
+        self.execution_context = execution_context
         return self.context
+
+    def close_context(self, context):
+        self.closed += 1
 
 
 class _ReadBack:
@@ -144,6 +149,7 @@ class D03TaskPayloadProvenanceAttestorTests(unittest.TestCase):
         self.assertEqual(manifest.task_id, self.task.task_id)
         self.assertEqual(len(manifest.field_bindings), 2)
         self.assertEqual(len(self.readback.calls), 2)
+        self.assertEqual(self.contexts.closed, 1)
         first_requests = self.readback.calls[0][0]
         self.assertEqual(
             tuple(item.evidence_id for item in first_requests),
@@ -164,6 +170,22 @@ class D03TaskPayloadProvenanceAttestorTests(unittest.TestCase):
             resolver.resolve(self.task),
             DataClassification.BUSINESS_CONFIDENTIAL,
         )
+
+    def test_execution_resolver_passes_exact_worker_context_to_attestor(self):
+        execution_context = SimpleNamespace(
+            task=self.task,
+            worker_id="EMP-TIA-1",
+            worker_identity_verified=True,
+        )
+        resolver = ManifestTaskClassificationResolver(
+            self.attestor, clock=lambda: self.now,
+        )
+
+        classification = resolver.resolve_for_execution(execution_context)
+
+        self.assertEqual(classification, DataClassification.BUSINESS_CONFIDENTIAL)
+        self.assertIs(self.contexts.execution_context, execution_context)
+        self.assertEqual(self.contexts.closed, 1)
 
     def test_payload_mutation_fails_before_any_d03_read(self):
         self.task.input_payload["query"] = "changed"
@@ -204,6 +226,7 @@ class D03TaskPayloadProvenanceAttestorTests(unittest.TestCase):
         with self.assertRaises(TaskPayloadProvenanceError):
             self.attestor.attest_task_payload(self.task)
         self.assertEqual(len(self.readback.calls), 1)
+        self.assertEqual(self.contexts.closed, 1)
 
     def test_manifest_plan_lifetime_is_bounded(self):
         self.plans.plan = replace(

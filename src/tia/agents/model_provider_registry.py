@@ -556,6 +556,7 @@ class RoutedLLMRoleExecutor(AgentExecutor):
         try:
             effective_classification = resolve_effective_data_classification(
                 context.task, prompt, self.classification_resolver,
+                execution_context=context,
             )
         except Exception as exc:
             raise ModelAdapterRegistryError("effective task data classification could not be resolved") from exc

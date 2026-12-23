@@ -307,9 +307,14 @@ class ManifestTaskClassificationResolver:
         self._attestor = attestor
         self._clock = clock or (lambda: datetime.now(timezone.utc))
 
-    def resolve(self, task: object) -> DataClassification:
+    def _resolve(self, task: object, *, execution_context=None) -> DataClassification:
         try:
-            manifest = self._attestor.attest_task_payload(task)
+            if execution_context is None:
+                manifest = self._attestor.attest_task_payload(task)
+            else:
+                manifest = self._attestor.attest_task_payload(
+                    task, execution_context=execution_context,
+                )
             return validate_task_payload_provenance(
                 task, manifest, now=self._clock(),
             )
@@ -319,3 +324,14 @@ class ManifestTaskClassificationResolver:
             raise TaskPayloadProvenanceError(
                 "trusted task payload provenance attestation could not be established"
             ) from exc
+
+    def resolve(self, task: object) -> DataClassification:
+        """Resolve only when the configured context provider supports task-only access."""
+        return self._resolve(task)
+
+    def resolve_for_execution(self, execution_context: object) -> DataClassification:
+        """Resolve with the exact ephemeral Foundation-authenticated worker context."""
+        task = getattr(execution_context, "task", None)
+        if task is None:
+            raise TaskPayloadProvenanceError("AgentExecutionContext is required for D03 provenance")
+        return self._resolve(task, execution_context=execution_context)

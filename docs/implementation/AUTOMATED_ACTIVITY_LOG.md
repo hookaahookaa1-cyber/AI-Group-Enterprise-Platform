@@ -10875,3 +10875,11 @@
 - `42d83c6d4fae` test: match field binding to exact D03 receipt authorization refs
 
 <!-- activity-event:push:42d83c6d4fae98c9354f3b8ca92934a1314658b0 -->
+
+## 2026-12-23T17:03:46.773Z — Push to refs/heads/feat/tia-batched-d03-evidence-provenance: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `e7f2a9f70bb2` test: reject mismatched D03 destination at receipt binding boundary
+
+<!-- activity-event:push:e7f2a9f70bb22e3a335f1d0b12c302d832d7d5ca -->

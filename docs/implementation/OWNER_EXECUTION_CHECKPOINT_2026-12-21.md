@@ -1401,3 +1401,14 @@ Statuses unchanged: W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 a
 - No trusted Intake plan builder, Foundation context provider or concrete D03 object-storage reader yet. This is durable mapping storage, not production provenance attestation.
 - Next: bind resolver composition to the exact PostgreSQL task-store connection, then host executor injection; production gaps remain at Intake plan construction, Foundation context and D03 storage.
 - PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`; W0/W1, DB2-L #1358 and TIA Production #455 remain open/gated.
+
+
+## 40. PostgreSQL D03 provenance composition root — PR #2017
+
+- PR #2017 merged as `4805851b86afb345d97142bde1a474c018c731b2`; exact validated head `04c53eab5ff9b9193978c7db87a727b3af82a1cc`.
+- Added a typed PostgreSQL composition root that binds the immutable provenance plan store to the exact task-store connection and composes the D03 read-back adapter, trusted Foundation context provider, attestor and manifest classification resolver.
+- Host flow: build composition from `PostgreSQLAgentTaskStore`; atomically enqueue task + plan using the returned `plan_store`; inject returned `classification_resolver` into `RoutedLLMRoleExecutor`.
+- Exact-head TIA Agent Runtime, Enterprise Batch, PostgreSQL Persistence Conformance, Census x2 and Append Event x2 succeeded.
+- Still missing: real trusted Intake plan builder and task-intake integration, exact Foundation context provider, and concrete approved D03 storage reader. No production model transfer.
+- Next: connect trusted task intake and Foundation context acquisition, then implement approved D03 byte reader and run composed PostgreSQL worker pre-provider denial/positive acceptance.
+- PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`; W0/W1, DB2-L #1358 and TIA Production #455 remain open/gated.

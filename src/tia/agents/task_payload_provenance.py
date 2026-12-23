@@ -1,10 +1,10 @@
 """Per-field TIA intake provenance manifest contract.
 
-This module validates a typed manifest returned by a trusted intake attestor.
-It does not fetch evidence bytes or mint transfer authorization. A production
-attestor must independently read the Foundation evidence object, verify its
-registered size/SHA-256 and exact scope, and obtain a current D03 transfer
-decision before issuing this manifest.
+D03 ResearchEvidence and its approved document-storage contract remain the
+canonical owners of research evidence. This contract does not create a second
+Foundation evidence master or duplicate source bytes. A trusted attestor must
+read the exact D03 document object, verify its registered content hash and
+scope, and bind the resulting integrity receipt to the exact D03 evidence row.
 """
 from __future__ import annotations
 
@@ -30,41 +30,72 @@ class TaskPayloadProvenanceError(RuntimeError):
 
 
 @dataclass(frozen=True, slots=True)
-class TaskPayloadEvidenceBinding:
-    """One D03 evidence record linked to its Foundation evidence object."""
+class D03EvidenceIntegrityReceipt:
+    """Receipt from a trusted read-back of the canonical D03 evidence object."""
 
-    research_evidence_id: str
-    foundation_evidence_id: str
-    foundation_evidence_ref: str
-    project_id: str
-    source_id: str
-    source_version: int
-    content_sha256: str
+    document_ref: str
+    content_hash: str
     size_bytes: int
-    integrity_verification_ref: str
-    integrity_verified_at: datetime
+    scope: Scope
+    storage_verifier_id: str
+    verification_ref: str
+    verified_at: datetime
 
     def __post_init__(self) -> None:
         for name in (
-            "research_evidence_id", "foundation_evidence_id",
-            "foundation_evidence_ref", "project_id", "source_id",
-            "integrity_verification_ref",
+            "document_ref", "content_hash", "storage_verifier_id",
+            "verification_ref",
+        ):
+            value = getattr(self, name)
+            if not isinstance(value, str) or not value.strip():
+                raise ValueError(f"{name} is required")
+        if isinstance(self.size_bytes, bool) or not isinstance(self.size_bytes, int) or self.size_bytes < 1:
+            raise ValueError("size_bytes must be a positive integer")
+        if not isinstance(self.scope, Scope):
+            raise ValueError("exact D03/Foundation scope is required")
+        if not isinstance(self.verified_at, datetime) or self.verified_at.tzinfo is None or self.verified_at.utcoffset() is None:
+            raise ValueError("verified_at must be timezone-aware")
+
+
+class D03EvidenceObjectReadBackVerifier(Protocol):
+    """Trusted port that reads bytes from D03's canonical document storage."""
+
+    def read_and_verify_evidence_object(
+        self, document_ref: str, *, content_hash: str, scope: Scope,
+    ) -> D03EvidenceIntegrityReceipt:
+        """Return exact read-back evidence or raise on missing/mismatched bytes."""
+        ...
+
+
+@dataclass(frozen=True, slots=True)
+class TaskPayloadEvidenceBinding:
+    """One D03 ResearchEvidence row bound to its canonical stored document."""
+
+    research_evidence_id: str
+    document_ref: str
+    content_hash: str
+    project_id: str
+    source_id: str
+    source_version: int
+    integrity_receipt: D03EvidenceIntegrityReceipt
+
+    def __post_init__(self) -> None:
+        for name in (
+            "research_evidence_id", "document_ref", "content_hash",
+            "project_id", "source_id",
         ):
             value = getattr(self, name)
             if not isinstance(value, str) or not value.strip():
                 raise ValueError(f"{name} is required")
         if isinstance(self.source_version, bool) or not isinstance(self.source_version, int) or self.source_version < 1:
             raise ValueError("source_version must be a positive D03 source-record version")
+        if not isinstance(self.integrity_receipt, D03EvidenceIntegrityReceipt):
+            raise ValueError("typed D03 evidence integrity receipt is required")
         if (
-            not isinstance(self.content_sha256, str)
-            or len(self.content_sha256) != 64
-            or any(char not in "0123456789abcdef" for char in self.content_sha256)
+            self.integrity_receipt.document_ref != self.document_ref
+            or self.integrity_receipt.content_hash != self.content_hash
         ):
-            raise ValueError("content_sha256 must be a lowercase SHA-256 digest")
-        if isinstance(self.size_bytes, bool) or not isinstance(self.size_bytes, int) or self.size_bytes < 1:
-            raise ValueError("size_bytes must be a positive integer")
-        if not isinstance(self.integrity_verified_at, datetime) or self.integrity_verified_at.tzinfo is None or self.integrity_verified_at.utcoffset() is None:
-            raise ValueError("integrity_verified_at must be timezone-aware")
+            raise ValueError("D03 integrity receipt must match the exact evidence document and content hash")
 
 
 @dataclass(frozen=True, slots=True)
@@ -100,16 +131,15 @@ class TaskPayloadFieldBinding:
             raise ValueError("classification must be typed")
         evidence = tuple(self.evidence)
         if not evidence or any(not isinstance(item, TaskPayloadEvidenceBinding) for item in evidence):
-            raise ValueError("each payload field requires typed evidence bindings")
+            raise ValueError("each payload field requires typed D03 evidence bindings")
         ids = tuple(item.research_evidence_id for item in evidence)
-        foundation_ids = tuple(item.foundation_evidence_id for item in evidence)
-        if len(set(ids)) != len(ids) or len(set(foundation_ids)) != len(foundation_ids):
-            raise ValueError("evidence identities must be unique within a field binding")
+        if len(set(ids)) != len(ids):
+            raise ValueError("D03 evidence identities must be unique within a field binding")
         for item in evidence:
             if (item.source_id, item.source_version, item.project_id) != (
                 self.source_id, self.source_version, self.project_id,
             ):
-                raise ValueError("evidence must match the exact source version and project")
+                raise ValueError("D03 evidence must match the exact source version and project")
         object.__setattr__(self, "evidence", evidence)
 
 
@@ -165,9 +195,8 @@ def validate_task_payload_provenance(
 ) -> DataClassification:
     """Validate exact task binding, complete field coverage and restrictive class.
 
-    This is structural/receipt validation. It deliberately does not claim that
-    the referenced evidence bytes were fetched; that guarantee belongs to the
-    trusted attestor which issued the manifest.
+    This validates typed receipts, not the underlying bytes. Only the trusted
+    D03 attestor may issue a receipt after exact scoped document read-back.
     """
     try:
         if not isinstance(manifest, TaskPayloadProvenanceManifest):
@@ -205,7 +234,10 @@ def validate_task_payload_provenance(
             ):
                 raise TaskPayloadProvenanceError("source policy does not authorize this model-processing destination")
             for evidence in binding.evidence:
-                if evidence.integrity_verified_at.astimezone(timezone.utc) > current:
+                receipt = evidence.integrity_receipt
+                if receipt.scope != manifest.scope:
+                    raise TaskPayloadProvenanceError("D03 evidence read-back scope does not match the task")
+                if receipt.verified_at.astimezone(timezone.utc) > current:
                     raise TaskPayloadProvenanceError("evidence integrity verification is from the future")
             classes.append(binding.classification)
         if covered != required:
@@ -218,7 +250,7 @@ def validate_task_payload_provenance(
 
 
 class TaskPayloadProvenanceAttestor(Protocol):
-    """Trusted intake adapter that reads exact D03 and Foundation evidence state."""
+    """Trusted D03 intake adapter that re-reads canonical evidence before attesting."""
 
     def attest_task_payload(self, task: object) -> TaskPayloadProvenanceManifest:
         """Return a short-lived exact-task manifest or raise on any uncertainty."""

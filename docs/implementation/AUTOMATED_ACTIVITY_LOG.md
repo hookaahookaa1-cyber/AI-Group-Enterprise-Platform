@@ -9958,3 +9958,14 @@
 - `b11139e71b94` test: prove provenance manifest adapts to TIA classification port
 
 <!-- activity-event:push:b11139e71b94c812a8cd4aaeb22f4b2bb433eead -->
+
+## 2026-12-23T16:29:10.372Z — PR #1999 closed: docs: update TIA handover after D03 transfer authorization
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 2870011c4017e67f6a1e1dc2b5e2c8c14aec3df4
+- Base: main
+- Merged: true
+- Merge commit: 7257940904fe4b98494da584dbd198fd972dde49
+
+<!-- activity-event:pull_request:closed:6006936373:2870011c4017e67f6a1e1dc2b5e2c8c14aec3df4 -->

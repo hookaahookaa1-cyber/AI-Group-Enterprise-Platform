@@ -11468,3 +11468,11 @@
 - `77c178edc08a` feat: persist immutable task provenance plans with PostgreSQL enqueue (#2015)
 
 <!-- activity-event:push:77c178edc08a77480069a2313c33376450802d79 -->
+
+## 2026-12-23T17:20:41.651Z — Git ref create: branch docs/tia-handover-postgres-provenance-plan-store
+
+- Actor: hookaahookaa1-cyber
+- Event: create
+- Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
+
+<!-- activity-event:create:branch:docs/tia-handover-postgres-provenance-plan-store:77c178edc08a77480069a2313c33376450802d79 -->

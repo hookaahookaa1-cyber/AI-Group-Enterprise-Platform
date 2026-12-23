@@ -12634,3 +12634,11 @@
 - Merge commit: 490f5708b1ab6c36532ab60ffd2926ea0e9fcc16
 
 <!-- activity-event:pull_request:synchronize:6012758694:d79cc3021103a49af32f6b11a2d8c07b4e4e1a22 -->
+
+## 2026-12-23T21:29:50.555Z — Push to refs/heads/feat/tia-postgres-intake-persistence: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `d79cc3021103` test(tia): include Intake tables in PostgreSQL RLS acceptance
+
+<!-- activity-event:push:d79cc3021103a49af32f6b11a2d8c07b4e4e1a22 -->

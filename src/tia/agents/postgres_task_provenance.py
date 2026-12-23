@@ -6,7 +6,8 @@ references and payload digest, never a second copy of evidence content.
 """
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from dataclasses import dataclass
+from datetime import datetime, timedelta, timezone
 import json
 from typing import Any
 
@@ -20,7 +21,10 @@ from .task_payload_provenance_attestor import (
     TaskPayloadEvidencePlan,
     TaskPayloadFieldPlan,
     TaskPayloadProvenancePlan,
+    TaskTrustedContextProvider,
+    build_d03_task_payload_classification_resolver,
 )
+from .postgres_task_store import PostgreSQLAgentTaskStore
 
 
 class TaskPayloadProvenancePlanStoreError(RuntimeError):
@@ -238,3 +242,57 @@ class PostgreSQLTaskPayloadProvenancePlanStore:
     def plan_task_payload(self, task: AgentTaskEnvelope) -> TaskPayloadProvenancePlan:
         """Implement the trusted Intake plan-provider port."""
         return self.load_for_task(task)
+
+
+@dataclass(frozen=True, slots=True)
+class PostgreSQLD03TaskProvenanceComposition:
+    """Exact-connection plan store plus classification resolver for one task store."""
+
+    task_store: PostgreSQLAgentTaskStore
+    plan_store: PostgreSQLTaskPayloadProvenancePlanStore
+    classification_resolver: object
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.task_store, PostgreSQLAgentTaskStore):
+            raise TypeError("PostgreSQLAgentTaskStore is required")
+        if not isinstance(self.plan_store, PostgreSQLTaskPayloadProvenancePlanStore):
+            raise TypeError("PostgreSQLTaskPayloadProvenancePlanStore is required")
+        if self.plan_store.connection is not self.task_store.connection:
+            raise ValueError("task and provenance plan stores must share the exact PostgreSQL connection")
+        if not callable(getattr(self.classification_resolver, "resolve", None)):
+            raise TypeError("TaskClassificationResolver is required")
+
+
+def build_postgres_d03_task_provenance_composition(
+    *,
+    task_store: PostgreSQLAgentTaskStore,
+    context_provider: TaskTrustedContextProvider,
+    research_application_service: object,
+    attestor_id: str,
+    clock=None,
+    maximum_manifest_lifetime=timedelta(minutes=5),
+) -> PostgreSQLD03TaskProvenanceComposition:
+    """Bind plan persistence and D03 classification to the exact PostgreSQL task store.
+
+    The returned plan_store is passed to enqueue_with_provenance; the returned
+    classification_resolver is injected into RoutedLLMRoleExecutor. The host
+    still supplies trusted Intake and Foundation context providers.
+    """
+    if not isinstance(task_store, PostgreSQLAgentTaskStore):
+        raise TypeError("PostgreSQLAgentTaskStore is required")
+    plan_store = PostgreSQLTaskPayloadProvenancePlanStore(
+        task_store.connection, clock=clock,
+    )
+    resolver = build_d03_task_payload_classification_resolver(
+        plan_provider=plan_store,
+        context_provider=context_provider,
+        research_application_service=research_application_service,
+        attestor_id=attestor_id,
+        clock=clock,
+        maximum_manifest_lifetime=maximum_manifest_lifetime,
+    )
+    return PostgreSQLD03TaskProvenanceComposition(
+        task_store=task_store,
+        plan_store=plan_store,
+        classification_resolver=resolver,
+    )

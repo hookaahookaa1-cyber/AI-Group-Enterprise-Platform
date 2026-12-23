@@ -10,15 +10,13 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from hashlib import sha256
 import json
-from typing import Callable
-
 from group_foundation.models import Scope
 from tia.intake.models import IntakeSignalStatus, TIAIntakeSignal
 from tia.research_integration.contracts import (
     D03EvidenceStatus,
-    IntakeSignalProvenancePacket,
     ResearchSourceMetadata,
 )
+from tia.research_integration.intake_evidence import IntakeSignalProvenancePacket
 
 from .contracts import AgentTaskEnvelope
 from .model_routing import DataClassification

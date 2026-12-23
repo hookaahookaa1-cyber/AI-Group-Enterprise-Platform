@@ -138,7 +138,7 @@ class AuthenticatedD03TaskProvenanceReader(Protocol):
     """Read exact D03 provenance records and verify evidence bytes under context."""
 
     def load_provenance_packet(
-        self, context: TrustedRequestContext, signal: TIAIntakeSignal,
+        self, context: TrustedRequestContext, signal: TIAIntakeSignal, request_id: str,
     ) -> IntakeSignalProvenancePacket: ...
 
     def load_current_approved_sources(
@@ -260,7 +260,9 @@ class AuthenticatedIntakeTaskHost:
                 mappings = self.intake_reader.load_payload_field_mappings(
                     context, submission.signal_id, submission.request_id,
                 )
-                packet = self.d03_reader.load_provenance_packet(context, signal)
+                packet = self.d03_reader.load_provenance_packet(
+                    context, signal, submission.request_id,
+                )
                 if (
                     not isinstance(packet, IntakeSignalProvenancePacket)
                     or packet.signal_id != signal.signal_id

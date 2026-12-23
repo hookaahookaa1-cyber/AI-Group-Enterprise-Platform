@@ -12979,3 +12979,11 @@
 - `bcbdd36801c4` refactor(tia): align payload mapping reader and migration types
 
 <!-- activity-event:push:bcbdd36801c4fe7c9a8acf82838498d2f5fa8312 -->
+
+## 2026-12-23T21:37:28.500Z — Push to refs/heads/feat/tia-postgres-intake-payload-mappings: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `982a526e3281` feat(tia): register Intake payload mappings in PostgreSQL migration and RLS plan
+
+<!-- activity-event:push:982a526e328109c2299d82e4b9bd74b393b303b3 -->

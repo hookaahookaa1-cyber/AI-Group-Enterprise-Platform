@@ -1935,3 +1935,16 @@ Latest verified code baseline remains PR #1932 merge `560e4418d048f5dcf3562367fa
 - Existing `RoutedLLMRoleExecutor` already accepts `TaskClassificationResolver`; the attestor/resolver can be composed at host construction. Do not widen runtime or enable Free external model routing until the real trusted plan provider, real Foundation context, storage reader and approved provider-transfer policy are supplied and exact integration tested.
 - Next: implement the trusted Intake plan provider against the actual task creation/intake provenance records; verify the authoritative Foundation context acquisition path; separately obtain/implement the approved D03 storage reader. Then build a composed integration test with real D03 application-service interfaces and PostgreSQL runtime worker, preserving fail-closed pre-provider behavior.
 - Full PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`; W0/W1, DB2-L #1358 and TIA Production #455 remain open/gated.
+
+
+## PostgreSQL task-to-D03 provenance plan persistence — PR #2015
+
+- PR [#2015](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/2015) merged as `77c178edc08a77480069a2313c33376450802d79`; exact validated head `12690494929d3fce6a8000121cc24960a83e18ea`.
+- Added migration `0022_create_tia_agent_task_provenance_plans.sql`: immutable plan row per task, exact task FK, plan ref, actor/request/role/input-contract/scope/payload digest indexes, JSONB plan refs, issued/expiry timestamps and UPDATE/DELETE rejection trigger.
+- Added `PostgreSQLTaskPayloadProvenancePlanStore` as the trusted plan-provider adapter. It stores only TIA-owned task-to-D03 field/evidence references and classifications; it does not duplicate D03 source/evidence records or bytes, and does not store raw task payload.
+- Added `PostgreSQLAgentTaskStore.enqueue_with_provenance`. It requires the exact same caller-owned PostgreSQL connection and wraps task insertion plus immutable plan persistence in one outer transaction; a plan write failure rolls back the task insert.
+- Store reads rebind the immutable plan to exact task identity, request/role/input contract, Group/Company/Business scope and canonical payload SHA-256, and cross-check indexed columns against the stored JSON.
+- Exact-head CI all succeeded: TIA Agent Runtime, Enterprise Batch Tests, PostgreSQL Persistence Conformance (including the new disposable-PostgreSQL test module), both Census checks and both Append Event checks.
+- Boundary: this adds durable task-to-D03 linkage and atomic enqueue, not a production trusted Intake planner. The task creator must still derive the field-to-evidence plan from authenticated Intake records and call `enqueue_with_provenance`. No Foundation actor/context provider or concrete D03 object-storage reader exists; no real evidence bytes/provider transfer.
+- Next: add a PostgreSQL resolver composition helper bound to the exact `PostgreSQLAgentTaskStore.connection`, then wire the resulting resolver into the host's `RoutedLLMRoleExecutor`. The remaining production blockers are trusted Intake plan construction, Foundation context acquisition, and approved D03 byte storage reader.
+- Full PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`; W0/W1, DB2-L #1358 and TIA Production #455 remain open/gated.

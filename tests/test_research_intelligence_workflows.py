@@ -282,6 +282,10 @@ class ResearchIntelligenceAcceptanceTests(unittest.TestCase):
             receipt.content_hash,
             hashlib.sha256(self.service.document_storage_verifier.payload).hexdigest(),
         )
+        self.assertEqual(receipt.policy_verification_ref, "policy-verification:SRC-001")
+        self.assertEqual(receipt.transfer_authorization_ref, "transfer:SRC-001")
+        self.assertEqual(receipt.purpose, "model_processing")
+        self.assertEqual(receipt.destination_class, UNPAID_EXTERNAL_MODEL_DESTINATION)
         self.assertEqual(
             self.audit.events[-1]["action"],
             "research.evidence.object.read_back_verified",

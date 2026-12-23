@@ -171,6 +171,22 @@ class D03TaskPayloadProvenanceAttestorTests(unittest.TestCase):
             DataClassification.BUSINESS_CONFIDENTIAL,
         )
 
+    def test_execution_resolver_passes_exact_worker_context_to_attestor(self):
+        execution_context = SimpleNamespace(
+            task=self.task,
+            worker_id="EMP-TIA-1",
+            worker_identity_verified=True,
+        )
+        resolver = ManifestTaskClassificationResolver(
+            self.attestor, clock=lambda: self.now,
+        )
+
+        classification = resolver.resolve_for_execution(execution_context)
+
+        self.assertEqual(classification, DataClassification.BUSINESS_CONFIDENTIAL)
+        self.assertIs(self.contexts.execution_context, execution_context)
+        self.assertEqual(self.contexts.closed, 1)
+
     def test_payload_mutation_fails_before_any_d03_read(self):
         self.task.input_payload["query"] = "changed"
         with self.assertRaises(TaskPayloadProvenanceError):

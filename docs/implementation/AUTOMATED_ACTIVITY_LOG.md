@@ -9537,3 +9537,11 @@
 - Merge commit: d23a01315238116bddeeec321e8b18f446d49a86
 
 <!-- activity-event:pull_request:closed:6002688711:ee41c3daf0d7a33170b43bc8ef157ffdc9ed74b0 -->
+
+## 2026-12-23T15:01:46.491Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `d23a01315238` feat(tia): bind model classification to exact payload provenance
+
+<!-- activity-event:push:d23a01315238116bddeeec321e8b18f446d49a86 -->

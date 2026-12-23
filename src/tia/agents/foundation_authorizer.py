@@ -467,3 +467,84 @@ class FoundationTIAIncidentProjectionInvoker:
                     raise AgentExecutionDenied(
                         "Foundation could not close the TIA incident projection session"
                     ) from exc
+
+
+class FoundationTaskTrustedContextProvider:
+    """Issue a fresh Foundation context for D03 attestation using the exact claimed worker.
+
+    The short-lived context is returned only to the attestor and must be closed
+    through close_context after all D03 evidence reads. It is never persisted or
+    sent to a model adapter.
+    """
+
+    def __init__(
+        self,
+        foundation: FoundationWorkloadAuthorizationPort,
+        *,
+        credential_provider: AgentWorkloadCredentialProvider,
+    ) -> None:
+        if foundation is None or credential_provider is None:
+            raise ValueError("Foundation and workload credential provider are required")
+        self.foundation_authorization = _require_foundation_workload_authorization_port(foundation)
+        self.credential_provider = credential_provider
+
+    def context_for_task(
+        self, task: AgentTaskEnvelope, *, execution_context: AgentExecutionContext | None = None,
+    ) -> TrustedRequestContext:
+        policy = getattr(task, "execution_policy", None)
+        worker_id = getattr(execution_context, "worker_id", None)
+        role = getattr(execution_context, "role", None)
+        actor = getattr(execution_context, "actor_provenance", None)
+        if (
+            policy is None
+            or not isinstance(worker_id, str) or not worker_id.strip()
+            or getattr(execution_context, "worker_identity_verified", False) is not True
+            or role is None or getattr(role, "role_id", None) != task.role_id
+            or worker_id not in (policy.primary_worker_id, *policy.allowed_alternate_worker_ids)
+            or task.role_id not in policy.allowed_role_ids
+            or actor is None
+            or actor.worker_id != worker_id
+            or actor.employee_id != worker_id
+            or actor.role_id != task.role_id
+            or actor.scope != task.scope
+            or actor.principal_type != "virtual_agent"
+        ):
+            raise AgentWorkerIdentityDenied(
+                "D03 provenance requires the exact Foundation-authenticated task worker, role and scope"
+            )
+        credential = self.credential_provider.get_credential_for_worker(worker_id, task.role_id)
+        if not isinstance(credential, str) or not credential.strip():
+            raise AgentWorkerIdentityDenied("Foundation workload credential provider returned no D03 credential")
+        context = None
+        try:
+            context = self.foundation_authorization.authenticate_virtual_agent(
+                credential, role_id=task.role_id, scope=task.scope,
+            )
+            if (
+                not isinstance(context, TrustedRequestContext)
+                or context.principal.employee_id != worker_id
+                or context.principal.principal_id != actor.principal_id
+            ):
+                raise AgentWorkerIdentityDenied(
+                    "Fresh Foundation D03 context does not match the exact authenticated task worker"
+                )
+            return context
+        except Exception as exc:
+            if context is not None and getattr(context, "session_id", None) is not None:
+                self.foundation_authorization.revoke_current_session_as(
+                    context, reason="tia_d03_provenance_context_rejected",
+                )
+            if isinstance(exc, AgentWorkerIdentityDenied):
+                raise
+            raise AgentWorkerIdentityDenied(
+                "Foundation could not issue the exact D03 provenance context"
+            ) from exc
+
+    def close_context(self, context: TrustedRequestContext) -> None:
+        """Revoke the temporary Foundation session after D03 provenance work."""
+        if not isinstance(context, TrustedRequestContext):
+            raise AgentWorkerIdentityDenied("D03 provenance context is not a trusted Foundation context")
+        if context.session_id is not None:
+            self.foundation_authorization.revoke_current_session_as(
+                context, reason="tia_d03_provenance_attestation_complete",
+            )

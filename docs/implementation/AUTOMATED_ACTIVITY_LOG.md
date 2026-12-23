@@ -13170,3 +13170,14 @@
 - `2854cceccdfe` fix(tia): validate persisted intake evidence reference arrays
 
 <!-- activity-event:push:2854cceccdfe26afd15d4008d6d622c4ee4035a4 -->
+
+## 2026-12-23T21:58:14.519Z — PR #2030 opened: Reject malformed persisted Intake evidence reference arrays
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 98cbe20ff9e44734d8fec334c00827549adb4827
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6013297701:98cbe20ff9e44734d8fec334c00827549adb4827 -->

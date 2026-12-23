@@ -12013,3 +12013,11 @@
 - `a7862c9dd750` fix: bind deterministic Intake plan identity to exact D03 evidence versions
 
 <!-- activity-event:push:a7862c9dd7500a656832fe4a66a53cf6ffb727b0 -->
+
+## 2026-12-23T20:25:55.673Z — Push to refs/heads/feat/tia-intake-task-payload-plan-builder: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `9fe141d0b38d` feat: build exact TIA task provenance plans from trusted Intake evidence
+
+<!-- activity-event:push:9fe141d0b38d57188e7468bf76f1baef6b0b3365 -->

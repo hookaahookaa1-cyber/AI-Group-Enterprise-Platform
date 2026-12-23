@@ -1423,3 +1423,14 @@ Statuses unchanged: W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 a
 - No provider transfer or activation. Foundation credential issuer and concrete D03 evidence-byte reader are still injected dependencies; no production instance has been established.
 - Next: integrate the trusted Intake planner into actual PostgreSQL task creation and add composed-worker pre-provider tests. Then implement/verify the concrete D03 byte reader and Foundation runtime composition.
 - PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`; W0/W1, DB2-L #1358 and TIA Production #455 remain open/gated.
+
+
+## 42. Trusted Intake-to-D03 task provenance plan builder — PR #2022
+
+- PR #2022 merged as `6a6bf065da6451bf7f589d5ed07b27145fc913f7`; exact validated head `a7862c9dd7500a656832fe4a66a53cf6ffb727b0`.
+- Added a strict builder mapping every task payload leaf to one exact Intake hypothesis, TIA evidence set and D03 evidence set. Requires verified D03 evidence, approved current D03 source metadata, exact project/scope/task/signal binding, complete field coverage and worker-bound execution policy.
+- Plan identity binds the payload digest, signal version, D03 source/evidence versions, object refs and hashes; plan lifetime is at most five minutes.
+- Exact-head TIA Agent Runtime, PostgreSQL Conformance, Enterprise Batch, Census x2 and Append Event x2 all succeeded.
+- This is not yet the authenticated Intake orchestrator or production task factory. It validates records supplied by the trusted caller; the caller must obtain them through authenticated Intake/D03 services and atomically enqueue task + plan.
+- Next: build that authenticated orchestration and a composed PostgreSQL worker pre-provider denial/positive test.
+- PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`; W0/W1, DB2-L #1358 and TIA Production #455 remain open/gated.

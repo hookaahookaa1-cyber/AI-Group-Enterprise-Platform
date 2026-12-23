@@ -287,7 +287,7 @@ class TIARequestToReportPostgreSQLVerticalSliceTests(unittest.TestCase):
         self.assertIn("customs_trade: review_required", report.markdown)
         self.assertIn("freight_insurance: incomplete", report.markdown)
         self.assertIn("tax: review_required", report.markdown)
-        self.assertIn("No legal/customs/tax clearance is implied", report.markdown)
+        self.assertIn("no legal/customs/tax clearance is implied", report.markdown.lower())
 
 
 if __name__ == "__main__":

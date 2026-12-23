@@ -15,6 +15,7 @@ from group_foundation.models import Scope
 from group_foundation.request_boundary import AuthenticatedRequest, RequestAuthenticationGuard
 from group_foundation.trusted_identity import TrustedRequestContext
 from tia.intake.models import TIAIntakeSignal
+from tia.intake.postgres_repository import PostgreSQLIntakeSignalRepository
 from tia.research_integration.contracts import ResearchSourceMetadata
 from tia.research_integration.intake_evidence import IntakeSignalProvenancePacket
 
@@ -69,6 +70,66 @@ class AuthenticatedIntakeReader(Protocol):
         self, context: TrustedRequestContext, signal_id: str, request_id: str,
     ) -> tuple[IntakeTaskPayloadFieldMapping, ...]: ...
 
+
+
+class AuthenticatedIntakePayloadMappingReader(Protocol):
+    """Load exact persisted payload mappings under the already-authorized context."""
+
+    def load_payload_field_mappings(
+        self, context: TrustedRequestContext, signal_id: str, request_id: str,
+    ) -> tuple[IntakeTaskPayloadFieldMapping, ...]:
+        ...
+
+
+@dataclass(frozen=True, slots=True)
+class PostgreSQLAuthenticatedIntakeSignalReader:
+    """Bridge the Intake host to the caller-managed PostgreSQL signal repository.
+
+    Scope lookup returns only scope metadata. Signal detail lookup is separate
+    and Business-filtered; the host must perform Foundation authorization
+    between these two calls. Payload mappings remain a separate trusted port.
+    """
+
+    repository: PostgreSQLIntakeSignalRepository
+    mapping_reader: AuthenticatedIntakePayloadMappingReader
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.repository, PostgreSQLIntakeSignalRepository):
+            raise TypeError("PostgreSQLIntakeSignalRepository is required")
+        if not callable(getattr(self.mapping_reader, "load_payload_field_mappings", None)):
+            raise TypeError("authenticated payload mapping reader is required")
+
+    @property
+    def connection(self):
+        return self.repository.connection
+
+    def resolve_signal_scope(
+        self, context: TrustedRequestContext, signal_id: str,
+    ) -> Scope:
+        if not isinstance(context, TrustedRequestContext):
+            raise TypeError("Foundation TrustedRequestContext is required")
+        return self.repository.get_scope_for_signal(signal_id)
+
+    def load_signal(
+        self, context: TrustedRequestContext, signal_id: str,
+    ) -> TIAIntakeSignal:
+        if not isinstance(context, TrustedRequestContext):
+            raise TypeError("Foundation TrustedRequestContext is required")
+        scope = self.repository.get_scope_for_signal(signal_id)
+        if not scope.business_id:
+            raise AuthenticatedIntakeHostError("Intake signal has no Business scope")
+        return self.repository.get_for_business(
+            signal_id, business_id=scope.business_id,
+        )
+
+    def load_payload_field_mappings(
+        self, context: TrustedRequestContext, signal_id: str, request_id: str,
+    ) -> tuple[IntakeTaskPayloadFieldMapping, ...]:
+        if not isinstance(context, TrustedRequestContext):
+            raise TypeError("Foundation TrustedRequestContext is required")
+        return self.mapping_reader.load_payload_field_mappings(
+            context, signal_id, request_id,
+        )
 
 class AuthenticatedD03TaskProvenanceReader(Protocol):
     """Read exact D03 provenance records and verify evidence bytes under context."""

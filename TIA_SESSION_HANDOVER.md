@@ -1832,3 +1832,14 @@ Latest verified code baseline remains PR #1932 merge `560e4418d048f5dcf3562367fa
 - The test verifies the exact shared `FoundationAgentCapabilityAuthorizer`, caller-owned PostgreSQL connection, and ToolBroker invocation ledger shared with incident reconciliation; runtime activation remains `NON_ACTIVATABLE`.
 - Exact-head checks succeeded: TIA Agent Runtime Tests, TIA PostgreSQL Persistence Conformance, TIA DB2-L AST Census, Final Enterprise Batch Acceptance, and Project Activity Ledger.
 - Construction-only evidence: no SQL, Foundation append/read-back, credential retrieval, provider invocation, migration, or deployment. This does not prove a production host factory, live Foundation identity, independent witness domain, app-role/RLS acceptance, restore/failover, or operational readiness.
+
+
+## 103. PostgreSQL request-to-report vertical slice — PR #1991
+
+- PR #1991 merged as `43949ebdd3dff8fa13e9fe8b53a2d9b82055278d`.
+- Added disposable-PostgreSQL integration coverage through composed TIA business repositories/services for the end-to-end business path: trade request lifecycle, deterministic synthetic discovery, candidate/counterparty, evidence and verification, RFQ draft, offer intake, commercial analysis, manual risk review, and persisted report/evidence/entity traceability.
+- The scenario explicitly preserves incomplete commercial ranking: freight, insurance, customs and inland delivery are required; the resulting report records `ranking complete: False` and missing customs/inland delivery rather than inventing values. Synthetic provenance is visible in the report.
+- Exact final PR-head `d3f363a02e05dd812e7ac5b451724cd5f19502fc` checks all succeeded: PostgreSQL Conformance, Final Enterprise Batch Acceptance, TIA DB2-L AST Census, Project Activity Ledger, and Push Activity Ledger.
+- Scope boundary: deterministic synthetic fixtures and disposable PostgreSQL only. No live discovery, websites, supplier outreach, provider calls, trusted HTTP authentication, positive RLS tenant acceptance, migrations, policy/permission changes, deployment or runtime activation.
+- This establishes a useful composed request-to-report integration baseline, not production acceptance. Full PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`; W0/W1, DB2-L #1358 and TIA Production #455 remain open/gated.
+- Next: extend the same vertical slice across the remaining optional operational analyses, preserving independent partial/blocked states and provenance when source data is absent. Do not fabricate prices, tax, freight, insurance, customs, inland-delivery or regulatory inputs. Then reconcile model/provider routing and free-first usage guard (#417) without paid calls or external activation.

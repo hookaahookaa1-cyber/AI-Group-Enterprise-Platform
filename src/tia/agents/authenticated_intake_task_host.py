@@ -52,10 +52,14 @@ class FoundationAuthenticatedRequestContext(Protocol):
 
 
 class FoundationRequestContextProvider(Protocol):
-    """Resolve the authenticated principal from host-managed request state."""
+    """Resolve and revoke authenticated principals from host-managed request state."""
 
     def resolve_current_context(self) -> FoundationAuthenticatedRequestContext:
         """Return a freshly authenticated context; never accept identity from body."""
+        ...
+
+    def close_context(self, context: FoundationAuthenticatedRequestContext) -> None:
+        """Revoke/close the short-lived authenticated context and its session."""
         ...
 
 
@@ -122,6 +126,7 @@ class AuthenticatedIntakeTaskHost:
     def __post_init__(self) -> None:
         required = (
             (self.context_provider, "resolve_current_context"),
+            (self.context_provider, "close_context"),
             (self.intake_reader, "load_signal"),
             (self.intake_reader, "load_payload_field_mappings"),
             (self.d03_reader, "load_provenance_packet"),
@@ -141,6 +146,7 @@ class AuthenticatedIntakeTaskHost:
         if not isinstance(submission, IntakeTaskSubmission):
             raise TypeError("an IntakeTaskSubmission selector is required")
 
+        context = None
         try:
             context = self.context_provider.resolve_current_context()
             now = self.clock() if self.clock is not None else datetime.now(timezone.utc)
@@ -201,3 +207,14 @@ class AuthenticatedIntakeTaskHost:
             raise AuthenticatedIntakeHostError(
                 "authenticated Intake task enqueue failed closed"
             ) from exc
+        finally:
+            if context is not None:
+                try:
+                    self.context_provider.close_context(context)
+                except Exception as exc:
+                    # Never mask the primary failure or return success when revocation
+                    # failed. A close failure after enqueue is an UNKNOWN outcome:
+                    # caller must reconcile the same task identity, not resubmit anew.
+                    raise AuthenticatedIntakeHostError(
+                        "Foundation request context revocation failed; enqueue outcome requires reconciliation"
+                    ) from exc

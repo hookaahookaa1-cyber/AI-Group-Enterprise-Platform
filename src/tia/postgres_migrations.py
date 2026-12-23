@@ -25,6 +25,7 @@ from tia.reporting import TIA_REPORT_POSTGRES_MIGRATIONS
 from tia.verification import VERIFICATION_POSTGRES_MIGRATIONS
 from tia.research_integration import TIA_D03_LINK_POSTGRES_MIGRATIONS
 from tia.intake import POSTGRES_INTAKE_SIGNAL_MIGRATIONS
+from tia.agents.postgres_intake_payload_mapping import POSTGRES_INTAKE_PAYLOAD_MAPPING_MIGRATIONS
 
 
 _TIA_BUSINESS_TABLES = (
@@ -43,6 +44,7 @@ _TIA_BUSINESS_TABLES = (
     "tia_verification_checks",
     "tia_intake_signals",
     "tia_intake_signal_transitions",
+    "tia_intake_payload_field_mappings",
 )
 
 TIA_BUSINESS_SECURITY_POSTGRES_MIGRATIONS = (
@@ -94,6 +96,7 @@ TIA_BUSINESS_POSTGRES_MIGRATION_PLAN = (
     ("tia.d03-project-links", TIA_D03_LINK_POSTGRES_MIGRATIONS),
     ("tia.verification", VERIFICATION_POSTGRES_MIGRATIONS),
     ("tia.intake-signals", POSTGRES_INTAKE_SIGNAL_MIGRATIONS),
+    ("tia.intake-payload-mappings", POSTGRES_INTAKE_PAYLOAD_MAPPING_MIGRATIONS),
     ("tia.business-security", TIA_BUSINESS_SECURITY_POSTGRES_MIGRATIONS),
 )
 

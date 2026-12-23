@@ -31,6 +31,11 @@ from .model_pool import (
     ModelPoolConfig, ModelPoolKey, ModelPoolManager, ModelPoolSnapshot,
     ModelPoolUnavailable, ModelRateLimitError, PooledModelAdapter,
 )
+from .postgres_intake_payload_mapping import (
+    IntakePayloadMappingError,
+    PostgreSQLIntakePayloadMappingRepository,
+    POSTGRES_INTAKE_PAYLOAD_MAPPING_MIGRATIONS,
+)
 from .task_payload_intake_planner import (
     IntakeTaskPayloadFieldMapping,
     IntakeTaskPayloadPlanError,

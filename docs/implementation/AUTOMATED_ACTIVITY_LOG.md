@@ -12338,3 +12338,11 @@
 - `a80c4f5ca08c` test(tia): cover authenticated Intake context revocation
 
 <!-- activity-event:push:a80c4f5ca08ca6fc5b3daab539deb2092080a8b0 -->
+
+## 2026-12-23T21:14:19.576Z — Push to refs/heads/fix/tia-intake-context-revocation: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f94aa66c35eb` docs(tia): record authenticated Intake host boundary
+
+<!-- activity-event:push:f94aa66c35eb1958cb375f0fd5642ed8475815c4 -->

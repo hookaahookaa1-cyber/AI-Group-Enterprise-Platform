@@ -9934,3 +9934,11 @@
 - `5a658d9fde57` test: cover exact TIA intake provenance manifest validation
 
 <!-- activity-event:push:5a658d9fde57ea904a1e50241aafb26751d85817 -->
+
+## 2026-12-23T16:28:39.220Z — Push to refs/heads/feat/tia-intake-provenance-manifest: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `e0a0c2d9e20f` test: correct evidence binding mismatch assertions
+
+<!-- activity-event:push:e0a0c2d9e20f2274365443396b22ab87aa6843d9 -->

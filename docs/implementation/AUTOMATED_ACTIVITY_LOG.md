@@ -10759,3 +10759,14 @@
 - Merge commit: cf25cc4a113e533a71a2845451e4ed75414182db
 
 <!-- activity-event:pull_request:closed:6007576257:553e89059ae078dfee997d3d619cf65b4c997395 -->
+
+## 2026-12-23T17:00:47.283Z — PR #2008 opened: feat: batch D03 evidence read-back under one transfer authorization
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 774c8fc6f451aa0c6faf6ad3ba22504278aa8ab0
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6007608099:774c8fc6f451aa0c6faf6ad3ba22504278aa8ab0 -->

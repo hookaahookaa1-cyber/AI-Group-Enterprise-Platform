@@ -17900,3 +17900,14 @@
 - `f684c82aec74` test(tia): preserve historical tax status snapshots
 
 <!-- activity-event:push:f684c82aec745dc47605386d8b3ab881f07a8774 -->
+
+## 2026-12-24T16:28:03.607Z — PR #2077 synchronize: test(tia): cover tax-only PostgreSQL assessment resumption
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: f684c82aec745dc47605386d8b3ab881f07a8774
+- Base: main
+- Merged: false
+- Merge commit: 40772bc1728909ea9926d4d024d110c55b2f4ed5
+
+<!-- activity-event:pull_request:synchronize:6031226701:f684c82aec745dc47605386d8b3ab881f07a8774 -->

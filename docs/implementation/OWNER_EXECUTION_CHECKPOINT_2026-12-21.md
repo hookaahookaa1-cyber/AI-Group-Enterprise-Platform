@@ -1796,3 +1796,15 @@ Statuses unchanged: W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 a
 - This verifies output reuse/carry-forward and persisted version/report behavior, not module-local execution of future expensive calculators: current engine readiness computation remains global before unchanged outputs are replaced with prior results.
 - Next: add tax-only completion in the same composed PostgreSQL journey, verify TAX-only change, shipping carry-forward and latest open-item recomputation; then review independent selection/partial completion across all seven analyses.
 - Production identity/policy activation, authoritative live inputs/calculators, storage/restore and all production gates remain outstanding. W0/W1, DB2-L #1358, TIA Production #455 and Group shared engine #521 remain open/gated; PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`.
+
+
+## TAX-only PostgreSQL resumption acceptance — PR #2077 (MERGED)
+
+- Merged as `8ce2bd786623c5a08065097b7cf51bf74115fef8` from exact validated head `f684c82aec745dc47605386d8b3ab881f07a8774`.
+- Exact-head PostgreSQL Persistence Conformance, Final Enterprise Batch Acceptance, DB2-L AST Census and Project Activity Ledger all passed.
+- Composed Foundation PostgreSQL + authenticated TIA PostgreSQL journey now verifies three immutable versions: initial assessment; cargo-only change with only shipping changed; then TAX-only input completion with only TAX changed.
+- Version 3 preserves the version-2 shipping result exactly; TAX transitions from INCOMPLETE to REVIEW_REQUIRED. The report retains all three historical versions and updates latest open items to remove stale TAX-incomplete status while preserving historical snapshots.
+- TAX evidence/review values are synthetic fixtures only. No tax calculation, rate, liability, authoritative evidence or professional approval is claimed.
+- This verifies persisted output carry-forward and report/version semantics, not module-local execution of future expensive calculators; current readiness engine still computes globally before replacing unchanged results with prior outputs.
+- Next integrated focus: composed seven-module independent selection, partial completion and later resumption, provenance freshness/expiry, immutable history and latest open-item refresh. Keep missing values explicit; never infer commercial/regulatory values.
+- Production Foundation identity/policy, authoritative evidence/object storage and restore, D03/EC-08 typed audit/witness acceptance and production activation remain outstanding. W0/W1, DB2-L #1358, TIA Production #455 and Group shared engine #521 remain open/gated; PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`.

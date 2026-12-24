@@ -16938,3 +16938,11 @@
 - `afb9d929563f` test(tia): assert operational provenance appears in persisted report
 
 <!-- activity-event:push:afb9d929563f65bb6c3f009e536c3df7fa582884 -->
+
+## 2026-12-24T15:00:51.934Z — Push to refs/heads/tia/operational-input-provenance-and-reporting: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `17b515c9000b` test(tia): preserve backward compatibility for operational assessment JSON
+
+<!-- activity-event:push:17b515c9000bd3c90cdd8d48194169fed98987e0 -->

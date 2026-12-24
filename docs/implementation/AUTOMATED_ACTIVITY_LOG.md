@@ -14984,3 +14984,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:51510355615:1:success -->
+
+## 2026-12-24T04:37:33.847Z — Push to refs/heads/tia/foundation-authenticated-request-provider: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `07d201ce58ba` test(governance): expose constructor census candidate delta
+
+<!-- activity-event:push:07d201ce58bad1d2c60560682bf32ca560fb7ecc -->

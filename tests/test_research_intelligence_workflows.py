@@ -681,7 +681,8 @@ class PostgreSQLResearchIntelligenceAcceptanceTests(ResearchIntelligenceAcceptan
         )
         from tia.evidence.models import EvidenceItem, EvidencePolarity
         from tia.intake.models import (
-            IntakeOriginKind, IntakeSignalKind, IntakeSignalStatus, TIAIntakeSignal,
+            HypothesisKind, IntakeOriginKind, IntakeSignalKind, IntakeSignalStatus,
+            SignalHypothesis, TIAIntakeSignal,
         )
         from tia.research_integration.link_models import ResearchProjectLink
         from tia.requests.models import BuyerMode, ProductRequirements, TradeRequest
@@ -776,6 +777,12 @@ class PostgreSQLResearchIntelligenceAcceptanceTests(ResearchIntelligenceAcceptan
                 captured_by="EMP-RESEARCHER",
                 captured_at="2026-11-28T10:15:00Z",
                 source_evidence_ids=("TIA-EVD-TIA-D03-PG-001",),
+                hypotheses=(SignalHypothesis(
+                    hypothesis_id="HYP-TIA-D03-PG-001",
+                    kind=HypothesisKind.OTHER,
+                    statement="The source may support the recorded capability claim.",
+                    evidence_ids=("TIA-EVD-TIA-D03-PG-001",),
+                ),),
                 status=IntakeSignalStatus.RESEARCH,
             )
             tia_evidence = EvidenceItem(

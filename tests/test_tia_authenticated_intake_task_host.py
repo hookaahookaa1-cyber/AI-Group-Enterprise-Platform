@@ -245,13 +245,15 @@ def test_positive_host_journey_enqueues_exact_signal_and_d03_provenance_atomical
             metadata_version="v1",
         ),
     )
+    def build_payload(_context, loaded_signal, _request_id):
+        events.append("task_built")
+        return {"product": loaded_signal.title}
+
     task_factory = AuthenticatedIntakeAgentTaskFactory(
         role_id="tia.agent.discovery",
         input_contract="DiscoveryProfile",
         expected_output_contract="SourcedCandidateSet",
-        payload_builder=lambda _context, loaded_signal, _request_id: {
-            "product": loaded_signal.title,
-        },
+        payload_builder=build_payload,
         requested_capabilities=("approved_source.search",),
         deadline_ttl=timedelta(minutes=10),
         clock=lambda: now,

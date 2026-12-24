@@ -97,7 +97,7 @@ def _trusted_request():
     return context, AuthenticatedRequest(context, "corr-123")
 
 
-def _host(*, guard=None, foundation=None, scope_reader=None, provider=None):
+def _host(*, guard=None, foundation=None, scope_reader=None, provider=None, permission="tia.intake.task.enqueue"):
     context, request = _trusted_request()
     provider = provider or _RequestProvider(request)
     guard = guard or _RequestGuard(context)
@@ -112,7 +112,7 @@ def _host(*, guard=None, foundation=None, scope_reader=None, provider=None):
         request_guard=guard,
         foundation=foundation,
         scope_reader=scope_reader,
-        scope_permission="tia.intake.task.enqueue",
+        scope_permission=permission,
         intake_reader=_NoDetailReads(),
         d03_reader=_NoDetailReads(),
         task_factory=_NoDetailReads(),
@@ -157,3 +157,8 @@ def test_expired_or_revoked_request_is_rejected_by_foundation_guard_before_scope
 def test_caller_cannot_supply_actor_or_scope_claims():
     fields = IntakeTaskSubmission.__dataclass_fields__
     assert set(fields) == {"signal_id", "request_id"}
+
+
+def test_host_rejects_any_permission_other_than_dedicated_enqueue_permission():
+    with pytest.raises(ValueError, match="dedicated TIA task-enqueue permission"):
+        _host(permission="business:read")

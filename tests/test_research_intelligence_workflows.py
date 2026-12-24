@@ -895,6 +895,55 @@ class PostgreSQLResearchIntelligenceAcceptanceTests(ResearchIntelligenceAcceptan
                 approved_sources = reader.load_current_approved_sources(context, packet)
                 readback_ok = reader.verify_evidence_readback(context, packet, approved_sources)
 
+                # Exercise Foundation's exact-scope and byte-integrity failures
+                # against the same filesystem-backed evidence object used by the
+                # authenticated Intake → D03 → task/provenance journey.
+                from group_operating_systems.research.foundation_evidence_storage import (
+                    FoundationEvidenceReadBackError,
+                )
+                wrong_scope = Scope(
+                    "GROUP-001", company_id="CO-001", business_id="BUS-OUT-OF-SCOPE",
+                )
+                self.assertFalse(foundation_reader.verify_evidence_object(
+                    verified_record.evidence_ref,
+                    content_hash=verified_record.sha256,
+                    scope=wrong_scope,
+                ))
+                with self.assertRaises(FoundationEvidenceReadBackError):
+                    foundation_reader.read_evidence_object(
+                        verified_record.evidence_ref, scope=wrong_scope,
+                    )
+
+                # Missing object and tampered bytes must fail closed. Restore the
+                # exact original bytes before the positive authenticated enqueue.
+                content_store.delete_scoped("business:BUS-001", verified_record.storage_key)
+                self.assertFalse(foundation_reader.verify_evidence_object(
+                    verified_record.evidence_ref,
+                    content_hash=verified_record.sha256,
+                    scope=self.scope,
+                ))
+                with self.assertRaises(FoundationEvidenceReadBackError):
+                    foundation_reader.read_evidence_object(
+                        verified_record.evidence_ref, scope=self.scope,
+                    )
+                content_store.put_scoped(
+                    "business:BUS-001", verified_record.storage_key, b"tampered evidence bytes",
+                )
+                self.assertFalse(foundation_reader.verify_evidence_object(
+                    verified_record.evidence_ref,
+                    content_hash=verified_record.sha256,
+                    scope=self.scope,
+                ))
+                with self.assertRaises(FoundationEvidenceReadBackError):
+                    foundation_reader.read_evidence_object(
+                        verified_record.evidence_ref, scope=self.scope,
+                    )
+                content_store.delete_scoped("business:BUS-001", verified_record.storage_key)
+                content_store.put_scoped(
+                    "business:BUS-001", verified_record.storage_key, payload,
+                )
+                readback_ok = reader.verify_evidence_readback(context, packet, approved_sources)
+
                 self.assertTrue(packet.assembled)
                 self.assertEqual(packet.project_id, project.project_id)
                 self.assertEqual(

@@ -2245,3 +2245,12 @@ Latest verified code baseline remains PR #1932 merge `560e4418d048f5dcf3562367fa
 - PR #2066 initially exposed a test syntax error via Census; it was corrected on the same PR. The final exact head passed all required checks before merge.
 - Remaining acceptance hardening: explicit missing-file, altered-byte/digest mismatch, wrong-scope, file-loss/corruption and failure-compensation assertions in the fully composed journey; validate adapter close/cleanup and concurrent/idempotent retry at the complete journey level.
 - No production identity provider, permission beneficiary grant, live external transfer/model call, provider credential, paid storage, deployment, runtime activation or production gate closure was introduced. PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`; W0/W1, DB2-L #1358, TIA Production #455 and Group shared engine #521 remain open/gated.
+
+
+## Authenticated Intake full-journey filesystem evidence restart — PR #2067 (MERGED)
+
+- PR #2067 merged as `a2a6be8f143ba4d453459818555b0e8f7207ecbd` from exact validated head `754027b6cfaae37d3979d9b8c13f834be90ddb5c`.
+- The fully composed authenticated Intake → TIA PostgreSQL → D03 PostgreSQL → Foundation PostgreSQL → atomic task/provenance journey now uses `FileSystemEvidenceContentStore`: it registers and integrity-verifies Foundation evidence, closes/recreates the filesystem adapter, asserts exact bytes are recoverable, then performs Foundation evidence read-back through the restarted adapter as part of the authenticated host path.
+- Exact-head checks for PostgreSQL Conformance, Final Enterprise Batch Acceptance, DB2-L AST Census and Project Activity Ledger completed successfully.
+- This proves local filesystem persistence across adapter recreation inside the full composed journey. It does not prove production object storage, multi-host durability, independent backup/restore, encryption at rest, retention enforcement, production Foundation identity/policy ports or live model transfer. No credentials, provider spend, live transfer, deployment, runtime activation or production gate change.
+- Next: add negative evidence-store assertions to the same composed journey (missing file, altered bytes/digest mismatch, wrong scope, file loss/corruption and failure compensation/idempotent retry), then continue the integrated seven-analysis orchestration/resumption and commercial-report closure. Keep PostgreSQL Agent Runtime `NON_ACTIVATABLE` and all production gates unchanged.

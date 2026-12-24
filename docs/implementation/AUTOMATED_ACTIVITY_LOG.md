@@ -18067,3 +18067,14 @@
 - `d515a1f7c399` test(tia): surface expired operational inputs in report
 
 <!-- activity-event:push:d515a1f7c39966c0e6310b59e8a7a86592c2a7b6 -->
+
+## 2026-12-24T16:41:45.872Z — PR #2079 opened: feat(tia): prevent expired operational evidence from appearing ready
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: d515a1f7c39966c0e6310b59e8a7a86592c2a7b6
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6031490027:d515a1f7c39966c0e6310b59e8a7a86592c2a7b6 -->

@@ -1535,3 +1535,15 @@ Statuses unchanged: W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 a
 - No permission was created/activated, no beneficiary grant was issued, no evidence was transferred, and no production runtime was activated.
 - Next: full disposable PostgreSQL Intake-to-worker composition journey with positive and pre-provider negative cases. Independently assess the D03 system-of-record persistence and concrete Foundation/object-storage adapters; no production readiness inference from composition-time guards.
 - PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`; W0/W1, DB2-L #1358 and TIA Production #455 remain open/gated.
+
+
+
+## 50. D03 PostgreSQL research persistence and service acceptance — PR #2036 / #2037
+
+- PR #2036 merged as `3dc8ed5e0c62f3de2fd649226edd883684ff096c`; exact-head checks all passed.
+- D03 now has a caller-managed PostgreSQL research repository adapter and explicit schema migration for research records and retrieval grants. It preserves the SQLite reference adapter and the shared ResearchRepository application-service port.
+- The adapter leaves transaction control with its caller, enforces exact-scope predicates on scoped enumerations and grant reads, applies optimistic version updates, and uses RLS enabled without permissive policies. This is fail-closed schema groundwork only; there is no production RLS policy or Foundation runtime identity binding yet.
+- PR #2037 adds PostgreSQL execution of the existing nine D03 service acceptance scenarios. That service-level PostgreSQL suite passed on its initial exact head.
+- Expanded tests now cover retrieval-grant lifecycle/scope and evidence-bound coverage assertions. The first expanded run had 727 passing tests and one fixture failure because the source was not inserted before its lifecycle transition. Corrected at exact head `a170e09fdfbfd1776019b166958ad22a3c007f24`; PostgreSQL Conformance and Enterprise Batch reruns remain pending.
+- Next: require all exact-head checks for PR #2037 to pass, merge, and record the final test evidence. Then proceed to the concrete Foundation identity/permission and D03 evidence-object read-back composition; do not treat this adapter as production activation.
+- PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`; W0/W1, DB2-L #1358 and TIA Production #455 remain open/gated.

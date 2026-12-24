@@ -1089,7 +1089,10 @@ class PostgreSQLResearchIntelligenceAcceptanceTests(ResearchIntelligenceAcceptan
                 self.assertTrue(host.enqueue(submission))
                 self.assertEqual(
                     foundation_authorization.checks,
-                    [(context, TIA_INTAKE_TASK_ENQUEUE_PERMISSION, self.scope)],
+                    [
+                        (context, TIA_INTAKE_TASK_ENQUEUE_PERMISSION, self.scope),
+                        (context, TIA_INTAKE_TASK_ENQUEUE_PERMISSION, self.scope),
+                    ],
                 )
                 expected_task = task_factory.build_task(context, signal, request_id)
                 stored_task = task_store.get(expected_task.task_id)

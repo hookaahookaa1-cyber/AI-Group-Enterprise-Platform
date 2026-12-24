@@ -14913,3 +14913,14 @@
 - `4c9458d34a26` test(tia): set frozen task composition fixtures safely
 
 <!-- activity-event:push:4c9458d34a264da5d9fad41908dfe9ed3569b038 -->
+
+## 2026-12-24T04:34:34.395Z — PR #2045 synchronize: feat(tia): bind authenticated Intake host to Foundation request auth
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 13f33e73bf50d2fd89299610d7a6191635e912c6
+- Base: main
+- Merged: false
+- Merge commit: 1cde79a2e058d03390959d76031d7d3c9e67a0a3
+
+<!-- activity-event:pull_request:synchronize:6019444228:13f33e73bf50d2fd89299610d7a6191635e912c6 -->

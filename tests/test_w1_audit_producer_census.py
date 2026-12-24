@@ -326,7 +326,10 @@ def test_service():
         # application service; it does not add a new caller file or target class.
         # These are test/reference candidates only. No automatic baseline
         # increments are permitted; each future delta must be inspected.
-        self.assertEqual(report["require_scope_constructor_call_candidate_count"], 211)
+        self.assertEqual(
+            report["require_scope_constructor_call_candidate_count"], 211,
+            report["require_scope_constructor_call_candidates"],
+        )
         self.assertEqual(report["require_scope_classes_with_source_constructor_candidates"], [
             "FoundationAuditAppendWitnessAuthorizer",
             "FoundationGroupToolAuthorizer",

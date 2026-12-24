@@ -18051,3 +18051,11 @@
 - `576fad02b0af` test(tia): verify stale input codec compatibility
 
 <!-- activity-event:push:576fad02b0afdd42f9808ef89318840550f32fc6 -->
+
+## 2026-12-24T16:41:21.964Z — Push to refs/heads/tia/operational-input-freshness-gating: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `7956c8948598` fix(tia): report stale inputs alongside incomplete modules
+
+<!-- activity-event:push:7956c894859844cbcf520f9d8847912f5ac3533d -->

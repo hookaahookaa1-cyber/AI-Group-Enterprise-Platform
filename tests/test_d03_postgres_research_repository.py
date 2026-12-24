@@ -191,11 +191,15 @@ class PostgreSQLResearchRepositoryTests(unittest.TestCase):
             source_version=str(approved.version),
             extraction_method="manual_reference_capture",
             prepared_by="EMP-RESEARCHER",
-            status=ResearchEvidenceStatus.VERIFIED,
-            verified_by="EMP-VERIFIER",
-            verified_at="2026-12-24T10:45:00Z",
+            status=ResearchEvidenceStatus.CAPTURED,
         )
         self.repository.create("evidence", evidence)
+        verified_evidence = replace(
+            evidence, status=ResearchEvidenceStatus.VERIFIED,
+            verified_by="EMP-VERIFIER", verified_at="2026-12-24T10:45:00Z",
+            version=2,
+        )
+        self.repository.save("evidence", verified_evidence, expected_version=1)
         assertion = ResearchCoverageAssertion(
             assertion_id="COV-D03-001",
             source_id=approved.source_id,

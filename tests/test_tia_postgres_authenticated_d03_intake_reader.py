@@ -130,8 +130,16 @@ class _DocumentStorage:
         raise AssertionError("byte read is not called by composition")
 
 
-def _d03_application_service(*, document_storage=True):
+def _d03_application_service(*, document_storage=True, transfer_authorizer=True):
     service = SimpleNamespace(
+        context_verifier=SimpleNamespace(verify=lambda context: context),
+        authorizer=SimpleNamespace(require_scope=lambda *_args, **_kwargs: None),
+        source_policy_verifier=SimpleNamespace(verify_source_policy=lambda *_args, **_kwargs: None),
+        model_processing_transfer_permission_ref="d03.model_processing.transfer",
+        model_processing_source_authorizer=(
+            SimpleNamespace(authorize_model_processing_source=lambda *_args, **_kwargs: None)
+            if transfer_authorizer else None
+        ),
         list_approved_sources=lambda *_args, **_kwargs: None,
         read_active_project=lambda *_args, **_kwargs: None,
         list_project_evidence=lambda *_args, **_kwargs: None,
@@ -165,4 +173,16 @@ def test_composition_rejects_missing_d03_byte_storage_verifier():
             project_links=_Repository(connection),
             tia_evidence=_Repository(connection),
             research_application_service=_d03_application_service(document_storage=False),
+        )
+
+
+
+def test_composition_rejects_missing_d03_model_processing_transfer_authorizer():
+    connection = object()
+    with pytest.raises(ValueError, match="trusted context, scoped authorization, source policy, transfer authorization"):
+        build_postgres_authenticated_d03_task_provenance_reader(
+            trade_requests=_Repository(connection),
+            project_links=_Repository(connection),
+            tia_evidence=_Repository(connection),
+            research_application_service=_d03_application_service(transfer_authorizer=False),
         )

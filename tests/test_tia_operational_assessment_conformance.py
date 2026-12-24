@@ -1,5 +1,6 @@
 """Shared SQLite/PostgreSQL conformance for versioned operational assessment history."""
 import os
+import json
 import sqlite3
 import unittest
 from concurrent.futures import ThreadPoolExecutor
@@ -69,6 +70,21 @@ def record(assessment_id="OPS-001", *, version=1, quantity="500", assessed_at="2
 
 
 class OperationalAssessmentConformanceMixin:
+    def test_legacy_assessment_json_without_provenance_fields_remains_readable(self):
+        from tia.analysis.operational_codec import dump_operational_assessment, load_operational_assessment
+
+        original = record()
+        payload = json.loads(dump_operational_assessment(original))
+        for item in payload["inputs"]:
+            for key in (
+                "origin", "verification_state", "source_evidence_ids",
+                "source_published_at", "collected_at", "valid_until",
+                "confidence_note", "assumption_rationale",
+            ):
+                item.pop(key, None)
+        restored = load_operational_assessment(json.dumps(payload))
+        self.assertEqual(restored, original)
+
     def test_repository_port_round_trip_preserves_all_inputs_results_and_fingerprints(self):
         item = record()
         self.repository.add(item)

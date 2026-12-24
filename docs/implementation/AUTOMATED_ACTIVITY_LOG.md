@@ -14439,3 +14439,14 @@
 - `cdf9205a5fed` test(d03): keep Foundation postgres operations explicitly transactional
 
 <!-- activity-event:push:cdf9205a5fed2635065626b94e4b48e9a2ea22d3 -->
+
+## 2026-12-24T04:23:22.269Z — PR #2041 synchronize: test(d03): integrate Foundation evidence readback with PostgreSQL registry
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: cdf9205a5fed2635065626b94e4b48e9a2ea22d3
+- Base: main
+- Merged: false
+- Merge commit: 479347d71d307e2fa642fb18d90579585dab03ce
+
+<!-- activity-event:pull_request:synchronize:6019323449:cdf9205a5fed2635065626b94e4b48e9a2ea22d3 -->

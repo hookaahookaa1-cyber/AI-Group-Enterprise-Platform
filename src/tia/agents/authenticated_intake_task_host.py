@@ -15,6 +15,7 @@ from group_foundation.models import Scope
 from group_foundation.request_boundary import AuthenticatedRequest, RequestAuthenticationGuard
 from group_foundation.trusted_identity import TrustedRequestContext
 from tia.intake.models import TIAIntakeSignal
+from tia.intake.permission_governance import TIA_INTAKE_TASK_ENQUEUE_PERMISSION
 from tia.intake.postgres_repository import PostgreSQLIntakeSignalRepository
 from tia.research_integration.contracts import ResearchSourceMetadata
 from tia.research_integration.intake_evidence import IntakeSignalProvenancePacket
@@ -164,10 +165,9 @@ class AuthenticatedTaskFactory(Protocol):
 class AuthenticatedIntakeTaskHost:
     """Authorize exact Business scope, verify provenance, then enqueue atomically.
 
-    The permission is explicit host configuration because this repository does
-    not yet define a dedicated, approved Intake-task-enqueue permission grant.
-    The configured value is checked by Foundation against the exact persisted
-    Business scope; it is not inferred from role IDs or caller-supplied scope.
+    The host is bound to the dedicated Owner-approved Intake enqueue permission.
+    Foundation must still find an active exact-scope role mapping or Business
+    grant; this code does not create one and never infers a beneficiary or scope.
     """
 
     request_provider: AuthenticatedRequestProvider
@@ -198,6 +198,8 @@ class AuthenticatedIntakeTaskHost:
             raise TypeError("all authenticated Intake host ports must be configured")
         if not isinstance(self.scope_permission, str) or not self.scope_permission.strip():
             raise TypeError("an explicit Foundation scope permission is required")
+        if self.scope_permission != TIA_INTAKE_TASK_ENQUEUE_PERMISSION:
+            raise ValueError("Authenticated Intake host must use the dedicated TIA task-enqueue permission")
         if not isinstance(self.task_composition, PostgreSQLD03TaskProvenanceComposition):
             raise TypeError("PostgreSQLD03TaskProvenanceComposition is required")
         intake_connection = getattr(self.intake_reader, "connection", None)

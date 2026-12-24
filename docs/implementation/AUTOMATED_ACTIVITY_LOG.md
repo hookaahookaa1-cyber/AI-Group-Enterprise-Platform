@@ -16584,3 +16584,14 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:tia/foundation-filesystem-evidence-restart-conformance:e8196c3fe30445bb7a5c23a9be3bbfbc9202d03a -->
+
+## 2026-12-24T14:49:55.601Z — PR #2066 opened: test(foundation): verify PostgreSQL evidence survives filesystem store restart
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 265ae8ce613baa5b59044ebcb21d892e518c009c
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6029566839:265ae8ce613baa5b59044ebcb21d892e518c009c -->

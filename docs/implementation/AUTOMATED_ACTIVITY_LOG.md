@@ -14124,3 +14124,11 @@
 - `767b6c3d4a0f` test(d03): verify foundation business evidence byte readback
 
 <!-- activity-event:push:767b6c3d4a0f196519e06becaea40ccd2417cef1 -->
+
+## 2026-12-24T04:13:41.395Z — Push to refs/heads/tia/d03-foundation-evidence-readback: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `78ffdd01052b` feat(d03): export Foundation evidence readback adapter
+
+<!-- activity-event:push:78ffdd01052bf3a792fa9c2f15eeb97f0581b0ca -->

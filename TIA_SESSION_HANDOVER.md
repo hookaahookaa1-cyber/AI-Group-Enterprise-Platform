@@ -2125,3 +2125,14 @@ Latest verified code baseline remains PR #1932 merge `560e4418d048f5dcf3562367fa
 - Storage boundary remains: the integration test uses `InMemoryEvidenceContentStore`; no production object-storage provider, durable cross-process storage, encryption-at-rest, retention enforcement, restore/failover, or live evidence transfer is proven.
 - Next: choose/approve a production-capable scoped content-store deployment and key/retention controls, then test that concrete adapter against the same Foundation metadata contract. Separately proceed with the Owner-approved `tia.intake.task.enqueue` permission definition/activation while withholding any beneficiary grant until a trusted workforce principal, role/assignment, and exact Business target are resolved from Foundation records.
 - No production database migration, provider credential, external data transfer, model call, permission beneficiary grant, or runtime activation occurred.
+
+
+## Owner-approved TIA Intake enqueue permission operation — PR #2043 (MERGED)
+
+- PR #2043 merged as `c7cebe8d93d36c9d330bb774bd59131b768d26d5`; all six exact-head checks passed, including TIA Operational Acceptance and Final Enterprise Batch Acceptance.
+- Added `ensure_tia_intake_task_enqueue_permission_active(...)` for the dedicated `tia.intake.task.enqueue` permission. It requires a Foundation-issued, current trusted Owner context, creates/activates only the approved catalogue definition, validates exact description and `owner_reserved=false`, and is idempotent for an existing matching ACTIVE definition.
+- Conflicting or retired definitions fail closed. The operation deliberately creates no role mapping, no Business-scoped grant, no beneficiary, and no task execution/model/provider permission.
+- Six focused lifecycle tests passed, covering create+activate, DRAFT activation, idempotent ACTIVE, conflicting definition, retired definition, and non-owner/unissued context rejection.
+- The operation was **not executed** against a live Foundation repository: this session has no Foundation-issued trusted Owner request context. The Owner approved definition/activation previously, so no new approval is needed to execute it once that trusted context is available.
+- Grant remains blocked until trusted Foundation records identify the exact beneficiary employee/principal, role and active assignment, and Business scope. Do not infer from role ID, fixture Owner, or opaque scope key.
+- Production evidence storage remains blocked on provider selection/configuration, key custody, encryption-at-rest and retention enforcement; current evidence integration tests use an in-memory content store.

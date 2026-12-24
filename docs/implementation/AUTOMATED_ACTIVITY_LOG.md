@@ -16930,3 +16930,11 @@
 - `9d6bb2f447d8` fix(tia): preserve legacy operational observation timestamps
 
 <!-- activity-event:push:9d6bb2f447d8aff9e4919feebffbaf5b2c421069 -->
+
+## 2026-12-24T15:00:44.134Z — Push to refs/heads/tia/operational-input-provenance-and-reporting: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `afb9d929563f` test(tia): assert operational provenance appears in persisted report
+
+<!-- activity-event:push:afb9d929563f65bb6c3f009e536c3df7fa582884 -->

@@ -790,6 +790,10 @@ class TIARequestApiTests(unittest.TestCase):
         )
         self.assertEqual(
             next(item.value for item in history[1].inputs if item.key == "cargo_quantity"),
+            "750 MT",
+        )
+        self.assertEqual(
+            next(item.value for item in history[2].inputs if item.key == "cargo_quantity"),
             "500 MT",
         )
 

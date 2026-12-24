@@ -2298,3 +2298,18 @@ Latest verified code baseline remains PR #1932 merge `560e4418d048f5dcf3562367fa
 
 - Add a composed authenticated PostgreSQL API/application acceptance journey that binds request, assessment, report and audit on one caller-owned connection, with exact Business-scope isolation and immutable assessment/report snapshots.
 - Continue production-boundary closure separately: concrete Foundation identity/permission integration, authoritative evidence storage and backup/restore, D03 policy verifier and recovery/operational acceptance. No live sources, external transfer, provider spend, credentials, deployment or production gate changes.
+
+
+## Authenticated PostgreSQL request → assessment → report API journey — PR #2071 (MERGED)
+
+- PR #2071 merged as `223fe5604e806a48bbf892ba8f15a7e15fb6f065` from exact validated head `b9ca14eca7f867ad3bbcab8faf499a98c3fe8007`.
+- Added a composed HTTP journey using `build_postgres_tia_composition` and the actual PostgreSQL TIA repositories: idempotent request creation, authenticated operational assessment with source/appraisal metadata, report generation, PostgreSQL read-back, and exact Business-scope denial.
+- The test asserts the TIA repositories share the same caller-owned PostgreSQL connection and that request/assessment/report audit append calls are invoked.
+- Exact-head PostgreSQL Conformance, Final Enterprise Batch Acceptance, DB2-L AST Census and Project Activity Ledger all passed.
+- Critical boundary: Foundation identity/session, authorization and audit append are a narrow synthetic test adapter. This proves the TIA API/composition and PostgreSQL persistence path, not production Foundation identity, live permission policy, persisted Foundation audit or positive production RLS acceptance. No production runtime activation.
+
+## Current next work
+
+- Inspect whether TIA production composition can use the real Foundation PostgreSQL identity/authorization and audit stores without a parallel connection or split transaction; map the remaining concrete ports and add a fail-closed production composition factory only when real providers are available.
+- Continue authoritative evidence object storage/restore and D03 policy verifier closure; preserve current synthetic/local filesystem limits.
+- Keep W0/W1, DB2-L #1358, TIA Production #455 and Group shared engine #521 open/gated. PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`.

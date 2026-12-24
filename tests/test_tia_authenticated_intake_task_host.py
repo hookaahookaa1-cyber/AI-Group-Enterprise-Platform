@@ -9,10 +9,6 @@ import pytest
 
 from group_foundation.errors import AccessDeniedError
 from group_foundation.models import Scope
-from tia.intake.models import (
-    HypothesisKind, IntakeOriginKind, IntakeSignalKind, IntakeSignalStatus,
-    SignalHypothesis, TIAIntakeSignal,
-)
 from tia.agents.contracts import AgentTaskEnvelope
 from tia.agents.model_routing import DataClassification
 from tia.agents.task_payload_intake_planner import IntakeTaskPayloadFieldMapping
@@ -26,6 +22,10 @@ from tia.agents.authenticated_intake_task_host import (
     IntakeTaskSubmission,
 )
 from tia.agents.postgres_task_provenance import PostgreSQLD03TaskProvenanceComposition
+from tia.intake.models import (
+    HypothesisKind, IntakeOriginKind, IntakeSignalKind, IntakeSignalStatus,
+    SignalHypothesis, TIAIntakeSignal,
+)
 
 
 @dataclass

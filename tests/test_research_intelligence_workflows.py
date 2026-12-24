@@ -791,9 +791,11 @@ class PostgreSQLResearchIntelligenceAcceptanceTests(ResearchIntelligenceAcceptan
                 polarity=EvidencePolarity.SUPPORTS,
             )
             connection = object()
+            self_scope = self.scope
 
             class TradeRequestReader:
-                connection = connection
+                def __init__(self):
+                    self.connection = connection
 
                 def get_for_business(self, selected_request_id, *, business_id):
                     if selected_request_id != request_id or business_id != self_scope.business_id:
@@ -801,7 +803,8 @@ class PostgreSQLResearchIntelligenceAcceptanceTests(ResearchIntelligenceAcceptan
                     return request
 
             class ProjectLinkReader:
-                connection = connection
+                def __init__(self):
+                    self.connection = connection
 
                 def get_for_request(self, *, request_id, request_version, scope):
                     if (request_id, request_version, scope) != (
@@ -811,14 +814,14 @@ class PostgreSQLResearchIntelligenceAcceptanceTests(ResearchIntelligenceAcceptan
                     return link
 
             class TIAEvidenceReader:
-                connection = connection
+                def __init__(self):
+                    self.connection = connection
 
                 def get_evidence(self, evidence_id, *, business_id):
                     if evidence_id != tia_evidence.evidence_id or business_id != self_scope.business_id:
                         raise AssertionError("TIA evidence selector must match exact Business")
                     return tia_evidence
 
-            self_scope = self.scope
             reader = build_postgres_authenticated_d03_task_provenance_reader(
                 trade_requests=TradeRequestReader(),
                 project_links=ProjectLinkReader(),

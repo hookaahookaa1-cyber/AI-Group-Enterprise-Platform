@@ -97,10 +97,8 @@ class FoundationBusinessEvidenceObjectReader:
     ) -> bool:
         """Return true only when Foundation metadata and stored bytes match D03."""
         try:
-            record, _ = self._read_verified_record(document_ref, scope=scope)
-            return sha256(self._content_store.get_scoped(
-                f"business:{scope.business_id}", record.storage_key,
-            )).hexdigest() == self._canonical_digest(content_hash)
+            _, content = self._read_verified_record(document_ref, scope=scope)
+            return sha256(content).hexdigest() == self._canonical_digest(content_hash)
         except Exception:
             return False
 

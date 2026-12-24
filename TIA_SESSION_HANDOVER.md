@@ -2159,3 +2159,16 @@ Latest verified code baseline remains PR #1932 merge `560e4418d048f5dcf3562367fa
 - TIA Agent Runtime and Final Enterprise Batch Acceptance passed. The test uses synthetic ports and a recording subclass of `PostgreSQLD03TaskProvenanceComposition`; it proves host orchestration and exact handoff, not a live PostgreSQL enqueue. The composition's atomic task+plan persistence remains covered by its dedicated PostgreSQL tests.
 - No Foundation role/Business grant, real identity provider, provider credential, live data transfer, external model call, or runtime activation was introduced.
 - Next: once a trusted Owner context and beneficiary/Business grant exist, add a disposable-PostgreSQL positive host journey using the actual `PostgreSQLAuthenticatedIntakeSignalReader`, `PostgreSQLAuthenticatedD03TaskProvenanceReader`, real task factory and actual `PostgreSQLD03TaskProvenanceComposition`; keep provider transfer disabled.
+
+
+## Configurable authenticated Intake task factory — PR #2049 (MERGED)
+
+- PR #2049 merged as `58416776727d32a7e16dd1c197983c819246d022`, from exact validated head `e7c763c0907df20b6ff79f845e06cab06779f579`; all six exact-head checks passed.
+- Added `AuthenticatedIntakeAgentTaskFactory`, implementing the host task-factory port. It requires explicit role ID, input/output contracts, payload builder, and requested capabilities; it does not infer a role, product, geography, or capability.
+- It requires a Foundation TrustedRequestContext with employee identity, a persisted Intake signal in RESEARCH/EVIDENCE_REVIEW, exact Group/Company/Business scope, JSON-safe payload, bounded attempt count and positive deadline. BUSINESS_CONFIDENTIAL is the default classification.
+- Task ID and idempotency key are deterministic from signal ID/version, exact request ID and configured role/contract. Payload-builder failures are sanitized.
+- Positive host journey now composes the actual task factory with the authenticated Intake host and exact D03 evidence mapping; the recording composition boundary proves the task, mappings, approved sources and issue time are handed off in the correct order.
+- The positive host test still uses synthetic readers and a recording subclass of `PostgreSQLD03TaskProvenanceComposition`; it does not prove actual PostgreSQL enqueue. The composition's atomic task+plan persistence remains separately covered by PostgreSQL tests.
+- All six exact-head checks passed: TIA Agent Runtime, Final Enterprise Batch Acceptance, W1 D05 Census, DB2-L Census, Project Activity Ledger, Append Event.
+- No worker/role is selected for production, no permission grant is created, and no live provider/data transfer or runtime activation occurred.
+- Next: compose the actual PostgreSQL Intake signal/mapping readers, D03 provenance reader, Foundation evidence read-back adapter, task factory and PostgreSQL task+plan composition in one disposable-PostgreSQL positive journey. Keep the real identity provider, Owner permission activation/grant and production storage gates separate.

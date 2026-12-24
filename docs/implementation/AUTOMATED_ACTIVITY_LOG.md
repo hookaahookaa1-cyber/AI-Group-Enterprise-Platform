@@ -14290,3 +14290,11 @@
 - `f49316d81fc0` test(d03): keep postgres connection open across service transactions
 
 <!-- activity-event:push:f49316d81fc0fca1ca1ffb191127937852b2f43f -->
+
+## 2026-12-24T04:19:56.047Z — Push to refs/heads/tia/d03-foundation-evidence-readback: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `521661161ae3` test(d03): exercise explicit postgres service transactions
+
+<!-- activity-event:push:521661161ae3ceb0735f0135034991ce96dd89fa -->

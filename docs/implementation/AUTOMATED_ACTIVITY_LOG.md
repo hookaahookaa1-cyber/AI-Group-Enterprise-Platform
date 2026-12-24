@@ -14867,3 +14867,11 @@
 - `acb7061dae7f` test(tia): use unittest for Foundation request provider coverage
 
 <!-- activity-event:push:acb7061dae7f0661d73dac8cf19bb0a9fc79f818 -->
+
+## 2026-12-24T04:33:30.463Z — Push to refs/heads/tia/foundation-authenticated-request-provider: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `4d8c14b39557` ci(tia): keep pytest-only host suite out of unittest runner
+
+<!-- activity-event:push:4d8c14b39557c74b26de81e6698f75773565693c -->

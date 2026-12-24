@@ -17892,3 +17892,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:51624495829:1:success -->
+
+## 2026-12-24T16:27:43.412Z — Push to refs/heads/tia/postgres-tax-only-resumption-report-acceptance: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f684c82aec74` test(tia): preserve historical tax status snapshots
+
+<!-- activity-event:push:f684c82aec745dc47605386d8b3ab881f07a8774 -->

@@ -18151,3 +18151,14 @@
 - `ecb8d73bce1a` test(tia): cover time-driven evidence expiry resumption
 
 <!-- activity-event:push:ecb8d73bce1a5391b0d31f686be7572b1b5ea356 -->
+
+## 2026-12-24T16:47:41.689Z — PR #2080 opened: fix(tia): resume assessment when evidence expires
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: ecb8d73bce1a5391b0d31f686be7572b1b5ea356
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6031585239:ecb8d73bce1a5391b0d31f686be7572b1b5ea356 -->

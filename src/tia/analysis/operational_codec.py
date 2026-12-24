@@ -3,7 +3,10 @@ from __future__ import annotations
 import json
 from group_foundation.models import Scope
 from tia.requests.models import OperationalModule
-from .operational import OperationalAnalysisResult, OperationalAnalysisStatus, OperationalInput
+from .operational import (
+    OperationalAnalysisResult, OperationalAnalysisStatus, OperationalInput,
+    OperationalInputOrigin, OperationalInputVerificationState,
+)
 from .operational_records import OperationalAssessmentRecord
 
 def dump_operational_assessment(item: OperationalAssessmentRecord) -> str:
@@ -23,6 +26,14 @@ def dump_operational_assessment(item: OperationalAssessmentRecord) -> str:
                 "value": value.value,
                 "source_reference": value.source_reference,
                 "observed_at": value.observed_at,
+                "origin": value.origin.value,
+                "verification_state": value.verification_state.value,
+                "source_evidence_ids": list(value.source_evidence_ids),
+                "source_published_at": value.source_published_at,
+                "collected_at": value.collected_at,
+                "valid_until": value.valid_until,
+                "confidence_note": value.confidence_note,
+                "assumption_rationale": value.assumption_rationale,
             }
             for value in item.inputs
         ],
@@ -54,7 +65,21 @@ def load_operational_assessment(raw: str) -> OperationalAssessmentRecord:
         ),
         version=data["version"],
         assessed_at=data["assessed_at"],
-        inputs=tuple(OperationalInput(**value) for value in data["inputs"]),
+        inputs=tuple(OperationalInput(
+            key=value["key"], value=value["value"],
+            source_reference=value.get("source_reference"),
+            observed_at=value.get("observed_at"),
+            origin=OperationalInputOrigin(value.get("origin", OperationalInputOrigin.UNCLASSIFIED.value)),
+            verification_state=OperationalInputVerificationState(value.get(
+                "verification_state", OperationalInputVerificationState.UNASSESSED.value,
+            )),
+            source_evidence_ids=tuple(value.get("source_evidence_ids", ())),
+            source_published_at=value.get("source_published_at"),
+            collected_at=value.get("collected_at"),
+            valid_until=value.get("valid_until"),
+            confidence_note=value.get("confidence_note"),
+            assumption_rationale=value.get("assumption_rationale"),
+        ) for value in data["inputs"]),
         results=tuple(
             OperationalAnalysisResult(
                 module=OperationalModule(value["module"]),

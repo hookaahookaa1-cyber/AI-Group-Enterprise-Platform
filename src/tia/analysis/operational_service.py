@@ -65,6 +65,14 @@ class OperationalAssessmentService:
                         "value": by_key[key].value,
                         "source_reference": by_key[key].source_reference,
                         "observed_at": by_key[key].observed_at,
+                        "origin": by_key[key].origin.value,
+                        "verification_state": by_key[key].verification_state.value,
+                        "source_evidence_ids": list(by_key[key].source_evidence_ids),
+                        "source_published_at": by_key[key].source_published_at,
+                        "collected_at": by_key[key].collected_at,
+                        "valid_until": by_key[key].valid_until,
+                        "confidence_note": by_key[key].confidence_note,
+                        "assumption_rationale": by_key[key].assumption_rationale,
                     }
                     for key in sorted(required) if is_selected and key in by_key
                 ],

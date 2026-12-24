@@ -125,3 +125,18 @@ Together with PR #1564, this covers same-input reuse and different-input
 version advancement under deterministic two-connection PostgreSQL races. It
 does not constitute load/stress testing, production runtime composition
 acceptance, or closure of W1/#521, DB2-L/#1358 or TIA production/#455.
+
+
+## Operational input source appraisal metadata — pending integrated acceptance
+
+The current implementation extends the immutable `OperationalInput` snapshot without adding a parallel repository or database table:
+
+- Declared origin: `unclassified` (legacy-safe default), `source_stated`, `owner_provided` or `analyst_assumption`.
+- Verification/appraisal state: `unassessed` (legacy-safe default), `verified`, `unverified`, `conflicting`, `stale`, `not_found`, `inaccessible` or `not_stated`.
+- Separate source publication, source observation, TIA collection and validity timestamps; exact source/evidence references; a narrative confidence note; and explicit assumption rationale.
+- Source-stated inputs require a source reference, evidence reference(s), observation time and collection time. Analyst assumptions require an explicit rationale. Legacy inputs remain `unclassified/unassessed`; no provenance is inferred from a bare source URL/reference.
+- `confidence_note` is descriptive text, not a numeric score or universal source ranking. `verification_state` is recorded appraisal metadata; it does not itself prove D03 policy approval, source permission, evidence integrity, independent corroboration or legal clearance.
+- Every provenance field participates in the module-local fingerprint. A change to source/appraisal metadata reruns only modules that consume that input; unrelated module results remain carried forward.
+- The authenticated assessment API and unified report expose the exact persisted provenance metadata. Historical JSON without the new fields remains readable through explicit defaults; no new table or migration is introduced.
+
+This section describes the implementation under review; acceptance remains pending exact-head CI and merge. Synthetic test evidence is not live source verification.

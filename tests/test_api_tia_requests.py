@@ -620,7 +620,16 @@ class TIARequestApiTests(unittest.TestCase):
         self.assertEqual(created.status_code, 201, created.text)
         request_id = created.json()["request_id"]
         payload = {"inputs": [
-            {"key": "origin_port", "value": "Callao", "source_reference": "SRC-PORT-01"},
+            {
+                "key": "origin_port", "value": "Callao",
+                "source_reference": "SRC-PORT-01",
+                "origin": "source_stated", "verification_state": "unverified",
+                "source_evidence_ids": ["EVD-PORT-01"],
+                "source_published_at": "2026-12-10T09:00:00Z",
+                "observed_at": "2026-12-10T09:30:00Z",
+                "collected_at": "2026-12-10T09:35:00Z",
+                "confidence_note": "Issuer source; not independently corroborated.",
+            },
             {"key": "destination_port", "value": "Shenzhen"},
             {"key": "cargo_description", "value": "Crude fish oil"},
             {"key": "cargo_quantity", "value": "500 MT", "source_reference": "SRC-QTY-01"},
@@ -636,6 +645,11 @@ class TIARequestApiTests(unittest.TestCase):
         self.assertEqual(assessed.status_code, 200, assessed.text)
         body = assessed.json()
         self.assertEqual(body["version"], 1)
+        origin_input = next(item for item in body["inputs"] if item["key"] == "origin_port")
+        self.assertEqual(origin_input["origin"], "source_stated")
+        self.assertEqual(origin_input["verification_state"], "unverified")
+        self.assertEqual(origin_input["source_evidence_ids"], ["EVD-PORT-01"])
+        self.assertEqual(origin_input["confidence_note"], "Issuer source; not independently corroborated.")
         self.assertFalse(body["reused"])
         by_module = {item["module"]: item for item in body["results"]}
         self.assertEqual(by_module["shipping_feasibility"]["status"], "ready_for_analyst")
@@ -664,6 +678,9 @@ class TIARequestApiTests(unittest.TestCase):
         self.assertIn("shipping_feasibility: ready_for_analyst", report.json()["markdown"])
         self.assertIn("tax: incomplete", report.json()["markdown"])
         self.assertIn("SRC-PORT-01", report.json()["markdown"])
+        self.assertIn("origin: source_stated; verification: unverified", report.json()["markdown"])
+        self.assertIn("evidence refs: EVD-PORT-01", report.json()["markdown"])
+        self.assertIn("confidence note: Issuer source", report.json()["markdown"])
         operational_events = {
             event.action: event
             for event in self.foundation.repository.audit_events

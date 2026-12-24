@@ -210,7 +210,11 @@ class TIAReportService:
                 f"input fingerprint {assessment.input_fingerprint}"
             )
             operational_lines.extend(
-                f"  - Input {item.key}; source reference: {item.source_reference or 'Not recorded'}; observed: {item.observed_at or 'Not recorded'}"
+                f"  - Input {item.key}; origin: {item.origin.value}; verification: {item.verification_state.value}; "
+                f"source reference: {item.source_reference or 'Not recorded'}; evidence refs: {', '.join(item.source_evidence_ids) or 'Not recorded'}; "
+                f"source published: {item.source_published_at or 'Not recorded'}; observed: {item.observed_at or 'Not recorded'}; "
+                f"collected: {item.collected_at or 'Not recorded'}; valid until: {item.valid_until or 'Not recorded'}; "
+                f"confidence note: {item.confidence_note or 'Not recorded'}; assumption rationale: {item.assumption_rationale or 'Not recorded'}"
                 for item in assessment.inputs
             )
             for result in assessment.results:

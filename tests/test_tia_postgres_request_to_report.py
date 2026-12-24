@@ -17,7 +17,10 @@ except ImportError:  # pragma: no cover
 
 from group_foundation.models import Scope
 from tia.analysis import CostComponent, LandedCostScenario, RiskDisposition, RiskFlag, RiskSeverity
-from tia.analysis.operational import OperationalAnalysisStatus, OperationalInput
+from tia.analysis.operational import (
+    OperationalAnalysisStatus, OperationalInput, OperationalInputOrigin,
+    OperationalInputVerificationState,
+)
 from tia.requests import OperationalModule
 from tia.companies import CounterpartyProfile, CounterpartyRole
 from tia.discovery import CandidateSeed
@@ -183,7 +186,14 @@ class TIARequestToReportPostgreSQLVerticalSliceTests(unittest.TestCase):
         )
         operational_inputs = (
             # Shipping feasibility is ready for analyst assessment.
-            OperationalInput("origin_port", "Callao", "SYNTHETIC-PORTS", now),
+            OperationalInput(
+                "origin_port", "Callao", "SYNTHETIC-PORTS", now,
+                origin=OperationalInputOrigin.SOURCE_STATED,
+                verification_state=OperationalInputVerificationState.UNVERIFIED,
+                source_evidence_ids=("EV-PG-E2E-001",),
+                source_published_at=now, collected_at=now,
+                confidence_note="Synthetic fixture only; source statement is not independently verified.",
+            ),
             OperationalInput("destination_port", "Shanghai", "SYNTHETIC-PORTS", now),
             OperationalInput("cargo_description", "Crude fish oil", "SYNTHETIC-REQUEST", now),
             OperationalInput("cargo_quantity", "500", "SYNTHETIC-REQUEST", now),
@@ -281,6 +291,9 @@ class TIARequestToReportPostgreSQLVerticalSliceTests(unittest.TestCase):
         self.assertIn("missing: customs, inland_delivery", report.markdown)
         self.assertIn("7A. Operational Analysis Readiness & History", report.markdown)
         self.assertIn("shipping_feasibility: ready_for_analyst", report.markdown)
+        self.assertIn("origin: source_stated; verification: unverified", report.markdown)
+        self.assertIn("evidence refs: EV-PG-E2E-001", report.markdown)
+        self.assertIn("confidence note: Synthetic fixture only", report.markdown)
         self.assertIn("landed_cost: incomplete", report.markdown)
         self.assertIn("profitability: incomplete", report.markdown)
         self.assertIn("licensing_compliance: review_required", report.markdown)

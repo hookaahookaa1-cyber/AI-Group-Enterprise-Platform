@@ -14108,3 +14108,11 @@
 - `e8a09641bf75` feat(d03): read verified evidence bytes from foundation scoped store
 
 <!-- activity-event:push:e8a09641bf752288ac41675eb5caa16e30a7ce7c -->
+
+## 2026-12-24T04:13:24.395Z — Push to refs/heads/tia/d03-foundation-evidence-readback: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `0b30ce2b7477` fix(d03): verify digest from the same scoped byte read
+
+<!-- activity-event:push:0b30ce2b7477108e39cc79694555fb5e9b1cc5db -->

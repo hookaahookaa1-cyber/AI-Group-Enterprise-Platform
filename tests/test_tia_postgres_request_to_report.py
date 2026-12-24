@@ -286,7 +286,8 @@ class TIARequestToReportPostgreSQLVerticalSliceTests(unittest.TestCase):
             stored_assessment = composition.repositories["operational_assessments"].latest_for_request(
                 request_id, business_id=scope.business_id,
             )
-            self.assertEqual(stored_assessment.assessment_id, assessment["assessment_id"])
+            self.assertEqual(stored_assessment.assessment_id, changed_assessment["assessment_id"])
+            self.assertEqual(stored_assessment.version, 2)
             stored_report = composition.repositories["reports"].get_for_business(
                 report["report_id"], business_id=scope.business_id,
             )

@@ -4,7 +4,10 @@ import unittest
 from dataclasses import replace
 
 from group_foundation.models import Scope
-from tia.analysis.operational import OperationalAnalysisStatus, OperationalInput
+from tia.analysis.operational import (
+    OperationalAnalysisStatus, OperationalInput, OperationalInputOrigin,
+    OperationalInputVerificationState,
+)
 from tia.analysis.operational_repository import SQLiteOperationalAssessmentRepository
 from tia.analysis.operational_service import OperationalAssessmentService
 from tia.analysis.operational_repository_port import OperationalAssessmentAlreadyExists
@@ -138,6 +141,53 @@ class OperationalAssessmentOrchestrationTests(unittest.TestCase):
             "REQ-OPS-HISTORY-001", business_id="BUS-TIA",
         )
         self.assertEqual(tuple(item.version for item in history), (2, 1))
+
+    def test_source_appraisal_metadata_is_persisted_and_resumes_only_affected_module(self):
+        sourced = tuple(
+            replace(
+                item,
+                origin=OperationalInputOrigin.SOURCE_STATED,
+                verification_state=OperationalInputVerificationState.VERIFIED,
+                source_evidence_ids=("EVD-CARGO-001",),
+                source_published_at="2026-12-09T08:00:00+00:00",
+                collected_at="2026-12-10T09:00:00+00:00",
+                confidence_note="Issuer record directly states the cargo quantity.",
+            ) if item.key == "cargo_quantity" else item
+            for item in input_set()
+        )
+        first = self.service.assess(
+            request_id="REQ-OPS-HISTORY-001", business_id="BUS-TIA",
+            inputs=sourced, assessed_at="2026-12-10T11:00:00Z",
+        )
+        stored = self.repository.latest_for_request(
+            "REQ-OPS-HISTORY-001", business_id="BUS-TIA",
+        )
+        cargo = next(item for item in stored.inputs if item.key == "cargo_quantity")
+        self.assertEqual(cargo.origin, OperationalInputOrigin.SOURCE_STATED)
+        self.assertEqual(cargo.verification_state, OperationalInputVerificationState.VERIFIED)
+        self.assertEqual(cargo.source_evidence_ids, ("EVD-CARGO-001",))
+        self.assertEqual(cargo.source_published_at, "2026-12-09T08:00:00+00:00")
+        self.assertEqual(cargo.collected_at, "2026-12-10T09:00:00+00:00")
+        self.assertEqual(cargo.confidence_note, "Issuer record directly states the cargo quantity.")
+
+        changed_provenance = tuple(
+            replace(item, confidence_note="The same issuer record was re-appraised.")
+            if item.key == "cargo_quantity" else item
+            for item in sourced
+        )
+        second = self.service.assess(
+            request_id="REQ-OPS-HISTORY-001", business_id="BUS-TIA",
+            inputs=changed_provenance, assessed_at="2026-12-10T12:00:00Z",
+        )
+        self.assertEqual(second.record.version, 2)
+        self.assertEqual(second.changed_modules, (OperationalModule.SHIPPING_FEASIBILITY,))
+        self.assertEqual(first.record.results[1], second.record.results[1])
+
+    def test_analyst_assumption_requires_explicit_rationale(self):
+        with self.assertRaises(ValueError):
+            OperationalInput(
+                "offer_price", "100", origin=OperationalInputOrigin.ANALYST_ASSUMPTION,
+            )
 
     def test_history_round_trip_and_business_boundary(self):
         run = self.service.assess(

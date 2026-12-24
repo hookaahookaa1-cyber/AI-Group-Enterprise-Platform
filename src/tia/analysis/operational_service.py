@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+from datetime import datetime
 from dataclasses import dataclass, replace
 from uuid import uuid4
 
@@ -51,8 +52,25 @@ class OperationalAssessmentService:
     @classmethod
     def _module_fingerprints(
         cls, inputs: tuple[OperationalInput, ...], selected: tuple[OperationalModule, ...],
+        assessed_at: str,
     ) -> tuple[tuple[str, str], ...]:
         by_key = {item.key: item for item in inputs}
+        assessed = None
+        selected_required_keys = {
+            key
+            for module in selected
+            for key in OperationalAnalysisEngine._REQUIREMENTS[module]
+        }
+        if any(
+            item.valid_until is not None and item.key in selected_required_keys
+            for item in inputs
+        ):
+            try:
+                assessed = datetime.fromisoformat(assessed_at.replace("Z", "+00:00"))
+            except ValueError as exc:
+                raise ValueError("assessed_at must be ISO-8601 when an input has valid_until") from exc
+            if assessed.tzinfo is None or assessed.utcoffset() is None:
+                raise ValueError("assessed_at must include an explicit UTC offset when valid_until is supplied")
         fingerprints = []
         for module in OperationalModule:
             required = OperationalAnalysisEngine._REQUIREMENTS[module]
@@ -71,6 +89,16 @@ class OperationalAssessmentService:
                         "source_published_at": by_key[key].source_published_at,
                         "collected_at": by_key[key].collected_at,
                         "valid_until": by_key[key].valid_until,
+                        # Time passing can invalidate an otherwise unchanged
+                        # source. Fingerprint the boundary state, not assessed_at
+                        # itself, so repeated assessments before expiry still reuse.
+                        "valid_until_expired": (
+                            assessed is not None
+                            and by_key[key].valid_until is not None
+                            and datetime.fromisoformat(
+                                by_key[key].valid_until.replace("Z", "+00:00")
+                            ) <= assessed
+                        ),
                         "confidence_note": by_key[key].confidence_note,
                         "assumption_rationale": by_key[key].assumption_rationale,
                     }
@@ -92,7 +120,9 @@ class OperationalAssessmentService:
         if not isinstance(assessed_at, str) or not assessed_at.strip():
             raise ValueError("assessed_at is required")
 
-        fingerprints = self._module_fingerprints(inputs, request.selected_operational_modules)
+        fingerprints = self._module_fingerprints(
+            inputs, request.selected_operational_modules, assessed_at,
+        )
         fingerprint_map = dict(fingerprints)
 
         # The unique (business, request, version) constraint is the final arbiter

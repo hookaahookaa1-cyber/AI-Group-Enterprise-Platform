@@ -82,6 +82,54 @@ class OperationalAssessmentOrchestrationTests(unittest.TestCase):
         self.assertEqual(repeated.record.assessment_id, first.record.assessment_id)
         self.assertEqual(repeated.changed_modules, ())
 
+    def test_time_crossing_valid_until_reassesses_only_affected_module(self):
+        expiring = tuple(
+            replace(item, valid_until="2026-12-10T11:30:00Z")
+            if item.key == "cargo_quantity" else item
+            for item in input_set()
+        )
+        first = self.service.assess(
+            request_id="REQ-OPS-HISTORY-001", business_id="BUS-TIA",
+            inputs=expiring, assessed_at="2026-12-10T11:00:00Z",
+        )
+        before_expiry = self.service.assess(
+            request_id="REQ-OPS-HISTORY-001", business_id="BUS-TIA",
+            inputs=expiring, assessed_at="2026-12-10T11:20:00Z",
+        )
+        self.assertTrue(before_expiry.reused)
+        self.assertEqual(before_expiry.record.version, 1)
+
+        after_expiry = self.service.assess(
+            request_id="REQ-OPS-HISTORY-001", business_id="BUS-TIA",
+            inputs=expiring, assessed_at="2026-12-10T11:30:00Z",
+        )
+        self.assertFalse(after_expiry.reused)
+        self.assertEqual(after_expiry.record.version, 2)
+        self.assertEqual(
+            after_expiry.changed_modules,
+            (OperationalModule.SHIPPING_FEASIBILITY,),
+        )
+        results = {item.module: item for item in after_expiry.record.results}
+        self.assertEqual(
+            results[OperationalModule.SHIPPING_FEASIBILITY].status,
+            OperationalAnalysisStatus.STALE_INPUTS,
+        )
+        self.assertEqual(
+            results[OperationalModule.SHIPPING_FEASIBILITY].stale_inputs,
+            ("cargo_quantity",),
+        )
+        self.assertEqual(
+            results[OperationalModule.LANDED_COST],
+            next(item for item in first.record.results if item.module is OperationalModule.LANDED_COST),
+        )
+
+        repeated_after_expiry = self.service.assess(
+            request_id="REQ-OPS-HISTORY-001", business_id="BUS-TIA",
+            inputs=expiring, assessed_at="2026-12-10T12:00:00Z",
+        )
+        self.assertTrue(repeated_after_expiry.reused)
+        self.assertEqual(repeated_after_expiry.record.version, 2)
+
     def test_only_module_with_changed_inputs_is_reassessed(self):
         first = self.service.assess(
             request_id="REQ-OPS-HISTORY-001", business_id="BUS-TIA",

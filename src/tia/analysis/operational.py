@@ -19,22 +19,83 @@ class OperationalAnalysisStatus(str, Enum):
     REVIEW_REQUIRED = "review_required"
 
 
+class OperationalInputOrigin(str, Enum):
+    """Declared origin; UNCLASSIFIED preserves legacy inputs without inference."""
+
+    UNCLASSIFIED = "unclassified"
+    SOURCE_STATED = "source_stated"
+    OWNER_PROVIDED = "owner_provided"
+    ANALYST_ASSUMPTION = "analyst_assumption"
+
+
+class OperationalInputVerificationState(str, Enum):
+    """Recorded appraisal state, not an independent Foundation/D03 authorization."""
+
+    UNASSESSED = "unassessed"
+    VERIFIED = "verified"
+    UNVERIFIED = "unverified"
+    CONFLICTING = "conflicting"
+    STALE = "stale"
+    NOT_FOUND = "not_found"
+    INACCESSIBLE = "inaccessible"
+    NOT_STATED = "not_stated"
+
+
 @dataclass(frozen=True, slots=True)
 class OperationalInput:
     key: str
     value: str
     source_reference: str | None = None
     observed_at: str | None = None
+    origin: OperationalInputOrigin = OperationalInputOrigin.UNCLASSIFIED
+    verification_state: OperationalInputVerificationState = OperationalInputVerificationState.UNASSESSED
+    source_evidence_ids: tuple[str, ...] = ()
+    source_published_at: str | None = None
+    collected_at: str | None = None
+    valid_until: str | None = None
+    confidence_note: str | None = None
+    assumption_rationale: str | None = None
 
     def __post_init__(self) -> None:
         for name in ("key", "value"):
             item = getattr(self, name)
             if not isinstance(item, str) or not item.strip():
                 raise ValueError(f"{name} is required")
-        for name in ("source_reference", "observed_at"):
+        if not isinstance(self.origin, OperationalInputOrigin):
+            raise ValueError("origin must be an OperationalInputOrigin")
+        if not isinstance(self.verification_state, OperationalInputVerificationState):
+            raise ValueError("verification_state must be an OperationalInputVerificationState")
+        for name in (
+            "source_reference", "observed_at", "source_published_at", "collected_at",
+            "valid_until", "confidence_note", "assumption_rationale",
+        ):
             item = getattr(self, name)
             if item is not None and (not isinstance(item, str) or not item.strip()):
                 raise ValueError(f"{name} must be non-empty text when provided")
+        if not isinstance(self.source_evidence_ids, tuple):
+            raise ValueError("source_evidence_ids must be a tuple")
+        if any(not isinstance(item, str) or not item.strip() for item in self.source_evidence_ids):
+            raise ValueError("source_evidence_ids must contain non-empty references")
+        if len(set(self.source_evidence_ids)) != len(self.source_evidence_ids):
+            raise ValueError("source_evidence_ids must be unique")
+        for name in ("observed_at", "source_published_at", "collected_at", "valid_until"):
+            value = getattr(self, name)
+            if value is not None:
+                try:
+                    from datetime import datetime
+                    parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+                except (AttributeError, TypeError, ValueError) as exc:
+                    raise ValueError(f"{name} must be an ISO-8601 timestamp") from exc
+                if parsed.tzinfo is None or parsed.utcoffset() is None:
+                    raise ValueError(f"{name} must include an explicit UTC offset")
+        if self.origin is OperationalInputOrigin.SOURCE_STATED and not all((
+            self.source_reference, self.source_evidence_ids, self.observed_at, self.collected_at,
+        )):
+            raise ValueError("source-stated input requires source/evidence references and observed/collected timestamps")
+        if self.origin is OperationalInputOrigin.ANALYST_ASSUMPTION and self.assumption_rationale is None:
+            raise ValueError("analyst-assumption input requires an explicit rationale")
+        if self.verification_state is OperationalInputVerificationState.VERIFIED and self.origin is not OperationalInputOrigin.SOURCE_STATED:
+            raise ValueError("verified input must be explicitly source-stated")
 
 
 @dataclass(frozen=True, slots=True)

@@ -13628,3 +13628,11 @@
 - `192d8bb084de` feat(d03): add caller-managed PostgreSQL research repository
 
 <!-- activity-event:push:192d8bb084de300e6d94cb833a9eae29761cc542 -->
+
+## 2026-12-24T03:54:06.344Z — Push to refs/heads/tia/d03-postgres-repository-adapter: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `3e85c7c84375` feat(d03): expose explicit research migration apply and verify
+
+<!-- activity-event:push:3e85c7c843757207cdea0161f46123e2a0d0f13f -->

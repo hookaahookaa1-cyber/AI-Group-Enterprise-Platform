@@ -16844,3 +16844,14 @@
 - `5c8d728a8ae9` test(tia): assert authorization on failed and successful retry
 
 <!-- activity-event:push:5c8d728a8ae93a500fb86f994ce48b41087bc4f5 -->
+
+## 2026-12-24T14:58:33.974Z — PR #2068 synchronize: test(tia): fail closed on composed Foundation evidence loss and corruption
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 5c8d728a8ae93a500fb86f994ce48b41087bc4f5
+- Base: main
+- Merged: false
+- Merge commit: 6b26c730c541fd197f29fd7db66b1f9dbb038d5a
+
+<!-- activity-event:pull_request:synchronize:6029685258:5c8d728a8ae93a500fb86f994ce48b41087bc4f5 -->

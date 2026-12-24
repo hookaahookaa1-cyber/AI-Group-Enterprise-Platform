@@ -2441,3 +2441,23 @@ Latest verified code baseline remains PR #1932 merge `560e4418d048f5dcf3562367fa
 4. Add focused report tests for incomplete→completed and stale-input transitions, including removal of obsolete open items from the latest report.
 5. Keep the dependency graph conservative; only add edges when a domain contract explicitly establishes them.
 6. Production Foundation identity/permissions, authoritative evidence storage/restore, D03 policy verifier, EC-08 typed audit/witness and recovery gates remain open; PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`.
+
+
+## 76. Latest operational state in commercial report — PR #2086 (MERGED)
+
+- PR #2086 merged to `main` as `0701490f4db010ab42375d954d5fbf865ac61dce` from exact validated head `13bd42e80e3e128f7ac18e7d543df1e10deda071`.
+- Adds report section `7B. Latest Operational State & Dependency Impact`, separate from the existing operational assessment history section.
+- Latest-state summary reports selected modules only, their status, missing and stale inputs, qualified-review requirement, and supplied input origin, verification state, source reference and evidence references.
+- When both LANDED_COST and PROFITABILITY are selected, the report states the explicit dependency and explains readiness invalidation without claiming numeric recalculation.
+- Focused report test covers selected module statuses, provenance fields and dependency disclosure.
+- Exact-head CI passed: TIA Operational Acceptance (run 405), TIA PostgreSQL Persistence Conformance (707), TIA DB2-L AST Census (803), W1 D05 AST Audit Producer Census (906), Project Activity Ledger (21382), Final Enterprise Batch Acceptance (4899).
+- Initial run exposed a missing `dataclasses.replace` test import; fixed on branch, and all six workflows passed on the final exact head before merge.
+- Boundary: report summary is a projection of stored assessments and input metadata, not a calculator, live source verifier or qualified professional approval. Existing assessment history remains separately preserved.
+
+### Next integrated execution
+
+1. Add regression coverage proving latest open items are recalculated from the latest assessment only, while historical report/assessment versions remain unchanged.
+2. Add stale-input transition coverage: stale source becomes visible in latest status/open items, and a later refreshed input clears only the current stale condition without rewriting history.
+3. Verify partial completion and affected-module-only updates remain consistent with dependency-aware invalidation and latest report projection.
+4. Keep the only declared cross-module edge as LANDED_COST → PROFITABILITY until a further dependency is explicitly justified.
+5. Continue to distinguish readiness from numeric analysis, external verification, and qualified clearance. Production gates remain open; PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`.

@@ -14618,3 +14618,11 @@
 - `df2cc65e1a31` ci(tia): run intake permission governance tests
 
 <!-- activity-event:push:df2cc65e1a31021f7b4f945d4f4079312419df93 -->
+
+## 2026-12-24T04:28:06.657Z — Push to refs/heads/tia/activate-intake-enqueue-permission-catalog: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `46cf81db2747` ci(foundation): include TIA intake permission lifecycle tests
+
+<!-- activity-event:push:46cf81db27478524113884facc5061ef5acd66bc -->

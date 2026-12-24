@@ -17270,3 +17270,11 @@
 - `7caba5afdd9f` test(tia): use real Foundation PostgreSQL session and authorization stores
 
 <!-- activity-event:push:7caba5afdd9f5ec95860381a12220e67142ecad0 -->
+
+## 2026-12-24T15:13:52.076Z — Push to refs/heads/tia/real-foundation-postgres-session-and-audit-composition: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `06bb4f1f25a8` fix(foundation): close standalone PostgreSQL session reads
+
+<!-- activity-event:push:06bb4f1f25a857ff81de516ffd9ef7833be53a4f -->

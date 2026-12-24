@@ -1535,3 +1535,17 @@ Statuses unchanged: W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 a
 - No permission was created/activated, no beneficiary grant was issued, no evidence was transferred, and no production runtime was activated.
 - Next: full disposable PostgreSQL Intake-to-worker composition journey with positive and pre-provider negative cases. Independently assess the D03 system-of-record persistence and concrete Foundation/object-storage adapters; no production readiness inference from composition-time guards.
 - PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`; W0/W1, DB2-L #1358 and TIA Production #455 remain open/gated.
+
+
+
+## 50. D03 PostgreSQL research persistence and service acceptance — PR #2036 / #2037
+
+- PR #2036 merged as `3dc8ed5e0c62f3de2fd649226edd883684ff096c`; all seven exact-head checks passed.
+- PR #2037 merged as `f51f7699b719b67786f35927318e354f7b14c595` from exact validated head `9724aae25f73c52cece252db658af66495f453c1`; all five exact-head checks passed.
+- D03 now has a caller-managed PostgreSQL research repository adapter and explicit schema migration for research records and retrieval grants. The SQLite reference adapter and shared ResearchRepository application-service contract remain intact.
+- The adapter leaves transaction control with its caller, enforces exact-scope predicates on scoped enumerations and grant reads, applies optimistic version updates, and enables RLS without permissive policies. This is fail-closed schema groundwork only; no production RLS policy or Foundation runtime identity binding exists.
+- PostgreSQL service-level acceptance ran all nine existing D03 Research Intelligence scenarios against isolated disposable PostgreSQL schemas. Repository conformance additionally covers migration verification, exact-scope reads, optimistic version conflicts, caller-owned rollback, retrieval-grant lifecycle/revocation, and evidence-bound coverage assertions.
+- Exact PostgreSQL conformance result: **728 passed in 22.32s**. Intermediate failures were corrected test-fixture lifecycle mistakes; the implementation's lifecycle rules were preserved.
+- No production database was selected or migrated; no live source retrieval, provider transfer, Foundation permission activation/grant, production object-storage service, or runtime activation occurred.
+- Next: integrate the concrete Foundation request provider and exact Owner-approved permission beneficiary/Business target; wire a configured D03 evidence-byte storage reader; then prove the disposable PostgreSQL Intake → provenance → task+plan → worker journey with positive and pre-provider negative cases.
+- PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`; W0/W1, DB2-L #1358 and TIA Production #455 remain open/gated.

@@ -2090,3 +2090,26 @@ Latest verified code baseline remains PR #1932 merge `560e4418d048f5dcf3562367fa
 - Boundary unchanged: no permission definition/activation, beneficiary grant, evidence transfer, external model call, provider credential, or production runtime activation was performed.
 - Next implementation priority: prove a composed disposable PostgreSQL Intake → authenticated request → persisted mappings → exact D03 project/source/evidence provenance and byte verification → atomic task+plan enqueue → worker path, including pre-provider negative cases. Separately assess D03 authoritative persistence and production Foundation/object-storage adapters; do not claim PostgreSQL D03 or live object-store readiness until implemented and tested.
 - PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`; W0/W1, DB2-L #1358 and TIA Production #455 remain open/gated.
+
+
+
+## D03 PostgreSQL research repository — PR #2036 (MERGED)
+
+- PR #2036 merged by squash as `3dc8ed5e0c62f3de2fd649226edd883684ff096c`.
+- Added `PostgreSQLResearchRepository` while retaining the D03 SQLite reference adapter and application-service contract. The PostgreSQL adapter uses the caller-managed connection and never commits, rolls back, or closes it.
+- Added explicit D03 schema migration for research records and retrieval grants, scope/project indexes, and RLS enabled without permissive policies. Non-owner access therefore remains fail-closed until an independently authorized RLS policy and Foundation binding are implemented.
+- Added PostgreSQL conformance coverage for migration verification, exact-scope reads, optimistic version conflict, duplicate/missing records, and caller-owned rollback.
+- Exact-head CI for PR #2036 passed all seven checks, including PostgreSQL Conformance and Enterprise Batch Tests.
+- Boundary: this is a tested adapter, not production database selection, live migration, production RLS policy, Foundation identity/permission activation, or D03 object-storage integration.
+
+## D03 PostgreSQL service-level acceptance — PR #2037 (MERGED)
+
+- PR #2037 merged by squash as `f51f7699b719b67786f35927318e354f7b14c595`, from exact validated head `9724aae25f73c52cece252db658af66495f453c1`.
+- Added PostgreSQL-backed execution of all nine existing D03 Research Intelligence service acceptance scenarios using isolated disposable schemas and synthetic fixtures.
+- Extended repository conformance to cover migration read-verification, exact-scope reads, optimistic version conflicts, caller-owned rollback, retrieval-grant round trip and revocation, Business-scope isolation, and evidence-bound coverage assertions.
+- Exact-head checks all succeeded: Enterprise Batch Tests, PostgreSQL Conformance, Census, Project Activity Ledger / Append Event checks.
+- Exact PostgreSQL conformance run: **728 passed in 22.32s**.
+- Two intermediate failures were test-fixture lifecycle defects only; fixtures were corrected to persist the source before transitions and to move evidence through CAPTURED → VERIFIED. No D03 lifecycle rule was weakened.
+- Boundary: all fixtures were synthetic and used a disposable PostgreSQL schema. No live sources, provider transfer, production database, Foundation permission grant, object-storage production service, or runtime activation was used.
+- Next: integrate the real Foundation authenticated request provider and approved permission beneficiary/Business target; bind the D03 evidence-byte reader to an explicitly configured storage adapter; then prove the full Intake → D03 provenance → task+plan enqueue → worker path with positive and pre-provider negative cases.
+- PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`; W0/W1, DB2-L #1358 and TIA Production #455 remain open/gated.

@@ -8,6 +8,7 @@ on:
     paths:
       - "src/group_operating_systems/research/**"
       - "tests/test_d03_postgres_research_repository.py"
+      - "tests/test_research_intelligence_workflows.py"
       - "src/tia/requests/**"
       - "src/tia/postgres_migrations.py"
       - "tests/test_tia_postgres_migrations.py"

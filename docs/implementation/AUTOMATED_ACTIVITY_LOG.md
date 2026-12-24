@@ -13676,3 +13676,11 @@
 - `3c7f1d9605ab` test(d03): correct migration assertions in postgres suite
 
 <!-- activity-event:push:3c7f1d9605abff7e89a7c0e0b786d83f2a6d8cfa -->
+
+## 2026-12-24T03:54:45.387Z — Push to refs/heads/tia/d03-postgres-repository-adapter: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `8be6aa733706` feat(d03): export PostgreSQL research adapter and migrations
+
+<!-- activity-event:push:8be6aa733706e407328fbdc8535f9b2a8ee0b240 -->

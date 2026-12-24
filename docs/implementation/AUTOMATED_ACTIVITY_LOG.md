@@ -16946,3 +16946,11 @@
 - `17b515c9000b` test(tia): preserve backward compatibility for operational assessment JSON
 
 <!-- activity-event:push:17b515c9000bd3c90cdd8d48194169fed98987e0 -->
+
+## 2026-12-24T15:01:05.766Z — Push to refs/heads/tia/operational-input-provenance-and-reporting: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `09d3a8a79fa0` test(tia): verify authenticated API preserves operational source appraisal
+
+<!-- activity-event:push:09d3a8a79fa08427a5a4dc9f3f38b03950b8fa9e -->

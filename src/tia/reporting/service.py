@@ -275,7 +275,7 @@ class TIAReportService:
             latest_summary_lines.append("No operational assessment is available; no module readiness is inferred.")
         sections.append(ReportSection(
             "7B. Latest Operational State & Dependency Impact",
-            "\\n".join(latest_summary_lines),
+            "\n".join(latest_summary_lines),
         ))
         risk_body = "\n".join(
             f"- {item.offer_id}: disposition {item.disposition.value}; reviewer {item.reviewer_id}; "

@@ -16814,3 +16814,14 @@
 - `9c767c6f80a6` test(tia): fail closed on missing evidence before task enqueue
 
 <!-- activity-event:push:9c767c6f80a68572973e675738bea29c8096b5ee -->
+
+## 2026-12-24T14:56:54.925Z — PR #2068 opened: test(tia): fail closed on composed Foundation evidence loss and corruption
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 9c767c6f80a68572973e675738bea29c8096b5ee
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6029685258:9c767c6f80a68572973e675738bea29c8096b5ee -->

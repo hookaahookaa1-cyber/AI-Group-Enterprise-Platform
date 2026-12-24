@@ -18027,3 +18027,11 @@
 - `188bbb021591` feat(tia): surface stale operational inputs in reports
 
 <!-- activity-event:push:188bbb021591fb25f70b1dcdef5ff5491363d8dd -->
+
+## 2026-12-24T16:40:57.528Z — Push to refs/heads/tia/operational-input-freshness-gating: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `bf56675a5b66` test(tia): cover expired and explicitly stale inputs
+
+<!-- activity-event:push:bf56675a5b66ce3103699bae4bdfda663dd7f491 -->

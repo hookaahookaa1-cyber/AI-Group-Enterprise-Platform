@@ -1754,3 +1754,19 @@ Statuses unchanged: W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 a
 1. Inspect and compose the actual Foundation PostgreSQL identity/authorization/audit stores with TIA API/runtime, retaining exact connection and transaction ownership. Identify missing production adapters without pretending the synthetic adapter is authoritative.
 2. Add a fail-closed production composition factory that refuses activation when any authoritative Foundation/D03/evidence port is absent; preserve `NON_ACTIVATABLE` until all dependencies and gates are satisfied.
 3. Continue authoritative evidence object storage, backup/restore and D03 policy verifier closure. No credentials, live source transfer, provider spend, deployment or production gate changes without Owner approval.
+
+
+## 69. Real Foundation PostgreSQL identity/session/authorization + TIA API composition — PR #2072 (MERGED)
+
+- PR #2072 merged as `a39c66cd6bde1884e7a436badf14f7716b7c033b` from exact validated head `f30d7a0b712faf9e74e15d365eb0c2fb38d3e3b7`.
+- Integration acceptance uses actual `FoundationApplication`, `PostgreSQLFoundationWorkforceRepository`, PostgreSQL identity/session/authorization stores, synthetic scoped human principal, exact Business assignment, three TIA permissions and a CSRF-bound session.
+- Exercises authenticated request creation, operational assessment, report generation, cross-Business denial, TIA PostgreSQL read-back and Foundation audit read-back; asserts caller-owned PostgreSQL connection sharing and persisted identity session.
+- Fixed `PostgreSQLIdentitySessionStore`: standalone read operations own their read transaction, while operations inside a caller-owned transaction join it.
+- Exact-head TIA PostgreSQL Persistence Conformance, Final Enterprise Batch Acceptance, DB2-L AST Census, W1 D05 AST Audit Producer Census and Project Activity Ledger all passed.
+- Boundary: synthetic integration fixture against real Foundation PostgreSQL stores; not production credentials/identity or live production policy activation. No production permission configuration, independent acceptance, live transfer, provider use, deployment or production readiness is implied.
+
+### Next integrated execution
+
+1. Add explicit transaction-boundary/failure-atomicity assertions to the composed Foundation/TIA journey: rollback, audit append failure, retry/idempotency and session revocation, preserving fail-closed behavior.
+2. Close the seven-analysis PostgreSQL orchestration/resumption and unified commercial-report path: independent selection, module-local recalculation, provenance snapshots, exact assessment versions and missing-data/open-item recomputation.
+3. Continue production-boundary closure separately: authoritative evidence object storage/backup/restore, D03 production policy verifier, Foundation production identity/permission configuration, independent witness/failure-domain proof and operational recovery acceptance. Keep W0/W1, DB2-L #1358, TIA Production #455 and Group shared engine #521 open/gated; PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`.

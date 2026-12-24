@@ -17930,3 +17930,11 @@
 - `8ce2bd786623` test(tia): cover tax-only PostgreSQL assessment resumption (#2077)
 
 <!-- activity-event:push:8ce2bd786623c5a08065097b7cf51bf74115fef8 -->
+
+## 2026-12-24T16:39:00.234Z — Git ref create: branch tia/docs-tax-only-resumption-acceptance
+
+- Actor: hookaahookaa1-cyber
+- Event: create
+- Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
+
+<!-- activity-event:create:branch:tia/docs-tax-only-resumption-acceptance:8ce2bd786623c5a08065097b7cf51bf74115fef8 -->

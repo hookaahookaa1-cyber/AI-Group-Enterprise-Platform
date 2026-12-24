@@ -16890,3 +16890,11 @@
 - `7a446327f2b1` feat(tia): persist operational input provenance in assessment snapshots
 
 <!-- activity-event:push:7a446327f2b1e45f3d567295455dac4dc698824c -->
+
+## 2026-12-24T14:59:54.198Z — Push to refs/heads/tia/operational-input-provenance-and-reporting: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `7298582451eb` feat(tia): fingerprint operational source and appraisal metadata
+
+<!-- activity-event:push:7298582451eb6414f98d84637288954bff65e2b0 -->

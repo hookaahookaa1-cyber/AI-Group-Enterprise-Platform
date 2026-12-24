@@ -1610,3 +1610,17 @@ Statuses unchanged: W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 a
 - Remaining: actual disposable-PostgreSQL end-to-end host journey; production identity provider and credential verifier; live Foundation permission definition activation and exact beneficiary/Business grant; production content store with encryption/key custody/retention.
 - No live data transfer, provider call, worker assignment, deployment or runtime activation occurred.
 - PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`; W0/W1, DB2-L #1358 and TIA Production #455 remain open/gated.
+
+
+## 56. Authenticated Intake PostgreSQL host enqueue — PR #2051
+
+- PR #2051 merged as `b22636d8009df356f2db653b9ded11cc03f00fb7` from exact validated head `832fbf9cf5fa93eb4c6c6023dc94c00f83c5e2fc`.
+- Added a disposable-PostgreSQL positive journey composing the authenticated Intake host, actual configurable task factory, PostgreSQL D03 task/provenance composition and task/plan stores on the exact same connection.
+- Verified exact-scope authorization call, persisted task envelope, exact payload-field provenance paths, atomic task+plan persistence, and same-request idempotent retry (one task row).
+- Corrected one test assertion to read task fields through `StoredAgentTask.task`. Final exact-head PostgreSQL Conformance, Final Enterprise Batch Acceptance, DB2-L AST Census and Append Event checks passed.
+- Existing tests cover rollback if provenance persistence fails, immutable-plan conflict, plan/task mismatch rejection before enqueue, and cross-connection rejection.
+- The positive host test uses synthetic Foundation authorization, Intake/D03 readers and evidence-readback fixture. It does not establish production identity, real evidence object storage, permission activation/grant, or external data transfer.
+- PR #2050 documentation update for PR #2049 also merged as `e611611c519356c35e4c8264fe0b4bbabed06197`.
+- Remaining: production Foundation authenticated request provider and trusted workforce context; dedicated permission definition activation and exact beneficiary/Business grant; production evidence content store with encryption/key custody/retention and verified read-back; end-to-end composed runtime and operational acceptance.
+- No live transfer/provider call, worker assignment, deployment, runtime activation or production gate closure.
+- PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`; W0/W1, DB2-L #1358, TIA Production #455 and Group shared engine #521 remain open/gated as previously recorded.

@@ -1575,3 +1575,15 @@ Statuses unchanged: W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 a
 - Evidence read-back is integrated with actual PostgreSQL Foundation metadata, but the content store remains in-memory in tests. Production storage provider, encryption/key custody and retention are still unselected/unproven.
 - No live data transfer, provider credential, external model call, production deployment, or runtime activation occurred.
 - PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`; W0/W1, DB2-L #1358 and TIA Production #455 remain open/gated.
+
+
+## 53. Foundation authenticated Intake request provider — PR #2045
+
+- PR #2045 merged as `69e7143cb139ac1adac340618e6ad99bb8bae79b` from exact validated head `dc5fb45d2d9baec0b861f219a2575725045ebca1`; all six exact-head checks passed.
+- Added a provider-neutral credential-source adapter that passes only an opaque credential to Foundation's RequestAuthenticationGuard and returns an AuthenticatedRequest after Foundation verification.
+- No actor, employee, role, scope, Business, permission, or task claims are accepted from the transport. Provider errors are sanitized.
+- Pinned AuthenticatedIntakeTaskHost to `tia.intake.task.enqueue`; broader permission overrides fail closed. Integration tests prove no Intake/D03 details are read before Foundation exact-scope authorization.
+- No real API gateway credential source, OIDC/JWT verifier, external identity provider, production identity binding, Owner session, role mapping, or Business grant has been configured.
+- The permission definition activation helper exists but has not been executed against live Foundation because no Foundation-issued trusted Owner context is available. Beneficiary/role/Business grant remains unresolved.
+- Next: Owner-approved identity-provider/request-source configuration and trusted Foundation identity binding; then resolve exact beneficiary/Business grant from Foundation records. No production activation or external transfer until those gates are satisfied.
+- PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`; W0/W1, DB2-L #1358 and TIA Production #455 remain open/gated.

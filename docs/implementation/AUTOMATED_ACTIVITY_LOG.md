@@ -14583,3 +14583,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:tia/activate-intake-enqueue-permission-catalog:86f415f4af66bfc436e2926a1e37cb43260063f2 -->
+
+## 2026-12-24T04:27:38.947Z — Push to refs/heads/tia/activate-intake-enqueue-permission-catalog: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `8e73cad3df56` feat(tia): add owner-controlled intake enqueue permission activation
+
+<!-- activity-event:push:8e73cad3df569c2107e06a7f7c51d4f4cbdd4b1e -->

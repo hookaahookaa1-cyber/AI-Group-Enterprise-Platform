@@ -13,7 +13,11 @@ from tia.evidence.models import EvidenceItem
 from tia.intake.models import TIAIntakeSignal
 from tia.requests.models import TradeRequest
 
-from .d03_evidence_readback import D03EvidenceReadBackRequest
+from .d03_evidence_readback import (
+    D03EvidenceReadBackRequest,
+    D03ResearchEvidenceReadBackAdapter,
+)
+from ..research_integration.d03_adapter import D03ResearchApplicationServiceAdapter
 from .task_payload_provenance import UNPAID_EXTERNAL_MODEL_DESTINATION
 from ..research_integration.contracts import ResearchReadOutcome, ResearchReadPage
 from ..research_integration.intake_evidence import (
@@ -283,3 +287,38 @@ class PostgreSQLAuthenticatedD03TaskProvenanceReader:
             and {item.evidence_id for item in receipts} == set(evidence)
             and all(item.scope == scope for item in receipts)
         )
+
+
+
+def build_postgres_authenticated_d03_task_provenance_reader(
+    *,
+    trade_requests,
+    project_links,
+    tia_evidence,
+    research_application_service,
+):
+    """Compose the exact D03 application read adapter and byte-read verifier.
+
+    The D03 application service must already be configured with its trusted
+    Foundation context verifier, D03 authorization/policy ports, and a real
+    document-storage verifier. This builder refuses a missing byte reader; it
+    never substitutes a fixture or in-memory evidence source.
+    """
+    document_storage_verifier = getattr(
+        research_application_service, "document_storage_verifier", None,
+    )
+    if (
+        not callable(getattr(document_storage_verifier, "read_evidence_object", None))
+        or not isinstance(getattr(document_storage_verifier, "verifier_id", None), str)
+        or not document_storage_verifier.verifier_id.strip()
+    ):
+        raise ValueError("D03 document storage byte reader and verifier identity are required")
+    d03_reader = D03ResearchApplicationServiceAdapter(research_application_service)
+    readback = D03ResearchEvidenceReadBackAdapter(research_application_service)
+    return PostgreSQLAuthenticatedD03TaskProvenanceReader(
+        trade_requests=trade_requests,
+        project_links=project_links,
+        tia_evidence=tia_evidence,
+        d03_research=d03_reader,
+        evidence_readback=readback,
+    )

@@ -8,7 +8,10 @@ from group_foundation.models import Scope
 from tia.agents.postgres_authenticated_d03_intake_reader import (
     AuthenticatedD03IntakeReaderError,
     PostgreSQLAuthenticatedD03TaskProvenanceReader,
+    build_postgres_authenticated_d03_task_provenance_reader,
 )
+from tia.research_integration.d03_adapter import D03ResearchApplicationServiceAdapter
+from tia.agents.d03_evidence_readback import D03ResearchEvidenceReadBackAdapter
 from tia.research_integration.contracts import ResearchReadOutcome, ResearchReadPage
 
 
@@ -117,3 +120,49 @@ def test_collect_complete_pages_rejects_missing_continuation_for_incomplete_resu
 
     with pytest.raises(AuthenticatedD03IntakeReaderError, match="incomplete without a continuation"):
         _reader()._collect_complete_pages(lambda _cursor: page, scope=scope)
+
+
+
+class _DocumentStorage:
+    verifier_id = "test-d03-document-store"
+
+    def read_evidence_object(self, document_ref, *, scope):
+        raise AssertionError("byte read is not called by composition")
+
+
+def _d03_application_service(*, document_storage=True):
+    service = SimpleNamespace(
+        list_approved_sources=lambda *_args, **_kwargs: None,
+        read_active_project=lambda *_args, **_kwargs: None,
+        list_project_evidence=lambda *_args, **_kwargs: None,
+        read_source_retrieval_grant=lambda *_args, **_kwargs: None,
+        read_model_processing_evidence_objects=lambda *_args, **_kwargs: None,
+        read_model_processing_evidence_object=lambda *_args, **_kwargs: None,
+    )
+    if document_storage:
+        service.document_storage_verifier = _DocumentStorage()
+    return service
+
+
+def test_composition_uses_real_d03_application_and_typed_byte_readback_adapters():
+    connection = object()
+    reader = build_postgres_authenticated_d03_task_provenance_reader(
+        trade_requests=_Repository(connection),
+        project_links=_Repository(connection),
+        tia_evidence=_Repository(connection),
+        research_application_service=_d03_application_service(),
+    )
+
+    assert isinstance(reader.d03_research, D03ResearchApplicationServiceAdapter)
+    assert isinstance(reader._readback, D03ResearchEvidenceReadBackAdapter)
+
+
+def test_composition_rejects_missing_d03_byte_storage_verifier():
+    connection = object()
+    with pytest.raises(ValueError, match="document storage byte reader and verifier identity"):
+        build_postgres_authenticated_d03_task_provenance_reader(
+            trade_requests=_Repository(connection),
+            project_links=_Repository(connection),
+            tia_evidence=_Repository(connection),
+            research_application_service=_d03_application_service(document_storage=False),
+        )

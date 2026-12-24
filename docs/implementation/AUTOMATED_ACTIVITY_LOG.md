@@ -17859,3 +17859,14 @@
 - `61c83f4837f8` test(tia): assert tax open-item recomputation
 
 <!-- activity-event:push:61c83f4837f83ad7e6808fc0dd352e4da790da62 -->
+
+## 2026-12-24T16:26:10.812Z — PR #2077 opened: test(tia): cover tax-only PostgreSQL assessment resumption
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 61c83f4837f83ad7e6808fc0dd352e4da790da62
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6031226701:61c83f4837f83ad7e6808fc0dd352e4da790da62 -->

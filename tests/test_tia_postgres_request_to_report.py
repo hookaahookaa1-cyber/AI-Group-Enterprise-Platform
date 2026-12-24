@@ -208,29 +208,60 @@ class TIARequestToReportPostgreSQLVerticalSliceTests(unittest.TestCase):
             request_id = created.json()["request_id"]
 
             endpoint = f"/api/v1/tia/requests/{request_id}/operational-assessments"
+            assessment_payload = {"inputs": [
+                {"key": "origin_port", "value": "Callao"},
+                {"key": "destination_port", "value": "Shanghai"},
+                {"key": "cargo_description", "value": "Crude fish oil"},
+                {
+                    "key": "cargo_quantity", "value": "500 MT",
+                    "source_reference": "SRC-PG-REAL-FOUNDATION",
+                    "origin": "source_stated", "verification_state": "unverified",
+                    "source_evidence_ids": ["EVD-PG-REAL-FOUNDATION"],
+                    "source_published_at": "2026-12-20T08:00:00Z",
+                    "observed_at": "2026-12-24T09:00:00Z",
+                    "collected_at": "2026-12-24T09:05:00Z",
+                    "confidence_note": "Synthetic evidence fixture; corroboration remains open.",
+                },
+                {"key": "ready_date", "value": "2027-01-15"},
+                {"key": "transport_mode", "value": "ocean"},
+            ]}
             assessed = client.post(
                 endpoint, params={"business_id": scope.business_id}, headers=headers,
-                json={"inputs": [
-                    {"key": "origin_port", "value": "Callao"},
-                    {"key": "destination_port", "value": "Shanghai"},
-                    {"key": "cargo_description", "value": "Crude fish oil"},
-                    {
-                        "key": "cargo_quantity", "value": "500 MT",
-                        "source_reference": "SRC-PG-REAL-FOUNDATION",
-                        "origin": "source_stated", "verification_state": "unverified",
-                        "source_evidence_ids": ["EVD-PG-REAL-FOUNDATION"],
-                        "source_published_at": "2026-12-20T08:00:00Z",
-                        "observed_at": "2026-12-24T09:00:00Z",
-                        "collected_at": "2026-12-24T09:05:00Z",
-                        "confidence_note": "Synthetic evidence fixture; corroboration remains open.",
-                    },
-                    {"key": "ready_date", "value": "2027-01-15"},
-                    {"key": "transport_mode", "value": "ocean"},
-                ]},
+                json=assessment_payload,
             )
             self.assertEqual(assessed.status_code, 200, assessed.text)
             assessment = assessed.json()
             self.assertEqual(assessment["version"], 1)
+
+            # An identical retry must reuse the immutable v1 row and create no history.
+            repeated = client.post(
+                endpoint, params={"business_id": scope.business_id}, headers=headers,
+                json=assessment_payload,
+            )
+            self.assertEqual(repeated.status_code, 200, repeated.text)
+            self.assertTrue(repeated.json()["reused"])
+            self.assertEqual(repeated.json()["assessment_id"], assessment["assessment_id"])
+            self.assertEqual(repeated.json()["version"], 1)
+            self.assertEqual(repeated.json()["changed_modules"], [])
+
+            # Changing cargo quantity affects shipping only; tax result carries forward.
+            changed_payload = {"inputs": [
+                {**item, "value": "750 MT"} if item["key"] == "cargo_quantity" else item
+                for item in assessment_payload["inputs"]
+            ]}
+            changed = client.post(
+                endpoint, params={"business_id": scope.business_id}, headers=headers,
+                json=changed_payload,
+            )
+            self.assertEqual(changed.status_code, 200, changed.text)
+            changed_assessment = changed.json()
+            self.assertEqual(changed_assessment["version"], 2)
+            self.assertFalse(changed_assessment["reused"])
+            self.assertEqual(changed_assessment["changed_modules"], ["shipping_feasibility"])
+            self.assertEqual(
+                next(item for item in changed_assessment["results"] if item["module"] == "tax"),
+                next(item for item in assessment["results"] if item["module"] == "tax"),
+            )
 
             denied = client.post(
                 endpoint, params={"business_id": "BUS-OTHER"}, headers=headers,
@@ -247,6 +278,10 @@ class TIARequestToReportPostgreSQLVerticalSliceTests(unittest.TestCase):
             self.assertIn("shipping_feasibility: ready_for_analyst", report["markdown"])
             self.assertIn("tax: incomplete", report["markdown"])
             self.assertIn("EVD-PG-REAL-FOUNDATION", report["markdown"])
+            self.assertIn(f"Assessment {assessment['assessment_id']} v1", report["markdown"])
+            self.assertIn(f"Assessment {changed_assessment['assessment_id']} v2", report["markdown"])
+            self.assertIn("cargo_quantity", report["markdown"])
+            self.assertIn("750 MT", report["markdown"])
 
             self.connection.commit()
             stored_assessment = composition.repositories["operational_assessments"].latest_for_request(

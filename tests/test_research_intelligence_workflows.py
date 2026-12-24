@@ -508,6 +508,84 @@ class PostgreSQLResearchIntelligenceAcceptanceTests(ResearchIntelligenceAcceptan
             clock=lambda: "2026-11-28T15:00:00Z",
         )
 
+    def test_postgres_d03_readback_uses_foundation_business_evidence_reader(self):
+        payload = b"Foundation-owned evidence bytes read by the D03 PostgreSQL service"
+        content_store = InMemoryEvidenceContentStore()
+        storage_key = "evidence/d03-foundation-readback-001"
+        metadata = content_store.put_scoped(
+            "business:BUS-001", storage_key, payload,
+        )
+        evidence_record = EvidenceRecord(
+            evidence_id="FOUNDATION-EVD-D03-001",
+            evidence_ref="object://verified/evidence/001",
+            resource_type="business",
+            resource_id="BUS-001",
+            filename="official-registry-record.pdf",
+            declared_media_type="application/pdf",
+            size_bytes=metadata.size_bytes,
+            sha256=metadata.sha256,
+            storage_key=storage_key,
+            uploaded_by="EMP-RESEARCHER",
+            status=EvidenceStatus.INTEGRITY_VERIFIED,
+            created_at="2026-11-28T10:00:00Z",
+            verified_at="2026-11-28T10:05:00Z",
+        )
+        business = Business("BUS-001", "GROUP-001", "CO-001", "Synthetic D03 Business")
+
+        class FoundationMetadataReader:
+            def get_business(self, business_id):
+                return business if business_id == business.business_id else None
+
+            def get_evidence_record_by_ref(self, evidence_ref):
+                return evidence_record if evidence_ref == evidence_record.evidence_ref else None
+
+        foundation_reader = FoundationBusinessEvidenceObjectReader(
+            repository=FoundationMetadataReader(),
+            content_store=content_store,
+        )
+
+        class D03DocumentStoragePort:
+            verifier_id = foundation_reader.verifier_id
+
+            def __init__(self):
+                self.payload = payload
+
+            def verify_evidence_object(self, document_ref, *, content_hash, scope):
+                return foundation_reader.verify_evidence_object(
+                    document_ref, content_hash=content_hash, scope=scope,
+                )
+
+            def read_evidence_object(self, document_ref, *, scope):
+                return foundation_reader.read_evidence_object(document_ref, scope=scope)
+
+        self.service.document_storage_verifier = D03DocumentStoragePort()
+        self.prepare_report()
+        self.service.model_processing_transfer_permission_ref = "p.model_processing_transfer"
+        self.service.model_processing_source_authorizer = _ModelProcessingAuthorizer()
+
+        source = self.repo.get("source", "SRC-001")
+        evidence = self.repo.get("evidence", "EVD-001")
+        receipt = self.service.read_model_processing_evidence_object(
+            _actor("EMP-STRATEGY", "p-strategy"),
+            evidence_id=evidence.evidence_id,
+            evidence_version=evidence.version,
+            source_id=source.source_id,
+            source_version=source.version,
+            project_id=evidence.project_id,
+            scope=self.scope,
+            destination_class=UNPAID_EXTERNAL_MODEL_DESTINATION,
+            correlation_id="d03-foundation-postgres-readback-1",
+        )
+
+        self.assertEqual(receipt.evidence_id, evidence.evidence_id)
+        self.assertEqual(receipt.document_ref, evidence_record.evidence_ref)
+        self.assertEqual(receipt.content_hash, metadata.sha256)
+        self.assertEqual(receipt.size_bytes, len(payload))
+        self.assertEqual(receipt.verifier_id, FoundationBusinessEvidenceObjectReader.verifier_id)
+        self.assertEqual(receipt.scope, self.scope)
+        self.assertEqual(receipt.purpose, "model_processing")
+        self.assertEqual(receipt.destination_class, UNPAID_EXTERNAL_MODEL_DESTINATION)
+
     def tearDown(self):
         self.db.close()
         with psycopg.connect(_POSTGRES_DSN) as admin:

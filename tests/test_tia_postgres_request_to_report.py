@@ -147,6 +147,50 @@ class TIARequestToReportPostgreSQLVerticalSliceTests(unittest.TestCase):
         client.cookies.set(CSRF_COOKIE_NAME, csrf_token)
         headers = {"x-csrf-token": csrf_token, "Idempotency-Key": "pg-real-foundation-request-001"}
         try:
+            # Inject failure at the real Foundation PostgreSQL audit boundary.
+            # The request row and action audit must share one actual transaction.
+            original_append_audit = foundation_repository.append_audit
+
+            def fail_request_action_audit(event):
+                if event.action == "tia.request.create":
+                    raise RuntimeError("injected TIA action-audit append failure")
+                return original_append_audit(event)
+
+            foundation_repository.append_audit = fail_request_action_audit
+            try:
+                with self.assertRaisesRegex(
+                    RuntimeError, "injected TIA action-audit append failure",
+                ):
+                    client.post(
+                        "/api/v1/tia/requests",
+                        headers={**headers, "Idempotency-Key": "pg-real-audit-failure-rollback-001"},
+                        json={
+                            "scope": {
+                                "group_id": scope.group_id,
+                                "company_id": scope.company_id,
+                                "business_id": scope.business_id,
+                            },
+                            "title": "Must roll back when Foundation audit append fails",
+                            "trade_type": "cross_trade",
+                            "product": {"product_name": "Crude Fish Oil"},
+                            "selected_operational_modules": ["shipping_feasibility", "tax"],
+                        },
+                    )
+            finally:
+                foundation_repository.append_audit = original_append_audit
+
+            self.assertEqual(
+                composition.repositories["trade_requests"].list_for_business(
+                    scope.business_id, limit=100,
+                ),
+                (),
+                "request row must not survive a failed real Foundation audit append",
+            )
+            # The repository read above opens a fresh psycopg transaction.
+            # End that test-owned read transaction before the next standalone
+            # Foundation scope authorization, which correctly requires idle.
+            self.connection.commit()
+
             created = client.post(
                 "/api/v1/tia/requests", headers=headers,
                 json={

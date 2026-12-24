@@ -288,6 +288,40 @@ class TIARequestToReportPostgreSQLVerticalSliceTests(unittest.TestCase):
         composition.api_app.dependency_overrides[require_csrf] = lambda: context
         client = TestClient(composition.api_app)
         try:
+            # Failure injection at the TIA action-audit append boundary must
+            # roll back the protected request write in the same PostgreSQL UoW.
+            original_append_audit = foundation_repository.append_audit
+
+            def fail_request_action_audit(event):
+                if event.action == "tia.request.create":
+                    raise RuntimeError("injected TIA action-audit append failure")
+                return original_append_audit(event)
+
+            foundation_repository.append_audit = fail_request_action_audit
+            with self.assertRaisesRegex(RuntimeError, "injected TIA action-audit append failure"):
+                client.post(
+                    "/api/v1/tia/requests",
+                    headers={"Idempotency-Key": "pg-audit-failure-rollback-001"},
+                    json={
+                        "scope": {
+                            "group_id": "GRP-PG-AUTH", "company_id": "CO-PG-AUTH",
+                            "business_id": "BUS-PG-AUTH-001",
+                        },
+                        "title": "Must roll back when audit append fails",
+                        "trade_type": "cross_trade",
+                        "product": {"product_name": "Crude Fish Oil"},
+                        "selected_operational_modules": ["shipping_feasibility", "tax"],
+                    },
+                )
+            foundation_repository.append_audit = original_append_audit
+            self.assertEqual(
+                composition.repositories["trade_requests"].list_for_business(
+                    "BUS-PG-AUTH-001", limit=100,
+                ),
+                (),
+                "request row must not survive a failed action-audit append",
+            )
+
             created = client.post(
                 "/api/v1/tia/requests",
                 headers={"Idempotency-Key": "pg-authenticated-journey-001"},

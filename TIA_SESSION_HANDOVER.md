@@ -2184,3 +2184,14 @@ Latest verified code baseline remains PR #1932 merge `560e4418d048f5dcf3562367fa
 - Existing atomicity tests additionally prove that a provenance persistence failure rolls back task insertion, changed immutable plans conflict, mismatched plans are rejected before enqueue, and exact connection identity is enforced.
 - No production Foundation identity provider, permission beneficiary grant, production content-store/key custody, live external transfer, provider call, worker assignment, deployment or runtime activation was introduced.
 - Next: continue the integrated production-boundary closure, prioritizing concrete Foundation identity/permission wiring and a configured production evidence-storage provider; retain synthetic conformance evidence as such and keep all live activation gated by Owner approval.
+
+
+## Authenticated Intake host uses persisted PostgreSQL Intake records — PR #2053 (MERGED)
+
+- PR #2053 merged as `a4eba3341517f0863d770dac779018f2129dabeb` from exact validated head `dd863fa133d007fbd959f381ee4658ad8d46b701`.
+- The authenticated host PostgreSQL journey now persists the Intake signal through `PostgreSQLIntakeSignalRepository` and immutable per-request payload field mappings through `PostgreSQLIntakePayloadMappingRepository`.
+- The host uses the actual `PostgreSQLAuthenticatedIntakeSignalReader` for scope-only lookup, Business-filtered signal detail and typed mapping retrieval. The Intake signal, mapping rows, task row and immutable D03 provenance plan are all exercised against the disposable PostgreSQL database.
+- One initial CI failure exposed a test-only identity comparison: the PostgreSQL reader returns a deserialized signal value, not the same in-memory object. The assertion now checks value equality. The corrected exact-head PostgreSQL Conformance, Enterprise Batch Acceptance, DB2-L Census, Append Event and Project Activity Ledger checks passed; a transient Project Activity Ledger HTTP 409 retry was rerun successfully.
+- D03 provenance reader, Foundation authorization, request guard and evidence read-back remain synthetic fixtures in this host test. Separate D03/Foundation PostgreSQL adapter tests remain independent evidence; this PR does not claim one fully composed live Foundation+D03+TIA production path.
+- No production credential source, Foundation permission activation/beneficiary grant, production object-storage configuration/key custody, live provider transfer, model invocation, worker assignment, deployment or runtime activation was introduced.
+- Next: replace the remaining synthetic D03/Foundation/evidence ports in an integrated disposable-PostgreSQL journey where practical; preserve separate database ownership and exact-scope authorization. Production identity, permission beneficiary, storage encryption/retention/key custody and activation remain Owner-controlled gates.

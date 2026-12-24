@@ -17379,3 +17379,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:51612840815:1:success -->
+
+## 2026-12-24T15:17:36.185Z — Push to refs/heads/tia/real-foundation-postgres-session-and-audit-composition: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f30d7a0b712f` test(governance): account for both TIA Foundation API acceptance fixtures
+
+<!-- activity-event:push:f30d7a0b712faf9e74e15d365eb0c2fb38d3e3b7 -->

@@ -877,6 +877,32 @@ class PostgreSQLResearchIntelligenceAcceptanceTests(ResearchIntelligenceAcceptan
                     foundation_repository.get_evidence_record_by_ref(verified_record.evidence_ref),
                     verified_record,
                 )
+                from tia.requests.repository import TradeRequestNotFound
+                from tia.evidence.repository import EvidenceNotFound
+                from tia.agents.postgres_authenticated_d03_intake_reader import AuthenticatedD03IntakeReaderError
+
+                with self.assertRaises(TradeRequestNotFound):
+                    request_repository.get_for_business(
+                        request_id, business_id="BUS-OUT-OF-SCOPE",
+                    )
+                with self.assertRaises(EvidenceNotFound):
+                    tia_evidence_repository.get_evidence(
+                        tia_evidence.evidence_id, business_id="BUS-OUT-OF-SCOPE",
+                    )
+                self.assertIsNone(link_repository.get_for_request(
+                    request_id=request_id,
+                    request_version=request.version,
+                    scope=Scope("GROUP-001", company_id="CO-001", business_id="BUS-OUT-OF-SCOPE"),
+                ))
+                self.assertIsNone(link_repository.get_for_request(
+                    request_id=request_id,
+                    request_version=request.version + 1,
+                    scope=self.scope,
+                ))
+                with self.assertRaises(AuthenticatedD03IntakeReaderError):
+                    reader.load_provenance_packet(
+                        context, signal, "REQ-DOES-NOT-EXIST",
+                    )
                 self.assertIs(request_repository.connection, tia_connection)
                 self.assertIs(link_repository.connection, tia_connection)
                 self.assertIs(tia_evidence_repository.connection, tia_connection)

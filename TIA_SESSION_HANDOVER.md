@@ -2136,3 +2136,16 @@ Latest verified code baseline remains PR #1932 merge `560e4418d048f5dcf3562367fa
 - The operation was **not executed** against a live Foundation repository: this session has no Foundation-issued trusted Owner request context. The Owner approved definition/activation previously, so no new approval is needed to execute it once that trusted context is available.
 - Grant remains blocked until trusted Foundation records identify the exact beneficiary employee/principal, role and active assignment, and Business scope. Do not infer from role ID, fixture Owner, or opaque scope key.
 - Production evidence storage remains blocked on provider selection/configuration, key custody, encryption-at-rest and retention enforcement; current evidence integration tests use an in-memory content store.
+
+
+## Foundation authenticated Intake request provider — PR #2045 (MERGED)
+
+- PR #2045 merged as `69e7143cb139ac1adac340618e6ad99bb8bae79b`, from exact validated head `dc5fb45d2d9baec0b861f219a2575725045ebca1`; all six exact-head checks passed.
+- Added `FoundationAuthenticatedRequestProvider`: a provider-neutral adapter that extracts only an opaque credential and delegates authentication/session binding to Foundation's `RequestAuthenticationGuard`. It never accepts caller-supplied actor, employee, role, scope, Business, permission or task claims.
+- Provider/source failures are sanitized; credential material and raw provider exception text are not returned.
+- `AuthenticatedIntakeTaskHost` is now pinned to `tia.intake.task.enqueue`; broader permission overrides are rejected. Host integration tests prove Foundation authorization denial occurs before Intake detail, payload mapping, D03 provenance, evidence, or task reads/building.
+- Agent runtime tests, pytest-only host boundary tests, Enterprise Batch Acceptance, DB2-L Census, W1 D05 Census and Append Event checks all passed on the exact head.
+- This is an adapter and conformance proof only. No real HTTP/API-gateway credential source, OIDC/JWT verifier, external identity-provider account, production IdentityBindingStore configuration, Owner session, role mapping, or Business grant is configured.
+- Host remains fail-closed until the permission definition is activated in Foundation and the exact trusted beneficiary/role/active assignment/Business grant exists. PR #2043 prepared the Owner-only activation operation, but it was not executed because no Foundation-issued trusted Owner context was available.
+- Next: select/configure the real request credential source and matching Foundation credential verifier/identity binding using Owner-approved provider credentials; resolve the beneficiary and exact Business scope from trusted Foundation records before any grant. Do not infer identity or scope from transport fields, role IDs, fixture Owner, or opaque scope keys.
+- PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`; W0/W1, DB2-L #1358 and TIA Production #455 remain open/gated.

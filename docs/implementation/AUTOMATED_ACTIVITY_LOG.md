@@ -16568,3 +16568,11 @@
 - Merge commit: e8196c3fe30445bb7a5c23a9be3bbfbc9202d03a
 
 <!-- activity-event:pull_request:closed:6029529018:60dc0fb289a732359ba3baefa2133032d5b039f9 -->
+
+## 2026-12-24T14:49:48.684Z — Push to refs/heads/tia/foundation-filesystem-evidence-restart-conformance: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `265ae8ce613b` test(foundation): prove evidence read-back after filesystem store restart
+
+<!-- activity-event:push:265ae8ce613baa5b59044ebcb21d892e518c009c -->

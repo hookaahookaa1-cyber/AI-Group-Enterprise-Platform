@@ -143,6 +143,7 @@ class PostgreSQLFoundationEvidenceReadBackIntegrationTests(unittest.TestCase):
         self.connection.execute(f'SET search_path TO "{self.schema}"')
         self.connection.commit()
         self.repository = PostgreSQLFoundationWorkforceRepository(self.connection)
+        self.connection.autocommit = True
         self.content_store = InMemoryEvidenceContentStore()
         with self.connection.transaction():
             self.repository.add_group(Group("GRP-READBACK-PG", "Readback Group"))

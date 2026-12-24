@@ -1636,3 +1636,15 @@ Statuses unchanged: W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 a
 - Remaining: integrated D03/Foundation PostgreSQL reader journey; real credential source and trusted workforce provider; Owner-context permission activation and exact beneficiary/Business grant; production storage with encryption, key custody, retention and monitoring; composed runtime activation and operational acceptance.
 - No live data transfer/provider call, worker assignment, deployment, runtime activation or production gate closure.
 - PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`; W0/W1, DB2-L #1358, TIA Production #455 and Group shared engine #521 remain open/gated.
+
+
+## 58. D03 PostgreSQL service → Foundation evidence byte read-back — PR #2055
+
+- PR #2055 merged as `e7b5ce8cae6c328d4afb34f1985772e6d3bc98a1` from exact validated head `848e370de19ae7253932fd853a822d0f563346ed`.
+- New disposable-PostgreSQL journey uses the real `PostgreSQLResearchRepository` and `ResearchIntelligenceApplicationService` to create/review/approve a source, create/activate a project, capture/verify evidence, and perform model-processing byte read-back.
+- D03's document-storage verifier is `FoundationBusinessEvidenceObjectReader`, validating exact Business scope, integrity-verified Foundation metadata, stored byte length and SHA-256. The test asserts the complete typed D03 receipt identity and policy fields.
+- Exact-head PostgreSQL Conformance, Final Enterprise Batch Acceptance, DB2-L AST Census and Append Event passed.
+- This cross-domain test uses synthetic Foundation metadata/business and scoped in-memory content fixtures; it is not a production storage provider or a joint Foundation+D03 PostgreSQL repository proof. Separate Foundation PostgreSQL tests remain the evidence for the Foundation metadata repository.
+- Next integrated package: actual TIA authenticated D03 reader + actual D03 PostgreSQL service/repository + Foundation PostgreSQL evidence metadata repository in one disposable journey. Preserve domain ownership, avoid shared cross-domain DB ownership, and test missing/out-of-scope/corrupt bytes and retry semantics.
+- No production object storage/key custody/retention, live model/provider transfer, Foundation identity/permission activation, deployment, runtime activation or production gate closure.
+- PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`; W0/W1, DB2-L #1358, TIA Production #455 and Group shared engine #521 remain open/gated.

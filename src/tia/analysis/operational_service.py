@@ -56,7 +56,15 @@ class OperationalAssessmentService:
     ) -> tuple[tuple[str, str], ...]:
         by_key = {item.key: item for item in inputs}
         assessed = None
-        if any(item.valid_until is not None for item in inputs):
+        selected_required_keys = {
+            key
+            for module in selected
+            for key in OperationalAnalysisEngine._REQUIREMENTS[module]
+        }
+        if any(
+            item.valid_until is not None and item.key in selected_required_keys
+            for item in inputs
+        ):
             try:
                 assessed = datetime.fromisoformat(assessed_at.replace("Z", "+00:00"))
             except ValueError as exc:

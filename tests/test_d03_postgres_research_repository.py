@@ -38,8 +38,10 @@ class PostgreSQLResearchRepositoryTests(unittest.TestCase):
         cls.connection.execute(f'SET search_path TO "{cls.schema}"')
         cls.connection.commit()
         results = apply_research_postgres_migrations(cls.connection)
-        cls.assertTrue(all(item.current_version == 1 for item in results))
-        cls.assertTrue(all(item.applied_versions == (1,) for item in results))
+        if not all(item.current_version == 1 for item in results):
+            raise AssertionError("D03 PostgreSQL migration version was not applied")
+        if not all(item.applied_versions == (1,) for item in results):
+            raise AssertionError("D03 PostgreSQL migration did not apply exactly once")
         cls.repository = PostgreSQLResearchRepository(cls.connection)
 
     @classmethod

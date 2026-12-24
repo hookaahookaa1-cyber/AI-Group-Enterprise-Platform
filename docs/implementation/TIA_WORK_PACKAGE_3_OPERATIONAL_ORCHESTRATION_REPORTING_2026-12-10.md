@@ -140,3 +140,12 @@ The current implementation extends the immutable `OperationalInput` snapshot wit
 - The authenticated assessment API and unified report expose the exact persisted provenance metadata. Historical JSON without the new fields remains readable through explicit defaults; no new table or migration is introduced.
 
 This section describes the implementation under review; acceptance remains pending exact-head CI and merge. Synthetic test evidence is not live source verification.
+
+
+## Operational input provenance/reporting — merged acceptance record
+
+PR #2069 merged as `6113cbdd78cf7cc826cfab902f6134d39518d7d5` from exact head `f8516d917e5aab0a654fa19803fcbef9a5811f72`. Exact-head PostgreSQL Conformance, TIA Operational Acceptance, Final Enterprise Batch Acceptance, W1 D05 AST Census, DB2-L AST Census and Project Activity Ledger passed.
+
+The merged implementation persists operational input origin, appraisal state, source/evidence references, publication/observation/collection/validity timestamps, narrative confidence notes and assumption rationale in the existing immutable assessment JSON. Metadata participates in module-local fingerprints and is exposed by the authenticated API and unified report. Legacy JSON defaults to `unclassified/unassessed`; no new table or migration was introduced. Verification labels and source references are descriptive metadata only, not proof of D03 authorization, source rights, evidence integrity, independent corroboration or legal clearance.
+
+Next acceptance work: test one-module-only resumption and open-item recomputation, exact assessment-version/report provenance, and the composed authenticated PostgreSQL API journey with Business-scope isolation. Keep all production gates unchanged.

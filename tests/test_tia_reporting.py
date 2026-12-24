@@ -451,8 +451,10 @@ class TIAReportServiceTests(unittest.TestCase):
             request.request_id, business_id="BUS-TIA",
         )
         self.assertEqual(tuple(item.version for item in history), (2, 1))
-        self.assertEqual(history[1].inputs[-1].valid_until, "2026-12-23T23:59:59Z")
-        self.assertEqual(history[0].inputs[-1].valid_until, "2026-12-31T23:59:59Z")
+        stale_quantity = next(item for item in history[1].inputs if item.key == "cargo_quantity")
+        refreshed_quantity = next(item for item in history[0].inputs if item.key == "cargo_quantity")
+        self.assertEqual(stale_quantity.valid_until, "2026-12-23T23:59:59Z")
+        self.assertEqual(refreshed_quantity.valid_until, "2026-12-31T23:59:59Z")
 
     def test_latest_open_items_refresh_without_rewriting_historical_report(self):
         from tia.analysis.operational import OperationalInput

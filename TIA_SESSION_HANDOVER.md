@@ -2195,3 +2195,15 @@ Latest verified code baseline remains PR #1932 merge `560e4418d048f5dcf3562367fa
 - D03 provenance reader, Foundation authorization, request guard and evidence read-back remain synthetic fixtures in this host test. Separate D03/Foundation PostgreSQL adapter tests remain independent evidence; this PR does not claim one fully composed live Foundation+D03+TIA production path.
 - No production credential source, Foundation permission activation/beneficiary grant, production object-storage configuration/key custody, live provider transfer, model invocation, worker assignment, deployment or runtime activation was introduced.
 - Next: replace the remaining synthetic D03/Foundation/evidence ports in an integrated disposable-PostgreSQL journey where practical; preserve separate database ownership and exact-scope authorization. Production identity, permission beneficiary, storage encryption/retention/key custody and activation remain Owner-controlled gates.
+
+
+## D03 PostgreSQL service → Foundation evidence byte read-back — PR #2055 (MERGED)
+
+- PR #2055 merged as `e7b5ce8cae6c328d4afb34f1985772e6d3bc98a1` from exact validated head `848e370de19ae7253932fd853a822d0f563346ed`.
+- Added a disposable-PostgreSQL D03 application-service journey using the real `PostgreSQLResearchRepository` and real `ResearchIntelligenceApplicationService` lifecycle for source approval, project activation, evidence capture/verification and model-processing read-back.
+- The D03 document-storage port in this journey delegates to `FoundationBusinessEvidenceObjectReader`, which validates exact Business scope, Foundation evidence metadata status, stored byte length and SHA-256 before returning bytes.
+- The resulting typed D03 receipt is asserted against exact evidence ID/version, Foundation document reference, digest, byte size, Group/Company/Business scope, model-processing purpose, destination class and verifier identity.
+- Exact-head PostgreSQL Conformance, Final Enterprise Batch Acceptance, DB2-L AST Census and Append Event checks passed.
+- Important boundary: the D03 repository is actual disposable PostgreSQL; Foundation Business/evidence metadata and content are scoped synthetic fixtures in this specific cross-domain test. Separate Foundation PostgreSQL integration tests independently prove the Foundation metadata repository and evidence registry against PostgreSQL. This PR does not yet compose those two independent PostgreSQL repositories in one end-to-end test.
+- No production object store, durable encryption/key custody, retention enforcement, live model/provider call, external transfer, Foundation production identity, permission activation, deployment or runtime activation.
+- Next: compose the TIA authenticated D03 reader with the real D03 PostgreSQL application service and Foundation PostgreSQL evidence metadata repository in a single disposable integration journey, while keeping database ownership and connections explicit. Then test out-of-scope/missing/altered evidence and transaction/retry behavior.

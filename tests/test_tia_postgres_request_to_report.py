@@ -232,6 +232,73 @@ class TIARequestToReportPostgreSQLVerticalSliceTests(unittest.TestCase):
             assessment = assessed.json()
             self.assertEqual(assessment["version"], 1)
 
+            # An identical assessment is a no-op: no second immutable version.
+            repeated = client.post(
+                endpoint, params={"business_id": scope.business_id}, headers=headers,
+                json={"inputs": [
+                    {"key": "origin_port", "value": "Callao"},
+                    {"key": "destination_port", "value": "Shanghai"},
+                    {"key": "cargo_description", "value": "Crude fish oil"},
+                    {
+                        "key": "cargo_quantity", "value": "500 MT",
+                        "source_reference": "SRC-PG-REAL-FOUNDATION",
+                        "origin": "source_stated", "verification_state": "unverified",
+                        "source_evidence_ids": ["EVD-PG-REAL-FOUNDATION"],
+                        "source_published_at": "2026-12-20T08:00:00Z",
+                        "observed_at": "2026-12-24T09:00:00Z",
+                        "collected_at": "2026-12-24T09:05:00Z",
+                        "confidence_note": "Synthetic evidence fixture; corroboration remains open.",
+                    },
+                    {"key": "ready_date", "value": "2027-01-15"},
+                    {"key": "transport_mode", "value": "ocean"},
+                ]},
+            )
+            self.assertEqual(repeated.status_code, 200, repeated.text)
+            self.assertTrue(repeated.json()["reused"])
+            self.assertEqual(repeated.json()["assessment_id"], assessment["assessment_id"])
+
+            # Supply only the missing tax-readiness inputs. Shipping remains
+            # unchanged; the latest assessment must update tax without erasing v1.
+            updated_inputs = [
+                {"key": "origin_port", "value": "Callao"},
+                {"key": "destination_port", "value": "Shanghai"},
+                {"key": "cargo_description", "value": "Crude fish oil"},
+                {
+                    "key": "cargo_quantity", "value": "500 MT",
+                    "source_reference": "SRC-PG-REAL-FOUNDATION",
+                    "origin": "source_stated", "verification_state": "unverified",
+                    "source_evidence_ids": ["EVD-PG-REAL-FOUNDATION"],
+                    "source_published_at": "2026-12-20T08:00:00Z",
+                    "observed_at": "2026-12-24T09:00:00Z",
+                    "collected_at": "2026-12-24T09:05:00Z",
+                    "confidence_note": "Synthetic evidence fixture; corroboration remains open.",
+                },
+                {"key": "ready_date", "value": "2027-01-15"},
+                {"key": "transport_mode", "value": "ocean"},
+                {"key": "transaction_structure", "value": "synthetic cross-trade fixture"},
+                {"key": "legal_entities", "value": "synthetic buyer and seller entities"},
+                {"key": "relevant_jurisdictions", "value": "synthetic origin and destination"},
+                {"key": "title_transfer", "value": "synthetic contractual title-transfer point"},
+                {"key": "tax_base", "value": "not independently established"},
+                {"key": "tax_base_currency", "value": "USD"},
+                {"key": "official_tax_evidence_ref", "value": "SYNTHETIC-TAX-SOURCE-REF"},
+                {"key": "qualified_tax_review_ref", "value": "SYNTHETIC-QUALIFIED-REVIEW-REF"},
+            ]
+            updated = client.post(
+                endpoint, params={"business_id": scope.business_id}, headers=headers,
+                json={"inputs": updated_inputs},
+            )
+            self.assertEqual(updated.status_code, 200, updated.text)
+            updated_assessment = updated.json()
+            self.assertEqual(updated_assessment["version"], 2)
+            self.assertFalse(updated_assessment["reused"])
+            self.assertEqual(updated_assessment["changed_modules"], ["tax"])
+            updated_statuses = {
+                item["module"]: item["status"] for item in updated_assessment["results"]
+            }
+            self.assertEqual(updated_statuses["shipping_feasibility"], "ready_for_analyst")
+            self.assertEqual(updated_statuses["tax"], "review_required")
+
             denied = client.post(
                 endpoint, params={"business_id": "BUS-OTHER"}, headers=headers,
                 json={"inputs": []},
@@ -246,6 +313,13 @@ class TIARequestToReportPostgreSQLVerticalSliceTests(unittest.TestCase):
             report = generated.json()
             self.assertIn("shipping_feasibility: ready_for_analyst", report["markdown"])
             self.assertIn("tax: incomplete", report["markdown"])
+            self.assertIn("Assessment " + assessment["assessment_id"] + " v1", report["markdown"])
+            self.assertIn("Assessment " + updated_assessment["assessment_id"] + " v2", report["markdown"])
+            self.assertIn("tax: review_required", report["markdown"])
+            self.assertNotIn(
+                "Operational module tax is incomplete", report["markdown"],
+                "open items must reflect the latest assessment, not stale v1 state",
+            )
             self.assertIn("EVD-PG-REAL-FOUNDATION", report["markdown"])
 
             self.connection.commit()

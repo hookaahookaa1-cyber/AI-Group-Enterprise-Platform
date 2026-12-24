@@ -1648,3 +1648,16 @@ Statuses unchanged: W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 a
 - Next integrated package: actual TIA authenticated D03 reader + actual D03 PostgreSQL service/repository + Foundation PostgreSQL evidence metadata repository in one disposable journey. Preserve domain ownership, avoid shared cross-domain DB ownership, and test missing/out-of-scope/corrupt bytes and retry semantics.
 - No production object storage/key custody/retention, live model/provider transfer, Foundation identity/permission activation, deployment, runtime activation or production gate closure.
 - PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`; W0/W1, DB2-L #1358, TIA Production #455 and Group shared engine #521 remain open/gated.
+
+
+## 59. Joint D03 PostgreSQL ↔ Foundation PostgreSQL evidence registry journey — PR #2057
+
+- PR #2057 merged as `2a190a3f170ebd8450ec46ce3e3bdcf3488f54ea` from exact validated head `414a5dc8f27c09a3ddcf9a5ad129a4355bafca65`.
+- New disposable integration journey uses separate D03 and Foundation PostgreSQL schemas/connections and their real repositories/services: D03 `PostgreSQLResearchRepository` / `ResearchIntelligenceApplicationService`; Foundation `PostgreSQLFoundationWorkforceRepository` / `EvidenceRegistryService`.
+- Registers a scoped Business evidence object in Foundation, verifies its integrity, then persists the exact Foundation evidence reference on D03 evidence and performs D03 model-processing byte read-back via `FoundationBusinessEvidenceObjectReader`.
+- Typed D03 receipt asserts exact evidence identity/version, Foundation ref, digest, size, verifier identity and exact Group/Company/Business scope.
+- Exact-head PostgreSQL Conformance, Final Enterprise Batch Acceptance, DB2-L AST Census and Append Event passed.
+- Actual PostgreSQL metadata/repositories are exercised; content bytes use the in-memory reference store, and trusted identity/source policy/transfer authorizer remain synthetic test ports. No production object storage durability, encryption/key custody, retention, live model call or external transfer.
+- Next integrated bundle: compose the above with the actual TIA authenticated D03 provenance reader and PostgreSQL Intake/request/project-link/evidence repositories, then prove authenticated Intake → exact D03 provenance → Foundation byte read-back → immutable Agent Task/plan. Add scope-denial, missing/altered evidence, version-drift and idempotency/rollback cases.
+- No production identity provider, permission beneficiary grant, production object-store activation, provider transfer, deployment or runtime activation.
+- PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`; W0/W1, DB2-L #1358, TIA Production #455 and Group shared engine #521 remain open/gated.

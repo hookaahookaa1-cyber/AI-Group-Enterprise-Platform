@@ -138,7 +138,7 @@ class AuthenticatedD03TaskProvenanceReader(Protocol):
     """Read exact D03 provenance records and verify evidence bytes under context."""
 
     def load_provenance_packet(
-        self, context: TrustedRequestContext, signal: TIAIntakeSignal,
+        self, context: TrustedRequestContext, signal: TIAIntakeSignal, request_id: str,
     ) -> IntakeSignalProvenancePacket: ...
 
     def load_current_approved_sources(
@@ -147,6 +147,7 @@ class AuthenticatedD03TaskProvenanceReader(Protocol):
 
     def verify_evidence_readback(
         self, context: TrustedRequestContext, packet: IntakeSignalProvenancePacket,
+        approved_sources: tuple[ResearchSourceMetadata, ...],
     ) -> bool:
         """Read exact stored bytes and verify each referenced content hash."""
 
@@ -260,7 +261,9 @@ class AuthenticatedIntakeTaskHost:
                 mappings = self.intake_reader.load_payload_field_mappings(
                     context, submission.signal_id, submission.request_id,
                 )
-                packet = self.d03_reader.load_provenance_packet(context, signal)
+                packet = self.d03_reader.load_provenance_packet(
+                    context, signal, submission.request_id,
+                )
                 if (
                     not isinstance(packet, IntakeSignalProvenancePacket)
                     or packet.signal_id != signal.signal_id
@@ -270,13 +273,15 @@ class AuthenticatedIntakeTaskHost:
                     raise AuthenticatedIntakeHostError(
                         "D03 provenance packet is incomplete or mismatched"
                     )
-                if self.d03_reader.verify_evidence_readback(context, packet) is not True:
-                    raise AuthenticatedIntakeHostError(
-                        "D03 evidence byte read-back/integrity verification failed"
-                    )
                 approved_sources = self.d03_reader.load_current_approved_sources(
                     context, packet,
                 )
+                if self.d03_reader.verify_evidence_readback(
+                    context, packet, approved_sources,
+                ) is not True:
+                    raise AuthenticatedIntakeHostError(
+                        "D03 evidence byte read-back/integrity verification failed"
+                    )
                 task = self.task_factory.build_task(
                     context, signal, submission.request_id,
                 )

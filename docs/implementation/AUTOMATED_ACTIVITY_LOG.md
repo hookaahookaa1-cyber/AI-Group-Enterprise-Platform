@@ -15529,3 +15529,11 @@
 - `de63513baf62` test(tia): compose authenticated Intake host with real PostgreSQL task provenance
 
 <!-- activity-event:push:de63513baf62a81dd71e6c465064f8f4901360e0 -->
+
+## 2026-12-24T04:54:43.677Z — Push to refs/heads/tia/postgres-authenticated-intake-host-enqueue: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `5b1fe6c82fe1` test(tia): assert persisted task identity without decoder object equality
+
+<!-- activity-event:push:5b1fe6c82fe1913572ea6635d74777b16ed6918f -->

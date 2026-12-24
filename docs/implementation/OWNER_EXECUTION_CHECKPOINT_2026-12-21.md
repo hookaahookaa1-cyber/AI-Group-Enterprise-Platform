@@ -1513,3 +1513,15 @@ Statuses unchanged: W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 a
 - Adapter is not a public authorization boundary. It does not establish concrete Foundation request authentication, approved beneficiary/Business permission grant, D03 evidence byte integrity, production task factory, provider transfer or runtime activation.
 - Next: implement an authorized D03 provenance/evidence reader against actual application APIs, including exact source/evidence version/scope and byte read-back integrity; compose it into the authenticated Intake host and prove the complete disposable PostgreSQL request-to-worker path with fail-closed pre-provider behavior.
 - PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`; W0/W1, DB2-L #1358 and TIA Production #455 remain open/gated.
+
+
+## 48. Authenticated PostgreSQL Intake-to-D03 provenance reader — PR #2031
+
+- PR #2031 merged as `d2edc54055110c87702dece7f4ac73ddaa555abd`; final validated head `46e9aa8628ea73008ea7e26c71edcba45d6d0e0f`.
+- Added a PostgreSQL-backed D03 provenance reader and bound the authenticated Intake host to the exact TradeRequest selector. It verifies the exact request version, immutable request↔D03 project/version link, Business scope, ACTIVE D03 project version, complete snapshot-consistent D03 evidence pages, and exact TIA evidence references.
+- Reads current APPROVED D03 sources and pins that source-version snapshot through the typed D03 object-byte read-back requests; exact evidence identity/version/project/source/document/hash and scope are checked. Pagination is bounded and rejects unknown/denied outcomes, missing continuation, snapshot drift and exhaustion.
+- Exact final-head CI succeeded: TIA Agent Runtime, Enterprise Batch Tests, Census x2 and Append Event x2.
+- Tests cover shared PostgreSQL connection identity and D03 page collection/snapshot failure boundaries. No provider transfer or live model call.
+- Remaining: concrete Foundation request provider and permission/grant target; authenticated persisted Intake mapping reader; concrete D03 object-storage verifier and host factory; full disposable PostgreSQL Intake→provenance→task+plan→worker integration journey with pre-provider negative cases. The reader is not production activation evidence.
+- Owner-approved permission `tia.intake.task.enqueue` still has no identified trusted beneficiary/role and exact Business target; do not grant by role-name or opaque-scope inference.
+- PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`; W0/W1, DB2-L #1358 and TIA Production #455 remain open/gated.

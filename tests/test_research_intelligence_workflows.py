@@ -683,14 +683,6 @@ class PostgreSQLResearchIntelligenceAcceptanceTests(ResearchIntelligenceAcceptan
             self.assertEqual(receipt.verifier_id, FoundationBusinessEvidenceObjectReader.verifier_id)
             self.assertEqual(receipt.scope, self.scope)
         finally:
-            try:
-                content_store.close()
-            except (NameError, Exception):
-                pass
-            try:
-                evidence_directory.cleanup()
-            except (NameError, Exception):
-                pass
             foundation_connection.rollback()
             foundation_connection.execute("SET search_path TO public")
             foundation_connection.execute(f'DROP SCHEMA IF EXISTS "{foundation_schema}" CASCADE')
@@ -1073,6 +1065,14 @@ class PostgreSQLResearchIntelligenceAcceptanceTests(ResearchIntelligenceAcceptan
                 tia_connection.commit()
                 tia_connection.close()
         finally:
+            try:
+                content_store.close()
+            except (NameError, Exception):
+                pass
+            try:
+                evidence_directory.cleanup()
+            except (NameError, Exception):
+                pass
             foundation_connection.rollback()
             foundation_connection.execute("SET search_path TO public")
             foundation_connection.execute(f'DROP SCHEMA IF EXISTS "{foundation_schema}" CASCADE')

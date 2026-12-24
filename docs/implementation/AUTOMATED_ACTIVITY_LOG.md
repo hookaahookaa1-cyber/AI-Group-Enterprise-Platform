@@ -18011,3 +18011,11 @@
 - `f4cadd09c0e8` feat(tia): persist stale input assessment results
 
 <!-- activity-event:push:f4cadd09c0e848c3a5f0a86c36fcde3000ca7a02 -->
+
+## 2026-12-24T16:40:29.655Z — Push to refs/heads/tia/operational-input-freshness-gating: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `9ca32440ad30` feat(tia): expose stale input readiness details
+
+<!-- activity-event:push:9ca32440ad30b0e37d28e02eba0280fd858e4172 -->

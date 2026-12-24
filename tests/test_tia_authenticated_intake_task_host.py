@@ -16,8 +16,8 @@ from tia.intake.models import (
 from tia.agents.contracts import AgentTaskEnvelope
 from tia.agents.model_routing import DataClassification
 from tia.agents.task_payload_intake_planner import IntakeTaskPayloadFieldMapping
-from tia.research_integration.contracts import ResearchSourceMetadata
-from tia.research_integration.intake_evidence import IntakeSignalProvenancePacket
+from tia.research_integration.contracts import D03EvidenceStatus, ResearchEvidenceReference, ResearchSourceMetadata
+from tia.research_integration.intake_evidence import IntakeSignalProvenancePacket, IntakeSourceEvidenceLink
 from group_foundation.request_boundary import AuthenticatedRequest
 from group_foundation.trusted_identity import TrustedPrincipal, TrustedRequestContext
 from tia.agents.authenticated_intake_task_host import (
@@ -183,12 +183,13 @@ def test_positive_host_journey_enqueues_exact_signal_and_d03_provenance_atomical
         signal_id="SIG-POSITIVE-1",
         scope=scope,
         kind=IntakeSignalKind.CAPABILITY,
-        origin_kind=IntakeOriginKind.INTERNAL_RESEARCH,
-        origin_reference="internal://research/lead-1",
+        origin_kind=IntakeOriginKind.PUBLIC_SOURCE,
+        origin_reference="https://example.invalid/source",
         title="Fish oil sourcing capability",
         statement="Research whether qualified supply exists.",
         captured_by="EMPLOYEE-1",
         captured_at="2026-12-23T20:00:00+00:00",
+        source_evidence_ids=("TIA-EVID-1",),
         hypotheses=(SignalHypothesis(
             "HYP-1", HypothesisKind.OTHER,
             "Identify verifiable suppliers and source records.",
@@ -205,10 +206,30 @@ def test_positive_host_journey_enqueues_exact_signal_and_d03_provenance_atomical
             classification=DataClassification.BUSINESS_CONFIDENTIAL,
         ),
     )
+    d03_evidence = ResearchEvidenceReference(
+        evidence_id="D03-EVID-1",
+        project_id="D03-PROJECT-1",
+        source_id="D03-SOURCE-1",
+        version=1,
+        status=D03EvidenceStatus.VERIFIED,
+        scope=scope,
+        source_url="https://example.invalid/source",
+        document_ref="evidence://D03-EVID-1",
+        content_hash="a" * 64,
+        source_version="1",
+        publisher="Example Registry",
+        title="Verified source record",
+        published_at="2026-12-23T18:00:00+00:00",
+        retrieved_at="2026-12-23T19:00:00+00:00",
+    )
     packet = IntakeSignalProvenancePacket(
         signal_id=signal.signal_id,
         project_id="D03-PROJECT-1",
-        source_links=(),
+        source_links=(IntakeSourceEvidenceLink(
+            tia_evidence_id="TIA-EVID-1",
+            source_url="https://example.invalid/source",
+            d03_evidence=(d03_evidence,),
+        ),),
         gaps=(),
         warnings=(),
     )

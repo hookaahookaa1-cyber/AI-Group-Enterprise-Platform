@@ -17027,3 +17027,14 @@
 - `f8516d917e5a` feat(tia): export operational provenance enums
 
 <!-- activity-event:push:f8516d917e5aab0a654fa19803fcbef9a5811f72 -->
+
+## 2026-12-24T15:02:51.049Z — PR #2069 synchronize: feat(tia): preserve operational input provenance through assessment and reporting
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: f8516d917e5aab0a654fa19803fcbef9a5811f72
+- Base: main
+- Merged: false
+- Merge commit: dc4db5d0f017752b4de9ea3e39c61f44cf52325c
+
+<!-- activity-event:pull_request:synchronize:6029769315:f8516d917e5aab0a654fa19803fcbef9a5811f72 -->

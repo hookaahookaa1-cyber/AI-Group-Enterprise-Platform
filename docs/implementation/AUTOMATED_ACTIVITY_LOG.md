@@ -18750,3 +18750,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:51632263205:1:success -->
+
+## 2026-12-24T17:24:34.015Z — PR #2086 closed: feat(tia): expose latest operational state in commercial reports
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 13bd42e80e3e128f7ac18e7d543df1e10deda071
+- Base: main
+- Merged: true
+- Merge commit: 0701490f4db010ab42375d954d5fbf865ac61dce
+
+<!-- activity-event:pull_request:closed:6031994943:13bd42e80e3e128f7ac18e7d543df1e10deda071 -->

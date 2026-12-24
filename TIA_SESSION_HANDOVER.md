@@ -2080,3 +2080,13 @@ Latest verified code baseline remains PR #1932 merge `560e4418d048f5dcf3562367fa
 - Boundary: this is a concrete reader over injected authenticated D03 and evidence-storage ports, not a complete production host factory. Concrete Foundation request provider, dedicated permission definition/activation and trusted beneficiary/Business grant, persisted Intake mapping composition, actual D03 object-store verifier wiring, production task factory and full composed Intake→worker proof remain outstanding. The typed read-back contract is not itself evidence of a live independent storage verifier.
 - Next: inspect and compose the actual D03 read-back adapter, Foundation request/auth and permission lifecycle, Intake mapping reader, PostgreSQL task/provenance composition and worker factory; add a disposable PostgreSQL positive and negative end-to-end journey proving every mismatch denies before provider invocation. Do not infer beneficiary or Business scope. No provider transfer, credentials, paid usage or production activation.
 - PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`; W0/W1, DB2-L #1358 and TIA Production #455 remain open/gated.
+
+
+## PR #2034 — Fail-closed D03 model-processing composition (MERGED)
+
+- PR #2034 merged by squash as `20975b12ba929c5491e31f0119ea30936c089c30`; exact validated head `d7e91bdc97122e47c163f4f774cb906363f2904a`.
+- Composition now rejects an incompletely configured D03 application service before task execution. Required surfaces include trusted-context verification, Foundation scoped authorization, D03 source-policy verification, the dedicated model-processing transfer permission, typed transfer authorizer, and exact D03 read APIs; the byte-level document-storage reader/verifier identity requirement remains enforced.
+- Exact-head CI: TIA Agent Runtime, Enterprise Batch Tests, Census x2, Append Event x2 — all succeeded.
+- Boundary unchanged: no permission definition/activation, beneficiary grant, evidence transfer, external model call, provider credential, or production runtime activation was performed.
+- Next implementation priority: prove a composed disposable PostgreSQL Intake → authenticated request → persisted mappings → exact D03 project/source/evidence provenance and byte verification → atomic task+plan enqueue → worker path, including pre-provider negative cases. Separately assess D03 authoritative persistence and production Foundation/object-storage adapters; do not claim PostgreSQL D03 or live object-store readiness until implemented and tested.
+- PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`; W0/W1, DB2-L #1358 and TIA Production #455 remain open/gated.

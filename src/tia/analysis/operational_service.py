@@ -49,12 +49,20 @@ class OperationalAssessmentService:
         encoded = json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
         return hashlib.sha256(encoded.encode("utf-8")).hexdigest()
 
+    # A module's declared upstream analyses participate in its invalidation
+    # fingerprint. Keep this graph conservative: only dependencies that are
+    # explicit in the current domain contract belong here.
+    _DEPENDENCIES = {
+        OperationalModule.PROFITABILITY: (OperationalModule.LANDED_COST,),
+    }
+
     @classmethod
     def _module_fingerprints(
         cls, inputs: tuple[OperationalInput, ...], selected: tuple[OperationalModule, ...],
         assessed_at: str,
     ) -> tuple[tuple[str, str], ...]:
         by_key = {item.key: item for item in inputs}
+        selected_set = set(selected)
         assessed = None
         selected_required_keys = {
             key
@@ -71,11 +79,12 @@ class OperationalAssessmentService:
                 raise ValueError("assessed_at must be ISO-8601 when an input has valid_until") from exc
             if assessed.tzinfo is None or assessed.utcoffset() is None:
                 raise ValueError("assessed_at must include an explicit UTC offset when valid_until is supplied")
-        fingerprints = []
+
+        base_payloads = {}
         for module in OperationalModule:
             required = OperationalAnalysisEngine._REQUIREMENTS[module]
-            is_selected = module in selected
-            payload = {
+            is_selected = module in selected_set
+            base_payloads[module] = {
                 "selected": is_selected,
                 "inputs": [
                     {
@@ -105,8 +114,33 @@ class OperationalAssessmentService:
                     for key in sorted(required) if is_selected and key in by_key
                 ],
             }
-            fingerprints.append((module.value, cls._digest(payload)))
-        return tuple(fingerprints)
+
+        fingerprints = {}
+        visiting = set()
+
+        def fingerprint_for(module):
+            if module in fingerprints:
+                return fingerprints[module]
+            if module in visiting:
+                raise ValueError("Operational analysis dependency graph contains a cycle")
+            visiting.add(module)
+            dependencies = {}
+            if module in selected_set:
+                for dependency in cls._DEPENDENCIES.get(module, ()):
+                    if dependency in selected_set:
+                        dependencies[dependency.value] = fingerprint_for(dependency)
+            payload = {
+                **base_payloads[module],
+                "dependencies": dependencies,
+            }
+            fingerprints[module] = cls._digest(payload)
+            visiting.remove(module)
+            return fingerprints[module]
+
+        return tuple(
+            (module.value, fingerprint_for(module))
+            for module in OperationalModule
+        )
 
     def assess(
         self, *, request_id: str, business_id: str,

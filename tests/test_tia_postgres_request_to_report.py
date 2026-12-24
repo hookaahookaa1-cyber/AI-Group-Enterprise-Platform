@@ -700,11 +700,15 @@ class TIARequestToReportPostgreSQLVerticalSliceTests(unittest.TestCase):
             )
             self.assertFalse(current.reused)
             self.assertEqual(current.record.version, index + 1)
-            self.assertEqual(current.changed_modules, (module,))
+            expected_changed = (
+                (OperationalModule.LANDED_COST, OperationalModule.PROFITABILITY)
+                if module is OperationalModule.LANDED_COST else (module,)
+            )
+            self.assertEqual(current.changed_modules, expected_changed)
             old_results = {item.module: item for item in previous.record.results}
             new_results = {item.module: item for item in current.record.results}
             for other_module in selected:
-                if other_module is not module:
+                if other_module not in expected_changed:
                     self.assertEqual(new_results[other_module], old_results[other_module])
             previous = current
             values = updated_values

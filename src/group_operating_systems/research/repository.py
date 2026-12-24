@@ -4,6 +4,7 @@ import json,sqlite3
 from dataclasses import fields,replace
 from decimal import Decimal
 from enum import StrEnum
+from typing import Protocol
 from group_foundation.models import Scope
 from group_operating_systems.jurisdiction import ActivityJurisdictionContext, JurisdictionContextError, validate_context_transition
 from .retrieval_policy import PolicyVerification,SourceRetrievalAuthorizationGrant
@@ -267,7 +268,7 @@ class SQLiteResearchRepository:
         return tuple(self._deserialize(record_type,x[0]) for x in rows)
 
 
-class ResearchRepository:
+class ResearchRepository(Protocol):
     """Structural repository contract shared by SQLite and PostgreSQL adapters.
 
     Implementations must use the caller's transaction and preserve exact-scope

@@ -14788,3 +14788,14 @@
 - `050a5bf69c98` ci(tia): run Foundation authenticated intake request tests
 
 <!-- activity-event:push:050a5bf69c985b6f1a73721a8ec6be5f09ed0e2d -->
+
+## 2026-12-24T04:31:50.535Z — PR #2045 opened: feat(tia): bind authenticated Intake host to Foundation request auth
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 050a5bf69c985b6f1a73721a8ec6be5f09ed0e2d
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6019444228:050a5bf69c985b6f1a73721a8ec6be5f09ed0e2d -->

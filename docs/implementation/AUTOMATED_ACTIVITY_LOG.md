@@ -14002,3 +14002,14 @@
 - `9724aae25f73` test(d03): exercise evidence capture before verification
 
 <!-- activity-event:push:9724aae25f73c52cece252db658af66495f453c1 -->
+
+## 2026-12-24T04:10:31.751Z — PR #2037 synchronize: test(d03): verify full research service on PostgreSQL
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 9724aae25f73c52cece252db658af66495f453c1
+- Base: main
+- Merged: false
+- Merge commit: 4aa921d8c983695d540a34d2e104718f08d8cd9e
+
+<!-- activity-event:pull_request:synchronize:6019079536:9724aae25f73c52cece252db658af66495f453c1 -->

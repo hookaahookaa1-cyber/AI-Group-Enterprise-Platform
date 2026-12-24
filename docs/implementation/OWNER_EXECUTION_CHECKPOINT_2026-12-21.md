@@ -1827,3 +1827,21 @@ Statuses unchanged: W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 a
 - Latest report removes the obsolete shipping-incomplete open item but retains both historical assessment versions/statuses; PostgreSQL read-back returns versions 2 and 1.
 - This is synthetic readiness only, not a live carrier feasibility result or regulatory/commercial approval.
 - Next: inspect authenticated request lifecycle for versioned selection changes; if selection is immutable per request, document the supported path to initiate additional analyses. Continue seven-module partial-completion/report acceptance. Keep W0/W1, DB2-L #1358, TIA Production #455 and Group shared engine #521 open/gated; PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`.
+
+
+## Seven-module independent PostgreSQL resumption — PR #2082 (MERGED)
+
+- PR #2082 merged to `main` as `e00d1edf10ed5959562e466157ade13d23a797a1` from exact validated head `e143c0ea995f4f4134656785590757ee1e8eb18c`.
+- Composed PostgreSQL request-to-report acceptance selects all seven operational modules with explicit synthetic inputs. Initial statuses: four `READY_FOR_ANALYST` (shipping, landed cost, profitability, freight/insurance) and three `REVIEW_REQUIRED` (licensing, customs, tax); no legal/customs/tax clearance is implied.
+- Seven sequential module-exclusive input changes create immutable versions 2–8. Each reports only its corresponding module in `changed_modules`; all six unaffected result records are preserved. PostgreSQL history read-back verifies versions 8 through 1 and the latest persisted report carries all seven statuses and the no-clearance limitation.
+- Exact-head PostgreSQL Persistence Conformance, Final Enterprise Batch Acceptance, DB2-L AST Census and Project Activity Ledger passed.
+- Synthetic readiness/persistence only. No live calculation, authoritative evidence, tariff, tax, duty, freight quote, insurance quote or regulatory/commercial decision is established. The current readiness engine still computes globally before carrying unchanged outputs forward; true module-local execution for future expensive calculators remains outstanding.
+- Selection remains immutable within a request; no mutation endpoint or permission expansion was added.
+
+### Next integrated work
+
+1. Define the unified commercial-report contract: per-module outcome/status, provenance, dependencies, missing-data impact, source freshness and explicit limitations.
+2. Map real dependency edges (e.g. landed cost → profitability) and test selective invalidation: upstream changes should recompute dependent modules only, while independent modules remain reusable.
+3. Keep immutable report history and latest-state open-item recomputation; do not invent missing commercial or regulatory values.
+4. Add true module-local calculator dispatch when calculators are introduced; global readiness evaluation plus carry-forward is not compute isolation.
+5. Foundation production identity/permissions, authoritative evidence storage/restore, D03 policy verifier, EC-08 typed audit/witness and recovery/production gates remain open. PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`; no live provider, external transfer, deployment or release is authorized.

@@ -16973,3 +16973,14 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:6029769315:5cb07265eaf0727c4532991a4cab86bdf0612979 -->
+
+## 2026-12-24T15:01:39.613Z — PR #2068 closed: test(tia): fail closed on composed Foundation evidence loss and corruption
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 5c8d728a8ae93a500fb86f994ce48b41087bc4f5
+- Base: main
+- Merged: true
+- Merge commit: 04532ea20200ab8030caf0cbe3aa6517161a9162
+
+<!-- activity-event:pull_request:closed:6029685258:5c8d728a8ae93a500fb86f994ce48b41087bc4f5 -->

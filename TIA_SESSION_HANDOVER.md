@@ -2218,3 +2218,18 @@ Latest verified code baseline remains PR #1932 merge `560e4418d048f5dcf3562367fa
 - Exact-head PostgreSQL Conformance, Final Enterprise Batch Acceptance, DB2-L AST Census and Append Event checks all passed.
 - Boundary: the metadata repositories and registry are actual disposable PostgreSQL integrations, but content bytes use the explicit in-memory reference content store; trusted identity, D03 policy verifier and model-processing transfer authorizer are synthetic test ports. No production object storage, encryption/key custody, retention enforcement, live model/provider call or external transfer is proven.
 - Next: compose this Foundation/D03 journey with `PostgreSQLAuthenticatedD03TaskProvenanceReader`, actual TIA request/project-link/evidence repositories and the authenticated Intake host, then test scope denial, missing metadata, altered bytes, source/project version drift and retry semantics. Production identity and storage activation remain gated.
+
+
+## Authenticated D03 provenance reader backed by TIA PostgreSQL repositories — PR #2062 (MERGED)
+
+- PR #2062 merged as `40689baaa4ae4052ff804cffaa993e908e1938e4` from exact validated head `9164f247ce3cc72a161d8afc206aceb4f11610a8`.
+- The authenticated D03 reader integration test now persists Intake signal, exact TradeRequest, immutable request↔D03 project-version link, TIA evidence association and payload mapping using actual TIA PostgreSQL repositories on a dedicated TIA schema/connection.
+- The reader composes with the actual D03 PostgreSQL research service and Foundation PostgreSQL evidence registry/read-back integration already established in the test suite. Separate domain schemas/connections remain explicit.
+- Added fail-closed assertions for wrong Business, wrong request version and missing request selector. The reader normalizes a missing TradeRequest to its typed `AuthenticatedD03IntakeReaderError` boundary.
+- Exact-head PostgreSQL Conformance, Enterprise Batch Acceptance, Census and Append Event checks passed.
+- The test's Foundation evidence content bytes and trusted identity/policy/transfer ports remain synthetic/reference fixtures. This does not establish production object storage, live Foundation workforce identity, production permission activation or external model transfer.
+- Important remaining integration seam: the authenticated Intake host → D03 reader → Foundation read-back → atomic task/provenance plan is still not one single composed test. The separate authenticated-host PostgreSQL test still uses a synthetic D03 reader; the D03 reader test independently exercises real TIA/D03/Foundation PostgreSQL repositories.
+- Existing task+provenance atomicity coverage includes same-connection enforcement, rollback on provenance persistence failure, immutable plan conflict, task-payload mismatch rejection, and host-level idempotent retry. Expand these into one composed journey after the reader seam is wired.
+- PR #2061 was closed as superseded; PR #2060 was closed as superseded. PR #2062 is the merged correction and validation record.
+- Next: create one disposable cross-domain acceptance journey using actual authenticated Intake host, actual PostgreSQL TIA Intake/request/link/evidence repositories, actual D03 PostgreSQL service/read-back and Foundation PostgreSQL evidence registry; feed the verified provenance into the PostgreSQL task+plan composition. Add wrong-scope, absent/altered bytes, version drift, transaction rollback and idempotent/concurrent retry assertions.
+- No production identity provider, permission beneficiary grant, production storage/key custody, live provider transfer, deployment or runtime activation was introduced.

@@ -18059,3 +18059,11 @@
 - `7956c8948598` fix(tia): report stale inputs alongside incomplete modules
 
 <!-- activity-event:push:7956c894859844cbcf520f9d8847912f5ac3533d -->
+
+## 2026-12-24T16:41:28.990Z — Push to refs/heads/tia/operational-input-freshness-gating: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `d515a1f7c399` test(tia): surface expired operational inputs in report
+
+<!-- activity-event:push:d515a1f7c39966c0e6310b59e8a7a86592c2a7b6 -->

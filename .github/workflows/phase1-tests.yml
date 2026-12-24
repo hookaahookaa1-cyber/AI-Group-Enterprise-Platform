@@ -41,7 +41,7 @@ jobs:
       - name: Run authenticated TIA request API acceptance tests
         run: PYTHONPATH=src:tests python -m unittest tests.test_api_tia_requests
       - name: Run permission catalogue migration focused tests
-        run: PYTHONPATH=src:tests python -m unittest tests.test_permission_catalog_schema_migrations
+        run: PYTHONPATH=src:tests python -m unittest tests.test_permission_catalog_schema_migrations tests.test_tia_intake_permission_governance
       - name: Run authorization grant migration focused tests
         run: PYTHONPATH=src:tests python -m unittest tests.test_authorization_grants_schema_migrations
       - name: Run approval authority rule migration and consumer tests

@@ -34,6 +34,7 @@ on:
       - "tests/test_tia_product_discovery_provenance.py"
       - "tests/test_tia_intake_d03_evidence_linkage.py"
       - "tests/test_tia_intake_buyer_research.py"
+      - "tests/test_tia_intake_permission_governance.py"
       - "tests/test_tia_wp2_wp3_domain_integration.py"
       - "tests/test_tia_provenance.py"
       - "tests/test_tia_progressive_requirements.py"
@@ -115,6 +116,7 @@ jobs:
             tests/test_tia_product_discovery_provenance.py \
             tests/test_tia_intake_d03_evidence_linkage.py \
             tests/test_tia_intake_buyer_research.py \
+            tests/test_tia_intake_permission_governance.py \
             tests/test_tia_wp2_wp3_domain_integration.py \
             tests/test_tia_commercial_context.py \
             tests/test_tia_trade_requests.py \

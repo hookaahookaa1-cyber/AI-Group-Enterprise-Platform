@@ -358,6 +358,91 @@ class TIAReportServiceTests(unittest.TestCase):
         )
         self.assertIn("stale inputs: cargo_quantity", report.markdown)
 
+    def test_latest_open_items_refresh_without_rewriting_historical_report(self):
+        from tia.analysis.operational import OperationalInput
+        from tia.analysis.operational_repository import SQLiteOperationalAssessmentRepository
+        from tia.analysis.operational_service import OperationalAssessmentService
+        from tia.requests import OperationalModule
+
+        request = replace(
+            self.request,
+            request_id="REQ-REPORT-OPEN-ITEM-HISTORY",
+            selected_operational_modules=(OperationalModule.SHIPPING_FEASIBILITY,),
+        )
+        self.requests.create(request)
+        operational_repository = SQLiteOperationalAssessmentRepository(self.connection)
+        assessment_service = OperationalAssessmentService(
+            requests=self.requests,
+            assessments=operational_repository,
+        )
+        initial_inputs = (
+            OperationalInput("origin_port", "Callao"),
+            OperationalInput("destination_port", "Shanghai"),
+            OperationalInput("cargo_description", "Crude fish oil"),
+            OperationalInput("ready_date", "2027-01-15"),
+            OperationalInput("transport_mode", "ocean"),
+        )
+        first_run = assessment_service.assess(
+            request_id=request.request_id,
+            business_id="BUS-TIA",
+            inputs=initial_inputs,
+            assessed_at="2026-12-24T10:00:00Z",
+        )
+        self.assertEqual(first_run.record.version, 1)
+        self.assertEqual(first_run.record.results[0].status.value, "incomplete")
+
+        service = TIAReportService(
+            requests=self.requests,
+            discovery=self.discovery,
+            counterparties=self.counterparties,
+            evidence=self.evidence,
+            verifications=self.verifications,
+            offers=self.offers,
+            analyses=self.analyses,
+            risk_reviews=self.risk_records,
+            rfqs=self.rfqs,
+            reports=self.reports,
+            operational_assessments=operational_repository,
+        )
+        first_report = service.generate(
+            request_id=request.request_id,
+            business_id="BUS-TIA",
+            generated_by="EMP-001",
+            generated_at="2026-12-24T10:05:00Z",
+        )
+        stale_open_item = (
+            "Operational module shipping_feasibility is incomplete; missing: cargo_quantity"
+        )
+        self.assertIn(stale_open_item, first_report.open_items)
+
+        completed_inputs = initial_inputs + (
+            OperationalInput("cargo_quantity", "500 MT"),
+        )
+        second_run = assessment_service.assess(
+            request_id=request.request_id,
+            business_id="BUS-TIA",
+            inputs=completed_inputs,
+            assessed_at="2026-12-24T11:00:00Z",
+        )
+        self.assertEqual(second_run.record.version, 2)
+        self.assertEqual(second_run.changed_modules, (OperationalModule.SHIPPING_FEASIBILITY,))
+        self.assertEqual(second_run.record.results[0].status.value, "ready_for_analyst")
+
+        second_report = service.generate(
+            request_id=request.request_id,
+            business_id="BUS-TIA",
+            generated_by="EMP-001",
+            generated_at="2026-12-24T11:05:00Z",
+        )
+        self.assertNotIn(stale_open_item, second_report.open_items)
+        self.assertIn(stale_open_item, first_report.open_items)
+        self.assertEqual(first_report.generated_at, "2026-12-24T10:05:00Z")
+        self.assertEqual(second_report.generated_at, "2026-12-24T11:05:00Z")
+        latest = operational_repository.list_for_request(
+            request.request_id, business_id="BUS-TIA",
+        )
+        self.assertEqual(tuple(item.version for item in latest), (2, 1))
+
     def test_latest_operational_summary_exposes_module_provenance_and_dependency(self):
         from tia.analysis.operational import OperationalAnalysisEngine, OperationalInput
         from tia.analysis.operational_records import OperationalAssessmentRecord

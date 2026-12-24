@@ -1675,3 +1675,19 @@ Statuses unchanged: W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 a
 - Next integrated bundle: replace the synthetic D03 reader in the PostgreSQL authenticated-host test with the actual reader composed against separate TIA/D03/Foundation connections; pass the exact verified packet into task payload provenance; add scope denial, missing/corrupt byte read-back, version drift, rollback and idempotency/concurrency checks.
 - No production identity provider, permission beneficiary grant, production object-store activation/key custody, live model/provider call, external transfer, deployment or runtime activation.
 - PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`; W0/W1, DB2-L #1358, TIA Production #455 and Group shared engine #521 remain open/gated.
+
+
+## 61. Concurrent PostgreSQL task/provenance enqueue — PR #2065 (MERGED)
+
+- PR #2065 merged as `e8196c3fe30445bb7a5c23a9be3bbfbc9202d03a` after exact-head Enterprise Batch, PostgreSQL Conformance, Census and Append Event checks passed.
+- Added a concurrency test that races the same immutable task and provenance plan through two independent PostgreSQL connections and separate task/plan stores. The assertions require exactly one inserted task, one persisted plan, one idempotent outcome, and exact plan read-back.
+- This supplements existing same-connection atomicity, conflict, rollback and idempotency coverage. It does not establish a distributed production runtime or external delivery semantics.
+
+## 62. Composed Foundation filesystem evidence restart journey — PR #2066 (MERGED)
+
+- PR #2066 merged as `32512c5872b886429814d84ebbd74790740efaeb` from exact validated head `5c50631c5ea434328c7be70857731190f10b84f7`; exact-head Enterprise Batch, PostgreSQL Conformance, Census and Append Event checks all passed.
+- The composed journey in `tests/test_research_intelligence_workflows.py` covers authenticated Intake host, actual TIA PostgreSQL Intake/request/project-link/evidence repositories, actual D03 PostgreSQL read-back, Foundation PostgreSQL evidence metadata registry, and atomic Agent Task + immutable provenance plan. Separate domain connections remain explicit; trusted identity/policy/transfer ports remain synthetic.
+- Foundation evidence bytes now use `FileSystemEvidenceContentStore` rather than the in-memory reference store in this journey. The test closes and recreates the adapter and confirms exact byte read-back before D03 verification.
+- This proves local filesystem persistence across adapter recreation only. It does not prove production object storage, multi-host durability, independent backup/restore, encryption at rest, retention enforcement, malware scanning, or production monitoring. Adapter capability flags explicitly report encryption and retention as unavailable.
+- Remaining: missing/altered bytes, digest mismatch, wrong-scope, file loss/corruption and compensation/retry negative assertions in the same composed journey; production storage/identity/permission configuration remains gated and requires Owner decisions where spend, keys, credentials or live activation are involved.
+- No live transfer/provider call, paid service, credential change, deployment, runtime activation or production gate closure. PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`; W0/W1, DB2-L #1358, TIA Production #455 and Group shared engine #521 remain open/gated.

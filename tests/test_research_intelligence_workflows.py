@@ -10,13 +10,15 @@ except ImportError:  # pragma: no cover
 import hashlib
 import unittest
 from decimal import Decimal
-from group_foundation.models import Scope
+from group_foundation.models import Scope, Business, EvidenceRecord, EvidenceStatus
+from group_foundation.evidence import InMemoryEvidenceContentStore
 from group_foundation.trusted_identity import TrustedPrincipal,TrustedRequestContext
 from group_operating_systems.research.models import (
     ResearchSource,ResearchProject,ResearchEvidence,ResearchFinding,ResearchReport,
     ResearchStatus,ResearchSourceType,ResearchTrustTier,ResearchEvidenceStatus,ResearchFindingStatus,
 )
 from group_operating_systems.research.repository import SQLiteResearchRepository
+from group_operating_systems.research.foundation_evidence_storage import FoundationBusinessEvidenceObjectReader
 from group_operating_systems.research.postgres_repository import (
     PostgreSQLResearchRepository, apply_research_postgres_migrations,
     verify_research_postgres_migrations,
@@ -301,6 +303,64 @@ class ResearchIntelligenceAcceptanceTests(unittest.TestCase):
             self.audit.events[-1]["action"],
             "research.evidence.object.read_back_verified",
         )
+
+    def test_foundation_scoped_evidence_reader_composes_with_d03_readback(self):
+        self.prepare_report()
+        payload = self.service.document_storage_verifier.payload
+        content_store = InMemoryEvidenceContentStore()
+        storage_key = "evidence/foundation-d03-001"
+        metadata = content_store.put_scoped(
+            "business:" + self.scope.business_id, storage_key, payload,
+        )
+        foundation_business = Business(
+            self.scope.business_id, self.scope.group_id, self.scope.company_id,
+            "Synthetic D03 Business",
+        )
+        foundation_record = EvidenceRecord(
+            evidence_id="FOUNDATION-EVD-001",
+            evidence_ref="object://verified/evidence/001",
+            resource_type="business",
+            resource_id=self.scope.business_id,
+            filename="source-record.pdf",
+            declared_media_type="application/pdf",
+            size_bytes=metadata.size_bytes,
+            sha256=metadata.sha256,
+            storage_key=storage_key,
+            uploaded_by="EMP-RESEARCHER",
+            status=EvidenceStatus.INTEGRITY_VERIFIED,
+            created_at="2026-11-28T10:00:00Z",
+            verified_at="2026-11-28T10:05:00Z",
+        )
+
+        class FoundationReadRepository:
+            def get_business(inner, business_id):
+                return foundation_business if business_id == foundation_business.business_id else None
+
+            def get_evidence_record_by_ref(inner, evidence_ref):
+                return foundation_record if evidence_ref == foundation_record.evidence_ref else None
+
+        reader = FoundationBusinessEvidenceObjectReader(
+            repository=FoundationReadRepository(), content_store=content_store,
+        )
+        self.service.document_storage_verifier = reader
+        self.service.model_processing_transfer_permission_ref = "p.model_processing_transfer"
+        self.service.model_processing_source_authorizer = _ModelProcessingAuthorizer()
+        source = self.repo.get("source", "SRC-001")
+        receipt = self.service.read_model_processing_evidence_object(
+            _actor("EMP-STRATEGY", "p-strategy"),
+            evidence_id="EVD-001",
+            evidence_version=self.repo.get("evidence", "EVD-001").version,
+            source_id="SRC-001",
+            source_version=source.version,
+            project_id="PROJ-001",
+            scope=self.scope,
+            destination_class=UNPAID_EXTERNAL_MODEL_DESTINATION,
+            correlation_id="foundation-evidence-d03-readback",
+        )
+        self.assertEqual(receipt.verifier_id, reader.verifier_id)
+        self.assertEqual(receipt.content_hash, metadata.sha256)
+        self.assertEqual(receipt.size_bytes, metadata.size_bytes)
+        self.assertEqual(receipt.document_ref, foundation_record.evidence_ref)
 
     def test_model_processing_batch_readback_uses_one_exact_transfer_decision(self):
         self.prepare_report()

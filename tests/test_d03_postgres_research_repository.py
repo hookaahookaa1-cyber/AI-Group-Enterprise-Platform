@@ -38,9 +38,9 @@ class PostgreSQLResearchRepositoryTests(unittest.TestCase):
         cls.connection.execute(f'SET search_path TO "{cls.schema}"')
         cls.connection.commit()
         results = apply_research_postgres_migrations(cls.connection)
-        if not all(item.current_version == 1 for item in results):
+        if results.current_version != 1:
             raise AssertionError("D03 PostgreSQL migration version was not applied")
-        if not all(item.applied_versions == (1,) for item in results):
+        if results.applied_versions != (1,):
             raise AssertionError("D03 PostgreSQL migration did not apply exactly once")
         cls.repository = PostgreSQLResearchRepository(cls.connection)
 
@@ -65,7 +65,7 @@ class PostgreSQLResearchRepositoryTests(unittest.TestCase):
 
     def test_migration_is_read_verifiable_and_rls_is_enabled(self):
         verified = verify_research_postgres_migrations(self.connection)
-        self.assertTrue(all(item.current_version == 1 for item in verified))
+        self.assertEqual(verified.current_version, 1)
         with self.connection.cursor() as cur:
             cur.execute(
                 """SELECT relrowsecurity FROM pg_class

@@ -18143,3 +18143,11 @@
 - `fc6b3a156f23` fix(tia): fingerprint operational input expiry transitions
 
 <!-- activity-event:push:fc6b3a156f2394e291129d3354295ea4c45fac42 -->
+
+## 2026-12-24T16:47:36.153Z — Push to refs/heads/tia/expiry-boundary-resumption: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ecb8d73bce1a` test(tia): cover time-driven evidence expiry resumption
+
+<!-- activity-event:push:ecb8d73bce1a5391b0d31f686be7572b1b5ea356 -->

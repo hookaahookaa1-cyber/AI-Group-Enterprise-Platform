@@ -44,6 +44,7 @@ def dump_operational_assessment(item: OperationalAssessmentRecord) -> str:
                 "required_inputs": list(value.required_inputs),
                 "supplied_inputs": list(value.supplied_inputs),
                 "missing_inputs": list(value.missing_inputs),
+                "stale_inputs": list(value.stale_inputs),
                 "qualified_review_required": value.qualified_review_required,
                 "limitations": list(value.limitations),
             }
@@ -87,6 +88,7 @@ def load_operational_assessment(raw: str) -> OperationalAssessmentRecord:
                 required_inputs=tuple(value["required_inputs"]),
                 supplied_inputs=tuple(value["supplied_inputs"]),
                 missing_inputs=tuple(value["missing_inputs"]),
+                stale_inputs=tuple(value.get("stale_inputs", ())),
                 qualified_review_required=value["qualified_review_required"],
                 limitations=tuple(value["limitations"]),
             )

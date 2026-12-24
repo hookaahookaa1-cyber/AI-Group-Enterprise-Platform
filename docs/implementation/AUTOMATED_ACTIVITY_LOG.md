@@ -14740,3 +14740,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:51509512088:1:success -->
+
+## 2026-12-24T04:31:14.440Z — Push to refs/heads/tia/foundation-authenticated-request-provider: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `9cd928ec3b52` feat(tia): bridge opaque request credentials to Foundation auth
+
+<!-- activity-event:push:9cd928ec3b523a25dd18042e844566c61647fc68 -->

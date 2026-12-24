@@ -13636,3 +13636,11 @@
 - `3e85c7c84375` feat(d03): expose explicit research migration apply and verify
 
 <!-- activity-event:push:3e85c7c843757207cdea0161f46123e2a0d0f13f -->
+
+## 2026-12-24T03:54:15.112Z — Push to refs/heads/tia/d03-postgres-repository-adapter: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a60a54a9a366` refactor(d03): define shared research repository contract
+
+<!-- activity-event:push:a60a54a9a3668242ad81539f233075b9602a067a -->

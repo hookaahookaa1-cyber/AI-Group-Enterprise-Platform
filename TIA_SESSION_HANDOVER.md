@@ -2114,3 +2114,14 @@ Latest verified code baseline remains PR #1932 merge `560e4418d048f5dcf3562367fa
 - Next: test the reader against the actual PostgreSQL Foundation metadata repository and a concrete scoped content-store adapter; verify the required encryption/retention capabilities before any production use. Then continue the full authenticated Intake → exact D03 provenance → task+plan enqueue → worker journey with pre-provider negative cases.
 - No live source retrieval, provider transfer, external model call, Foundation permission activation/grant, production database selection, or runtime activation occurred.
 - PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`; W0/W1, DB2-L #1358 and TIA Production #455 remain open/gated.
+
+
+## PostgreSQL Foundation evidence metadata integration — PR #2041 (MERGED)
+
+- PR #2041 merged as `86f415f4af66bfc436e2926a1e37cb43260063f2`, from exact validated head `8bbe854d1d1cceb01d79c95000c6e02256ef7b59`.
+- Added an integration test using the actual `PostgreSQLFoundationWorkforceRepository` and `EvidenceRegistryService`: seed an exact Group/Company/Business and employee, register evidence bytes, run Foundation integrity verification, then read the exact evidence through `FoundationBusinessEvidenceObjectReader`.
+- The test proves the adapter can consume the real PostgreSQL Foundation metadata repository's `get_business` and `get_evidence_record_by_ref` read ports, while retrieving bytes through the injected scoped content-store port.
+- Exact PostgreSQL conformance: **754 passed in 37.95s**. All five exact-head checks passed: Enterprise Batch Tests, PostgreSQL Conformance, DB2-L Census, Project Activity Ledger, Append Event.
+- Storage boundary remains: the integration test uses `InMemoryEvidenceContentStore`; no production object-storage provider, durable cross-process storage, encryption-at-rest, retention enforcement, restore/failover, or live evidence transfer is proven.
+- Next: choose/approve a production-capable scoped content-store deployment and key/retention controls, then test that concrete adapter against the same Foundation metadata contract. Separately proceed with the Owner-approved `tia.intake.task.enqueue` permission definition/activation while withholding any beneficiary grant until a trusted workforce principal, role/assignment, and exact Business target are resolved from Foundation records.
+- No production database migration, provider credential, external data transfer, model call, permission beneficiary grant, or runtime activation occurred.

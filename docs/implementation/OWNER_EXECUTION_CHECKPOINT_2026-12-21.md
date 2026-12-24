@@ -1808,3 +1808,13 @@ Statuses unchanged: W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 a
 - This verifies persisted output carry-forward and report/version semantics, not module-local execution of future expensive calculators; current readiness engine still computes globally before replacing unchanged results with prior outputs.
 - Next integrated focus: composed seven-module independent selection, partial completion and later resumption, provenance freshness/expiry, immutable history and latest open-item refresh. Keep missing values explicit; never infer commercial/regulatory values.
 - Production Foundation identity/policy, authoritative evidence/object storage and restore, D03/EC-08 typed audit/witness acceptance and production activation remain outstanding. W0/W1, DB2-L #1358, TIA Production #455 and Group shared engine #521 remain open/gated; PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`.
+
+
+## Operational freshness and time-driven resumption — PRs #2079/#2080 (MERGED)
+
+- PR #2079 merged as `28c084653234ce7159ab149898ed369041ba3ab2`; PR #2080 merged as `f615ab32e5fb945102cfd71f7c8d6ca6eaf0506d`.
+- Selected operational modules now report explicit `STALE_INPUTS` when required evidence is marked STALE or its declared `valid_until` has elapsed. API/report expose stale keys and latest report open items call for refresh.
+- Critical idempotency correction: fingerprints include the derived expiry-boundary state, not the assessment timestamp itself. Same inputs reuse before expiry; crossing expiry creates a new immutable version for only the affected selected module; subsequent expired-state retries reuse that version. Unaffected module results are carried forward.
+- Exact-head PR #2080 checks passed: PostgreSQL Persistence Conformance, TIA Operational Acceptance, Final Enterprise Batch Acceptance, DB2-L AST Census, W1 D05 AST Audit Producer Census and Project Activity Ledger.
+- This enforces declared local freshness metadata; it is not an authoritative source verifier or automatic refresh. No live source, external provider, regulatory/commercial calculation or production activation.
+- Next: composed seven-module independent selection and partial completion/later resumption; preserve exact input provenance, immutable history and latest open-item semantics. Keep W0/W1, DB2-L #1358, TIA Production #455 and Group shared engine #521 open/gated; PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`.

@@ -16647,3 +16647,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:51608431476:1:cancelled -->
+
+## 2026-12-24T14:50:43.090Z — Push to refs/heads/tia/foundation-filesystem-evidence-restart-conformance: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `5c50631c5ea4` fix(test): scope filesystem evidence cleanup to restart journey
+
+<!-- activity-event:push:5c50631c5ea434328c7be70857731190f10b84f7 -->

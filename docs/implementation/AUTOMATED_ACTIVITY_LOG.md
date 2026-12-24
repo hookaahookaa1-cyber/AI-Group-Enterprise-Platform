@@ -14282,3 +14282,11 @@
 - Merge commit: 2f61db06ebf75cc2ec1ba3baf4f3a163b66fb4a6
 
 <!-- activity-event:pull_request:synchronize:6019201864:f49316d81fc0fca1ca1ffb191127937852b2f43f -->
+
+## 2026-12-24T04:19:16.966Z — Push to refs/heads/tia/d03-foundation-evidence-readback: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f49316d81fc0` test(d03): keep postgres connection open across service transactions
+
+<!-- activity-event:push:f49316d81fc0fca1ca1ffb191127937852b2f43f -->

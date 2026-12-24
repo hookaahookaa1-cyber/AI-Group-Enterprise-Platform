@@ -2478,3 +2478,21 @@ Latest verified code baseline remains PR #1932 merge `560e4418d048f5dcf3562367fa
 3. Keep prior report snapshots immutable and preserve exact source/verification/provenance snapshots for each assessment version.
 4. Continue with real calculator dispatch only when concrete calculators exist; do not treat readiness status as a calculated result.
 5. Production identity/permissions, D03 authoritative evidence/policy, EC-08 typed audit/witness, restore/failover evidence and runtime activation remain gated; PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`.
+
+
+## 78. Stale-input refresh and report-history acceptance — PR #2090 (MERGED)
+
+- PR #2090 merged to `main` as `23a175a37b350044ce24617279df7eb33bf02395` from exact validated head `28eb5a592719f5cf4f440bc2f2f6914f6aeb393c`.
+- Composed reporting regression starts with expired `cargo_quantity`, confirms SHIPPING_FEASIBILITY is `STALE_INPUTS`, and projects the stale field into the first report's open items.
+- A refreshed `cargo_quantity` with a future `valid_until` creates assessment v2, changes only Shipping, returns `READY_FOR_ANALYST`, and clears the stale item from the latest report while the first report and both immutable assessment versions remain intact.
+- The first CI run exposed a test assertion that assumed the input tuple's last element was cargo_quantity. The assertion now locates the input by key; no production codec defect was found.
+- Exact-head workflows passed: TIA Operational Acceptance (408), TIA DB2-L AST Census (806), Project Activity Ledger (21416), Final Enterprise Batch Acceptance (4904). The operational acceptance suite passed after the correction; enterprise batch and all required workflows passed on the same final head.
+- Synthetic freshness/readiness only: no external source refresh, carrier confirmation, numeric calculation, or production readiness is claimed.
+
+### Closeout and next major package
+
+The current readiness/orchestration/reporting sub-scope is closed for the covered behavior: module-local readiness, explicit LANDED_COST → PROFITABILITY invalidation, affected-module carry-forward, latest-state reporting, stale/open-item refresh, and immutable assessment/report history have regression coverage. Do not continue adding isolated cosmetic tests here.
+
+Next major package: move from readiness-only orchestration to the Operational Calculation Engine. Establish typed calculator contracts and deterministic calculation execution for modules whose inputs and formulas are explicit (starting with landed cost and profitability), preserve missing-input and qualified-review gates, and keep shipping, customs, licensing, freight/insurance and tax outputs explicitly non-calculated until authoritative data and domain rules exist. Build one composed acceptance journey across request → input provenance → dependency-aware calculation → persisted versions → unified report. Do not invent tariffs, taxes, freight premiums, insurance rates, customs decisions, or legal clearance.
+
+Production Foundation identity/permission setup, authoritative D03/evidence integration, EC-08 typed audit/witness acceptance, independent durability/restore/failover evidence and runtime activation remain separate blocking gates. PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`.

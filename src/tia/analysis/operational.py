@@ -78,7 +78,9 @@ class OperationalInput:
             raise ValueError("source_evidence_ids must contain non-empty references")
         if len(set(self.source_evidence_ids)) != len(self.source_evidence_ids):
             raise ValueError("source_evidence_ids must be unique")
-        for name in ("observed_at", "source_published_at", "collected_at", "valid_until"):
+        # observed_at retains the legacy free-form/date-only contract; new
+        # provenance timestamps require explicit ISO-8601 offsets.
+        for name in ("source_published_at", "collected_at", "valid_until"):
             value = getattr(self, name)
             if value is not None:
                 try:

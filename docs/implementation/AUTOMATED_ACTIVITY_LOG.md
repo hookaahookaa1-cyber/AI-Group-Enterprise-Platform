@@ -15328,3 +15328,14 @@
 - `a8a3871fa889` ci(tia): run authenticated Intake task factory tests
 
 <!-- activity-event:push:a8a3871fa8890a528c13a66a1b4101ad8af3f435 -->
+
+## 2026-12-24T04:48:31.427Z — PR #2049 opened: feat(tia): add configurable authenticated Intake task factory
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: a8a3871fa8890a528c13a66a1b4101ad8af3f435
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6019687348:a8a3871fa8890a528c13a66a1b4101ad8af3f435 -->

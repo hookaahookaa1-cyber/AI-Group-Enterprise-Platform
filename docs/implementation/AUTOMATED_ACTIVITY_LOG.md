@@ -15730,3 +15730,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:51593511613:1:success -->
+
+## 2026-12-24T13:21:43.965Z — Push to refs/heads/tia/postgres-authenticated-intake-real-readers: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `dd863fa133d0` test(tia): compare persisted Intake signal by value
+
+<!-- activity-event:push:dd863fa133d007fbd959f381ee4658ad8d46b701 -->

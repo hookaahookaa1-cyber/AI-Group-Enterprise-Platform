@@ -11,7 +11,7 @@ from tia.evidence.repository import TIAEvidenceRepository
 from tia.offers.repository import OfferRepository
 from tia.outreach.repository import RFQRepository
 from tia.requests.repository import TradeRequestRepository
-from tia.requests.models import RequestStage
+from tia.requests.models import OperationalModule, RequestStage
 from tia.requests.progressive_requirements import assess_product_requirements
 from tia.verification.repository import VerificationRepository
 from tia.analysis.repository_port import CommercialAnalysisRepository

@@ -186,6 +186,10 @@ class TIARequestToReportPostgreSQLVerticalSliceTests(unittest.TestCase):
                 (),
                 "request row must not survive a failed real Foundation audit append",
             )
+            # The repository read above opens a fresh psycopg transaction.
+            # End that test-owned read transaction before the next standalone
+            # Foundation scope authorization, which correctly requires idle.
+            self.connection.commit()
 
             created = client.post(
                 "/api/v1/tia/requests", headers=headers,

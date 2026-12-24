@@ -2283,3 +2283,18 @@ Latest verified code baseline remains PR #1932 merge `560e4418d048f5dcf3562367fa
 - Exact-head PostgreSQL Conformance, TIA Operational Acceptance, Final Enterprise Batch Acceptance, W1 D05 AST Census, DB2-L AST Census and Project Activity Ledger all passed.
 - Safety boundary: `confidence_note` is narrative, not a numeric confidence score. A recorded verification label/reference does not prove D03 policy approval, evidence integrity, independent corroboration, source rights or legal clearance. No live source retrieval/transfer, provider activation, spend, credentials, deployment or production gate change.
 - Next integrated work: verify report resumption/open-item behavior for changes limited to one module and ensure report history points to the exact assessment version and provenance snapshot; then strengthen composed PostgreSQL authenticated API acceptance. Production readiness gates remain open.
+
+
+## Operational provenance-only resumption and report open-item recomputation — PR #2070 (MERGED)
+
+- PR #2070 merged as `18dbed67e0a6d95af8e854724faa54e59403f686` from exact validated head `648c56b66348cdbfc5877c29b81c2c1d457eb38e`.
+- Authenticated API acceptance now exercises four immutable operational assessment versions: initial shipping/tax, changed cargo quantity, provenance-only re-appraisal with unchanged quantity, then tax-only completion.
+- Provenance-only change advances the assessment version and changes only `SHIPPING_FEASIBILITY`; then adding only tax-required inputs changes only `TAX` to `REVIEW_REQUIRED` while shipping readiness carries forward.
+- Unified report retains all four exact assessment versions and their provenance snapshots, and recomputes open items from the latest assessment (no stale tax-incomplete open item remains after the tax module becomes review-required).
+- Exact-head TIA Operational Acceptance, Final Enterprise Batch Acceptance, DB2-L AST Census and Project Activity Ledger all passed.
+- This proves the authenticated API test harness and SQLite reference adapter behavior. PostgreSQL persisted provenance/reporting remains covered by the separate PostgreSQL request-to-report vertical-slice acceptance; this PR does not claim a production authenticated PostgreSQL HTTP host.
+
+## Current next focus
+
+- Add a composed authenticated PostgreSQL API/application acceptance journey that binds request, assessment, report and audit on one caller-owned connection, with exact Business-scope isolation and immutable assessment/report snapshots.
+- Continue production-boundary closure separately: concrete Foundation identity/permission integration, authoritative evidence storage and backup/restore, D03 policy verifier and recovery/operational acceptance. No live sources, external transfer, provider spend, credentials, deployment or production gate changes.

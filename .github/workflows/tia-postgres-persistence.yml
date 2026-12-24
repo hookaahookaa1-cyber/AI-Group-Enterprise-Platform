@@ -8,6 +8,7 @@ on:
     paths:
       - "src/group_operating_systems/research/**"
       - "tests/test_d03_postgres_research_repository.py"
+      - "tests/test_d03_foundation_evidence_readback.py"
       - "tests/test_research_intelligence_workflows.py"
       - "src/tia/requests/**"
       - "src/tia/postgres_migrations.py"
@@ -236,6 +237,8 @@ jobs:
         run: |
           python -m pytest -v \
             tests/test_d03_postgres_research_repository.py \
+            tests/test_d03_foundation_evidence_readback.py \
+            tests/test_research_intelligence_workflows.py \
             tests/test_tia_postgres_logical_replication.py \
             tests/test_tia_rfq_conformance.py \
             tests/test_tia_rfq_drafting.py \

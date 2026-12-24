@@ -32,6 +32,7 @@ from .retrieval_policy import (
 )
 from .repository import SQLiteResearchRepository,ResearchRepository,ResearchRecordNotFound,ResearchRecordConflict
 from .postgres_repository import PostgreSQLResearchRepository, RESEARCH_POSTGRES_MIGRATIONS, apply_research_postgres_migrations, verify_research_postgres_migrations
+from .foundation_evidence_storage import FoundationBusinessEvidenceObjectReader, FoundationEvidenceReadBackError
 from .service import ResearchIntelligenceApplicationService,ResearchServiceError
 
 __all__=[
@@ -39,7 +40,7 @@ __all__=[
     "ResearchFindingStatus","ResearchSource","ResearchProject","ResearchEvidence",
     "ResearchFinding","ResearchReport","ResearchReadOutcome","ResearchReadPage","SQLiteResearchRepository",
     "ResearchRecordNotFound","ResearchRecordConflict","ResearchRepository","PostgreSQLResearchRepository",
-    "RESEARCH_POSTGRES_MIGRATIONS","apply_research_postgres_migrations","verify_research_postgres_migrations",
+    "RESEARCH_POSTGRES_MIGRATIONS","apply_research_postgres_migrations","verify_research_postgres_migrations","FoundationBusinessEvidenceObjectReader","FoundationEvidenceReadBackError",
     "PolicyVerification", "RetrievalAuthorizationDisposition",
     "SOURCE_RETRIEVAL_AUTHORIZATION_CONTRACT_VERSION",
     "SourcePolicyVerificationReceipt", "SourcePolicyVerifier",

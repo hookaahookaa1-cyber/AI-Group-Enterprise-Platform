@@ -315,13 +315,18 @@ def test_service():
         # Both fixtures exercise the runtime composition factory and contribute
         # two additional reference-side constructor candidates; source-side
         # require_scope calls/classes and authorization boundaries are unchanged.
+        # 210 -> 211: the PostgreSQL-backed D03 Research Intelligence acceptance
+        # suite adds one ResearchIntelligenceApplicationService fixture in its
+        # subclass setup; this is one additional test/reference constructor
+        # candidate only. Source-side require_scope calls/classes and
+        # authorization boundaries are unchanged.
         # 44 -> 45: PR #1998 adds one explicit D03 model-processing transfer
         # permission check through the injected Foundation authorizer port.
         # This is a new source-side authorization call in the existing D03
         # application service; it does not add a new caller file or target class.
         # These are test/reference candidates only. No automatic baseline
         # increments are permitted; each future delta must be inspected.
-        self.assertEqual(report["require_scope_constructor_call_candidate_count"], 210)
+        self.assertEqual(report["require_scope_constructor_call_candidate_count"], 211)
         self.assertEqual(report["require_scope_classes_with_source_constructor_candidates"], [
             "FoundationAuditAppendWitnessAuthorizer",
             "FoundationGroupToolAuthorizer",

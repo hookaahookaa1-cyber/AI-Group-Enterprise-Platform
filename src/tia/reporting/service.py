@@ -16,7 +16,7 @@ from tia.requests.progressive_requirements import assess_product_requirements
 from tia.verification.repository import VerificationRepository
 from tia.analysis.repository_port import CommercialAnalysisRepository
 from tia.analysis.risk_repository_port import RiskReviewRepository
-from tia.analysis.operational import OperationalAnalysisStatus
+from tia.analysis.operational import OperationalAnalysisEngine, OperationalAnalysisStatus
 from tia.analysis.operational_repository_port import OperationalAssessmentRepository
 
 from .models import ReportSection, TIAReport
@@ -229,6 +229,54 @@ class TIAReportService:
                 operational_lines.extend(f"    - Limitation: {item}" for item in result.limitations)
         operational_body = "\n".join(operational_lines) or "No operational readiness assessment is stored for this request."
         sections.append(ReportSection("7A. Operational Analysis Readiness & History", operational_body))
+
+        latest_summary_lines = []
+        if operational_assessments:
+            latest_operational = operational_assessments[0]
+            latest_inputs = {item.key: item for item in latest_operational.inputs}
+            latest_summary_lines.append(
+                f"- Latest assessment: {latest_operational.assessment_id} v{latest_operational.version}; "
+                f"assessed at {latest_operational.assessed_at}."
+            )
+            for result in latest_operational.results:
+                if result.status == OperationalAnalysisStatus.NOT_SELECTED:
+                    continue
+                latest_summary_lines.append(
+                    f"- {result.module.value}: {result.status.value}; "
+                    f"missing: {', '.join(result.missing_inputs) or 'none'}; "
+                    f"stale: {', '.join(result.stale_inputs) or 'none'}; "
+                    f"qualified review required: {'yes' if result.qualified_review_required else 'no'}."
+                )
+                required = OperationalAnalysisEngine._REQUIREMENTS[result.module]
+                for key in required:
+                    item = latest_inputs.get(key)
+                    if item is None:
+                        continue
+                    provenance = (
+                        f"origin={item.origin.value}; verification={item.verification_state.value}; "
+                        f"source={item.source_reference or 'not recorded'}; "
+                        f"evidence={', '.join(item.source_evidence_ids) or 'not recorded'}"
+                    )
+                    latest_summary_lines.append(f"  - {key}: {provenance}.")
+            selected_modules = {
+                result.module for result in latest_operational.results
+                if result.status != OperationalAnalysisStatus.NOT_SELECTED
+            }
+            if {
+                OperationalModule.LANDED_COST,
+                OperationalModule.PROFITABILITY,
+            }.issubset(selected_modules):
+                latest_summary_lines.append(
+                    "- Declared dependency: PROFITABILITY depends on LANDED_COST. "
+                    "A changed landed-cost fingerprint invalidates profitability readiness; "
+                    "this dependency statement does not assert a numeric recalculation."
+                )
+        else:
+            latest_summary_lines.append("No operational assessment is available; no module readiness is inferred.")
+        sections.append(ReportSection(
+            "7B. Latest Operational State & Dependency Impact",
+            "\\n".join(latest_summary_lines),
+        ))
         risk_body = "\n".join(
             f"- {item.offer_id}: disposition {item.disposition.value}; reviewer {item.reviewer_id}; "
             + "; ".join(

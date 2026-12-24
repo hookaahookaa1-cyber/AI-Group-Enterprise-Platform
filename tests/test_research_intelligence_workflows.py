@@ -719,7 +719,9 @@ class PostgreSQLResearchIntelligenceAcceptanceTests(ResearchIntelligenceAcceptan
                 ))
                 foundation_repository.add_employee(Employee("EMP-RESEARCHER", "Evidence Uploader"))
 
-            content_store = InMemoryEvidenceContentStore()
+            import tempfile
+            evidence_directory = tempfile.TemporaryDirectory(prefix="tia-authenticated-foundation-evidence-")
+            content_store = FileSystemEvidenceContentStore(evidence_directory.name)
             registry = EvidenceRegistryService(foundation_repository, content_store)
             payload = b"Foundation PostgreSQL evidence for authenticated TIA D03 provenance"
             foundation_record = registry.register(
@@ -733,6 +735,16 @@ class PostgreSQLResearchIntelligenceAcceptanceTests(ResearchIntelligenceAcceptan
             )
             verified_record = registry.verify_integrity(
                 foundation_record.evidence_id, actor_id="EMP-RESEARCHER",
+            )
+            # Recreate the filesystem adapter before the authenticated Intake
+            # host invokes D03 read-back; the exact evidence bytes must survive.
+            content_store.close()
+            content_store = FileSystemEvidenceContentStore(evidence_directory.name)
+            self.assertEqual(
+                content_store.get_scoped(
+                    "business:BUS-001", verified_record.storage_key,
+                ),
+                payload,
             )
             foundation_reader = FoundationBusinessEvidenceObjectReader(
                 repository=foundation_repository, content_store=content_store,

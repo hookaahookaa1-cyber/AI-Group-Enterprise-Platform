@@ -1707,3 +1707,19 @@ Statuses unchanged: W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 a
 - The metadata is included in module-local fingerprints, persisted in existing JSON snapshots, surfaced by authenticated API and unified report; historical JSON without the fields remains readable with `unclassified/unassessed` defaults. No new DB table/migration.
 - A recorded verification label/source ref is descriptive metadata only; it does not prove D03 approval, evidence integrity, independent corroboration, source rights or legal clearance. Confidence note is narrative, not numeric.
 - Exact-head CI pending. Continue only after required checks pass; do not merge prematurely.
+
+
+## 66. Operational input provenance/reporting — PR #2069 (MERGED)
+
+- PR #2069 merged as `6113cbdd78cf7cc826cfab902f6134d39518d7d5` from exact validated head `f8516d917e5aab0a654fa19803fcbef9a5811f72`.
+- Immutable operational inputs now store declared origin, appraisal state, exact evidence references, separate source publication/observation/collection/validity times, narrative confidence note and explicit assumption rationale.
+- Provenance fields participate in module-local fingerprints; a provenance-only change re-runs only affected selected modules. Authenticated API and unified report expose the stored metadata.
+- Historical JSON remains readable with `unclassified/unassessed` defaults. No new table or migration.
+- Exact-head PostgreSQL Conformance, TIA Operational Acceptance, Final Enterprise Batch Acceptance, W1 D05 AST Census, DB2-L AST Census and Project Activity Ledger all passed.
+- Verification labels and references remain descriptive only; no source rights, D03 approval, evidence integrity, independent corroboration or legal clearance are implied. Confidence note is narrative, not a score. No live external transfer/provider/deployment or production gate change.
+
+### Next integrated execution
+
+1. Add report resumption/open-item assertions where only one module's value or provenance changes: verify exact changed-module set, unchanged module carry-forward, latest assessment version and source metadata in the generated report.
+2. Add a composed authenticated PostgreSQL API journey covering request creation, assessment submission, persisted provenance, report generation and Business-scope isolation on the same caller-owned connection.
+3. Continue production-boundary closure only with existing Owner approvals: concrete Foundation identity/permission wiring, authoritative evidence object storage/restore evidence, D03 policy verifier and operational recovery acceptance. Runtime remains `NON_ACTIVATABLE`; W0/W1, DB2-L #1358, TIA Production #455 and Group shared engine #521 remain open/gated.

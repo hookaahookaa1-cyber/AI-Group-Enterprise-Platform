@@ -6,7 +6,8 @@ from tia.requests import (
     BuyerMode, OperationalModule, ProductRequirements, TradeRequest, TradeType,
 )
 from tia.analysis.operational import (
-    OperationalAnalysisEngine, OperationalAnalysisStatus, OperationalInput,\n    OperationalInputVerificationState,
+    OperationalAnalysisEngine, OperationalAnalysisStatus, OperationalInput,
+    OperationalInputVerificationState,
 )
 
 

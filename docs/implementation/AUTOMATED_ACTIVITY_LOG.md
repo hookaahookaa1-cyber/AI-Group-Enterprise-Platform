@@ -18679,3 +18679,11 @@
 - `052ece436684` fix(tia): import operational module identifiers
 
 <!-- activity-event:push:052ece436684a6bb2cc21363587b68b1dca1f647 -->
+
+## 2026-12-24T17:13:08.335Z — Push to refs/heads/tia/report-latest-operational-summary: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `9e4163f13fac` fix(tia): render latest report summary with line breaks
+
+<!-- activity-event:push:9e4163f13fac90a9b62580f97a8f91092f0dbd93 -->

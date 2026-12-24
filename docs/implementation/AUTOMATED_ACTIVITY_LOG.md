@@ -16962,3 +16962,14 @@
 - `5cb07265eaf0` docs(tia): record operational input appraisal contract
 
 <!-- activity-event:push:5cb07265eaf0727c4532991a4cab86bdf0612979 -->
+
+## 2026-12-24T15:01:33.605Z — PR #2069 opened: feat(tia): preserve operational input provenance through assessment and reporting
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 5cb07265eaf0727c4532991a4cab86bdf0612979
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6029769315:5cb07265eaf0727c4532991a4cab86bdf0612979 -->

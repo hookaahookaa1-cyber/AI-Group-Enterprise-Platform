@@ -274,3 +274,19 @@ RESEARCH_POSTGRES_MIGRATIONS = (
         ),
     ),
 )
+
+
+def apply_research_postgres_migrations(connection: Any):
+    """Apply D03 research schema migrations on the caller-owned idle connection."""
+    from ai_group_platform.postgres_schema_migrations import PostgresSchemaMigrationRunner
+    return PostgresSchemaMigrationRunner(connection).apply(
+        "group-operating-systems.research", RESEARCH_POSTGRES_MIGRATIONS,
+    )
+
+
+def verify_research_postgres_migrations(connection: Any):
+    """Verify D03 research schema migrations without changing database state."""
+    from ai_group_platform.postgres_schema_migrations import PostgresSchemaMigrationRunner
+    return PostgresSchemaMigrationRunner(connection).verify(
+        "group-operating-systems.research", RESEARCH_POSTGRES_MIGRATIONS,
+    )

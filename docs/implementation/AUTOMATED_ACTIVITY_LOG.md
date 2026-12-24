@@ -18552,3 +18552,14 @@
 - Merge commit: 1e4bc9835bf4e2154359913bb5fb8aecca8555fe
 
 <!-- activity-event:pull_request:synchronize:6031885284:36d64867e9ab402890c44c5b92329e243c65b35e -->
+
+## 2026-12-24T17:11:08.099Z — PR #2084 closed: feat(tia): invalidate dependent analyses when upstream changes
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 36d64867e9ab402890c44c5b92329e243c65b35e
+- Base: main
+- Merged: true
+- Merge commit: 3043165561486664dc646f80419a966e83e0cb8e
+
+<!-- activity-event:pull_request:closed:6031885284:36d64867e9ab402890c44c5b92329e243c65b35e -->

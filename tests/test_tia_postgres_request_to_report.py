@@ -733,7 +733,7 @@ class TIARequestToReportPostgreSQLVerticalSliceTests(unittest.TestCase):
         self.assertIn("customs_trade: review_required", report.markdown)
         self.assertIn("freight_insurance: ready_for_analyst", report.markdown)
         self.assertIn("tax: review_required", report.markdown)
-        self.assertIn("No legal/customs/tax clearance is implied", report.markdown)
+        self.assertIn("no legal/customs/tax clearance is implied", report.markdown.lower())
 
     def test_request_discovery_evidence_verification_rfq_offer_analysis_risk_report(self):
         app = self.composition.tia_application

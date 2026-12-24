@@ -1691,3 +1691,19 @@ Statuses unchanged: W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 a
 - This proves local filesystem persistence across adapter recreation only. It does not prove production object storage, multi-host durability, independent backup/restore, encryption at rest, retention enforcement, malware scanning, or production monitoring. Adapter capability flags explicitly report encryption and retention as unavailable.
 - Remaining: missing/altered bytes, digest mismatch, wrong-scope, file loss/corruption and compensation/retry negative assertions in the same composed journey; production storage/identity/permission configuration remains gated and requires Owner decisions where spend, keys, credentials or live activation are involved.
 - No live transfer/provider call, paid service, credential change, deployment, runtime activation or production gate closure. PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`; W0/W1, DB2-L #1358, TIA Production #455 and Group shared engine #521 remain open/gated.
+
+
+## 64. Full composed Foundation evidence negative conformance — PR #2068 (MERGED)
+
+- PR #2068 merged as `04532ea20200ab8030caf0cbe3aa6517161a9162` from exact validated head `5c8d728a8ae93a500fb86f994ce48b41087bc4f5`.
+- Added exact-scope rejection, missing-object, altered-byte/digest-mismatch and read-back failure assertions to the full authenticated Intake → TIA PostgreSQL → D03 PostgreSQL → Foundation PostgreSQL → task/provenance journey.
+- The authenticated host refuses enqueue with missing Foundation bytes and leaves no task row; after restoring the exact bytes, the same deterministic task identity retries successfully.
+- Exact-head PostgreSQL Conformance, Final Enterprise Batch Acceptance, DB2-L AST Census and Project Activity Ledger passed. PostgreSQL conformance rerun: 759 passed; the first run's only failure was a test assertion expecting one authorization check instead of the two expected checks (failed attempt + successful retry); corrected exact-head rerun passed.
+- No production object storage, independent backup/restore, multi-host durability, encryption/retention, production identity/policy or live transfer is proven.
+
+## 65. Operational input provenance and reporting — PR #2069 (OPEN)
+
+- PR #2069 head `5cb07265eaf0727c4532991a4cab86bdf0612979` extends immutable operational inputs with origin, appraisal/verification state, evidence refs, separate source publication/observation/collection/validity timestamps, narrative confidence note and explicit assumption rationale.
+- The metadata is included in module-local fingerprints, persisted in existing JSON snapshots, surfaced by authenticated API and unified report; historical JSON without the fields remains readable with `unclassified/unassessed` defaults. No new DB table/migration.
+- A recorded verification label/source ref is descriptive metadata only; it does not prove D03 approval, evidence integrity, independent corroboration, source rights or legal clearance. Confidence note is narrative, not numeric.
+- Exact-head CI pending. Continue only after required checks pass; do not merge prematurely.

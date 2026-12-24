@@ -17702,3 +17702,11 @@
 - Merge commit: 3e9f6b575efb8fdd1bd4c5a2004f485b5ee737ac
 
 <!-- activity-event:pull_request:synchronize:6031126459:da0c90cfb34f2df4495a28341df325d477e7f912 -->
+
+## 2026-12-24T16:20:24.451Z — Push to refs/heads/tia/postgres-operational-assessment-resumption-acceptance: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `da0c90cfb34f` test(tia): assert report retains both cargo provenance snapshots
+
+<!-- activity-event:push:da0c90cfb34f2df4495a28341df325d477e7f912 -->

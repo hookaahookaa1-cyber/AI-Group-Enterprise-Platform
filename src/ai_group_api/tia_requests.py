@@ -10,7 +10,9 @@ from pydantic import BaseModel, Field
 
 from group_foundation.errors import AccessDeniedError
 from group_foundation.models import Scope
-from tia.analysis.operational import OperationalInput
+from tia.analysis.operational import (
+    OperationalInput, OperationalInputOrigin, OperationalInputVerificationState,
+)
 from tia.analysis.operational_repository import OperationalAssessmentAlreadyExists
 from tia.application import TIARequestIdempotencyConflict, TIAResearchIntegrationError
 from tia.requests.models import (
@@ -94,6 +96,14 @@ class TIAOperationalInputPayload(BaseModel):
     value: str = Field(min_length=1, max_length=4000)
     source_reference: str | None = Field(default=None, min_length=1, max_length=500)
     observed_at: str | None = Field(default=None, min_length=1, max_length=80)
+    origin: OperationalInputOrigin = OperationalInputOrigin.UNCLASSIFIED
+    verification_state: OperationalInputVerificationState = OperationalInputVerificationState.UNASSESSED
+    source_evidence_ids: list[str] = Field(default_factory=list, max_length=100)
+    source_published_at: str | None = Field(default=None, min_length=1, max_length=80)
+    collected_at: str | None = Field(default=None, min_length=1, max_length=80)
+    valid_until: str | None = Field(default=None, min_length=1, max_length=80)
+    confidence_note: str | None = Field(default=None, min_length=1, max_length=1000)
+    assumption_rationale: str | None = Field(default=None, min_length=1, max_length=2000)
 
 class TIAOperationalAssessmentInput(BaseModel):
     inputs: list[TIAOperationalInputPayload] = Field(default_factory=list, max_length=200)
@@ -412,6 +422,12 @@ def register_tia_request_routes(app, tia_application) -> None:
             inputs = tuple(OperationalInput(
                 key=item.key, value=item.value,
                 source_reference=item.source_reference, observed_at=item.observed_at,
+                origin=item.origin, verification_state=item.verification_state,
+                source_evidence_ids=tuple(item.source_evidence_ids),
+                source_published_at=item.source_published_at,
+                collected_at=item.collected_at, valid_until=item.valid_until,
+                confidence_note=item.confidence_note,
+                assumption_rationale=item.assumption_rationale,
             ) for item in payload.inputs)
             result = tia_application.run_operational_assessment_as(
                 context, request_id=request_id, business_id=business_id,
@@ -425,6 +441,19 @@ def register_tia_request_routes(app, tia_application) -> None:
                 "input_fingerprint": result.record.input_fingerprint,
                 "reused": result.reused,
                 "changed_modules": [item.value for item in result.changed_modules],
+                "inputs": [{
+                    "key": item.key, "value": item.value,
+                    "origin": item.origin.value,
+                    "verification_state": item.verification_state.value,
+                    "source_reference": item.source_reference,
+                    "source_evidence_ids": list(item.source_evidence_ids),
+                    "source_published_at": item.source_published_at,
+                    "observed_at": item.observed_at,
+                    "collected_at": item.collected_at,
+                    "valid_until": item.valid_until,
+                    "confidence_note": item.confidence_note,
+                    "assumption_rationale": item.assumption_rationale,
+                } for item in result.record.inputs],
                 "results": [{
                     "module": item.module.value, "status": item.status.value,
                     "required_inputs": list(item.required_inputs),

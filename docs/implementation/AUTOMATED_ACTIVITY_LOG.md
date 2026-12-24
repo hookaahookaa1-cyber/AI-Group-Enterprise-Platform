@@ -15708,3 +15708,14 @@
 - `e187f69d84e3` test(tia): use persisted PostgreSQL Intake readers in host journey
 
 <!-- activity-event:push:e187f69d84e3d413e03681fcd984194b592c5c3f -->
+
+## 2026-12-24T13:20:38.868Z — PR #2053 opened: test(tia): exercise persisted PostgreSQL Intake readers in host enqueue
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: e187f69d84e3d413e03681fcd984194b592c5c3f
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6028005867:e187f69d84e3d413e03681fcd984194b592c5c3f -->

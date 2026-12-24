@@ -2391,3 +2391,14 @@ Latest verified code baseline remains PR #1932 merge `560e4418d048f5dcf3562367fa
 - Expiry fingerprinting is scoped to keys required by selected modules; unselected module inputs do not force freshness timestamp parsing or affect selected-module idempotency.
 - Boundary: `valid_until` and STALE appraisal are local declared metadata. No authoritative source refresh, independent freshness verification, external data retrieval, tariff/tax/freight/insurance calculation or regulatory decision is provided.
 - Next integrated work: complete composed seven-module independent-selection/partial-completion acceptance, confirm module-local execution boundaries and latest report open-item recomputation. Keep production Foundation/D03/evidence/witness and release gates open; PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`.
+
+
+## 73. PostgreSQL single-module selection and partial-completion acceptance — PR #2081 (MERGED)
+
+- PR #2081 merged as `21e0949e0a2b89b1f1f235ac02ed63db00c71d57`.
+- Added a disposable PostgreSQL acceptance journey with only SHIPPING_FEASIBILITY selected. All six other modules remain `NOT_SELECTED` and do not become blockers.
+- First submission contains only origin port and cargo quantity; SHIPPING_FEASIBILITY is `INCOMPLETE` and the report exposes its missing-input open item. Supplying the remaining shipping inputs creates immutable assessment version 2 with only `shipping_feasibility` changed and status `READY_FOR_ANALYST`; all six unselected modules remain `NOT_SELECTED`.
+- The latest report removes the obsolete shipping-incomplete open item while retaining both historical assessment versions/statuses. PostgreSQL read-back confirms ordered versions 2 and 1.
+- Exact-head checks passed: TIA PostgreSQL Persistence Conformance, Final Enterprise Batch Acceptance, DB2-L AST Census and Project Activity Ledger. The changed test-only path did not trigger separate TIA Operational Acceptance or W1 D05 workflows.
+- Boundary: synthetic local readiness inputs only. `READY_FOR_ANALYST` is not carrier confirmation, live freight feasibility, regulatory clearance or a commercial approval.
+- Next: inspect whether authenticated request lifecycle supports a safe versioned change to selected modules; if not, preserve selection as immutable per request and make explicit how a new analysis selection is initiated. Continue seven-module cross-module partial-completion and report tests without inventing inputs.

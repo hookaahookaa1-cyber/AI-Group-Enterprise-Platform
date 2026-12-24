@@ -97,6 +97,40 @@ class PostgreSQLIdentityStoreTests(unittest.TestCase):
             store.revoke("missing-session")
         self.connection.commit()
 
+    def test_session_reads_close_standalone_transactions_and_join_caller_uow(self):
+        store = PostgreSQLIdentitySessionStore(self.connection)
+        session = IdentitySession(
+            "session-read-transaction", "PRINCIPAL-READ", "EMP-READ", "issuer", "subject",
+            "2026-12-10T10:00:00+00:00", 2_000_000_000,
+            csrf_token_digest="c" * 64,
+        )
+        store.create(session)
+        self.connection.commit()
+        self.assertEqual(self.connection.info.transaction_status, 0)
+
+        self.assertEqual(store.get(session.session_id), session)
+        self.assertEqual(self.connection.info.transaction_status, 0)
+        self.assertEqual(store.list_for_employee("EMP-READ"), (session,))
+        self.assertEqual(self.connection.info.transaction_status, 0)
+
+        self.connection.execute(
+            "CREATE TABLE caller_session_read_work (value TEXT NOT NULL)"
+        )
+        self.connection.commit()
+        self.connection.execute(
+            "INSERT INTO caller_session_read_work(value) VALUES ('pending')"
+        )
+        self.assertEqual(store.get(session.session_id), session)
+        self.assertEqual(store.list_for_employee("EMP-READ"), (session,))
+        self.connection.rollback()
+        self.assertEqual(
+            0,
+            self.connection.execute(
+                "SELECT COUNT(*) FROM caller_session_read_work"
+            ).fetchone()[0],
+        )
+        self.connection.commit()
+
     def test_legacy_session_gets_additive_csrf_digest_without_rewriting_rows(self):
         self.connection.execute("""
             CREATE TABLE identity_sessions (

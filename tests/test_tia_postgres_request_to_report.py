@@ -60,6 +60,176 @@ class TIARequestToReportPostgreSQLVerticalSliceTests(unittest.TestCase):
         with psycopg.connect(DSN) as admin:
             admin.execute(f'DROP SCHEMA IF EXISTS "{cls.schema}" CASCADE')
 
+    def test_real_foundation_postgres_session_authorization_and_audit_compose_with_tia_api(self):
+        import hashlib
+        from datetime import datetime, timedelta, timezone
+        from fastapi.testclient import TestClient
+        from group_foundation.application import FoundationApplication
+        from group_foundation.models import (
+            Assignment, AssignmentStatus, Business, Company, Department, Employee,
+            Group, IdentityStatus, JobRole, PermissionDefinition, PermissionStatus,
+            PrincipalIdentity, RolePermissionGrant,
+        )
+        from group_foundation.postgres_workforce_repository import PostgreSQLFoundationWorkforceRepository
+        from group_foundation.repository import ScopedPermissionGrant
+        from group_foundation.trusted_identity import ExternalIdentityBinding, IdentitySession
+        from ai_group_api.google_auth import CSRF_COOKIE_NAME, SESSION_COOKIE_NAME
+        from tia.postgres_runtime import build_postgres_tia_composition
+
+        self.connection.commit()
+        foundation_repository = PostgreSQLFoundationWorkforceRepository(self.connection)
+        scope = Scope(
+            "GRP-PG-REAL-FOUNDATION", company_id="CO-PG-REAL-FOUNDATION",
+            business_id="BUS-PG-REAL-FOUNDATION",
+        )
+        employee_id = "EMP-PG-REAL-FOUNDATION"
+        principal_id = "IDENT-PG-REAL-FOUNDATION"
+        issuer = "https://tia-foundation-test.example"
+        subject = "subject:owner:postgres-integration"
+        owner_id = "OWNER"
+        permissions = (
+            "tia.request.create", "tia.analysis.run", "tia.report.generate",
+        )
+        with foundation_repository.transaction():
+            foundation_repository.add_group(Group(scope.group_id, "TIA Foundation Test Group"))
+            foundation_repository.add_company(Company(
+                scope.company_id, scope.group_id, "TIA Foundation Test Company", "active",
+            ))
+            foundation_repository.add_business(Business(
+                scope.business_id, scope.group_id, scope.company_id,
+                "TIA Foundation Test Business", "active",
+            ))
+            foundation_repository.add_department(Department("DEP-PG-REAL-FOUNDATION", "Trade"))
+            foundation_repository.add_employee(Employee(
+                employee_id, "TIA PostgreSQL Owner", "human",
+            ))
+            foundation_repository.add_role(JobRole(
+                "ROLE-PG-REAL-FOUNDATION", "TIA Owner", "DEP-PG-REAL-FOUNDATION",
+            ))
+            foundation_repository.add_assignment(Assignment(
+                "ASN-PG-REAL-FOUNDATION", employee_id, "ROLE-PG-REAL-FOUNDATION",
+                scope, AssignmentStatus.ACCEPTED,
+            ))
+            foundation_repository.add_identity(PrincipalIdentity(
+                principal_id, employee_id, "human", IdentityStatus.ACTIVE,
+            ))
+            for index, permission in enumerate(permissions, start=1):
+                foundation_repository.add_permission_definition(PermissionDefinition(
+                    permission, f"TIA integration permission {permission}",
+                    False, PermissionStatus.ACTIVE, owner_id,
+                ))
+                foundation_repository.add_role_permission(RolePermissionGrant(
+                    f"RPM-PG-REAL-{index}", "ROLE-PG-REAL-FOUNDATION", permission,
+                    scope, owner_id, True,
+                ))
+                foundation_repository.add_scoped_grant(ScopedPermissionGrant(
+                    f"SGR-PG-REAL-{index}", employee_id, permission,
+                    scope, owner_id, True,
+                ))
+            foundation_repository.identity_binding_store.add(ExternalIdentityBinding(
+                issuer, subject, principal_id, employee_id, True,
+            ))
+            csrf_token = "csrf-pg-real-foundation-" + uuid4().hex
+            session_id = uuid4().hex
+            foundation_repository.identity_session_store.create(IdentitySession(
+                session_id, principal_id, employee_id, issuer, subject,
+                datetime.now(timezone.utc).isoformat(),
+                int((datetime.now(timezone.utc) + timedelta(hours=1)).timestamp()),
+                csrf_token_digest=hashlib.sha256(csrf_token.encode("utf-8")).hexdigest(),
+            ))
+
+        foundation = FoundationApplication(foundation_repository)
+        composition = build_postgres_tia_composition(
+            self.connection, foundation_application=foundation,
+        )
+        client = TestClient(composition.api_app)
+        client.cookies.set(SESSION_COOKIE_NAME, session_id)
+        client.cookies.set(CSRF_COOKIE_NAME, csrf_token)
+        headers = {"x-csrf-token": csrf_token, "Idempotency-Key": "pg-real-foundation-request-001"}
+        try:
+            created = client.post(
+                "/api/v1/tia/requests", headers=headers,
+                json={
+                    "scope": {
+                        "group_id": scope.group_id, "company_id": scope.company_id,
+                        "business_id": scope.business_id,
+                    },
+                    "title": "Real Foundation PostgreSQL authenticated TIA journey",
+                    "trade_type": "cross_trade",
+                    "product": {"product_name": "Crude Fish Oil"},
+                    "selected_operational_modules": ["shipping_feasibility", "tax"],
+                },
+            )
+            self.assertEqual(created.status_code, 201, created.text)
+            request_id = created.json()["request_id"]
+
+            endpoint = f"/api/v1/tia/requests/{request_id}/operational-assessments"
+            assessed = client.post(
+                endpoint, params={"business_id": scope.business_id}, headers=headers,
+                json={"inputs": [
+                    {"key": "origin_port", "value": "Callao"},
+                    {"key": "destination_port", "value": "Shanghai"},
+                    {"key": "cargo_description", "value": "Crude fish oil"},
+                    {
+                        "key": "cargo_quantity", "value": "500 MT",
+                        "source_reference": "SRC-PG-REAL-FOUNDATION",
+                        "origin": "source_stated", "verification_state": "unverified",
+                        "source_evidence_ids": ["EVD-PG-REAL-FOUNDATION"],
+                        "source_published_at": "2026-12-20T08:00:00Z",
+                        "observed_at": "2026-12-24T09:00:00Z",
+                        "collected_at": "2026-12-24T09:05:00Z",
+                        "confidence_note": "Synthetic evidence fixture; corroboration remains open.",
+                    },
+                    {"key": "ready_date", "value": "2027-01-15"},
+                    {"key": "transport_mode", "value": "ocean"},
+                ]},
+            )
+            self.assertEqual(assessed.status_code, 200, assessed.text)
+            assessment = assessed.json()
+            self.assertEqual(assessment["version"], 1)
+
+            denied = client.post(
+                endpoint, params={"business_id": "BUS-OTHER"}, headers=headers,
+                json={"inputs": []},
+            )
+            self.assertEqual(denied.status_code, 403, denied.text)
+
+            generated = client.post(
+                "/api/v1/tia/reports", params={"business_id": scope.business_id},
+                headers=headers, json={"request_id": request_id},
+            )
+            self.assertEqual(generated.status_code, 201, generated.text)
+            report = generated.json()
+            self.assertIn("shipping_feasibility: ready_for_analyst", report["markdown"])
+            self.assertIn("tax: incomplete", report["markdown"])
+            self.assertIn("EVD-PG-REAL-FOUNDATION", report["markdown"])
+
+            self.connection.commit()
+            stored_assessment = composition.repositories["operational_assessments"].latest_for_request(
+                request_id, business_id=scope.business_id,
+            )
+            self.assertEqual(stored_assessment.assessment_id, assessment["assessment_id"])
+            stored_report = composition.repositories["reports"].get_for_business(
+                report["report_id"], business_id=scope.business_id,
+            )
+            self.assertEqual(stored_report.markdown, report["markdown"])
+            actions = {
+                row[0] for row in self.connection.execute(
+                    "SELECT action FROM audit_events WHERE resource_id IN (%s,%s,%s)",
+                    (request_id, stored_assessment.assessment_id, report["report_id"]),
+                ).fetchall()
+            }
+            self.assertTrue({"tia.request.create", "tia.operational_analysis.run", "tia.report.generate"}.issubset(actions))
+            self.assertTrue(all(
+                repository.connection is self.connection
+                for repository in composition.repositories.values()
+            ))
+            self.assertIs(foundation.repository.connection, self.connection)
+            self.assertEqual(foundation.repository.identity_session_store.get(session_id).session_id, session_id)
+        finally:
+            client.close()
+            self.connection.rollback()
+
     def test_authenticated_postgres_api_request_assessment_report_and_business_isolation(self):
         from contextlib import contextmanager
         from fastapi.testclient import TestClient

@@ -6,6 +6,7 @@ Service/Unit-of-Work owns session + audit atomicity.
 """
 from __future__ import annotations
 
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from typing import Any
 
@@ -238,6 +239,15 @@ class PostgreSQLIdentitySessionStore(IdentitySessionStore):
         self.connection = connection
         _apply_or_verify(connection, "group_foundation.identity_sessions", _identity_session_migrations())
 
+    @contextmanager
+    def _read_transaction(self):
+        """Own a standalone session read, but join any caller-owned Foundation UoW."""
+        if self.connection.info.transaction_status == 0:
+            with self.connection.transaction():
+                yield
+        else:
+            yield
+
     def create(self, session: IdentitySession) -> None:
         if not isinstance(session, IdentitySession):
             raise ValueError("An IdentitySession record is required")
@@ -252,21 +262,23 @@ class PostgreSQLIdentitySessionStore(IdentitySessionStore):
         )
 
     def get(self, session_id: str) -> IdentitySession | None:
-        row = self.connection.execute(
-            """SELECT session_id,principal_id,employee_id,issuer,subject,authenticated_at,
-                      expires_at,revoked_at,revocation_reason,csrf_token_digest
-            FROM identity_sessions WHERE session_id=%s""",
-            (session_id,),
-        ).fetchone()
+        with self._read_transaction():
+            row = self.connection.execute(
+                """SELECT session_id,principal_id,employee_id,issuer,subject,authenticated_at,
+                          expires_at,revoked_at,revocation_reason,csrf_token_digest
+                FROM identity_sessions WHERE session_id=%s""",
+                (session_id,),
+            ).fetchone()
         return IdentitySession(*tuple(row)) if row is not None else None
 
     def list_for_employee(self, employee_id: str) -> tuple[IdentitySession, ...]:
-        rows = self.connection.execute(
-            """SELECT session_id,principal_id,employee_id,issuer,subject,authenticated_at,
-                      expires_at,revoked_at,revocation_reason,csrf_token_digest
-            FROM identity_sessions WHERE employee_id=%s ORDER BY authenticated_at,session_id""",
-            (employee_id,),
-        ).fetchall()
+        with self._read_transaction():
+            rows = self.connection.execute(
+                """SELECT session_id,principal_id,employee_id,issuer,subject,authenticated_at,
+                          expires_at,revoked_at,revocation_reason,csrf_token_digest
+                FROM identity_sessions WHERE employee_id=%s ORDER BY authenticated_at,session_id""",
+                (employee_id,),
+            ).fetchall()
         return tuple(IdentitySession(*tuple(row)) for row in rows)
 
     def revoke(self, session_id: str, *, reason: str = "") -> IdentitySession:

@@ -324,10 +324,14 @@ def test_service():
         # permission check through the injected Foundation authorizer port.
         # This is a new source-side authorization call in the existing D03
         # application service; it does not add a new caller file or target class.
+        # 211 -> 213: PR #2071 adds a local FoundationApplication test adapter
+        # and PR #2072 adds a real FoundationApplication fixture over the
+        # PostgreSQL workforce/identity stores. Both are reference-side
+        # constructor candidates only; no source-side authorization path changes.
         # These are test/reference candidates only. No automatic baseline
         # increments are permitted; each future delta must be inspected.
         self.assertEqual(
-            report["require_scope_constructor_call_candidate_count"], 211,
+            report["require_scope_constructor_call_candidate_count"], 213,
             report["require_scope_constructor_call_candidates"],
         )
         self.assertEqual(report["require_scope_classes_with_source_constructor_candidates"], [

@@ -1624,3 +1624,15 @@ Statuses unchanged: W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 a
 - Remaining: production Foundation authenticated request provider and trusted workforce context; dedicated permission definition activation and exact beneficiary/Business grant; production evidence content store with encryption/key custody/retention and verified read-back; end-to-end composed runtime and operational acceptance.
 - No live transfer/provider call, worker assignment, deployment, runtime activation or production gate closure.
 - PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`; W0/W1, DB2-L #1358, TIA Production #455 and Group shared engine #521 remain open/gated as previously recorded.
+
+
+## 57. Persisted PostgreSQL Intake readers in authenticated host journey — PR #2053
+
+- PR #2053 merged as `a4eba3341517f0863d770dac779018f2129dabeb` from exact validated head `dd863fa133d007fbd959f381ee4658ad8d46b701`.
+- Replaced the synthetic Intake scope/detail/mapping readers in the authenticated host test with `PostgreSQLIntakeSignalRepository`, `PostgreSQLIntakePayloadMappingRepository` and `PostgreSQLAuthenticatedIntakeSignalReader`.
+- The test persists an actual Intake signal and immutable request field mappings, then drives the authenticated host through scope-only lookup, Foundation scope authorization call, Business-filtered signal read, mapping retrieval, task factory and exact shared-connection task+plan persistence.
+- Exact-head PostgreSQL Conformance, Enterprise Batch Acceptance, DB2-L AST Census, Append Event and Project Activity Ledger passed. One test assertion was corrected from Python object identity to value equality because the PostgreSQL reader deserializes a new signal instance.
+- D03 provenance reader, Foundation authorization/request guard and evidence read-back remain synthetic in this particular end-to-end host test. Do not describe it as production identity, real D03 read-back, or a fully live Foundation/D03/TIA composition.
+- Remaining: integrated D03/Foundation PostgreSQL reader journey; real credential source and trusted workforce provider; Owner-context permission activation and exact beneficiary/Business grant; production storage with encryption, key custody, retention and monitoring; composed runtime activation and operational acceptance.
+- No live data transfer/provider call, worker assignment, deployment, runtime activation or production gate closure.
+- PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`; W0/W1, DB2-L #1358, TIA Production #455 and Group shared engine #521 remain open/gated.

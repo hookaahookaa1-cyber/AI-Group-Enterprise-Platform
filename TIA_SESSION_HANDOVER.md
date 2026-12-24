@@ -2329,3 +2329,18 @@ Latest verified code baseline remains PR #1932 merge `560e4418d048f5dcf3562367fa
 - Extend the composed Foundation/TIA journey from the proven shared-connection path into explicit transaction-boundary and failure-atomicity assertions (rollback behavior, audit failure, retry/idempotency and session revocation) without weakening fail-closed behavior.
 - Then complete the seven-analysis orchestration/resumption and unified commercial-report path over PostgreSQL, preserving independent selection, module-local recalculation, provenance snapshots and missing-data states.
 - Continue concrete production-boundary closure separately: authoritative evidence object storage/backup/restore, D03 production policy verifier, Foundation production identity/permission configuration, independent witness/failure-domain proof and operational recovery acceptance. Keep W0/W1, DB2-L #1358, TIA Production #455 and Group shared engine #521 open/gated; PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`.
+
+
+## Foundation/TIA PostgreSQL audit-failure atomic rollback — PR #2073 (MERGED)
+
+- PR #2073 merged as `283d527a15d2882c99c46cfde07e16162fcb0ed7` from exact validated head `b72c70e59707c17780b3c0813915bf5022149a86`.
+- Added failure injection at the real `PostgreSQLFoundationWorkforceRepository.append_audit` boundary for `tia.request.create` in the composed Foundation/TIA PostgreSQL API journey.
+- Verified that the request row is absent after the Foundation action-audit append raises, establishing rollback of the protected TIA write in the shared caller-owned PostgreSQL transaction. The test explicitly commits its verification read before subsequent standalone scoped authorization; no authorization policy was relaxed.
+- Exact-head required checks all passed: TIA PostgreSQL Persistence Conformance, Final Enterprise Batch Acceptance Tests, TIA DB2-L AST Census and Project Activity Ledger.
+- Boundary: disposable PostgreSQL and synthetic scoped Foundation identity/permissions. This is transaction-atomicity conformance, not production identity/configuration, independent audit acceptance, live delivery or production readiness.
+
+## Next integrated focus — operational assessment/report recomputation
+
+- Existing service/repository conformance already covers same-input idempotency, concurrent version creation, version ordering and preservation of unchanged module results. Extend the composed PostgreSQL/API/report journey to prove that a changed input creates the next immutable assessment version, the report includes ordered assessment history and updated latest-state missing items, and an unchanged-input retry creates no duplicate version.
+- Preserve current readiness-only semantics: the seven modules do not yet perform authoritative live calculations. Do not infer tariffs, taxes, freight, insurance, licensing or customs clearance. Recompute only affected module outputs when real calculators are introduced.
+- Keep W0/W1, DB2-L #1358, TIA Production #455 and Group shared engine #521 open/gated; PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`.

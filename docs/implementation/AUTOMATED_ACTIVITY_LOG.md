@@ -13692,3 +13692,14 @@
 - `dca9ff609773` ci(d03): include research postgres adapter conformance
 
 <!-- activity-event:push:dca9ff60977315df213c1b1507c1d7d79d0a3e7a -->
+
+## 2026-12-24T03:55:16.385Z — PR #2036 opened: feat(d03): add caller-managed PostgreSQL research repository
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: dca9ff60977315df213c1b1507c1d7d79d0a3e7a
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6018938766:dca9ff60977315df213c1b1507c1d7d79d0a3e7a -->

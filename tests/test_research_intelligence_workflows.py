@@ -491,6 +491,7 @@ class PostgreSQLResearchIntelligenceAcceptanceTests(ResearchIntelligenceAcceptan
         verified = verify_research_postgres_migrations(self.db)
         if verified.current_version != 1:
             raise AssertionError("D03 PostgreSQL service schema migration did not verify")
+        self.db.autocommit = True
         self.scope = Scope("GROUP-001", company_id="CO-001", business_id="BUS-001")
         self.repo = PostgreSQLResearchRepository(self.db)
         self.audit = _Audit()

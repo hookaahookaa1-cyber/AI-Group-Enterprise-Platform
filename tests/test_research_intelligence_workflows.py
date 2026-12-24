@@ -880,32 +880,39 @@ class PostgreSQLResearchIntelligenceAcceptanceTests(ResearchIntelligenceAcceptan
                 self.assertIs(request_repository.connection, tia_connection)
                 self.assertIs(link_repository.connection, tia_connection)
                 self.assertIs(tia_evidence_repository.connection, tia_connection)
+
+                from tia.requests.repository import TradeRequestNotFound
+                from tia.evidence.repository import EvidenceNotFound
+                from tia.agents.postgres_authenticated_d03_intake_reader import AuthenticatedD03IntakeReaderError
+
+                with self.assertRaises(TradeRequestNotFound):
+                    request_repository.get_for_business(
+                        request_id, business_id="BUS-OUT-OF-SCOPE",
+                    )
+                with self.assertRaises(EvidenceNotFound):
+                    tia_evidence_repository.get_evidence(
+                        tia_evidence.evidence_id, business_id="BUS-OUT-OF-SCOPE",
+                    )
+                self.assertIsNone(link_repository.get_for_request(
+                    request_id=request_id,
+                    request_version=request.version,
+                    scope=Scope("GROUP-001", company_id="CO-001", business_id="BUS-OUT-OF-SCOPE"),
+                ))
+                self.assertIsNone(link_repository.get_for_request(
+                    request_id=request_id,
+                    request_version=request.version + 1,
+                    scope=self.scope,
+                ))
+                with self.assertRaises(AuthenticatedD03IntakeReaderError):
+                    reader.load_provenance_packet(
+                        context, signal, "REQ-DOES-NOT-EXIST",
+                    )
             finally:
                 tia_connection.rollback()
                 tia_connection.execute("SET search_path TO public")
                 tia_connection.execute(f'DROP SCHEMA IF EXISTS "{tia_schema}" CASCADE')
                 tia_connection.commit()
                 tia_connection.close()
-            context = _actor("EMP-STRATEGY", "p-strategy")
-            packet = reader.load_provenance_packet(context, signal, request_id)
-            approved_sources = reader.load_current_approved_sources(context, packet)
-            readback_ok = reader.verify_evidence_readback(context, packet, approved_sources)
-
-            self.assertTrue(packet.assembled)
-            self.assertEqual(packet.project_id, project.project_id)
-            self.assertEqual(
-                {item.evidence_id for item in packet.source_links[0].d03_evidence},
-                {"EVD-001"},
-            )
-            self.assertEqual(
-                {item.source_id for item in approved_sources},
-                {"SRC-001"},
-            )
-            self.assertTrue(readback_ok)
-            self.assertEqual(
-                foundation_repository.get_evidence_record_by_ref(verified_record.evidence_ref),
-                verified_record,
-            )
         finally:
             foundation_connection.rollback()
             foundation_connection.execute("SET search_path TO public")

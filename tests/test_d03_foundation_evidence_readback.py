@@ -3,11 +3,19 @@ from __future__ import annotations
 
 from dataclasses import replace
 import hashlib
+import os
 import unittest
+from uuid import uuid4
 
-from group_foundation.evidence import InMemoryEvidenceContentStore
+try:
+    import psycopg
+except ImportError:  # pragma: no cover
+    psycopg = None
+
+from group_foundation.evidence import EvidenceRegistryService, InMemoryEvidenceContentStore
+from group_foundation.postgres_workforce_repository import PostgreSQLFoundationWorkforceRepository
 from group_foundation.models import (
-    Business, EvidenceRecord, EvidenceStatus, Scope,
+    Business, Company, Employee, EvidenceRecord, EvidenceStatus, Group, Scope,
 )
 from group_operating_systems.research.foundation_evidence_storage import (
     FoundationBusinessEvidenceObjectReader,

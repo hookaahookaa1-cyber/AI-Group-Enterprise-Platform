@@ -1,5 +1,12 @@
 """Prepared final-batch acceptance tests for D03 research and intelligence."""
 import sqlite3
+import os
+from uuid import uuid4
+
+try:
+    import psycopg
+except ImportError:  # pragma: no cover
+    psycopg = None
 import hashlib
 import unittest
 from decimal import Decimal
@@ -10,6 +17,9 @@ from group_operating_systems.research.models import (
     ResearchStatus,ResearchSourceType,ResearchTrustTier,ResearchEvidenceStatus,ResearchFindingStatus,
 )
 from group_operating_systems.research.repository import SQLiteResearchRepository
+from group_operating_systems.research.postgres_repository import (
+    PostgreSQLResearchRepository, apply_research_postgres_migrations,
+)
 from group_operating_systems.research.retrieval_policy import (
     PolicyVerification, SourcePolicyVerificationReceipt,
 )
@@ -398,3 +408,42 @@ class ResearchIntelligenceAcceptanceTests(unittest.TestCase):
 
 if __name__=="__main__":
     unittest.main()
+
+
+_POSTGRES_DSN = os.environ.get("AI_GROUP_POSTGRES_DSN")
+
+
+@unittest.skipUnless(_POSTGRES_DSN and psycopg, "requires disposable PostgreSQL and AI_GROUP_POSTGRES_DSN")
+class PostgreSQLResearchIntelligenceAcceptanceTests(ResearchIntelligenceAcceptanceTests):
+    """Run the complete D03 service workflow against the PostgreSQL adapter."""
+
+    def setUp(self):
+        self.schema = "d03_service_" + uuid4().hex
+        with psycopg.connect(_POSTGRES_DSN) as admin:
+            admin.execute(f'CREATE SCHEMA "{self.schema}"')
+        self.db = psycopg.connect(_POSTGRES_DSN)
+        self.db.execute(f'SET search_path TO "{self.schema}"')
+        self.db.commit()
+        migration = apply_research_postgres_migrations(self.db)
+        if migration.current_version != 1:
+            raise AssertionError("D03 PostgreSQL service schema migration was not applied")
+        self.scope = Scope("GROUP-001", company_id="CO-001", business_id="BUS-001")
+        self.repo = PostgreSQLResearchRepository(self.db)
+        self.audit = _Audit()
+        self.service = ResearchIntelligenceApplicationService(
+            context_verifier=_Context(), authorizer=_Authorizer(), source_policy_verifier=_SourcePolicy(),
+            evidence_capture_verifier=_Capture(), document_storage_verifier=_DocumentStorage(),
+            qualified_reviewer=_Qualified(), finding_verifier=_FindingVerifier(),
+            report_verifier=_ReportVerifier(), approval_verifier=_Approval(),
+            repository=self.repo, audit_sink=self.audit, transaction_context=lambda: self.db,
+            permission_refs={key: "p." + key for key in (
+                "source.create", "source.review", "source.approve", "project.create", "project.activate",
+                "evidence.capture", "evidence.verify", "finding.create", "finding.review",
+                "report.create", "report.review", "report.approve", "research.read")},
+            clock=lambda: "2026-11-28T15:00:00Z",
+        )
+
+    def tearDown(self):
+        self.db.close()
+        with psycopg.connect(_POSTGRES_DSN) as admin:
+            admin.execute(f'DROP SCHEMA IF EXISTS "{self.schema}" CASCADE')

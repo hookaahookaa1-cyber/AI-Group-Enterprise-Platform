@@ -2380,3 +2380,14 @@ Latest verified code baseline remains PR #1932 merge `560e4418d048f5dcf3562367fa
 2. Add partial-input and later-completion coverage across distinct modules without inventing values; verify only affected outputs advance and latest report open items refresh while history remains immutable.
 3. Review source freshness/expiry and provenance continuity across reassessment/report. Preserve explicit REVIEW_REQUIRED/INCOMPLETE states and do not turn synthetic readiness into commercial or regulatory approval.
 4. Continue production boundary work separately: Foundation production identity/policy activation, authoritative evidence/object storage and restore evidence, D03/EC-08 typed audit and witness acceptance, and gated production runtime remain open.
+
+
+## 72. Operational evidence freshness gate and expiry-boundary resumption — PRs #2079/#2080 (MERGED)
+
+- PR #2079 merged as `28c084653234ce7159ab149898ed369041ba3ab2`. It adds `STALE_INPUTS`, detects explicit STALE appraisal and elapsed `valid_until`, persists stale keys compatibly, exposes them in API/report and refreshes latest report open items.
+- PR #2080 merged as `f615ab32e5fb945102cfd71f7c8d6ca6eaf0506d`. It closes a time-boundary idempotency gap: module fingerprints include the derived expired/not-expired state for selected-module inputs. Advancing assessment time before expiry still reuses the prior version; crossing expiry creates one new immutable version and changes only the affected module; later post-expiry retries reuse that new version.
+- PR #2080 regression test asserts a cargo-quantity validity boundary: version 1 remains reusable before expiry; at expiry version 2 is created with SHIPPING_FEASIBILITY=`STALE_INPUTS`, while LANDED_COST is carried forward unchanged; a later retry reuses version 2.
+- Exact-head checks for PR #2080 all passed: TIA PostgreSQL Persistence Conformance, TIA Operational Acceptance, Final Enterprise Batch Acceptance, DB2-L AST Census, W1 D05 AST Audit Producer Census and Project Activity Ledger.
+- Expiry fingerprinting is scoped to keys required by selected modules; unselected module inputs do not force freshness timestamp parsing or affect selected-module idempotency.
+- Boundary: `valid_until` and STALE appraisal are local declared metadata. No authoritative source refresh, independent freshness verification, external data retrieval, tariff/tax/freight/insurance calculation or regulatory decision is provided.
+- Next integrated work: complete composed seven-module independent-selection/partial-completion acceptance, confirm module-local execution boundaries and latest report open-item recomputation. Keep production Foundation/D03/evidence/witness and release gates open; PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`.

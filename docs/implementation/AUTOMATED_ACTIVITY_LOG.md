@@ -17509,3 +17509,14 @@
 - `6b685a2196c5` test(tia): exercise audit rollback with real Foundation PostgreSQL
 
 <!-- activity-event:push:6b685a2196c5a4cdf7487282c2e59d3b477928cf -->
+
+## 2026-12-24T15:51:28.091Z — PR #2073 synchronize: test(tia): prove atomic rollback on Foundation audit failure
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 6b685a2196c5a4cdf7487282c2e59d3b477928cf
+- Base: main
+- Merged: false
+- Merge commit: ce00c7345840d9c3e7a0c8a3a335fb081247d5e6
+
+<!-- activity-event:pull_request:synchronize:6030168155:6b685a2196c5a4cdf7487282c2e59d3b477928cf -->

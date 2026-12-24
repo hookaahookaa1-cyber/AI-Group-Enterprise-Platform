@@ -154,6 +154,59 @@ class OperationalAssessmentOrchestrationTests(unittest.TestCase):
         )
 
 
+    def test_upstream_landed_cost_change_invalidates_profitability_but_not_shipping(self):
+        request = replace(
+            make_request(),
+            request_id="REQ-OPS-DEPENDENCY-001",
+            selected_operational_modules=(
+                OperationalModule.SHIPPING_FEASIBILITY,
+                OperationalModule.LANDED_COST,
+                OperationalModule.PROFITABILITY,
+            ),
+        )
+        self.requests.create(request)
+        inputs = input_set() + (
+            OperationalInput("landed_cost_analysis_ref", "LC-ANALYSIS-001"),
+            OperationalInput("selling_price", "1800"),
+            OperationalInput("selling_currency", "USD"),
+            OperationalInput("selling_fx_rate", "1"),
+            OperationalInput("saleable_quantity", "500"),
+        )
+        first = self.service.assess(
+            request_id=request.request_id, business_id="BUS-TIA",
+            inputs=inputs, assessed_at="2026-12-10T11:00:00Z",
+        )
+
+        changed_offer = tuple(
+            replace(item, value="125") if item.key == "offer_price" else item
+            for item in inputs
+        )
+        second = self.service.assess(
+            request_id=request.request_id, business_id="BUS-TIA",
+            inputs=changed_offer, assessed_at="2026-12-10T12:00:00Z",
+        )
+        self.assertEqual(
+            second.changed_modules,
+            (OperationalModule.LANDED_COST, OperationalModule.PROFITABILITY),
+        )
+        first_results = {item.module: item for item in first.record.results}
+        second_results = {item.module: item for item in second.record.results}
+        self.assertEqual(
+            second_results[OperationalModule.SHIPPING_FEASIBILITY],
+            first_results[OperationalModule.SHIPPING_FEASIBILITY],
+        )
+
+        changed_selling_price = tuple(
+            replace(item, value="1900") if item.key == "selling_price" else item
+            for item in changed_offer
+        )
+        third = self.service.assess(
+            request_id=request.request_id, business_id="BUS-TIA",
+            inputs=changed_selling_price, assessed_at="2026-12-10T13:00:00Z",
+        )
+        self.assertEqual(third.changed_modules, (OperationalModule.PROFITABILITY,))
+        self.assertEqual(third.record.version, 3)
+
     def test_concurrent_identical_assessment_reuses_the_winning_version(self):
         racing = RacingAssessmentRepository(self.repository)
         service = OperationalAssessmentService(requests=self.requests, assessments=racing)

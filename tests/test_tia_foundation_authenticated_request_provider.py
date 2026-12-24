@@ -125,7 +125,7 @@ class FoundationAuthenticatedRequestProviderTests(unittest.TestCase):
     def test_provider_composes_with_foundation_guard_and_fails_before_detail_reads(self):
         context = _request().context
 
-        class FoundationApplication:
+        class _FakeFoundationApplication:
             def __init__(self):
                 self.credentials = []
                 self.scope_checks = []
@@ -170,7 +170,7 @@ class FoundationAuthenticatedRequestProviderTests(unittest.TestCase):
             def build_task(self, *_args):
                 raise AssertionError("task built before Foundation authorization")
 
-        app = FoundationApplication()
+        app = _FakeFoundationApplication()
         guard = RequestAuthenticationGuard(app)
         source = _CredentialSource("opaque-current-request-credential")
         provider = FoundationAuthenticatedRequestProvider(

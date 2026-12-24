@@ -324,10 +324,14 @@ def test_service():
         # permission check through the injected Foundation authorizer port.
         # This is a new source-side authorization call in the existing D03
         # application service; it does not add a new caller file or target class.
+        # 211 -> 212: PR #2072 adds one authenticated TIA API integration
+        # fixture that constructs the real FoundationApplication over the
+        # PostgreSQL workforce/identity stores. This is a reference-side
+        # constructor candidate only; no source-side authorization path changes.
         # These are test/reference candidates only. No automatic baseline
         # increments are permitted; each future delta must be inspected.
         self.assertEqual(
-            report["require_scope_constructor_call_candidate_count"], 211,
+            report["require_scope_constructor_call_candidate_count"], 212,
             report["require_scope_constructor_call_candidates"],
         )
         self.assertEqual(report["require_scope_classes_with_source_constructor_candidates"], [

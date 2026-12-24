@@ -164,6 +164,7 @@ class PostgreSQLResearchRepositoryTests(unittest.TestCase):
         )
 
     def test_coverage_assertion_requires_exact_approved_source_and_verified_evidence(self):
+        self.repository.create("source", self.source)
         reviewed = replace(
             self.source, status=ResearchStatus.REVIEWED,
             reviewed_by="EMP-REVIEWER", reviewed_at="2026-12-24T10:30:00Z",

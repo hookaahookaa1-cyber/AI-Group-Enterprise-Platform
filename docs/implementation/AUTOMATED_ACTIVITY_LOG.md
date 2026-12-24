@@ -15616,3 +15616,14 @@
 - `b22636d8009d` test(tia): prove authenticated Intake host enqueue on PostgreSQL (#2051)
 
 <!-- activity-event:push:b22636d8009df356f2db653b9ded11cc03f00fb7 -->
+
+## 2026-12-24T13:16:58.907Z — PR #2050 closed: docs(tia): record authenticated Intake task factory
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: e44425cf5360dc7bad68dd7a8ee9af7fd8ec9e31
+- Base: main
+- Merged: true
+- Merge commit: e611611c519356c35e4c8264fe0b4bbabed06197
+
+<!-- activity-event:pull_request:closed:6019748941:e44425cf5360dc7bad68dd7a8ee9af7fd8ec9e31 -->

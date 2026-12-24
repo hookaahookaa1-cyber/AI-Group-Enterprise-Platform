@@ -14100,3 +14100,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:51506946727:1:success -->
+
+## 2026-12-24T04:13:19.496Z — Push to refs/heads/tia/d03-foundation-evidence-readback: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `e8a09641bf75` feat(d03): read verified evidence bytes from foundation scoped store
+
+<!-- activity-event:push:e8a09641bf752288ac41675eb5caa16e30a7ce7c -->

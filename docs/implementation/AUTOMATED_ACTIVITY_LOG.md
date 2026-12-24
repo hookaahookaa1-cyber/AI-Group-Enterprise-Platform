@@ -16595,3 +16595,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:6029566839:265ae8ce613baa5b59044ebcb21d892e518c009c -->
+
+## 2026-12-24T14:50:25.322Z — Push to refs/heads/tia/foundation-filesystem-evidence-restart-conformance: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `d65d4f0f86c0` fix(test): close filesystem evidence store restart fixture
+
+<!-- activity-event:push:d65d4f0f86c0a8b4a5cd18498ed741e5b9eab893 -->

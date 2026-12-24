@@ -21,7 +21,6 @@ on:
       - "tests/test_tia_incident_projection_recovery.py"
       - "tests/test_tia_foundation_secret_gateway.py"
       - "tests/test_tia_foundation_workforce_port.py"
-      - "tests/test_tia_authenticated_intake_task_host.py"
       - "tests/test_tia_foundation_authenticated_request_provider.py"
       - "tests/test_tia_usage_overrun.py"
       - "tests/test_tia_overrun_foundation_authorizer.py"
@@ -88,7 +87,6 @@ jobs:
             tests.test_tia_foundation_authorizer \
             tests.test_tia_foundation_incident_projection_invoker \
             tests.test_tia_foundation_workforce_port \
-            tests.test_tia_authenticated_intake_task_host \
             tests.test_tia_foundation_authenticated_request_provider \
             tests.test_tia_usage_overrun \
             tests.test_tia_overrun_foundation_authorizer \

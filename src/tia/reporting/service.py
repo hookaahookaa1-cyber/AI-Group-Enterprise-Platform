@@ -223,6 +223,7 @@ class TIAReportService:
                 operational_lines.append(
                     f"  - {result.module.value}: {result.status.value}; "
                     f"missing inputs: {', '.join(result.missing_inputs) or 'none'}; "
+                    f"stale inputs: {', '.join(result.stale_inputs) or 'none'}; "
                     f"qualified review required: {'yes' if result.qualified_review_required else 'no'}"
                 )
                 operational_lines.extend(f"    - Limitation: {item}" for item in result.limitations)
@@ -281,6 +282,8 @@ class TIAReportService:
             for result in latest_operational.results:
                 if result.status == OperationalAnalysisStatus.INCOMPLETE:
                     open_items.append(f"Operational module {result.module.value} is incomplete; missing: " + ", ".join(result.missing_inputs))
+                elif result.status == OperationalAnalysisStatus.STALE_INPUTS:
+                    open_items.append(f"Operational module {result.module.value} has stale inputs; refresh: " + ", ".join(result.stale_inputs))
                 elif result.status == OperationalAnalysisStatus.REVIEW_REQUIRED:
                     open_items.append(f"Operational module {result.module.value} is ready for qualified review; no legal/customs/tax clearance is implied.")
         unique_open_items = tuple(dict.fromkeys(value for value in open_items if value.strip()))

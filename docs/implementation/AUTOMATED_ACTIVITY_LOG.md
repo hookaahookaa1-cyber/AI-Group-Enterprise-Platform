@@ -16324,3 +16324,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:51598228474:1:success -->
+
+## 2026-12-24T13:55:41.384Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `40689baaa4ae` test(tia): keep negative provenance assertions inside live transaction (#2062)
+
+<!-- activity-event:push:40689baaa4ae4052ff804cffaa993e908e1938e4 -->

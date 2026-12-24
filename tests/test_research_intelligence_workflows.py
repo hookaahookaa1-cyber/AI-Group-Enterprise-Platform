@@ -499,7 +499,7 @@ class PostgreSQLResearchIntelligenceAcceptanceTests(ResearchIntelligenceAcceptan
             evidence_capture_verifier=_Capture(), document_storage_verifier=_DocumentStorage(),
             qualified_reviewer=_Qualified(), finding_verifier=_FindingVerifier(),
             report_verifier=_ReportVerifier(), approval_verifier=_Approval(),
-            repository=self.repo, audit_sink=self.audit, transaction_context=lambda: self.db,
+            repository=self.repo, audit_sink=self.audit, transaction_context=lambda: self.db.transaction(),
             permission_refs={key: "p." + key for key in (
                 "source.create", "source.review", "source.approve", "project.create", "project.activate",
                 "evidence.capture", "evidence.verify", "finding.create", "finding.review",

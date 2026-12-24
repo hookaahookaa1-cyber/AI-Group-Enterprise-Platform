@@ -295,6 +295,68 @@ class TIAReportServiceTests(unittest.TestCase):
         verification_section = next(section for section in report.sections if section.heading == "4. Verification Checks")
         self.assertIn("production_capacity: unverified", verification_section.body)
 
+    def test_latest_operational_report_surfaces_expired_input_as_open_item(self):
+        from dataclasses import replace
+        from tia.analysis.operational import OperationalAnalysisEngine, OperationalInput
+        from tia.analysis.operational_records import OperationalAssessmentRecord
+        from tia.analysis.operational_repository import SQLiteOperationalAssessmentRepository
+        from tia.requests import OperationalModule
+
+        request = replace(
+            self.request,
+            request_id="REQ-REPORT-STALE",
+            selected_operational_modules=(OperationalModule.SHIPPING_FEASIBILITY,),
+        )
+        self.requests.create(request)
+        inputs = (
+            OperationalInput("origin_port", "Callao"),
+            OperationalInput("destination_port", "Shenzhen"),
+            OperationalInput("cargo_description", "Crude fish oil"),
+            OperationalInput("cargo_quantity", "500 MT", valid_until="2026-12-23T23:59:59Z"),
+            OperationalInput("ready_date", "2027-01-15"),
+            OperationalInput("transport_mode", "ocean"),
+        )
+        assessed_at = "2026-12-24T00:00:00Z"
+        assessment = OperationalAnalysisEngine.assess(
+            request, inputs, assessed_at=assessed_at,
+        )
+        operational_repository = SQLiteOperationalAssessmentRepository(self.connection)
+        operational_repository.add(OperationalAssessmentRecord(
+            assessment_id="OPS-REPORT-STALE",
+            request_id=request.request_id,
+            scope=request.scope,
+            version=1,
+            assessed_at=assessed_at,
+            inputs=inputs,
+            results=assessment.results,
+            module_fingerprints=tuple((module.value, "fp-" + module.value) for module in OperationalModule),
+            input_fingerprint="fp-stale-report",
+        ))
+        service = TIAReportService(
+            requests=self.requests,
+            discovery=self.discovery,
+            counterparties=self.counterparties,
+            evidence=self.evidence,
+            verifications=self.verifications,
+            offers=self.offers,
+            analyses=self.analyses,
+            risk_reviews=self.risk_records,
+            rfqs=self.rfqs,
+            reports=self.reports,
+            operational_assessments=operational_repository,
+        )
+        report = service.generate(
+            request_id=request.request_id,
+            business_id="BUS-TIA",
+            generated_by="EMP-001",
+            generated_at="2026-12-24T00:05:00Z",
+        )
+        self.assertIn(
+            "Operational module shipping_feasibility has stale inputs; refresh: cargo_quantity",
+            report.open_items,
+        )
+        self.assertIn("stale inputs: cargo_quantity", report.markdown)
+
     def test_report_round_trip_and_business_scope(self):
         report = self.service.generate(
             request_id=self.request.request_id,

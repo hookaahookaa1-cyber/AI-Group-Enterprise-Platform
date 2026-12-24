@@ -85,6 +85,33 @@ class OperationalAssessmentConformanceMixin:
         restored = load_operational_assessment(json.dumps(payload))
         self.assertEqual(restored, original)
 
+    def test_stale_input_status_round_trips_through_json_codec(self):
+        from tia.analysis.operational import OperationalAnalysisStatus
+        from tia.analysis.operational_codec import dump_operational_assessment, load_operational_assessment
+
+        original = record()
+        results = tuple(
+            replace(
+                item,
+                status=OperationalAnalysisStatus.STALE_INPUTS,
+                stale_inputs=("cargo_quantity",),
+            ) if item.module is OperationalModule.SHIPPING_FEASIBILITY else item
+            for item in original.results
+        )
+        stale_record = replace(original, results=results)
+        restored = load_operational_assessment(dump_operational_assessment(stale_record))
+        self.assertEqual(restored, stale_record)
+
+    def test_legacy_result_json_without_stale_inputs_remains_readable(self):
+        from tia.analysis.operational_codec import dump_operational_assessment, load_operational_assessment
+
+        original = record()
+        payload = json.loads(dump_operational_assessment(original))
+        for result in payload["results"]:
+            result.pop("stale_inputs", None)
+        restored = load_operational_assessment(json.dumps(payload))
+        self.assertEqual(restored, original)
+
     def test_repository_port_round_trip_preserves_all_inputs_results_and_fingerprints(self):
         item = record()
         self.repository.add(item)

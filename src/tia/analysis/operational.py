@@ -7,6 +7,7 @@ shipping schedules, and it does not make legal/tax determinations.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import datetime
 from enum import Enum
 
 from tia.requests.models import OperationalModule, TradeRequest
@@ -15,6 +16,7 @@ from tia.requests.models import OperationalModule, TradeRequest
 class OperationalAnalysisStatus(str, Enum):
     NOT_SELECTED = "not_selected"
     INCOMPLETE = "incomplete"
+    STALE_INPUTS = "stale_inputs"
     READY_FOR_ANALYST = "ready_for_analyst"
     REVIEW_REQUIRED = "review_required"
 
@@ -107,6 +109,7 @@ class OperationalAnalysisResult:
     required_inputs: tuple[str, ...]
     supplied_inputs: tuple[str, ...]
     missing_inputs: tuple[str, ...]
+    stale_inputs: tuple[str, ...]
     qualified_review_required: bool
     limitations: tuple[str, ...]
 
@@ -224,10 +227,33 @@ class OperationalAnalysisEngine:
             present = tuple(sorted(supplied.intersection(required)))
             missing = tuple(key for key in required if key not in supplied)
             selected = module in request.selected_operational_modules
+            stale: list[str] = []
+            if selected:
+                by_key = {item.key: item for item in inputs}
+                for key in required:
+                    item = by_key.get(key)
+                    if item is None:
+                        continue
+                    if item.verification_state is OperationalInputVerificationState.STALE:
+                        stale.append(key)
+                        continue
+                    if item.valid_until is not None:
+                        try:
+                            assessed = datetime.fromisoformat(assessed_at.replace("Z", "+00:00"))
+                            expiry = datetime.fromisoformat(item.valid_until.replace("Z", "+00:00"))
+                        except ValueError as exc:
+                            raise ValueError("assessed_at must be ISO-8601 when an input has valid_until") from exc
+                        if assessed.tzinfo is None or assessed.utcoffset() is None:
+                            raise ValueError("assessed_at must include an explicit UTC offset when valid_until is supplied")
+                        if expiry <= assessed:
+                            stale.append(key)
+            stale_inputs = tuple(stale)
             if not selected:
                 status = OperationalAnalysisStatus.NOT_SELECTED
             elif missing:
                 status = OperationalAnalysisStatus.INCOMPLETE
+            elif stale_inputs:
+                status = OperationalAnalysisStatus.STALE_INPUTS
             elif module in cls._QUALIFIED_REVIEW_MODULES:
                 status = OperationalAnalysisStatus.REVIEW_REQUIRED
             else:
@@ -238,6 +264,7 @@ class OperationalAnalysisEngine:
                 required_inputs=required,
                 supplied_inputs=present,
                 missing_inputs=missing if selected else (),
+                stale_inputs=stale_inputs if selected else (),
                 qualified_review_required=module in cls._QUALIFIED_REVIEW_MODULES,
                 limitations=cls._LIMITATIONS[module],
             ))

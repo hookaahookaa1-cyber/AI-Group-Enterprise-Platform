@@ -311,6 +311,8 @@ class TIARequestToReportPostgreSQLVerticalSliceTests(unittest.TestCase):
             self.assertIn("shipping_feasibility: ready_for_analyst", report["markdown"])
             self.assertIn("tax: review_required", report["markdown"])
             self.assertNotIn("tax: incomplete", report["markdown"])
+            self.assertNotIn("Operational module tax is incomplete", report["markdown"])
+            self.assertIn("Operational module tax is ready for qualified review", report["markdown"])
             self.assertIn("EVD-PG-REAL-FOUNDATION", report["markdown"])
             self.assertIn(f"Assessment {assessment['assessment_id']} v1", report["markdown"])
             self.assertIn(f"Assessment {changed_assessment['assessment_id']} v2", report["markdown"])

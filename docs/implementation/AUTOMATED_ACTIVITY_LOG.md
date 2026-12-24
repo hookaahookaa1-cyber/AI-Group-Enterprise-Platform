@@ -16954,3 +16954,11 @@
 - `09d3a8a79fa0` test(tia): verify authenticated API preserves operational source appraisal
 
 <!-- activity-event:push:09d3a8a79fa08427a5a4dc9f3f38b03950b8fa9e -->
+
+## 2026-12-24T15:01:15.304Z — Push to refs/heads/tia/operational-input-provenance-and-reporting: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `5cb07265eaf0` docs(tia): record operational input appraisal contract
+
+<!-- activity-event:push:5cb07265eaf0727c4532991a4cab86bdf0612979 -->

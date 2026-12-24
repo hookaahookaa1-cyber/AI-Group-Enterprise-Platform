@@ -14772,3 +14772,11 @@
 - `d9f89b959f17` test(tia): cover Foundation authenticated request provider
 
 <!-- activity-event:push:d9f89b959f1790eec89e07f60faf06e6fe2df141 -->
+
+## 2026-12-24T04:31:36.632Z — Push to refs/heads/tia/foundation-authenticated-request-provider: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a09ddcd9557e` test(tia): reject broad permission overrides on intake host
+
+<!-- activity-event:push:a09ddcd9557e4ea76a9e4de1d91d7b1689a3e0f3 -->

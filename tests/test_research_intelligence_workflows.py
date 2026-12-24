@@ -10,8 +10,9 @@ except ImportError:  # pragma: no cover
 import hashlib
 import unittest
 from decimal import Decimal
-from group_foundation.models import Scope, Business, EvidenceRecord, EvidenceStatus
-from group_foundation.evidence import InMemoryEvidenceContentStore
+from group_foundation.models import Scope, Business, Company, Employee, EvidenceRecord, EvidenceStatus, Group
+from group_foundation.evidence import EvidenceRegistryService, InMemoryEvidenceContentStore
+from group_foundation.postgres_workforce_repository import PostgreSQLFoundationWorkforceRepository
 from group_foundation.trusted_identity import TrustedPrincipal,TrustedRequestContext
 from group_operating_systems.research.models import (
     ResearchSource,ResearchProject,ResearchEvidence,ResearchFinding,ResearchReport,
@@ -173,7 +174,7 @@ class ResearchIntelligenceAcceptanceTests(unittest.TestCase):
 
     def tearDown(self): self.db.close()
 
-    def prepare_report(self):
+    def prepare_report(self, *, evidence_document_ref="object://verified/evidence/001"):
         source=ResearchSource("SRC-001",self.scope,"Official trade registry",
             ResearchSourceType.OFFICIAL_REGISTRY,ResearchTrustTier.TIER_1,
             "https://registry.example.invalid","Public company registry research",
@@ -193,7 +194,7 @@ class ResearchIntelligenceAcceptanceTests(unittest.TestCase):
         evidence=ResearchEvidence("EVD-001","PROJ-001","SRC-001",self.scope,
             "https://registry.example.invalid/entity/001","Official registry",
             "Published company record","2026-10-01","2026-11-28T10:00:00Z",
-            "object://verified/evidence/001",hashlib.sha256(self.service.document_storage_verifier.payload).hexdigest(),"registry-2026-10",
+            evidence_document_ref,hashlib.sha256(self.service.document_storage_verifier.payload).hexdigest(),"registry-2026-10",
             "manual_reference_capture","EMP-RESEARCHER")
         self.service.capture_evidence(_actor("EMP-RESEARCHER","p-research"),evidence,correlation_id="r6")
         self.service.verify_evidence(_actor("EMP-REVIEWER","p-reviewer"),"EVD-001",correlation_id="r7")
@@ -585,6 +586,94 @@ class PostgreSQLResearchIntelligenceAcceptanceTests(ResearchIntelligenceAcceptan
         self.assertEqual(receipt.scope, self.scope)
         self.assertEqual(receipt.purpose, "model_processing")
         self.assertEqual(receipt.destination_class, UNPAID_EXTERNAL_MODEL_DESTINATION)
+
+    def test_postgres_d03_service_reads_evidence_from_foundation_postgres_registry(self):
+        foundation_schema = "foundation_d03_e2e_" + uuid4().hex
+        foundation_connection = psycopg.connect(_POSTGRES_DSN)
+        foundation_connection.execute(f'CREATE SCHEMA "{foundation_schema}"')
+        foundation_connection.execute(f'SET search_path TO "{foundation_schema}"')
+        foundation_connection.commit()
+        try:
+            foundation_repository = PostgreSQLFoundationWorkforceRepository(foundation_connection)
+            foundation_connection.autocommit = True
+            with foundation_connection.transaction():
+                foundation_repository.add_group(Group("GROUP-001", "D03 E2E Group"))
+                foundation_repository.add_company(Company(
+                    "CO-001", "GROUP-001", "D03 E2E Company", "active",
+                ))
+                foundation_repository.add_business(Business(
+                    "BUS-001", "GROUP-001", "CO-001", "D03 E2E Business", "active",
+                ))
+                foundation_repository.add_employee(Employee("EMP-RESEARCHER", "D03 Evidence Uploader"))
+
+            content_store = InMemoryEvidenceContentStore()
+            registry = EvidenceRegistryService(foundation_repository, content_store)
+            payload = b"Foundation PostgreSQL registry evidence bytes for D03 read-back"
+            foundation_record = registry.register(
+                evidence_id="FOUNDATION-EVD-D03-PG-001",
+                resource_type="business",
+                resource_id="BUS-001",
+                filename="official-registry-record.pdf",
+                declared_media_type="application/pdf",
+                content=payload,
+                uploaded_by="EMP-RESEARCHER",
+            )
+            verified_record = registry.verify_integrity(
+                foundation_record.evidence_id, actor_id="EMP-RESEARCHER",
+            )
+            foundation_reader = FoundationBusinessEvidenceObjectReader(
+                repository=foundation_repository,
+                content_store=content_store,
+            )
+
+            class D03DocumentStoragePort:
+                verifier_id = foundation_reader.verifier_id
+
+                def __init__(self):
+                    self.payload = payload
+
+                def verify_evidence_object(self, document_ref, *, content_hash, scope):
+                    return foundation_reader.verify_evidence_object(
+                        document_ref, content_hash=content_hash, scope=scope,
+                    )
+
+                def read_evidence_object(self, document_ref, *, scope):
+                    return foundation_reader.read_evidence_object(document_ref, scope=scope)
+
+            self.service.document_storage_verifier = D03DocumentStoragePort()
+            self.prepare_report(evidence_document_ref=verified_record.evidence_ref)
+            self.service.model_processing_transfer_permission_ref = "p.model_processing_transfer"
+            self.service.model_processing_source_authorizer = _ModelProcessingAuthorizer()
+            source = self.repo.get("source", "SRC-001")
+            evidence = self.repo.get("evidence", "EVD-001")
+            receipt = self.service.read_model_processing_evidence_object(
+                _actor("EMP-STRATEGY", "p-strategy"),
+                evidence_id=evidence.evidence_id,
+                evidence_version=evidence.version,
+                source_id=source.source_id,
+                source_version=source.version,
+                project_id=evidence.project_id,
+                scope=self.scope,
+                destination_class=UNPAID_EXTERNAL_MODEL_DESTINATION,
+                correlation_id="d03-foundation-postgres-e2e-1",
+            )
+
+            self.assertEqual(
+                foundation_repository.get_evidence_record_by_ref(verified_record.evidence_ref),
+                verified_record,
+            )
+            self.assertEqual(receipt.evidence_id, evidence.evidence_id)
+            self.assertEqual(receipt.document_ref, verified_record.evidence_ref)
+            self.assertEqual(receipt.content_hash, verified_record.sha256)
+            self.assertEqual(receipt.size_bytes, verified_record.size_bytes)
+            self.assertEqual(receipt.verifier_id, FoundationBusinessEvidenceObjectReader.verifier_id)
+            self.assertEqual(receipt.scope, self.scope)
+        finally:
+            foundation_connection.rollback()
+            foundation_connection.execute("SET search_path TO public")
+            foundation_connection.execute(f'DROP SCHEMA IF EXISTS "{foundation_schema}" CASCADE')
+            foundation_connection.commit()
+            foundation_connection.close()
 
     def tearDown(self):
         self.db.close()

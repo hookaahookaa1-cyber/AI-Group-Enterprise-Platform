@@ -287,20 +287,17 @@ def test_positive_host_journey_enqueues_exact_signal_and_d03_provenance_atomical
             assert request_id == "REQ-POSITIVE-1"
             return task
 
-    composition = object.__new__(PostgreSQLD03TaskProvenanceComposition)
+    class RecordingComposition(PostgreSQLD03TaskProvenanceComposition):
+        __slots__ = ("calls",)
+
+        def enqueue_trusted_intake_task(self, **kwargs):
+            events.append("atomic_enqueue")
+            self.calls.append(kwargs)
+            return True
+
+    composition = object.__new__(RecordingComposition)
     object.__setattr__(composition, "task_store", SimpleNamespace(connection=None))
-
-    def enqueue(**kwargs):
-        events.append("atomic_enqueue")
-        assert kwargs["task"] is task
-        assert kwargs["signal"] is signal
-        assert kwargs["provenance_packet"] is packet
-        assert kwargs["field_mappings"] is mappings
-        assert kwargs["approved_sources"] is approved_sources
-        assert kwargs["issued_at"] == now
-        return True
-
-    object.__setattr__(composition, "enqueue_trusted_intake_task", enqueue)
+    object.__setattr__(composition, "calls", [])
 
     scope_reader = _ScopeReader(scope)
     host = AuthenticatedIntakeTaskHost(
@@ -321,6 +318,14 @@ def test_positive_host_journey_enqueues_exact_signal_and_d03_provenance_atomical
     ))
 
     assert result is True
+    assert len(composition.calls) == 1
+    enqueued = composition.calls[0]
+    assert enqueued["task"] is task
+    assert enqueued["signal"] is signal
+    assert enqueued["provenance_packet"] is packet
+    assert enqueued["field_mappings"] is mappings
+    assert enqueued["approved_sources"] is approved_sources
+    assert enqueued["issued_at"] == now
     assert events == [
         "foundation_authorized",
         "signal_loaded",

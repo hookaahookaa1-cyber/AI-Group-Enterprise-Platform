@@ -493,6 +493,106 @@ class TIARequestToReportPostgreSQLVerticalSliceTests(unittest.TestCase):
             composition.api_app.dependency_overrides.clear()
             self.connection.rollback()
 
+    def test_single_selected_module_partial_completion_and_report_refresh(self):
+        app = self.composition.tia_application
+        scope = Scope(
+            "GRP-PG-SELECTED-ONLY", "CO-PG-SELECTED-ONLY", "BUS-PG-SELECTED-ONLY",
+        )
+        request = TradeRequest(
+            request_id="REQ-PG-SELECTED-ONLY-" + uuid4().hex[:8],
+            scope=scope,
+            title="Single-module operational readiness",
+            buyer_mode=BuyerMode.BUYER_FIRST,
+            product=ProductRequirements("Crude Fish Oil"),
+            target_countries=(),
+            selected_operational_modules=(OperationalModule.SHIPPING_FEASIBILITY,),
+            created_by="TEST-OWNER",
+            created_at="2026-12-24T10:00:00Z",
+        )
+        self.composition.repositories["trade_requests"].create(request)
+
+        partial_inputs = (
+            OperationalInput("origin_port", "Callao"),
+            OperationalInput("cargo_quantity", "500 MT"),
+        )
+        first = app.operational_assessment.assess(
+            request_id=request.request_id,
+            business_id=scope.business_id,
+            inputs=partial_inputs,
+            assessed_at="2026-12-24T10:10:00Z",
+        )
+        self.assertEqual(first.record.version, 1)
+        statuses = {item.module: item.status for item in first.record.results}
+        self.assertEqual(
+            statuses[OperationalModule.SHIPPING_FEASIBILITY],
+            OperationalAnalysisStatus.INCOMPLETE,
+        )
+        self.assertEqual(
+            {module for module, status in statuses.items()
+             if status is OperationalAnalysisStatus.NOT_SELECTED},
+            set(OperationalModule) - {OperationalModule.SHIPPING_FEASIBILITY},
+        )
+        first_report = app.reporting.generate(
+            request_id=request.request_id,
+            business_id=scope.business_id,
+            generated_by="TEST-OWNER",
+            generated_at="2026-12-24T10:11:00Z",
+        )
+        self.assertTrue(any(
+            "shipping_feasibility is incomplete" in item
+            for item in first_report.open_items
+        ))
+
+        completed_inputs = (
+            *partial_inputs,
+            OperationalInput("destination_port", "Shanghai"),
+            OperationalInput("cargo_description", "Crude fish oil"),
+            OperationalInput("ready_date", "2027-01-15"),
+            OperationalInput("transport_mode", "ocean"),
+        )
+        second = app.operational_assessment.assess(
+            request_id=request.request_id,
+            business_id=scope.business_id,
+            inputs=completed_inputs,
+            assessed_at="2026-12-24T10:20:00Z",
+        )
+        self.assertEqual(second.record.version, 2)
+        self.assertEqual(
+            second.changed_modules,
+            (OperationalModule.SHIPPING_FEASIBILITY,),
+        )
+        second_statuses = {item.module: item.status for item in second.record.results}
+        self.assertEqual(
+            second_statuses[OperationalModule.SHIPPING_FEASIBILITY],
+            OperationalAnalysisStatus.READY_FOR_ANALYST,
+        )
+        self.assertTrue(all(
+            second_statuses[module] is OperationalAnalysisStatus.NOT_SELECTED
+            for module in set(OperationalModule) - {OperationalModule.SHIPPING_FEASIBILITY}
+        ))
+
+        latest_report = app.reporting.generate(
+            request_id=request.request_id,
+            business_id=scope.business_id,
+            generated_by="TEST-OWNER",
+            generated_at="2026-12-24T10:21:00Z",
+        )
+        self.assertFalse(any(
+            "shipping_feasibility is incomplete" in item
+            for item in latest_report.open_items
+        ))
+        self.assertIn("shipping_feasibility: incomplete", latest_report.markdown)
+        self.assertIn("shipping_feasibility: ready_for_analyst", latest_report.markdown)
+        self.assertIn(f"Assessment {first.record.assessment_id} v1", latest_report.markdown)
+        self.assertIn(f"Assessment {second.record.assessment_id} v2", latest_report.markdown)
+        self.connection.commit()
+        stored = self.composition.repositories["operational_assessments"].list_for_request(
+            request.request_id, business_id=scope.business_id,
+        )
+        self.assertEqual(tuple(item.version for item in stored), (2, 1))
+        self.assertEqual(stored[0], second.record)
+        self.assertEqual(stored[1], first.record)
+
     def test_request_discovery_evidence_verification_rfq_offer_analysis_risk_report(self):
         app = self.composition.tia_application
         repos = self.composition.repositories

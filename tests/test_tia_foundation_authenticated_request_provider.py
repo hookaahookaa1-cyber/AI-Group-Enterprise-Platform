@@ -207,7 +207,7 @@ class FoundationAuthenticatedRequestProviderTests(unittest.TestCase):
                 return lambda *_args, **_kwargs: None
 
         composition = object.__new__(PostgreSQLD03TaskProvenanceComposition)
-        composition.task_store = SimpleNamespace(connection=None)
+        object.__setattr__(composition, "task_store", SimpleNamespace(connection=None))
         port = EmptyPort()
         with self.assertRaisesRegex(ValueError, "dedicated TIA task-enqueue permission"):
             AuthenticatedIntakeTaskHost(

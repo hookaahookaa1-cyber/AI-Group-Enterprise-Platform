@@ -17965,3 +17965,14 @@
 - `50451797e10c` docs(tia): update checkpoint for TAX-only resumption
 
 <!-- activity-event:push:50451797e10ca6c3e942602d696d2a7ca3d4f21d -->
+
+## 2026-12-24T16:39:12.069Z — PR #2078 opened: docs(tia): record TAX-only PostgreSQL resumption acceptance
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 50451797e10ca6c3e942602d696d2a7ca3d4f21d
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6031447622:50451797e10ca6c3e942602d696d2a7ca3d4f21d -->

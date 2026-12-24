@@ -14883,3 +14883,14 @@
 - `09154753fe25` ci(tia): run pytest-based authenticated intake host tests
 
 <!-- activity-event:push:09154753fe253ff0d61d5b5692e1f50d852a693c -->
+
+## 2026-12-24T04:33:55.773Z — PR #2045 synchronize: feat(tia): bind authenticated Intake host to Foundation request auth
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 09154753fe253ff0d61d5b5692e1f50d852a693c
+- Base: main
+- Merged: false
+- Merge commit: 9fd00086706eb5525332ddaa26cf953b7859b3fd
+
+<!-- activity-event:pull_request:synchronize:6019444228:09154753fe253ff0d61d5b5692e1f50d852a693c -->

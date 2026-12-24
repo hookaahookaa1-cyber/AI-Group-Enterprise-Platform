@@ -2102,10 +2102,14 @@ Latest verified code baseline remains PR #1932 merge `560e4418d048f5dcf3562367fa
 - Exact-head CI for PR #2036 passed all seven checks, including PostgreSQL Conformance and Enterprise Batch Tests.
 - Boundary: this is a tested adapter, not production database selection, live migration, production RLS policy, Foundation identity/permission activation, or D03 object-storage integration.
 
-## D03 PostgreSQL service-level acceptance — PR #2037 (OPEN / VALIDATION IN PROGRESS)
+## D03 PostgreSQL service-level acceptance — PR #2037 (MERGED)
 
-- Added a PostgreSQL-backed execution of the existing nine-scenario D03 Research Intelligence service acceptance suite, using isolated disposable schemas and synthetic fixtures. The initial exact-head PostgreSQL run completed successfully.
-- Extended repository conformance to cover retrieval-grant round trip, exact Business-scope isolation and revocation, plus evidence-bound coverage assertions and source-version filtering.
-- The first expanded run reported 727 passed and one failed test: the coverage test attempted a lifecycle transition before persisting its source fixture. This was a test-fixture defect, not an adapter failure; commit `a170e09fdfbfd1776019b166958ad22a3c007f24` adds the missing source creation before the transition.
-- Re-run of PostgreSQL Conformance and Enterprise Batch Tests is pending for the corrected exact head. Do not merge PR #2037 until every required exact-head check succeeds.
-- No live sources, provider transfer, production database, Foundation permission grant, or runtime activation was used.
+- PR #2037 merged by squash as `f51f7699b719b67786f35927318e354f7b14c595`, from exact validated head `9724aae25f73c52cece252db658af66495f453c1`.
+- Added PostgreSQL-backed execution of all nine existing D03 Research Intelligence service acceptance scenarios using isolated disposable schemas and synthetic fixtures.
+- Extended repository conformance to cover migration read-verification, exact-scope reads, optimistic version conflicts, caller-owned rollback, retrieval-grant round trip and revocation, Business-scope isolation, and evidence-bound coverage assertions.
+- Exact-head checks all succeeded: Enterprise Batch Tests, PostgreSQL Conformance, Census, Project Activity Ledger / Append Event checks.
+- Exact PostgreSQL conformance run: **728 passed in 22.32s**.
+- Two intermediate failures were test-fixture lifecycle defects only; fixtures were corrected to persist the source before transitions and to move evidence through CAPTURED → VERIFIED. No D03 lifecycle rule was weakened.
+- Boundary: all fixtures were synthetic and used a disposable PostgreSQL schema. No live sources, provider transfer, production database, Foundation permission grant, object-storage production service, or runtime activation was used.
+- Next: integrate the real Foundation authenticated request provider and approved permission beneficiary/Business target; bind the D03 evidence-byte reader to an explicitly configured storage adapter; then prove the full Intake → D03 provenance → task+plan enqueue → worker path with positive and pre-provider negative cases.
+- PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`; W0/W1, DB2-L #1358 and TIA Production #455 remain open/gated.

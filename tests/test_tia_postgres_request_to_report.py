@@ -263,6 +263,39 @@ class TIARequestToReportPostgreSQLVerticalSliceTests(unittest.TestCase):
                 next(item for item in assessment["results"] if item["module"] == "tax"),
             )
 
+            # Completing only the TAX module inputs must advance the next
+            # immutable assessment without changing the already assessed shipping output.
+            tax_inputs = [
+                {"key": "transaction_structure", "value": "synthetic cross-trade fixture"},
+                {"key": "legal_entities", "value": "synthetic seller; synthetic buyer"},
+                {"key": "relevant_jurisdictions", "value": "synthetic origin; synthetic destination"},
+                {"key": "title_transfer", "value": "not established in synthetic fixture"},
+                {"key": "tax_base", "value": "1250"},
+                {"key": "tax_base_currency", "value": "USD"},
+                {"key": "official_tax_evidence_ref", "value": "SYNTHETIC-TAX-EVIDENCE"},
+                {"key": "qualified_tax_review_ref", "value": "SYNTHETIC-TAX-REVIEW"},
+            ]
+            tax_completed_payload = {
+                "inputs": [*changed_payload["inputs"], *tax_inputs],
+            }
+            tax_completed = client.post(
+                endpoint, params={"business_id": scope.business_id}, headers=headers,
+                json=tax_completed_payload,
+            )
+            self.assertEqual(tax_completed.status_code, 200, tax_completed.text)
+            tax_assessment = tax_completed.json()
+            self.assertEqual(tax_assessment["version"], 3)
+            self.assertFalse(tax_assessment["reused"])
+            self.assertEqual(tax_assessment["changed_modules"], ["tax"])
+            self.assertEqual(
+                next(item for item in tax_assessment["results"] if item["module"] == "shipping_feasibility"),
+                next(item for item in changed_assessment["results"] if item["module"] == "shipping_feasibility"),
+            )
+            self.assertEqual(
+                next(item for item in tax_assessment["results"] if item["module"] == "tax")["status"],
+                "review_required",
+            )
+
             denied = client.post(
                 endpoint, params={"business_id": "BUS-OTHER"}, headers=headers,
                 json={"inputs": []},
@@ -276,18 +309,24 @@ class TIARequestToReportPostgreSQLVerticalSliceTests(unittest.TestCase):
             self.assertEqual(generated.status_code, 201, generated.text)
             report = generated.json()
             self.assertIn("shipping_feasibility: ready_for_analyst", report["markdown"])
-            self.assertIn("tax: incomplete", report["markdown"])
+            self.assertIn("tax: review_required", report["markdown"])
+            # Historical v1/v2 snapshots intentionally retain their original
+            # incomplete state; only the latest open-items section must be current.
+            latest_open_items = report["markdown"].split("## 10. Open Items & Limitations", 1)[1]
+            self.assertNotIn("Operational module tax is incomplete", latest_open_items)
+            self.assertIn("Operational module tax is ready for qualified review", latest_open_items)
             self.assertIn("EVD-PG-REAL-FOUNDATION", report["markdown"])
             self.assertIn(f"Assessment {assessment['assessment_id']} v1", report["markdown"])
             self.assertIn(f"Assessment {changed_assessment['assessment_id']} v2", report["markdown"])
-            self.assertEqual(report["markdown"].count("Input cargo_quantity"), 2)
+            self.assertIn(f"Assessment {tax_assessment['assessment_id']} v3", report["markdown"])
+            self.assertEqual(report["markdown"].count("Input cargo_quantity"), 3)
 
             self.connection.commit()
             stored_assessment = composition.repositories["operational_assessments"].latest_for_request(
                 request_id, business_id=scope.business_id,
             )
-            self.assertEqual(stored_assessment.assessment_id, changed_assessment["assessment_id"])
-            self.assertEqual(stored_assessment.version, 2)
+            self.assertEqual(stored_assessment.assessment_id, tax_assessment["assessment_id"])
+            self.assertEqual(stored_assessment.version, 3)
             stored_report = composition.repositories["reports"].get_for_business(
                 report["report_id"], business_id=scope.business_id,
             )

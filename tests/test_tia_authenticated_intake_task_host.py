@@ -9,7 +9,7 @@ import pytest
 
 from group_foundation.errors import AccessDeniedError
 from group_foundation.models import Scope
-from tia.agents.contracts import AgentTaskEnvelope
+from tia.agents.authenticated_intake_task_factory import AuthenticatedIntakeAgentTaskFactory
 from tia.agents.model_routing import DataClassification
 from tia.agents.task_payload_intake_planner import IntakeTaskPayloadFieldMapping
 from tia.research_integration.contracts import D03EvidenceStatus, ResearchEvidenceReference, ResearchSourceMetadata
@@ -245,19 +245,19 @@ def test_positive_host_journey_enqueues_exact_signal_and_d03_provenance_atomical
             metadata_version="v1",
         ),
     )
-    task = AgentTaskEnvelope(
-        task_id="TASK-POSITIVE-1",
+    def build_payload(_context, loaded_signal, _request_id):
+        events.append("task_built")
+        return {"product": loaded_signal.title}
+
+    task_factory = AuthenticatedIntakeAgentTaskFactory(
         role_id="tia.agent.discovery",
-        scope=scope,
-        correlation_id="corr-123",
-        request_id="REQ-POSITIVE-1",
         input_contract="DiscoveryProfile",
-        input_payload={"product": "fish oil"},
         expected_output_contract="SourcedCandidateSet",
-        idempotency_key="discovery:REQ-POSITIVE-1:v1",
-        created_at=now,
-        deadline_at=now + timedelta(minutes=10),
+        payload_builder=build_payload,
         requested_capabilities=("approved_source.search",),
+        deadline_ttl=timedelta(minutes=10),
+        clock=lambda: now,
+        correlation_id_factory=lambda: "corr-123",
     )
 
     class AllowFoundation(_Foundation):
@@ -300,14 +300,6 @@ def test_positive_host_journey_enqueues_exact_signal_and_d03_provenance_atomical
             assert sources is approved_sources
             return True
 
-    class PersistedTaskFactory:
-        def build_task(self, trusted_context, loaded_signal, request_id):
-            events.append("task_built")
-            assert trusted_context is context
-            assert loaded_signal is signal
-            assert request_id == "REQ-POSITIVE-1"
-            return task
-
     class RecordingComposition(PostgreSQLD03TaskProvenanceComposition):
         __slots__ = ("calls",)
 
@@ -329,7 +321,7 @@ def test_positive_host_journey_enqueues_exact_signal_and_d03_provenance_atomical
         scope_permission="tia.intake.task.enqueue",
         intake_reader=PersistedIntakeReader(),
         d03_reader=PersistedD03Reader(),
-        task_factory=PersistedTaskFactory(),
+        task_factory=task_factory,
         task_composition=composition,
         clock=lambda: now,
     )
@@ -341,7 +333,10 @@ def test_positive_host_journey_enqueues_exact_signal_and_d03_provenance_atomical
     assert result is True
     assert len(composition.calls) == 1
     enqueued = composition.calls[0]
-    assert enqueued["task"] is task
+    assert enqueued["task"].role_id == "tia.agent.discovery"
+    assert enqueued["task"].input_payload == {"product": signal.title}
+    assert enqueued["task"].scope == scope
+    assert enqueued["task"].request_id == "REQ-POSITIVE-1"
     assert enqueued["signal"] is signal
     assert enqueued["provenance_packet"] is packet
     assert enqueued["field_mappings"] is mappings

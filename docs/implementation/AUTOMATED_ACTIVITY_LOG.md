@@ -18078,3 +18078,14 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:6031490027:d515a1f7c39966c0e6310b59e8a7a86592c2a7b6 -->
+
+## 2026-12-24T16:41:53.821Z — PR #2078 closed: docs(tia): record TAX-only PostgreSQL resumption acceptance
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 50451797e10ca6c3e942602d696d2a7ca3d4f21d
+- Base: main
+- Merged: true
+- Merge commit: 1ac027452d15ee8714c7e31efdb972ae5c24de8b
+
+<!-- activity-event:pull_request:closed:6031447622:50451797e10ca6c3e942602d696d2a7ca3d4f21d -->

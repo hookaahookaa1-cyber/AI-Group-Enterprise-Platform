@@ -973,8 +973,8 @@ class PostgreSQLResearchIntelligenceAcceptanceTests(ResearchIntelligenceAcceptan
                 from group_foundation.request_boundary import AuthenticatedRequest
                 from tia.agents.authenticated_intake_task_factory import AuthenticatedIntakeAgentTaskFactory
                 from tia.agents.authenticated_intake_task_host import (
-                    AuthenticatedIntakeTaskHost, IntakeTaskSubmission,
-                    PostgreSQLAuthenticatedIntakeSignalReader,
+                    AuthenticatedIntakeHostError, AuthenticatedIntakeTaskHost,
+                    IntakeTaskSubmission, PostgreSQLAuthenticatedIntakeSignalReader,
                 )
                 from tia.agents.model_routing import DataClassification
                 from tia.agents.postgres_task_store import PostgreSQLAgentTaskStore
@@ -1069,6 +1069,22 @@ class PostgreSQLResearchIntelligenceAcceptanceTests(ResearchIntelligenceAcceptan
                 submission = IntakeTaskSubmission(
                     signal_id=signal.signal_id,
                     request_id=request_id,
+                )
+                # A lost Foundation object must stop enqueue before any task or
+                # provenance-plan row is committed. Restoring the same immutable
+                # bytes permits a safe retry with the same task identity.
+                content_store.delete_scoped("business:BUS-001", verified_record.storage_key)
+                with self.assertRaises(AuthenticatedIntakeHostError):
+                    host.enqueue(submission)
+                self.assertEqual(
+                    tia_connection.execute(
+                        "SELECT COUNT(*) FROM tia_agent_tasks WHERE task_id=%s",
+                        (task_factory.build_task(context, signal, request_id).task_id,),
+                    ).fetchone()[0],
+                    0,
+                )
+                content_store.put_scoped(
+                    "business:BUS-001", verified_record.storage_key, payload,
                 )
                 self.assertTrue(host.enqueue(submission))
                 self.assertEqual(

@@ -14780,3 +14780,11 @@
 - `a09ddcd9557e` test(tia): reject broad permission overrides on intake host
 
 <!-- activity-event:push:a09ddcd9557e4ea76a9e4de1d91d7b1689a3e0f3 -->
+
+## 2026-12-24T04:31:41.683Z — Push to refs/heads/tia/foundation-authenticated-request-provider: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `050a5bf69c98` ci(tia): run Foundation authenticated intake request tests
+
+<!-- activity-event:push:050a5bf69c985b6f1a73721a8ec6be5f09ed0e2d -->

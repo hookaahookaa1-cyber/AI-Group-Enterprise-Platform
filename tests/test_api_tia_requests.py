@@ -746,18 +746,85 @@ class TIARequestApiTests(unittest.TestCase):
         self.assertFalse(second_body["reused"])
         self.assertEqual(second_body["changed_modules"], ["shipping_feasibility"])
 
+        # Change provenance only: the cargo quantity value is unchanged, but
+        # the new source/evidence appraisal must create a new version for the
+        # module that consumes this input and preserve the earlier snapshots.
+        third_payload = {"inputs": [
+            *second_payload["inputs"][:3],
+            {
+                "key": "cargo_quantity", "value": "750 MT",
+                "source_reference": "SRC-QTY-V3",
+                "origin": "source_stated", "verification_state": "unverified",
+                "source_evidence_ids": ["EVD-QTY-03"],
+                "source_published_at": "2026-12-11T08:00:00Z",
+                "observed_at": "2026-12-11T08:30:00Z",
+                "collected_at": "2026-12-11T08:35:00Z",
+                "confidence_note": "Supplier declaration; independent corroboration remains open.",
+            },
+            *second_payload["inputs"][4:],
+        ]}
+        third = self.client.post(
+            endpoint, params={"business_id": "BUS-TIA"},
+            headers=self.headers, json=third_payload,
+        )
+        self.assertEqual(third.status_code, 200, third.text)
+        third_body = third.json()
+        self.assertEqual(third_body["version"], 3)
+        self.assertFalse(third_body["reused"])
+        self.assertEqual(third_body["changed_modules"], ["shipping_feasibility"])
+        cargo_input = next(item for item in third_body["inputs"] if item["key"] == "cargo_quantity")
+        self.assertEqual(cargo_input["value"], "750 MT")
+        self.assertEqual(cargo_input["origin"], "source_stated")
+        self.assertEqual(cargo_input["source_evidence_ids"], ["EVD-QTY-03"])
+
+        # Complete only the tax module's missing input contract. The shipping
+        # module (including its provenance snapshot) must remain unchanged.
+        fourth_payload = {"inputs": [
+            *third_payload["inputs"],
+            {"key": "transaction_structure", "value": "cross-border sale"},
+            {"key": "legal_entities", "value": "buyer and supplier"},
+            {"key": "relevant_jurisdictions", "value": "Peru; China"},
+            {"key": "title_transfer", "value": "at destination"},
+            {"key": "tax_base", "value": "1250"},
+            {"key": "tax_base_currency", "value": "USD"},
+            {"key": "official_tax_evidence_ref", "value": "EVD-TAX-01"},
+            {"key": "qualified_tax_review_ref", "value": "REVIEW-TAX-01"},
+        ]}
+        fourth = self.client.post(
+            endpoint, params={"business_id": "BUS-TIA"},
+            headers=self.headers, json=fourth_payload,
+        )
+        self.assertEqual(fourth.status_code, 200, fourth.text)
+        fourth_body = fourth.json()
+        self.assertEqual(fourth_body["version"], 4)
+        self.assertFalse(fourth_body["reused"])
+        self.assertEqual(fourth_body["changed_modules"], ["tax"])
+        fourth_statuses = {item["module"]: item["status"] for item in fourth_body["results"]}
+        self.assertEqual(fourth_statuses["shipping_feasibility"], "ready_for_analyst")
+        self.assertEqual(fourth_statuses["tax"], "review_required")
+
         history = self.operational_assessments.list_for_request(
             request_id, business_id="BUS-TIA",
         )
-        self.assertEqual([item.version for item in history], [2, 1])
-        self.assertEqual(history[0].assessment_id, second_body["assessment_id"])
-        self.assertEqual(history[1].assessment_id, first.json()["assessment_id"])
+        self.assertEqual([item.version for item in history], [4, 3, 2, 1])
+        self.assertEqual(history[0].assessment_id, fourth_body["assessment_id"])
+        self.assertEqual(history[1].assessment_id, third_body["assessment_id"])
+        self.assertEqual(history[2].assessment_id, second_body["assessment_id"])
+        self.assertEqual(history[3].assessment_id, first.json()["assessment_id"])
         self.assertEqual(
             next(item.value for item in history[0].inputs if item.key == "cargo_quantity"),
             "750 MT",
         )
         self.assertEqual(
             next(item.value for item in history[1].inputs if item.key == "cargo_quantity"),
+            "750 MT",
+        )
+        self.assertEqual(
+            next(item.value for item in history[2].inputs if item.key == "cargo_quantity"),
+            "750 MT",
+        )
+        self.assertEqual(
+            next(item.value for item in history[3].inputs if item.key == "cargo_quantity"),
             "500 MT",
         )
 
@@ -775,17 +842,30 @@ class TIARequestApiTests(unittest.TestCase):
             f"Assessment {second_body['assessment_id']} v2",
             markdown,
         )
+        self.assertIn(
+            f"Assessment {third_body['assessment_id']} v3",
+            markdown,
+        )
+        self.assertIn(
+            f"Assessment {fourth_body['assessment_id']} v4",
+            markdown,
+        )
+        self.assertIn("tax: review_required", markdown)
+        self.assertNotIn("Operational module tax is incomplete", markdown)
         self.assertIn("SRC-QTY-V1", markdown)
         self.assertIn("SRC-QTY-V2", markdown)
+        self.assertIn("SRC-QTY-V3", markdown)
+        self.assertIn("evidence refs: EVD-QTY-03", markdown)
+        self.assertIn("confidence note: Supplier declaration", markdown)
 
         run_events = [
             event for event in self.foundation.repository.audit_events
             if event.action == "tia.operational_analysis.run"
         ]
-        self.assertEqual(len(run_events), 2)
+        self.assertEqual(len(run_events), 4)
         self.assertEqual(
             {event.resource_id for event in run_events},
-            {first.json()["assessment_id"], second_body["assessment_id"]},
+            {first.json()["assessment_id"], second_body["assessment_id"], third_body["assessment_id"], fourth_body["assessment_id"]},
         )
         self.assertTrue(all(
             event.resource_type == "operational_assessment"

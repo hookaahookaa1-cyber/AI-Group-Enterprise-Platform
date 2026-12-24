@@ -2422,3 +2422,22 @@ Latest verified code baseline remains PR #1932 merge `560e4418d048f5dcf3562367fa
 3. Keep report history immutable and derive latest open items from the latest assessment; preserve historical status/provenance snapshots.
 4. Implement true module-local calculator dispatch when calculators exist; do not mistake global readiness evaluation plus result carry-forward for compute isolation.
 5. Keep Foundation production identity/permissions, authoritative evidence storage/restore, D03 policy verifier, EC-08 typed audit/witness and recovery/production gates open. PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`; no live provider, external transfer, deployment or release is authorized.
+
+
+## 75. Dependency-aware operational analysis invalidation — PR #2084 (MERGED)
+
+- PR #2084 merged to `main` as `3043165561486664dc646f80419a966e83e0cb8e` from exact validated head `36d64867e9ab402890c44c5b92329e243c65b35e`.
+- Adds an explicit conservative dependency graph: selected PROFITABILITY depends on selected LANDED_COST. Dependent fingerprints include upstream fingerprints, with cycle detection.
+- A change to landed-cost inputs/provenance/freshness invalidates LANDED_COST and PROFITABILITY; a selling-price-only change invalidates PROFITABILITY only. SHIPPING_FEASIBILITY remains reusable.
+- The composed PostgreSQL seven-module journey was updated to assert this dependency behavior.
+- Exact-head checks passed: TIA Operational Acceptance, W1 D05 AST Census, TIA DB2-L AST Census, TIA PostgreSQL Persistence Conformance and Final Enterprise Batch Acceptance. Project Activity Ledger initially hit a GitHub 409 followed by transient GitHub HTML/502 response; the failed job was rerun and then passed before merge.
+- Boundary: invalidation metadata/readiness only. No live calculator or module-local execution avoidance is proven; engine still computes readiness globally before carry-forward. Only the landed-cost → profitability edge is declared; no other cross-module edges inferred.
+
+### Next integrated execution
+
+1. Extend the report with a concise latest-state operational summary: each selected module's status, missing/stale inputs, qualified-review requirement, and source/provenance references; preserve full assessment history separately.
+2. Make dependency impact explicit in the report: show that upstream changes can invalidate downstream readiness and identify the declared edge, without implying numeric recalculation.
+3. Ensure open items are derived from the latest assessment only while prior reports/assessments remain immutable historical snapshots.
+4. Add focused report tests for incomplete→completed and stale-input transitions, including removal of obsolete open items from the latest report.
+5. Keep the dependency graph conservative; only add edges when a domain contract explicitly establishes them.
+6. Production Foundation identity/permissions, authoritative evidence storage/restore, D03 policy verifier, EC-08 typed audit/witness and recovery gates remain open; PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`.

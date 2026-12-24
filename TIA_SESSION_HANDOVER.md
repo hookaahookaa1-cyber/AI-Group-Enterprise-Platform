@@ -2461,3 +2461,20 @@ Latest verified code baseline remains PR #1932 merge `560e4418d048f5dcf3562367fa
 3. Verify partial completion and affected-module-only updates remain consistent with dependency-aware invalidation and latest report projection.
 4. Keep the only declared cross-module edge as LANDED_COST → PROFITABILITY until a further dependency is explicitly justified.
 5. Continue to distinguish readiness from numeric analysis, external verification, and qualified clearance. Production gates remain open; PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`.
+
+
+## 77. Latest open-item refresh with immutable report history — PR #2088 (MERGED)
+
+- PR #2088 merged to `main` as `2970d33af77cf5fc97e7b706247e64bdbc9cb6a1` from exact validated head `30cb380e1c410fcd3b1cb74d7e986febb1438d61`.
+- Added a composed reporting-service regression: selected SHIPPING_FEASIBILITY begins INCOMPLETE with missing `cargo_quantity`; supplying that input creates assessment v2, marks only Shipping changed and reaches `READY_FOR_ANALYST`.
+- First report retains the missing-quantity open item and its original generated timestamp. Second report clears that obsolete operational open item. Operational history reads back versions 2 and 1.
+- Exact-head workflows passed: TIA Operational Acceptance (406), TIA DB2-L AST Census (804), Project Activity Ledger (21395), Final Enterprise Batch Acceptance (4901).
+- This is a synthetic readiness/report-history regression. It does not prove carrier confirmation, numeric shipping calculation, module-local expensive calculator dispatch or production readiness.
+
+### Next integrated execution
+
+1. Add a stale-input refresh journey: v1 carries an expired input and stale open item; a later refreshed input creates a new immutable assessment and clears only the latest stale condition.
+2. Verify unrelated selected modules remain carried forward when only the expired input's module changes; verify dependency fan-out where the changed module is an explicit upstream dependency.
+3. Keep prior report snapshots immutable and preserve exact source/verification/provenance snapshots for each assessment version.
+4. Continue with real calculator dispatch only when concrete calculators exist; do not treat readiness status as a calculated result.
+5. Production identity/permissions, D03 authoritative evidence/policy, EC-08 typed audit/witness, restore/failover evidence and runtime activation remain gated; PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`.

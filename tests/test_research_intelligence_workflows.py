@@ -675,6 +675,183 @@ class PostgreSQLResearchIntelligenceAcceptanceTests(ResearchIntelligenceAcceptan
             foundation_connection.commit()
             foundation_connection.close()
 
+    def test_authenticated_tia_d03_reader_uses_real_d03_and_foundation_postgres(self):
+        from tia.agents.postgres_authenticated_d03_intake_reader import (
+            build_postgres_authenticated_d03_task_provenance_reader,
+        )
+        from tia.evidence.models import EvidenceItem, EvidencePolarity
+        from tia.intake.models import (
+            IntakeOriginKind, IntakeSignalKind, IntakeSignalStatus, TIAIntakeSignal,
+        )
+        from tia.research_integration.link_models import ResearchProjectLink
+        from tia.requests.models import BuyerMode, ProductRequirements, TradeRequest
+
+        foundation_schema = "foundation_tia_d03_" + uuid4().hex
+        foundation_connection = psycopg.connect(_POSTGRES_DSN)
+        foundation_connection.execute(f'CREATE SCHEMA "{foundation_schema}"')
+        foundation_connection.execute(f'SET search_path TO "{foundation_schema}"')
+        foundation_connection.commit()
+        try:
+            foundation_repository = PostgreSQLFoundationWorkforceRepository(foundation_connection)
+            foundation_connection.autocommit = True
+            with foundation_connection.transaction():
+                foundation_repository.add_group(Group("GROUP-001", "TIA D03 Group"))
+                foundation_repository.add_company(Company(
+                    "CO-001", "GROUP-001", "TIA D03 Company", "active",
+                ))
+                foundation_repository.add_business(Business(
+                    "BUS-001", "GROUP-001", "CO-001", "TIA D03 Business", "active",
+                ))
+                foundation_repository.add_employee(Employee("EMP-RESEARCHER", "Evidence Uploader"))
+
+            content_store = InMemoryEvidenceContentStore()
+            registry = EvidenceRegistryService(foundation_repository, content_store)
+            payload = b"Foundation PostgreSQL evidence for authenticated TIA D03 provenance"
+            foundation_record = registry.register(
+                evidence_id="FOUNDATION-EVD-TIA-D03-001",
+                resource_type="business",
+                resource_id="BUS-001",
+                filename="official-source.pdf",
+                declared_media_type="application/pdf",
+                content=payload,
+                uploaded_by="EMP-RESEARCHER",
+            )
+            verified_record = registry.verify_integrity(
+                foundation_record.evidence_id, actor_id="EMP-RESEARCHER",
+            )
+            foundation_reader = FoundationBusinessEvidenceObjectReader(
+                repository=foundation_repository, content_store=content_store,
+            )
+
+            class D03DocumentStoragePort:
+                verifier_id = foundation_reader.verifier_id
+
+                def __init__(self):
+                    self.payload = payload
+
+                def verify_evidence_object(self, document_ref, *, content_hash, scope):
+                    return foundation_reader.verify_evidence_object(
+                        document_ref, content_hash=content_hash, scope=scope,
+                    )
+
+                def read_evidence_object(self, document_ref, *, scope):
+                    return foundation_reader.read_evidence_object(document_ref, scope=scope)
+
+            self.service.document_storage_verifier = D03DocumentStoragePort()
+            self.prepare_report(evidence_document_ref=verified_record.evidence_ref)
+            self.service.model_processing_transfer_permission_ref = "p.model_processing_transfer"
+            self.service.model_processing_source_authorizer = _ModelProcessingAuthorizer()
+
+            request_id = "REQ-TIA-D03-PG-001"
+            project = self.repo.get("project", "PROJ-001")
+            request = TradeRequest(
+                request_id=request_id,
+                scope=self.scope,
+                title="Industrial pump sourcing",
+                buyer_mode=BuyerMode.BUYER_FIRST,
+                product=ProductRequirements("Industrial pump"),
+                target_countries=("EG",),
+                created_by="EMP-RESEARCHER",
+                created_at="2026-11-28T10:00:00Z",
+                updated_at="2026-11-28T10:00:00Z",
+            )
+            link = ResearchProjectLink(
+                link_id="LINK-TIA-D03-PG-001",
+                request_id=request_id,
+                request_version=request.version,
+                project_id=project.project_id,
+                project_version=project.version,
+                scope=self.scope,
+                created_by="EMP-RESEARCHER",
+                created_at="2026-11-28T10:10:00Z",
+            )
+            signal = TIAIntakeSignal(
+                signal_id="SIG-TIA-D03-PG-001",
+                scope=self.scope,
+                kind=IntakeSignalKind.CAPABILITY,
+                origin_kind=IntakeOriginKind.PUBLIC_SOURCE,
+                origin_reference="https://registry.example.invalid/entity/001",
+                title="Official registry capability",
+                statement="The source records the entity capability.",
+                captured_by="EMP-RESEARCHER",
+                captured_at="2026-11-28T10:15:00Z",
+                source_evidence_ids=("TIA-EVD-TIA-D03-PG-001",),
+                status=IntakeSignalStatus.RESEARCH,
+            )
+            tia_evidence = EvidenceItem(
+                evidence_id="TIA-EVD-TIA-D03-PG-001",
+                scope=self.scope,
+                subject_type="intake_signal",
+                subject_id=signal.signal_id,
+                claim_key="capability",
+                source_url="https://registry.example.invalid/entity/001",
+                source_name="Official registry",
+                collected_at="2026-11-28T10:15:00Z",
+                observation="Official registry record for the entity.",
+                polarity=EvidencePolarity.SUPPORTS,
+            )
+            connection = object()
+
+            class TradeRequestReader:
+                connection = connection
+
+                def get_for_business(self, selected_request_id, *, business_id):
+                    if selected_request_id != request_id or business_id != self_scope.business_id:
+                        raise AssertionError("request selector must match exact Business")
+                    return request
+
+            class ProjectLinkReader:
+                connection = connection
+
+                def get_for_request(self, *, request_id, request_version, scope):
+                    if (request_id, request_version, scope) != (
+                        link.request_id, link.request_version, link.scope,
+                    ):
+                        raise AssertionError("project link must match exact request version and scope")
+                    return link
+
+            class TIAEvidenceReader:
+                connection = connection
+
+                def get_evidence(self, evidence_id, *, business_id):
+                    if evidence_id != tia_evidence.evidence_id or business_id != self_scope.business_id:
+                        raise AssertionError("TIA evidence selector must match exact Business")
+                    return tia_evidence
+
+            self_scope = self.scope
+            reader = build_postgres_authenticated_d03_task_provenance_reader(
+                trade_requests=TradeRequestReader(),
+                project_links=ProjectLinkReader(),
+                tia_evidence=TIAEvidenceReader(),
+                research_application_service=self.service,
+            )
+            context = _actor("EMP-STRATEGY", "p-strategy")
+            packet = reader.load_provenance_packet(context, signal, request_id)
+            approved_sources = reader.load_current_approved_sources(context, packet)
+            readback_ok = reader.verify_evidence_readback(context, packet, approved_sources)
+
+            self.assertTrue(packet.assembled)
+            self.assertEqual(packet.project_id, project.project_id)
+            self.assertEqual(
+                {item.evidence_id for item in packet.source_links[0].d03_evidence},
+                {"EVD-001"},
+            )
+            self.assertEqual(
+                {item.source_id for item in approved_sources},
+                {"SRC-001"},
+            )
+            self.assertTrue(readback_ok)
+            self.assertEqual(
+                foundation_repository.get_evidence_record_by_ref(verified_record.evidence_ref),
+                verified_record,
+            )
+        finally:
+            foundation_connection.rollback()
+            foundation_connection.execute("SET search_path TO public")
+            foundation_connection.execute(f'DROP SCHEMA IF EXISTS "{foundation_schema}" CASCADE')
+            foundation_connection.commit()
+            foundation_connection.close()
+
     def tearDown(self):
         self.db.close()
         with psycopg.connect(_POSTGRES_DSN) as admin:

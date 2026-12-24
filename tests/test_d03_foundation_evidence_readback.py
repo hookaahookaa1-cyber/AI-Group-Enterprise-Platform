@@ -3,11 +3,19 @@ from __future__ import annotations
 
 from dataclasses import replace
 import hashlib
+import os
 import unittest
+from uuid import uuid4
 
-from group_foundation.evidence import InMemoryEvidenceContentStore
+try:
+    import psycopg
+except ImportError:  # pragma: no cover
+    psycopg = None
+
+from group_foundation.evidence import EvidenceRegistryService, InMemoryEvidenceContentStore
+from group_foundation.postgres_workforce_repository import PostgreSQLFoundationWorkforceRepository
 from group_foundation.models import (
-    Business, EvidenceRecord, EvidenceStatus, Scope,
+    Business, Company, Employee, EvidenceRecord, EvidenceStatus, Group, Scope,
 )
 from group_operating_systems.research.foundation_evidence_storage import (
     FoundationBusinessEvidenceObjectReader,
@@ -127,3 +135,77 @@ class FoundationBusinessEvidenceObjectReaderTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+_POSTGRES_DSN = os.environ.get("AI_GROUP_POSTGRES_DSN")
+
+
+@unittest.skipUnless(_POSTGRES_DSN and psycopg, "requires disposable PostgreSQL and AI_GROUP_POSTGRES_DSN")
+class PostgreSQLFoundationEvidenceReadBackIntegrationTests(unittest.TestCase):
+    """Exercise the reader against Foundation's actual PostgreSQL metadata repository."""
+
+    def setUp(self):
+        self.schema = "foundation_evidence_readback_" + uuid4().hex
+        self.connection = psycopg.connect(_POSTGRES_DSN)
+        self.connection.execute(f'CREATE SCHEMA "{self.schema}"')
+        self.connection.execute(f'SET search_path TO "{self.schema}"')
+        self.connection.commit()
+        self.repository = PostgreSQLFoundationWorkforceRepository(self.connection)
+        self.connection.autocommit = True
+        self.content_store = InMemoryEvidenceContentStore()
+        with self.connection.transaction():
+            self.repository.add_group(Group("GRP-READBACK-PG", "Readback Group"))
+            self.repository.add_company(Company(
+                "CO-READBACK-PG", "GRP-READBACK-PG", "Readback Company", "active",
+            ))
+            self.repository.add_business(Business(
+                "BUS-READBACK-PG", "GRP-READBACK-PG", "CO-READBACK-PG",
+                "Readback Business", "active",
+            ))
+            self.repository.add_employee(Employee("EMP-READBACK-PG", "Evidence Uploader"))
+        self.registry = EvidenceRegistryService(self.repository, self.content_store)
+
+    def tearDown(self):
+        self.connection.rollback()
+        self.connection.execute("SET search_path TO public")
+        self.connection.execute(f'DROP SCHEMA IF EXISTS "{self.schema}" CASCADE')
+        self.connection.commit()
+        self.connection.close()
+
+    def test_postgres_foundation_registry_metadata_and_content_read_back(self):
+        payload = b"PostgreSQL Foundation registry evidence bytes"
+        record = self.registry.register(
+            evidence_id="FOUNDATION-EVD-POSTGRES-001",
+            resource_type="business",
+            resource_id="BUS-READBACK-PG",
+            filename="registry-record.pdf",
+            declared_media_type="application/pdf",
+            content=payload,
+            uploaded_by="EMP-READBACK-PG",
+        )
+        verified = self.registry.verify_integrity(
+            record.evidence_id, actor_id="EMP-READBACK-PG",
+        )
+        self.assertEqual(verified.status, EvidenceStatus.INTEGRITY_VERIFIED)
+        self.assertEqual(
+            self.repository.get_evidence_record_by_ref(record.evidence_ref), verified,
+        )
+
+        reader = FoundationBusinessEvidenceObjectReader(
+            repository=self.repository, content_store=self.content_store,
+        )
+        scope = Scope(
+            "GRP-READBACK-PG", company_id="CO-READBACK-PG",
+            business_id="BUS-READBACK-PG",
+        )
+        self.assertTrue(reader.verify_evidence_object(
+            record.evidence_ref, content_hash=record.sha256, scope=scope,
+        ))
+        self.assertEqual(reader.read_evidence_object(record.evidence_ref, scope=scope), payload)
+        wrong_scope = Scope(
+            "GRP-OTHER", company_id="CO-READBACK-PG",
+            business_id="BUS-READBACK-PG",
+        )
+        self.assertFalse(reader.verify_evidence_object(
+            record.evidence_ref, content_hash=record.sha256, scope=wrong_scope,
+        ))

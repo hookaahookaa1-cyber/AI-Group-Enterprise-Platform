@@ -14829,3 +14829,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:51509797586:1:cancelled -->
+
+## 2026-12-24T04:32:43.338Z — PR #2044 closed: docs(tia): record Owner-controlled Intake permission operation
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: fae147959ea8a5d23c8595d586b17db9ffc570f0
+- Base: main
+- Merged: true
+- Merge commit: bcf4e9931028d43f8e47403b601ec11f1d3071cf
+
+<!-- activity-event:pull_request:closed:6019414990:fae147959ea8a5d23c8595d586b17db9ffc570f0 -->

@@ -1551,3 +1551,15 @@ Statuses unchanged: W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 a
 - Next: add actual PostgreSQL Foundation metadata repository composition coverage, evaluate a concrete scoped content store with required encryption/retention properties, then prove authenticated Intake → D03 provenance → task+plan enqueue → worker with pre-provider negative cases.
 - No production database was selected or migrated; no live source retrieval, provider transfer, external model call, Foundation permission activation/grant, or runtime activation occurred.
 - PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`; W0/W1, DB2-L #1358 and TIA Production #455 remain open/gated.
+
+
+## 51. PostgreSQL Foundation evidence metadata integration — PR #2041
+
+- PR #2041 merged as `86f415f4af66bfc436e2926a1e37cb43260063f2` from exact validated head `8bbe854d1d1cceb01d79c95000c6e02256ef7b59`; all five exact-head checks passed.
+- Added a disposable-PostgreSQL integration test using the actual `PostgreSQLFoundationWorkforceRepository` and `EvidenceRegistryService`. It registers Business-scoped evidence, performs Foundation integrity verification, and reads it back through `FoundationBusinessEvidenceObjectReader`.
+- Exact PostgreSQL conformance: **754 passed in 37.95s**.
+- This proves the adapter's integration with Foundation's actual PostgreSQL metadata repository and its exact Business resource lookup. The content store in this test is still `InMemoryEvidenceContentStore`.
+- Remaining: no production object-storage provider, durable cross-process content store, encryption-at-rest, retention enforcement, restore/failover, or live evidence transfer has been proven. Do not label the evidence-storage path production-ready.
+- Next: select/approve a production-capable scoped content store with verified encryption/key custody/retention and test it against this adapter. In parallel, implement the Owner-approved `tia.intake.task.enqueue` permission definition/activation; do not grant it until Foundation identifies the trusted beneficiary principal, role/assignment, and exact Business scope.
+- No provider credentials, external transfer, permission beneficiary grant, production deployment, or runtime activation occurred.
+- PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`; W0/W1, DB2-L #1358 and TIA Production #455 remain open/gated.

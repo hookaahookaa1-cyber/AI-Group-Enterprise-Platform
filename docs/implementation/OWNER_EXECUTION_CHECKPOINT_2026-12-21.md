@@ -1818,3 +1818,12 @@ Statuses unchanged: W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 a
 - Exact-head PR #2080 checks passed: PostgreSQL Persistence Conformance, TIA Operational Acceptance, Final Enterprise Batch Acceptance, DB2-L AST Census, W1 D05 AST Audit Producer Census and Project Activity Ledger.
 - This enforces declared local freshness metadata; it is not an authoritative source verifier or automatic refresh. No live source, external provider, regulatory/commercial calculation or production activation.
 - Next: composed seven-module independent selection and partial completion/later resumption; preserve exact input provenance, immutable history and latest open-item semantics. Keep W0/W1, DB2-L #1358, TIA Production #455 and Group shared engine #521 open/gated; PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`.
+
+
+## PostgreSQL independent selection and partial completion — PR #2081 (MERGED)
+
+- PR #2081 merged as `21e0949e0a2b89b1f1f235ac02ed63db00c71d57`; exact-head PostgreSQL Persistence Conformance, Final Enterprise Batch Acceptance, DB2-L AST Census and Project Activity Ledger passed.
+- Disposable PostgreSQL acceptance selects only SHIPPING_FEASIBILITY. The other six modules stay `NOT_SELECTED`. Partial origin/quantity inputs produce `INCOMPLETE` plus a report open item; later completion of the shipping inputs advances only SHIPPING_FEASIBILITY to `READY_FOR_ANALYST` in immutable version 2.
+- Latest report removes the obsolete shipping-incomplete open item but retains both historical assessment versions/statuses; PostgreSQL read-back returns versions 2 and 1.
+- This is synthetic readiness only, not a live carrier feasibility result or regulatory/commercial approval.
+- Next: inspect authenticated request lifecycle for versioned selection changes; if selection is immutable per request, document the supported path to initiate additional analyses. Continue seven-module partial-completion/report acceptance. Keep W0/W1, DB2-L #1358, TIA Production #455 and Group shared engine #521 open/gated; PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`.

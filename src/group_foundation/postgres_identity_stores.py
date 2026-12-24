@@ -6,6 +6,7 @@ Service/Unit-of-Work owns session + audit atomicity.
 """
 from __future__ import annotations
 
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from typing import Any
 

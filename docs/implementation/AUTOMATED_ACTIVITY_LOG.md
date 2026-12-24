@@ -15358,3 +15358,14 @@
 - `6d011cd6a36c` test(tia): compose real Intake task factory in positive host journey
 
 <!-- activity-event:push:6d011cd6a36cb64715c73f2140b0f1eed9bd2974 -->
+
+## 2026-12-24T04:49:50.214Z — PR #2049 synchronize: feat(tia): add configurable authenticated Intake task factory
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 6d011cd6a36cb64715c73f2140b0f1eed9bd2974
+- Base: main
+- Merged: false
+- Merge commit: bb5c791c1d433bf3f3efa0627acef0a6619573b1
+
+<!-- activity-event:pull_request:synchronize:6019687348:6d011cd6a36cb64715c73f2140b0f1eed9bd2974 -->

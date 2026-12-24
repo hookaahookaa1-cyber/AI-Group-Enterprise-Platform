@@ -331,7 +331,10 @@ def test_positive_host_journey_enqueues_exact_signal_and_d03_provenance_atomical
     assert result is True
     assert len(composition.calls) == 1
     enqueued = composition.calls[0]
-    assert enqueued["task"] is task
+    assert enqueued["task"].role_id == "tia.agent.discovery"
+    assert enqueued["task"].input_payload == {"product": signal.title}
+    assert enqueued["task"].scope == scope
+    assert enqueued["task"].request_id == "REQ-POSITIVE-1"
     assert enqueued["signal"] is signal
     assert enqueued["provenance_packet"] is packet
     assert enqueued["field_mappings"] is mappings

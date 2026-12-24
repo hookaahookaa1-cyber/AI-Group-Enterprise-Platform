@@ -18214,3 +18214,11 @@
 - Merge commit: f615ab32e5fb945102cfd71f7c8d6ca6eaf0506d
 
 <!-- activity-event:pull_request:closed:6031585239:ca4b12466f36613fa6dfb0f879312abd74eb9e57 -->
+
+## 2026-12-24T16:49:27.327Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f615ab32e5fb` fix(tia): resume assessment when evidence expires (#2080)
+
+<!-- activity-event:push:f615ab32e5fb945102cfd71f7c8d6ca6eaf0506d -->

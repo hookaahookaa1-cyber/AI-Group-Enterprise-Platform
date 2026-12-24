@@ -16806,3 +16806,11 @@
 - `e3975a20ad85` test(tia): cover composed Foundation evidence readback failures
 
 <!-- activity-event:push:e3975a20ad857cdb8c0b20339659fc6a3080d6a8 -->
+
+## 2026-12-24T14:56:47.593Z — Push to refs/heads/tia/full-composed-evidence-negative-conformance: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `9c767c6f80a6` test(tia): fail closed on missing evidence before task enqueue
+
+<!-- activity-event:push:9c767c6f80a68572973e675738bea29c8096b5ee -->

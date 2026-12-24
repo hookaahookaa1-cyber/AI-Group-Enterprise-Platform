@@ -357,6 +357,89 @@ class TIAReportServiceTests(unittest.TestCase):
         )
         self.assertIn("stale inputs: cargo_quantity", report.markdown)
 
+    def test_latest_operational_summary_exposes_module_provenance_and_dependency(self):
+        from tia.analysis.operational import OperationalAnalysisEngine, OperationalInput
+        from tia.analysis.operational_records import OperationalAssessmentRecord
+        from tia.analysis.operational_repository import SQLiteOperationalAssessmentRepository
+        from tia.requests import OperationalModule
+
+        request = replace(
+            self.request,
+            request_id="REQ-REPORT-DEPENDENCY",
+            selected_operational_modules=(
+                OperationalModule.SHIPPING_FEASIBILITY,
+                OperationalModule.LANDED_COST,
+                OperationalModule.PROFITABILITY,
+            ),
+        )
+        self.requests.create(request)
+        inputs = tuple(
+            OperationalInput(key, value, source_reference="OWNER-INPUT-001")
+            for key, value in (
+                ("origin_port", "Callao"),
+                ("destination_port", "Shanghai"),
+                ("cargo_description", "Crude fish oil"),
+                ("cargo_quantity", "500 MT"),
+                ("ready_date", "2027-01-15"),
+                ("transport_mode", "ocean"),
+                ("offer_price", "1250"),
+                ("offer_currency", "USD"),
+                ("offer_fx_rate", "1"),
+                ("required_cost_components", "freight,duty,insurance"),
+                ("landed_cost_analysis_ref", "LC-001"),
+                ("selling_price", "1800"),
+                ("selling_currency", "USD"),
+                ("selling_fx_rate", "1"),
+                ("saleable_quantity", "500"),
+            )
+        )
+        assessed_at = "2026-12-24T12:00:00Z"
+        assessment = OperationalAnalysisEngine.assess(
+            request, inputs, assessed_at=assessed_at,
+        )
+        operational_repository = SQLiteOperationalAssessmentRepository(self.connection)
+        operational_repository.add(OperationalAssessmentRecord(
+            assessment_id="OPS-REPORT-DEPENDENCY",
+            request_id=request.request_id,
+            scope=request.scope,
+            version=1,
+            assessed_at=assessed_at,
+            inputs=inputs,
+            results=assessment.results,
+            module_fingerprints=tuple((module.value, "fp-" + module.value) for module in OperationalModule),
+            input_fingerprint="fp-report-dependency",
+        ))
+        service = TIAReportService(
+            requests=self.requests,
+            discovery=self.discovery,
+            counterparties=self.counterparties,
+            evidence=self.evidence,
+            verifications=self.verifications,
+            offers=self.offers,
+            analyses=self.analyses,
+            risk_reviews=self.risk_records,
+            rfqs=self.rfqs,
+            reports=self.reports,
+            operational_assessments=operational_repository,
+        )
+        report = service.generate(
+            request_id=request.request_id,
+            business_id="BUS-TIA",
+            generated_by="EMP-001",
+            generated_at="2026-12-24T12:05:00Z",
+        )
+        summary = next(
+            section for section in report.sections
+            if section.heading == "7B. Latest Operational State & Dependency Impact"
+        )
+        self.assertIn("shipping_feasibility: ready_for_analyst", summary.body)
+        self.assertIn("landed_cost: ready_for_analyst", summary.body)
+        self.assertIn("profitability: ready_for_analyst", summary.body)
+        self.assertIn("Declared dependency: PROFITABILITY depends on LANDED_COST", summary.body)
+        self.assertIn("offer_price: origin=unclassified", summary.body)
+        self.assertIn("source=OWNER-INPUT-001", summary.body)
+        self.assertIn("numeric recalculation", summary.body)
+
     def test_report_round_trip_and_business_scope(self):
         report = self.service.generate(
             request_id=self.request.request_id,

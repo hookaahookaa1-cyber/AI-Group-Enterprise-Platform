@@ -18203,3 +18203,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:51628065248:1:success -->
+
+## 2026-12-24T16:49:27.089Z — PR #2080 closed: fix(tia): resume assessment when evidence expires
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: ca4b12466f36613fa6dfb0f879312abd74eb9e57
+- Base: main
+- Merged: true
+- Merge commit: f615ab32e5fb945102cfd71f7c8d6ca6eaf0506d
+
+<!-- activity-event:pull_request:closed:6031585239:ca4b12466f36613fa6dfb0f879312abd74eb9e57 -->

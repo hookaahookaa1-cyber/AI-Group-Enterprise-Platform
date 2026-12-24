@@ -17949,3 +17949,11 @@
 - Merge commit: 8ce2bd786623c5a08065097b7cf51bf74115fef8
 
 <!-- activity-event:pull_request:closed:6031226701:f684c82aec745dc47605386d8b3ab881f07a8774 -->
+
+## 2026-12-24T16:39:04.634Z — Push to refs/heads/tia/docs-tax-only-resumption-acceptance: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `556dff595d71` docs(tia): record TAX-only PostgreSQL resumption acceptance
+
+<!-- activity-event:push:556dff595d7175c140b723739bdb6d556ae9c57c -->

@@ -17108,3 +17108,11 @@
 - `4d080d0ca144` test(tia): verify provenance-only resumption and latest report snapshot
 
 <!-- activity-event:push:4d080d0ca144c826bab901513eaaa65e24f5d489 -->
+
+## 2026-12-24T15:05:25.636Z — Push to refs/heads/tia/report-resumption-provenance-acceptance: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `e4b24244ff46` test(tia): assert all three operational history snapshots
+
+<!-- activity-event:push:e4b24244ff46e8241530af2cf0bc43b49ce3716e -->

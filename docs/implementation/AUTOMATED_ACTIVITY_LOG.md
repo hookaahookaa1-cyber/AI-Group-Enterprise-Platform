@@ -14634,3 +14634,14 @@
 - `8a89bd2c6ad1` ci(tia): execute intake permission governance tests
 
 <!-- activity-event:push:8a89bd2c6ad16f111dffe8baad958fbadc7aaeaf -->
+
+## 2026-12-24T04:28:25.150Z — PR #2043 opened: feat(tia): add Owner-controlled Intake enqueue permission activation
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 8a89bd2c6ad16f111dffe8baad958fbadc7aaeaf
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6019394503:8a89bd2c6ad16f111dffe8baad958fbadc7aaeaf -->

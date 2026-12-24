@@ -2362,3 +2362,21 @@ Latest verified code baseline remains PR #1932 merge `560e4418d048f5dcf3562367fa
 1. Extend the same composed PostgreSQL journey with tax-only input completion and assert only TAX is marked changed, unchanged shipping output is carried forward, and latest report open-items are recomputed without stale missing-data entries.
 2. Review the full seven-module orchestration/report path for independent selection, partial completion, source freshness/expiry and selective resumption; preserve readiness-only semantics and never invent commercial/regulatory values.
 3. Keep W0/W1, DB2-L #1358, TIA Production #455 and Group shared engine #521 open/gated; PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`. No production activation, deployment, external transfer or paid provider use without Owner approval.
+
+
+## 71. TAX-only PostgreSQL resumption and report open-item acceptance — PR #2077 (MERGED)
+
+- PR #2077 merged as `8ce2bd786623c5a08065097b7cf51bf74115fef8` from exact validated head `f684c82aec745dc47605386d8b3ab881f07a8774`.
+- Exact-head required checks all passed: PostgreSQL Persistence Conformance, Final Enterprise Batch Acceptance Tests, DB2-L AST Census and Project Activity Ledger.
+- Extended the composed real Foundation PostgreSQL + authenticated TIA PostgreSQL API journey beyond the cargo-only version-2 change: adding only the TAX-specific required input set creates immutable version 3 and reports `changed_modules=["tax"]`.
+- The version-3 shipping result is asserted byte-for-byte/equality unchanged from version 2. TAX moves from `INCOMPLETE` to `REVIEW_REQUIRED`; synthetic evidence/review references are fixtures only and do not constitute tax calculation, authority evidence or professional review.
+- Report retains all three immutable assessment versions and cargo provenance snapshots. The latest open-items section removes the stale TAX-incomplete item and replaces it with the qualified-review requirement; historical v1/v2 snapshots retain their original status.
+- This proves persisted output carry-forward, changed-module classification, assessment history and latest report open-item recomputation for the current readiness engine. It does not prove future expensive calculators execute only the changed module internally; current readiness computation remains global before unchanged outputs are replaced by prior results.
+- No authoritative rates, liability, tariffs, taxes, customs decisions, freight/insurance prices or live external inputs were introduced.
+
+### Next integrated work
+
+1. Inspect seven-module request selection and dependency/readiness contracts together; add composed tests for selecting one module independently and preserving unselected module state, where current API semantics support it.
+2. Add partial-input and later-completion coverage across distinct modules without inventing values; verify only affected outputs advance and latest report open items refresh while history remains immutable.
+3. Review source freshness/expiry and provenance continuity across reassessment/report. Preserve explicit REVIEW_REQUIRED/INCOMPLETE states and do not turn synthetic readiness into commercial or regulatory approval.
+4. Continue production boundary work separately: Foundation production identity/policy activation, authoritative evidence/object storage and restore evidence, D03/EC-08 typed audit and witness acceptance, and gated production runtime remain open.

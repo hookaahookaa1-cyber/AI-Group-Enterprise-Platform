@@ -2172,3 +2172,15 @@ Latest verified code baseline remains PR #1932 merge `560e4418d048f5dcf3562367fa
 - All six exact-head checks passed: TIA Agent Runtime, Final Enterprise Batch Acceptance, W1 D05 Census, DB2-L Census, Project Activity Ledger, Append Event.
 - No worker/role is selected for production, no permission grant is created, and no live provider/data transfer or runtime activation occurred.
 - Next: compose the actual PostgreSQL Intake signal/mapping readers, D03 provenance reader, Foundation evidence read-back adapter, task factory and PostgreSQL task+plan composition in one disposable-PostgreSQL positive journey. Keep the real identity provider, Owner permission activation/grant and production storage gates separate.
+
+
+## Authenticated Intake PostgreSQL host enqueue — PR #2051 (MERGED)
+
+- PR #2051 merged as `b22636d8009df356f2db653b9ded11cc03f00fb7` from exact validated head `832fbf9cf5fa93eb4c6c6023dc94c00f83c5e2fc`.
+- The test composes `AuthenticatedIntakeTaskHost`, the real `AuthenticatedIntakeAgentTaskFactory`, `PostgreSQLD03TaskProvenanceComposition`, PostgreSQL task storage and immutable provenance-plan storage on the exact shared connection.
+- The authenticated host journey exercises exact-scope Foundation authorization, persisted Intake signal and payload mappings, D03 provenance packet, approved source metadata, evidence read-back port, atomic task/plan persistence and idempotent retry. The test's Foundation/D03/evidence readers remain synthetic fixtures; this is not production identity, evidence-storage or permission activation.
+- The test initially exposed an assertion reading task-envelope fields from the wrong level of `StoredAgentTask`. The assertion was corrected to read through `.task`; the corrected exact-head PostgreSQL Conformance, Enterprise Batch Acceptance, Census and Append Event checks all passed.
+- PR #2050, the preceding handover/checkpoint update for PR #2049, also merged as `e611611c519356c35e4c8264fe0b4bbabed06197`.
+- Existing atomicity tests additionally prove that a provenance persistence failure rolls back task insertion, changed immutable plans conflict, mismatched plans are rejected before enqueue, and exact connection identity is enforced.
+- No production Foundation identity provider, permission beneficiary grant, production content-store/key custody, live external transfer, provider call, worker assignment, deployment or runtime activation was introduced.
+- Next: continue the integrated production-boundary closure, prioritizing concrete Foundation identity/permission wiring and a configured production evidence-storage provider; retain synthetic conformance evidence as such and keep all live activation gated by Owner approval.

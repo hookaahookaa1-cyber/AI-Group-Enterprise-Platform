@@ -1661,3 +1661,17 @@ Statuses unchanged: W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 a
 - Next integrated bundle: compose the above with the actual TIA authenticated D03 provenance reader and PostgreSQL Intake/request/project-link/evidence repositories, then prove authenticated Intake → exact D03 provenance → Foundation byte read-back → immutable Agent Task/plan. Add scope-denial, missing/altered evidence, version-drift and idempotency/rollback cases.
 - No production identity provider, permission beneficiary grant, production object-store activation, provider transfer, deployment or runtime activation.
 - PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`; W0/W1, DB2-L #1358, TIA Production #455 and Group shared engine #521 remain open/gated.
+
+
+## 60. Authenticated D03 provenance reader backed by TIA PostgreSQL repositories — PR #2062
+
+- PR #2062 merged as `40689baaa4ae4052ff804cffaa993e908e1938e4` from exact validated head `9164f247ce3cc72a161d8afc206aceb4f11610a8`.
+- Authenticated D03 reader journey now uses actual PostgreSQL TIA repositories for Intake signal, TradeRequest, request↔D03 project link, TIA evidence association and payload mapping; D03 research remains in its own PostgreSQL repository/service, and Foundation evidence registry/read-back remains independently scoped.
+- Negative assertions cover wrong Business, request-version drift and missing request selector. Missing TradeRequest is normalized to typed fail-closed reader error.
+- Exact-head PostgreSQL Conformance, Enterprise Batch Acceptance, Census and Append Event passed.
+- Boundary: synthetic/reference Foundation content bytes and trusted identity/policy/transfer adapters remain; no production identity, storage durability, permission activation or external transfer.
+- Not yet proven as one test: authenticated Intake host → real D03 reader → Foundation byte read-back → atomic Agent Task + immutable provenance plan. Existing host PostgreSQL test still injects a synthetic D03 reader; separate D03 reader test covers the actual TIA/D03/Foundation repository path. Do not conflate these.
+- Atomic task/plan unit/integration coverage already includes exact shared connection, rollback on provenance persistence failure, immutable plan conflict, payload mismatch rejection and host idempotent retry; integrate these in the single cross-domain acceptance journey.
+- Next integrated bundle: replace the synthetic D03 reader in the PostgreSQL authenticated-host test with the actual reader composed against separate TIA/D03/Foundation connections; pass the exact verified packet into task payload provenance; add scope denial, missing/corrupt byte read-back, version drift, rollback and idempotency/concurrency checks.
+- No production identity provider, permission beneficiary grant, production object-store activation/key custody, live model/provider call, external transfer, deployment or runtime activation.
+- PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`; W0/W1, DB2-L #1358, TIA Production #455 and Group shared engine #521 remain open/gated.

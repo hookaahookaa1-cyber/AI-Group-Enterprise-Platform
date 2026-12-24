@@ -2402,3 +2402,23 @@ Latest verified code baseline remains PR #1932 merge `560e4418d048f5dcf3562367fa
 - Exact-head checks passed: TIA PostgreSQL Persistence Conformance, Final Enterprise Batch Acceptance, DB2-L AST Census and Project Activity Ledger. The changed test-only path did not trigger separate TIA Operational Acceptance or W1 D05 workflows.
 - Boundary: synthetic local readiness inputs only. `READY_FOR_ANALYST` is not carrier confirmation, live freight feasibility, regulatory clearance or a commercial approval.
 - Next: inspect whether authenticated request lifecycle supports a safe versioned change to selected modules; if not, preserve selection as immutable per request and make explicit how a new analysis selection is initiated. Continue seven-module cross-module partial-completion and report tests without inventing inputs.
+
+
+## 74. Seven-module independent PostgreSQL resumption — PR #2082 (MERGED)
+
+- PR #2082 merged to `main` as `e00d1edf10ed5959562e466157ade13d23a797a1` from exact validated head `e143c0ea995f4f4134656785590757ee1e8eb18c`.
+- Added a composed PostgreSQL request-to-report acceptance journey with all seven operational modules selected and explicit synthetic values for every required input.
+- Initial readiness boundary: SHIPPING_FEASIBILITY, LANDED_COST, PROFITABILITY and FREIGHT_INSURANCE are `READY_FOR_ANALYST`; LICENSING_COMPLIANCE, CUSTOMS_TRADE and TAX are `REVIEW_REQUIRED`. No legal, customs or tax clearance is implied.
+- Sequentially changing one module-exclusive input for each of the seven modules creates immutable assessment versions 2–8. Each version reports exactly the affected module in `changed_modules`; all six unaffected result records are carried forward unchanged.
+- PostgreSQL history read-back verifies versions 8 through 1. The latest persisted report includes all seven current statuses and the explicit no-clearance limitation.
+- Exact-head PostgreSQL Persistence Conformance, Final Enterprise Batch Acceptance, DB2-L AST Census and Project Activity Ledger all passed. The two long-running workflows completed successfully before merge.
+- Boundary: synthetic readiness/orchestration and persistence only—not live commercial calculations, authoritative source evidence, regulatory outcomes, freight quotes, taxes, duties or commercial decisions. The current engine still computes readiness globally before carrying unchanged results forward; module-local execution avoidance for future expensive calculators is not yet implemented or proven.
+- Request module selection remains immutable within a request; no selection mutation route or permission expansion was introduced.
+
+### Next integrated execution
+
+1. Move from readiness-only orchestration toward a unified commercial-report contract that exposes per-module status, provenance, dependencies, missing-data impact and explicit limitations without fabricating missing prices, tariffs, taxes, freight or insurance.
+2. Define dependency edges and invalidation rules between analyses (for example landed cost → profitability) and prove that a changed upstream input marks only genuinely dependent outputs for recalculation while independent analyses remain reusable.
+3. Keep report history immutable and derive latest open items from the latest assessment; preserve historical status/provenance snapshots.
+4. Implement true module-local calculator dispatch when calculators exist; do not mistake global readiness evaluation plus result carry-forward for compute isolation.
+5. Keep Foundation production identity/permissions, authoritative evidence storage/restore, D03 policy verifier, EC-08 typed audit/witness and recovery/production gates open. PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`; no live provider, external transfer, deployment or release is authorized.

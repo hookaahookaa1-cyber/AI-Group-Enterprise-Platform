@@ -14875,3 +14875,11 @@
 - `4d8c14b39557` ci(tia): keep pytest-only host suite out of unittest runner
 
 <!-- activity-event:push:4d8c14b39557c74b26de81e6698f75773565693c -->
+
+## 2026-12-24T04:33:48.490Z — Push to refs/heads/tia/foundation-authenticated-request-provider: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `09154753fe25` ci(tia): run pytest-based authenticated intake host tests
+
+<!-- activity-event:push:09154753fe253ff0d61d5b5692e1f50d852a693c -->

@@ -18019,3 +18019,11 @@
 - `9ca32440ad30` feat(tia): expose stale input readiness details
 
 <!-- activity-event:push:9ca32440ad30b0e37d28e02eba0280fd858e4172 -->
+
+## 2026-12-24T16:40:40.358Z — Push to refs/heads/tia/operational-input-freshness-gating: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `188bbb021591` feat(tia): surface stale operational inputs in reports
+
+<!-- activity-event:push:188bbb021591fb25f70b1dcdef5ff5491363d8dd -->

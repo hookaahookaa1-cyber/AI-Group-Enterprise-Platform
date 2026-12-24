@@ -18162,3 +18162,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:6031585239:ecb8d73bce1a5391b0d31f686be7572b1b5ea356 -->
+
+## 2026-12-24T16:47:59.524Z — Push to refs/heads/tia/expiry-boundary-resumption: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ca4b12466f36` fix(tia): scope expiry fingerprinting to selected analyses
+
+<!-- activity-event:push:ca4b12466f36613fa6dfb0f879312abd74eb9e57 -->

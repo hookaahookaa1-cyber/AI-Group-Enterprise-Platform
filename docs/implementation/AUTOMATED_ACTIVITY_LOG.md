@@ -18717,3 +18717,14 @@
 - `13bd42e80e3e` fix(tia): import dataclass replace in report test
 
 <!-- activity-event:push:13bd42e80e3e128f7ac18e7d543df1e10deda071 -->
+
+## 2026-12-24T17:14:14.286Z — PR #2086 synchronize: feat(tia): expose latest operational state in commercial reports
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 13bd42e80e3e128f7ac18e7d543df1e10deda071
+- Base: main
+- Merged: false
+- Merge commit: 172f4a120520d0329f2abb3fd21541418c390574
+
+<!-- activity-event:pull_request:synchronize:6031994943:13bd42e80e3e128f7ac18e7d543df1e10deda071 -->

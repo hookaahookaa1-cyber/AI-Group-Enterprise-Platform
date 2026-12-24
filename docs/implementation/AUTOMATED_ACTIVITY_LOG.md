@@ -18606,3 +18606,14 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:6031977073:8f02ad065c115ef4638d603e4561bb4740fd3e7e -->
+
+## 2026-12-24T17:11:46.451Z — PR #2085 closed: docs(tia): record dependency-aware analysis resumption
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 8f02ad065c115ef4638d603e4561bb4740fd3e7e
+- Base: main
+- Merged: true
+- Merge commit: 1947e3f11467118bc07813768224ae6d2e9b91b2
+
+<!-- activity-event:pull_request:closed:6031977073:8f02ad065c115ef4638d603e4561bb4740fd3e7e -->

@@ -16,7 +16,18 @@ from group_foundation.request_boundary import AuthenticatedRequest
 from group_foundation.trusted_identity import TrustedPrincipal, TrustedRequestContext
 from tia.agents.contracts import AgentTaskEnvelope
 from tia.agents.authenticated_intake_task_factory import AuthenticatedIntakeAgentTaskFactory
-from tia.agents.authenticated_intake_task_host import AuthenticatedIntakeTaskHost, IntakeTaskSubmission
+from tia.agents.authenticated_intake_task_host import (
+    AuthenticatedIntakeTaskHost, IntakeTaskSubmission,
+    PostgreSQLAuthenticatedIntakeSignalReader,
+)
+from tia.agents.postgres_intake_payload_mapping import (
+    PostgreSQLIntakePayloadMappingRepository,
+    POSTGRES_INTAKE_PAYLOAD_MAPPING_MIGRATIONS,
+)
+from tia.intake.postgres_repository import (
+    PostgreSQLIntakeSignalRepository,
+    POSTGRES_INTAKE_SIGNAL_MIGRATIONS,
+)
 from tia.agents.model_routing import DataClassification
 from tia.agents.recovery import AgentEffectClass, AgentExecutionPolicy
 from tia.agents.task_payload_intake_planner import IntakeTaskPayloadFieldMapping
@@ -53,10 +64,20 @@ class PostgreSQLTaskPayloadProvenancePlanStoreTests(unittest.TestCase):
             cur.execute("DROP TABLE IF EXISTS tia_agent_task_provenance_plans CASCADE")
             cur.execute("DROP TABLE IF EXISTS tia_agent_task_attempt_events CASCADE")
             cur.execute("DROP TABLE IF EXISTS tia_agent_tasks CASCADE")
+            cur.execute("DROP TABLE IF EXISTS tia_intake_payload_field_mappings CASCADE")
+            cur.execute("DROP TABLE IF EXISTS tia_intake_signal_transitions CASCADE")
+            cur.execute("DROP TABLE IF EXISTS tia_intake_signals CASCADE")
+            cur.execute("DROP FUNCTION IF EXISTS tia_intake_payload_mappings_immutable_guard() CASCADE")
             cur.execute("DROP FUNCTION IF EXISTS tia_reject_agent_attempt_event_mutation() CASCADE")
             cur.execute("DROP FUNCTION IF EXISTS tia_reject_task_provenance_plan_mutation() CASCADE")
             cur.execute(Path("db/migrations/tia/0013_create_tia_agent_tasks.sql").read_text())
             cur.execute(Path("db/migrations/tia/0022_create_tia_agent_task_provenance_plans.sql").read_text())
+            for migration in POSTGRES_INTAKE_SIGNAL_MIGRATIONS:
+                for statement in migration.statements:
+                    cur.execute(statement)
+            for migration in POSTGRES_INTAKE_PAYLOAD_MAPPING_MIGRATIONS:
+                for statement in migration.statements:
+                    cur.execute(statement)
         cls.connection.commit()
         cls.now = datetime(2026, 12, 23, 18, tzinfo=timezone.utc)
         cls.task = AgentTaskEnvelope(
@@ -80,6 +101,10 @@ class PostgreSQLTaskPayloadProvenancePlanStoreTests(unittest.TestCase):
             cur.execute("DROP TABLE IF EXISTS tia_agent_task_provenance_plans CASCADE")
             cur.execute("DROP TABLE IF EXISTS tia_agent_task_attempt_events CASCADE")
             cur.execute("DROP TABLE IF EXISTS tia_agent_tasks CASCADE")
+            cur.execute("DROP TABLE IF EXISTS tia_intake_payload_field_mappings CASCADE")
+            cur.execute("DROP TABLE IF EXISTS tia_intake_signal_transitions CASCADE")
+            cur.execute("DROP TABLE IF EXISTS tia_intake_signals CASCADE")
+            cur.execute("DROP FUNCTION IF EXISTS tia_intake_payload_mappings_immutable_guard() CASCADE")
             cur.execute("DROP FUNCTION IF EXISTS tia_reject_task_provenance_plan_mutation() CASCADE")
             cur.execute("DROP FUNCTION IF EXISTS tia_reject_agent_attempt_event_mutation() CASCADE")
         cls.connection.commit()
@@ -88,7 +113,10 @@ class PostgreSQLTaskPayloadProvenancePlanStoreTests(unittest.TestCase):
     def setUp(self):
         with self.connection.cursor() as cur:
             cur.execute("TRUNCATE tia_agent_task_provenance_plans,tia_agent_task_attempt_events,tia_agent_tasks CASCADE")
+            cur.execute("TRUNCATE tia_intake_payload_field_mappings,tia_intake_signal_transitions,tia_intake_signals CASCADE")
         self.connection.commit()
+        self.intake_repository = PostgreSQLIntakeSignalRepository(self.connection)
+        self.mapping_repository = PostgreSQLIntakePayloadMappingRepository(self.connection)
         self.task_store = PostgreSQLAgentTaskStore(self.connection, clock=lambda: self.now)
         self.plan_store = PostgreSQLTaskPayloadProvenancePlanStore(
             self.connection, clock=lambda: self.now,
@@ -358,26 +386,23 @@ class PostgreSQLTaskPayloadProvenancePlanStoreTests(unittest.TestCase):
             def check_scope_access_as(self, trusted_context, *, permission, scope):
                 self.checks.append((trusted_context, permission, scope))
 
-        class ScopeReader:
-            def resolve_signal_scope(self, trusted_context, signal_id):
-                if trusted_context is not context or signal_id != signal.signal_id:
-                    raise AssertionError("scope resolution must use exact trusted signal")
-                return scope
-
-        class IntakeReader:
-            def load_signal(self, trusted_context, signal_id):
-                if trusted_context is not context or signal_id != signal.signal_id:
-                    raise AssertionError("signal read must use exact trusted identity")
-                return signal
-
-            def load_payload_field_mappings(self, trusted_context, signal_id, request_id):
-                if trusted_context is not context or signal_id != signal.signal_id or request_id != "REQ-PG-HOST-1":
-                    raise AssertionError("mapping read must use exact trusted request")
-                return mappings
+        # Persist actual Intake records and use the production PostgreSQL reader.
+        self.intake_repository.create(signal)
+        self.mapping_repository.save_for_request(
+            signal_id=signal.signal_id,
+            request_id="REQ-PG-HOST-1",
+            business_id=scope.business_id,
+            mappings=mappings,
+            created_at=self.now.isoformat(),
+        )
+        intake_reader = PostgreSQLAuthenticatedIntakeSignalReader(
+            repository=self.intake_repository,
+            mapping_reader=self.mapping_repository,
+        )
 
         class D03Reader:
             def load_provenance_packet(self, trusted_context, loaded_signal, request_id):
-                if trusted_context is not context or loaded_signal is not signal or request_id != "REQ-PG-HOST-1":
+                if trusted_context is not context or loaded_signal != signal or request_id != "REQ-PG-HOST-1":
                     raise AssertionError("D03 provenance read must be exact")
                 return packet
 
@@ -427,9 +452,9 @@ class PostgreSQLTaskPayloadProvenancePlanStoreTests(unittest.TestCase):
             request_provider=Provider(),
             request_guard=Guard(),
             foundation=foundation,
-            scope_reader=ScopeReader(),
+            scope_reader=intake_reader,
             scope_permission="tia.intake.task.enqueue",
-            intake_reader=IntakeReader(),
+            intake_reader=intake_reader,
             d03_reader=D03Reader(),
             task_factory=task_factory,
             task_composition=composition,

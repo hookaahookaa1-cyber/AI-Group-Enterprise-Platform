@@ -60,6 +60,151 @@ class TIARequestToReportPostgreSQLVerticalSliceTests(unittest.TestCase):
         with psycopg.connect(DSN) as admin:
             admin.execute(f'DROP SCHEMA IF EXISTS "{cls.schema}" CASCADE')
 
+    def test_authenticated_postgres_api_request_assessment_report_and_business_isolation(self):
+        from contextlib import contextmanager
+        from fastapi.testclient import TestClient
+        from group_foundation.trusted_identity import TrustedPrincipal, TrustedRequestContext
+        from ai_group_api.dependencies import require_csrf
+        from tia.postgres_runtime import build_postgres_tia_composition
+
+        class FoundationRepository:
+            def __init__(self, connection):
+                self.connection = connection
+                self.audit_events = []
+
+            @contextmanager
+            def transaction(self):
+                # Caller owns the shared PostgreSQL transaction; test commits
+                # only after the complete HTTP journey has been exercised.
+                yield
+
+            def get_business(self, business_id):
+                if business_id != "BUS-PG-AUTH-001":
+                    return None
+                return SimpleNamespace(
+                    group_id="GRP-PG-AUTH", company_id="CO-PG-AUTH",
+                    business_id=business_id,
+                )
+
+            def append_audit(self, event):
+                self.audit_events.append(event)
+
+        class FoundationApplication:
+            def __init__(self, connection):
+                self.repository = FoundationRepository(connection)
+                self.authorization_checks = []
+
+            def check_scope_access_as(self, context, *, permission, scope):
+                self.authorization_checks.append((context, permission, scope))
+                if (
+                    context.principal.employee_id != "EMP-PG-AUTH"
+                    or scope.business_id != "BUS-PG-AUTH-001"
+                ):
+                    raise PermissionError("synthetic exact-scope denial")
+
+        foundation = FoundationApplication(self.connection)
+        composition = build_postgres_tia_composition(
+            self.connection, foundation_application=foundation,
+        )
+        context = TrustedRequestContext(
+            principal=TrustedPrincipal(
+                principal_id="P-PG-AUTH", employee_id="EMP-PG-AUTH",
+                issuer="https://synthetic.invalid", subject="P-PG-AUTH",
+            ),
+            authenticated_at="2026-12-24T10:00:00+00:00",
+            authentication_method="synthetic_postgres_api_test",
+            expires_at=1795860000, session_id="session:EMP-PG-AUTH",
+        )
+        composition.api_app.dependency_overrides[require_csrf] = lambda: context
+        client = TestClient(composition.api_app)
+        try:
+            created = client.post(
+                "/api/v1/tia/requests",
+                headers={"Idempotency-Key": "pg-authenticated-journey-001"},
+                json={
+                    "scope": {
+                        "group_id": "GRP-PG-AUTH", "company_id": "CO-PG-AUTH",
+                        "business_id": "BUS-PG-AUTH-001",
+                    },
+                    "title": "PostgreSQL authenticated operational acceptance",
+                    "trade_type": "cross_trade",
+                    "product": {"product_name": "Crude Fish Oil"},
+                    "selected_operational_modules": ["shipping_feasibility", "tax"],
+                },
+            )
+            self.assertEqual(created.status_code, 201, created.text)
+            request_id = created.json()["request_id"]
+
+            endpoint = f"/api/v1/tia/requests/{request_id}/operational-assessments"
+            assessed = client.post(
+                endpoint, params={"business_id": "BUS-PG-AUTH-001"},
+                json={"inputs": [
+                    {"key": "origin_port", "value": "Callao"},
+                    {"key": "destination_port", "value": "Shanghai"},
+                    {"key": "cargo_description", "value": "Crude fish oil"},
+                    {
+                        "key": "cargo_quantity", "value": "500 MT",
+                        "source_reference": "SRC-PG-AUTH-01",
+                        "origin": "source_stated", "verification_state": "unverified",
+                        "source_evidence_ids": ["EVD-PG-AUTH-01"],
+                        "source_published_at": "2026-12-20T08:00:00Z",
+                        "observed_at": "2026-12-24T09:00:00Z",
+                        "collected_at": "2026-12-24T09:05:00Z",
+                        "confidence_note": "Synthetic fixture; no independent corroboration.",
+                    },
+                    {"key": "ready_date", "value": "2027-01-15"},
+                    {"key": "transport_mode", "value": "ocean"},
+                ]},
+            )
+            self.assertEqual(assessed.status_code, 200, assessed.text)
+            assessment = assessed.json()
+            self.assertEqual(assessment["version"], 1)
+            cargo = next(item for item in assessment["inputs"] if item["key"] == "cargo_quantity")
+            self.assertEqual(cargo["source_evidence_ids"], ["EVD-PG-AUTH-01"])
+
+            denied = client.post(
+                endpoint, params={"business_id": "BUS-OTHER"},
+                json={"inputs": []},
+            )
+            self.assertEqual(denied.status_code, 403, denied.text)
+
+            report_response = client.post(
+                "/api/v1/tia/reports", params={"business_id": "BUS-PG-AUTH-001"},
+                json={"request_id": request_id},
+            )
+            self.assertEqual(report_response.status_code, 201, report_response.text)
+            report = report_response.json()
+            self.assertIn("shipping_feasibility: ready_for_analyst", report["markdown"])
+            self.assertIn("tax: incomplete", report["markdown"])
+            self.assertIn("EVD-PG-AUTH-01", report["markdown"])
+
+            self.connection.commit()
+            persisted = composition.repositories["operational_assessments"].latest_for_request(
+                request_id, business_id="BUS-PG-AUTH-001",
+            )
+            self.assertEqual(persisted.assessment_id, assessment["assessment_id"])
+            self.assertEqual(
+                next(item.source_evidence_ids for item in persisted.inputs if item.key == "cargo_quantity"),
+                ("EVD-PG-AUTH-01",),
+            )
+            stored_report = composition.repositories["reports"].get_for_business(
+                report["report_id"], business_id="BUS-PG-AUTH-001",
+            )
+            self.assertEqual(stored_report.markdown, report["markdown"])
+            self.assertEqual(len(foundation.repository.audit_events), 3)
+            self.assertEqual(
+                {event.action for event in foundation.repository.audit_events},
+                {"tia.request.create", "tia.operational_analysis.run", "tia.report.generate"},
+            )
+            self.assertTrue(all(
+                repository.connection is self.connection
+                for repository in composition.repositories.values()
+            ))
+        finally:
+            client.close()
+            composition.api_app.dependency_overrides.clear()
+            self.connection.rollback()
+
     def test_request_discovery_evidence_verification_rfq_offer_analysis_risk_report(self):
         app = self.composition.tia_application
         repos = self.composition.repositories

@@ -12,6 +12,7 @@ from group_foundation.trusted_identity import TrustedRequestContext
 from tia.evidence.models import EvidenceItem
 from tia.intake.models import TIAIntakeSignal
 from tia.requests.models import TradeRequest
+from tia.requests.repository import TradeRequestNotFound
 
 from .d03_evidence_readback import (
     D03EvidenceReadBackRequest,
@@ -124,9 +125,14 @@ class PostgreSQLAuthenticatedD03TaskProvenanceReader:
         self._require_context(context)
         if not isinstance(signal, TIAIntakeSignal) or not isinstance(request_id, str) or not request_id.strip():
             raise TypeError("exact Intake signal and TradeRequest selector are required")
-        request = self._requests.get_for_business(
-            request_id, business_id=signal.scope.business_id,
-        )
+        try:
+            request = self._requests.get_for_business(
+                request_id, business_id=signal.scope.business_id,
+            )
+        except TradeRequestNotFound as exc:
+            raise AuthenticatedD03IntakeReaderError(
+                "No TradeRequest exists for the exact authorized Intake Business"
+            ) from exc
         if not isinstance(request, TradeRequest) or request.scope != signal.scope:
             raise AuthenticatedD03IntakeReaderError("TradeRequest does not match the authorized Intake Business scope")
         link = self._links.get_for_request(

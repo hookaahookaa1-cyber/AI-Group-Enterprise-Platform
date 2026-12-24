@@ -1525,3 +1525,13 @@ Statuses unchanged: W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 a
 - Remaining: concrete Foundation request provider and permission/grant target; authenticated persisted Intake mapping reader; concrete D03 object-storage verifier and host factory; full disposable PostgreSQL Intake→provenance→task+plan→worker integration journey with pre-provider negative cases. The reader is not production activation evidence.
 - Owner-approved permission `tia.intake.task.enqueue` still has no identified trusted beneficiary/role and exact Business target; do not grant by role-name or opaque-scope inference.
 - PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`; W0/W1, DB2-L #1358 and TIA Production #455 remain open/gated.
+
+
+## 49. D03 model-processing composition hardening — PR #2034 (MERGED)
+
+- PR #2034 merged as `20975b12ba929c5491e31f0119ea30936c089c30` from exact validated head `d7e91bdc97122e47c163f4f774cb906363f2904a`.
+- The authenticated D03 Intake reader composition now fails closed if trusted-context verification, Foundation scoped authorization, D03 source-policy verification, dedicated model-processing transfer permission, typed transfer authorizer, or required D03 read APIs are missing. Exact document-storage reader/verifier identity remains required.
+- Exact-head checks all passed: TIA Agent Runtime, Enterprise Batch Tests, Census x2, Append Event x2.
+- No permission was created/activated, no beneficiary grant was issued, no evidence was transferred, and no production runtime was activated.
+- Next: full disposable PostgreSQL Intake-to-worker composition journey with positive and pre-provider negative cases. Independently assess the D03 system-of-record persistence and concrete Foundation/object-storage adapters; no production readiness inference from composition-time guards.
+- PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`; W0/W1, DB2-L #1358 and TIA Production #455 remain open/gated.

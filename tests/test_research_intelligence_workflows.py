@@ -886,6 +886,7 @@ class PostgreSQLResearchIntelligenceAcceptanceTests(ResearchIntelligenceAcceptan
                 # store. TIA owns the task tables on the same caller connection;
                 # D03 and Foundation remain separate authoritative domains.
                 from pathlib import Path
+                from contextlib import contextmanager
                 from datetime import datetime, timedelta, timezone
                 from group_foundation.request_boundary import AuthenticatedRequest
                 from tia.agents.authenticated_intake_task_factory import AuthenticatedIntakeAgentTaskFactory
@@ -907,15 +908,19 @@ class PostgreSQLResearchIntelligenceAcceptanceTests(ResearchIntelligenceAcceptan
                     cursor.execute(Path("db/migrations/tia/0022_create_tia_agent_task_provenance_plans.sql").read_text())
                 tia_connection.commit()
 
+                request_envelope = AuthenticatedRequest(
+                    context, "corr-tia-d03-host-001",
+                )
+
                 class RequestProvider:
                     def resolve_current_request(self):
-                        return AuthenticatedRequest(context, "corr-tia-d03-host-001")
+                        return request_envelope
 
                 class RequestGuard:
                     @contextmanager
                     def bind(self, authenticated_request):
-                        if authenticated_request.correlation_id != "corr-tia-d03-host-001":
-                            raise AssertionError("unexpected authenticated correlation")
+                        if authenticated_request is not request_envelope:
+                            raise AssertionError("unexpected authenticated request envelope")
                         yield context
 
                 class FoundationAuthorization:

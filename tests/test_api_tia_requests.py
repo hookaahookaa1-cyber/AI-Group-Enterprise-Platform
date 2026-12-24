@@ -746,12 +746,44 @@ class TIARequestApiTests(unittest.TestCase):
         self.assertFalse(second_body["reused"])
         self.assertEqual(second_body["changed_modules"], ["shipping_feasibility"])
 
+        # Change provenance only: the cargo quantity value is unchanged, but
+        # the new source/evidence appraisal must create a new version for the
+        # module that consumes this input and preserve the earlier snapshots.
+        third_payload = {"inputs": [
+            *second_payload["inputs"][:3],
+            {
+                "key": "cargo_quantity", "value": "750 MT",
+                "source_reference": "SRC-QTY-V3",
+                "origin": "source_stated", "verification_state": "unverified",
+                "source_evidence_ids": ["EVD-QTY-03"],
+                "source_published_at": "2026-12-11T08:00:00Z",
+                "observed_at": "2026-12-11T08:30:00Z",
+                "collected_at": "2026-12-11T08:35:00Z",
+                "confidence_note": "Supplier declaration; independent corroboration remains open.",
+            },
+            *second_payload["inputs"][4:],
+        ]}
+        third = self.client.post(
+            endpoint, params={"business_id": "BUS-TIA"},
+            headers=self.headers, json=third_payload,
+        )
+        self.assertEqual(third.status_code, 200, third.text)
+        third_body = third.json()
+        self.assertEqual(third_body["version"], 3)
+        self.assertFalse(third_body["reused"])
+        self.assertEqual(third_body["changed_modules"], ["shipping_feasibility"])
+        cargo_input = next(item for item in third_body["inputs"] if item["key"] == "cargo_quantity")
+        self.assertEqual(cargo_input["value"], "750 MT")
+        self.assertEqual(cargo_input["origin"], "source_stated")
+        self.assertEqual(cargo_input["source_evidence_ids"], ["EVD-QTY-03"])
+
         history = self.operational_assessments.list_for_request(
             request_id, business_id="BUS-TIA",
         )
-        self.assertEqual([item.version for item in history], [2, 1])
-        self.assertEqual(history[0].assessment_id, second_body["assessment_id"])
-        self.assertEqual(history[1].assessment_id, first.json()["assessment_id"])
+        self.assertEqual([item.version for item in history], [3, 2, 1])
+        self.assertEqual(history[0].assessment_id, third_body["assessment_id"])
+        self.assertEqual(history[1].assessment_id, second_body["assessment_id"])
+        self.assertEqual(history[2].assessment_id, first.json()["assessment_id"])
         self.assertEqual(
             next(item.value for item in history[0].inputs if item.key == "cargo_quantity"),
             "750 MT",
@@ -775,17 +807,24 @@ class TIARequestApiTests(unittest.TestCase):
             f"Assessment {second_body['assessment_id']} v2",
             markdown,
         )
+        self.assertIn(
+            f"Assessment {third_body['assessment_id']} v3",
+            markdown,
+        )
         self.assertIn("SRC-QTY-V1", markdown)
         self.assertIn("SRC-QTY-V2", markdown)
+        self.assertIn("SRC-QTY-V3", markdown)
+        self.assertIn("evidence refs: EVD-QTY-03", markdown)
+        self.assertIn("confidence note: Supplier declaration", markdown)
 
         run_events = [
             event for event in self.foundation.repository.audit_events
             if event.action == "tia.operational_analysis.run"
         ]
-        self.assertEqual(len(run_events), 2)
+        self.assertEqual(len(run_events), 3)
         self.assertEqual(
             {event.resource_id for event in run_events},
-            {first.json()["assessment_id"], second_body["assessment_id"]},
+            {first.json()["assessment_id"], second_body["assessment_id"], third_body["assessment_id"]},
         )
         self.assertTrue(all(
             event.resource_type == "operational_assessment"

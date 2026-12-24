@@ -18,6 +18,9 @@ from group_operating_systems.research.models import (
 from group_operating_systems.research.repository import (
     ResearchRecordConflict, ResearchRecordNotFound,
 )
+from group_operating_systems.research.retrieval_policy import (
+    PolicyVerification, SourceRetrievalAuthorizationGrant,
+)
 from group_operating_systems.research.postgres_repository import (
     PostgreSQLResearchRepository,
     apply_research_postgres_migrations,
@@ -115,6 +118,48 @@ class PostgreSQLResearchRepositoryTests(unittest.TestCase):
         with self.assertRaises(ResearchRecordConflict):
             self.repository.save("source", reviewed, expected_version=1)
         self.connection.rollback()
+
+    def test_retrieval_grant_round_trip_scope_isolation_and_revocation(self):
+        grant = SourceRetrievalAuthorizationGrant(
+            grant_id="GRANT-D03-001",
+            source_id="SRC-D03-001",
+            source_version=1,
+            scope=self.scope,
+            origin="https://registry.example.invalid",
+            path_prefix="/public",
+            purpose="D03 source retrieval",
+            permitted_use="TIA research analysis",
+            terms_verification=PolicyVerification.VERIFIED,
+            license_verification=PolicyVerification.VERIFIED,
+            access_verification=PolicyVerification.VERIFIED,
+            robots_verification=PolicyVerification.VERIFIED,
+            terms_ref="terms://registry-v1",
+            license_ref="license://public-v1",
+            access_policy_ref="access://read",
+            robots_policy_ref="robots://manual",
+            approval_ref="APR-D03-GRANT-001",
+            approved_by="EMP-OWNER",
+            approved_at="2026-12-24T10:00:00Z",
+            effective_at="2026-12-24T10:00:00Z",
+            expires_at="2027-01-24T10:00:00Z",
+            policy_verification_ref="policy-verification://D03-001",
+        )
+        self.repository.create_retrieval_grant(grant)
+        self.connection.commit()
+        self.assertEqual(
+            self.repository.get_retrieval_grant(grant.grant_id, scope=self.scope),
+            grant,
+        )
+        other = Scope("GRP-D03", company_id="CO-D03", business_id="BUS-OTHER")
+        self.assertIsNone(
+            self.repository.get_retrieval_grant(grant.grant_id, scope=other)
+        )
+        revoked = self.repository.revoke_retrieval_grant(grant.grant_id, scope=self.scope)
+        self.assertTrue(revoked.revoked)
+        self.connection.commit()
+        self.assertTrue(
+            self.repository.get_retrieval_grant(grant.grant_id, scope=self.scope).revoked
+        )
 
     def test_transaction_rollback_remains_with_caller(self):
         try:

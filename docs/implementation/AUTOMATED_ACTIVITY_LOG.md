@@ -18170,3 +18170,14 @@
 - `ca4b12466f36` fix(tia): scope expiry fingerprinting to selected analyses
 
 <!-- activity-event:push:ca4b12466f36613fa6dfb0f879312abd74eb9e57 -->
+
+## 2026-12-24T16:48:02.349Z — PR #2080 synchronize: fix(tia): resume assessment when evidence expires
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: ca4b12466f36613fa6dfb0f879312abd74eb9e57
+- Base: main
+- Merged: false
+- Merge commit: 7295af13a670b1ccf5fa1de9e3fbd03144c49156
+
+<!-- activity-event:pull_request:synchronize:6031585239:ca4b12466f36613fa6dfb0f879312abd74eb9e57 -->

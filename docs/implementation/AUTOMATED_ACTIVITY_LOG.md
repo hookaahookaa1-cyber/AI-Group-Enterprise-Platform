@@ -17851,3 +17851,11 @@
 - `76495c7963bf` test(tia): cover tax-only PostgreSQL assessment resumption
 
 <!-- activity-event:push:76495c7963bfcb23d00d72eb1ab09080eb5c3c0a -->
+
+## 2026-12-24T16:26:05.722Z — Push to refs/heads/tia/postgres-tax-only-resumption-report-acceptance: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `61c83f4837f8` test(tia): assert tax open-item recomputation
+
+<!-- activity-event:push:61c83f4837f83ad7e6808fc0dd352e4da790da62 -->

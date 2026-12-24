@@ -895,6 +895,55 @@ class PostgreSQLResearchIntelligenceAcceptanceTests(ResearchIntelligenceAcceptan
                 approved_sources = reader.load_current_approved_sources(context, packet)
                 readback_ok = reader.verify_evidence_readback(context, packet, approved_sources)
 
+                # Exercise Foundation's exact-scope and byte-integrity failures
+                # against the same filesystem-backed evidence object used by the
+                # authenticated Intake → D03 → task/provenance journey.
+                from group_operating_systems.research.foundation_evidence_storage import (
+                    FoundationEvidenceReadBackError,
+                )
+                wrong_scope = Scope(
+                    "GROUP-001", company_id="CO-001", business_id="BUS-OUT-OF-SCOPE",
+                )
+                self.assertFalse(foundation_reader.verify_evidence_object(
+                    verified_record.evidence_ref,
+                    content_hash=verified_record.sha256,
+                    scope=wrong_scope,
+                ))
+                with self.assertRaises(FoundationEvidenceReadBackError):
+                    foundation_reader.read_evidence_object(
+                        verified_record.evidence_ref, scope=wrong_scope,
+                    )
+
+                # Missing object and tampered bytes must fail closed. Restore the
+                # exact original bytes before the positive authenticated enqueue.
+                content_store.delete_scoped("business:BUS-001", verified_record.storage_key)
+                self.assertFalse(foundation_reader.verify_evidence_object(
+                    verified_record.evidence_ref,
+                    content_hash=verified_record.sha256,
+                    scope=self.scope,
+                ))
+                with self.assertRaises(FoundationEvidenceReadBackError):
+                    foundation_reader.read_evidence_object(
+                        verified_record.evidence_ref, scope=self.scope,
+                    )
+                content_store.put_scoped(
+                    "business:BUS-001", verified_record.storage_key, b"tampered evidence bytes",
+                )
+                self.assertFalse(foundation_reader.verify_evidence_object(
+                    verified_record.evidence_ref,
+                    content_hash=verified_record.sha256,
+                    scope=self.scope,
+                ))
+                with self.assertRaises(FoundationEvidenceReadBackError):
+                    foundation_reader.read_evidence_object(
+                        verified_record.evidence_ref, scope=self.scope,
+                    )
+                content_store.delete_scoped("business:BUS-001", verified_record.storage_key)
+                content_store.put_scoped(
+                    "business:BUS-001", verified_record.storage_key, payload,
+                )
+                readback_ok = reader.verify_evidence_readback(context, packet, approved_sources)
+
                 self.assertTrue(packet.assembled)
                 self.assertEqual(packet.project_id, project.project_id)
                 self.assertEqual(
@@ -924,8 +973,8 @@ class PostgreSQLResearchIntelligenceAcceptanceTests(ResearchIntelligenceAcceptan
                 from group_foundation.request_boundary import AuthenticatedRequest
                 from tia.agents.authenticated_intake_task_factory import AuthenticatedIntakeAgentTaskFactory
                 from tia.agents.authenticated_intake_task_host import (
-                    AuthenticatedIntakeTaskHost, IntakeTaskSubmission,
-                    PostgreSQLAuthenticatedIntakeSignalReader,
+                    AuthenticatedIntakeHostError, AuthenticatedIntakeTaskHost,
+                    IntakeTaskSubmission, PostgreSQLAuthenticatedIntakeSignalReader,
                 )
                 from tia.agents.model_routing import DataClassification
                 from tia.agents.postgres_task_store import PostgreSQLAgentTaskStore
@@ -1021,10 +1070,29 @@ class PostgreSQLResearchIntelligenceAcceptanceTests(ResearchIntelligenceAcceptan
                     signal_id=signal.signal_id,
                     request_id=request_id,
                 )
+                # A lost Foundation object must stop enqueue before any task or
+                # provenance-plan row is committed. Restoring the same immutable
+                # bytes permits a safe retry with the same task identity.
+                content_store.delete_scoped("business:BUS-001", verified_record.storage_key)
+                with self.assertRaises(AuthenticatedIntakeHostError):
+                    host.enqueue(submission)
+                self.assertEqual(
+                    tia_connection.execute(
+                        "SELECT COUNT(*) FROM tia_agent_tasks WHERE task_id=%s",
+                        (task_factory.build_task(context, signal, request_id).task_id,),
+                    ).fetchone()[0],
+                    0,
+                )
+                content_store.put_scoped(
+                    "business:BUS-001", verified_record.storage_key, payload,
+                )
                 self.assertTrue(host.enqueue(submission))
                 self.assertEqual(
                     foundation_authorization.checks,
-                    [(context, TIA_INTAKE_TASK_ENQUEUE_PERMISSION, self.scope)],
+                    [
+                        (context, TIA_INTAKE_TASK_ENQUEUE_PERMISSION, self.scope),
+                        (context, TIA_INTAKE_TASK_ENQUEUE_PERMISSION, self.scope),
+                    ],
                 )
                 expected_task = task_factory.build_task(context, signal, request_id)
                 stored_task = task_store.get(expected_task.task_id)

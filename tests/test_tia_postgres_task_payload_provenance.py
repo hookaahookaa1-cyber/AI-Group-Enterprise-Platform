@@ -448,10 +448,10 @@ class PostgreSQLTaskPayloadProvenancePlanStoreTests(unittest.TestCase):
         )
         persisted_task = self.task_store.get(expected_task.task_id)
         self.assertIsNotNone(persisted_task)
-        self.assertEqual(persisted_task.request_id, expected_task.request_id)
-        self.assertEqual(persisted_task.scope, expected_task.scope)
-        self.assertEqual(persisted_task.input_payload, expected_task.input_payload)
-        self.assertEqual(persisted_task.idempotency_key, expected_task.idempotency_key)
+        self.assertEqual(persisted_task.task.request_id, expected_task.request_id)
+        self.assertEqual(persisted_task.task.scope, expected_task.scope)
+        self.assertEqual(persisted_task.task.input_payload, expected_task.input_payload)
+        self.assertEqual(persisted_task.task.idempotency_key, expected_task.idempotency_key)
         persisted_plan = self.plan_store.plan_task_payload(expected_task)
         self.assertEqual(
             {field.payload_path for field in persisted_plan.field_plans},

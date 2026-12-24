@@ -2272,3 +2272,14 @@ Latest verified code baseline remains PR #1932 merge `560e4418d048f5dcf3562367fa
 - Confidence remains narrative rather than a numeric score. A recorded verification state/reference is not proof of D03 policy approval, evidence integrity, independent corroboration, source permission or legal clearance.
 - Exact-head CI pending. Do not merge until all required checks pass.
 - Next: complete PR #2069 validation, then continue operational report open-item/resumption and composed PostgreSQL API acceptance. Production gates and runtime activation remain unchanged.
+
+
+## Operational input provenance/reporting extension — PR #2069 (MERGED)
+
+- PR #2069 merged as `6113cbdd78cf7cc826cfab902f6134d39518d7d5` from exact validated head `f8516d917e5aab0a654fa19803fcbef9a5811f72`.
+- Immutable operational inputs now preserve declared origin (`unclassified`, `source_stated`, `owner_provided`, `analyst_assumption`), appraisal state (`unassessed`, `verified`, `unverified`, `conflicting`, `stale`, `not_found`, `inaccessible`, `not_stated`), source/evidence references, publication/observation/collection/validity times, narrative confidence note and explicit assumption rationale.
+- Metadata is persisted in the existing JSON assessment record, exposed through authenticated assessment API and unified report, and included in module-local fingerprints. A metadata change re-runs only modules consuming that input; unchanged module results carry forward.
+- Backward compatibility: historical JSON lacking the new fields reads with `unclassified/unassessed` defaults. No new table or migration.
+- Exact-head PostgreSQL Conformance, TIA Operational Acceptance, Final Enterprise Batch Acceptance, W1 D05 AST Census, DB2-L AST Census and Project Activity Ledger all passed.
+- Safety boundary: `confidence_note` is narrative, not a numeric confidence score. A recorded verification label/reference does not prove D03 policy approval, evidence integrity, independent corroboration, source rights or legal clearance. No live source retrieval/transfer, provider activation, spend, credentials, deployment or production gate change.
+- Next integrated work: verify report resumption/open-item behavior for changes limited to one module and ensure report history points to the exact assessment version and provenance snapshot; then strengthen composed PostgreSQL authenticated API acceptance. Production readiness gates remain open.

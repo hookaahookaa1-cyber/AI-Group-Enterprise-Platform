@@ -280,8 +280,7 @@ class TIARequestToReportPostgreSQLVerticalSliceTests(unittest.TestCase):
             self.assertIn("EVD-PG-REAL-FOUNDATION", report["markdown"])
             self.assertIn(f"Assessment {assessment['assessment_id']} v1", report["markdown"])
             self.assertIn(f"Assessment {changed_assessment['assessment_id']} v2", report["markdown"])
-            self.assertIn("cargo_quantity", report["markdown"])
-            self.assertIn("750 MT", report["markdown"])
+            self.assertEqual(report["markdown"].count("Input cargo_quantity"), 2)
 
             self.connection.commit()
             stored_assessment = composition.repositories["operational_assessments"].latest_for_request(

@@ -13,10 +13,15 @@ except ImportError:  # pragma: no cover
 
 from group_foundation.models import Scope
 from group_operating_systems.research.models import (
-    ResearchSource, ResearchStatus, ResearchSourceType, ResearchTrustTier,
+    ResearchSource, ResearchEvidence, ResearchCoverageAssertion, ResearchStatus,
+    ResearchSourceType, ResearchTrustTier, ResearchEvidenceStatus,
+    ResearchCoverageDimension, ResearchCoverageDisposition, ResearchCoverageFreshness,
 )
 from group_operating_systems.research.repository import (
     ResearchRecordConflict, ResearchRecordNotFound,
+)
+from group_operating_systems.research.retrieval_policy import (
+    PolicyVerification, SourceRetrievalAuthorizationGrant,
 )
 from group_operating_systems.research.postgres_repository import (
     PostgreSQLResearchRepository,
@@ -115,6 +120,116 @@ class PostgreSQLResearchRepositoryTests(unittest.TestCase):
         with self.assertRaises(ResearchRecordConflict):
             self.repository.save("source", reviewed, expected_version=1)
         self.connection.rollback()
+
+    def test_retrieval_grant_round_trip_scope_isolation_and_revocation(self):
+        grant = SourceRetrievalAuthorizationGrant(
+            grant_id="GRANT-D03-001",
+            source_id="SRC-D03-001",
+            source_version=1,
+            scope=self.scope,
+            origin="https://registry.example.invalid",
+            path_prefix="/public",
+            purpose="D03 source retrieval",
+            permitted_use="TIA research analysis",
+            terms_verification=PolicyVerification.VERIFIED,
+            license_verification=PolicyVerification.VERIFIED,
+            access_verification=PolicyVerification.VERIFIED,
+            robots_verification=PolicyVerification.VERIFIED,
+            terms_ref="terms://registry-v1",
+            license_ref="license://public-v1",
+            access_policy_ref="access://read",
+            robots_policy_ref="robots://manual",
+            approval_ref="APR-D03-GRANT-001",
+            approved_by="EMP-OWNER",
+            approved_at="2026-12-24T10:00:00Z",
+            effective_at="2026-12-24T10:00:00Z",
+            expires_at="2027-01-24T10:00:00Z",
+            policy_verification_ref="policy-verification://D03-001",
+        )
+        self.repository.create_retrieval_grant(grant)
+        self.connection.commit()
+        self.assertEqual(
+            self.repository.get_retrieval_grant(grant.grant_id, scope=self.scope),
+            grant,
+        )
+        other = Scope("GRP-D03", company_id="CO-D03", business_id="BUS-OTHER")
+        self.assertIsNone(
+            self.repository.get_retrieval_grant(grant.grant_id, scope=other)
+        )
+        revoked = self.repository.revoke_retrieval_grant(grant.grant_id, scope=self.scope)
+        self.assertTrue(revoked.revoked)
+        self.connection.commit()
+        self.assertTrue(
+            self.repository.get_retrieval_grant(grant.grant_id, scope=self.scope).revoked
+        )
+
+    def test_coverage_assertion_requires_exact_approved_source_and_verified_evidence(self):
+        self.repository.create("source", self.source)
+        reviewed = replace(
+            self.source, status=ResearchStatus.REVIEWED,
+            reviewed_by="EMP-REVIEWER", reviewed_at="2026-12-24T10:30:00Z",
+            version=2,
+        )
+        self.repository.save("source", reviewed, expected_version=1)
+        approved = replace(
+            reviewed, status=ResearchStatus.APPROVED,
+            owner_approval_ref="APR-D03-SOURCE-001", version=3,
+        )
+        self.repository.save("source", approved, expected_version=2)
+        evidence = ResearchEvidence(
+            evidence_id="EVD-D03-001",
+            project_id="PROJ-D03-001",
+            source_id=approved.source_id,
+            scope=self.scope,
+            source_url=approved.source_locator,
+            publisher="Official registry",
+            title="Registry coverage record",
+            published_at="2026-12-20T10:00:00Z",
+            retrieved_at="2026-12-24T10:00:00Z",
+            document_ref="object://d03/evidence/001",
+            content_hash="a" * 64,
+            source_version=str(approved.version),
+            extraction_method="manual_reference_capture",
+            prepared_by="EMP-RESEARCHER",
+            status=ResearchEvidenceStatus.CAPTURED,
+        )
+        self.repository.create("evidence", evidence)
+        verified_evidence = replace(
+            evidence, status=ResearchEvidenceStatus.VERIFIED,
+            verified_by="EMP-VERIFIER", verified_at="2026-12-24T10:45:00Z",
+            version=2,
+        )
+        self.repository.save("evidence", verified_evidence, expected_version=1)
+        assertion = ResearchCoverageAssertion(
+            assertion_id="COV-D03-001",
+            source_id=approved.source_id,
+            source_version=approved.version,
+            assertion_version=1,
+            scope=self.scope,
+            dimension=ResearchCoverageDimension.GEOGRAPHY,
+            coverage_disposition=ResearchCoverageDisposition.SUPPORTED,
+            claim_label="Registry coverage for target geography",
+            evidence_refs=(evidence.evidence_id,),
+            freshness_state=ResearchCoverageFreshness.FRESH,
+            created_by="EMP-RESEARCHER",
+            created_at="2026-12-24T11:00:00Z",
+            limitations="Synthetic conformance fixture only",
+        )
+        self.repository.create("coverage_assertion", assertion)
+        self.connection.commit()
+        self.assertEqual(
+            self.repository.list_coverage_for_sources(
+                ((approved.source_id, approved.version),), self.scope,
+            ),
+            (assertion,),
+        )
+        wrong_scope = Scope("GRP-D03", company_id="CO-D03", business_id="BUS-OTHER")
+        self.assertEqual(
+            self.repository.list_coverage_for_sources(
+                ((approved.source_id, approved.version),), wrong_scope,
+            ),
+            (),
+        )
 
     def test_transaction_rollback_remains_with_caller(self):
         try:

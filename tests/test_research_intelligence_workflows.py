@@ -19,6 +19,7 @@ from group_operating_systems.research.models import (
 from group_operating_systems.research.repository import SQLiteResearchRepository
 from group_operating_systems.research.postgres_repository import (
     PostgreSQLResearchRepository, apply_research_postgres_migrations,
+    verify_research_postgres_migrations,
 )
 from group_operating_systems.research.retrieval_policy import (
     PolicyVerification, SourcePolicyVerificationReceipt,
@@ -427,6 +428,9 @@ class PostgreSQLResearchIntelligenceAcceptanceTests(ResearchIntelligenceAcceptan
         migration = apply_research_postgres_migrations(self.db)
         if migration.current_version != 1:
             raise AssertionError("D03 PostgreSQL service schema migration was not applied")
+        verified = verify_research_postgres_migrations(self.db)
+        if verified.current_version != 1:
+            raise AssertionError("D03 PostgreSQL service schema migration did not verify")
         self.scope = Scope("GROUP-001", company_id="CO-001", business_id="BUS-001")
         self.repo = PostgreSQLResearchRepository(self.db)
         self.audit = _Audit()

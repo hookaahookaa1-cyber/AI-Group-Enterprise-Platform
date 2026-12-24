@@ -16603,3 +16603,14 @@
 - `d65d4f0f86c0` fix(test): close filesystem evidence store restart fixture
 
 <!-- activity-event:push:d65d4f0f86c0a8b4a5cd18498ed741e5b9eab893 -->
+
+## 2026-12-24T14:50:29.611Z — PR #2066 synchronize: test(foundation): verify PostgreSQL evidence survives filesystem store restart
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: d65d4f0f86c0a8b4a5cd18498ed741e5b9eab893
+- Base: main
+- Merged: false
+- Merge commit: d474d11e9fe2aedbe7756c25209945f519f05bdb
+
+<!-- activity-event:pull_request:synchronize:6029566839:d65d4f0f86c0a8b4a5cd18498ed741e5b9eab893 -->

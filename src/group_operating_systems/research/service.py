@@ -16,7 +16,7 @@ from .models import (
     ResearchStatus,ResearchEvidenceStatus,ResearchFindingStatus,ResearchTrustTier,
     ResearchReadOutcome,ResearchReadPage,ResearchEvidenceObjectReadReceipt,
 )
-from .repository import SQLiteResearchRepository,ResearchRecordNotFound
+from .repository import ResearchRepository,ResearchRecordNotFound
 from .retrieval_policy import (
     SourceRetrievalAuthorizationGrant,
     SourcePolicyVerificationReceipt,
@@ -39,7 +39,7 @@ class ResearchIntelligenceApplicationService:
     def __init__(self,*,context_verifier,authorizer,source_policy_verifier,
                  evidence_capture_verifier,document_storage_verifier,qualified_reviewer,
                  finding_verifier,report_verifier,approval_verifier,
-                 repository:SQLiteResearchRepository,audit_sink,
+                 repository:ResearchRepository,audit_sink,
                  transaction_context:Callable[[],object],permission_refs:dict[str,str],
                  clock:Callable[[],str],read_cursor_signer=None,coverage_audit_sink=None,
                  retrieval_grant_permission_refs:dict[str,str]|None=None,

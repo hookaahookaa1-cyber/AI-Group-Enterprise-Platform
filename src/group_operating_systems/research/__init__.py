@@ -30,14 +30,16 @@ from .retrieval_policy import (
     SourcePolicyVerificationReceipt, SourcePolicyVerifier,
     SourceRetrievalAuthorizationGrant, evaluate_source_retrieval_authorization,
 )
-from .repository import SQLiteResearchRepository,ResearchRecordNotFound,ResearchRecordConflict
+from .repository import SQLiteResearchRepository,ResearchRepository,ResearchRecordNotFound,ResearchRecordConflict
+from .postgres_repository import PostgreSQLResearchRepository, RESEARCH_POSTGRES_MIGRATIONS, apply_research_postgres_migrations, verify_research_postgres_migrations
 from .service import ResearchIntelligenceApplicationService,ResearchServiceError
 
 __all__=[
     "ResearchStatus","ResearchSourceType","ResearchTrustTier","ResearchEvidenceStatus",
     "ResearchFindingStatus","ResearchSource","ResearchProject","ResearchEvidence",
     "ResearchFinding","ResearchReport","ResearchReadOutcome","ResearchReadPage","SQLiteResearchRepository",
-    "ResearchRecordNotFound","ResearchRecordConflict",
+    "ResearchRecordNotFound","ResearchRecordConflict","ResearchRepository","PostgreSQLResearchRepository",
+    "RESEARCH_POSTGRES_MIGRATIONS","apply_research_postgres_migrations","verify_research_postgres_migrations",
     "PolicyVerification", "RetrievalAuthorizationDisposition",
     "SOURCE_RETRIEVAL_AUTHORIZATION_CONTRACT_VERSION",
     "SourcePolicyVerificationReceipt", "SourcePolicyVerifier",

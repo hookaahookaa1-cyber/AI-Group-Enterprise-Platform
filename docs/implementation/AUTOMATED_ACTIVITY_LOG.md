@@ -16798,3 +16798,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:tia/full-composed-evidence-negative-conformance:16588654a5a4bbabaa657d0c7ece923d303d2740 -->
+
+## 2026-12-24T14:56:38.592Z — Push to refs/heads/tia/full-composed-evidence-negative-conformance: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `e3975a20ad85` test(tia): cover composed Foundation evidence readback failures
+
+<!-- activity-event:push:e3975a20ad857cdb8c0b20339659fc6a3080d6a8 -->

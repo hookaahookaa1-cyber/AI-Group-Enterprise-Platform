@@ -1723,3 +1723,19 @@ Statuses unchanged: W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 a
 1. Add report resumption/open-item assertions where only one module's value or provenance changes: verify exact changed-module set, unchanged module carry-forward, latest assessment version and source metadata in the generated report.
 2. Add a composed authenticated PostgreSQL API journey covering request creation, assessment submission, persisted provenance, report generation and Business-scope isolation on the same caller-owned connection.
 3. Continue production-boundary closure only with existing Owner approvals: concrete Foundation identity/permission wiring, authoritative evidence object storage/restore evidence, D03 policy verifier and operational recovery acceptance. Runtime remains `NON_ACTIVATABLE`; W0/W1, DB2-L #1358, TIA Production #455 and Group shared engine #521 remain open/gated.
+
+
+## 67. Operational provenance-only resumption and report open-item recomputation — PR #2070 (MERGED)
+
+- PR #2070 merged as `18dbed67e0a6d95af8e854724faa54e59403f686` from exact validated head `648c56b66348cdbfc5877c29b81c2c1d457eb38e`.
+- Authenticated API acceptance covers four immutable versions: initial assessment; cargo quantity change; provenance-only re-appraisal with value unchanged; tax-only completion.
+- Provenance-only change advances version and re-runs only shipping. Tax-only completion re-runs only tax and moves it from `INCOMPLETE` to `REVIEW_REQUIRED`, while shipping result is carried forward.
+- Unified report includes all four exact assessment versions and provenance snapshots, and derives open items from the latest record so stale `tax incomplete` open item is removed.
+- Exact-head TIA Operational Acceptance, Final Enterprise Batch Acceptance, DB2-L AST Census and Project Activity Ledger passed.
+- Scope boundary: authenticated API test harness with SQLite reference adapters. PostgreSQL report/provenance persistence is covered separately by the PostgreSQL request-to-report vertical slice; this PR does not prove a production authenticated PostgreSQL HTTP host.
+
+### Next integrated acceptance
+
+1. Compose authenticated TIA application/API with caller-managed PostgreSQL Foundation/TIA connection and verify request → operational assessment → report → audit in one Business scope.
+2. Verify cross-Business denial, no split connection/transaction ownership, immutable assessment history and report snapshot references.
+3. Keep W0/W1, DB2-L #1358, TIA Production #455 and Group shared engine #521 open/gated; PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`. No live transfer/provider/deployment/production activation without Owner approval.

@@ -546,7 +546,9 @@ class PostgreSQLResearchIntelligenceAcceptanceTests(ResearchIntelligenceAcceptan
 
         class D03DocumentStoragePort:
             verifier_id = foundation_reader.verifier_id
-            payload = payload
+
+            def __init__(self):
+                self.payload = payload
 
             def verify_evidence_object(self, document_ref, *, content_hash, scope):
                 return foundation_reader.verify_evidence_object(

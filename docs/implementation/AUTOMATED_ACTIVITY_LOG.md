@@ -14694,3 +14694,11 @@
 - `c7cebe8d93d3` feat(tia): add Owner-controlled Intake enqueue permission activation (#2043)
 
 <!-- activity-event:push:c7cebe8d93d36c9d330bb774bd59131b768d26d5 -->
+
+## 2026-12-24T04:29:48.571Z — Push to refs/heads/docs/tia-intake-permission-catalog-progress: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `50432459c338` docs(tia): record owner-controlled intake permission operation
+
+<!-- activity-event:push:50432459c338e76e71969d29e6dbaed0297275a8 -->

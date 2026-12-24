@@ -881,6 +881,131 @@ class PostgreSQLResearchIntelligenceAcceptanceTests(ResearchIntelligenceAcceptan
                 self.assertIs(link_repository.connection, tia_connection)
                 self.assertIs(tia_evidence_repository.connection, tia_connection)
 
+                # Compose the authenticated host with the real PostgreSQL TIA
+                # repositories, D03 service/read-back adapter and atomic task+plan
+                # store. TIA owns the task tables on the same caller connection;
+                # D03 and Foundation remain separate authoritative domains.
+                from pathlib import Path
+                from datetime import datetime, timedelta, timezone
+                from group_foundation.request_boundary import AuthenticatedRequest
+                from tia.agents.authenticated_intake_task_factory import AuthenticatedIntakeAgentTaskFactory
+                from tia.agents.authenticated_intake_task_host import (
+                    AuthenticatedIntakeTaskHost, IntakeTaskSubmission,
+                    PostgreSQLAuthenticatedIntakeSignalReader,
+                )
+                from tia.agents.model_routing import DataClassification
+                from tia.agents.postgres_task_store import PostgreSQLAgentTaskStore
+                from tia.agents.postgres_task_provenance import (
+                    PostgreSQLD03TaskProvenanceComposition,
+                    PostgreSQLTaskPayloadProvenancePlanStore,
+                )
+                from tia.agents.recovery import AgentEffectClass, AgentExecutionPolicy
+                from tia.intake.permission_governance import TIA_INTAKE_TASK_ENQUEUE_PERMISSION
+
+                with tia_connection.cursor() as cursor:
+                    cursor.execute(Path("db/migrations/tia/0013_create_tia_agent_tasks.sql").read_text())
+                    cursor.execute(Path("db/migrations/tia/0022_create_tia_agent_task_provenance_plans.sql").read_text())
+                tia_connection.commit()
+
+                class RequestProvider:
+                    def resolve_current_request(self):
+                        return AuthenticatedRequest(context, "corr-tia-d03-host-001")
+
+                class RequestGuard:
+                    @contextmanager
+                    def bind(self, authenticated_request):
+                        if authenticated_request.correlation_id != "corr-tia-d03-host-001":
+                            raise AssertionError("unexpected authenticated correlation")
+                        yield context
+
+                class FoundationAuthorization:
+                    def __init__(self):
+                        self.checks = []
+
+                    def check_scope_access_as(self, trusted_context, *, permission, scope):
+                        self.checks.append((trusted_context, permission, scope))
+
+                class ClassificationResolver:
+                    def resolve(self, task):
+                        return DataClassification.BUSINESS_CONFIDENTIAL
+
+                host_now = datetime(2026, 11, 28, 15, 0, tzinfo=timezone.utc)
+                execution_policy = AgentExecutionPolicy(
+                    policy_version="tia-host-read-only-v1",
+                    primary_worker_id="EMP-TIA-TEST-WORKER",
+                    allowed_alternate_worker_ids=(),
+                    allowed_role_ids=("tia.agent.discovery",),
+                    effect_class=AgentEffectClass.READ_ONLY,
+                )
+                task_factory = AuthenticatedIntakeAgentTaskFactory(
+                    role_id="tia.agent.discovery",
+                    input_contract="DiscoveryProfile",
+                    expected_output_contract="SourcedCandidateSet",
+                    payload_builder=lambda _context, loaded_signal, _request_id: {
+                        "product": loaded_signal.title,
+                    },
+                    requested_capabilities=("approved_source.search",),
+                    attempt_limit=3,
+                    deadline_ttl=timedelta(minutes=10),
+                    execution_policy=execution_policy,
+                    clock=lambda: host_now,
+                    correlation_id_factory=lambda: "corr-tia-d03-agent-task-001",
+                )
+                task_store = PostgreSQLAgentTaskStore(
+                    tia_connection, clock=lambda: host_now,
+                )
+                plan_store = PostgreSQLTaskPayloadProvenancePlanStore(
+                    tia_connection, clock=lambda: host_now,
+                )
+                composition = PostgreSQLD03TaskProvenanceComposition(
+                    task_store=task_store,
+                    plan_store=plan_store,
+                    classification_resolver=ClassificationResolver(),
+                )
+                intake_reader = PostgreSQLAuthenticatedIntakeSignalReader(
+                    repository=intake_repository,
+                    mapping_reader=mapping_repository,
+                )
+                foundation_authorization = FoundationAuthorization()
+                host = AuthenticatedIntakeTaskHost(
+                    request_provider=RequestProvider(),
+                    request_guard=RequestGuard(),
+                    foundation=foundation_authorization,
+                    scope_reader=intake_reader,
+                    scope_permission=TIA_INTAKE_TASK_ENQUEUE_PERMISSION,
+                    intake_reader=intake_reader,
+                    d03_reader=reader,
+                    task_factory=task_factory,
+                    task_composition=composition,
+                    clock=lambda: host_now,
+                )
+                submission = IntakeTaskSubmission(
+                    signal_id=signal.signal_id,
+                    request_id=request_id,
+                )
+                self.assertTrue(host.enqueue(submission))
+                self.assertEqual(
+                    foundation_authorization.checks,
+                    [(context, TIA_INTAKE_TASK_ENQUEUE_PERMISSION, self.scope)],
+                )
+                expected_task = task_factory.build_task(context, signal, request_id)
+                stored_task = task_store.get(expected_task.task_id)
+                self.assertIsNotNone(stored_task)
+                self.assertEqual(stored_task.task.input_payload, {"product": signal.title})
+                stored_plan = plan_store.plan_task_payload(expected_task)
+                self.assertEqual(
+                    {field.payload_path for field in stored_plan.field_plans},
+                    {"/product"},
+                )
+                self.assertFalse(host.enqueue(submission))
+                self.assertEqual(
+                    tia_connection.execute(
+                        "SELECT COUNT(*) FROM tia_agent_tasks WHERE task_id=%s",
+                        (expected_task.task_id,),
+                    ).fetchone()[0],
+                    1,
+                )
+
                 from tia.requests.repository import TradeRequestNotFound
                 from tia.evidence.repository import EvidenceNotFound
                 from tia.agents.postgres_authenticated_d03_intake_reader import AuthenticatedD03IntakeReaderError

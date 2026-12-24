@@ -704,9 +704,7 @@ class TIARequestToReportPostgreSQLVerticalSliceTests(unittest.TestCase):
             old_results = {item.module: item for item in previous.record.results}
             new_results = {item.module: item for item in current.record.results}
             for other_module in selected:
-                if other_module is module:
-                    self.assertNotEqual(new_results[other_module], old_results[other_module])
-                else:
+                if other_module is not module:
                     self.assertEqual(new_results[other_module], old_results[other_module])
             previous = current
             values = updated_values

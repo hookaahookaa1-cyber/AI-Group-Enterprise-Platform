@@ -19002,3 +19002,14 @@
 - `28eb5a592719` test(tia): assert stale provenance by input key
 
 <!-- activity-event:push:28eb5a592719f5cf4f440bc2f2f6914f6aeb393c -->
+
+## 2026-12-24T17:32:53.923Z — PR #2090 synchronize: test(tia): cover stale input refresh report history
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 28eb5a592719f5cf4f440bc2f2f6914f6aeb393c
+- Base: main
+- Merged: false
+- Merge commit: 93464fd0b933e4328065d8989f45214b28e31874
+
+<!-- activity-event:pull_request:synchronize:6032229372:28eb5a592719f5cf4f440bc2f2f6914f6aeb393c -->

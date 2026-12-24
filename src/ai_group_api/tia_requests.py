@@ -459,6 +459,7 @@ def register_tia_request_routes(app, tia_application) -> None:
                     "required_inputs": list(item.required_inputs),
                     "supplied_inputs": list(item.supplied_inputs),
                     "missing_inputs": list(item.missing_inputs),
+                    "stale_inputs": list(item.stale_inputs),
                     "qualified_review_required": item.qualified_review_required,
                     "limitations": list(item.limitations),
                 } for item in result.record.results],

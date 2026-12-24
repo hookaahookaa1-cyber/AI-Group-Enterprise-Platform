@@ -304,6 +304,26 @@ def build_postgres_authenticated_d03_task_provenance_reader(
     document-storage verifier. This builder refuses a missing byte reader; it
     never substitutes a fixture or in-memory evidence source.
     """
+    required_methods = (
+        (getattr(research_application_service, "context_verifier", None), "verify"),
+        (getattr(research_application_service, "authorizer", None), "require_scope"),
+        (getattr(research_application_service, "source_policy_verifier", None), "verify_source_policy"),
+        (
+            getattr(research_application_service, "model_processing_source_authorizer", None),
+            "authorize_model_processing_source",
+        ),
+        (research_application_service, "read_active_project"),
+        (research_application_service, "list_project_evidence"),
+        (research_application_service, "list_approved_sources"),
+        (research_application_service, "read_model_processing_evidence_objects"),
+    )
+    if any(not callable(getattr(owner, method, None)) for owner, method in required_methods):
+        raise ValueError("D03 trusted context, scoped authorization, source policy, transfer authorization and read APIs are required")
+    permission_ref = getattr(
+        research_application_service, "model_processing_transfer_permission_ref", None,
+    )
+    if not isinstance(permission_ref, str) or not permission_ref.strip():
+        raise ValueError("D03 dedicated model-processing transfer permission is required")
     document_storage_verifier = getattr(
         research_application_service, "document_storage_verifier", None,
     )

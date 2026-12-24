@@ -15952,3 +15952,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:6028180147:414a5dc8f27c09a3ddcf9a5ad129a4355bafca65 -->
+
+## 2026-12-24T13:31:10.502Z — Push to refs/heads/tia/d03-foundation-postgres-e2e-readback: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `414a5dc8f27c` test(d03): join D03 PostgreSQL service to Foundation PostgreSQL evidence registry
+
+<!-- activity-event:push:414a5dc8f27c09a3ddcf9a5ad129a4355bafca65 -->

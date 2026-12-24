@@ -18687,3 +18687,14 @@
 - `9e4163f13fac` fix(tia): render latest report summary with line breaks
 
 <!-- activity-event:push:9e4163f13fac90a9b62580f97a8f91092f0dbd93 -->
+
+## 2026-12-24T17:13:10.603Z — PR #2086 synchronize: feat(tia): expose latest operational state in commercial reports
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 9e4163f13fac90a9b62580f97a8f91092f0dbd93
+- Base: main
+- Merged: false
+- Merge commit: 2cedb894b682a79f8e3d90f21512247b225601e0
+
+<!-- activity-event:pull_request:synchronize:6031994943:9e4163f13fac90a9b62580f97a8f91092f0dbd93 -->

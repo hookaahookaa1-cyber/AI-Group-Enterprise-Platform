@@ -2,6 +2,7 @@
 
 import sqlite3
 import unittest
+from dataclasses import replace
 from decimal import Decimal
 
 from group_foundation.models import Scope

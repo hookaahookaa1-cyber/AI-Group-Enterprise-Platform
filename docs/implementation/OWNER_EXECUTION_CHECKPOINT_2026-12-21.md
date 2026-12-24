@@ -1598,3 +1598,15 @@ Statuses unchanged: W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 a
 - Remaining: real identity provider/credential verifier and trusted Owner context; activation of the dedicated permission in Foundation; exact beneficiary/role/Business grant; actual PostgreSQL host positive journey; production content-store provider with encryption/key custody/retention.
 - No live provider transfer, model call, deployment, permission beneficiary grant, or runtime activation.
 - PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`; W0/W1, DB2-L #1358 and TIA Production #455 remain open/gated.
+
+
+## 55. Configurable authenticated Intake task factory — PR #2049
+
+- PR #2049 merged as `58416776727d32a7e16dd1c197983c819246d022` from exact validated head `e7c763c0907df20b6ff79f845e06cab06779f579`; all six exact-head checks passed.
+- Added `AuthenticatedIntakeAgentTaskFactory` with explicit role/contracts/payload builder/capabilities. It validates trusted Foundation employee context, RESEARCH/EVIDENCE_REVIEW status, exact Group/Company/Business scope, JSON-safe payload, bounded attempts and deadline; BUSINESS_CONFIDENTIAL is default.
+- Deterministic task/idempotency identity derives from signal ID/version, request ID, role and input contract. No role or task data is inferred from missing fields.
+- Positive host orchestration test now uses the real task factory and verifies ordered handoff of task + exact D03 provenance inputs to the composition boundary. The composition is a recording test subclass; no real PostgreSQL enqueue is claimed.
+- TIA Agent Runtime, Enterprise Batch Acceptance, W1 D05 Census, DB2-L Census, Project Activity Ledger and Append Event all passed.
+- Remaining: actual disposable-PostgreSQL end-to-end host journey; production identity provider and credential verifier; live Foundation permission definition activation and exact beneficiary/Business grant; production content store with encryption/key custody/retention.
+- No live data transfer, provider call, worker assignment, deployment or runtime activation occurred.
+- PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`; W0/W1, DB2-L #1358 and TIA Production #455 remain open/gated.

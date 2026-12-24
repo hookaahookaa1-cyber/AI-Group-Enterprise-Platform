@@ -12,6 +12,7 @@ import unittest
 from decimal import Decimal
 from group_foundation.models import Scope, Business, Company, Employee, EvidenceRecord, EvidenceStatus, Group
 from group_foundation.evidence import EvidenceRegistryService, InMemoryEvidenceContentStore
+from group_foundation.filesystem_evidence_store import FileSystemEvidenceContentStore
 from group_foundation.postgres_workforce_repository import PostgreSQLFoundationWorkforceRepository
 from group_foundation.trusted_identity import TrustedPrincipal,TrustedRequestContext
 from group_operating_systems.research.models import (
@@ -606,7 +607,9 @@ class PostgreSQLResearchIntelligenceAcceptanceTests(ResearchIntelligenceAcceptan
                 ))
                 foundation_repository.add_employee(Employee("EMP-RESEARCHER", "D03 Evidence Uploader"))
 
-            content_store = InMemoryEvidenceContentStore()
+            import tempfile
+            evidence_directory = tempfile.TemporaryDirectory(prefix="tia-foundation-evidence-")
+            content_store = FileSystemEvidenceContentStore(evidence_directory.name)
             registry = EvidenceRegistryService(foundation_repository, content_store)
             payload = b"Foundation PostgreSQL registry evidence bytes for D03 read-back"
             foundation_record = registry.register(
@@ -620,6 +623,17 @@ class PostgreSQLResearchIntelligenceAcceptanceTests(ResearchIntelligenceAcceptan
             )
             verified_record = registry.verify_integrity(
                 foundation_record.evidence_id, actor_id="EMP-RESEARCHER",
+            )
+            # Simulate process/store recreation: Foundation metadata remains in
+            # PostgreSQL while content is recovered from the durable filesystem
+            # adapter, not an in-memory object map.
+            content_store.close()
+            content_store = FileSystemEvidenceContentStore(evidence_directory.name)
+            self.assertEqual(
+                content_store.get_scoped(
+                    "business:BUS-001", verified_record.storage_key,
+                ),
+                payload,
             )
             foundation_reader = FoundationBusinessEvidenceObjectReader(
                 repository=foundation_repository,
@@ -1051,6 +1065,14 @@ class PostgreSQLResearchIntelligenceAcceptanceTests(ResearchIntelligenceAcceptan
                 tia_connection.commit()
                 tia_connection.close()
         finally:
+            try:
+                content_store.close()
+            except (NameError, Exception):
+                pass
+            try:
+                evidence_directory.cleanup()
+            except (NameError, Exception):
+                pass
             foundation_connection.rollback()
             foundation_connection.execute("SET search_path TO public")
             foundation_connection.execute(f'DROP SCHEMA IF EXISTS "{foundation_schema}" CASCADE')

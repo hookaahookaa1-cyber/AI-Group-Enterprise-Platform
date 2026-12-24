@@ -616,5 +616,47 @@ class PostgreSQLTaskPayloadProvenancePlanStoreTests(unittest.TestCase):
             self.plan_store.plan_task_payload(changed_task)
 
 
+    def test_concurrent_same_task_and_plan_enqueue_is_idempotent_across_connections(self):
+        from concurrent.futures import ThreadPoolExecutor
+        from threading import Barrier
+
+        plan = self._plan()
+        barrier = Barrier(2)
+
+        def enqueue_once():
+            connection = psycopg.connect(DSN)
+            try:
+                task_store = PostgreSQLAgentTaskStore(connection, clock=lambda: self.now)
+                plan_store = PostgreSQLTaskPayloadProvenancePlanStore(
+                    connection, clock=lambda: self.now,
+                )
+                barrier.wait(timeout=10)
+                return task_store.enqueue_with_provenance(
+                    self.task, plan, provenance_store=plan_store, now=self.now,
+                )
+            finally:
+                connection.close()
+
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            outcomes = list(pool.map(lambda _index: enqueue_once(), range(2)))
+
+        self.assertEqual(sorted(outcomes), [False, True])
+        self.assertEqual(
+            self.connection.execute(
+                "SELECT COUNT(*) FROM tia_agent_tasks WHERE task_id=%s",
+                (self.task.task_id,),
+            ).fetchone()[0],
+            1,
+        )
+        self.assertEqual(
+            self.connection.execute(
+                "SELECT COUNT(*) FROM tia_agent_task_provenance_plans WHERE task_id=%s",
+                (self.task.task_id,),
+            ).fetchone()[0],
+            1,
+        )
+        self.assertEqual(self.plan_store.plan_task_payload(self.task), plan)
+
+
 if __name__ == "__main__":
     unittest.main()

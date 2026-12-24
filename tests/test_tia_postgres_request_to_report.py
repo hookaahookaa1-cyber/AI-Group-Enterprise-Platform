@@ -593,6 +593,148 @@ class TIARequestToReportPostgreSQLVerticalSliceTests(unittest.TestCase):
         self.assertEqual(stored[0], second.record)
         self.assertEqual(stored[1], first.record)
 
+    def test_all_seven_operational_modules_resume_independently_in_postgres(self):
+        app = self.composition.tia_application
+        scope = Scope(
+            "GRP-PG-SEVEN-MODULES", "CO-PG-SEVEN-MODULES", "BUS-PG-SEVEN-MODULES",
+        )
+        selected = tuple(OperationalModule)
+        request = TradeRequest(
+            request_id="REQ-PG-SEVEN-MODULES-" + uuid4().hex[:8],
+            scope=scope,
+            title="Seven independently resumable operational analyses",
+            buyer_mode=BuyerMode.BUYER_FIRST,
+            product=ProductRequirements("Crude Fish Oil"),
+            target_countries=(),
+            selected_operational_modules=selected,
+            created_by="TEST-OWNER",
+            created_at="2026-12-24T10:00:00Z",
+        )
+        self.composition.repositories["trade_requests"].create(request)
+
+        values = {
+            "origin_port": "SYNTHETIC-ORIGIN",
+            "destination_port": "SYNTHETIC-DESTINATION",
+            "cargo_description": "SYNTHETIC-CARGO",
+            "cargo_quantity": "SYNTHETIC-QUANTITY",
+            "ready_date": "SYNTHETIC-READY-DATE",
+            "transport_mode": "SYNTHETIC-MODE",
+            "offer_price": "SYNTHETIC-OFFER-PRICE",
+            "offer_currency": "SYNTHETIC-OFFER-CURRENCY",
+            "offer_fx_rate": "SYNTHETIC-OFFER-FX",
+            "required_cost_components": "SYNTHETIC-COST-COMPONENTS",
+            "landed_cost_analysis_ref": "SYNTHETIC-LANDED-COST-REF",
+            "selling_price": "SYNTHETIC-SELLING-PRICE",
+            "selling_currency": "SYNTHETIC-SELLING-CURRENCY",
+            "selling_fx_rate": "SYNTHETIC-SELLING-FX",
+            "saleable_quantity": "SYNTHETIC-SALEABLE-QUANTITY",
+            "product_classification": "SYNTHETIC-PRODUCT-CLASS",
+            "origin_country": "SYNTHETIC-ORIGIN-COUNTRY",
+            "destination_country": "SYNTHETIC-DESTINATION-COUNTRY",
+            "end_use": "SYNTHETIC-END-USE",
+            "parties_screening_status": "SYNTHETIC-SCREENING-STATUS",
+            "official_rule_evidence_ref": "SYNTHETIC-RULE-EVIDENCE",
+            "qualified_review_ref": "SYNTHETIC-QUALIFIED-REVIEW",
+            "hs_code": "SYNTHETIC-HS-CODE",
+            "customs_regime": "SYNTHETIC-CUSTOMS-REGIME",
+            "customs_value": "SYNTHETIC-CUSTOMS-VALUE",
+            "customs_value_currency": "SYNTHETIC-CUSTOMS-CURRENCY",
+            "incoterm": "SYNTHETIC-INCOTERM",
+            "official_tariff_evidence_ref": "SYNTHETIC-TARIFF-EVIDENCE",
+            "cargo_weight_or_volume": "SYNTHETIC-CARGO-WEIGHT-VOLUME",
+            "cargo_value": "SYNTHETIC-CARGO-VALUE",
+            "cargo_currency": "SYNTHETIC-CARGO-CURRENCY",
+            "insurance_coverage": "SYNTHETIC-INSURANCE-COVERAGE",
+            "transaction_structure": "SYNTHETIC-TRANSACTION-STRUCTURE",
+            "legal_entities": "SYNTHETIC-LEGAL-ENTITIES",
+            "relevant_jurisdictions": "SYNTHETIC-JURISDICTIONS",
+            "title_transfer": "SYNTHETIC-TITLE-TRANSFER",
+            "tax_base": "SYNTHETIC-TAX-BASE",
+            "tax_base_currency": "SYNTHETIC-TAX-CURRENCY",
+            "official_tax_evidence_ref": "SYNTHETIC-TAX-EVIDENCE",
+            "qualified_tax_review_ref": "SYNTHETIC-TAX-REVIEW",
+        }
+        inputs = tuple(OperationalInput(key, value) for key, value in values.items())
+        first = app.operational_assessment.assess(
+            request_id=request.request_id,
+            business_id=scope.business_id,
+            inputs=inputs,
+            assessed_at="2026-12-24T10:10:00Z",
+        )
+        self.assertEqual(set(first.changed_modules), set(selected))
+        first_results = {item.module: item for item in first.record.results}
+        for module in selected:
+            expected = (
+                OperationalAnalysisStatus.REVIEW_REQUIRED
+                if module in {
+                    OperationalModule.LICENSING_COMPLIANCE,
+                    OperationalModule.CUSTOMS_TRADE,
+                    OperationalModule.TAX,
+                }
+                else OperationalAnalysisStatus.READY_FOR_ANALYST
+            )
+            self.assertEqual(first_results[module].status, expected)
+
+        independent_changes = (
+            (OperationalModule.SHIPPING_FEASIBILITY, "cargo_description"),
+            (OperationalModule.LANDED_COST, "offer_price"),
+            (OperationalModule.PROFITABILITY, "selling_price"),
+            (OperationalModule.LICENSING_COMPLIANCE, "product_classification"),
+            (OperationalModule.CUSTOMS_TRADE, "hs_code"),
+            (OperationalModule.FREIGHT_INSURANCE, "cargo_weight_or_volume"),
+            (OperationalModule.TAX, "transaction_structure"),
+        )
+        previous = first
+        for index, (module, changed_key) in enumerate(independent_changes, start=1):
+            updated_values = dict(values)
+            updated_values[changed_key] = f"SYNTHETIC-UPDATED-{index}"
+            updated_inputs = tuple(
+                OperationalInput(key, value)
+                for key, value in updated_values.items()
+            )
+            current = app.operational_assessment.assess(
+                request_id=request.request_id,
+                business_id=scope.business_id,
+                inputs=updated_inputs,
+                assessed_at=f"2026-12-24T10:{10 + index:02d}:00Z",
+            )
+            self.assertFalse(current.reused)
+            self.assertEqual(current.record.version, index + 1)
+            self.assertEqual(current.changed_modules, (module,))
+            old_results = {item.module: item for item in previous.record.results}
+            new_results = {item.module: item for item in current.record.results}
+            for other_module in selected:
+                if other_module is not module:
+                    self.assertEqual(new_results[other_module], old_results[other_module])
+            previous = current
+            values = updated_values
+
+        self.connection.commit()
+        history = self.composition.repositories["operational_assessments"].list_for_request(
+            request.request_id, business_id=scope.business_id,
+        )
+        self.assertEqual(tuple(item.version for item in history), tuple(range(8, 0, -1)))
+        self.assertEqual(history[0], previous.record)
+
+        report = app.reporting.generate(
+            request_id=request.request_id,
+            business_id=scope.business_id,
+            generated_by="TEST-OWNER",
+            generated_at="2026-12-24T11:00:00Z",
+        )
+        persisted_report = self.composition.repositories["reports"].get_for_business(
+            report.report_id, business_id=scope.business_id,
+        )
+        self.assertEqual(persisted_report, report)
+        self.assertIn("shipping_feasibility: ready_for_analyst", report.markdown)
+        self.assertIn("landed_cost: ready_for_analyst", report.markdown)
+        self.assertIn("profitability: ready_for_analyst", report.markdown)
+        self.assertIn("licensing_compliance: review_required", report.markdown)
+        self.assertIn("customs_trade: review_required", report.markdown)
+        self.assertIn("freight_insurance: ready_for_analyst", report.markdown)
+        self.assertIn("tax: review_required", report.markdown)
+        self.assertIn("no legal/customs/tax clearance is implied", report.markdown.lower())
+
     def test_request_discovery_evidence_verification_rfq_offer_analysis_risk_report(self):
         app = self.composition.tia_application
         repos = self.composition.repositories

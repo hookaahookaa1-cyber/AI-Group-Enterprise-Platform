@@ -178,7 +178,7 @@ class FoundationAuthenticatedRequestProviderTests(unittest.TestCase):
             correlation_id_factory=lambda: "corr-intake-auth-001",
         )
         composition = object.__new__(PostgreSQLD03TaskProvenanceComposition)
-        composition.task_store = SimpleNamespace(connection=None)
+        object.__setattr__(composition, "task_store", SimpleNamespace(connection=None))
         scope_reader = ScopeReader()
         host = AuthenticatedIntakeTaskHost(
             request_provider=provider,

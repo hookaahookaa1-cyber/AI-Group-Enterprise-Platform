@@ -2,12 +2,18 @@ from __future__ import annotations
 
 from contextlib import contextmanager
 from dataclasses import dataclass
+from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 
 import pytest
 
 from group_foundation.errors import AccessDeniedError
 from group_foundation.models import Scope
+from tia.agents.contracts import AgentTaskEnvelope
+from tia.agents.model_routing import DataClassification
+from tia.agents.task_payload_intake_planner import IntakeTaskPayloadFieldMapping
+from tia.research_integration.contracts import D03EvidenceStatus, ResearchEvidenceReference, ResearchSourceMetadata
+from tia.research_integration.intake_evidence import IntakeSignalProvenancePacket, IntakeSourceEvidenceLink
 from group_foundation.request_boundary import AuthenticatedRequest
 from group_foundation.trusted_identity import TrustedPrincipal, TrustedRequestContext
 from tia.agents.authenticated_intake_task_host import (
@@ -16,6 +22,10 @@ from tia.agents.authenticated_intake_task_host import (
     IntakeTaskSubmission,
 )
 from tia.agents.postgres_task_provenance import PostgreSQLD03TaskProvenanceComposition
+from tia.intake.models import (
+    HypothesisKind, IntakeOriginKind, IntakeSignalKind, IntakeSignalStatus,
+    SignalHypothesis, TIAIntakeSignal,
+)
 
 
 @dataclass
@@ -162,3 +172,188 @@ def test_caller_cannot_supply_actor_or_scope_claims():
 def test_host_rejects_any_permission_other_than_dedicated_enqueue_permission():
     with pytest.raises(ValueError, match="dedicated TIA task-enqueue permission"):
         _host(permission="business:read")
+
+
+def test_positive_host_journey_enqueues_exact_signal_and_d03_provenance_atomically():
+    scope = Scope("GROUP-1", "COMPANY-1", "BUSINESS-1")
+    context, request = _trusted_request()
+    now = datetime(2026, 12, 23, 20, 1, tzinfo=timezone.utc)
+    events = []
+    signal = TIAIntakeSignal(
+        signal_id="SIG-POSITIVE-1",
+        scope=scope,
+        kind=IntakeSignalKind.CAPABILITY,
+        origin_kind=IntakeOriginKind.PUBLIC_SOURCE,
+        origin_reference="https://example.invalid/source",
+        title="Fish oil sourcing capability",
+        statement="Research whether qualified supply exists.",
+        captured_by="EMPLOYEE-1",
+        captured_at="2026-12-23T20:00:00+00:00",
+        source_evidence_ids=("TIA-EVID-1",),
+        hypotheses=(SignalHypothesis(
+            "HYP-1", HypothesisKind.OTHER,
+            "Identify verifiable suppliers and source records.",
+            evidence_ids=("TIA-EVID-1",),
+        ),),
+        status=IntakeSignalStatus.RESEARCH,
+    )
+    mappings = (
+        IntakeTaskPayloadFieldMapping(
+            payload_path="/product",
+            hypothesis_id="HYP-1",
+            tia_evidence_ids=("TIA-EVID-1",),
+            d03_evidence_ids=("D03-EVID-1",),
+            classification=DataClassification.BUSINESS_CONFIDENTIAL,
+        ),
+    )
+    d03_evidence = ResearchEvidenceReference(
+        evidence_id="D03-EVID-1",
+        project_id="D03-PROJECT-1",
+        source_id="D03-SOURCE-1",
+        version=1,
+        status=D03EvidenceStatus.VERIFIED,
+        scope=scope,
+        source_url="https://example.invalid/source",
+        document_ref="evidence://D03-EVID-1",
+        content_hash="a" * 64,
+        source_version="1",
+        publisher="Example Registry",
+        title="Verified source record",
+        published_at="2026-12-23T18:00:00+00:00",
+        retrieved_at="2026-12-23T19:00:00+00:00",
+    )
+    packet = IntakeSignalProvenancePacket(
+        signal_id=signal.signal_id,
+        project_id="D03-PROJECT-1",
+        source_links=(IntakeSourceEvidenceLink(
+            tia_evidence_id="TIA-EVID-1",
+            source_url="https://example.invalid/source",
+            d03_evidence=(d03_evidence,),
+        ),),
+        gaps=(),
+        warnings=(),
+    )
+    approved_sources = (
+        ResearchSourceMetadata(
+            source_id="D03-SOURCE-1",
+            source_version=1,
+            status="approved",
+            scope=scope,
+            trust_tier="tier_1",
+            permitted_use="commercial_research",
+            coverage={},
+            metadata_version="v1",
+        ),
+    )
+    task = AgentTaskEnvelope(
+        task_id="TASK-POSITIVE-1",
+        role_id="tia.agent.discovery",
+        scope=scope,
+        correlation_id="corr-123",
+        request_id="REQ-POSITIVE-1",
+        input_contract="DiscoveryProfile",
+        input_payload={"product": "fish oil"},
+        expected_output_contract="SourcedCandidateSet",
+        idempotency_key="discovery:REQ-POSITIVE-1:v1",
+        created_at=now,
+        deadline_at=now + timedelta(minutes=10),
+        requested_capabilities=("approved_source.search",),
+    )
+
+    class AllowFoundation(_Foundation):
+        def check_scope_access_as(self, context, *, permission, scope):
+            super().check_scope_access_as(context, permission=permission, scope=scope)
+            events.append("foundation_authorized")
+
+    class PersistedIntakeReader:
+        def load_signal(self, trusted_context, signal_id):
+            events.append("signal_loaded")
+            assert trusted_context is context
+            assert signal_id == signal.signal_id
+            return signal
+
+        def load_payload_field_mappings(self, trusted_context, signal_id, request_id):
+            events.append("mappings_loaded")
+            assert trusted_context is context
+            assert signal_id == signal.signal_id
+            assert request_id == "REQ-POSITIVE-1"
+            return mappings
+
+    class PersistedD03Reader:
+        def load_provenance_packet(self, trusted_context, loaded_signal, request_id):
+            events.append("provenance_loaded")
+            assert trusted_context is context
+            assert loaded_signal is signal
+            assert request_id == "REQ-POSITIVE-1"
+            return packet
+
+        def load_current_approved_sources(self, trusted_context, loaded_packet):
+            events.append("approved_sources_loaded")
+            assert trusted_context is context
+            assert loaded_packet is packet
+            return approved_sources
+
+        def verify_evidence_readback(self, trusted_context, loaded_packet, sources):
+            events.append("evidence_readback_verified")
+            assert trusted_context is context
+            assert loaded_packet is packet
+            assert sources is approved_sources
+            return True
+
+    class PersistedTaskFactory:
+        def build_task(self, trusted_context, loaded_signal, request_id):
+            events.append("task_built")
+            assert trusted_context is context
+            assert loaded_signal is signal
+            assert request_id == "REQ-POSITIVE-1"
+            return task
+
+    class RecordingComposition(PostgreSQLD03TaskProvenanceComposition):
+        __slots__ = ("calls",)
+
+        def enqueue_trusted_intake_task(self, **kwargs):
+            events.append("atomic_enqueue")
+            self.calls.append(kwargs)
+            return True
+
+    composition = object.__new__(RecordingComposition)
+    object.__setattr__(composition, "task_store", SimpleNamespace(connection=None))
+    object.__setattr__(composition, "calls", [])
+
+    scope_reader = _ScopeReader(scope)
+    host = AuthenticatedIntakeTaskHost(
+        request_provider=_RequestProvider(request),
+        request_guard=_RequestGuard(context),
+        foundation=AllowFoundation(),
+        scope_reader=scope_reader,
+        scope_permission="tia.intake.task.enqueue",
+        intake_reader=PersistedIntakeReader(),
+        d03_reader=PersistedD03Reader(),
+        task_factory=PersistedTaskFactory(),
+        task_composition=composition,
+        clock=lambda: now,
+    )
+
+    result = host.enqueue(IntakeTaskSubmission(
+        signal_id=signal.signal_id, request_id="REQ-POSITIVE-1",
+    ))
+
+    assert result is True
+    assert len(composition.calls) == 1
+    enqueued = composition.calls[0]
+    assert enqueued["task"] is task
+    assert enqueued["signal"] is signal
+    assert enqueued["provenance_packet"] is packet
+    assert enqueued["field_mappings"] is mappings
+    assert enqueued["approved_sources"] is approved_sources
+    assert enqueued["issued_at"] == now
+    assert events == [
+        "foundation_authorized",
+        "signal_loaded",
+        "mappings_loaded",
+        "provenance_loaded",
+        "approved_sources_loaded",
+        "evidence_readback_verified",
+        "task_built",
+        "atomic_enqueue",
+    ]

@@ -16701,3 +16701,14 @@
 - `3f57f83603a7` docs(tia): record merged PostgreSQL and evidence durability work
 
 <!-- activity-event:push:3f57f83603a7fd4a8f693d02e4eb361739c72f23 -->
+
+## 2026-12-24T14:52:52.198Z — PR #2067 opened: test(tia): prove authenticated Intake journey survives Foundation filesystem restart
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 754027b6cfaae37d3979d9b8c13f834be90ddb5c
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6029614852:754027b6cfaae37d3979d9b8c13f834be90ddb5c -->

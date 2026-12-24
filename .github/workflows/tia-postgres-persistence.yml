@@ -6,7 +6,7 @@ on:
   pull_request:
     branches: [main]
     paths:
-      - "src/tia/requests/**"
+      - "src/group_operating_systems/research/**"\n      - "tests/test_d03_postgres_research_repository.py"\n      - "src/tia/requests/**"
       - "src/tia/postgres_migrations.py"
       - "tests/test_tia_postgres_migrations.py"
       - "tests/test_tia_postgres_shared_retrieval_limiter.py"

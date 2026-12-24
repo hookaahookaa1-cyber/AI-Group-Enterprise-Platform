@@ -1,5 +1,6 @@
 """Disposable PostgreSQL conformance for immutable task provenance plan storage."""
 import os
+from contextlib import contextmanager
 from dataclasses import replace
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -11,7 +12,11 @@ except ImportError:  # pragma: no cover
     psycopg = None
 
 from group_foundation.models import Scope
+from group_foundation.request_boundary import AuthenticatedRequest
+from group_foundation.trusted_identity import TrustedPrincipal, TrustedRequestContext
 from tia.agents.contracts import AgentTaskEnvelope
+from tia.agents.authenticated_intake_task_factory import AuthenticatedIntakeAgentTaskFactory
+from tia.agents.authenticated_intake_task_host import AuthenticatedIntakeTaskHost, IntakeTaskSubmission
 from tia.agents.model_routing import DataClassification
 from tia.agents.recovery import AgentEffectClass, AgentExecutionPolicy
 from tia.agents.task_payload_intake_planner import IntakeTaskPayloadFieldMapping

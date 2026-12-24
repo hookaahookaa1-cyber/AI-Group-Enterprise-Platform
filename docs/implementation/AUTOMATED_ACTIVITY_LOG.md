@@ -16174,3 +16174,14 @@
 - `ef74cbae5da1` test(tia): assert authenticated D03 provenance rejects scope and version drift
 
 <!-- activity-event:push:ef74cbae5da1d346ecc2db81aafe756725690fb4 -->
+
+## 2026-12-24T13:40:02.477Z — PR #2060 opened: test(tia): exercise authenticated D03 provenance with PostgreSQL TIA repositories
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: ef74cbae5da1d346ecc2db81aafe756725690fb4
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6028326904:ef74cbae5da1d346ecc2db81aafe756725690fb4 -->

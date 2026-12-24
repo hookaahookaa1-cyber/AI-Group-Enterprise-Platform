@@ -1785,3 +1785,14 @@ Statuses unchanged: W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 a
 - Existing service/repository conformance already covers same-input idempotency, concurrent version creation, version ordering and preservation of unchanged module results. Extend the composed PostgreSQL/API/report journey to prove that a changed input creates the next immutable assessment version, the report includes ordered assessment history and updated latest-state missing items, and an unchanged-input retry creates no duplicate version.
 - Preserve current readiness-only semantics: the seven modules do not yet perform authoritative live calculations. Do not infer tariffs, taxes, freight, insurance, licensing or customs clearance. Recompute only affected module outputs when real calculators are introduced.
 - Keep W0/W1, DB2-L #1358, TIA Production #455 and Group shared engine #521 open/gated; PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`.
+
+
+## Operational resumption acceptance — PR #2075 (MERGED)
+
+- Merged to `main` as `750d4ff9e11a53aad1e2c408e24553f5793a9c51` from validated head `d6b2d8324d5cb62e5d80c96703e71b57bd97d7a8`.
+- Exact-head PostgreSQL Persistence Conformance, Final Enterprise Batch Acceptance, DB2-L AST Census and Project Activity Ledger all passed.
+- Real Foundation PostgreSQL identity/session/authorization stores are composed with the authenticated TIA PostgreSQL API journey. Operational assessment version 1 is persisted; identical retry reuses the same assessment identity/version and creates no duplicate; cargo-only change to `750 MT` creates version 2 and reports only `shipping_feasibility` as changed.
+- Unchanged TAX output is carried forward exactly. Unified report includes both immutable assessment versions and both cargo provenance snapshots; PostgreSQL latest read-back returns version 2.
+- This verifies output reuse/carry-forward and persisted version/report behavior, not module-local execution of future expensive calculators: current engine readiness computation remains global before unchanged outputs are replaced with prior results.
+- Next: add tax-only completion in the same composed PostgreSQL journey, verify TAX-only change, shipping carry-forward and latest open-item recomputation; then review independent selection/partial completion across all seven analyses.
+- Production identity/policy activation, authoritative live inputs/calculators, storage/restore and all production gates remain outstanding. W0/W1, DB2-L #1358, TIA Production #455 and Group shared engine #521 remain open/gated; PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`.

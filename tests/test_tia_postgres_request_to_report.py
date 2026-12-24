@@ -290,14 +290,14 @@ class TIARequestToReportPostgreSQLVerticalSliceTests(unittest.TestCase):
         try:
             # Failure injection at the TIA action-audit append boundary must
             # roll back the protected request write in the same PostgreSQL UoW.
-            original_append_audit = foundation_repository.append_audit
+            original_append_audit = foundation.repository.append_audit
 
             def fail_request_action_audit(event):
                 if event.action == "tia.request.create":
                     raise RuntimeError("injected TIA action-audit append failure")
                 return original_append_audit(event)
 
-            foundation_repository.append_audit = fail_request_action_audit
+            foundation.repository.append_audit = fail_request_action_audit
             with self.assertRaisesRegex(RuntimeError, "injected TIA action-audit append failure"):
                 client.post(
                     "/api/v1/tia/requests",
@@ -313,7 +313,7 @@ class TIARequestToReportPostgreSQLVerticalSliceTests(unittest.TestCase):
                         "selected_operational_modules": ["shipping_feasibility", "tax"],
                     },
                 )
-            foundation_repository.append_audit = original_append_audit
+            foundation.repository.append_audit = original_append_audit
             self.assertEqual(
                 composition.repositories["trade_requests"].list_for_business(
                     "BUS-PG-AUTH-001", limit=100,

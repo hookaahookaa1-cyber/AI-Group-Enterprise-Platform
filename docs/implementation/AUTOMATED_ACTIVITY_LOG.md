@@ -14591,3 +14591,11 @@
 - `8e73cad3df56` feat(tia): add owner-controlled intake enqueue permission activation
 
 <!-- activity-event:push:8e73cad3df569c2107e06a7f7c51d4f4cbdd4b1e -->
+
+## 2026-12-24T04:28:00.694Z — Push to refs/heads/tia/activate-intake-enqueue-permission-catalog: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ce4ddd02f33d` test(tia): verify owner-only intake permission activation without grants
+
+<!-- activity-event:push:ce4ddd02f33d4d6da6fc155e669c34ab1fcdd6a9 -->

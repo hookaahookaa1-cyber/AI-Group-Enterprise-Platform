@@ -15025,3 +15025,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:51510634833:1:success -->
+
+## 2026-12-24T04:38:42.127Z — Push to refs/heads/tia/foundation-authenticated-request-provider: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `dc5fb45d2d9b` test(governance): avoid FoundationApplication census alias in fake fixture
+
+<!-- activity-event:push:dc5fb45d2d9baec0b861f219a2575725045ebca1 -->

@@ -17057,3 +17057,14 @@
 - `6113cbdd78cf` feat(tia): preserve operational input provenance through assessment and reporting (#2069)
 
 <!-- activity-event:push:6113cbdd78cf7cc826cfab902f6134d39518d7d5 -->
+
+## 2026-12-24T15:04:27.761Z — PR #2069 closed: feat(tia): preserve operational input provenance through assessment and reporting
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: f8516d917e5aab0a654fa19803fcbef9a5811f72
+- Base: main
+- Merged: true
+- Merge commit: 6113cbdd78cf7cc826cfab902f6134d39518d7d5
+
+<!-- activity-event:pull_request:closed:6029769315:f8516d917e5aab0a654fa19803fcbef9a5811f72 -->

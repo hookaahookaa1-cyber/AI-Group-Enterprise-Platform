@@ -1,5 +1,6 @@
 """Disposable PostgreSQL conformance for immutable task provenance plan storage."""
 import os
+from contextlib import contextmanager
 from dataclasses import replace
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -11,7 +12,11 @@ except ImportError:  # pragma: no cover
     psycopg = None
 
 from group_foundation.models import Scope
+from group_foundation.request_boundary import AuthenticatedRequest
+from group_foundation.trusted_identity import TrustedPrincipal, TrustedRequestContext
 from tia.agents.contracts import AgentTaskEnvelope
+from tia.agents.authenticated_intake_task_factory import AuthenticatedIntakeAgentTaskFactory
+from tia.agents.authenticated_intake_task_host import AuthenticatedIntakeTaskHost, IntakeTaskSubmission
 from tia.agents.model_routing import DataClassification
 from tia.agents.recovery import AgentEffectClass, AgentExecutionPolicy
 from tia.agents.task_payload_intake_planner import IntakeTaskPayloadFieldMapping
@@ -244,6 +249,226 @@ class PostgreSQLTaskPayloadProvenancePlanStoreTests(unittest.TestCase):
             issued_at=self.now,
             maximum_plan_lifetime=timedelta(minutes=4),
         ))
+
+    def test_authenticated_intake_host_atomically_enqueues_real_postgres_task_and_provenance(self):
+        from tia.agents.postgres_task_provenance import PostgreSQLD03TaskProvenanceComposition
+
+        scope = Scope("GROUP-1", "COMPANY-1", "BUSINESS-1")
+        context = TrustedRequestContext(
+            principal=TrustedPrincipal(
+                principal_id="PRINCIPAL-PG-HOST",
+                employee_id="EMP-INTAKE-1",
+                issuer="foundation-test",
+                subject="employee:EMP-INTAKE-1",
+            ),
+            authenticated_at=self.now.isoformat(),
+            authentication_method="foundation-test",
+            expires_at=1_800_000_000,
+            session_id="h" * 32,
+        )
+        request = AuthenticatedRequest(context, "corr-pg-host-1")
+        signal = TIAIntakeSignal(
+            signal_id="SIG-PG-HOST-1",
+            scope=scope,
+            kind=IntakeSignalKind.CAPABILITY,
+            origin_kind=IntakeOriginKind.PUBLIC_SOURCE,
+            origin_reference="https://registry.example/source/pg-host",
+            title="Industrial pump capability",
+            statement="Source states industrial pump capability.",
+            captured_by="EMP-INTAKE-1",
+            captured_at=self.now.isoformat(),
+            source_evidence_ids=("TIA-EVD-PG-HOST-1",),
+            hypotheses=(SignalHypothesis(
+                hypothesis_id="HYP-PG-HOST-1",
+                kind=HypothesisKind.SOLUTION,
+                statement="Industrial pump capability",
+                evidence_ids=("TIA-EVD-PG-HOST-1",),
+            ),),
+            status=IntakeSignalStatus.RESEARCH,
+        )
+        evidence = ResearchEvidenceReference(
+            evidence_id="D03-EVD-PG-HOST-1",
+            project_id="PROJ-PG-HOST-1",
+            source_id="SRC-PG-HOST-1",
+            version=2,
+            status=D03EvidenceStatus.VERIFIED,
+            scope=scope,
+            source_url="https://registry.example/source/pg-host",
+            document_ref="object://d03/evidence/pg-host-1",
+            content_hash="sha256:" + "c" * 64,
+            source_version="snapshot-v2",
+            publisher="Official registry",
+            title="Industrial pump catalogue",
+            published_at="2026-12-01T00:00:00Z",
+            retrieved_at=self.now.isoformat(),
+        )
+        packet = IntakeSignalProvenancePacket(
+            signal_id=signal.signal_id,
+            project_id="PROJ-PG-HOST-1",
+            source_links=(IntakeSourceEvidenceLink(
+                tia_evidence_id="TIA-EVD-PG-HOST-1",
+                source_url=evidence.source_url,
+                d03_evidence=(evidence,),
+            ),),
+            gaps=(),
+            warnings=(),
+        )
+        source = ResearchSourceMetadata(
+            source_id="SRC-PG-HOST-1",
+            source_version=7,
+            status="approved",
+            scope=scope,
+            trust_tier="official",
+            permitted_use="research",
+            coverage={},
+            metadata_version="v1",
+        )
+        mappings = (
+            IntakeTaskPayloadFieldMapping(
+                payload_path="/product",
+                hypothesis_id="HYP-PG-HOST-1",
+                tia_evidence_ids=("TIA-EVD-PG-HOST-1",),
+                d03_evidence_ids=("D03-EVD-PG-HOST-1",),
+                classification=DataClassification.BUSINESS_CONFIDENTIAL,
+            ),
+            IntakeTaskPayloadFieldMapping(
+                payload_path="/country",
+                hypothesis_id="HYP-PG-HOST-1",
+                tia_evidence_ids=("TIA-EVD-PG-HOST-1",),
+                d03_evidence_ids=("D03-EVD-PG-HOST-1",),
+                classification=DataClassification.BUSINESS_CONFIDENTIAL,
+            ),
+        )
+
+        class Provider:
+            def resolve_current_request(self):
+                return request
+
+        class Guard:
+            @contextmanager
+            def bind(self, authenticated_request):
+                if authenticated_request is not request:
+                    raise AssertionError("unexpected authenticated request")
+                yield context
+
+        class FoundationAuthorization:
+            def __init__(self):
+                self.checks = []
+
+            def check_scope_access_as(self, trusted_context, *, permission, scope):
+                self.checks.append((trusted_context, permission, scope))
+
+        class ScopeReader:
+            def resolve_signal_scope(self, trusted_context, signal_id):
+                if trusted_context is not context or signal_id != signal.signal_id:
+                    raise AssertionError("scope resolution must use exact trusted signal")
+                return scope
+
+        class IntakeReader:
+            def load_signal(self, trusted_context, signal_id):
+                if trusted_context is not context or signal_id != signal.signal_id:
+                    raise AssertionError("signal read must use exact trusted identity")
+                return signal
+
+            def load_payload_field_mappings(self, trusted_context, signal_id, request_id):
+                if trusted_context is not context or signal_id != signal.signal_id or request_id != "REQ-PG-HOST-1":
+                    raise AssertionError("mapping read must use exact trusted request")
+                return mappings
+
+        class D03Reader:
+            def load_provenance_packet(self, trusted_context, loaded_signal, request_id):
+                if trusted_context is not context or loaded_signal is not signal or request_id != "REQ-PG-HOST-1":
+                    raise AssertionError("D03 provenance read must be exact")
+                return packet
+
+            def load_current_approved_sources(self, trusted_context, loaded_packet):
+                if trusted_context is not context or loaded_packet is not packet:
+                    raise AssertionError("approved source read must be exact")
+                return (source,)
+
+            def verify_evidence_readback(self, trusted_context, loaded_packet, approved_sources):
+                if trusted_context is not context or loaded_packet is not packet or approved_sources != (source,):
+                    raise AssertionError("evidence read-back must be exact")
+                return True
+
+        class Resolver:
+            def resolve(self, received_task):
+                return received_task.data_classification
+
+        policy = AgentExecutionPolicy(
+            policy_version="v1",
+            primary_worker_id="EMP-TIA-1",
+            allowed_alternate_worker_ids=(),
+            allowed_role_ids=("tia.agent.discovery",),
+            effect_class=AgentEffectClass.READ_ONLY,
+        )
+        task_factory = AuthenticatedIntakeAgentTaskFactory(
+            role_id="tia.agent.discovery",
+            input_contract="DiscoveryProfile",
+            expected_output_contract="SourcedCandidateSet",
+            payload_builder=lambda _context, loaded_signal, _request_id: {
+                "product": loaded_signal.title,
+                "country": "EG",
+            },
+            requested_capabilities=("approved_source.search",),
+            attempt_limit=3,
+            deadline_ttl=timedelta(minutes=10),
+            execution_policy=policy,
+            clock=lambda: self.now,
+            correlation_id_factory=lambda: "corr-pg-host-task-1",
+        )
+        composition = PostgreSQLD03TaskProvenanceComposition(
+            task_store=self.task_store,
+            plan_store=self.plan_store,
+            classification_resolver=Resolver(),
+        )
+        foundation = FoundationAuthorization()
+        host = AuthenticatedIntakeTaskHost(
+            request_provider=Provider(),
+            request_guard=Guard(),
+            foundation=foundation,
+            scope_reader=ScopeReader(),
+            scope_permission="tia.intake.task.enqueue",
+            intake_reader=IntakeReader(),
+            d03_reader=D03Reader(),
+            task_factory=task_factory,
+            task_composition=composition,
+            clock=lambda: self.now,
+        )
+
+        expected_task = task_factory.build_task(context, signal, "REQ-PG-HOST-1")
+        inserted = host.enqueue(IntakeTaskSubmission(
+            signal_id=signal.signal_id, request_id="REQ-PG-HOST-1",
+        ))
+
+        self.assertTrue(inserted)
+        self.assertEqual(
+            foundation.checks,
+            [(context, "tia.intake.task.enqueue", scope)],
+        )
+        persisted_task = self.task_store.get(expected_task.task_id)
+        self.assertIsNotNone(persisted_task)
+        self.assertEqual(persisted_task.task.request_id, expected_task.request_id)
+        self.assertEqual(persisted_task.task.scope, expected_task.scope)
+        self.assertEqual(persisted_task.task.input_payload, expected_task.input_payload)
+        self.assertEqual(persisted_task.task.idempotency_key, expected_task.idempotency_key)
+        persisted_plan = self.plan_store.plan_task_payload(expected_task)
+        self.assertEqual(
+            {field.payload_path for field in persisted_plan.field_plans},
+            {"/product", "/country"},
+        )
+
+        # Same authenticated request, signal version and role are idempotent.
+        self.assertFalse(host.enqueue(IntakeTaskSubmission(
+            signal_id=signal.signal_id, request_id="REQ-PG-HOST-1",
+        )))
+        self.assertEqual(
+            self.connection.execute(
+                "SELECT COUNT(*) FROM tia_agent_tasks WHERE task_id=%s",
+                (expected_task.task_id,),
+            ).fetchone()[0],
+            1,
+        )
 
     def test_postgres_d03_composition_binds_plan_store_to_exact_task_store_connection(self):
         class ContextProvider:

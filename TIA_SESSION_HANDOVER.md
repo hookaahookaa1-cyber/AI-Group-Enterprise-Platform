@@ -2344,3 +2344,21 @@ Latest verified code baseline remains PR #1932 merge `560e4418d048f5dcf3562367fa
 - Existing service/repository conformance already covers same-input idempotency, concurrent version creation, version ordering and preservation of unchanged module results. Extend the composed PostgreSQL/API/report journey to prove that a changed input creates the next immutable assessment version, the report includes ordered assessment history and updated latest-state missing items, and an unchanged-input retry creates no duplicate version.
 - Preserve current readiness-only semantics: the seven modules do not yet perform authoritative live calculations. Do not infer tariffs, taxes, freight, insurance, licensing or customs clearance. Recompute only affected module outputs when real calculators are introduced.
 - Keep W0/W1, DB2-L #1358, TIA Production #455 and Group shared engine #521 open/gated; PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`.
+
+
+## 70. PostgreSQL operational assessment resumption acceptance — PR #2075 (MERGED)
+
+- PR #2075 merged as `750d4ff9e11a53aad1e2c408e24553f5793a9c51` from exact validated head `d6b2d8324d5cb62e5d80c96703e71b57bd97d7a8`.
+- Extended the composed real Foundation PostgreSQL + TIA authenticated API journey to cover operational assessment resumption and report history.
+- Initial assessment persists as version 1. Repeating identical inputs returns `reused=true`, the same assessment identity/version and no changed modules; no duplicate version is created.
+- Changing only `cargo_quantity` to `750 MT` creates version 2 with `changed_modules=["shipping_feasibility"]`; unchanged TAX output is carried forward exactly.
+- The unified report includes both immutable assessment identities/versions and the two cargo-input provenance snapshots; PostgreSQL read-back confirms version 2 is latest.
+- Exact-head required checks all passed: PostgreSQL Persistence Conformance, Final Enterprise Batch Acceptance Tests, DB2-L AST Census and Project Activity Ledger.
+- This proves persisted output reuse/carry-forward and version/report behavior for the current readiness engine. It does not prove that future expensive calculators execute only one module internally; the current engine still computes readiness results globally before preserving unchanged prior outputs.
+- No live tariffs, taxes, freight, insurance, customs or licensing calculations/data are introduced. Production Foundation identity/policy activation, live sources, deployment and production gates remain separate.
+
+### Next integrated work
+
+1. Extend the same composed PostgreSQL journey with tax-only input completion and assert only TAX is marked changed, unchanged shipping output is carried forward, and latest report open-items are recomputed without stale missing-data entries.
+2. Review the full seven-module orchestration/report path for independent selection, partial completion, source freshness/expiry and selective resumption; preserve readiness-only semantics and never invent commercial/regulatory values.
+3. Keep W0/W1, DB2-L #1358, TIA Production #455 and Group shared engine #521 open/gated; PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`. No production activation, deployment, external transfer or paid provider use without Owner approval.

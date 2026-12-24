@@ -310,9 +310,11 @@ class TIARequestToReportPostgreSQLVerticalSliceTests(unittest.TestCase):
             report = generated.json()
             self.assertIn("shipping_feasibility: ready_for_analyst", report["markdown"])
             self.assertIn("tax: review_required", report["markdown"])
-            self.assertNotIn("tax: incomplete", report["markdown"])
-            self.assertNotIn("Operational module tax is incomplete", report["markdown"])
-            self.assertIn("Operational module tax is ready for qualified review", report["markdown"])
+            # Historical v1/v2 snapshots intentionally retain their original
+            # incomplete state; only the latest open-items section must be current.
+            latest_open_items = report["markdown"].split("## 10. Open Items & Limitations", 1)[1]
+            self.assertNotIn("Operational module tax is incomplete", latest_open_items)
+            self.assertIn("Operational module tax is ready for qualified review", latest_open_items)
             self.assertIn("EVD-PG-REAL-FOUNDATION", report["markdown"])
             self.assertIn(f"Assessment {assessment['assessment_id']} v1", report["markdown"])
             self.assertIn(f"Assessment {changed_assessment['assessment_id']} v2", report["markdown"])

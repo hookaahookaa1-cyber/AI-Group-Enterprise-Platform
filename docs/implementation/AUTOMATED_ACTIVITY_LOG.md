@@ -18994,3 +18994,11 @@
 - Merge commit: 5c1c7cf21c547df5d343f5d906468e6d292e3d46
 
 <!-- activity-event:pull_request:closed:6032223577:188173e4105037c4924b8ff4a8c5b247b7552b82 -->
+
+## 2026-12-24T17:32:51.268Z — Push to refs/heads/tia/report-stale-input-refresh-history: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `28eb5a592719` test(tia): assert stale provenance by input key
+
+<!-- activity-event:push:28eb5a592719f5cf4f440bc2f2f6914f6aeb393c -->

@@ -17019,3 +17019,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:51610276360:1:success -->
+
+## 2026-12-24T15:02:45.683Z — Push to refs/heads/tia/operational-input-provenance-and-reporting: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f8516d917e5a` feat(tia): export operational provenance enums
+
+<!-- activity-event:push:f8516d917e5aab0a654fa19803fcbef9a5811f72 -->

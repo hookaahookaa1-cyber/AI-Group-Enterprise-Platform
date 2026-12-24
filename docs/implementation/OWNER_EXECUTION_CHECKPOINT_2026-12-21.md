@@ -1739,3 +1739,18 @@ Statuses unchanged: W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 a
 1. Compose authenticated TIA application/API with caller-managed PostgreSQL Foundation/TIA connection and verify request → operational assessment → report → audit in one Business scope.
 2. Verify cross-Business denial, no split connection/transaction ownership, immutable assessment history and report snapshot references.
 3. Keep W0/W1, DB2-L #1358, TIA Production #455 and Group shared engine #521 open/gated; PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`. No live transfer/provider/deployment/production activation without Owner approval.
+
+
+## 68. Authenticated PostgreSQL request → assessment → report API journey — PR #2071 (MERGED)
+
+- PR #2071 merged as `223fe5604e806a48bbf892ba8f15a7e15fb6f065` from exact validated head `b9ca14eca7f867ad3bbcab8faf499a98c3fe8007`.
+- Composed HTTP acceptance now exercises idempotent request creation, operational assessment with source/appraisal metadata, report generation, PostgreSQL read-back and exact Business-scope denial using the actual PostgreSQL TIA repositories.
+- The test proves all TIA repositories share the same caller-owned PostgreSQL connection and asserts create/assessment/report audit append calls.
+- Exact-head PostgreSQL Conformance, Final Enterprise Batch Acceptance, DB2-L AST Census and Project Activity Ledger passed.
+- Foundation identity/session, authorization and audit append are represented by a narrow synthetic test adapter. This does not prove production Foundation identity, live authorization policy, persisted Foundation audit or positive production RLS acceptance.
+
+### Next integrated work
+
+1. Inspect and compose the actual Foundation PostgreSQL identity/authorization/audit stores with TIA API/runtime, retaining exact connection and transaction ownership. Identify missing production adapters without pretending the synthetic adapter is authoritative.
+2. Add a fail-closed production composition factory that refuses activation when any authoritative Foundation/D03/evidence port is absent; preserve `NON_ACTIVATABLE` until all dependencies and gates are satisfied.
+3. Continue authoritative evidence object storage, backup/restore and D03 policy verifier closure. No credentials, live source transfer, provider spend, deployment or production gate changes without Owner approval.

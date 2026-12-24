@@ -2254,3 +2254,21 @@ Latest verified code baseline remains PR #1932 merge `560e4418d048f5dcf3562367fa
 - Exact-head checks for PostgreSQL Conformance, Final Enterprise Batch Acceptance, DB2-L AST Census and Project Activity Ledger completed successfully.
 - This proves local filesystem persistence across adapter recreation inside the full composed journey. It does not prove production object storage, multi-host durability, independent backup/restore, encryption at rest, retention enforcement, production Foundation identity/policy ports or live model transfer. No credentials, provider spend, live transfer, deployment, runtime activation or production gate change.
 - Next: add negative evidence-store assertions to the same composed journey (missing file, altered bytes/digest mismatch, wrong scope, file loss/corruption and failure compensation/idempotent retry), then continue the integrated seven-analysis orchestration/resumption and commercial-report closure. Keep PostgreSQL Agent Runtime `NON_ACTIVATABLE` and all production gates unchanged.
+
+
+## Full composed Foundation evidence negative conformance — PR #2068 (MERGED)
+
+- PR #2068 merged as `04532ea20200ab8030caf0cbe3aa6517161a9162` from exact validated head `5c8d728a8ae93a500fb86f994ce48b41087bc4f5`.
+- The full authenticated Intake → TIA PostgreSQL → D03 PostgreSQL → Foundation PostgreSQL → task/provenance journey now tests wrong-Business scope rejection, missing evidence object, altered bytes/digest mismatch and typed read-back failure.
+- The authenticated host is also tested to refuse task enqueue while Foundation evidence is missing (no task row created), then accept a retry using the same deterministic task identity after the exact original bytes are restored.
+- Exact-head PostgreSQL Conformance, Final Enterprise Batch Acceptance, DB2-L AST Census and Project Activity Ledger all passed. The PostgreSQL run included 759 passed tests; one initial assertion expectation was corrected to account for the intentionally exercised failed and successful authorization attempts, and the rerun passed.
+- Boundary remains local filesystem storage with synthetic identity/policy ports. No production object storage, multi-host durability, independent backup/restore, encryption/retention, production Foundation identity or live model transfer is established.
+
+## Operational input provenance/reporting extension — PR #2069 (OPEN)
+
+- PR #2069: `tia/operational-input-provenance-and-reporting`, current head `5cb07265eaf0727c4532991a4cab86bdf0612979`.
+- Adds typed input origin and appraisal state, source/evidence references, distinct source publication/observation/collection/validity times, narrative confidence notes and explicit assumption rationale to immutable operational assessment inputs.
+- Metadata participates in module-local fingerprints, persists in the existing JSON record (no new table/migration), and is exposed through the authenticated assessment API and unified report. Legacy records default to `unclassified/unassessed` without inferred provenance.
+- Confidence remains narrative rather than a numeric score. A recorded verification state/reference is not proof of D03 policy approval, evidence integrity, independent corroboration, source permission or legal clearance.
+- Exact-head CI pending. Do not merge until all required checks pass.
+- Next: complete PR #2069 validation, then continue operational report open-item/resumption and composed PostgreSQL API acceptance. Production gates and runtime activation remain unchanged.

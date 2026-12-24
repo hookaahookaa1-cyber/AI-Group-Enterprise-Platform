@@ -610,36 +610,35 @@ class PostgreSQLResearchIntelligenceAcceptanceTests(ResearchIntelligenceAcceptan
             import tempfile
             evidence_directory = tempfile.TemporaryDirectory(prefix="tia-foundation-evidence-")
             content_store = FileSystemEvidenceContentStore(evidence_directory.name)
-            try:
-                registry = EvidenceRegistryService(foundation_repository, content_store)
-                payload = b"Foundation PostgreSQL registry evidence bytes for D03 read-back"
-                foundation_record = registry.register(
-                    evidence_id="FOUNDATION-EVD-D03-PG-001",
-                    resource_type="business",
-                    resource_id="BUS-001",
-                    filename="official-registry-record.pdf",
-                    declared_media_type="application/pdf",
-                    content=payload,
-                    uploaded_by="EMP-RESEARCHER",
-                )
-                verified_record = registry.verify_integrity(
-                    foundation_record.evidence_id, actor_id="EMP-RESEARCHER",
-                )
-                # Simulate process/store recreation: Foundation metadata remains in
-                # PostgreSQL while content is recovered from the durable filesystem
-                # adapter, not an in-memory object map.
-                content_store.close()
-                content_store = FileSystemEvidenceContentStore(evidence_directory.name)
-                self.assertEqual(
-                    content_store.get_scoped(
-                        "business:BUS-001", verified_record.storage_key,
-                    ),
-                    payload,
-                )
-                foundation_reader = FoundationBusinessEvidenceObjectReader(
-                    repository=foundation_repository,
-                    content_store=content_store,
-                )
+            registry = EvidenceRegistryService(foundation_repository, content_store)
+            payload = b"Foundation PostgreSQL registry evidence bytes for D03 read-back"
+            foundation_record = registry.register(
+                evidence_id="FOUNDATION-EVD-D03-PG-001",
+                resource_type="business",
+                resource_id="BUS-001",
+                filename="official-registry-record.pdf",
+                declared_media_type="application/pdf",
+                content=payload,
+                uploaded_by="EMP-RESEARCHER",
+            )
+            verified_record = registry.verify_integrity(
+                foundation_record.evidence_id, actor_id="EMP-RESEARCHER",
+            )
+            # Simulate process/store recreation: Foundation metadata remains in
+            # PostgreSQL while content is recovered from the durable filesystem
+            # adapter, not an in-memory object map.
+            content_store.close()
+            content_store = FileSystemEvidenceContentStore(evidence_directory.name)
+            self.assertEqual(
+                content_store.get_scoped(
+                    "business:BUS-001", verified_record.storage_key,
+                ),
+                payload,
+            )
+            foundation_reader = FoundationBusinessEvidenceObjectReader(
+                repository=foundation_repository,
+                content_store=content_store,
+            )
 
             class D03DocumentStoragePort:
                 verifier_id = foundation_reader.verifier_id

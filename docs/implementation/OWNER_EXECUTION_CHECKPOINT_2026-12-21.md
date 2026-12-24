@@ -1587,3 +1587,14 @@ Statuses unchanged: W0 ACTIVE / NOT CLOSED; W1 OPEN / BLOCKING W2; DB2-L #1358 a
 - The permission definition activation helper exists but has not been executed against live Foundation because no Foundation-issued trusted Owner context is available. Beneficiary/role/Business grant remains unresolved.
 - Next: Owner-approved identity-provider/request-source configuration and trusted Foundation identity binding; then resolve exact beneficiary/Business grant from Foundation records. No production activation or external transfer until those gates are satisfied.
 - PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`; W0/W1, DB2-L #1358 and TIA Production #455 remain open/gated.
+
+
+## 54. Positive authenticated Intake-to-task host journey — PR #2047
+
+- PR #2047 merged as `8be214eb71d55c185f8cea12054b45d926efad8c` from exact validated head `8459d999d5b67d85d129df9ae45971cbc3617596`; all five exact-head checks passed.
+- Added a positive-path authenticated host test covering exact Business authorization, persisted Intake signal and payload mappings, exact D03 provenance, approved source metadata, verified evidence read-back, valid task envelope, and final atomic-composition handoff.
+- TIA Agent Runtime and Final Enterprise Batch Acceptance passed. The test uses synthetic ports and a recording composition subclass; no live PostgreSQL task enqueue is claimed.
+- Existing PostgreSQL tests continue to prove task+immutable provenance-plan persistence on the exact shared connection.
+- Remaining: real identity provider/credential verifier and trusted Owner context; activation of the dedicated permission in Foundation; exact beneficiary/role/Business grant; actual PostgreSQL host positive journey; production content-store provider with encryption/key custody/retention.
+- No live provider transfer, model call, deployment, permission beneficiary grant, or runtime activation.
+- PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`; W0/W1, DB2-L #1358 and TIA Production #455 remain open/gated.

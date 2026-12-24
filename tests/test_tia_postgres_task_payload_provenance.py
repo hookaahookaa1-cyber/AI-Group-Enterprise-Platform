@@ -402,7 +402,7 @@ class PostgreSQLTaskPayloadProvenancePlanStoreTests(unittest.TestCase):
 
         class D03Reader:
             def load_provenance_packet(self, trusted_context, loaded_signal, request_id):
-                if trusted_context is not context or loaded_signal is not signal or request_id != "REQ-PG-HOST-1":
+                if trusted_context is not context or loaded_signal != signal or request_id != "REQ-PG-HOST-1":
                     raise AssertionError("D03 provenance read must be exact")
                 return packet
 

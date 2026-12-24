@@ -17000,3 +17000,11 @@
 - `86bf302fc268` docs(tia): checkpoint PR 2068 and operational provenance work
 
 <!-- activity-event:push:86bf302fc26854cdacdcecfcee9e7f1150185413 -->
+
+## 2026-12-24T15:01:59.817Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `9300b89a16d8` docs(tia): record evidence negative conformance merge and next package
+
+<!-- activity-event:push:9300b89a16d8c2738a694740bbf171e3d172b53e -->

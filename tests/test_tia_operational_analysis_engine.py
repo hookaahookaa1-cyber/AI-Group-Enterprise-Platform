@@ -6,7 +6,7 @@ from tia.requests import (
     BuyerMode, OperationalModule, ProductRequirements, TradeRequest, TradeType,
 )
 from tia.analysis.operational import (
-    OperationalAnalysisEngine, OperationalAnalysisStatus, OperationalInput,
+    OperationalAnalysisEngine, OperationalAnalysisStatus, OperationalInput,\n    OperationalInputVerificationState,
 )
 
 
@@ -122,6 +122,53 @@ class OperationalAnalysisEngineAcceptanceTests(unittest.TestCase):
         self.assertEqual(by_module[OperationalModule.TAX].status,
                          OperationalAnalysisStatus.NOT_SELECTED)
         self.assertEqual(len(assessment.selected_results), 1)
+
+    def test_expired_required_input_is_stale_and_blocks_ready_status(self):
+        request = request_with(OperationalModule.SHIPPING_FEASIBILITY)
+        supplied = (
+            OperationalInput("origin_port", "Callao"),
+            OperationalInput("destination_port", "Shenzhen"),
+            OperationalInput("cargo_description", "Crude fish oil"),
+            OperationalInput(
+                "cargo_quantity", "500 MT",
+                valid_until="2026-12-23T23:59:59Z",
+            ),
+            OperationalInput("ready_date", "2027-01-15"),
+            OperationalInput("transport_mode", "ocean"),
+        )
+        assessment = OperationalAnalysisEngine.assess(
+            request, supplied, assessed_at="2026-12-24T00:00:00Z",
+        )
+        shipping = next(
+            item for item in assessment.results
+            if item.module is OperationalModule.SHIPPING_FEASIBILITY
+        )
+        self.assertEqual(shipping.status, OperationalAnalysisStatus.STALE_INPUTS)
+        self.assertEqual(shipping.stale_inputs, ("cargo_quantity",))
+        self.assertEqual(shipping.missing_inputs, ())
+
+    def test_explicitly_stale_input_blocks_readiness_even_without_expiry_timestamp(self):
+        request = request_with(OperationalModule.SHIPPING_FEASIBILITY)
+        supplied = (
+            OperationalInput("origin_port", "Callao"),
+            OperationalInput("destination_port", "Shenzhen"),
+            OperationalInput("cargo_description", "Crude fish oil"),
+            OperationalInput(
+                "cargo_quantity", "500 MT",
+                verification_state=OperationalInputVerificationState.STALE,
+            ),
+            OperationalInput("ready_date", "2027-01-15"),
+            OperationalInput("transport_mode", "ocean"),
+        )
+        assessment = OperationalAnalysisEngine.assess(
+            request, supplied, assessed_at="2026-12-24T00:00:00Z",
+        )
+        shipping = next(
+            item for item in assessment.results
+            if item.module is OperationalModule.SHIPPING_FEASIBILITY
+        )
+        self.assertEqual(shipping.status, OperationalAnalysisStatus.STALE_INPUTS)
+        self.assertEqual(shipping.stale_inputs, ("cargo_quantity",))
 
     def test_duplicate_input_keys_are_rejected(self):
         request = request_with(OperationalModule.TAX)

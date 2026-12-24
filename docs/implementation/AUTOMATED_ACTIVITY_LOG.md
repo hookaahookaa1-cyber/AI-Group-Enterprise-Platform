@@ -14140,3 +14140,14 @@
 - `141381a45e29` ci(d03): include Foundation evidence readback conformance
 
 <!-- activity-event:push:141381a45e29c8bb22728acb6435be88797672a0 -->
+
+## 2026-12-24T04:14:00.862Z — PR #2039 opened: feat(d03): read verified evidence bytes from Foundation
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 141381a45e29c8bb22728acb6435be88797672a0
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6019201864:141381a45e29c8bb22728acb6435be88797672a0 -->

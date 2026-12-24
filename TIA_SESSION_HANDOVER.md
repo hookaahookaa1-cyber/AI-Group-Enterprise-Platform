@@ -2102,14 +2102,15 @@ Latest verified code baseline remains PR #1932 merge `560e4418d048f5dcf3562367fa
 - Exact-head CI for PR #2036 passed all seven checks, including PostgreSQL Conformance and Enterprise Batch Tests.
 - Boundary: this is a tested adapter, not production database selection, live migration, production RLS policy, Foundation identity/permission activation, or D03 object-storage integration.
 
-## D03 PostgreSQL service-level acceptance — PR #2037 (MERGED)
+## D03 PostgreSQL service acceptance and Foundation evidence read-back — PR #2037 / #2039
 
-- PR #2037 merged by squash as `f51f7699b719b67786f35927318e354f7b14c595`, from exact validated head `9724aae25f73c52cece252db658af66495f453c1`.
-- Added PostgreSQL-backed execution of all nine existing D03 Research Intelligence service acceptance scenarios using isolated disposable schemas and synthetic fixtures.
-- Extended repository conformance to cover migration read-verification, exact-scope reads, optimistic version conflicts, caller-owned rollback, retrieval-grant round trip and revocation, Business-scope isolation, and evidence-bound coverage assertions.
-- Exact-head checks all succeeded: Enterprise Batch Tests, PostgreSQL Conformance, Census, Project Activity Ledger / Append Event checks.
-- Exact PostgreSQL conformance run: **728 passed in 22.32s**.
-- Two intermediate failures were test-fixture lifecycle defects only; fixtures were corrected to persist the source before transitions and to move evidence through CAPTURED → VERIFIED. No D03 lifecycle rule was weakened.
-- Boundary: all fixtures were synthetic and used a disposable PostgreSQL schema. No live sources, provider transfer, production database, Foundation permission grant, object-storage production service, or runtime activation was used.
-- Next: integrate the real Foundation authenticated request provider and approved permission beneficiary/Business target; bind the D03 evidence-byte reader to an explicitly configured storage adapter; then prove the full Intake → D03 provenance → task+plan enqueue → worker path with positive and pre-provider negative cases.
+- PR #2037 merged as `f51f7699b719b67786f35927318e354f7b14c595`. It added the PostgreSQL-backed D03 service acceptance harness and repository lifecycle tests. The first PostgreSQL workflow invocation at that time did not explicitly execute the service acceptance file; do not attribute its 728-test result to the nine service scenarios.
+- PR #2039 merged as `601785471401e5c5c95617743f2e890da132cba8`, from exact validated head `521661161ae3ceb0735f0135034991ce96dd89fa`.
+- PR #2039 adds `FoundationBusinessEvidenceObjectReader`, a read-only adapter over Foundation's evidence metadata and scoped content-store ports. It requires an exact Group/Company/Business match, Business-scoped evidence metadata in `INTEGRITY_VERIFIED` state, and a byte read whose size and SHA-256 match immutable Foundation metadata.
+- D03 service-level acceptance now explicitly runs against both SQLite and disposable PostgreSQL. The D03 PostgreSQL persistence workflow explicitly includes the Foundation read-back unit tests and the full D03 Research Intelligence service acceptance file.
+- Exact-head PostgreSQL conformance: **753 passed in 24.69s**. All seven exact-head checks passed, including Enterprise Batch Tests, PostgreSQL Conformance, D03 Contract Tests, Census x2, and Append Event x2.
+- Tests prove five Foundation reader cases (exact read, scope mismatch, unverified metadata, wrong resource type, tampered/missing bytes) and D03 service composition on SQLite and PostgreSQL.
+- Important boundary: the new adapter was composed in tests with synthetic Foundation metadata and `InMemoryEvidenceContentStore`. The adapter uses the same `get_business`, `get_evidence_record_by_ref`, and `get_scoped` ports available to Foundation's PostgreSQL repository/content-store composition, but a test against the actual PostgreSQL Foundation metadata repository has not yet been added. No production object-storage provider, encryption-at-rest guarantee, retention enforcement, or live evidence transfer is proven.
+- Next: test the reader against the actual PostgreSQL Foundation metadata repository and a concrete scoped content-store adapter; verify the required encryption/retention capabilities before any production use. Then continue the full authenticated Intake → exact D03 provenance → task+plan enqueue → worker journey with pre-provider negative cases.
+- No live source retrieval, provider transfer, external model call, Foundation permission activation/grant, production database selection, or runtime activation occurred.
 - PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`; W0/W1, DB2-L #1358 and TIA Production #455 remain open/gated.

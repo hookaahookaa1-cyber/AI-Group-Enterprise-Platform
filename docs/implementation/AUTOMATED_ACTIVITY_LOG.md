@@ -16728,3 +16728,11 @@
 - `754027b6cfaa` test(tia): use restarted filesystem evidence in authenticated intake journey
 
 <!-- activity-event:push:754027b6cfaae37d3979d9b8c13f834be90ddb5c -->
+
+## 2026-12-24T14:53:06.600Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ac08eec8f7ca` docs(tia): clarify evidence restart integration boundary
+
+<!-- activity-event:push:ac08eec8f7caa11eeaef7f63a0e6f3c09f41102f -->

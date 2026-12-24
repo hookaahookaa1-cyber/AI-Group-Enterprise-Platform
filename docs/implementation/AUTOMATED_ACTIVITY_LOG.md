@@ -15377,3 +15377,14 @@
 - `ff7b2766df80` test(tia): assert real task factory envelope at enqueue boundary
 
 <!-- activity-event:push:ff7b2766df80e5d66cf3ce1cee0a30febbbc0ccb -->
+
+## 2026-12-24T04:50:02.051Z — PR #2049 synchronize: feat(tia): add configurable authenticated Intake task factory
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: ff7b2766df80e5d66cf3ce1cee0a30febbbc0ccb
+- Base: main
+- Merged: false
+- Merge commit: 794923192cbcb571bbec143f440e45508dd3ec84
+
+<!-- activity-event:pull_request:synchronize:6019687348:ff7b2766df80e5d66cf3ce1cee0a30febbbc0ccb -->

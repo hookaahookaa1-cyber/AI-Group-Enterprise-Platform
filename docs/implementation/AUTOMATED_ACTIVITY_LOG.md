@@ -14807,3 +14807,14 @@
 - `777d0405e5d6` test(tia): compose credential provider with Foundation guard and intake host
 
 <!-- activity-event:push:777d0405e5d6837a98b06f2175517cabc24fee46 -->
+
+## 2026-12-24T04:32:25.128Z — PR #2045 synchronize: feat(tia): bind authenticated Intake host to Foundation request auth
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 777d0405e5d6837a98b06f2175517cabc24fee46
+- Base: main
+- Merged: false
+- Merge commit: 0a9f47a974e5528a94bbe990a5bbbd15593dd3c7
+
+<!-- activity-event:pull_request:synchronize:6019444228:777d0405e5d6837a98b06f2175517cabc24fee46 -->

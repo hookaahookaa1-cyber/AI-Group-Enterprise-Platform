@@ -2149,3 +2149,13 @@ Latest verified code baseline remains PR #1932 merge `560e4418d048f5dcf3562367fa
 - Host remains fail-closed until the permission definition is activated in Foundation and the exact trusted beneficiary/role/active assignment/Business grant exists. PR #2043 prepared the Owner-only activation operation, but it was not executed because no Foundation-issued trusted Owner context was available.
 - Next: select/configure the real request credential source and matching Foundation credential verifier/identity binding using Owner-approved provider credentials; resolve the beneficiary and exact Business scope from trusted Foundation records before any grant. Do not infer identity or scope from transport fields, role IDs, fixture Owner, or opaque scope keys.
 - PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`; W0/W1, DB2-L #1358 and TIA Production #455 remain open/gated.
+
+
+## Positive authenticated Intake-to-task host journey — PR #2047 (MERGED)
+
+- PR #2047 merged as `8be214eb71d55c185f8cea12054b45d926efad8c`, from exact validated head `8459d999d5b67d85d129df9ae45971cbc3617596`; all five exact-head checks passed.
+- Added a positive-path host orchestration test with a persisted-signal fixture, exact Business scope, public-source evidence reference, exact D03 evidence linkage, APPROVED source metadata, VERIFIED D03 evidence, typed payload mapping and valid `AgentTaskEnvelope`.
+- The test proves the order: Foundation exact-scope authorization → Intake signal/mappings → D03 provenance/source metadata → evidence read-back → task creation → atomic composition boundary call.
+- TIA Agent Runtime and Final Enterprise Batch Acceptance passed. The test uses synthetic ports and a recording subclass of `PostgreSQLD03TaskProvenanceComposition`; it proves host orchestration and exact handoff, not a live PostgreSQL enqueue. The composition's atomic task+plan persistence remains covered by its dedicated PostgreSQL tests.
+- No Foundation role/Business grant, real identity provider, provider credential, live data transfer, external model call, or runtime activation was introduced.
+- Next: once a trusted Owner context and beneficiary/Business grant exist, add a disposable-PostgreSQL positive host journey using the actual `PostgreSQLAuthenticatedIntakeSignalReader`, `PostgreSQLAuthenticatedD03TaskProvenanceReader`, real task factory and actual `PostgreSQLD03TaskProvenanceComposition`; keep provider transfer disabled.

@@ -26914,3 +26914,14 @@
 - `68c642ac63e6` feat(d03): bind byte-read receipts to transfer attestations
 
 <!-- activity-event:push:68c642ac63e637723142073b3e9c532025554b4c -->
+
+## 2026-12-25T19:10:16.900Z — PR #2149 opened: test(d03): compose PostgreSQL provenance with transfer attestation read-back
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 000400b87aa4f2ed984aaf2fc40cbc4d9b9af893
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6052492444:000400b87aa4f2ed984aaf2fc40cbc4d9b9af893 -->

@@ -343,6 +343,7 @@ class ResearchIntelligenceAcceptanceTests(unittest.TestCase):
     def test_model_processing_batch_rejects_authorization_or_policy_expiry_mid_read(self):
         self.prepare_report()
         self.service.model_processing_transfer_permission_ref = "p.model_processing_transfer"
+        self.service.model_processing_source_authorizer = _ModelProcessingAuthorizer()
         first = self.repo.get("evidence", "EVD-001")
         second = ResearchEvidence(
             "EVD-002", first.project_id, first.source_id, first.scope,

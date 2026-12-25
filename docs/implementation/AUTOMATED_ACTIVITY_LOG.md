@@ -705,3 +705,11 @@
 - `5750c0d067ca` ci(tia): include negotiation lifecycle acceptance
 
 <!-- activity-event:push:5750c0d067cabebf859d6337e07312c13aaefe15 -->
+
+## 2026-12-25T21:29:38.710Z — Push to refs/heads/feat/tia-negotiation-domain: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `fbcf009a4d48` docs(tia): define non-binding negotiation semantics
+
+<!-- activity-event:push:fbcf009a4d48385e914f58fe869b3bcc67272a22 -->

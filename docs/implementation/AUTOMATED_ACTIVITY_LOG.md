@@ -761,3 +761,14 @@
 - `54930c5d17a3` test(tia): exercise atomic proposal creation
 
 <!-- activity-event:push:54930c5d17a36cfe65e16dd6f5ad26b59270acfa -->
+
+## 2026-12-25T21:35:37.099Z — PR #2158 synchronize: feat(tia): add non-binding negotiation proposal lifecycle
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 54930c5d17a36cfe65e16dd6f5ad26b59270acfa
+- Base: main
+- Merged: false
+- Merge commit: 605543de4c81120e45ab5a2093489dc9d4dfb00d
+
+<!-- activity-event:pull_request:synchronize:6054074934:54930c5d17a36cfe65e16dd6f5ad26b59270acfa -->

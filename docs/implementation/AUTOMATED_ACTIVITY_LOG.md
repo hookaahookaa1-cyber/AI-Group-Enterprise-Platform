@@ -27689,3 +27689,13 @@
 - Merge commit: 931d9972ef305d8e664512f3efae924980af6e60
 
 <!-- activity-event:pull_request:closed:5939531750:bc2952ef9bed6f62a75adfba551b3620b90dcac3 -->
+
+## 2026-12-25T20:39:22.394Z — PR #1793 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/1793#issuecomment-8075920926
+- First line: Superseded by Owner-authorized `docs/governance/TIA-DEC-2026-12-20-04_D03_Delegated_Retrieval_Policy.md` (2026-12-20), which explicitly settles the policy questions within the delegated TIA/D03 scope. The effective posture remains manual-on
+
+<!-- activity-event:comment:8075920926 -->

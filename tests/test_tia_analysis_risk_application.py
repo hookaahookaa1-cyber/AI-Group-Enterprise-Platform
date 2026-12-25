@@ -378,7 +378,7 @@ class TIAAnalysisRiskApplicationTests(unittest.TestCase):
 
     def test_trusted_d03_receipt_is_persisted_and_bound_to_source_stated_analysis(self):
         request, _, source, offer = self.create_offer()
-        self.research_project_links.add(ResearchProjectLink(
+        self.research_project_links.create(ResearchProjectLink(
             link_id="TIA-D03-LINK-APP-001",
             request_id=request.request_id,
             request_version=request.version,

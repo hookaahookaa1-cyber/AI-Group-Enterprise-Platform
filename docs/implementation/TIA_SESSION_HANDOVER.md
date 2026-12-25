@@ -71,25 +71,25 @@ These are code/test results, not production acceptance.
 
 ## 3. Current boundaries and blockers
 
-- W0 ACTIVE / NOT CLOSED.
-- W1 / Issue #521 OPEN / BLOCKING W2.
-- DB2-L / Issue #1358 OPEN / GATED.
-- TIA Production / Issue #455 OPEN / GATED.
-- Full PostgreSQL Agent Runtime remains NON_ACTIVATABLE.
-- D03 production authority still lacks accepted concrete source-policy verification, production model-transfer authorization, Foundation identity/scope composition, RLS acceptance, object storage/key custody and recovery evidence.
-- D03 research planning and coverage are currently non-runnable/descriptive. No live source selection or retrieval is enabled.
-- External RFQ/email/message dispatch and automated inbound mailbox/attachment ingestion are not implemented/authorized.
-- Offer revision/supersession semantics (OFR-03), persisted negotiation history and D07 opportunity association remain open.
-- The new matcher is a pure domain assessment only; no persistence, API, permission or production composition was added.
+- W0 ACTIVE / NOT CLOSED; W1 / Issue #521 OPEN / BLOCKING W2; W2 BLOCKED / NOT ACCEPTED; W3–W7 NOT ACCEPTED.
+- DB2-L / Issue #1358 OPEN / GATED; full PostgreSQL Agent Runtime remains NON_ACTIVATABLE.
+- TIA Production / Issue #455 OPEN / GATED; parent program #510 OPEN; TIA model-provider adapter execution #417 OPEN; TIA DB3 resilience design #1529 OPEN.
+- D03 effective retrieval posture is MANUAL-ONLY. DEC-TIA-2026-12-20-04 permits contract implementation and synthetic conformance only; no live HTTP retrieval, source activation, external transfer or production release.
+- ProductServiceIdentity, CounterpartyCapabilityAssertion, TIAIntakeSignal, commercial-context records and the buyer/seller matcher are pure non-persistent domains. Persistence/API/integration and package acceptance remain open.
+- TIA RFQ drafts and approval handoff exist; external dispatch and automated inbound mailbox/attachment ingestion do not. AD-037 is internal collaboration; external supplier/customer interaction must respect the separate AD-058 boundary. Telegram is not a supplier messaging gateway.
+- Offer records have a version field and valid_until, but current persistence updates the same offer record; immutable offer revision/supersession history and negotiation lifecycle are not implemented.
+- DEC-TIA-D07-LINKAGE-001 selects a conceptual many-to-many, non-authorizing TIA signal ↔ D07 opportunity association. Runtime association, exact-scope authorization and immutable link history remain unimplemented.
+- Product/service identity has a TIA-scoped pure reference decision; AD-023 Group-wide product/service portfolio ownership and future shared identity/reuse remain an unresolved boundary before persistence or cross-Business reuse.
+- Provider decisions are scoped: Cloud Run is the approved initial runtime target; Supabase PostgreSQL is the first TIA MVP DB target; Gemini Free is PUBLIC-only under DEC-TIA-WPA-002. Neon secondary is design-only under #1529. None authorizes deployment, live migration, paid use or production cutover.
 
 ## 4. Next execution sequence
 
-1. **Connect match assessment to the authenticated request/candidate review flow** only after the applicable W1, DB2-L and TIA Production gates are accepted. Reuse the existing TIA request, counterparty, product, capability, evidence and commercial workflow records.
-2. **Complete offer response lifecycle:** retain manual offer capture; define immutable offer revisions, supersession, expiry and counter-offer history. Do not invent sender authenticity or external message receipt.
-3. **Complete negotiation and deal lifecycle:** record proposal/counter-proposal/review/approval separately; settle D07 association and canonical opportunity lifecycle before any deal master is added.
-4. **Complete Group communications/inbound gateway** as a shared capability, with exact approval, durable outbox/inbox, sender evidence, attachment/artifact retention, idempotency and reconciliation. Live send/receive requires separate Owner approval and transport activation.
-5. **Continue W1/#521 and D03 production authority closure in parallel.** W2 ExecutionRun/ExecutionResult/ExecutionArtifact and production runtime activation remain blocked until the W1/W2 gates are accepted.
-
+1. **Reconcile status/authority records** using `AI_GROUP_TIA_CROSS_REPOSITORY_CONFLICT_AND_MVP_READINESS_AUDIT_2026-12-25.md`. Keep historical evidence but ensure DECISION_REGISTER, Master Plan, Phase Tracker, README and Issue #1053 describe the current code and scoped provider decisions.
+2. **Continue safe non-production commercial work in parallel with Group gates:** define immutable OfferRevision, supersession, expiry and counter-offer semantics; preserve original supplier wording/evidence and keep each revision attributable. Add deterministic tests without creating a parallel offer or negotiation engine.
+3. **Connect match assessment to existing candidate review and RFQ draft flow** using current TIA request, product, capability, counterparty and evidence records. Keep it non-binding and non-persistent until the exact persistence/API/audit authorization contract is accepted.
+4. **Prepare the D07 association implementation contract** from DEC-TIA-D07-LINKAGE-001; do not create a duplicate opportunity master, auto-promote a capability signal, or synchronize D07 lifecycle into TIA.
+5. **Define the AD-058 external interaction gateway boundary** as a shared Group capability, with TIA owning trade-specific RFQ/offer content and correlation. Draft and synthetic-test only; live send/receive requires separate Owner approval and transport activation.
+6. **Continue W1/#521, W2 entry, DB2-L/#1358, D03 authority and TIA Production/#455 closure in parallel.** Persistent/runtime production composition and external actions remain blocked until their respective gates and Owner approvals are satisfied.
 ## 5. Architecture and execution rules
 
 - AI Group owns shared identity, authorization, audit, service catalogue, task/handoff/runtime, AI Gateway, ToolBroker, D03 research/evidence, communications gateway and shared decision primitives.

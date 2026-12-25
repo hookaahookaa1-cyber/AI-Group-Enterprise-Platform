@@ -1,5 +1,6 @@
 """Tests for persisted, auditable commercial analysis records."""
 
+import json
 import sqlite3
 import unittest
 from dataclasses import replace
@@ -12,6 +13,7 @@ from tia.analysis import (
     LandedCostScenario, LandedCostStatus, SQLiteCommercialAnalysisRepository,
 )
 from tia.provenance.models import AnalysisInputKind, AnalysisInputProvenance, AnalysisInputValueState
+from tia.analysis.commercial_codec import dump_commercial_analysis, load_commercial_analysis
 
 
 def offer(offer_id, price):
@@ -218,6 +220,27 @@ class CommercialAnalysisServiceTests(unittest.TestCase):
                 analyst_id="EMP-001",
                 analyzed_at="2026-11-27T12:30:00Z",
             )
+
+    def test_contract_v1_analysis_remains_readable_without_quote_validity_fields(self):
+        original = scenario(self.first, (
+            CostComponent("freight", Decimal("100"), "USD", Decimal("1")),
+            CostComponent("insurance", Decimal("20"), "USD", Decimal("1")),
+        ))
+        record = self.service.analyze(
+            (original,), analyst_id="EMP-001", analyzed_at="2026-11-27T12:30:00Z",
+        )
+        payload = json.loads(dump_commercial_analysis(record))
+        payload["result_contract_version"] = 1
+        for snapshot in payload["scenario_snapshots"]:
+            snapshot.pop("offer_source_reference", None)
+            snapshot.pop("offer_quoted_at", None)
+            snapshot.pop("offer_valid_until", None)
+            snapshot.pop("offer_version", None)
+        legacy = load_commercial_analysis(json.dumps(payload))
+        self.assertEqual(1, legacy.result_contract_version)
+        self.assertIsNone(legacy.scenario_snapshots[0].offer_valid_until)
+        self.assertIsNone(legacy.scenario_snapshots[0].offer_source_reference)
+        self.assertEqual(record.profitability_results, legacy.profitability_results)
 
     def test_offer_validity_changes_the_landed_cost_input_fingerprint(self):
         original = scenario(self.first, (

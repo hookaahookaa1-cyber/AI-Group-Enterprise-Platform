@@ -21345,3 +21345,11 @@
 - `8aabd1d1bef3` test(tia): add analysis input evidence repository conformance
 
 <!-- activity-event:push:8aabd1d1bef3312eaec370f64ba138129dc1a25b -->
+
+## 2026-12-25T05:32:23.020Z — Push to refs/heads/tia/analysis-input-evidence-binding: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `90a03b453c2a` test(tia): preserve caller transaction around freight evidence mapping
+
+<!-- activity-event:push:90a03b453c2aeaaadb708e52fa0cdcd49df8e800 -->

@@ -20863,3 +20863,14 @@
 - `ed4327dbc345` fix(tia): wire evidence mapping repository to application
 
 <!-- activity-event:push:ed4327dbc34582a209a09886fc9dd5a204d258f5 -->
+
+## 2026-12-25T05:23:38.111Z — PR #2103 synchronize: feat(tia): persist and authorize offer fact evidence provenance
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: ed4327dbc34582a209a09886fc9dd5a204d258f5
+- Base: main
+- Merged: false
+- Merge commit: 246de41915ac16069a9d9f8e48c8ec1a7d59883f
+
+<!-- activity-event:pull_request:synchronize:6042046534:ed4327dbc34582a209a09886fc9dd5a204d258f5 -->

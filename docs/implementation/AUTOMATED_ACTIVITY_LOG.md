@@ -26573,3 +26573,11 @@
 - `df49783043b7` fix(d03): enforce append-only transfer attestation history in PostgreSQL
 
 <!-- activity-event:push:df49783043b751e406a672ef7e12ea1e2a81c83f -->
+
+## 2026-12-25T17:59:08.552Z — Push to refs/heads/d03/model-processing-transfer-attestation: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `1fbe73834d78` fix(d03): register transfer attestation serialization defaults
+
+<!-- activity-event:push:1fbe73834d78711f05c549821a4bacd45b98c9fa -->

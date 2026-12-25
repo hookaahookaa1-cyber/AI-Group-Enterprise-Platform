@@ -21081,3 +21081,14 @@
 - `dbda9ebc64d9` fix(tia): preserve document-local evidence locators
 
 <!-- activity-event:push:dbda9ebc64d9aba27cf7d3d3d61b19b8547c3e9e -->
+
+## 2026-12-25T05:26:08.241Z — PR #2103 synchronize: feat(tia): persist and authorize offer fact evidence provenance
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: dbda9ebc64d9aba27cf7d3d3d61b19b8547c3e9e
+- Base: main
+- Merged: false
+- Merge commit: d57d8fa83d6979a106adb095be1f10bdabeea3ed
+
+<!-- activity-event:pull_request:synchronize:6042046534:dbda9ebc64d9aba27cf7d3d3d61b19b8547c3e9e -->

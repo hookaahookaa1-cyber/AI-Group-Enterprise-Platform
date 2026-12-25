@@ -2025,7 +2025,7 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
             owner_approval_ref="APR-SRC-POSTGRES-TEST", version=3,
         )
         d03_repository.save("source", d03_approved_source, expected_version=2)
-        d03_project = ResearchProject(
+        d03_project_draft = ResearchProject(
             project_id="D03-PROJECT-PG-001",
             scope=scope,
             title="Synthetic TIA commercial evidence project",
@@ -2039,15 +2039,19 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
             source_ids=("SRC-POSTGRES-TEST",),
             created_by=EMPLOYEE,
             created_at=NOW,
+        )
+        d03_repository.create("project", d03_project_draft)
+        d03_project = replace(
+            d03_project_draft,
             status=ResearchStatus.ACTIVE,
             approval_ref="APR-D03-PROJECT-PG-001",
             version=2,
         )
-        d03_repository.create("project", d03_project)
+        d03_repository.save("project", d03_project, expected_version=1)
         d03_freight_bytes = b"synthetic D03 freight evidence object bytes"
         d03_freight_document_ref = "object://d03/PG/FREIGHT-001"
         d03_document_storage.objects[d03_freight_document_ref] = d03_freight_bytes
-        d03_repository.create("evidence", ResearchEvidence(
+        d03_evidence_draft = ResearchEvidence(
             evidence_id="D03-EVD-TIA-FREIGHT-001",
             project_id=d03_project.project_id,
             source_id="SRC-POSTGRES-TEST",
@@ -2062,11 +2066,19 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
             source_version="carrier-quote-revision-1",
             extraction_method="synthetic_fixture",
             prepared_by=EMPLOYEE,
-            status=ResearchEvidenceStatus.VERIFIED,
-            verified_by="EMP-REVIEWER",
-            verified_at=NOW,
-            version=2,
-        ))
+        )
+        d03_repository.create("evidence", d03_evidence_draft)
+        d03_repository.save(
+            "evidence",
+            replace(
+                d03_evidence_draft,
+                status=ResearchEvidenceStatus.VERIFIED,
+                verified_by="EMP-REVIEWER",
+                verified_at=NOW,
+                version=2,
+            ),
+            expected_version=1,
+        )
         grant = SourceRetrievalAuthorizationGrant(
             grant_id="GRANT-POSTGRES-TEST", source_id="SRC-POSTGRES-TEST",
             source_version=3, scope=scope, origin="https://supplier.example",

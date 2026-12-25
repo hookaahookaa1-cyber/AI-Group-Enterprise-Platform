@@ -2791,3 +2791,22 @@ Production Foundation identity/permission setup, authoritative D03/evidence inte
 2. Add negative/positive disposable-role tests only after the exact scope policy contract is agreed. Do not activate a production role or policy.
 3. Continue production source-policy and model-processing authorization contract work without live retrieval or external byte transfer.
 4. Keep Foundation identity, production source-policy/transfer authorizers, object storage/key custody/retention, independent restore/failover/witness, EC-08 and deployment/release gated.
+
+
+## 93. D03 PostgreSQL runtime RLS policy design — documentation package
+
+- PR #2137 merged to `main` as `7d3fcf63219e95b3e07b688951103c8adb8390b0` from exact validated head `35b66cd3eba378b87c2fd5644830bb1700827592`.
+- Added the PR #2136 default-deny evidence to the consolidated acceptance matrix and updated the production authority packet. A non-owner runtime role with ordinary SELECT/INSERT privileges sees zero rows and cannot insert while D03 RLS has no policies.
+- Added `docs/implementation/TIA_D03_POSTGRES_RLS_RUNTIME_POLICY_DESIGN_2026-12-25.md`: exact D03 table/action matrix, proposed role separation, deny-by-default behavior, old/new row checks for updates, no runtime DELETE, nullable scope semantics, trusted context options, migration/rollback and adversarial test requirements.
+- The design explicitly rejects a caller-set custom GUC as a security boundary. It presents three Owner-selectable context patterns: per-scope DB login identity, signed Foundation context, or trusted connection broker. It does not choose or implement one.
+- No production roles, grants, RLS policies, functions, triggers, migrations, credentials or permissions were changed. No tenant policy is activated. Current RLS remains enabled with no policies; default deny is proven only for a disposable non-owner role.
+- Documentation PR CI: Project Activity Ledger push `51795998339`, PR `51796010952`; Final Enterprise Batch `51796011050` — success.
+- W0 ACTIVE/NOT CLOSED; W1 OPEN/BLOCKING; DB2-L #1358 and TIA Production #455 OPEN/GATED; Group shared engine #521 open; PostgreSQL Agent Runtime `NON_ACTIVATABLE`.
+
+### Owner decisions still required before policy implementation
+
+1. Select the trusted database scope-context pattern.
+2. Define whether D03 access is Group-, Company-, Business- or project-scoped; NULL must never mean wildcard.
+3. Approve the runtime role topology, allowed SELECT/INSERT/UPDATE actions and explicit no-DELETE behavior.
+4. Approve context expiry/revocation, connection-pool reset, role credential lifecycle and migration rollback.
+5. Only after those decisions, add positive same-scope and negative cross-scope tests and a versioned policy migration. Until then, preserve default deny.

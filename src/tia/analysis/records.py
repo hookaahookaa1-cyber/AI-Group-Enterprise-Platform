@@ -41,12 +41,12 @@ class CommercialAnalysisRecord:
     ranked_offer_ids: tuple[str, ...]
     ranking_complete: bool
     input_provenance: tuple[AnalysisInputProvenance, ...] = ()
-    result_contract_version: int = 1
-    landed_cost_calculator_id: str = "tia.landed_cost"
-    landed_cost_calculator_version: str = "1.0.0"
+    result_contract_version: int = 0
+    landed_cost_calculator_id: str = "legacy.unknown"
+    landed_cost_calculator_version: str = "unknown"
     landed_cost_input_fingerprint: str = ""
-    profitability_calculator_id: str = "tia.profitability"
-    profitability_calculator_version: str = "1.0.0"
+    profitability_calculator_id: str = "legacy.unknown"
+    profitability_calculator_version: str = "unknown"
     profitability_input_fingerprint: str = ""
     profitability_results: tuple[ProfitabilityResult, ...] = ()
     landed_cost_reused_from_analysis_id: str | None = None
@@ -135,8 +135,8 @@ class CommercialAnalysisRecord:
             raise ValueError("A complete ranking must include every offer exactly once")
         if not self.ranking_complete and self.ranked_offer_ids:
             raise ValueError("Incomplete comparisons cannot carry a ranked offer list")
-        if isinstance(self.result_contract_version, bool) or not isinstance(self.result_contract_version, int) or self.result_contract_version < 1:
-            raise ValueError("result_contract_version must be a positive integer")
+        if isinstance(self.result_contract_version, bool) or not isinstance(self.result_contract_version, int) or self.result_contract_version < 0:
+            raise ValueError("result_contract_version must be a non-negative integer")
         for name in (
             "landed_cost_calculator_id", "landed_cost_calculator_version",
             "profitability_calculator_id", "profitability_calculator_version",

@@ -26381,3 +26381,11 @@
 - `0c2dd0e4ae90` fix(d03): revalidate transfer and source policy expiry at each byte read
 
 <!-- activity-event:push:0c2dd0e4ae902425accc705fd6576b27c6215e3b -->
+
+## 2026-12-25T16:41:06.713Z — Push to refs/heads/d03/transfer-authorization-point-of-use-expiry: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `e8a8ad781645` test(d03): reject transfer and policy expiry during evidence batch reads
+
+<!-- activity-event:push:e8a8ad781645f5797830d922ec09ef72de78184e -->

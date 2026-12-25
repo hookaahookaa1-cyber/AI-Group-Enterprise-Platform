@@ -2983,6 +2983,10 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
             )
 
         d03_document_storage.on_read = advance_source_during_byte_read
+        analysis_audit_count_before_race = sum(
+            event.action == "tia.analysis.run"
+            for event in self.repository.list_audit_events()
+        )
         with self.assertRaisesRegex(
             TIAEvidenceD03ReceiptBindingReadError,
             "D03 approved source version changed during receipt verification",
@@ -3021,6 +3025,11 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
         )
         self.assertEqual(prior_report_snapshot, prior_report_after_race)
         self.assertEqual(revised_report, revised_report_after_race)
+        analysis_audit_count_after_race = sum(
+            event.action == "tia.analysis.run"
+            for event in self.repository.list_audit_events()
+        )
+        self.assertEqual(analysis_audit_count_before_race, analysis_audit_count_after_race)
         assert_connection_idle("after D03 source-version TOCTOU rejection")
 
         # Once the current source snapshot is stable, the same authenticated
@@ -3105,11 +3114,6 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
             "research.source.model_processing_transfer.authorized",
             "research.evidence.object.read_back_verified",
         }.issubset({event["action"] for event in d03_audit_events}))
-        tia_analysis_audit_events = tuple(
-            event for event in self.repository.list_audit_events()
-            if event.action == "tia.analysis.run"
-        )
-        self.assertEqual(4, len(tia_analysis_audit_events))
         actions = {
             event.action for event in self.repository.list_audit_events()
         }

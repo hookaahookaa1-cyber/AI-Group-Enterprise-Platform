@@ -26419,3 +26419,14 @@
 - `3e5a4af7c168` test(d03): configure transfer authorizer in expiry batch fixture
 
 <!-- activity-event:push:3e5a4af7c168eaf82d146c82fd0130970e82c4f7 -->
+
+## 2026-12-25T16:42:05.424Z — PR #2143 synchronize: fix(d03): enforce transfer authorization expiry at each evidence read
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 3e5a4af7c168eaf82d146c82fd0130970e82c4f7
+- Base: main
+- Merged: false
+- Merge commit: 57bf31377dc0ae3f3ed8d273388c38368ef98abc
+
+<!-- activity-event:pull_request:synchronize:6050738557:3e5a4af7c168eaf82d146c82fd0130970e82c4f7 -->

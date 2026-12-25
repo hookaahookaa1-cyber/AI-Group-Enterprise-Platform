@@ -19895,3 +19895,11 @@
 - `37fc8ca756f0` fix(tia): canonicalize required cost keys in fingerprints
 
 <!-- activity-event:push:37fc8ca756f00d97eafbf4a7c51de0d8b48754e0 -->
+
+## 2026-12-25T04:50:31.971Z — Push to refs/heads/tia/versioned-module-local-calculation-engine: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `de3256d0923d` test(tia): assert versioned calculation metadata in report
+
+<!-- activity-event:push:de3256d0923d20b812a28dc34ee8fda6ecb3665c -->

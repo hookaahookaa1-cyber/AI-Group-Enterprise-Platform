@@ -21377,3 +21377,11 @@
 - `d8d6353718b0` test(tia): assert stale offer version is rejected for input evidence
 
 <!-- activity-event:push:d8d6353718b0afd34110b080fee181d4796798fd -->
+
+## 2026-12-25T05:33:12.394Z — Push to refs/heads/tia/analysis-input-evidence-binding: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f7367273d6ad` fix(tia): preflight shared UoW before commercial analysis writes
+
+<!-- activity-event:push:f7367273d6adaa64aa4d7c0b3d62c060021a05a6 -->

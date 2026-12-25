@@ -2846,7 +2846,7 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
         self.assertIsNone(revised_analysis.profitability_reused_from_analysis_id)
         self.assertFalse(revised_assessment.reused)
         self.assertEqual(
-            (OperationalModule.PROFITABILITY,),
+            (OperationalModule.LANDED_COST, OperationalModule.PROFITABILITY),
             revised_assessment.changed_modules,
         )
         prior_results = {

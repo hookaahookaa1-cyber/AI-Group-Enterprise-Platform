@@ -168,3 +168,11 @@
 - `0dcf9c0bfef4` style(tia): format offer revision validation
 
 <!-- activity-event:push:0dcf9c0bfef472b813f172471630d9fc06388ced -->
+
+## 2026-12-25T20:48:33.068Z — Push to refs/heads/feat/tia-immutable-offer-revisions-v1: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b495ff619301` fix(tia): require timezone-aware offer revision timestamps
+
+<!-- activity-event:push:b495ff6193018844352b1e59399515c74e78f19a -->

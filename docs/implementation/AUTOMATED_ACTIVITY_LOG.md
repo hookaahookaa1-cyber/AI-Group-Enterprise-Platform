@@ -21409,3 +21409,11 @@
 - `a7a80cc034db` fix(tia): bind all supported offer input keys to fact mappings
 
 <!-- activity-event:push:a7a80cc034db55f462a53c1747c546bf8dadf8db -->
+
+## 2026-12-25T05:33:42.817Z — Push to refs/heads/tia/analysis-input-evidence-binding: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `6143d9306bf5` fix(tia): limit calculation fact keys to immutable snapshot fields
+
+<!-- activity-event:push:6143d9306bf5fd74fa5e420b96a9e61f43bcaf50 -->

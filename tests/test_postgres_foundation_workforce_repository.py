@@ -2531,9 +2531,10 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
             ("TIA-D03-BIND-PG-001",),
             freight_analysis_provenance.d03_receipt_binding_refs,
         )
-        persisted_d03_bindings = composition.repositories["d03_receipt_bindings"].list_for_tia_evidence(
-            freight_evidence.evidence_id, business_id=scope.business_id,
-        )
+        with self.repository.transaction():
+            persisted_d03_bindings = composition.repositories["d03_receipt_bindings"].list_for_tia_evidence(
+                freight_evidence.evidence_id, business_id=scope.business_id,
+            )
         self.assertEqual(
             ("TIA-D03-BIND-PG-001",),
             tuple(item.binding_id for item in persisted_d03_bindings),

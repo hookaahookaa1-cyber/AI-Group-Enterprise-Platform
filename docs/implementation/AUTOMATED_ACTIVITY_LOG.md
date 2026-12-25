@@ -22067,3 +22067,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:51741639746:1:success -->
+
+## 2026-12-25T06:53:12.239Z — Push to refs/heads/tia/interactive-evidence-mapping-ui: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `1dd9f57b0169` test(tia): grant exact offer-read permission for mapping history
+
+<!-- activity-event:push:1dd9f57b01697b0dee3421723e38d13b7b2c1e70 -->

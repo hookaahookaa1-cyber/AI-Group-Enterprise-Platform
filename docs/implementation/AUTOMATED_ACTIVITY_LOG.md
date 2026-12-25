@@ -22319,3 +22319,11 @@
 - `51a0500e6170` test(tia): cover exact D03 evidence receipt preservation
 
 <!-- activity-event:push:51a0500e61706d84c3149a63299ca31c04552b0a -->
+
+## 2026-12-25T11:35:22.746Z — Push to refs/heads/tia/d03-receipts-to-commercial-provenance: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `bb4ad514521c` test(tia): use trusted context in receipt contract tests
+
+<!-- activity-event:push:bb4ad514521c7049d5f113d4b7ab2b78a3e68abd -->

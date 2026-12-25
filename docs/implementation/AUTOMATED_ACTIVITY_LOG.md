@@ -24952,3 +24952,14 @@
 - `962d3104d37a` test(tia): keep duplicate binding rejection inside caller-owned transaction
 
 <!-- activity-event:push:962d3104d37acef521ceb99fb4ce1cbad886a3c4 -->
+
+## 2026-12-25T13:36:54.354Z — PR #2125 synchronize: test(tia): prove D03 evidence and project TOCTOU fail-closed behavior
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 962d3104d37acef521ceb99fb4ce1cbad886a3c4
+- Base: main
+- Merged: false
+- Merge commit: 59905a2f55990e4881540c8fa3f0fa36e2fc90d1
+
+<!-- activity-event:pull_request:synchronize:6048432363:962d3104d37acef521ceb99fb4ce1cbad886a3c4 -->

@@ -20170,3 +20170,14 @@
 - `aee0f0ddd2ae` test(tia): generate calculation state through operational service
 
 <!-- activity-event:push:aee0f0ddd2ae2a03b29cb9b8da636b5652b5e60e -->
+
+## 2026-12-25T04:58:58.483Z — PR #2099 synchronize: feat(tia): separate operational readiness from calculation state
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: aee0f0ddd2ae2a03b29cb9b8da636b5652b5e60e
+- Base: main
+- Merged: false
+- Merge commit: feb05932d62e1c76a8b1c7310b359fd275e2e874
+
+<!-- activity-event:pull_request:synchronize:6041732689:aee0f0ddd2ae2a03b29cb9b8da636b5652b5e60e -->

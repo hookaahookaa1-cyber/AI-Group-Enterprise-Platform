@@ -37,8 +37,14 @@ class TIABusinessPostgresMigrationTests(unittest.TestCase):
     def test_ordered_plan_applies_verifies_and_is_idempotent(self):
         first = apply_tia_business_postgres_migrations(self.connection)
         self.assertEqual(len(first), len(TIA_BUSINESS_POSTGRES_MIGRATION_PLAN))
-        self.assertTrue(all(item.current_version == 1 for item in first))
-        self.assertTrue(all(item.applied_versions == (1,) for item in first))
+        self.assertTrue(all(
+            item.current_version == (2 if component == "tia.business-security" else 1)
+            for (component, _), item in zip(TIA_BUSINESS_POSTGRES_MIGRATION_PLAN, first)
+        ))
+        self.assertTrue(all(
+            item.applied_versions == ((1, 2) if component == "tia.business-security" else (1,))
+            for (component, _), item in zip(TIA_BUSINESS_POSTGRES_MIGRATION_PLAN, first)
+        ))
 
         verified = verify_tia_business_postgres_migrations(self.connection)
         self.assertEqual(len(verified), len(TIA_BUSINESS_POSTGRES_MIGRATION_PLAN))
@@ -77,11 +83,12 @@ class TIABusinessPostgresMigrationTests(unittest.TestCase):
                         "tia_intake_signals",
                         "tia_intake_signal_transitions",
                         "tia_intake_payload_field_mappings",
+                        "tia_offer_fact_evidence_links",
                         "ai_group_schema_migrations",
                     ],
                 ),
             )
-            self.assertEqual(cur.fetchone()[0], 17)
+            self.assertEqual(cur.fetchone()[0], 18)
             cur.execute(
                 """
                 SELECT to_regclass(%s), to_regclass(%s)
@@ -115,6 +122,7 @@ class TIABusinessPostgresMigrationTests(unittest.TestCase):
             "tia_intake_signals",
             "tia_intake_signal_transitions",
             "tia_intake_payload_field_mappings",
+            "tia_offer_fact_evidence_links",
         )
 
         def insert_probe_row(connection, table, suffix):

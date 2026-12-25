@@ -22739,3 +22739,11 @@
 - `1024c929ac2f` fix(tia): import D03 binding adapter from its module
 
 <!-- activity-event:push:1024c929ac2ff74f720dbbf1340e7f893942d087 -->
+
+## 2026-12-25T11:49:16.538Z — Push to refs/heads/tia/d03-receipt-binding-persistence-provenance: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `3280a234b578` test(tia): bind D03 receipt refs into immutable calculation provenance
+
+<!-- activity-event:push:3280a234b5787ba29b49f1ca3884446f248a8eef -->

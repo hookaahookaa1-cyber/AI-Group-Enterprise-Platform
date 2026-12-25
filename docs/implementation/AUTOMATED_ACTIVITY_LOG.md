@@ -21353,3 +21353,11 @@
 - `90a03b453c2a` test(tia): preserve caller transaction around freight evidence mapping
 
 <!-- activity-event:push:90a03b453c2aeaaadb708e52fa0cdcd49df8e800 -->
+
+## 2026-12-25T05:32:25.107Z — Push to refs/heads/tia/analysis-input-evidence-binding: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a0e8039dfb5f` test(tia): gate source-stated freight on exact evidence mapping
+
+<!-- activity-event:push:a0e8039dfb5f9cfc2e455079ceb2287f762689b2 -->

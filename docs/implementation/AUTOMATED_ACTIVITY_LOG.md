@@ -673,3 +673,11 @@
 - `1e2335e6b014` test(tia): cover negotiation proposal lifecycle
 
 <!-- activity-event:push:1e2335e6b01482c5198660cf9608d5e5d3b79a45 -->
+
+## 2026-12-25T21:29:02.488Z — Push to refs/heads/feat/tia-negotiation-domain: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `5cc5a31b07ba` feat(tia): add non-binding negotiation domain
+
+<!-- activity-event:push:5cc5a31b07ba21e56ef83a60afbf6743e986a0e8 -->

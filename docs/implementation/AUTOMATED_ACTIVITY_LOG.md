@@ -25929,3 +25929,11 @@
 - `6701e2c56abd` fix(d03): recheck exact active project version before evidence byte read
 
 <!-- activity-event:push:6701e2c56abd5ff87790988af1ef2cad2d3d9981 -->
+
+## 2026-12-25T14:08:48.628Z — Push to refs/heads/d03-exact-evidence-transfer-authorization: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `4e001e82ba4d` test(d03): bind transfer authorization tests to exact project version
+
+<!-- activity-event:push:4e001e82ba4dcb5fa0f9885b5fd5cb0c400d451f -->

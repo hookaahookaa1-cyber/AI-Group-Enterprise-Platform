@@ -54,3 +54,11 @@
 - `bc42e263ef5f` docs(tia): update handover for offer revision domain work
 
 <!-- activity-event:push:bc42e263ef5fc82c50ca22866eedd469f3c6cc89 -->
+
+## 2026-12-25T20:46:30.841Z — Push to refs/heads/feat/tia-immutable-offer-revisions-v1: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `46254781e613` docs(tia): record immutable offer revision domain and next step
+
+<!-- activity-event:push:46254781e613a743dcbcaa87a65f4cd71acc6344 -->

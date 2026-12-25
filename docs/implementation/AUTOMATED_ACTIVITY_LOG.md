@@ -26514,3 +26514,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:51816539190:1:success -->
+
+## 2026-12-25T16:45:28.972Z — PR #2144 closed: docs(d03): record transfer authorization point-of-use expiry
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: cfc1faab3bc80ed6cbe3f2ed140baf4c24f6a821
+- Base: main
+- Merged: true
+- Merge commit: 878d74ba0a81fe75234714288c0858b5096175f2
+
+<!-- activity-event:pull_request:closed:6050777747:cfc1faab3bc80ed6cbe3f2ed140baf4c24f6a821 -->

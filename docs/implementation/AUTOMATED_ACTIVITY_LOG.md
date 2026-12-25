@@ -25889,3 +25889,11 @@
 - `8f93fd0f728b` fix(d03): make malformed transfer evidence tuples fail closed
 
 <!-- activity-event:push:8f93fd0f728bdde227df6e75507431e54e58ce01 -->
+
+## 2026-12-25T14:07:48.806Z — Push to refs/heads/d03-exact-evidence-transfer-authorization: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `4a9946bb4f18` test(d03): supply exact evidence identity to deny and purpose mismatch assertions
+
+<!-- activity-event:push:4a9946bb4f18c2467d1b20df4e66be8959a806e9 -->

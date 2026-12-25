@@ -1,3 +1,17 @@
+**Updated:** 2026-12-26, after PR #2162 RFQ match-lineage contract proposal merged
+**Current main baseline:** f3db5bf12962a5bb13d7cdb7cf187ae55e3052ef
+**Latest merge:** PR #2162 — design-only RFQ match-lineage persistence contract
+
+## 0. Latest continuation override — PR #2162 merged
+
+- PR #2162 merged to main as `f3db5bf12962a5bb13d7cdb7cf187ae55e3052ef` from exact validated head `8417132d80f5a84e3b1f2ebc967bd6388a7d6153`.
+- Exact-head Project Activity Ledger run `51853621443` and Final Enterprise Batch Acceptance run `51853621536` completed successfully. The enterprise batch job completed all listed steps successfully.
+- Added `docs/implementation/TIA_RFQ_MATCH_LINEAGE_PERSISTENCE_CONTRACT_PROPOSAL_2026-12-25.md`: immutable RFQ-version lineage, exact match/evidence snapshots, approval binding to RFQ version + lineage + digest, one caller-owned transaction for RFQ/lineage/audit, CAS/idempotency/recovery, and explicit legacy no-fabrication handling.
+- Design only. No schema, migration, repository, persistent write, API, permission, audit producer, approval dispatch, supplier messaging, RFQ dispatch or production activation. W1/#521, DB2-L/#1358 and TIA Production/#455 remain blocking/gated; W0 remains ACTIVE / NOT CLOSED; PostgreSQL Agent Runtime remains NON_ACTIVATABLE.
+- Next: review the proposal against the actual current Group D05/W1 audit contract, Foundation identity/scope authorization, DB2-L transaction/migration conventions and existing approval binding before any implementation proposal. Build a bounded contract crosswalk with exact source references, confirmed reusable primitives, gaps, and acceptance evidence. Do not implement persistence until all gates are accepted and the Owner explicitly authorizes the scoped change.
+
+---
+
 **Updated:** 2026-12-25, after PR #2161 documentation sync  
 **Current main baseline:** 95943ca0c301c06688ce6c7364e049b32369528c  
 **Latest feature merge:** PR #2160 — exact match/evidence-preserving RFQ preparation composition

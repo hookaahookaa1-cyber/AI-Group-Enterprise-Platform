@@ -21810,3 +21810,11 @@
 - Merge commit: 5b5b0260c7f962b53af6a602688d3c97514b5862
 
 <!-- activity-event:pull_request:synchronize:6042272586:5898fe208129fd75bd443e390f7cad599f567491 -->
+
+## 2026-12-25T05:46:26.386Z — Push to refs/heads/tia/analysis-input-evidence-binding: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `5898fe208129` test(tia): assert evidence mapping limitation copy in analysis UI
+
+<!-- activity-event:push:5898fe208129fd75bd443e390f7cad599f567491 -->

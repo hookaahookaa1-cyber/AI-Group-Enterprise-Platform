@@ -30,6 +30,7 @@ export default function TIAWorkspace() {
   const [productName, setProductName] = useState("");
   const [grade, setGrade] = useState("");
   const [tradeType, setTradeType] = useState<TIATradeRequestInput["trade_type"]>("cross_trade");
+  const [buyerMode, setBuyerMode] = useState<TIATradeRequestInput["buyer_mode"]>("buyer_first");
   const [supplierCountries, setSupplierCountries] = useState("");
   const [originCountries, setOriginCountries] = useState("");
   const [targetCountries, setTargetCountries] = useState("");
@@ -64,7 +65,7 @@ export default function TIAWorkspace() {
     setLoading(true); setError(""); setNotice("");
     const payload: TIATradeRequestInput = {
       scope: { group_id: groupId.trim(), company_id: companyId.trim() || null, business_id: businessId.trim() },
-      title: title.trim(), buyer_mode: "buyer_first",
+      title: title.trim(), buyer_mode: buyerMode,
       product: { product_name: productName.trim(), grade_or_intended_use: grade.trim() || null },
       trade_type: tradeType, supplier_countries: split(supplierCountries),
       origin_countries: split(originCountries), target_countries: split(targetCountries),
@@ -75,7 +76,7 @@ export default function TIAWorkspace() {
     };
     try {
       const created = await tiaApi.createRequest(payload);
-      setTitle(""); setProductName(""); setGrade(""); setSupplierCountries("");
+      setTitle(""); setProductName(""); setGrade(""); setBuyerMode("buyer_first"); setSupplierCountries("");
       setOriginCountries(""); setTargetCountries(""); setTransitCountries("");
       setBuyerCountry(""); setDestinationCountry(""); setDestinationPorts("");
       setSelected(created); setDiscovery([]); setProductAssessment(null); setAssessmentError("");
@@ -169,6 +170,7 @@ export default function TIAWorkspace() {
           <label>Product / service<input value={productName} onChange={event => setProductName(event.target.value)} required maxLength={300} placeholder="Crude Fish Oil" /></label>
           <label>Grade / intended use<input value={grade} onChange={event => setGrade(event.target.value)} maxLength={500} placeholder="Optional — can be clarified later" /></label>
           <label>Trade type<select value={tradeType} onChange={event => setTradeType(event.target.value as TIATradeRequestInput["trade_type"])}><option value="cross_trade">Cross trade</option><option value="export">Export</option><option value="import">Import</option><option value="unspecified">Unspecified</option></select></label>
+          <label>Commercial direction<select value={buyerMode} onChange={event => setBuyerMode(event.target.value as TIATradeRequestInput["buyer_mode"])}><option value="buyer_first">Buyer first — find suppliers</option><option value="seller_first">Seller first — find buyers</option><option value="balanced">Balanced — assess both sides</option></select></label>
           <label>Supplier countries<input value={supplierCountries} onChange={event => setSupplierCountries(event.target.value)} placeholder="Peru, Morocco, Mauritania" /></label>
           <label>Origin countries<input value={originCountries} onChange={event => setOriginCountries(event.target.value)} placeholder="Separate from supplier role" /></label>
           <label>Target markets<input value={targetCountries} onChange={event => setTargetCountries(event.target.value)} placeholder="Separate from buyer role" /></label>
@@ -186,7 +188,7 @@ export default function TIAWorkspace() {
         <div className="tia-request-list">{requests.map(item => <button key={item.request_id} className={selected?.request_id === item.request_id ? "tia-request-card selected" : "tia-request-card"} onClick={() => void openRequest(item)}>
           <span className="tia-request-card-top"><b>{item.title}</b><span className="pill">{item.status}</span></span>
           <small>{item.request_id} · {item.product.product_name}</small>
-          <small>{item.trade_type} · v{item.version} · {item.scope.business_id}</small>
+          <small>{item.trade_type} · {item.buyer_mode.replace("_", " ")} · v{item.version} · {item.scope.business_id}</small>
         </button>)}</div>
       </div>
     </div>

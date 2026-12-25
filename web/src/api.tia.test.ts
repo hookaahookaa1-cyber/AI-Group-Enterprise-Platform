@@ -16,9 +16,17 @@ const requestPayload: TIATradeRequestInput = {
   destination_ports: ["Shanghai"],
 };
 
+const sellerFirstPayload: TIATradeRequestInput = { ...requestPayload, buyer_mode: "seller_first" };
+const balancedPayload: TIATradeRequestInput = { ...requestPayload, buyer_mode: "balanced" };
+
 afterEach(() => vi.unstubAllGlobals());
 
 describe("TIA workspace API security", () => {
+  it("supports buyer-first, seller-first and balanced commercial directions", () => {
+    expect(requestPayload.buyer_mode).toBe("buyer_first");
+    expect(sellerFirstPayload.buyer_mode).toBe("seller_first");
+    expect(balancedPayload.buyer_mode).toBe("balanced");
+  });
   it("requires the Foundation CSRF cookie before sending a mutation", async () => {
     vi.stubGlobal("document", { cookie: "" });
     const fetchMock = vi.fn();

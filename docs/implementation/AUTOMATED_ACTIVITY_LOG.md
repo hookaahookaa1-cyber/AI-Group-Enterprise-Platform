@@ -25776,3 +25776,14 @@
 - `ae79971067c7` docs(d03): update checkpoint for RLS design and Owner decisions
 
 <!-- activity-event:push:ae79971067c72f0704e288ae36e1b8a0b3a27f4b -->
+
+## 2026-12-25T14:01:31.891Z — PR #2138 opened: docs(d03): define provider-neutral PostgreSQL RLS runtime policy design
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: ae79971067c72f0704e288ae36e1b8a0b3a27f4b
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6048750646:ae79971067c72f0704e288ae36e1b8a0b3a27f4b -->

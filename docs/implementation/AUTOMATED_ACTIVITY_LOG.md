@@ -21481,3 +21481,11 @@
 - `6224d659461f` feat(tia): include exact evidence mapping refs in calculation fingerprints
 
 <!-- activity-event:push:6224d659461f2c5d6eaa5f69baadab68b3f19f56 -->
+
+## 2026-12-25T05:36:10.927Z — Push to refs/heads/tia/analysis-input-evidence-binding: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `724006293bbf` feat(tia): bind immutable evidence mapping refs before calculation
+
+<!-- activity-event:push:724006293bbf4401d4d6e661d2d65b5520d82835 -->

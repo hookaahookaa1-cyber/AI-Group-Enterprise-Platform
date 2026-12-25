@@ -25347,3 +25347,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:51794810334:1:success -->
+
+## 2026-12-25T13:49:19.957Z — Push to refs/heads/tia/d03-binding-evidence-index-closeout: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `db38b985ebef` docs(tia): add D03 receipt binding acceptance evidence index
+
+<!-- activity-event:push:db38b985ebef6cb52624c29e874f314fba1c146b -->

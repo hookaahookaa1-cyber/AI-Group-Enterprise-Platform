@@ -3105,6 +3105,11 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
             "research.source.model_processing_transfer.authorized",
             "research.evidence.object.read_back_verified",
         }.issubset({event["action"] for event in d03_audit_events}))
+        tia_analysis_audit_events = tuple(
+            event for event in self.repository.list_audit_events()
+            if event.action == "tia.analysis.run"
+        )
+        self.assertEqual(4, len(tia_analysis_audit_events))
         actions = {
             event.action for event in self.repository.list_audit_events()
         }

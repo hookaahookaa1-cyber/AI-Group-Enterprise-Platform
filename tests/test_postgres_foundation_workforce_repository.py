@@ -1955,7 +1955,9 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
                     purpose="model_processing",
                     destination_class=destination_class,
                     disposition=ProviderTransferDisposition.ALLOW,
-                    policy_verification_ref="policy-verification:" + source_id,
+                    policy_verification_ref=(
+                        "policy-verification:" + source_id + ":v" + str(source_version)
+                    ),
                     verified_evidence_refs=(
                         "evidence://terms", "evidence://license",
                         "evidence://access", "evidence://robots",

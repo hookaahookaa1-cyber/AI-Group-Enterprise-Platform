@@ -21706,3 +21706,14 @@
 - `9f3ac2a36b37` test(tia): require and expose exact source-stated input mappings in API flow
 
 <!-- activity-event:push:9f3ac2a36b371f0f9866ef9f1da0e781402f38df -->
+
+## 2026-12-25T05:43:18.804Z — PR #2105 synchronize: feat(tia): bind source-stated calculation inputs to immutable evidence mappings
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 9f3ac2a36b371f0f9866ef9f1da0e781402f38df
+- Base: main
+- Merged: false
+- Merge commit: 30863285728bdba7e4765f6b38c3acb77a33af48
+
+<!-- activity-event:pull_request:synchronize:6042272586:9f3ac2a36b371f0f9866ef9f1da0e781402f38df -->

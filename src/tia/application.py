@@ -1191,8 +1191,6 @@ class TIAApplication:
         provenance: tuple[AnalysisInputProvenance, ...],
     ):
         """Resolve D03 receipts only through the injected trusted read service."""
-        if self.d03_receipt_binding_reader is None:
-            return (), provenance, ()
         source_stated = tuple(
             item for item in provenance
             if item.value_state is AnalysisInputValueState.SOURCE_STATED
@@ -1200,6 +1198,25 @@ class TIAApplication:
         if not source_stated:
             return (), provenance, ()
         scenario_by_offer = {item.offer.offer_id: item for item in scenarios}
+        if self.d03_receipt_binding_reader is None:
+            if self.research_project_links is not None:
+                for item in source_stated:
+                    scenario = scenario_by_offer.get(item.offer_id)
+                    if scenario is None:
+                        continue
+                    request = self.trade_requests.get_for_business(
+                        scenario.offer.request_id,
+                        business_id=item.scope.business_id,
+                    )
+                    if self.research_project_links.get_for_request(
+                        request_id=request.request_id,
+                        request_version=request.version,
+                        scope=request.scope,
+                    ) is not None:
+                        raise TIAResearchIntegrationError(
+                            "A D03-linked request cannot analyze SOURCE_STATED evidence without the trusted D03 byte-read adapter"
+                        )
+            return (), provenance, ()
         evidence_ids_by_request = {}
         requests_by_id = {}
         for item in source_stated:

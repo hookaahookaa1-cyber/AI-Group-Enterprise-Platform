@@ -132,13 +132,25 @@ class TIAEvidenceD03ReceiptBindingReadService:
         if context is None:
             raise ValueError("Foundation TrustedRequestContext is required")
 
+        request_links = self._links.list_for_request(
+            request_id=request.request_id,
+            scope=request.scope,
+        )
+        if not request_links:
+            return ()
+        if request_links[0].request_version != request.version:
+            raise TIAEvidenceD03ReceiptBindingReadError(
+                "TIA request has a stale D03 project link; a current request-version link is required"
+            )
         link = self._links.get_for_request(
             request_id=request.request_id,
             request_version=request.version,
             scope=request.scope,
         )
         if link is None:
-            return ()
+            raise TIAEvidenceD03ReceiptBindingReadError(
+                "TIA request history contains a D03 link but no exact current request-version link"
+            )
 
         project_page = self._d03.read_active_project(
             context,

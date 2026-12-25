@@ -1,3 +1,15 @@
+**Updated:** 2026-12-25, after PR #2161 documentation sync  
+**Current main baseline:** 95943ca0c301c06688ce6c7364e049b32369528c  
+**Latest feature merge:** PR #2160 — exact match/evidence-preserving RFQ preparation composition
+
+## 0. Latest continuation override — PR #2161 and RFQ lineage proposal
+
+- PR #2161 merged to `main` as `95943ca0c301c06688ce6c7364e049b32369528c`; documentation-only sync after PR #2160. Exact-head Project Activity Ledger and Final Enterprise Batch Acceptance succeeded.
+- PR #2160 remains the latest feature implementation: pure `RFQDraftPreparationPacket` composition; deliberately non-persistable because existing RFQDraft storage drops match/evidence lineage.
+- New design proposal: `docs/implementation/TIA_RFQ_MATCH_LINEAGE_PERSISTENCE_CONTRACT_PROPOSAL_2026-12-25.md`. It specifies immutable RFQ-version-to-lineage binding, exact match/evidence snapshots, atomic RFQ+lineage+audit write, approval binding to exact version/digest, CAS/idempotency/recovery and legacy no-fabrication handling.
+- The proposal is DESIGN ONLY and authorizes no schema, repository, persistent write, API, permission, audit producer, approval dispatch or production activation. It closes no gate.
+- Continue with review against W1/D05, DB2-L and current approval/audit primitives; do not implement persistence until W1/#521, DB2-L/#1358 and TIA Production/#455 are accepted and Owner authorization is explicit.
+
 **Updated:** 2026-12-25, after PR #2160 (match-to-RFQ preparation composition)  
 **Current main baseline:** aa88924b9b7a5535b32e794999901a015ed6a604  
 **Latest feature merge:** PR #2160 — exact match/evidence-preserving internal RFQ preparation packet

@@ -124,6 +124,7 @@ def _analysis_payload(item) -> dict[str, object]:
                 "source_reference": entry.source_reference,
                 "source_evidence_ids": list(entry.source_evidence_ids),
                 "source_mapping_refs": list(entry.source_mapping_refs),
+                "d03_receipt_binding_refs": list(entry.d03_receipt_binding_refs),
                 "source_observed_at": entry.source_observed_at,
                 "collected_at": entry.collected_at,
                 "valid_until": entry.valid_until,

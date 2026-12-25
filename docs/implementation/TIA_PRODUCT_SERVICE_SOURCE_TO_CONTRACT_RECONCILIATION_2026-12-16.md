@@ -1,8 +1,11 @@
 # TIA Product/Service Reference — Source-to-Contract Reconciliation
 
+> **Current-state correction (2026-12-25):** This source review predates `DEC-TIA-WP1-PRODUCT-REFERENCE-001` and the merged pure Product/Service reference model in `src/tia/products/models.py`. ProductServiceIdentity, alias, classification and specification records now exist as non-persistent types. Taxonomy authority, shared-vs-TIA namespace, persistence, API, authorization and production use remain unresolved/gated. Keep this document as historical source evidence, not as a current claim that no pure model exists.
+
+
 **Date:** 2026-12-16  
 **Work item:** Issue #1053, WP-1  
-**Status:** DESIGN RECONCILIATION / DECISION PREPARATION — NOT AN APPROVED RUNTIME CONTRACT  
+**Status:** HISTORICAL DESIGN RECONCILIATION (2026-12-16) — SUPERSEDED IN PART BY WP-1 PURE-DOMAIN DECISION; NOT A RUNTIME CONTRACT  
 **Reviewed baseline:** `main` at `c4c258bdf61c09d95e6fc7391fafd5ebd99d325a`  
 **Inputs:** Product/Service proposal (2026-12-09); Commercial Domain Source-to-Code Review (2026-12-09); Commercial Domain Implementation Package Map (2026-12-09); DEC-TIA-DATA-002 ownership register; TIA Data Classification Working Matrix; current TIA request, offer, evidence and verification models.
 

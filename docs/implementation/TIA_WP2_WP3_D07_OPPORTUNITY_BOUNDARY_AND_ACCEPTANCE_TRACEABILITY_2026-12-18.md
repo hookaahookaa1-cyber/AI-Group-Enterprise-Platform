@@ -1,8 +1,11 @@
 # TIA WP-2 / WP-3 / D07 Opportunity Boundary and Acceptance Traceability
 
+> **Current-state correction (2026-12-25):** This bounded 18 December source snapshot predates merged WP-2/WP-3 pure-domain implementation in PR #1696 and the conceptual many-to-many D07 association decision `DEC-TIA-D07-LINKAGE-001`. Capability assertions, TIAIntakeSignal and lifecycle now exist as non-persistent domain types; D07 link cardinality/meaning is conceptually decided. Persistence, APIs, authorization, D07 association runtime and integrated acceptance remain open. Retain this document for source/test history; use the current audit and lifecycle matrix for present status.
+
+
 **Date:** 2026-12-18  
 **Work items:** WP-2 Counterparty Capability Network; WP-3 Capability-Led Intake & Opportunity Discovery; D07 Strategy & Business Development  
-**Status:** DOCUMENTATION-ONLY SOURCE RECONCILIATION — NOT AN APPROVED RUNTIME CONTRACT  
+**Status:** HISTORICAL SOURCE RECONCILIATION (2026-12-18) — SUPERSEDED IN PART BY 19 DECEMBER DOMAIN/LINKAGE DECISIONS; NOT A RUNTIME CONTRACT  
 **Reviewed baseline:** `36c72f04ecc13e15b2d22696cc8cd2566838da3b`  
 **Related:** `TIA_WP2_CAP_001_024_SOURCE_TO_TEST_TRACEABILITY_2026-12-18.md`; `TIA_WP1_WP2_PRODUCT_SERVICE_CAPABILITY_INTEGRATION_BOUNDARY_2026-12-18.md`; `TIA_D07_OPPORTUNITY_LINKAGE_CONTRACT_PROPOSAL_2026-12-09.md`; `TIA_COMMERCIAL_DOMAIN_IMPLEMENTATION_PACKAGE_MAP_2026-12-09.md`; `TIA_WP4_OPPORTUNITY_COMMERCIAL_STRUCTURE_SOURCE_RECONCILIATION_2026-12-16.md`.
 

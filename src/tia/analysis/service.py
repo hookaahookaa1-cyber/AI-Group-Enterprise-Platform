@@ -50,8 +50,11 @@ class CommercialAnalysisService:
         offer_id: str,
         accepted_keys: set[str],
     ) -> list[dict[str, object]]:
-        return [
-            {
+        snapshots = []
+        for item in sorted(entries, key=lambda value: (value.offer_id, value.input_key)):
+            if item.offer_id != offer_id or item.input_key not in accepted_keys:
+                continue
+            snapshot = {
                 "input_key": item.input_key,
                 "input_kind": item.input_kind.value,
                 "value_state": item.value_state.value,
@@ -68,9 +71,11 @@ class CommercialAnalysisService:
                 "provider": item.provider,
                 "assumption_rationale": item.assumption_rationale,
             }
-            for item in sorted(entries, key=lambda value: (value.offer_id, value.input_key))
-            if item.offer_id == offer_id and item.input_key in accepted_keys
-        ]
+            # Preserve historical fingerprints when no D03 receipt binding exists.
+            if item.d03_receipt_binding_refs:
+                snapshot["d03_receipt_binding_refs"] = list(item.d03_receipt_binding_refs)
+            snapshots.append(snapshot)
+        return snapshots
 
     @classmethod
     def _calculation_fingerprints(

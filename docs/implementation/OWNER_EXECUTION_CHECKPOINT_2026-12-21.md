@@ -2236,3 +2236,23 @@ W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING; DB2-L #1358, TIA Pro
 3. Prove exact current receipt retries are idempotent; replaced receipts create new append-only bindings and do not rewrite history.
 4. Keep D03 read-back audit separate from TIA/Foundation UoW; retain existing proof that binding + analysis + Foundation audit roll back atomically on audit failure.
 5. Production D03 authorizer, Foundation identity/permission activation, object storage/key custody/retention, restore/failover/independent witness, EC-08, W0/W1, DB2-L, TIA Production and Group shared-engine remain gated.
+
+
+## 93. D03 read-back TOCTOU rejection and stable retry — PR #2123 (MERGED)
+
+- PR #2123 merged as `06c2e202338fe7bc4e06f35cb12e219dbd6b5ef9` from exact validated head `9a22f211e956602695d30dbe2504227c102012ec`.
+- In the PostgreSQL TIA journey, a controlled document reader advances the current APPROVED D03 source from v4 to v5 during byte read-back. The typed receipt reflects the pre-read v4 snapshot; TIA's mandatory post-read approved-source re-read sees v5 and rejects the binding with `TIAEvidenceD03ReceiptBindingReadError`.
+- No new TIA binding, commercial analysis or report is persisted for the rejected attempt. The Foundation authorization attempt is still durably audited; D03's read-back/authorization audit remains separate. This is correct fail-closed behavior, not a no-audit claim.
+- Stable retry at source v5 succeeds with a new append-only binding/analysis/report. The earlier v3/v4 bindings, analyses and reports remain immutable and readable; the new transfer/policy refs bind to v5.
+- Exact-head CI passed: Project Activity Ledger push `51792564152`, PR `51792568199`; DB2-L `51792568205`; PostgreSQL Conformance `51792568192`; Final Enterprise Batch `51792568204`.
+- Synthetic D03 data and in-memory document bytes only. No live retrieval, external byte transfer, model/provider call, credentials/permissions, deployment or production activation. Production Foundation identity and D03 authorizer remain unproven.
+- W0 ACTIVE/NOT CLOSED; W1 OPEN/BLOCKING; DB2-L #1358 and TIA Production #455 OPEN/GATED; Group shared engine #521 open; PostgreSQL Agent Runtime `NON_ACTIVATABLE`.
+
+### Next package — binding repository and scope adversarial acceptance
+
+1. Conflicting duplicate binding ID must fail; exact same-snapshot retry remains idempotent.
+2. Missing persisted binding must fail report generation closed without creating a report.
+3. Cross-Business bindings must not resolve or attach through authenticated TIA analysis/report paths.
+4. Extend read-back TOCTOU injection to active project-version and evidence-version replacement (approved-source version drift already proven).
+5. Prove stale request/project-link mismatch and receipt replacement preserve prior immutable history.
+6. Keep production D03 authorizer, Foundation identity/permission activation, object storage/key custody/retention, restore/failover/independent witness, EC-08, W0/W1, DB2-L, TIA Production and Group shared-engine gated.

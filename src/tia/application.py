@@ -956,6 +956,10 @@ class TIAApplication:
                 mapping_reviewed_by=(
                     actor if link.state is not FieldMappingState.UNASSESSED else None
                 ),
+                mapping_reviewed_at=(
+                    link.mapping_reviewed_at
+                    if link.state is not FieldMappingState.UNASSESSED else None
+                ),
             )
             validate_offer_fact_evidence_link(persisted, offer, evidence)
             result = self.offer_fact_evidence_links.add(persisted)
@@ -1021,6 +1025,10 @@ class TIAApplication:
                 linked_by=actor,
                 mapping_reviewed_by=(
                     actor if link.state is not FieldMappingState.UNASSESSED else None
+                ),
+                mapping_reviewed_at=(
+                    link.mapping_reviewed_at
+                    if link.state is not FieldMappingState.UNASSESSED else None
                 ),
             )
             validate_analysis_input_evidence_link(persisted, offer, evidence)

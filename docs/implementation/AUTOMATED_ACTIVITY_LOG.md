@@ -409,3 +409,14 @@
 - `2667cc3647ef` fix(tia): validate exact revision scope identifiers
 
 <!-- activity-event:push:2667cc3647ef14141061ad5961297c219d420b74 -->
+
+## 2026-12-25T20:50:44.405Z — PR #2156 synchronize: feat(tia): add immutable supplier offer revision domain
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 2667cc3647ef14141061ad5961297c219d420b74
+- Base: main
+- Merged: false
+- Merge commit: b0f1a287cb37257822d7efba51e072543dbd65a7
+
+<!-- activity-event:pull_request:synchronize:6053615690:2667cc3647ef14141061ad5961297c219d420b74 -->

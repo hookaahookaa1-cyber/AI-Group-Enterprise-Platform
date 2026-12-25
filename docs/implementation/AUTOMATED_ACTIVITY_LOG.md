@@ -23065,3 +23065,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:51781150604:1:success -->
+
+## 2026-12-25T11:57:15.002Z — Push to refs/heads/tia/d03-receipt-binding-persistence-provenance: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b86eb8c5d2d0` fix(tia): require exact source and mapping refs for D03 provenance
+
+<!-- activity-event:push:b86eb8c5d2d0d589fe3526efae1061a94ea6d897 -->

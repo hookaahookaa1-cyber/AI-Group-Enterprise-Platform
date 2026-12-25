@@ -23851,3 +23851,14 @@
 - `b521a72af1ca` fix(tia): index exact D03 receipt bindings before provenance validation
 
 <!-- activity-event:push:b521a72af1ca41205932c39aac4e5c65a05923fa -->
+
+## 2026-12-25T12:30:44.658Z — PR #2117 synchronize: feat(tia): bind trusted D03 read receipts into commercial analysis
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: b521a72af1ca41205932c39aac4e5c65a05923fa
+- Base: main
+- Merged: false
+- Merge commit: 791c51e9cfc327bce17f68e9f4eb179183108e5e
+
+<!-- activity-event:pull_request:synchronize:6047467120:b521a72af1ca41205932c39aac4e5c65a05923fa -->

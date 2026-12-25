@@ -19887,3 +19887,11 @@
 - `89c08b35b384` fix(tia): enforce complete versioned calculator result envelope
 
 <!-- activity-event:push:89c08b35b384c317e3a7adc1c1d827faa9e04d8c -->
+
+## 2026-12-25T04:50:26.464Z — Push to refs/heads/tia/versioned-module-local-calculation-engine: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `37fc8ca756f0` fix(tia): canonicalize required cost keys in fingerprints
+
+<!-- activity-event:push:37fc8ca756f00d97eafbf4a7c51de0d8b48754e0 -->

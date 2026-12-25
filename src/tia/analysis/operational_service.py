@@ -209,36 +209,39 @@ class OperationalAssessmentService:
         # Saleable quantity is an operational-readiness input, not a dependency
         # of the persisted per-tonne margin calculation. Validate the selling
         # terms even when quantity is still missing.
-        selling_keys = ("selling_price", "selling_currency", "selling_fx_rate")
-        if any(key not in by_key for key in selling_keys):
-            return
+        # Validate every supplied selling term independently. Missing quantity
+        # or another selling field keeps readiness incomplete, but must not let
+        # a conflicting supplied value bypass exact snapshot comparison.
         from decimal import Decimal, InvalidOperation
+        supplied_price = None
+        supplied_fx = None
+        selling_currency = None
+        saleable_quantity = None
         try:
-            supplied_price = Decimal(by_key["selling_price"].value)
-            supplied_fx = Decimal(by_key["selling_fx_rate"].value)
-            selling_currency = by_key["selling_currency"].value
-            saleable_quantity = (
-                Decimal(by_key["saleable_quantity"].value)
-                if "saleable_quantity" in by_key else None
-            )
+            if "selling_price" in by_key:
+                supplied_price = Decimal(by_key["selling_price"].value)
+            if "selling_fx_rate" in by_key:
+                supplied_fx = Decimal(by_key["selling_fx_rate"].value)
+            if "selling_currency" in by_key:
+                selling_currency = by_key["selling_currency"].value
+            if "saleable_quantity" in by_key:
+                saleable_quantity = Decimal(by_key["saleable_quantity"].value)
         except (InvalidOperation, ValueError) as exc:
-            raise ValueError("Profitability selling price and FX must be numeric; saleable quantity must be numeric when supplied") from exc
-        if (
-            not supplied_price.is_finite() or supplied_price <= 0
-            or not supplied_fx.is_finite() or supplied_fx <= 0
-            or (
-                saleable_quantity is not None
-                and (not saleable_quantity.is_finite() or saleable_quantity <= 0)
-            )
+            raise ValueError("Supplied Profitability numeric inputs must be valid Decimals") from exc
+        for name, value in (
+            ("selling_price", supplied_price),
+            ("selling_fx_rate", supplied_fx),
+            ("saleable_quantity", saleable_quantity),
         ):
-            raise ValueError("Profitability selling terms and any supplied saleable quantity must be positive finite values")
-        if any(
-            Decimal(snapshot.selling_price_per_tonne) != supplied_price
-            or snapshot.selling_price_currency != selling_currency
-            or Decimal(snapshot.selling_price_fx_rate_to_base) != supplied_fx
-            for snapshot in snapshots
-        ):
-            raise ValueError("Profitability selling inputs must exactly match every persisted landed-cost scenario snapshot")
+            if value is not None and (not value.is_finite() or value <= 0):
+                raise ValueError(f"{name} must be a positive finite value")
+        for snapshot in snapshots:
+            if supplied_price is not None and Decimal(snapshot.selling_price_per_tonne) != supplied_price:
+                raise ValueError("Profitability selling inputs must exactly match every persisted landed-cost scenario snapshot")
+            if selling_currency is not None and snapshot.selling_price_currency != selling_currency:
+                raise ValueError("Profitability selling inputs must exactly match every persisted landed-cost scenario snapshot")
+            if supplied_fx is not None and Decimal(snapshot.selling_price_fx_rate_to_base) != supplied_fx:
+                raise ValueError("Profitability selling inputs must exactly match every persisted landed-cost scenario snapshot")
         if any(result.base_currency != analysis.base_currency for result in analysis.results):
             raise ValueError("Profitability landed-cost results must share the persisted analysis base currency")
 

@@ -27707,3 +27707,11 @@
 - `9b9596bdae1a` docs(governance): clarify TIA and D07 product ownership boundaries
 
 <!-- activity-event:push:9b9596bdae1a08a34a64aa7937b30cb3286f5cb1 -->
+
+## 2026-12-25T20:39:52.700Z — Push to refs/heads/docs/ai-group-tia-conflict-audit-2026-12-25: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `2ff08ca47d3a` docs(tia): link current conflict audit from owner checkpoint
+
+<!-- activity-event:push:2ff08ca47d3ab5110c55594d89555e428c042510 -->

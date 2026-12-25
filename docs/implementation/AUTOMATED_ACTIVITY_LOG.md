@@ -1333,3 +1333,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:51855761205:1:success -->
+
+## 2026-12-25T22:28:59.827Z — PR #2164 closed: docs(tia): reconcile RFQ lineage with current Foundation contracts
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 0484f07162b161318bc9af6ab9bf37da5cfd9038
+- Base: main
+- Merged: true
+- Merge commit: 32b7a3e24594e56e04a02c0ddfe61a3e21614c96
+
+<!-- activity-event:pull_request:closed:6054555365:0484f07162b161318bc9af6ab9bf37da5cfd9038 -->

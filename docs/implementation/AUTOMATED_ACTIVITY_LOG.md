@@ -20379,3 +20379,11 @@
 - `8faeb83c4c89` feat(tia): persist offer validity in analysis snapshots
 
 <!-- activity-event:push:8faeb83c4c89c3153c46ffbca2416efa74cd38c2 -->
+
+## 2026-12-25T05:05:19.658Z — Push to refs/heads/tia/calculation-freshness-validity: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `1b95c3024045` feat(tia): add calculation freshness state contract
+
+<!-- activity-event:push:1b95c3024045ac27bcd084233819873134c8e53a -->

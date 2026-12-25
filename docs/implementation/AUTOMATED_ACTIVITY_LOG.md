@@ -21687,3 +21687,14 @@
 - `146ca6f0d851` test(tia): configure SQLite evidence mapping repositories in API fixture
 
 <!-- activity-event:push:146ca6f0d85187161c868118ce317e013640c64b -->
+
+## 2026-12-25T05:43:07.567Z — PR #2105 synchronize: feat(tia): bind source-stated calculation inputs to immutable evidence mappings
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 146ca6f0d85187161c868118ce317e013640c64b
+- Base: main
+- Merged: false
+- Merge commit: 66057ef467c8e94cb9d76a36e4ff8930a5e826c2
+
+<!-- activity-event:pull_request:synchronize:6042272586:146ca6f0d85187161c868118ce317e013640c64b -->

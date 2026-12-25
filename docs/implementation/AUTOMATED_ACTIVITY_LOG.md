@@ -20143,3 +20143,14 @@
 - `cd74738c60e3` test(tia): assert persisted calculation state projection
 
 <!-- activity-event:push:cd74738c60e38e5c6a596b75628dc0e99d26f27c -->
+
+## 2026-12-25T04:58:14.003Z — PR #2099 opened: feat(tia): separate operational readiness from calculation state
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: b9df47e8800276072c0d7b41c240d8ec51d0c4a1
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6041732689:b9df47e8800276072c0d7b41c240d8ec51d0c4a1 -->

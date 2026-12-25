@@ -20628,3 +20628,14 @@
 - `28bf4a431c32` docs(tia): clarify freshness projection does not refresh sources
 
 <!-- activity-event:push:28bf4a431c327583ae0ccbd9efa5cfb9837a21f2 -->
+
+## 2026-12-25T05:13:05.768Z — PR #2101 synchronize: feat(tia): make commercial calculation freshness explicit
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 28bf4a431c327583ae0ccbd9efa5cfb9837a21f2
+- Base: main
+- Merged: false
+- Merge commit: eac85893545c1f44cc41bc843eb9e9cf0cf718c5
+
+<!-- activity-event:pull_request:synchronize:6041907015:28bf4a431c327583ae0ccbd9efa5cfb9837a21f2 -->

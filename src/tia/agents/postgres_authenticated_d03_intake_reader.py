@@ -238,10 +238,16 @@ class PostgreSQLAuthenticatedD03TaskProvenanceReader:
             raise AuthenticatedD03IntakeReaderError("D03 source is not currently approved in the exact scope")
         return tuple(sorted(selected, key=lambda item: item.source_id))
 
-    def verify_evidence_readback(
+    def read_evidence_readback_receipts(
         self, context: TrustedRequestContext, packet: IntakeSignalProvenancePacket,
         approved_sources,
-    ) -> bool:
+    ):
+        """Return exact D03 byte-read receipts for the linked Intake evidence set.
+
+        Receipts preserve evidence/version/project/source, document reference,
+        digest, byte size, verifier, policy and transfer decision identities.
+        A boolean alone is insufficient for downstream provenance traceability.
+        """
         self._require_context(context)
         if not isinstance(packet, IntakeSignalProvenancePacket) or not packet.assembled:
             raise AuthenticatedD03IntakeReaderError("Complete exact D03 provenance packet is required")
@@ -252,6 +258,8 @@ class PostgreSQLAuthenticatedD03TaskProvenanceReader:
         }
         if not evidence or len(evidence) > 50:
             raise AuthenticatedD03IntakeReaderError("D03 evidence read-back must contain 1–50 unique records")
+        if sum(len(link.d03_evidence) for link in packet.source_links) != len(evidence):
+            raise AuthenticatedD03IntakeReaderError("D03 evidence packet contains duplicate evidence identities")
         scope = next(iter(evidence.values())).scope
         if not isinstance(approved_sources, tuple):
             raise AuthenticatedD03IntakeReaderError("The exact approved-source snapshot is required")
@@ -268,6 +276,8 @@ class PostgreSQLAuthenticatedD03TaskProvenanceReader:
             source = source_by_id.get(item.source_id)
             if source is None or source.scope != scope:
                 raise AuthenticatedD03IntakeReaderError("D03 evidence has no exact current approved source")
+            if item.project_id != packet.project_id or item.scope != scope:
+                raise AuthenticatedD03IntakeReaderError("D03 evidence no longer matches the exact packet project and scope")
             grouped[(item.source_id, source.source_version)].append(
                 D03EvidenceReadBackRequest(
                     evidence_id=item.evidence_id,
@@ -288,11 +298,39 @@ class PostgreSQLAuthenticatedD03TaskProvenanceReader:
                 destination_class=UNPAID_EXTERNAL_MODEL_DESTINATION,
                 correlation_id=self._correlation(packet.signal_id, packet.project_id, f"readback:{source_id}:{source_version}"),
             ))
-        return (
-            len(receipts) == len(evidence)
-            and {item.evidence_id for item in receipts} == set(evidence)
-            and all(item.scope == scope for item in receipts)
-        )
+        receipt_by_id = {item.evidence_id: item for item in receipts}
+        if (
+            len(receipt_by_id) != len(receipts)
+            or set(receipt_by_id) != set(evidence)
+            or any(item.scope != scope for item in receipts)
+        ):
+            raise AuthenticatedD03IntakeReaderError("D03 byte-read receipts do not exactly cover the requested evidence set")
+        for evidence_id, item in evidence.items():
+            receipt = receipt_by_id[evidence_id]
+            source = source_by_id[item.source_id]
+            expected = (
+                item.version, item.project_id, item.source_id, source.source_version,
+                item.document_ref, item.content_hash, scope,
+            )
+            actual = (
+                receipt.evidence_version, receipt.project_id, receipt.source_id,
+                receipt.source_version, receipt.document_ref, receipt.content_hash,
+                receipt.scope,
+            )
+            if actual != expected:
+                raise AuthenticatedD03IntakeReaderError(
+                    "D03 byte-read receipt differs from the exact linked evidence metadata"
+                )
+        return tuple(sorted(receipts, key=lambda item: item.evidence_id))
+
+    def verify_evidence_readback(
+        self, context: TrustedRequestContext, packet: IntakeSignalProvenancePacket,
+        approved_sources,
+    ) -> bool:
+        """Compatibility boolean backed by the exact typed receipt contract."""
+        return bool(self.read_evidence_readback_receipts(
+            context, packet, approved_sources,
+        ))
 
 
 

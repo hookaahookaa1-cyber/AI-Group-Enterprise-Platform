@@ -5,6 +5,7 @@ from types import SimpleNamespace
 import pytest
 
 from group_foundation.models import Scope
+from group_foundation.trusted_identity import TrustedRequestContext
 from tia.agents.postgres_authenticated_d03_intake_reader import (
     AuthenticatedD03IntakeReaderError,
     PostgreSQLAuthenticatedD03TaskProvenanceReader,
@@ -67,6 +68,122 @@ def _page(scope, *, outcome, snapshot="snapshot-1", cursor=None, terminal=False,
         next_cursor=cursor,
         items=items,
     )
+
+
+
+def _readback_packet(scope):
+    from tia.research_integration.contracts import D03EvidenceStatus, ResearchEvidenceReference
+    from tia.research_integration.intake_evidence import (
+        IntakeSignalProvenancePacket, IntakeSourceEvidenceLink,
+    )
+    evidence = ResearchEvidenceReference(
+        evidence_id="D03-EVD-001",
+        project_id="D03-PROJECT-001",
+        source_id="D03-SOURCE-001",
+        version=3,
+        status=D03EvidenceStatus.VERIFIED,
+        scope=scope,
+        source_url="https://registry.example/record/1",
+        document_ref="foundation-evidence://BUSINESS-1/OBJECT-1",
+        content_hash="a" * 64,
+        source_version="registry-revision-7",
+        publisher="Official Registry",
+        title="Company record",
+        published_at="2026-12-20T00:00:00Z",
+        retrieved_at="2026-12-21T00:00:00Z",
+    )
+    packet = IntakeSignalProvenancePacket(
+        signal_id="TIA-SIGNAL-001",
+        project_id="D03-PROJECT-001",
+        source_links=(IntakeSourceEvidenceLink(
+            tia_evidence_id="TIA-EVD-001",
+            source_url=evidence.source_url,
+            d03_evidence=(evidence,),
+        ),),
+        gaps=(),
+        warnings=(),
+    )
+    approved = (SimpleNamespace(
+        source_id=evidence.source_id,
+        source_version=7,
+        scope=scope,
+        status="approved",
+    ),)
+    return packet, approved, evidence
+
+
+class _ReceiptReadback:
+    def __init__(self, *, digest=None, evidence_ids=None):
+        self.digest = digest
+        self.evidence_ids = evidence_ids
+        self.calls = []
+
+    def read_and_verify_evidence_objects(self, requests, **kwargs):
+        from types import SimpleNamespace
+        self.calls.append((requests, kwargs))
+        return tuple(SimpleNamespace(
+            evidence_id=request.evidence_id,
+            evidence_version=request.evidence_version,
+            project_id=request.project_id,
+            source_id=request.source_id,
+            source_version=request.source_version,
+            document_ref=request.document_ref,
+            content_hash=self.digest or request.content_hash,
+            size_bytes=321,
+            scope=kwargs["scope"],
+            storage_verifier_id="foundation-filesystem-reader-v1",
+            verification_ref=f"verification:{request.evidence_id}",
+            policy_verification_ref="policy:approved-source-7",
+            transfer_authorization_ref="transfer:owner-approved",
+            purpose="model_processing",
+            destination_class="unpaid_external_model",
+            verified_at=__import__("datetime").datetime.fromisoformat("2026-12-25T10:00:00+00:00"),
+        ) for request in requests if self.evidence_ids is None or request.evidence_id in self.evidence_ids)
+
+
+def test_read_evidence_readback_receipts_preserves_exact_typed_receipt_identity():
+    scope = Scope("GROUP-1", "COMPANY-1", "BUSINESS-1")
+    packet, approved, evidence = _readback_packet(scope)
+    reader = _reader()
+    reader._readback = _ReceiptReadback()
+
+    receipts = reader.read_evidence_readback_receipts(object.__new__(TrustedRequestContext), packet, approved)
+
+    assert len(receipts) == 1
+    receipt = receipts[0]
+    assert receipt.evidence_id == evidence.evidence_id
+    assert receipt.evidence_version == evidence.version
+    assert receipt.project_id == evidence.project_id
+    assert receipt.source_id == evidence.source_id
+    assert receipt.source_version == 7
+    assert receipt.document_ref == evidence.document_ref
+    assert receipt.content_hash == evidence.content_hash
+    assert receipt.size_bytes == 321
+    assert receipt.storage_verifier_id == "foundation-filesystem-reader-v1"
+    assert receipt.verification_ref == "verification:D03-EVD-001"
+    assert receipt.policy_verification_ref == "policy:approved-source-7"
+    assert receipt.transfer_authorization_ref == "transfer:owner-approved"
+    assert reader.verify_evidence_readback(object.__new__(TrustedRequestContext), packet, approved) is True
+
+
+def test_read_evidence_readback_receipts_rejects_digest_drift():
+    scope = Scope("GROUP-1", "COMPANY-1", "BUSINESS-1")
+    packet, approved, _ = _readback_packet(scope)
+    reader = _reader()
+    reader._readback = _ReceiptReadback(digest="b" * 64)
+
+    with pytest.raises(AuthenticatedD03IntakeReaderError, match="differs from the exact linked evidence metadata"):
+        reader.read_evidence_readback_receipts(object.__new__(TrustedRequestContext), packet, approved)
+
+
+def test_read_evidence_readback_receipts_rejects_incomplete_receipt_set():
+    scope = Scope("GROUP-1", "COMPANY-1", "BUSINESS-1")
+    packet, approved, _ = _readback_packet(scope)
+    reader = _reader()
+    reader._readback = _ReceiptReadback(evidence_ids=set())
+
+    with pytest.raises(AuthenticatedD03IntakeReaderError, match="do not exactly cover"):
+        reader.read_evidence_readback_receipts(object.__new__(TrustedRequestContext), packet, approved)
 
 
 def test_tia_request_link_and_evidence_repositories_must_share_exact_connection():

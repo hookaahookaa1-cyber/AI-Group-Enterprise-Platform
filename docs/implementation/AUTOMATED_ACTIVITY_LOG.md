@@ -21577,3 +21577,11 @@
 - `c8ccddeb9c8c` fix(tia): enforce unique calculation input evidence mapping
 
 <!-- activity-event:push:c8ccddeb9c8c6e96e48c84b121623271333aaf1d -->
+
+## 2026-12-25T05:38:00.875Z — Push to refs/heads/tia/analysis-input-evidence-binding: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ab7aecf1fafb` test(tia): reject duplicate input evidence mappings per offer version
+
+<!-- activity-event:push:ab7aecf1fafb6725615aadd93e9234866eb790dd -->

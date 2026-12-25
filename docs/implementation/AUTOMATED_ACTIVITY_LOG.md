@@ -21449,3 +21449,11 @@
 - `e089e56c7b36` fix(tia): clear review timestamp on unassessed evidence mappings
 
 <!-- activity-event:push:e089e56c7b362494200a2ed2cce30a04be41e868 -->
+
+## 2026-12-25T05:35:01.042Z — Push to refs/heads/tia/analysis-input-evidence-binding: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `de8c625c9f74` fix(tia): reject source-stated analysis before writes without evidence repositories
+
+<!-- activity-event:push:de8c625c9f74fee54afa09edeb78a334f7cbf006 -->

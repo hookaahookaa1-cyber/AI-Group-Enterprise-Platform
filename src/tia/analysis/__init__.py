@@ -7,11 +7,15 @@ from .landed_cost import (
     LandedCostScenario,
     LandedCostStatus,
     OfferComparison,
+    ProfitabilityCalculator,
+    ProfitabilityResult,
+    ProfitabilityStatus,
 )
 
 __all__ = [
     "CostComponent", "LandedCostCalculator", "LandedCostResult",
     "LandedCostScenario", "LandedCostStatus", "OfferComparison",
+    "ProfitabilityCalculator", "ProfitabilityResult", "ProfitabilityStatus",
 ]
 from .risk import RiskDisposition, RiskFlag, RiskReview, RiskReviewService, RiskSeverity
 from .risk_repository import SQLiteRiskReviewRepository

@@ -148,30 +148,35 @@ def test_authorization_covers_only_exact_project_evidence_version_and_digest(
         evidence_id="evidence-1",
         evidence_version=7,
         project_id="project-1",
+        project_version=5,
         content_hash="a" * 64,
     )
     assert not authorization.covers_evidence_object(
         evidence_id="evidence-other",
         evidence_version=7,
         project_id="project-1",
+        project_version=5,
         content_hash="a" * 64,
     )
     assert not authorization.covers_evidence_object(
         evidence_id="evidence-1",
         evidence_version=8,
         project_id="project-1",
+        project_version=5,
         content_hash="a" * 64,
     )
     assert not authorization.covers_evidence_object(
         evidence_id="evidence-1",
         evidence_version=7,
         project_id="project-other",
+        project_version=5,
         content_hash="a" * 64,
     )
     assert not authorization.covers_evidence_object(
         evidence_id="evidence-1",
         evidence_version=7,
         project_id="project-1",
+        project_version=5,
         content_hash="b" * 64,
     )
 
@@ -185,6 +190,7 @@ def test_deny_is_never_overridden_by_verified_source_policy(
         source_version=3,
         scope=source_scope,
         project_id="project-1",
+        project_version=5,
         evidence_ids=("evidence-1",),
         evidence_versions=(7,),
         evidence_content_hashes=("a" * 64,),
@@ -204,6 +210,7 @@ def test_policy_receipt_must_be_for_model_processing(
         source_version=3,
         scope=source_scope,
         project_id="project-1",
+        project_version=5,
         evidence_ids=("evidence-1",),
         evidence_versions=(7,),
         evidence_content_hashes=("a" * 64,),

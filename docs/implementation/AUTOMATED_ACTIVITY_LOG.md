@@ -27499,3 +27499,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:51842111259:1:success -->
+
+## 2026-12-25T20:17:14.427Z — Workflow completed: Final Enterprise Batch Acceptance Tests — cancelled
+
+- Actor: hookaahookaa1-cyber
+- Event: workflow_run
+- Run: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/51842223102
+- Head SHA: cdc81776a4ff7c4b2714d0fd3eb6716810241027
+- Branch: feat/tia-evidence-led-trade-matching-v1
+- Event: pull_request
+
+<!-- activity-event:workflow_run:51842223102:1:cancelled -->

@@ -82,8 +82,9 @@ from tia.analysis import (
 )
 from tia.provenance.models import (
     AnalysisInputKind, AnalysisInputProvenance, AnalysisInputValueState,
-    FieldMappingState, OfferFactEvidenceLink, OfferFactKey, ProvenanceReferenceError,
+    FieldMappingState, OfferFactEvidenceLink, OfferFactKey,
 )
+from tia.provenance.validation import ProvenanceReferenceError
 from tia.analysis.operational import OperationalInput
 from tia.companies import CounterpartyProfile, CounterpartyRole
 from tia.discovery import CandidateSeed

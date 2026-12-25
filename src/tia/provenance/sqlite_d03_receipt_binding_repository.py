@@ -29,7 +29,16 @@ class SQLiteTIAEvidenceD03ReceiptBindingRepository:
                 verified_at TEXT NOT NULL,
                 record_json TEXT NOT NULL,
                 d03_project_version INTEGER
-                    CHECK (d03_project_version IS NULL OR d03_project_version > 0)
+                    CHECK (d03_project_version IS NULL OR d03_project_version > 0),
+                tia_request_id TEXT,
+                tia_request_version INTEGER
+                    CHECK (tia_request_version IS NULL OR tia_request_version > 0),
+                tia_project_link_id TEXT,
+                CHECK (
+                    (tia_request_id IS NULL AND tia_request_version IS NULL AND tia_project_link_id IS NULL)
+                    OR
+                    (tia_request_id IS NOT NULL AND tia_request_version IS NOT NULL AND tia_project_link_id IS NOT NULL)
+                )
             )
         """)
         columns = {
@@ -43,6 +52,15 @@ class SQLiteTIAEvidenceD03ReceiptBindingRepository:
                    ADD COLUMN d03_project_version INTEGER
                    CHECK (d03_project_version IS NULL OR d03_project_version > 0)"""
             )
+        if "tia_request_id" not in columns:
+            self._connection.execute("ALTER TABLE tia_d03_receipt_bindings ADD COLUMN tia_request_id TEXT")
+        if "tia_request_version" not in columns:
+            self._connection.execute(
+                """ALTER TABLE tia_d03_receipt_bindings ADD COLUMN tia_request_version INTEGER
+                   CHECK (tia_request_version IS NULL OR tia_request_version > 0)"""
+            )
+        if "tia_project_link_id" not in columns:
+            self._connection.execute("ALTER TABLE tia_d03_receipt_bindings ADD COLUMN tia_project_link_id TEXT")
         self._connection.execute("""
             CREATE INDEX IF NOT EXISTS ix_tia_d03_receipt_bindings_tia_evidence
             ON tia_d03_receipt_bindings
@@ -66,8 +84,9 @@ class SQLiteTIAEvidenceD03ReceiptBindingRepository:
                 """INSERT INTO tia_d03_receipt_bindings
                    (binding_id, group_id, company_id, business_id, tia_evidence_id,
                     d03_evidence_id, d03_evidence_version, d03_source_record_version,
-                    verified_at, record_json, d03_project_version)
-                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                    verified_at, record_json, d03_project_version,
+                    tia_request_id, tia_request_version, tia_project_link_id)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
                 (
                     item.binding_id, item.scope.group_id, item.scope.company_id,
                     item.scope.business_id, item.tia_evidence_id, item.d03_evidence_id,
@@ -75,6 +94,9 @@ class SQLiteTIAEvidenceD03ReceiptBindingRepository:
                     item.verified_at.isoformat(),
                     dump_tia_evidence_d03_receipt_binding(item),
                     item.d03_project_version,
+                    item.tia_request_id,
+                    item.tia_request_version,
+                    item.tia_project_link_id,
                 ),
             )
         except sqlite3.IntegrityError as exc:

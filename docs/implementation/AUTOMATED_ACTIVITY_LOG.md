@@ -20555,3 +20555,11 @@
 - `436f17b60932` feat(tia): advance calculation contract for quote validity snapshots
 
 <!-- activity-event:push:436f17b6093225374051a0d3917ed19f7db07fcf -->
+
+## 2026-12-25T05:11:04.875Z — Push to refs/heads/tia/calculation-freshness-validity: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `2d5e74188e9a` fix(tia): keep prior versioned analysis snapshots readable
+
+<!-- activity-event:push:2d5e74188e9a2630771c9fbeb474e0faad45a69f -->

@@ -19219,3 +19219,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:tia/operational-calculation-integration:03a062f738d84b3c843d65d7ad9605f2bb44fbfc -->
+
+## 2026-12-25T04:25:05.522Z — Push to refs/heads/tia/operational-calculation-integration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `01608ceffbd9` feat(tia): expose persisted landed-cost margins in commercial report
+
+<!-- activity-event:push:01608ceffbd9b5f8623471b360653c94f8ce0afd -->

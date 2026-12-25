@@ -21,6 +21,7 @@ This section supersedes older checkpoint summaries below where their dates/basel
 ### Latest TIA delivery
 - PR #2153 merged: `docs/implementation/AI_GROUP_TIA_OPERATIVE_TRADE_LIFECYCLE_GAP_MATRIX_2026-12-25.md` — current Group/TIA capability ownership and gap matrix.
 - PR #2154 merged as `26d2e77b0464c9ca84067028122cb51cbe6d4064`: pure, immutable, non-persistent, non-binding buyer/seller potential-fit assessment and buyer-first/seller-first/balanced request direction.
+- DEC-TIA-OFR-003 resolves OFR-03 for pure domain semantics only; PR #2156 adds immutable OfferRevision/OfferRevisionChain and deterministic tests. No persistent revision ledger, API or write activation is included; W1/#521, DB2-L/#1358 and TIA Production/#455 remain gates.
 - Exact-head PR #2154 CI: TIA Operational Acceptance 320 passed / 1 warning; Final Enterprise Batch 1,082 passed / 0 failures / 0 errors / 16 skipped; Owner Dashboard Web Build and Playwright E2E, W1 D05 AST Census, TIA DB2-L AST Census and Project Activity Ledger succeeded. These are code/test results, not production acceptance.
 - Existing ProductServiceIdentity, CounterpartyCapabilityAssertion, TIAIntakeSignal and commercial-context types are pure non-persistent domains. Their persistence, API, integrated acceptance and production use remain separate work.
 

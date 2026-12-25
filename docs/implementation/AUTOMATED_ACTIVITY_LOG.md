@@ -21241,3 +21241,11 @@
 - `e01be82a6d1c` fix(tia): type analysis input evidence repository contract
 
 <!-- activity-event:push:e01be82a6d1c7b613917f3674b141b828d87988d -->
+
+## 2026-12-25T05:29:50.840Z — Push to refs/heads/tia/analysis-input-evidence-binding: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b81969ff9803` feat(tia): define analysis input evidence repository port
+
+<!-- activity-event:push:b81969ff9803c3bf184172e04b56a61eb24a9af6 -->

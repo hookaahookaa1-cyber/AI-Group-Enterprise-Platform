@@ -128,3 +128,11 @@
 - `f2441dd53bbf` docs(tia): record pure offer revision decision in audit
 
 <!-- activity-event:push:f2441dd53bbff82f14d96c752220c5bd685dd062 -->
+
+## 2026-12-25T20:47:55.310Z — Push to refs/heads/feat/tia-immutable-offer-revisions-v1: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `529c7e6d9607` docs(tia): refresh current execution checkpoint for offer revisions
+
+<!-- activity-event:push:529c7e6d960724606ac669bd2da81473d399175b -->

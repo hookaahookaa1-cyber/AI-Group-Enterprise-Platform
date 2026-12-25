@@ -61,6 +61,7 @@ class CommercialAnalysisService:
                 "base_currency": item.base_currency,
                 "source_reference": item.source_reference,
                 "source_evidence_ids": list(item.source_evidence_ids),
+                "source_mapping_refs": list(item.source_mapping_refs),
                 "source_observed_at": item.source_observed_at,
                 "collected_at": item.collected_at,
                 "valid_until": item.valid_until,

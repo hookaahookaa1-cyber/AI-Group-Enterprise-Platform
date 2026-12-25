@@ -21872,3 +21872,14 @@
 - `1794f7b0f90f` docs(tia): record source-stated input evidence binding
 
 <!-- activity-event:push:1794f7b0f90f78da0f1bae706f95d93061a9f14d -->
+
+## 2026-12-25T05:48:40.840Z — PR #2106 opened: docs(tia): close source-stated input evidence binding
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 4091aa0cf3c51bc93b96f83981f6165f99b6842f
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6042357819:4091aa0cf3c51bc93b96f83981f6165f99b6842f -->

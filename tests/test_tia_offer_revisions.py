@@ -161,7 +161,11 @@ class OfferRevisionChainTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "immediately previous"):
             OfferRevisionChain((
                 revision(),
-                revision(number=2, previous_revision_id="REV-999", supersedes_revision_id="REV-999"),
+                revision(
+                    number=2,
+                    previous_revision_id="REV-999",
+                    supersedes_revision_id="REV-999",
+                ),
             ))
 
     def test_chain_rejects_duplicate_revision_ids(self):
@@ -190,7 +194,11 @@ class OfferRevisionChainTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "identity and exact scope"):
             second_snapshot = offer(version=2, offer_id="OFF-OTHER")
             second = replace(
-                revision(number=2, previous_revision_id="REV-001", supersedes_revision_id="REV-001"),
+                revision(
+                    number=2,
+                    previous_revision_id="REV-001",
+                    supersedes_revision_id="REV-001",
+                ),
                 offer_id="OFF-OTHER",
                 snapshot=second_snapshot,
             )

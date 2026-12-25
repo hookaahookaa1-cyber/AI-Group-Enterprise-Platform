@@ -320,3 +320,14 @@
 - `b0b374bc111a` docs(tia): clarify offer record and quote revision versions
 
 <!-- activity-event:push:b0b374bc111a2256aabb3fc0a87a98939ee22c87 -->
+
+## 2026-12-25T20:50:13.414Z — PR #2156 synchronize: feat(tia): add immutable supplier offer revision domain
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: e965bb9acd2fa7564ac7f141820d5754cff6a412
+- Base: main
+- Merged: false
+- Merge commit: 84e935b9f4b1b42cc624f385b4d44653499e2499
+
+<!-- activity-event:pull_request:synchronize:6053615690:e965bb9acd2fa7564ac7f141820d5754cff6a412 -->

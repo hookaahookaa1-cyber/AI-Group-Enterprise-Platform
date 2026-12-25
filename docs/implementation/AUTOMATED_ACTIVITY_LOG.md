@@ -21505,3 +21505,11 @@
 - `4626a1d81224` fix(tia): validate provenance collection before analysis preflight
 
 <!-- activity-event:push:4626a1d8122489682eb3f65f9f2548c3250fa261 -->
+
+## 2026-12-25T05:36:43.001Z — Push to refs/heads/tia/analysis-input-evidence-binding: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `dc67123618b1` feat(tia): expose immutable source mapping refs in analysis API
+
+<!-- activity-event:push:dc67123618b1e57661f75adbe76e954d720f4344 -->

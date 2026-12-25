@@ -22882,3 +22882,14 @@
 - `115a0ed264b9` style(tia): normalize D03 validation imports
 
 <!-- activity-event:push:115a0ed264b9bd55b1cf6f1774ea28c366d51dbd -->
+
+## 2026-12-25T11:52:17.959Z — PR #2115 synchronize: feat(tia): persist D03 receipt bindings in calculation provenance
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 115a0ed264b9bd55b1cf6f1774ea28c366d51dbd
+- Base: main
+- Merged: false
+- Merge commit: 335ea067c637a8909d8d554925a8737598975898
+
+<!-- activity-event:pull_request:synchronize:6047086920:115a0ed264b9bd55b1cf6f1774ea28c366d51dbd -->

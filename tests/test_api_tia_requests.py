@@ -1719,6 +1719,49 @@ class TIARequestApiTests(unittest.TestCase):
         self.assertEqual(listed.json()["count"], 1)
         self.assertEqual(listed.json()["items"][0]["offer_id"], offer["offer_id"])
 
+        freight_evidence_response = self.client.post(
+            "/api/v1/tia/evidence",
+            headers=self.headers,
+            json={
+                "scope": {
+                    "group_id": "GRP-TIA", "company_id": "CO-TIA",
+                    "business_id": "BUS-TIA",
+                },
+                "subject_type": "counterparty",
+                "subject_id": counterparty_id,
+                "claim_key": "freight_quote",
+                "source_url": "https://carrier.example/quote-001",
+                "source_name": "Synthetic carrier quotation",
+                "collected_at": "2026-12-09T10:31:00Z",
+                "observation": "Synthetic carrier quote states USD 100 per tonne freight.",
+                "polarity": "supports",
+            },
+        )
+        self.assertEqual(freight_evidence_response.status_code, 201, freight_evidence_response.text)
+        freight_evidence_id = freight_evidence_response.json()["evidence_id"]
+        freight_mapping_response = self.client.post(
+            f"/api/v1/tia/offers/{offer['offer_id']}/analysis-input-evidence-links",
+            headers=self.headers,
+            json={
+                "request_id": request_id,
+                "business_id": "BUS-TIA",
+                "offer_version": offer["version"],
+                "input_key": "freight",
+                "input_kind": "freight",
+                "input_value_snapshot": "100",
+                "evidence_id": freight_evidence_id,
+                "source_locator": "https://carrier.example/quote-001",
+                "extraction_method": "owner_reviewed_carrier_quote_mapping",
+                "unit": "per_tonne",
+                "currency": "USD",
+                "base_currency": "USD",
+                "state": "mapping_reviewed",
+            },
+        )
+        self.assertEqual(freight_mapping_response.status_code, 201, freight_mapping_response.text)
+        self.assertEqual(freight_mapping_response.json()["state"], "mapping_reviewed")
+        self.assertEqual(freight_mapping_response.json()["linked_by"], "EMP-TIA-OWNER")
+
         analysis_response = self.client.post(
             "/api/v1/tia/analyses",
             params={"request_id": request_id, "business_id": "BUS-TIA"},
@@ -1757,7 +1800,7 @@ class TIARequestApiTests(unittest.TestCase):
                         "currency": "USD",
                         "base_currency": "USD",
                         "source_reference": "supplier-email:message-001",
-                        "source_evidence_ids": [evidence_id],
+                        "source_evidence_ids": [freight_evidence_id],
                         "source_observed_at": "2026-12-09T10:30:00Z",
                         "collected_at": "2026-12-09T10:31:00Z",
                     },
@@ -1804,6 +1847,14 @@ class TIARequestApiTests(unittest.TestCase):
         self.assertEqual(analysis["request_id"], request_id)
         self.assertTrue(analysis["ranking_complete"])
         self.assertEqual(len(analysis["input_provenance"]), 3)
+        freight_provenance = next(
+            item for item in analysis["input_provenance"]
+            if item["input_key"] == "freight"
+        )
+        self.assertEqual(
+            [freight_mapping_response.json()["link_id"]],
+            freight_provenance["source_mapping_refs"],
+        )
         self.assertEqual(
             {entry["value_state"] for entry in analysis["input_provenance"]},
             {"source_stated", "assumption"},

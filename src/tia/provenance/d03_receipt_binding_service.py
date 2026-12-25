@@ -105,8 +105,10 @@ class TIAEvidenceD03ReceiptBindingReadService:
             raise TypeError("D03 approved-source read port is required")
         if not callable(getattr(evidence_readback, "read_and_verify_evidence_objects", None)):
             raise TypeError("D03 typed evidence byte-read adapter is required")
-        if not callable(getattr(project_links, "get_for_request", None)):
-            raise TypeError("TIA immutable D03 project-link repository is required")
+        if not callable(getattr(project_links, "get_for_request", None)) or not callable(
+            getattr(project_links, "list_for_request", None)
+        ):
+            raise TypeError("TIA immutable D03 project-link repository with request history is required")
         self._d03 = research_read_port
         self._readback = evidence_readback
         self._links = project_links

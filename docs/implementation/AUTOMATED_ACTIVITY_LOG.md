@@ -20793,3 +20793,11 @@
 - `fe4da1f0c29d` feat(tia): persist offer evidence provenance (sqlite_repository.py)
 
 <!-- activity-event:push:fe4da1f0c29d4bb6571c8db90d5100d88e29ca0e -->
+
+## 2026-12-25T05:22:01.659Z — Push to refs/heads/tia/persisted-offer-evidence-provenance: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `1e2f24da00ae` feat(tia): export offer evidence mapping repositories
+
+<!-- activity-event:push:1e2f24da00aedfd3bc52aca22d03d73f1fabec6d -->

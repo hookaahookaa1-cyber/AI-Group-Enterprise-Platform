@@ -753,3 +753,11 @@
 - `2d647bae7589` fix(tia): append proposals with creation event atomically
 
 <!-- activity-event:push:2d647bae75897956016bc2a9fe66dd4956f670dc -->
+
+## 2026-12-25T21:35:36.541Z — Push to refs/heads/feat/tia-negotiation-domain: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `54930c5d17a3` test(tia): exercise atomic proposal creation
+
+<!-- activity-event:push:54930c5d17a36cfe65e16dd6f5ad26b59270acfa -->

@@ -337,6 +337,12 @@ export type TIAEvidenceMappingRecord = {
   input_key?: string; input_kind?: string; input_value_snapshot?: string;
   unit?: string | null; currency?: string | null; base_currency?: string | null;
 };
+export type TIAEvidenceMappings = {
+  offer_id: string; offer_version: number;
+  fact_links: TIAEvidenceMappingRecord[];
+  input_links: TIAEvidenceMappingRecord[];
+};
+
 export type TIAAnalysisRecord = {
   analysis_id: string; request_id: string;
   scope: { group_id: string; company_id: string | null; business_id: string };
@@ -371,6 +377,10 @@ export const tiaOfferAnalysisApi = {
     ),
   receiveOffer: (payload: TIAOfferInput) =>
     post<TIAOfferRecord>("/api/v1/tia/offers", payload),
+  listEvidenceMappings: (offerId: string, requestId: string, businessId: string) =>
+    get<TIAEvidenceMappings>(
+      `/api/v1/tia/offers/${encodeURIComponent(offerId)}/evidence-mappings?request_id=${encodeURIComponent(requestId)}&business_id=${encodeURIComponent(businessId)}`,
+    ),
   recordOfferFactEvidenceLink: (offerId: string, payload: TIAOfferFactEvidenceLinkInput) =>
     post<TIAEvidenceMappingRecord>(
       `/api/v1/tia/offers/${encodeURIComponent(offerId)}/fact-evidence-links`,

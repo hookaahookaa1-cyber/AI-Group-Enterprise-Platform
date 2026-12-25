@@ -297,9 +297,9 @@ class TIAReportServiceTests(unittest.TestCase):
         self.assertIn("production_capacity: unverified", verification_section.body)
 
     def test_report_exposes_only_the_persisted_linked_profitability_outputs(self):
-        from tia.analysis.operational import OperationalAnalysisEngine, OperationalInput
-        from tia.analysis.operational_records import OperationalAssessmentRecord
+        from tia.analysis.operational import OperationalInput
         from tia.analysis.operational_repository import SQLiteOperationalAssessmentRepository
+        from tia.analysis.operational_service import OperationalAssessmentService
         from tia.requests import OperationalModule
 
         request = replace(
@@ -346,23 +346,18 @@ class TIAReportServiceTests(unittest.TestCase):
             OperationalInput("selling_fx_rate", "1"),
             OperationalInput("saleable_quantity", "500"),
         )
-        assessment = OperationalAnalysisEngine.assess(
-            request, inputs, assessed_at="2026-12-24T10:05:00Z",
-        )
         operational_repository = SQLiteOperationalAssessmentRepository(self.connection)
-        operational_repository.add(OperationalAssessmentRecord(
-            assessment_id="OPS-REPORT-PROFITABILITY",
+        assessment_service = OperationalAssessmentService(
+            requests=self.requests,
+            assessments=operational_repository,
+            commercial_analyses=self.analyses,
+        )
+        assessment_service.assess(
             request_id=request.request_id,
-            scope=request.scope,
-            version=1,
-            assessed_at="2026-12-24T10:05:00Z",
+            business_id="BUS-TIA",
             inputs=inputs,
-            results=assessment.results,
-            module_fingerprints=tuple(
-                (module.value, "fp-" + module.value) for module in OperationalModule
-            ),
-            input_fingerprint="fp-profitability-report",
-        ))
+            assessed_at="2026-12-24T10:05:00Z",
+        )
         service = TIAReportService(
             requests=self.requests,
             discovery=self.discovery,

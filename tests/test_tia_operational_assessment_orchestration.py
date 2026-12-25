@@ -12,7 +12,7 @@ from tia.analysis.operational import (
 from tia.analysis.operational_repository import SQLiteOperationalAssessmentRepository
 from tia.analysis.operational_service import OperationalAssessmentService
 from tia.analysis.operational_repository_port import OperationalAssessmentAlreadyExists
-from tia.analysis.landed_cost import LandedCostStatus
+from tia.analysis.landed_cost import LandedCostStatus, ProfitabilityStatus
 from tia.requests import (
     BuyerMode, OperationalModule, ProductRequirements, TradeRequest, TradeType,
 )
@@ -172,6 +172,19 @@ class OperationalAssessmentOrchestrationTests(unittest.TestCase):
             analysis_id="ANL-EXACT-001",
             request_id=request.request_id,
             scope=request.scope,
+            result_contract_version=1,
+            landed_cost_calculator_id="tia.landed_cost",
+            landed_cost_calculator_version="1.0.0",
+            landed_cost_input_fingerprint="a" * 64,
+            profitability_calculator_id="tia.profitability",
+            profitability_calculator_version="1.0.0",
+            profitability_input_fingerprint="b" * 64,
+            profitability_results=(SimpleNamespace(
+                status=ProfitabilityStatus.COMPLETE,
+                gross_margin_per_tonne=__import__("decimal").Decimal("180"),
+                gross_margin_percent=__import__("decimal").Decimal("11.25"),
+                landed_cost_input_fingerprint="a" * 64,
+            ),),
             ranking_complete=True,
             base_currency="USD",
             results=(SimpleNamespace(
@@ -216,6 +229,9 @@ class OperationalAssessmentOrchestrationTests(unittest.TestCase):
             if item.module is OperationalModule.PROFITABILITY
         )
         self.assertEqual(profitability.status, OperationalAnalysisStatus.READY_FOR_ANALYST)
+        self.assertEqual("complete", profitability.calculation_status.value)
+        self.assertEqual(analysis.analysis_id, profitability.calculation_ref)
+        self.assertEqual(("LANDED_COST:ANL-EXACT-001",), profitability.dependency_calculation_refs)
 
     def test_profitability_rejects_selling_terms_that_differ_from_persisted_analysis(self):
         request = replace(
@@ -230,6 +246,19 @@ class OperationalAssessmentOrchestrationTests(unittest.TestCase):
             analysis_id="ANL-EXACT-MISMATCH-001",
             request_id=request.request_id,
             scope=request.scope,
+            result_contract_version=1,
+            landed_cost_calculator_id="tia.landed_cost",
+            landed_cost_calculator_version="1.0.0",
+            landed_cost_input_fingerprint="c" * 64,
+            profitability_calculator_id="tia.profitability",
+            profitability_calculator_version="1.0.0",
+            profitability_input_fingerprint="d" * 64,
+            profitability_results=(SimpleNamespace(
+                status=ProfitabilityStatus.COMPLETE,
+                gross_margin_per_tonne=__import__("decimal").Decimal("180"),
+                gross_margin_percent=__import__("decimal").Decimal("11.25"),
+                landed_cost_input_fingerprint="c" * 64,
+            ),),
             ranking_complete=True,
             base_currency="USD",
             results=(SimpleNamespace(

@@ -4,7 +4,7 @@ import json
 from group_foundation.models import Scope
 from tia.requests.models import OperationalModule
 from .operational import (
-    OperationalAnalysisResult, OperationalAnalysisStatus, OperationalInput,
+    OperationalAnalysisResult, OperationalAnalysisStatus, OperationalCalculationStatus, OperationalInput,
     OperationalInputOrigin, OperationalInputVerificationState,
 )
 from .operational_records import OperationalAssessmentRecord
@@ -47,6 +47,12 @@ def dump_operational_assessment(item: OperationalAssessmentRecord) -> str:
                 "stale_inputs": list(value.stale_inputs),
                 "qualified_review_required": value.qualified_review_required,
                 "limitations": list(value.limitations),
+                "calculation_status": value.calculation_status.value,
+                "calculation_ref": value.calculation_ref,
+                "calculator_id": value.calculator_id,
+                "calculator_version": value.calculator_version,
+                "calculation_input_fingerprint": value.calculation_input_fingerprint,
+                "dependency_calculation_refs": list(value.dependency_calculation_refs),
             }
             for value in item.results
         ],
@@ -91,6 +97,14 @@ def load_operational_assessment(raw: str) -> OperationalAssessmentRecord:
                 stale_inputs=tuple(value.get("stale_inputs", ())),
                 qualified_review_required=value["qualified_review_required"],
                 limitations=tuple(value["limitations"]),
+                calculation_status=OperationalCalculationStatus(value.get(
+                    "calculation_status", OperationalCalculationStatus.NOT_CALCULATED.value,
+                )),
+                calculation_ref=value.get("calculation_ref"),
+                calculator_id=value.get("calculator_id"),
+                calculator_version=value.get("calculator_version"),
+                calculation_input_fingerprint=value.get("calculation_input_fingerprint"),
+                dependency_calculation_refs=tuple(value.get("dependency_calculation_refs", ())),
             )
             for value in data["results"]
         ),

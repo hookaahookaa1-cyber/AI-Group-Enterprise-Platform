@@ -1064,3 +1064,11 @@
 - `fa8a5cfcd557` docs(tia): record RFQ preparation composition merge
 
 <!-- activity-event:push:fa8a5cfcd5577bbc3d0b63d1ae2218b49bf14d40 -->
+
+## 2026-12-25T21:46:30.375Z — Push to refs/heads/docs/tia-rfq-match-preparation-handover-2026-12-25: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `8f7188091bb2` docs(tia): update owner checkpoint after RFQ preparation merge
+
+<!-- activity-event:push:8f7188091bb2b7b91d85247da90a368b7bce23d1 -->

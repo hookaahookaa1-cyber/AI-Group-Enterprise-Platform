@@ -448,3 +448,115 @@ class ResearchReport:
         if self.status==ResearchStatus.APPROVED and not self.owner_approval_ref:
             raise ValueError("Approved report requires Owner approval")
         if self.version<1: raise ValueError("Version must be positive")
+
+
+@dataclass(frozen=True, slots=True)
+class ModelProcessingTransferApproval:
+    """Append-only Owner/reviewer approval for one exact D03 transfer snapshot."""
+
+    approval_id: str
+    source_id: str
+    source_version: int
+    scope: Scope
+    project_id: str
+    project_version: int
+    evidence_ids: tuple[str, ...]
+    evidence_versions: tuple[int, ...]
+    evidence_content_hashes: tuple[str, ...]
+    purpose: str
+    destination_class: str
+    policy_verification_ref: str
+    policy_evidence_refs: tuple[str, ...]
+    approved_by: str
+    approved_at: str
+    approval_ref: str
+    expires_at: str
+    status: ResearchStatus = ResearchStatus.APPROVED
+    version: int = 1
+
+    def __post_init__(self):
+        for name in (
+            "approval_id", "source_id", "project_id", "purpose",
+            "destination_class", "policy_verification_ref", "approved_by",
+            "approved_at", "approval_ref", "expires_at",
+        ):
+            if not _bounded_research_text(getattr(self, name), 256):
+                raise ValueError(f"{name} is required")
+        if not isinstance(self.scope, Scope):
+            raise ValueError("Exact Foundation scope is required")
+        for name in ("source_version", "project_version", "version"):
+            value = getattr(self, name)
+            if isinstance(value, bool) or not isinstance(value, int) or value < 1:
+                raise ValueError(f"{name} must be a positive integer")
+        if self.version != 1:
+            raise ValueError("Transfer approvals are append-only version-1 records")
+        if self.purpose != "model_processing" or self.destination_class != "unpaid_external_model":
+            raise ValueError("Approval purpose and destination must be exact model-processing values")
+        evidence_ids = tuple(self.evidence_ids)
+        evidence_versions = tuple(self.evidence_versions)
+        evidence_content_hashes = tuple(self.evidence_content_hashes)
+        policy_evidence_refs = tuple(self.policy_evidence_refs)
+        if (
+            not evidence_ids or len(evidence_ids) > 50
+            or any(not _bounded_research_text(item, 256) for item in evidence_ids)
+            or len(set(evidence_ids)) != len(evidence_ids)
+        ):
+            raise ValueError("Approval requires a bounded exact unique evidence ID tuple")
+        if (
+            len(evidence_versions) != len(evidence_ids)
+            or any(isinstance(item, bool) or not isinstance(item, int) or item < 1
+                   for item in evidence_versions)
+        ):
+            raise ValueError("Approval evidence versions must align with exact evidence IDs")
+        if len(evidence_content_hashes) != len(evidence_ids):
+            raise ValueError("Approval content hashes must align with exact evidence IDs")
+        for content_hash in evidence_content_hashes:
+            digest = content_hash.removeprefix("sha256:") if isinstance(content_hash, str) else ""
+            if len(digest) != 64 or any(char not in "0123456789abcdef" for char in digest):
+                raise ValueError("Approval evidence hashes must be lowercase SHA-256 digests")
+        if (
+            not policy_evidence_refs or len(policy_evidence_refs) > 10
+            or any(not _bounded_research_text(item, 256) for item in policy_evidence_refs)
+        ):
+            raise ValueError("Approval requires verified policy evidence references")
+        if not _valid_utc_timestamp(self.approved_at) or not _valid_utc_timestamp(self.expires_at):
+            raise ValueError("Approval timestamps must be aware UTC values")
+        if datetime.fromisoformat(self.expires_at.replace("Z", "+00:00")) <= datetime.fromisoformat(
+            self.approved_at.replace("Z", "+00:00")
+        ):
+            raise ValueError("Approval expiry must follow approval time")
+        object.__setattr__(self, "evidence_ids", evidence_ids)
+        object.__setattr__(self, "evidence_versions", evidence_versions)
+        object.__setattr__(self, "evidence_content_hashes", evidence_content_hashes)
+        object.__setattr__(self, "policy_evidence_refs", policy_evidence_refs)
+        object.__setattr__(self, "status", ResearchStatus(self.status))
+        if self.status is not ResearchStatus.APPROVED:
+            raise ValueError("Transfer approval records must be APPROVED")
+
+
+@dataclass(frozen=True, slots=True)
+class ModelProcessingTransferApprovalRevocation:
+    """Append-only revocation event for one exact transfer approval."""
+
+    revocation_id: str
+    approval_id: str
+    scope: Scope
+    revoked_by: str
+    revoked_at: str
+    revocation_ref: str
+    status: ResearchStatus = ResearchStatus.COMPLETED
+    version: int = 1
+
+    def __post_init__(self):
+        for name in ("revocation_id", "approval_id", "revoked_by", "revoked_at", "revocation_ref"):
+            if not _bounded_research_text(getattr(self, name), 256):
+                raise ValueError(f"{name} is required")
+        if not isinstance(self.scope, Scope):
+            raise ValueError("Exact Foundation scope is required")
+        if not _valid_utc_timestamp(self.revoked_at):
+            raise ValueError("Revocation timestamp must be aware UTC")
+        if isinstance(self.version, bool) or not isinstance(self.version, int) or self.version != 1:
+            raise ValueError("Transfer revocations are append-only version-1 records")
+        object.__setattr__(self, "status", ResearchStatus(self.status))
+        if self.status is not ResearchStatus.COMPLETED:
+            raise ValueError("Transfer revocation records must be COMPLETED")

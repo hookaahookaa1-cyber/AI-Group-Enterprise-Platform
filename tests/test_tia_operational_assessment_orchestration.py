@@ -197,7 +197,7 @@ class OperationalAssessmentOrchestrationTests(unittest.TestCase):
             ),),
             scenario_snapshots=(SimpleNamespace(
                 offer_id="OFFER-EXACT-001",
-                offer_valid_until=None,
+                offer_valid_until="2026-12-10T11:01:00Z",
                 cost_components=(),
                 selling_price_per_tonne="1600",
                 selling_price_currency="USD",
@@ -236,6 +236,22 @@ class OperationalAssessmentOrchestrationTests(unittest.TestCase):
         self.assertEqual("complete", profitability.calculation_status.value)
         self.assertEqual(analysis.analysis_id, profitability.calculation_ref)
         self.assertEqual(("LANDED_COST:ANL-EXACT-001",), profitability.dependency_calculation_refs)
+        self.assertEqual("unknown", profitability.calculation_freshness_status.value)
+
+        expired_assessment = service.assess(
+            request_id=request.request_id, business_id=request.scope.business_id,
+            inputs=inputs, assessed_at="2026-12-10T11:01:00Z",
+        )
+        expired_profitability = next(
+            item for item in expired_assessment.record.results
+            if item.module is OperationalModule.PROFITABILITY
+        )
+        self.assertEqual(2, expired_assessment.record.version)
+        self.assertEqual("stale_inputs", expired_profitability.calculation_freshness_status.value)
+        self.assertIn(
+            "OFFER-EXACT-001:offer.valid_until",
+            expired_profitability.calculation_stale_inputs,
+        )
 
     def test_calculation_freshness_uses_explicit_offer_and_source_expiry_boundaries(self):
         from types import SimpleNamespace

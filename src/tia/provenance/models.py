@@ -240,6 +240,61 @@ class AnalysisInputProvenance:
 
 
 @dataclass(frozen=True, slots=True)
+class AnalysisInputEvidenceLink:
+    """Maps one exact calculation input snapshot to one source EvidenceItem."""
+
+    link_id: str
+    scope: Scope
+    offer_id: str
+    offer_version: int
+    input_key: str
+    input_kind: AnalysisInputKind
+    input_value_snapshot: str
+    evidence_id: str
+    source_locator: str
+    extraction_method: str
+    linked_by: str
+    linked_at: str
+    unit: str | None = None
+    currency: str | None = None
+    base_currency: str | None = None
+    state: FieldMappingState = FieldMappingState.UNASSESSED
+    mapping_reviewed_by: str | None = None
+    mapping_reviewed_at: str | None = None
+
+    def __post_init__(self) -> None:
+        for name in (
+            "link_id", "offer_id", "input_key", "input_value_snapshot",
+            "evidence_id", "source_locator", "extraction_method", "linked_by",
+        ):
+            _text(getattr(self, name), name)
+        _scope(self.scope)
+        if isinstance(self.offer_version, bool) or not isinstance(self.offer_version, int) or self.offer_version < 1:
+            raise ValueError("offer_version must be a positive integer")
+        if not isinstance(self.input_kind, AnalysisInputKind):
+            raise ValueError("input_kind must be an AnalysisInputKind")
+        for name in ("unit", "currency", "base_currency", "mapping_reviewed_by", "mapping_reviewed_at"):
+            _optional_text(getattr(self, name), name)
+        _timestamp(self.linked_at, "linked_at")
+        if self.currency is not None and (
+            len(self.currency) != 3 or not self.currency.isalpha()
+            or self.currency != self.currency.upper()
+        ):
+            raise ValueError("currency must be a three-letter uppercase code")
+        if self.base_currency is not None and (
+            len(self.base_currency) != 3 or not self.base_currency.isalpha()
+            or self.base_currency != self.base_currency.upper()
+        ):
+            raise ValueError("base_currency must be a three-letter uppercase code")
+        if not isinstance(self.state, FieldMappingState):
+            raise ValueError("state must be a FieldMappingState")
+        if self.state is not FieldMappingState.UNASSESSED:
+            if self.mapping_reviewed_by is None or self.mapping_reviewed_at is None:
+                raise ValueError("a reviewed mapping state requires reviewer and review time")
+            _timestamp(self.mapping_reviewed_at, "mapping_reviewed_at")
+
+
+@dataclass(frozen=True, slots=True)
 class DiscoveryIdentityLink:
     """Explicit candidate/profile identity decision; never auto-merges records."""
 

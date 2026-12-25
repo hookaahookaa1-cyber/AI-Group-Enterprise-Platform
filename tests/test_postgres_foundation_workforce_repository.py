@@ -2983,10 +2983,12 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
             )
 
         d03_document_storage.on_read = advance_source_during_byte_read
-        analysis_audit_count_before_race = sum(
-            event.action == "tia.analysis.run"
-            for event in self.repository.list_audit_events()
-        )
+        with self.repository.transaction():
+            analysis_audit_count_before_race = sum(
+                event.action == "tia.analysis.run"
+                for event in self.repository.list_audit_events()
+            )
+        assert_connection_idle("before D03 source-version TOCTOU attempt")
         with self.assertRaisesRegex(
             TIAEvidenceD03ReceiptBindingReadError,
             "D03 approved source version changed during receipt verification",
@@ -3015,6 +3017,10 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
             revised_report_after_race = composition.repositories["reports"].get_for_business(
                 revised_report.report_id, business_id=scope.business_id,
             )
+            analysis_audit_count_after_race = sum(
+                event.action == "tia.analysis.run"
+                for event in self.repository.list_audit_events()
+            )
         self.assertEqual(
             {binding_id, revised_binding_id},
             {item.binding_id for item in bindings_after_race},
@@ -3025,10 +3031,6 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
         )
         self.assertEqual(prior_report_snapshot, prior_report_after_race)
         self.assertEqual(revised_report, revised_report_after_race)
-        analysis_audit_count_after_race = sum(
-            event.action == "tia.analysis.run"
-            for event in self.repository.list_audit_events()
-        )
         self.assertEqual(analysis_audit_count_before_race, analysis_audit_count_after_race)
         assert_connection_idle("after D03 source-version TOCTOU rejection")
 

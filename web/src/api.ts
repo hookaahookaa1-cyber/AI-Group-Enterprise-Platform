@@ -130,7 +130,7 @@ export type TIADiscoveryCandidate = {
 export type TIATradeRequestInput = {
   scope: { group_id: string; company_id?: string | null; business_id: string };
   title: string;
-  buyer_mode: "buyer_first";
+  buyer_mode: "buyer_first" | "seller_first" | "balanced";
   product: { product_name: string; grade_or_intended_use?: string | null };
   trade_type: "export" | "import" | "cross_trade" | "unspecified";
   supplier_countries: string[];

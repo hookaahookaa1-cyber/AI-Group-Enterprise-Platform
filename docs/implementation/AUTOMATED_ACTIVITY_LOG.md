@@ -21473,3 +21473,11 @@
 - `a3365ee16082` feat(tia): snapshot exact evidence mapping references with provenance
 
 <!-- activity-event:push:a3365ee16082b13ba63f3f5e1fed43fd9fc19562 -->
+
+## 2026-12-25T05:35:56.385Z — Push to refs/heads/tia/analysis-input-evidence-binding: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `6224d659461f` feat(tia): include exact evidence mapping refs in calculation fingerprints
+
+<!-- activity-event:push:6224d659461f2c5d6eaa5f69baadab68b3f19f56 -->

@@ -63,11 +63,11 @@ def _tia_evidence():
     )
 
 
-def _link(*, project_version=5):
+def _link(*, project_version=5, request_version=4):
     return ResearchProjectLink(
         link_id="TIA-D03-LINK-001",
         request_id=REQUEST_ID,
-        request_version=4,
+        request_version=request_version,
         project_id=PROJECT_ID,
         project_version=project_version,
         scope=SCOPE,

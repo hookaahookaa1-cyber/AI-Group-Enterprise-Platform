@@ -2468,6 +2468,8 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
         self.assertIn("1260 USD/tonne", calculation_section.body)
         self.assertIn("Operational readiness: incomplete", calculation_section.body)
         self.assertIn("calculation state: complete", calculation_section.body)
+        self.assertIn("freshness: unknown", calculation_section.body)
+        self.assertIn("Calculation freshness unknown for:", calculation_section.body)
         self.assertIn("Result contract v1", calculation_section.body)
         self.assertIn("Landed Cost calculator tia.landed_cost@1.0.0", calculation_section.body)
         self.assertIn("Profitability calculator tia.profitability@1.0.0", calculation_section.body)

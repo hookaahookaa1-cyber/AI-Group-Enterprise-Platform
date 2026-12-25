@@ -21321,3 +21321,11 @@
 - `71ff7603b9b7` feat(tia): add analysis input evidence migration and RLS v3
 
 <!-- activity-event:push:71ff7603b9b7bae549e146f73060c4ac27580dc6 -->
+
+## 2026-12-25T05:31:32.419Z — Push to refs/heads/tia/analysis-input-evidence-binding: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `26853ebbe1de` test(tia): verify v3 RLS migration for analysis input evidence
+
+<!-- activity-event:push:26853ebbe1deba080860a5769b48e7058f8ca903 -->

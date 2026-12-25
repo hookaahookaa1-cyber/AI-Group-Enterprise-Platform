@@ -175,6 +175,27 @@ class CommercialAnalysisServiceTests(unittest.TestCase):
         restored = self.analyses.get_for_business(record.analysis_id, business_id="BUS-TIA")
         self.assertEqual(restored.input_provenance, record.input_provenance)
 
+    def test_per_tonne_profitability_remains_incomplete_without_explicit_selling_terms(self):
+        incomplete_scenario = replace(
+            scenario(self.first, (
+                CostComponent("freight", Decimal("100"), "USD", Decimal("1")),
+                CostComponent("insurance", Decimal("20"), "USD", Decimal("1")),
+            )),
+            selling_price_per_tonne=None,
+            selling_price_currency=None,
+            selling_price_fx_rate_to_base=None,
+        )
+        record = self.service.analyze(
+            (incomplete_scenario,), analyst_id="EMP-001",
+            analyzed_at="2026-11-27T12:30:00Z",
+        )
+        result = record.profitability_results[0]
+        self.assertEqual("incomplete", result.status.value)
+        self.assertEqual(("selling_price_per_tonne",), result.missing_inputs)
+        self.assertIsNone(result.gross_margin_per_tonne)
+        self.assertIsNone(record.results[0].gross_margin_per_tonne)
+        self.assertEqual("complete", record.results[0].status.value)
+
     def test_scenarios_must_reference_persisted_offer_snapshots(self):
         modified = offer("OFF-ANL-001", "1300")
         with self.assertRaises(CommercialAnalysisError):

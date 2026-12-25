@@ -21217,3 +21217,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:51732008030:1:success -->
+
+## 2026-12-25T05:29:29.021Z — Push to refs/heads/tia/analysis-input-evidence-binding: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `5fd7960b1f0f` feat(tia): model typed analysis input evidence links
+
+<!-- activity-event:push:5fd7960b1f0fa116c2d8bc5ff22a1e748f7019b9 -->

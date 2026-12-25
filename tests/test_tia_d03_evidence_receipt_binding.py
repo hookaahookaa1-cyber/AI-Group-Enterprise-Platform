@@ -12,7 +12,9 @@ from tia.provenance.d03_receipt_binding import (
     TIAEvidenceD03ReceiptBindingError,
     build_tia_evidence_d03_receipt_binding,
 )
-from tia.research_integration.contracts import D03EvidenceStatus, ResearchEvidenceReference
+from tia.research_integration.contracts import (
+    D03EvidenceStatus, ResearchEvidenceReference, ResearchSourceMetadata,
+)
 
 
 SCOPE = Scope("GROUP-1", "COMPANY-1", "BUSINESS-1")
@@ -54,6 +56,20 @@ def _d03_evidence(*, scope=SCOPE, version=4, source_url=SOURCE_URL, digest=DIGES
     )
 
 
+
+def _approved_source(*, version=7, scope=SCOPE):
+    return ResearchSourceMetadata(
+        source_id="D03-SOURCE-001",
+        source_version=version,
+        status="approved",
+        scope=scope,
+        trust_tier="official",
+        permitted_use="internal_research",
+        coverage={},
+        metadata_version="source-metadata-v1",
+    )
+
+
 def _receipt(*, scope=SCOPE, evidence_version=4, digest=DIGEST, document_ref="foundation-evidence://BUSINESS-1/OBJECT-009"):
     return D03EvidenceIntegrityReceipt(
         evidence_id="D03-EVD-009",
@@ -77,7 +93,7 @@ def _receipt(*, scope=SCOPE, evidence_version=4, digest=DIGEST, document_ref="fo
 
 def test_binding_preserves_distinct_tia_and_d03_ids_and_exact_receipt_fields():
     binding = build_tia_evidence_d03_receipt_binding(
-        "TIA-D03-BIND-001", _tia_evidence(), _d03_evidence(), _receipt(),
+        "TIA-D03-BIND-001", _tia_evidence(), _d03_evidence(), _approved_source(), _receipt(),
     )
 
     assert binding.binding_id == "TIA-D03-BIND-001"
@@ -103,6 +119,7 @@ def test_binding_rejects_non_exact_source_url():
             "TIA-D03-BIND-002",
             _tia_evidence(source_url=SOURCE_URL + "?tracking=1"),
             _d03_evidence(),
+            _approved_source(),
             _receipt(),
         )
 
@@ -114,6 +131,7 @@ def test_binding_rejects_cross_business_receipt():
             "TIA-D03-BIND-003",
             _tia_evidence(),
             _d03_evidence(),
+            _approved_source(),
             _receipt(scope=other_scope),
         )
 
@@ -129,5 +147,15 @@ def test_binding_rejects_cross_business_receipt():
 def test_binding_rejects_receipt_drift_from_exact_d03_snapshot(d03, receipt):
     with pytest.raises(TIAEvidenceD03ReceiptBindingError, match="does not match the exact D03 evidence snapshot"):
         build_tia_evidence_d03_receipt_binding(
-            "TIA-D03-BIND-004", _tia_evidence(), d03, receipt,
+            "TIA-D03-BIND-004", _tia_evidence(), d03, _approved_source(), receipt,
+        )
+
+def test_binding_rejects_stale_approved_source_version():
+    with pytest.raises(TIAEvidenceD03ReceiptBindingError, match="exact current approved D03 source version"):
+        build_tia_evidence_d03_receipt_binding(
+            "TIA-D03-BIND-005",
+            _tia_evidence(),
+            _d03_evidence(),
+            _approved_source(version=6),
+            _receipt(),
         )

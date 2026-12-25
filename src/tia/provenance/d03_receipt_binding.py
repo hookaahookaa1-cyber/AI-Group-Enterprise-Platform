@@ -11,7 +11,9 @@ from datetime import datetime
 
 from group_foundation.models import Scope
 from tia.evidence.models import EvidenceItem
-from tia.research_integration.contracts import ResearchEvidenceReference, ResearchSourceMetadata
+from tia.research_integration.contracts import (
+    D03EvidenceStatus, ResearchEvidenceReference, ResearchSourceMetadata,
+)
 from tia.agents.task_payload_provenance import D03EvidenceIntegrityReceipt
 
 
@@ -28,6 +30,7 @@ class TIAEvidenceD03ReceiptBinding:
     tia_evidence_id: str
     d03_evidence_id: str
     d03_evidence_version: int
+    d03_evidence_status: D03EvidenceStatus
     d03_project_id: str
     d03_source_id: str
     d03_source_record_version: int
@@ -57,6 +60,8 @@ class TIAEvidenceD03ReceiptBinding:
                 raise ValueError(f"{name} is required")
         if not isinstance(self.scope, Scope):
             raise ValueError("exact Foundation Business scope is required")
+        if not isinstance(self.d03_evidence_status, D03EvidenceStatus):
+            raise ValueError("d03_evidence_status must preserve the exact D03 evidence state")
         for name in ("d03_evidence_version", "d03_source_record_version", "size_bytes"):
             value = getattr(self, name)
             if isinstance(value, bool) or not isinstance(value, int) or value < 1:
@@ -119,6 +124,7 @@ def build_tia_evidence_d03_receipt_binding(
         tia_evidence_id=tia_evidence.evidence_id,
         d03_evidence_id=d03_evidence.evidence_id,
         d03_evidence_version=d03_evidence.version,
+        d03_evidence_status=d03_evidence.status,
         d03_project_id=d03_evidence.project_id,
         d03_source_id=d03_evidence.source_id,
         d03_source_record_version=receipt.source_version,

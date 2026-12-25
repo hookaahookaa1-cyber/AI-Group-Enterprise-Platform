@@ -21054,3 +21054,11 @@
 - `6c1e6b0478fc` test(tia): verify versioned RLS migration for provenance links
 
 <!-- activity-event:push:6c1e6b0478fc6b331d50a1b9065b44b697253611 -->
+
+## 2026-12-25T05:25:52.898Z — Push to refs/heads/tia/persisted-offer-evidence-provenance: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `5753e048903c` fix(tia): bind offer field locator to exact evidence source
+
+<!-- activity-event:push:5753e048903c134ced317bdabb8840035c9f4b11 -->

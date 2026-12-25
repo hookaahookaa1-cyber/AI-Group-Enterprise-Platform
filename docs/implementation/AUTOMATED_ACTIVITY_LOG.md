@@ -977,3 +977,14 @@
 - `0a06207f38e8` test(tia): cover match to RFQ preparation scope and provenance
 
 <!-- activity-event:push:0a06207f38e8a3038d46a83cbf5293dc9dfd93b1 -->
+
+## 2026-12-25T21:44:09.546Z — PR #2160 opened: feat(tia): preserve match provenance in RFQ preparation
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 0de39b0f076acd024957343381f7c13ba3ac68c3
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6054233095:0de39b0f076acd024957343381f7c13ba3ac68c3 -->

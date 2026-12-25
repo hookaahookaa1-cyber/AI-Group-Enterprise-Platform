@@ -2367,6 +2367,64 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
             tuple((item.key, item.value) for item in operational_assessment.record.inputs),
         )
         assert_connection_idle("after atomic commercial/operational assessment")
+        first_analysis_id = analysis.analysis_id
+        self.assertEqual(1, analysis.result_contract_version)
+        self.assertEqual("tia.landed_cost", analysis.landed_cost_calculator_id)
+        self.assertEqual("tia.profitability", analysis.profitability_calculator_id)
+        self.assertEqual(64, len(analysis.landed_cost_input_fingerprint))
+        self.assertEqual(64, len(analysis.profitability_input_fingerprint))
+        self.assertEqual(Decimal("1160"), analysis.profitability_results[0].gross_margin_per_tonne)
+
+        # Change selling terms only: the landed-cost calculator output is reused,
+        # while the dependent per-tonne profitability result is recalculated.
+        second_scenario = LandedCostScenario(
+            offer=offer,
+            base_currency="USD",
+            offer_fx_rate_to_base=Decimal("1"),
+            required_component_keys=("freight", "insurance"),
+            cost_components=(
+                CostComponent("freight", Decimal("100"), "USD", Decimal("1")),
+                CostComponent("insurance", Decimal("20"), "USD", Decimal("1")),
+            ),
+            analyst_id="UNTRUSTED-CALLER",
+            analyzed_at=NOW,
+            selling_price_per_tonne=Decimal("1700"),
+            selling_price_currency="USD",
+            selling_price_fx_rate_to_base=Decimal("1"),
+            assumptions=("Test market resale quote",),
+            excluded_costs=("Inland transport",),
+        )
+        second_inputs = tuple(
+            replace(item, value="1700") if item.key == "selling_price" else item
+            for item in operational_assessment.record.inputs
+            if item.key != "landed_cost_analysis_ref"
+        )
+        second_combined = tia.analyze_offers_and_assess_as(
+            context,
+            scenarios=(second_scenario,),
+            analyzed_at=NOW,
+            operational_inputs=second_inputs,
+            assessed_at=NOW,
+        )
+        self.assertEqual(
+            first_analysis_id,
+            second_combined.analysis.landed_cost_reused_from_analysis_id,
+        )
+        self.assertIsNone(second_combined.analysis.profitability_reused_from_analysis_id)
+        self.assertEqual(Decimal("440"), second_combined.analysis.results[0].total_landed_cost_per_tonne)
+        self.assertEqual(Decimal("1260"), second_combined.analysis.profitability_results[0].gross_margin_per_tonne)
+        with self.repository.transaction():
+            prior_analysis = composition.repositories["commercial_analyses"].get_for_business(
+                first_analysis_id, business_id="BUS-001",
+            )
+            persisted_second_analysis = composition.repositories["commercial_analyses"].get_for_business(
+                second_combined.analysis.analysis_id, business_id="BUS-001",
+            )
+        self.assertEqual(analysis, prior_analysis)
+        self.assertEqual(second_combined.analysis, persisted_second_analysis)
+        analysis = second_combined.analysis
+        operational_assessment = second_combined.assessment
+        assert_connection_idle("after module-local calculation reuse and PostgreSQL read-back")
 
         report = tia.generate_report_as(
             context, request_id=request.request_id,
@@ -2391,7 +2449,7 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
         )
         self.assertIn(analysis.analysis_id, calculation_section.body)
         self.assertIn("440 USD/tonne", calculation_section.body)
-        self.assertIn("1160 USD/tonne", calculation_section.body)
+        self.assertIn("1260 USD/tonne", calculation_section.body)
         assert_connection_idle("after report read-back")
 
         actions = {

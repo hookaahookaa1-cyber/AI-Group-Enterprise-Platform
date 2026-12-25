@@ -247,19 +247,18 @@ class ResearchIntelligenceApplicationService:
         ):
             raise ResearchServiceError("Transfer approval does not match the current source-policy evidence receipt")
         now = self._model_processing_utc(self.clock())
-        if not (
-            self._model_processing_utc(approval.approved_at)
-            <= now < self._model_processing_utc(approval.expires_at)
-        ):
+        if now >= self._model_processing_utc(approval.expires_at):
             raise ResearchServiceError("Transfer approval is not currently valid")
+        # approved_at is the D03 recording time, never a caller-supplied timestamp.
+        stored_approval = replace(approval, approved_at=now.isoformat())
         with self.transaction_context():
-            self.repository.create("model_processing_transfer_approval", approval)
+            self.repository.create("model_processing_transfer_approval", stored_approval)
             self._audit(
-                trusted, approval, "model_processing_transfer_approval",
+                trusted, stored_approval, "model_processing_transfer_approval",
                 "research.source.model_processing_transfer.approval_recorded",
                 correlation_id,
             )
-        return approval
+        return stored_approval
 
     def revoke_model_processing_transfer_approval(
         self, context, revocation: ModelProcessingTransferApprovalRevocation, *, correlation_id,
@@ -298,16 +297,16 @@ class ResearchIntelligenceApplicationService:
         )
         if len(existing) >= 500 or any(item.approval_id == revocation.approval_id for item in existing):
             raise ResearchServiceError("Transfer approval is already revoked or revocation history is incomplete")
-        if self._model_processing_utc(revocation.revoked_at) > self._model_processing_utc(self.clock()):
-            raise ResearchServiceError("Transfer revocation cannot be future-dated")
+        now = self._model_processing_utc(self.clock())
+        stored_revocation = replace(revocation, revoked_at=now.isoformat())
         with self.transaction_context():
-            self.repository.create("model_processing_transfer_revocation", revocation)
+            self.repository.create("model_processing_transfer_revocation", stored_revocation)
             self._audit(
-                trusted, revocation, "model_processing_transfer_revocation",
+                trusted, stored_revocation, "model_processing_transfer_revocation",
                 "research.source.model_processing_transfer.approval_revoked",
                 correlation_id,
             )
-        return revocation
+        return stored_revocation
 
     def authorize_model_processing_transfer(
         self, context, *, source_id, source_version, project_id, scope,

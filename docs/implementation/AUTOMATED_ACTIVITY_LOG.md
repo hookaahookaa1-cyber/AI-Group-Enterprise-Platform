@@ -20547,3 +20547,11 @@
 - `f8fae66c6b4a` fix(tia): correct operational calculation state validation branches
 
 <!-- activity-event:push:f8fae66c6b4ad6e317fc147f4024a2659af81965 -->
+
+## 2026-12-25T05:11:03.677Z — Push to refs/heads/tia/calculation-freshness-validity: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `436f17b60932` feat(tia): advance calculation contract for quote validity snapshots
+
+<!-- activity-event:push:436f17b6093225374051a0d3917ed19f7db07fcf -->

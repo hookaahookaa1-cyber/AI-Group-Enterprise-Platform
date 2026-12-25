@@ -2,6 +2,7 @@
 
 import sqlite3
 import unittest
+from dataclasses import replace
 from decimal import Decimal
 
 from group_foundation.models import Scope
@@ -174,6 +175,27 @@ class CommercialAnalysisServiceTests(unittest.TestCase):
         restored = self.analyses.get_for_business(record.analysis_id, business_id="BUS-TIA")
         self.assertEqual(restored.input_provenance, record.input_provenance)
 
+    def test_per_tonne_profitability_remains_incomplete_without_explicit_selling_terms(self):
+        incomplete_scenario = replace(
+            scenario(self.first, (
+                CostComponent("freight", Decimal("100"), "USD", Decimal("1")),
+                CostComponent("insurance", Decimal("20"), "USD", Decimal("1")),
+            )),
+            selling_price_per_tonne=None,
+            selling_price_currency=None,
+            selling_price_fx_rate_to_base=None,
+        )
+        record = self.service.analyze(
+            (incomplete_scenario,), analyst_id="EMP-001",
+            analyzed_at="2026-11-27T12:30:00Z",
+        )
+        result = record.profitability_results[0]
+        self.assertEqual("incomplete", result.status.value)
+        self.assertEqual(("selling_price_per_tonne",), result.missing_inputs)
+        self.assertIsNone(result.gross_margin_per_tonne)
+        self.assertIsNone(record.results[0].gross_margin_per_tonne)
+        self.assertEqual("complete", record.results[0].status.value)
+
     def test_scenarios_must_reference_persisted_offer_snapshots(self):
         modified = offer("OFF-ANL-001", "1300")
         with self.assertRaises(CommercialAnalysisError):
@@ -196,6 +218,63 @@ class CommercialAnalysisServiceTests(unittest.TestCase):
                 analyst_id="EMP-001",
                 analyzed_at="2026-11-27T12:30:00Z",
             )
+
+    def test_calculator_contract_is_versioned_and_dispatch_reuses_only_unchanged_modules(self):
+        original = scenario(self.first, (
+            CostComponent("freight", Decimal("100"), "USD", Decimal("1")),
+            CostComponent("insurance", Decimal("20"), "USD", Decimal("1")),
+        ))
+        first = self.service.analyze(
+            (original,), analyst_id="EMP-001", analyzed_at="2026-11-27T12:30:00Z",
+        )
+        self.assertEqual(first.result_contract_version, 1)
+        self.assertEqual(first.landed_cost_calculator_id, "tia.landed_cost")
+        self.assertEqual(first.profitability_calculator_id, "tia.profitability")
+        self.assertEqual(len(first.landed_cost_input_fingerprint), 64)
+        self.assertEqual(len(first.profitability_input_fingerprint), 64)
+        self.assertEqual(first.profitability_results[0].gross_margin_per_tonne, Decimal("280"))
+        self.assertEqual(first.results[0].gross_margin_per_tonne, Decimal("280"))
+
+        selling_changed = replace(original, selling_price_per_tonne=Decimal("1700"))
+        second = self.service.analyze(
+            (selling_changed,), analyst_id="EMP-001", analyzed_at="2026-11-27T12:31:00Z",
+        )
+        self.assertEqual(second.landed_cost_input_fingerprint, first.landed_cost_input_fingerprint)
+        self.assertNotEqual(second.profitability_input_fingerprint, first.profitability_input_fingerprint)
+        self.assertEqual(second.landed_cost_reused_from_analysis_id, first.analysis_id)
+        self.assertIsNone(second.profitability_reused_from_analysis_id)
+        self.assertEqual(second.results[0].total_landed_cost_per_tonne, first.results[0].total_landed_cost_per_tonne)
+        self.assertEqual(second.profitability_results[0].gross_margin_per_tonne, Decimal("380"))
+
+        third = self.service.analyze(
+            (selling_changed,), analyst_id="EMP-001", analyzed_at="2026-11-27T12:32:00Z",
+        )
+        self.assertEqual(third.landed_cost_input_fingerprint, second.landed_cost_input_fingerprint)
+        self.assertEqual(third.profitability_input_fingerprint, second.profitability_input_fingerprint)
+        self.assertIsNotNone(third.landed_cost_reused_from_analysis_id)
+        self.assertIsNotNone(third.profitability_reused_from_analysis_id)
+        self.assertEqual(third.profitability_results, second.profitability_results)
+
+        cost_changed = replace(
+            selling_changed,
+            cost_components=(
+                CostComponent("freight", Decimal("110"), "USD", Decimal("1")),
+                CostComponent("insurance", Decimal("20"), "USD", Decimal("1")),
+            ),
+        )
+        fourth = self.service.analyze(
+            (cost_changed,), analyst_id="EMP-001", analyzed_at="2026-11-27T12:33:00Z",
+        )
+        self.assertNotEqual(fourth.landed_cost_input_fingerprint, third.landed_cost_input_fingerprint)
+        self.assertIsNone(fourth.landed_cost_reused_from_analysis_id)
+        self.assertIsNone(fourth.profitability_reused_from_analysis_id)
+        self.assertEqual(fourth.results[0].total_landed_cost_per_tonne, Decimal("1330"))
+        self.assertEqual(fourth.profitability_results[0].gross_margin_per_tonne, Decimal("370"))
+
+        loaded = self.analyses.get_for_business(fourth.analysis_id, business_id="BUS-TIA")
+        self.assertEqual(loaded, fourth)
+        self.assertEqual(loaded.profitability_results, fourth.profitability_results)
+        self.assertEqual(loaded.landed_cost_input_fingerprint, fourth.landed_cost_input_fingerprint)
 
     def test_analysis_history_is_business_scoped(self):
         record = self.service.analyze(

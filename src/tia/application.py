@@ -940,8 +940,8 @@ class TIAApplication:
         assessed_at: str,
         input_provenance: tuple = (),
     ) -> CommercialOperationalAssessmentOutcome:
-        """Run the existing landed-cost/margin calculator and bind its exact result
-        to operational readiness in one Foundation/TIA transaction.
+        """Run versioned landed-cost and per-tonne profitability calculators, then bind
+        their exact persisted result to operational readiness in one Foundation/TIA transaction.
 
         This is deliberately limited to the existing deterministic calculator.
         It does not synthesize missing costs, rates, units, or regulatory outputs.

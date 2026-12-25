@@ -6,7 +6,7 @@ The analyst must supply all rates and required cost components.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from decimal import Decimal
 from enum import Enum
 
@@ -116,9 +116,130 @@ class OfferComparison:
     ranking_complete: bool
 
 
-class LandedCostCalculator:
+class ProfitabilityStatus(str, Enum):
+    COMPLETE = "complete"
+    INCOMPLETE = "incomplete"
+
+
+@dataclass(frozen=True, slots=True)
+class ProfitabilityResult:
+    """Per-tonne profitability result; never implies total-deal profit."""
+
+    offer_id: str
+    base_currency: str
+    status: ProfitabilityStatus
+    landed_cost_per_tonne: Decimal | None
+    selling_price_per_tonne_base: Decimal | None
+    gross_margin_per_tonne: Decimal | None
+    gross_margin_percent: Decimal | None
+    missing_inputs: tuple[str, ...]
+    assumptions: tuple[str, ...]
+    excluded_costs: tuple[str, ...]
+    landed_cost_input_fingerprint: str | None = None
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.offer_id, str) or not self.offer_id.strip():
+            raise ValueError("offer_id is required")
+        _currency(self.base_currency, "base_currency")
+        if not isinstance(self.status, ProfitabilityStatus):
+            raise ValueError("status must be a ProfitabilityStatus")
+        if not isinstance(self.missing_inputs, tuple) or any(
+            not isinstance(item, str) or not item.strip() for item in self.missing_inputs
+        ):
+            raise ValueError("missing_inputs must contain non-empty keys")
+        if self.status is ProfitabilityStatus.COMPLETE:
+            if self.missing_inputs or any(value is None for value in (
+                self.landed_cost_per_tonne, self.selling_price_per_tonne_base,
+                self.gross_margin_per_tonne, self.gross_margin_percent,
+            )):
+                raise ValueError("Complete profitability requires all numeric outputs and no missing inputs")
+        elif not self.missing_inputs or self.gross_margin_per_tonne is not None or self.gross_margin_percent is not None:
+            raise ValueError("Incomplete profitability requires missing inputs and cannot carry margin outputs")
+        for name in (
+            "landed_cost_per_tonne", "selling_price_per_tonne_base",
+            "gross_margin_per_tonne", "gross_margin_percent",
+        ):
+            value = getattr(self, name)
+            if value is not None and (
+                isinstance(value, bool) or not isinstance(value, Decimal) or not value.is_finite()
+            ):
+                raise ValueError(f"{name} must be a finite Decimal when supplied")
+        if self.landed_cost_input_fingerprint is not None and (
+            len(self.landed_cost_input_fingerprint) != 64
+            or any(char not in "0123456789abcdef" for char in self.landed_cost_input_fingerprint)
+        ):
+            raise ValueError("landed_cost_input_fingerprint must be a SHA-256 hex digest")
+
+
+class ProfitabilityCalculator:
+    """Derive per-tonne margin from an explicit selling term and landed cost."""
+
+    CALCULATOR_ID = "tia.profitability"
+    VERSION = "1.0.0"
+
     @staticmethod
-    def calculate(scenario: LandedCostScenario) -> LandedCostResult:
+    def calculate(
+        landed_cost: LandedCostResult,
+        scenario: LandedCostScenario,
+        *,
+        landed_cost_input_fingerprint: str | None = None,
+    ) -> ProfitabilityResult:
+        if not isinstance(landed_cost, LandedCostResult):
+            raise TypeError("landed_cost must be a LandedCostResult")
+        if not isinstance(scenario, LandedCostScenario):
+            raise TypeError("scenario must be a LandedCostScenario")
+        if landed_cost.offer_id != scenario.offer.offer_id:
+            raise ValueError("Profitability scenario must match the landed-cost offer")
+        if landed_cost.base_currency != scenario.base_currency:
+            raise ValueError("Profitability scenario currency must match the landed-cost result")
+        missing = []
+        if landed_cost.status is not LandedCostStatus.COMPLETE or landed_cost.total_landed_cost_per_tonne is None:
+            missing.append("landed_cost_per_tonne")
+        if (
+            scenario.selling_price_per_tonne is None
+            or scenario.selling_price_currency is None
+            or scenario.selling_price_fx_rate_to_base is None
+        ):
+            missing.append("selling_price_per_tonne")
+        if missing:
+            return ProfitabilityResult(
+                offer_id=scenario.offer.offer_id,
+                base_currency=scenario.base_currency,
+                status=ProfitabilityStatus.INCOMPLETE,
+                landed_cost_per_tonne=landed_cost.total_landed_cost_per_tonne,
+                selling_price_per_tonne_base=None,
+                gross_margin_per_tonne=None,
+                gross_margin_percent=None,
+                missing_inputs=tuple(missing),
+                assumptions=scenario.assumptions,
+                excluded_costs=scenario.excluded_costs,
+                landed_cost_input_fingerprint=landed_cost_input_fingerprint,
+            )
+        selling_base = scenario.selling_price_per_tonne * scenario.selling_price_fx_rate_to_base
+        margin = selling_base - landed_cost.total_landed_cost_per_tonne
+        return ProfitabilityResult(
+            offer_id=scenario.offer.offer_id,
+            base_currency=scenario.base_currency,
+            status=ProfitabilityStatus.COMPLETE,
+            landed_cost_per_tonne=landed_cost.total_landed_cost_per_tonne,
+            selling_price_per_tonne_base=selling_base,
+            gross_margin_per_tonne=margin,
+            gross_margin_percent=(margin / selling_base) * Decimal("100"),
+            missing_inputs=(),
+            assumptions=scenario.assumptions,
+            excluded_costs=scenario.excluded_costs,
+            landed_cost_input_fingerprint=landed_cost_input_fingerprint,
+        )
+
+
+class LandedCostCalculator:
+    """Calculate explicit per-tonne landed cost independently of profitability."""
+
+    CALCULATOR_ID = "tia.landed_cost"
+    VERSION = "1.0.0"
+
+    @staticmethod
+    def calculate_cost(scenario: LandedCostScenario) -> LandedCostResult:
         if not isinstance(scenario, LandedCostScenario):
             raise TypeError("scenario must be a LandedCostScenario")
         base_price = scenario.offer.price_per_tonne * scenario.offer_fx_rate_to_base
@@ -128,39 +249,28 @@ class LandedCostCalculator:
             (item.amount_per_tonne * item.fx_rate_to_base for item in scenario.cost_components),
             start=Decimal("0"),
         )
-        if missing:
-            return LandedCostResult(
-                offer_id=scenario.offer.offer_id,
-                base_currency=scenario.base_currency,
-                status=LandedCostStatus.INCOMPLETE,
-                base_price_per_tonne=base_price,
-                additional_costs_per_tonne=additional,
-                total_landed_cost_per_tonne=None,
-                missing_components=missing,
-                gross_margin_per_tonne=None,
-                gross_margin_percent=None,
-                assumptions=scenario.assumptions,
-                excluded_costs=scenario.excluded_costs,
-            )
-        total = base_price + additional
-        margin = None
-        margin_pct = None
-        if scenario.selling_price_per_tonne is not None:
-            selling_base = scenario.selling_price_per_tonne * scenario.selling_price_fx_rate_to_base
-            margin = selling_base - total
-            margin_pct = (margin / selling_base) * Decimal("100")
         return LandedCostResult(
             offer_id=scenario.offer.offer_id,
             base_currency=scenario.base_currency,
-            status=LandedCostStatus.COMPLETE,
+            status=LandedCostStatus.INCOMPLETE if missing else LandedCostStatus.COMPLETE,
             base_price_per_tonne=base_price,
             additional_costs_per_tonne=additional,
-            total_landed_cost_per_tonne=total,
-            missing_components=(),
-            gross_margin_per_tonne=margin,
-            gross_margin_percent=margin_pct,
+            total_landed_cost_per_tonne=None if missing else base_price + additional,
+            missing_components=missing,
+            gross_margin_per_tonne=None,
+            gross_margin_percent=None,
             assumptions=scenario.assumptions,
             excluded_costs=scenario.excluded_costs,
+        )
+
+    @classmethod
+    def calculate(cls, scenario: LandedCostScenario) -> LandedCostResult:
+        cost = cls.calculate_cost(scenario)
+        profitability = ProfitabilityCalculator.calculate(cost, scenario)
+        return replace(
+            cost,
+            gross_margin_per_tonne=profitability.gross_margin_per_tonne,
+            gross_margin_percent=profitability.gross_margin_percent,
         )
 
     @classmethod

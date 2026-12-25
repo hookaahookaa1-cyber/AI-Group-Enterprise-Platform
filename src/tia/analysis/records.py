@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING
 
 from group_foundation.models import Scope
 
-from .landed_cost import CostComponent, LandedCostResult, LandedCostStatus
+from .landed_cost import CostComponent, LandedCostResult, LandedCostStatus, ProfitabilityResult
 if TYPE_CHECKING:
     from tia.provenance.models import AnalysisInputProvenance
 
@@ -41,6 +41,16 @@ class CommercialAnalysisRecord:
     ranked_offer_ids: tuple[str, ...]
     ranking_complete: bool
     input_provenance: tuple[AnalysisInputProvenance, ...] = ()
+    result_contract_version: int = 0
+    landed_cost_calculator_id: str = "legacy.unknown"
+    landed_cost_calculator_version: str = "unknown"
+    landed_cost_input_fingerprint: str = ""
+    profitability_calculator_id: str = "legacy.unknown"
+    profitability_calculator_version: str = "unknown"
+    profitability_input_fingerprint: str = ""
+    profitability_results: tuple[ProfitabilityResult, ...] = ()
+    landed_cost_reused_from_analysis_id: str | None = None
+    profitability_reused_from_analysis_id: str | None = None
 
     def __post_init__(self) -> None:
         for name in ("analysis_id", "request_id", "base_currency", "analyst_id", "analyzed_at"):
@@ -125,3 +135,50 @@ class CommercialAnalysisRecord:
             raise ValueError("A complete ranking must include every offer exactly once")
         if not self.ranking_complete and self.ranked_offer_ids:
             raise ValueError("Incomplete comparisons cannot carry a ranked offer list")
+        if isinstance(self.result_contract_version, bool) or not isinstance(self.result_contract_version, int) or self.result_contract_version < 0:
+            raise ValueError("result_contract_version must be a non-negative integer")
+        for name in (
+            "landed_cost_calculator_id", "landed_cost_calculator_version",
+            "profitability_calculator_id", "profitability_calculator_version",
+        ):
+            value = getattr(self, name)
+            if not isinstance(value, str) or not value.strip():
+                raise ValueError(f"{name} is required")
+        for name in ("landed_cost_input_fingerprint", "profitability_input_fingerprint"):
+            value = getattr(self, name)
+            if value and (
+                not isinstance(value, str) or len(value) != 64
+                or any(char not in "0123456789abcdef" for char in value)
+            ):
+                raise ValueError(f"{name} must be a lowercase SHA-256 hex digest")
+        if not isinstance(self.profitability_results, tuple) or any(
+            not isinstance(item, ProfitabilityResult) for item in self.profitability_results
+        ):
+            raise ValueError("profitability_results must contain ProfitabilityResult values")
+        if self.result_contract_version == 0:
+            if self.landed_cost_input_fingerprint or self.profitability_input_fingerprint or self.profitability_results:
+                raise ValueError("Legacy unversioned analyses cannot claim versioned calculator fingerprints/results")
+        else:
+            if not self.landed_cost_input_fingerprint or not self.profitability_input_fingerprint:
+                raise ValueError("Versioned calculation results require both module input fingerprints")
+            if not self.profitability_results or len(self.profitability_results) != len(self.results):
+                raise ValueError("Versioned calculation results require one typed profitability result per offer")
+            if self.landed_cost_calculator_id == "legacy.unknown" or self.profitability_calculator_id == "legacy.unknown":
+                raise ValueError("Versioned calculation results require explicit calculator identities")
+        if self.profitability_results:
+            profitability_ids = tuple(item.offer_id for item in self.profitability_results)
+            if profitability_ids != snapshot_ids:
+                raise ValueError("Profitability results must align exactly with scenario offer IDs")
+            for result, landed in zip(self.profitability_results, self.results):
+                if result.base_currency != self.base_currency or result.base_currency != landed.base_currency:
+                    raise ValueError("Profitability currency must match the analysis and landed-cost result")
+                if result.gross_margin_per_tonne != landed.gross_margin_per_tonne:
+                    raise ValueError("Persisted margin projection must match the typed profitability result")
+                if result.gross_margin_percent != landed.gross_margin_percent:
+                    raise ValueError("Persisted margin percentage must match the typed profitability result")
+                if result.landed_cost_input_fingerprint != self.landed_cost_input_fingerprint:
+                    raise ValueError("Profitability result must bind the exact landed-cost input fingerprint")
+        for name in ("landed_cost_reused_from_analysis_id", "profitability_reused_from_analysis_id"):
+            value = getattr(self, name)
+            if value is not None and (not isinstance(value, str) or not value.strip() or value == self.analysis_id):
+                raise ValueError(f"{name} must reference a distinct prior analysis when provided")

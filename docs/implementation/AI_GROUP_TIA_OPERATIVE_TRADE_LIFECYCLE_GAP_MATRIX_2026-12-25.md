@@ -2,7 +2,7 @@
 
 **Document ID:** AG-TIA-OPERATIVE-001  
 **Date:** 2026-12-25  
-**Feature-code baseline:** `26d2e77b0464c9ca84067028122cb51cbe6d4064` (PRs #2153 and #2154); **cross-repository audit baseline:** `main` at `a4fef2382e372007a2491a7fcc714189bc783792`  
+**Feature-code baseline:** `5bced0918bd775c848e28028e068aed2a0d54d71` (PRs #2153, #2154 and #2156); **cross-repository audit baseline:** `main` at `a4fef2382e372007a2491a7fcc714189bc783792` (PR #2155)  
 **Status:** BOUNDED SOURCE- AND GOVERNANCE-RECONCILED EXECUTION MATRIX — NOT PHASE ACCEPTANCE  
 **Purpose:** Turn the Owner's target of an operative import/export/cross-trade workflow into one shared-capability and domain-ownership plan, with explicit current state, missing work, gates and outcome-based acceptance.
 

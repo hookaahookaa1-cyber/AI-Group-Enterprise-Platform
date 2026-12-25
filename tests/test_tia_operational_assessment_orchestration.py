@@ -318,7 +318,7 @@ class OperationalAssessmentOrchestrationTests(unittest.TestCase):
                 ),
             }
         )
-        status, stale, _, _fingerprint = OperationalAssessmentService._calculation_freshness(
+        status, stale, _, _ = OperationalAssessmentService._calculation_freshness(
             expired_source, module=OperationalModule.LANDED_COST, checked_at=checked_at,
         )
         self.assertEqual(CalculationFreshnessStatus.STALE_INPUTS, status)

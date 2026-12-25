@@ -2405,6 +2405,7 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
             analyzed_at=NOW,
             operational_inputs=second_inputs,
             assessed_at=NOW,
+            input_provenance=analysis.input_provenance,
         )
         self.assertEqual(
             first_analysis_id,

@@ -19839,3 +19839,11 @@
 - `79f8dfbcb412` fix(tia): require explicit missing inputs for incomplete profitability
 
 <!-- activity-event:push:79f8dfbcb412ab69b8118d4e0877bd5db8219866 -->
+
+## 2026-12-25T04:49:02.802Z — Push to refs/heads/tia/versioned-module-local-calculation-engine: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `2d00712bcbc7` fix(tia): bind profitability results to exact cost fingerprint
+
+<!-- activity-event:push:2d00712bcbc7fe22e4de335a605584cacb536fa4 -->

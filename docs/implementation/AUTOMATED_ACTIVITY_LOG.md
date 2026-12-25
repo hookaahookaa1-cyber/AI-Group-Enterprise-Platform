@@ -21125,3 +21125,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:51731762897:1:success -->
+
+## 2026-12-25T05:27:35.342Z — PR #2103 closed: feat(tia): persist and authorize offer fact evidence provenance
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: dbda9ebc64d9aba27cf7d3d3d61b19b8547c3e9e
+- Base: main
+- Merged: true
+- Merge commit: 498ad93c158774d9c70d767b1d9e4dc32dc02c1c
+
+<!-- activity-event:pull_request:closed:6042046534:dbda9ebc64d9aba27cf7d3d3d61b19b8547c3e9e -->

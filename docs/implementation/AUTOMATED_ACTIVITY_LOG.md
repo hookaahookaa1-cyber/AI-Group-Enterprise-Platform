@@ -20071,3 +20071,11 @@
 - `99fa7e301ad6` feat(tia): distinguish operational readiness from calculation state
 
 <!-- activity-event:push:99fa7e301ad6766d687fcf825fcaa3590a6e4856 -->
+
+## 2026-12-25T04:55:51.812Z — Push to refs/heads/tia/operational-calculation-state-projection: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `c891eb9fbaac` feat(tia): persist operational calculation state references
+
+<!-- activity-event:push:c891eb9fbaacfee0c23b2e54582f9b24b8a1ac78 -->

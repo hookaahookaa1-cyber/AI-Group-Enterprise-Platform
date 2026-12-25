@@ -55,6 +55,7 @@ from .operational import (
     OperationalAnalysisResult,
     OperationalAnalysisStatus,
     OperationalCalculationStatus,
+    CalculationFreshnessStatus,
     OperationalInput,
     OperationalInputOrigin,
     OperationalInputVerificationState,
@@ -70,7 +71,7 @@ from .operational_service import OperationalAssessmentRun, OperationalAssessment
 
 __all__ += [
     "OperationalAnalysisAssessment", "OperationalAnalysisEngine",
-    "OperationalAnalysisResult", "OperationalAnalysisStatus", "OperationalCalculationStatus", "OperationalInput",
+    "OperationalAnalysisResult", "OperationalAnalysisStatus", "OperationalCalculationStatus", "CalculationFreshnessStatus", "OperationalInput",
     "OperationalInputOrigin", "OperationalInputVerificationState",
     "OperationalAssessmentRecord", "OperationalAssessmentAlreadyExists",
     "OperationalAssessmentNotFound", "OperationalAssessmentRepository",

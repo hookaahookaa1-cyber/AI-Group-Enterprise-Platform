@@ -7,10 +7,11 @@ from types import SimpleNamespace
 from group_foundation.models import Scope
 from tia.analysis.operational import (
     OperationalAnalysisStatus, OperationalInput, OperationalInputOrigin,
-    OperationalInputVerificationState,
+    OperationalInputVerificationState, CalculationFreshnessStatus,
 )
 from tia.analysis.operational_repository import SQLiteOperationalAssessmentRepository
 from tia.analysis.operational_service import OperationalAssessmentService
+from tia.analysis.operational_codec import dump_operational_assessment, load_operational_assessment
 from tia.analysis.operational_repository_port import OperationalAssessmentAlreadyExists
 from tia.analysis.landed_cost import LandedCostStatus, ProfitabilityStatus
 from tia.requests import (
@@ -185,6 +186,7 @@ class OperationalAssessmentOrchestrationTests(unittest.TestCase):
                 gross_margin_percent=__import__("decimal").Decimal("11.25"),
                 landed_cost_input_fingerprint="a" * 64,
             ),),
+            input_provenance=(),
             ranking_complete=True,
             base_currency="USD",
             results=(SimpleNamespace(
@@ -195,6 +197,10 @@ class OperationalAssessmentOrchestrationTests(unittest.TestCase):
                 base_currency="USD",
             ),),
             scenario_snapshots=(SimpleNamespace(
+                offer_id="OFFER-EXACT-001",
+                offer_valid_until="2026-12-10T11:01:00Z",
+                required_component_keys=(),
+                cost_components=(),
                 selling_price_per_tonne="1600",
                 selling_price_currency="USD",
                 selling_price_fx_rate_to_base="1",
@@ -232,6 +238,107 @@ class OperationalAssessmentOrchestrationTests(unittest.TestCase):
         self.assertEqual("complete", profitability.calculation_status.value)
         self.assertEqual(analysis.analysis_id, profitability.calculation_ref)
         self.assertEqual(("LANDED_COST:ANL-EXACT-001",), profitability.dependency_calculation_refs)
+        self.assertEqual("unknown", profitability.calculation_freshness_status.value)
+
+        expired_assessment = service.assess(
+            request_id=request.request_id, business_id=request.scope.business_id,
+            inputs=inputs, assessed_at="2026-12-10T11:01:00Z",
+        )
+        expired_profitability = next(
+            item for item in expired_assessment.record.results
+            if item.module is OperationalModule.PROFITABILITY
+        )
+        self.assertEqual(2, expired_assessment.record.version)
+        self.assertEqual("stale_inputs", expired_profitability.calculation_freshness_status.value)
+        self.assertIn(
+            "OFFER-EXACT-001:offer.valid_until",
+            expired_profitability.calculation_stale_inputs,
+        )
+
+        import json
+        legacy_data = json.loads(dump_operational_assessment(expired_assessment.record))
+        for value in legacy_data["results"]:
+            for key in (
+                "calculation_freshness_status", "freshness_checked_at",
+                "calculation_stale_inputs", "calculation_unknown_inputs",
+            ):
+                value.pop(key, None)
+        legacy_record = load_operational_assessment(json.dumps(legacy_data))
+        legacy_profitability = next(
+            item for item in legacy_record.results
+            if item.module is OperationalModule.PROFITABILITY
+        )
+        self.assertEqual("unknown", legacy_profitability.calculation_freshness_status.value)
+        self.assertEqual(
+            ("freshness_metadata_not_recorded",),
+            legacy_profitability.calculation_unknown_inputs,
+        )
+
+    def test_calculation_freshness_uses_explicit_offer_and_source_expiry_boundaries(self):
+        from types import SimpleNamespace
+
+        def source_input(key, valid_until):
+            return SimpleNamespace(
+                offer_id="OFFER-FRESHNESS-001",
+                input_key=key,
+                value_state=SimpleNamespace(value="source_stated"),
+                valid_until=valid_until,
+            )
+
+        checked_at = "2026-12-25T10:00:00Z"
+        future = "2026-12-25T10:00:01Z"
+        analysis = SimpleNamespace(
+            scenario_snapshots=(SimpleNamespace(
+                offer_id="OFFER-FRESHNESS-001",
+                offer_valid_until=future,
+                offer_source_reference="quote://source-001",
+                offer_source_evidence_ids=("EVIDENCE-FRESHNESS-001",),
+                required_component_keys=(),
+                cost_components=(),
+            ),),
+            input_provenance=(
+                source_input("offer_price_per_tonne", future),
+                source_input("offer_fx_rate_to_base", future),
+            ),
+        )
+        status, stale, unknown = OperationalAssessmentService._calculation_freshness(
+            analysis, module=OperationalModule.LANDED_COST, checked_at=checked_at,
+        )
+        self.assertEqual(CalculationFreshnessStatus.FRESH, status)
+        self.assertEqual((), stale)
+        self.assertEqual((), unknown)
+
+        expired_source = SimpleNamespace(
+            **{
+                "scenario_snapshots": analysis.scenario_snapshots,
+                "input_provenance": (
+                    source_input("offer_price_per_tonne", future),
+                    source_input("offer_fx_rate_to_base", checked_at),
+                ),
+            }
+        )
+        status, stale, _ = OperationalAssessmentService._calculation_freshness(
+            expired_source, module=OperationalModule.LANDED_COST, checked_at=checked_at,
+        )
+        self.assertEqual(CalculationFreshnessStatus.STALE_INPUTS, status)
+        self.assertIn("OFFER-FRESHNESS-001:offer_fx_rate_to_base", stale)
+
+        expired_offer = SimpleNamespace(
+            scenario_snapshots=(SimpleNamespace(
+                offer_id="OFFER-FRESHNESS-001",
+                offer_valid_until=checked_at,
+                offer_source_reference="quote://source-001",
+                offer_source_evidence_ids=("EVIDENCE-FRESHNESS-001",),
+                required_component_keys=(),
+                cost_components=(),
+            ),),
+            input_provenance=analysis.input_provenance,
+        )
+        status, stale, _ = OperationalAssessmentService._calculation_freshness(
+            expired_offer, module=OperationalModule.LANDED_COST, checked_at=checked_at,
+        )
+        self.assertEqual(CalculationFreshnessStatus.STALE_INPUTS, status)
+        self.assertIn("OFFER-FRESHNESS-001:offer.valid_until", stale)
 
     def test_profitability_rejects_selling_terms_that_differ_from_persisted_analysis(self):
         request = replace(
@@ -259,6 +366,7 @@ class OperationalAssessmentOrchestrationTests(unittest.TestCase):
                 gross_margin_percent=__import__("decimal").Decimal("11.25"),
                 landed_cost_input_fingerprint="c" * 64,
             ),),
+            input_provenance=(),
             ranking_complete=True,
             base_currency="USD",
             results=(SimpleNamespace(
@@ -269,6 +377,10 @@ class OperationalAssessmentOrchestrationTests(unittest.TestCase):
                 base_currency="USD",
             ),),
             scenario_snapshots=(SimpleNamespace(
+                offer_id="OFFER-EXACT-MISMATCH-001",
+                offer_valid_until=None,
+                required_component_keys=(),
+                cost_components=(),
                 selling_price_per_tonne="1600",
                 selling_price_currency="USD",
                 selling_price_fx_rate_to_base="1",

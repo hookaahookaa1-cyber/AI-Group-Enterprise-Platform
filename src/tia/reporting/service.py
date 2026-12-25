@@ -226,12 +226,22 @@ class TIAReportService:
                     f"missing inputs: {', '.join(result.missing_inputs) or 'none'}; "
                     f"stale inputs: {', '.join(result.stale_inputs) or 'none'}; "
                     f"qualified review required: {'yes' if result.qualified_review_required else 'no'}; "
-                    f"calculation: {result.calculation_status.value}"
+                    f"calculation: {result.calculation_status.value}; "
+                    f"freshness: {result.calculation_freshness_status.value}"
                 )
+                if result.calculation_stale_inputs:
+                    operational_lines.append(
+                        f"    - Expired calculation inputs: {', '.join(result.calculation_stale_inputs)}."
+                    )
+                if result.calculation_unknown_inputs:
+                    operational_lines.append(
+                        f"    - Calculation freshness unknown for: {', '.join(result.calculation_unknown_inputs)}."
+                    )
                 if result.calculation_ref:
                     operational_lines.append(
                         f"    - Calculation reference: {result.calculation_ref}; "
-                        f"calculator: {result.calculator_id or 'legacy/unknown'}@{result.calculator_version or 'unknown'}."
+                        f"calculator: {result.calculator_id or 'legacy/unknown'}@{result.calculator_version or 'unknown'}; "
+                        f"freshness checked at: {result.freshness_checked_at or 'not assessed'}."
                     )
                 operational_lines.extend(f"    - Limitation: {item}" for item in result.limitations)
         operational_body = "\n".join(operational_lines) or "No operational readiness assessment is stored for this request."
@@ -253,13 +263,23 @@ class TIAReportService:
                     f"missing: {', '.join(result.missing_inputs) or 'none'}; "
                     f"stale: {', '.join(result.stale_inputs) or 'none'}; "
                     f"qualified review required: {'yes' if result.qualified_review_required else 'no'}; "
-                    f"calculation: {result.calculation_status.value}."
+                    f"calculation: {result.calculation_status.value}; "
+                    f"freshness: {result.calculation_freshness_status.value}."
                 )
+                if result.calculation_stale_inputs:
+                    latest_summary_lines.append(
+                        f"  - Expired calculation inputs: {', '.join(result.calculation_stale_inputs)}."
+                    )
+                if result.calculation_unknown_inputs:
+                    latest_summary_lines.append(
+                        f"  - Calculation freshness unknown for: {', '.join(result.calculation_unknown_inputs)}."
+                    )
                 if result.calculation_ref:
                     latest_summary_lines.append(
                         f"  - Calculation reference: {result.calculation_ref}; "
                         f"calculator: {result.calculator_id or 'legacy/unknown'}@{result.calculator_version or 'unknown'}; "
-                        f"input fingerprint: {result.calculation_input_fingerprint or 'unversioned'}."
+                        f"input fingerprint: {result.calculation_input_fingerprint or 'unversioned'}; "
+                        f"freshness checked at: {result.freshness_checked_at or 'not assessed'}."
                     )
                     latest_summary_lines.extend(
                         f"  - Depends on calculation: {dependency}."
@@ -336,8 +356,18 @@ class TIAReportService:
                     profitability_lines.append(
                         f"- Operational readiness: {profitability_result.status.value}; "
                         f"calculation state: {profitability_result.calculation_status.value}; "
+                        f"freshness: {profitability_result.calculation_freshness_status.value}; "
+                        f"freshness checked at: {profitability_result.freshness_checked_at or 'not assessed'}; "
                         f"missing operational inputs: {', '.join(profitability_result.missing_inputs) or 'none'}."
                     )
+                    if profitability_result.calculation_stale_inputs:
+                        profitability_lines.append(
+                            f"- Expired calculation inputs: {', '.join(profitability_result.calculation_stale_inputs)}."
+                        )
+                    if profitability_result.calculation_unknown_inputs:
+                        profitability_lines.append(
+                            f"- Calculation freshness unknown for: {', '.join(profitability_result.calculation_unknown_inputs)}."
+                        )
                     profitability_lines.append(
                         f"- Source analysis: {linked_analysis.analysis_id}; "
                         f"calculated at {linked_analysis.analyzed_at}; "

@@ -51,6 +51,10 @@ def dump_commercial_analysis(item: CommercialAnalysisRecord) -> str:
             {
                 "offer_id": x.offer_id,
                 "offer_source_evidence_ids": list(x.offer_source_evidence_ids),
+                "offer_source_reference": x.offer_source_reference,
+                "offer_quoted_at": x.offer_quoted_at,
+                "offer_valid_until": x.offer_valid_until,
+                "offer_version": x.offer_version,
                 "offer_price_per_tonne": x.offer_price_per_tonne,
                 "offer_currency": x.offer_currency,
                 "offer_fx_rate_to_base": x.offer_fx_rate_to_base,
@@ -134,6 +138,10 @@ def load_commercial_analysis(raw: str) -> CommercialAnalysisRecord:
         AnalysisScenarioSnapshot(
             offer_id=x["offer_id"],
             offer_source_evidence_ids=tuple(x.get("offer_source_evidence_ids", ())),
+            offer_source_reference=x.get("offer_source_reference"),
+            offer_quoted_at=x.get("offer_quoted_at"),
+            offer_valid_until=x.get("offer_valid_until"),
+            offer_version=x.get("offer_version"),
             offer_price_per_tonne=x["offer_price_per_tonne"],
             offer_currency=x["offer_currency"],
             offer_fx_rate_to_base=x["offer_fx_rate_to_base"],

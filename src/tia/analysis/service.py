@@ -25,7 +25,7 @@ class CommercialAnalysisError(ValueError):
 class CommercialAnalysisService:
     """Persist immutable calculation snapshots and reuse unchanged module outputs."""
 
-    RESULT_CONTRACT_VERSION = 1
+    RESULT_CONTRACT_VERSION = 2
 
     def __init__(
         self,
@@ -108,6 +108,10 @@ class CommercialAnalysisService:
                 "offer_id": scenario.offer.offer_id,
                 "offer_price_per_tonne": str(scenario.offer.price_per_tonne),
                 "offer_currency": scenario.offer.currency,
+                "offer_source_reference": scenario.offer.source_reference,
+                "offer_quoted_at": scenario.offer.quoted_at,
+                "offer_valid_until": scenario.offer.valid_until,
+                "offer_version": scenario.offer.version,
                 "offer_source_evidence_ids": list(scenario.offer.source_evidence_ids),
                 "offer_fx_rate_to_base": str(scenario.offer_fx_rate_to_base),
                 "required_component_keys": sorted(scenario.required_component_keys),
@@ -285,6 +289,10 @@ class CommercialAnalysisService:
             AnalysisScenarioSnapshot(
                 offer_id=item.offer.offer_id,
                 offer_source_evidence_ids=item.offer.source_evidence_ids,
+                offer_source_reference=item.offer.source_reference,
+                offer_quoted_at=item.offer.quoted_at,
+                offer_valid_until=item.offer.valid_until,
+                offer_version=item.offer.version,
                 offer_price_per_tonne=str(item.offer.price_per_tonne),
                 offer_currency=item.offer.currency,
                 offer_fx_rate_to_base=str(item.offer_fx_rate_to_base),

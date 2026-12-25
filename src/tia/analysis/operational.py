@@ -28,6 +28,13 @@ class OperationalCalculationStatus(str, Enum):
     UNVERSIONED = "unversioned"
 
 
+class CalculationFreshnessStatus(str, Enum):
+    NOT_ASSESSED = "not_assessed"
+    FRESH = "fresh"
+    STALE_INPUTS = "stale_inputs"
+    UNKNOWN = "unknown"
+
+
 class OperationalInputOrigin(str, Enum):
     """Declared origin; UNCLASSIFIED preserves legacy inputs without inference."""
 
@@ -125,6 +132,10 @@ class OperationalAnalysisResult:
     calculator_version: str | None = None
     calculation_input_fingerprint: str | None = None
     dependency_calculation_refs: tuple[str, ...] = ()
+    calculation_freshness_status: CalculationFreshnessStatus = CalculationFreshnessStatus.NOT_ASSESSED
+    freshness_checked_at: str | None = None
+    calculation_stale_inputs: tuple[str, ...] = ()
+    calculation_unknown_inputs: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
         if not isinstance(self.module, OperationalModule):
@@ -140,6 +151,37 @@ class OperationalAnalysisResult:
             raise ValueError("dependency_calculation_refs must contain non-empty references")
         if len(set(self.dependency_calculation_refs)) != len(self.dependency_calculation_refs):
             raise ValueError("dependency_calculation_refs must be unique")
+        if not isinstance(self.calculation_freshness_status, CalculationFreshnessStatus):
+            raise ValueError("calculation_freshness_status must be a CalculationFreshnessStatus")
+        for name in ("calculation_stale_inputs", "calculation_unknown_inputs"):
+            values = getattr(self, name)
+            if not isinstance(values, tuple) or any(
+                not isinstance(item, str) or not item.strip() for item in values
+            ):
+                raise ValueError(f"{name} must contain non-empty input references")
+            if len(set(values)) != len(values):
+                raise ValueError(f"{name} references must be unique")
+        if self.calculation_freshness_status is CalculationFreshnessStatus.NOT_ASSESSED:
+            if self.freshness_checked_at is not None or self.calculation_stale_inputs or self.calculation_unknown_inputs:
+                raise ValueError("NOT_ASSESSED freshness cannot carry a check time or input states")
+        else:
+            if not isinstance(self.freshness_checked_at, str) or not self.freshness_checked_at.strip():
+                raise ValueError("Assessed calculation freshness requires freshness_checked_at")
+            if (
+                self.calculation_freshness_status is CalculationFreshnessStatus.FRESH
+                and (self.calculation_stale_inputs or self.calculation_unknown_inputs)
+            ):
+                raise ValueError("FRESH calculation state cannot carry stale or unknown inputs")
+            if (
+                self.calculation_freshness_status is CalculationFreshnessStatus.STALE_INPUTS
+                and not self.calculation_stale_inputs
+            ):
+                raise ValueError("STALE_INPUTS requires at least one expired input")
+            if (
+                self.calculation_freshness_status is CalculationFreshnessStatus.UNKNOWN
+                and not self.calculation_unknown_inputs
+            ):
+                raise ValueError("UNKNOWN freshness requires at least one unknown input")
         metadata = (
             self.calculation_ref, self.calculator_id,
             self.calculator_version, self.calculation_input_fingerprint,
@@ -147,13 +189,19 @@ class OperationalAnalysisResult:
         if self.calculation_status is OperationalCalculationStatus.NOT_CALCULATED:
             if any(value is not None for value in metadata) or self.dependency_calculation_refs:
                 raise ValueError("NOT_CALCULATED cannot carry calculator references or fingerprints")
+            if self.calculation_freshness_status is not CalculationFreshnessStatus.NOT_ASSESSED:
+                raise ValueError("NOT_CALCULATED cannot claim assessed freshness")
         elif self.calculation_status is OperationalCalculationStatus.UNVERSIONED:
+            if self.calculation_freshness_status is not CalculationFreshnessStatus.NOT_ASSESSED:
+                raise ValueError("UNVERSIONED cannot claim assessed freshness")
             if (
                 not isinstance(self.calculation_ref, str) or not self.calculation_ref.strip()
                 or any(value is not None for value in metadata[1:])
             ):
                 raise ValueError("UNVERSIONED requires only an exact legacy calculation reference")
         else:
+            if self.calculation_freshness_status is CalculationFreshnessStatus.NOT_ASSESSED:
+                raise ValueError("Versioned calculator results require an explicit freshness assessment")
             if any(not isinstance(value, str) or not value.strip() for value in metadata):
                 raise ValueError("Calculated module results require exact calculator metadata and a result reference")
             if len(self.calculation_input_fingerprint) != 64 or any(
@@ -161,6 +209,7 @@ class OperationalAnalysisResult:
                 for char in self.calculation_input_fingerprint
             ):
                 raise ValueError("calculation_input_fingerprint must be a lowercase SHA-256 digest")
+
 
 
 @dataclass(frozen=True, slots=True)

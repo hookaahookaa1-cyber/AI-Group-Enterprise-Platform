@@ -195,3 +195,11 @@
 - `b25bcf1995f2` test(tia): require timezone-aware revision capture time
 
 <!-- activity-event:push:b25bcf1995f2da245be4dc916a291615a736f3a5 -->
+
+## 2026-12-25T20:49:30.145Z — Push to refs/heads/feat/tia-immutable-offer-revisions-v1: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `0f54674302af` fix(tia): separate quote revision from offer record version
+
+<!-- activity-event:push:0f54674302af6d61294a0fb37b5ba0d954b7a3e5 -->

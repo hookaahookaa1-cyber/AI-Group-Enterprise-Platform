@@ -593,6 +593,125 @@ class TIARequestToReportPostgreSQLVerticalSliceTests(unittest.TestCase):
         self.assertEqual(stored[0], second.record)
         self.assertEqual(stored[1], first.record)
 
+    def test_postgres_landed_cost_profitability_and_report_use_same_persisted_analysis(self):
+        app = self.composition.tia_application
+        scope = Scope(
+            "GRP-PG-CALC-" + uuid4().hex[:8],
+            "CO-PG-CALC-" + uuid4().hex[:8],
+            "BUS-PG-CALC-" + uuid4().hex[:8],
+        )
+        request = TradeRequest(
+            request_id="REQ-PG-CALC-" + uuid4().hex[:8],
+            scope=scope,
+            title="Persisted landed cost and profitability",
+            buyer_mode=BuyerMode.BUYER_FIRST,
+            product=ProductRequirements("Crude Fish Oil"),
+            target_countries=(),
+            selected_operational_modules=(
+                OperationalModule.LANDED_COST,
+                OperationalModule.PROFITABILITY,
+            ),
+            created_by="TEST-OWNER",
+            created_at="2026-12-25T04:00:00Z",
+        )
+        self.composition.repositories["trade_requests"].create(request)
+        counterparty = CounterpartyProfile(
+            counterparty_id="CP-PG-CALC-" + uuid4().hex[:8],
+            scope=scope,
+            legal_name="Calculation Acceptance Supplier Ltd",
+            country="Peru",
+            roles=(CounterpartyRole.SUPPLIER,),
+            source_refs=("SYNTHETIC-OFFER-SOURCE",),
+        )
+        self.composition.repositories["counterparties"].create(counterparty)
+        offer = Offer(
+            offer_id="OFF-PG-CALC-" + uuid4().hex[:8],
+            request_id=request.request_id,
+            counterparty_id=counterparty.counterparty_id,
+            scope=scope,
+            source_reference="SYNTHETIC-OFFER-SOURCE",
+            quoted_at="2026-12-25T04:01:00Z",
+            price_per_tonne=Decimal("1250"),
+            currency="USD",
+            quantity_min_tonnes=Decimal("500"),
+            quantity_max_tonnes=Decimal("1000"),
+            incoterm_code="CIF",
+            delivery_port="Shanghai",
+            quality_specs=(),
+            source_evidence_ids=(),
+            created_by="TEST-OWNER",
+            created_at="2026-12-25T04:01:00Z",
+        )
+        self.composition.repositories["offers"].create(offer)
+        analysis = app.commercial_analysis.analyze(
+            (LandedCostScenario(
+                offer=offer,
+                base_currency="USD",
+                offer_fx_rate_to_base=Decimal("1"),
+                required_component_keys=("freight", "insurance"),
+                cost_components=(
+                    CostComponent("freight", Decimal("100"), "USD", Decimal("1")),
+                    CostComponent("insurance", Decimal("20"), "USD", Decimal("1")),
+                ),
+                analyst_id="TEST-OWNER",
+                analyzed_at="2026-12-25T04:02:00Z",
+                selling_price_per_tonne=Decimal("1600"),
+                selling_price_currency="USD",
+                selling_price_fx_rate_to_base=Decimal("1"),
+            ),),
+            analyst_id="TEST-OWNER",
+            analyzed_at="2026-12-25T04:02:00Z",
+        )
+        persisted_analysis = self.composition.repositories["commercial_analyses"].get_for_business(
+            analysis.analysis_id, business_id=scope.business_id,
+        )
+        self.assertEqual(persisted_analysis, analysis)
+        inputs = (
+            OperationalInput("offer_price", "1250"),
+            OperationalInput("offer_currency", "USD"),
+            OperationalInput("offer_fx_rate", "1"),
+            OperationalInput("required_cost_components", "freight,insurance"),
+            OperationalInput("landed_cost_analysis_ref", analysis.analysis_id),
+            OperationalInput("selling_price", "1600"),
+            OperationalInput("selling_currency", "USD"),
+            OperationalInput("selling_fx_rate", "1"),
+            OperationalInput("saleable_quantity", "500"),
+        )
+        assessed = app.operational_assessment.assess(
+            request_id=request.request_id,
+            business_id=scope.business_id,
+            inputs=inputs,
+            assessed_at="2026-12-25T04:03:00Z",
+        )
+        self.assertEqual(
+            next(item.status for item in assessed.record.results
+                 if item.module is OperationalModule.PROFITABILITY),
+            OperationalAnalysisStatus.READY_FOR_ANALYST,
+        )
+        report = app.reporting.generate(
+            request_id=request.request_id,
+            business_id=scope.business_id,
+            generated_by="TEST-OWNER",
+            generated_at="2026-12-25T04:04:00Z",
+        )
+        section = next(
+            item for item in report.sections
+            if item.heading == "7C. Persisted Landed Cost & Profitability Outputs"
+        )
+        self.assertIn(analysis.analysis_id, section.body)
+        self.assertIn("1370 USD/tonne", section.body)
+        self.assertIn("230 USD/tonne", section.body)
+        self.assertIn("14.375", section.body)
+        self.connection.commit()
+        stored_assessment = self.composition.repositories["operational_assessments"].latest_for_request(
+            request.request_id, business_id=scope.business_id,
+        )
+        self.assertEqual(stored_assessment, assessed.record)
+        stored_report = self.composition.repositories["reports"].get_for_business(
+            report.report_id, business_id=scope.business_id,
+        )
+        self.assertEqual(stored_report.markdown, report.markdown)
+
     def test_all_seven_operational_modules_resume_independently_in_postgres(self):
         app = self.composition.tia_application
         # This scenario isolates readiness/fingerprint resumption with synthetic

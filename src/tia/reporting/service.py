@@ -277,6 +277,68 @@ class TIAReportService:
             "7B. Latest Operational State & Dependency Impact",
             "\n".join(latest_summary_lines),
         ))
+
+        # Surface only the persisted, exact-reference calculation already used
+        # to validate Profitability readiness. Do not recompute from mutable inputs.
+        profitability_lines = []
+        if operational_assessments:
+            latest_operational = operational_assessments[0]
+            latest_inputs = {item.key: item for item in latest_operational.inputs}
+            profitability_result = next(
+                (item for item in latest_operational.results
+                 if item.module is OperationalModule.PROFITABILITY),
+                None,
+            )
+            landed_cost_ref = latest_inputs.get("landed_cost_analysis_ref")
+            if (
+                profitability_result is not None
+                and profitability_result.status == OperationalAnalysisStatus.READY_FOR_ANALYST
+                and landed_cost_ref is not None
+            ):
+                linked_analysis = next(
+                    (item for item in analyses if item.analysis_id == landed_cost_ref.value),
+                    None,
+                )
+                if (
+                    linked_analysis is not None
+                    and linked_analysis.request_id == request_id
+                    and linked_analysis.scope == scope
+                    and linked_analysis.ranking_complete
+                    and all(
+                        result.total_landed_cost_per_tonne is not None
+                        and result.gross_margin_per_tonne is not None
+                        and result.gross_margin_percent is not None
+                        for result in linked_analysis.results
+                    )
+                ):
+                    profitability_lines.append(
+                        f"- Source analysis: {linked_analysis.analysis_id}; "
+                        f"calculated at {linked_analysis.analyzed_at}; "
+                        f"base currency {linked_analysis.base_currency}."
+                    )
+                    for result in linked_analysis.results:
+                        profitability_lines.append(
+                            f"- Offer {result.offer_id}: landed cost "
+                            f"{result.total_landed_cost_per_tonne} {result.base_currency}/tonne; "
+                            f"gross margin {result.gross_margin_per_tonne} {result.base_currency}/tonne; "
+                            f"gross margin percent {result.gross_margin_percent}%."
+                        )
+                        profitability_lines.extend(
+                            f"  - Assumption: {item}" for item in result.assumptions
+                        )
+                        profitability_lines.extend(
+                            f"  - Excluded cost: {item}" for item in result.excluded_costs
+                        )
+                    profitability_lines.append(
+                        "- These are persisted per-tonne results from the linked Landed Cost analysis. "
+                        "No total-deal profit is projected because the saleable-quantity unit and "
+                        "commercial deductions beyond the recorded cost components are not independently established."
+                    )
+        sections.append(ReportSection(
+            "7C. Persisted Landed Cost & Profitability Outputs",
+            "\n".join(profitability_lines)
+            or "No validated persisted profitability calculation is available for the latest operational assessment.",
+        ))
         risk_body = "\n".join(
             f"- {item.offer_id}: disposition {item.disposition.value}; reviewer {item.reviewer_id}; "
             + "; ".join(

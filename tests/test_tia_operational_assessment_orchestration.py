@@ -173,9 +173,13 @@ class OperationalAssessmentOrchestrationTests(unittest.TestCase):
             request_id=request.request_id,
             scope=request.scope,
             ranking_complete=True,
+            base_currency="USD",
             results=(SimpleNamespace(
                 status=LandedCostStatus.COMPLETE,
                 total_landed_cost_per_tonne=__import__("decimal").Decimal("1420"),
+                gross_margin_per_tonne=__import__("decimal").Decimal("180"),
+                gross_margin_percent=__import__("decimal").Decimal("11.25"),
+                base_currency="USD",
             ),),
             scenario_snapshots=(SimpleNamespace(
                 selling_price_per_tonne="1600",
@@ -212,6 +216,56 @@ class OperationalAssessmentOrchestrationTests(unittest.TestCase):
             if item.module is OperationalModule.PROFITABILITY
         )
         self.assertEqual(profitability.status, OperationalAnalysisStatus.READY_FOR_ANALYST)
+
+    def test_profitability_rejects_selling_terms_that_differ_from_persisted_analysis(self):
+        request = replace(
+            make_request(),
+            request_id="REQ-OPS-PROFITABILITY-MISMATCH-001",
+            selected_operational_modules=(
+                OperationalModule.LANDED_COST, OperationalModule.PROFITABILITY,
+            ),
+        )
+        self.requests.create(request)
+        analysis = SimpleNamespace(
+            analysis_id="ANL-EXACT-MISMATCH-001",
+            request_id=request.request_id,
+            scope=request.scope,
+            ranking_complete=True,
+            base_currency="USD",
+            results=(SimpleNamespace(
+                status=LandedCostStatus.COMPLETE,
+                total_landed_cost_per_tonne=__import__("decimal").Decimal("1420"),
+                gross_margin_per_tonne=__import__("decimal").Decimal("180"),
+                gross_margin_percent=__import__("decimal").Decimal("11.25"),
+                base_currency="USD",
+            ),),
+            scenario_snapshots=(SimpleNamespace(
+                selling_price_per_tonne="1600",
+                selling_price_currency="USD",
+                selling_price_fx_rate_to_base="1",
+            ),),
+        )
+
+        class AnalysisLookup:
+            def get_for_business(inner_self, analysis_id, *, business_id):
+                return analysis
+
+        service = OperationalAssessmentService(
+            requests=self.requests, assessments=self.repository,
+            commercial_analyses=AnalysisLookup(),
+        )
+        inputs = input_set() + (
+            OperationalInput("landed_cost_analysis_ref", analysis.analysis_id),
+            OperationalInput("selling_price", "1650"),
+            OperationalInput("selling_currency", "USD"),
+            OperationalInput("selling_fx_rate", "1"),
+            OperationalInput("saleable_quantity", "500"),
+        )
+        with self.assertRaisesRegex(ValueError, "exactly match"):
+            service.assess(
+                request_id=request.request_id, business_id=request.scope.business_id,
+                inputs=inputs, assessed_at="2026-12-10T11:00:00Z",
+            )
 
     def test_profitability_rejects_unknown_landed_cost_reference(self):
         request = replace(

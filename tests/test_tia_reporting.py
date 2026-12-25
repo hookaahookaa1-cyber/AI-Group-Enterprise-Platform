@@ -296,6 +296,102 @@ class TIAReportServiceTests(unittest.TestCase):
         verification_section = next(section for section in report.sections if section.heading == "4. Verification Checks")
         self.assertIn("production_capacity: unverified", verification_section.body)
 
+    def test_report_exposes_only_the_persisted_linked_profitability_outputs(self):
+        from tia.analysis.operational import OperationalAnalysisEngine, OperationalInput
+        from tia.analysis.operational_records import OperationalAssessmentRecord
+        from tia.analysis.operational_repository import SQLiteOperationalAssessmentRepository
+        from tia.requests import OperationalModule
+
+        request = replace(
+            self.request,
+            request_id="REQ-REPORT-PROFITABILITY",
+            selected_operational_modules=(
+                OperationalModule.LANDED_COST, OperationalModule.PROFITABILITY,
+            ),
+        )
+        self.requests.create(request)
+        offer = replace(
+            self.offer,
+            offer_id="OFF-REPORT-PROFITABILITY",
+            request_id=request.request_id,
+        )
+        self.offers.create(offer)
+        analysis = self.analysis_service.analyze(
+            (LandedCostScenario(
+                offer=offer,
+                base_currency="USD",
+                offer_fx_rate_to_base=Decimal("1"),
+                required_component_keys=("freight", "insurance"),
+                cost_components=(
+                    CostComponent("freight", Decimal("100"), "USD", Decimal("1")),
+                    CostComponent("insurance", Decimal("20"), "USD", Decimal("1")),
+                ),
+                analyst_id="EMP-001",
+                analyzed_at="2026-12-24T10:00:00Z",
+                selling_price_per_tonne=Decimal("1600"),
+                selling_price_currency="USD",
+                selling_price_fx_rate_to_base=Decimal("1"),
+            ),),
+            analyst_id="EMP-001",
+            analyzed_at="2026-12-24T10:00:00Z",
+        )
+        inputs = (
+            OperationalInput("offer_price", "1250"),
+            OperationalInput("offer_currency", "USD"),
+            OperationalInput("offer_fx_rate", "1"),
+            OperationalInput("required_cost_components", "freight,insurance"),
+            OperationalInput("landed_cost_analysis_ref", analysis.analysis_id),
+            OperationalInput("selling_price", "1600"),
+            OperationalInput("selling_currency", "USD"),
+            OperationalInput("selling_fx_rate", "1"),
+            OperationalInput("saleable_quantity", "500"),
+        )
+        assessment = OperationalAnalysisEngine.assess(
+            request, inputs, assessed_at="2026-12-24T10:05:00Z",
+        )
+        operational_repository = SQLiteOperationalAssessmentRepository(self.connection)
+        operational_repository.add(OperationalAssessmentRecord(
+            assessment_id="OPS-REPORT-PROFITABILITY",
+            request_id=request.request_id,
+            scope=request.scope,
+            version=1,
+            assessed_at="2026-12-24T10:05:00Z",
+            inputs=inputs,
+            results=assessment.results,
+            module_fingerprints=tuple(
+                (module.value, "fp-" + module.value) for module in OperationalModule
+            ),
+            input_fingerprint="fp-profitability-report",
+        ))
+        service = TIAReportService(
+            requests=self.requests,
+            discovery=self.discovery,
+            counterparties=self.counterparties,
+            evidence=self.evidence,
+            verifications=self.verifications,
+            offers=self.offers,
+            analyses=self.analyses,
+            risk_reviews=self.risk_records,
+            rfqs=self.rfqs,
+            reports=self.reports,
+            operational_assessments=operational_repository,
+        )
+        report = service.generate(
+            request_id=request.request_id,
+            business_id="BUS-TIA",
+            generated_by="EMP-001",
+            generated_at="2026-12-24T10:10:00Z",
+        )
+        section = next(
+            item for item in report.sections
+            if item.heading == "7C. Persisted Landed Cost & Profitability Outputs"
+        )
+        self.assertIn(analysis.analysis_id, section.body)
+        self.assertIn("1370 USD/tonne", section.body)
+        self.assertIn("230 USD/tonne", section.body)
+        self.assertIn("14.375", section.body)
+        self.assertIn("No total-deal profit is projected", section.body)
+
     def test_latest_operational_report_surfaces_expired_input_as_open_item(self):
         from dataclasses import replace
         from tia.analysis.operational import OperationalAnalysisEngine, OperationalInput

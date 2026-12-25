@@ -19292,3 +19292,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:51724231461:1:cancelled -->
+
+## 2026-12-25T04:25:58.010Z — Push to refs/heads/tia/operational-calculation-integration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `e48e6f1cc6c9` fix(tia): normalize missing selling currency validation
+
+<!-- activity-event:push:e48e6f1cc6c9135d3e7a7988138818fe7d080da3 -->

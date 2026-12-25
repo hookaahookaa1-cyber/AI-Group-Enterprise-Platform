@@ -19412,3 +19412,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:51724391048:1:cancelled -->
+
+## 2026-12-25T04:27:27.148Z — Push to refs/heads/tia/operational-calculation-integration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f9868fe58040` fix(tia): suppress incomplete persisted margin outputs in reports
+
+<!-- activity-event:push:f9868fe580401095324409e7f8381ecbbd1060f6 -->

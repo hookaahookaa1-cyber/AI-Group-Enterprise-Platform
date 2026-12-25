@@ -85,9 +85,9 @@ def _project(*, project_version=5):
     )
 
 
-def _d03_evidence(*, version=3, digest=DIGEST):
+def _d03_evidence(*, evidence_id=D03_EVIDENCE_ID, version=3, digest=DIGEST):
     return ResearchEvidenceReference(
-        evidence_id=D03_EVIDENCE_ID,
+        evidence_id=evidence_id,
         project_id=PROJECT_ID,
         source_id=SOURCE_ID,
         version=version,
@@ -249,7 +249,10 @@ def test_no_immutable_project_link_produces_no_d03_binding():
 
 
 def test_ambiguous_d03_source_url_fails_closed():
-    d03 = FakeD03ReadPort(evidence=(_d03_evidence(version=3), _d03_evidence(version=4)))
+    d03 = FakeD03ReadPort(evidence=(
+        _d03_evidence(version=3),
+        _d03_evidence(evidence_id="D03-EVD-002", version=4),
+    ))
     service = _service(d03=d03)
 
     with pytest.raises(TIAEvidenceD03ReceiptBindingReadError, match="multiple D03 evidence versions"):

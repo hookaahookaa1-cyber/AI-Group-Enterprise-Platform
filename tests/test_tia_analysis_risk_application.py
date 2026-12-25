@@ -27,7 +27,10 @@ from tia.provenance.models import (
     AnalysisInputEvidenceLink, AnalysisInputKind, AnalysisInputProvenance,
     AnalysisInputValueState, FieldMappingState,
 )
-from tia.provenance.sqlite_repository import SQLiteAnalysisInputEvidenceLinkRepository
+from tia.provenance.sqlite_repository import (
+    SQLiteAnalysisInputEvidenceLinkRepository,
+    SQLiteOfferFactEvidenceLinkRepository,
+)
 from tia.outreach import SQLiteRFQRepository
 from tia.requests import BuyerMode, ProductRequirements, SQLiteTradeRequestRepository, TradeRequest
 from tia.verification import CounterpartyVerificationService, SQLiteVerificationRepository
@@ -95,6 +98,7 @@ class TIAAnalysisRiskApplicationTests(unittest.TestCase):
         self.discovery = SQLiteDiscoveryRepository(self.connection)
         self.verification = SQLiteVerificationRepository(self.connection)
         self.offers = SQLiteOfferRepository(self.connection)
+        self.offer_fact_evidence_links = SQLiteOfferFactEvidenceLinkRepository(self.connection)
         self.analysis_input_evidence_links = SQLiteAnalysisInputEvidenceLinkRepository(self.connection)
         self.analyses = SQLiteCommercialAnalysisRepository(self.connection)
         self.risk_records = SQLiteRiskReviewRepository(self.connection)
@@ -113,6 +117,7 @@ class TIAAnalysisRiskApplicationTests(unittest.TestCase):
             rfqs=SQLiteRFQRepository(self.connection),
             offer_intake=offer_intake,
             offers=self.offers,
+            offer_fact_evidence_links=self.offer_fact_evidence_links,
             analysis_input_evidence_links=self.analysis_input_evidence_links,
             commercial_analysis=CommercialAnalysisService(
                 offers=self.offers, analyses=self.analyses,

@@ -27644,3 +27644,11 @@
 - `399b931e8b07` docs(tia): mark historical domain baselines superseded
 
 <!-- activity-event:push:399b931e8b078fbe62dac9bfdbcc5ade7a391a1a -->
+
+## 2026-12-25T20:38:57.434Z — Push to refs/heads/docs/ai-group-tia-conflict-audit-2026-12-25: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `1bcca9930477` docs(tia): mark historical domain baselines superseded
+
+<!-- activity-event:push:1bcca993047783d14f84e3fd8d2058c0a3a5a66e -->

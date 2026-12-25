@@ -149,7 +149,7 @@ class OfferRevisionChainTests(unittest.TestCase):
         self.assertTrue(updated.is_superseded("REV-001"))
         self.assertFalse(updated.is_superseded("REV-002"))
         self.assertEqual(updated.superseded_revision_ids, ("REV-001",))
-        self.assertEqual(updated.current_revision.snapshot.source_evidence_ids, ("EV-002", "EV-003"))
+        self.assertEqual(updated.latest_revision.snapshot.source_evidence_ids, ("EV-002", "EV-003"))
         self.assertEqual(first.snapshot.source_evidence_ids, ("EV-001",))
 
     def test_chain_requires_contiguous_revision_numbers(self):

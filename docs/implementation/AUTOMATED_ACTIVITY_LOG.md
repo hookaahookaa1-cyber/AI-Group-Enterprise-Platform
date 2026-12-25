@@ -19390,3 +19390,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:51724313616:1:cancelled -->
+
+## 2026-12-25T04:27:07.889Z — PR #2093 synchronize: feat(tia): integrate persisted landed-cost margins into profitability reporting
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 5162d266b11728fcbf0a5ecfc5792e3db6d421ad
+- Base: main
+- Merged: false
+- Merge commit: 2e49c386e5245bb3eb4c850e70a06abaa095e826
+
+<!-- activity-event:pull_request:synchronize:6041277780:5162d266b11728fcbf0a5ecfc5792e3db6d421ad -->

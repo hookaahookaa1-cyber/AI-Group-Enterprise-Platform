@@ -93,6 +93,7 @@ from tia.provenance.models import (
 from tia.provenance.validation import ProvenanceReferenceError
 from tia.provenance.d03_receipt_binding import build_tia_evidence_d03_receipt_binding
 from tia.provenance.d03_receipt_binding_service import TIAEvidenceD03ReceiptBindingReadError
+from tia.provenance.d03_receipt_binding_repository import TIAEvidenceD03ReceiptBindingAlreadyExists
 from tia.agents.task_payload_provenance import (
     D03EvidenceIntegrityReceipt,
     UNPAID_EXTERNAL_MODEL_DESTINATION,
@@ -3112,6 +3113,198 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
         self.assertEqual(prior_report_snapshot, final_prior_report)
         self.assertEqual(revised_report, final_revised_report)
         assert_connection_idle("after recovered receipt and immutable report history")
+
+        # A D03 evidence-version change during byte read-back must fail closed.
+        def advance_evidence_during_byte_read():
+            evidence_before_race = d03_repository.get(
+                "evidence", "D03-EVD-TIA-FREIGHT-001",
+            )
+            d03_repository.save(
+                "evidence",
+                replace(evidence_before_race, version=evidence_before_race.version + 1),
+                expected_version=evidence_before_race.version,
+            )
+
+        d03_document_storage.on_read = advance_evidence_during_byte_read
+        with self.assertRaisesRegex(
+            TIAEvidenceD03ReceiptBindingReadError,
+            "D03 evidence metadata changed during receipt verification",
+        ):
+            tia.analyze_offers_and_assess_as(
+                context,
+                scenarios=(second_scenario,),
+                analyzed_at=NOW,
+                operational_inputs=second_inputs,
+                assessed_at=NOW,
+                input_provenance=recovered_analysis.input_provenance,
+            )
+        current_evidence_after_race = d03_repository.get(
+            "evidence", "D03-EVD-TIA-FREIGHT-001",
+        )
+        self.assertEqual(3, current_evidence_after_race.version)
+        self.assertIsNone(d03_document_storage.on_read)
+        with self.repository.transaction():
+            bindings_after_evidence_race = composition.repositories["d03_receipt_bindings"].list_for_tia_evidence(
+                freight_evidence.evidence_id, business_id=scope.business_id,
+            )
+            analyses_after_evidence_race = composition.repositories["commercial_analyses"].list_for_request(
+                request.request_id, business_id=scope.business_id,
+            )
+            reports_after_evidence_race = composition.repositories["reports"].list_for_request(
+                request.request_id, business_id=scope.business_id,
+            )
+        self.assertEqual(
+            {binding_id, revised_binding_id, recovered_binding_id},
+            {item.binding_id for item in bindings_after_evidence_race},
+        )
+        self.assertEqual(
+            {
+                first_analysis_id, prior_analysis.analysis_id,
+                revised_analysis.analysis_id, recovered_analysis.analysis_id,
+            },
+            {item.analysis_id for item in analyses_after_evidence_race},
+        )
+        self.assertEqual(3, len(reports_after_evidence_race))
+        assert_connection_idle("after D03 evidence-version TOCTOU rejection")
+
+        evidence_recovered_combined = tia.analyze_offers_and_assess_as(
+            context,
+            scenarios=(second_scenario,),
+            analyzed_at=NOW,
+            operational_inputs=second_inputs,
+            assessed_at=NOW,
+            input_provenance=recovered_analysis.input_provenance,
+        )
+        evidence_recovered_analysis = evidence_recovered_combined.analysis
+        evidence_recovered_binding_id = next(
+            item for item in evidence_recovered_analysis.input_provenance
+            if item.input_key == "freight"
+        ).d03_receipt_binding_refs[0]
+        self.assertNotIn(
+            evidence_recovered_binding_id,
+            {binding_id, revised_binding_id, recovered_binding_id},
+        )
+        with self.repository.transaction():
+            evidence_binding_history = composition.repositories["d03_receipt_bindings"].list_for_tia_evidence(
+                freight_evidence.evidence_id, business_id=scope.business_id,
+            )
+        evidence_recovered_binding = next(
+            item for item in evidence_binding_history
+            if item.binding_id == evidence_recovered_binding_id
+        )
+        self.assertEqual(3, evidence_recovered_binding.d03_evidence_version)
+        self.assertEqual(5, evidence_recovered_binding.d03_source_record_version)
+        self.assertEqual(2, evidence_recovered_binding.d03_project_version)
+
+        evidence_recovered_report = tia.generate_report_as(
+            context, request_id=request.request_id,
+            business_id="BUS-001", generated_at="2026-12-11T12:03:00+00:00",
+        )
+        evidence_recovered_section = next(
+            section for section in evidence_recovered_report.sections
+            if section.heading == "7C. Persisted Landed Cost & Profitability Outputs"
+        )
+        self.assertIn(evidence_recovered_binding_id, evidence_recovered_section.body)
+        self.assertIn("D03-EVD-TIA-FREIGHT-001 v3", evidence_recovered_section.body)
+
+        # Conflicting duplicate identity cannot overwrite the immutable binding.
+        binding_repository = composition.repositories["d03_receipt_bindings"]
+        with self.assertRaises(TIAEvidenceD03ReceiptBindingAlreadyExists):
+            binding_repository.add(
+                replace(evidence_recovered_binding, d03_source_record_version=99)
+            )
+        with self.repository.transaction():
+            binding_history_after_duplicate = binding_repository.list_for_tia_evidence(
+                freight_evidence.evidence_id, business_id=scope.business_id,
+            )
+        self.assertEqual(
+            {binding_id, revised_binding_id, recovered_binding_id, evidence_recovered_binding_id},
+            {item.binding_id for item in binding_history_after_duplicate},
+        )
+
+        # Report generation fails closed for missing and cross-Business binding
+        # snapshots; neither failure may append a new immutable report.
+        original_list_for_business = binding_repository.list_for_business
+        with self.repository.transaction():
+            report_count_before_binding_faults = len(
+                composition.repositories["reports"].list_for_request(
+                    request.request_id, business_id=scope.business_id,
+                )
+            )
+        binding_repository.list_for_business = lambda **kwargs: ()
+        with self.assertRaisesRegex(ValueError, "missing persisted D03 receipt binding"):
+            tia.generate_report_as(
+                context, request_id=request.request_id,
+                business_id="BUS-001", generated_at="2026-12-11T12:04:00+00:00",
+            )
+        binding_repository.list_for_business = lambda *, business_id, limit=500: tuple(
+            replace(item, scope=Scope("GRP-001", "COMP-001", "BUS-OTHER"))
+            for item in original_list_for_business(business_id=business_id, limit=limit)
+        )
+        with self.assertRaisesRegex(ValueError, "exact report Business scope"):
+            tia.generate_report_as(
+                context, request_id=request.request_id,
+                business_id="BUS-001", generated_at="2026-12-11T12:05:00+00:00",
+            )
+        binding_repository.list_for_business = original_list_for_business
+        with self.repository.transaction():
+            report_count_after_binding_faults = len(
+                composition.repositories["reports"].list_for_request(
+                    request.request_id, business_id=scope.business_id,
+                )
+            )
+        self.assertEqual(report_count_before_binding_faults, report_count_after_binding_faults)
+        assert_connection_idle("after missing/cross-Business report binding rejection")
+
+        # Active project version drift is also detected after byte read-back.
+        def advance_project_during_byte_read():
+            project_before_race = d03_repository.get(
+                "project", "D03-PROJECT-PG-001",
+            )
+            d03_repository.save(
+                "project",
+                replace(project_before_race, version=project_before_race.version + 1),
+                expected_version=project_before_race.version,
+            )
+
+        d03_document_storage.on_read = advance_project_during_byte_read
+        with self.assertRaisesRegex(
+            TIAEvidenceD03ReceiptBindingReadError,
+            "D03 active project changed during receipt verification",
+        ):
+            tia.analyze_offers_and_assess_as(
+                context,
+                scenarios=(second_scenario,),
+                analyzed_at=NOW,
+                operational_inputs=second_inputs,
+                assessed_at=NOW,
+                input_provenance=evidence_recovered_analysis.input_provenance,
+            )
+        self.assertEqual(3, d03_repository.get("project", "D03-PROJECT-PG-001").version)
+        with self.repository.transaction():
+            bindings_after_project_race = binding_repository.list_for_tia_evidence(
+                freight_evidence.evidence_id, business_id=scope.business_id,
+            )
+            analyses_after_project_race = composition.repositories["commercial_analyses"].list_for_request(
+                request.request_id, business_id=scope.business_id,
+            )
+            reports_after_project_race = composition.repositories["reports"].list_for_request(
+                request.request_id, business_id=scope.business_id,
+            )
+        self.assertEqual(
+            {binding_id, revised_binding_id, recovered_binding_id, evidence_recovered_binding_id},
+            {item.binding_id for item in bindings_after_project_race},
+        )
+        self.assertEqual(
+            {
+                first_analysis_id, prior_analysis.analysis_id,
+                revised_analysis.analysis_id, recovered_analysis.analysis_id,
+                evidence_recovered_analysis.analysis_id,
+            },
+            {item.analysis_id for item in analyses_after_project_race},
+        )
+        self.assertEqual(report_count_before_binding_faults, len(reports_after_project_race))
+        assert_connection_idle("after D03 active-project TOCTOU rejection")
 
         self.assertTrue({
             "research.read",

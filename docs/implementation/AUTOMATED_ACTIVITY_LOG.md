@@ -25961,3 +25961,14 @@
 - `0571dde77cf1` test(tia): include exact D03 project version in transfer decision
 
 <!-- activity-event:push:0571dde77cf1e616bc0e4e669d8de2693d138027 -->
+
+## 2026-12-25T14:10:11.119Z — PR #2139 opened: fix(d03): bind model transfer authorization to exact evidence snapshots
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 0571dde77cf1e616bc0e4e669d8de2693d138027
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6048858225:0571dde77cf1e616bc0e4e669d8de2693d138027 -->

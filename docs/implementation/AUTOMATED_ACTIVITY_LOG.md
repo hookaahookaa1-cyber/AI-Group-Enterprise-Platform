@@ -14,3 +14,11 @@
 - `1ff143bc1441` feat(tia): export offer revision domain
 
 <!-- activity-event:push:1ff143bc14416613471b798200e47a95ff4131d4 -->
+
+## 2026-12-25T20:45:25.348Z — Push to refs/heads/feat/tia-immutable-offer-revisions-v1: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `74e58793fee0` ci(tia): include offer lifecycle in operational acceptance
+
+<!-- activity-event:push:74e58793fee0b6ba402958332b1bd877065e160d -->

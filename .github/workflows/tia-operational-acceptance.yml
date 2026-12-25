@@ -27,6 +27,7 @@ on:
       - "tests/test_tia_application.py"
       - "tests/test_tia_products.py"
       - "tests/test_tia_offer_revisions.py"
+      - "tests/test_tia_negotiation.py"
       - "tests/test_tia_offer_intake.py"
       - "tests/test_tia_offer_conformance.py"
       - "tests/test_tia_offer_fact_evidence_conformance.py"
@@ -124,6 +125,7 @@ jobs:
             tests/test_tia_capabilities.py \
             tests/test_tia_matching.py \
             tests/test_tia_offer_revisions.py \
+            tests/test_tia_negotiation.py \
             tests/test_tia_offer_intake.py \
             tests/test_tia_offer_conformance.py \
             tests/test_tia_offer_fact_evidence_conformance.py \

@@ -230,6 +230,10 @@ class D03ReceiptBindingConformanceMixin:
             (item,),
         )
 
+    def test_blank_business_scope_is_rejected(self):
+        with self.assertRaisesRegex(ValueError, "business_id is required"):
+            self.repository.list_for_business(business_id="")
+
     def test_duplicate_binding_identity_is_rejected(self):
         item = receipt_binding()
         self.repository.add(item)

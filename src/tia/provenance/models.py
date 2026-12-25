@@ -230,8 +230,12 @@ class AnalysisInputProvenance:
         elif self.value_state == AnalysisInputValueState.ASSUMPTION:
             if self.value_text is None or self.assumption_rationale is None:
                 raise ValueError("assumption input requires value and explicit rationale")
+            if self.source_mapping_refs:
+                raise ValueError("assumptions cannot claim source evidence mapping references")
         elif self.value_text is not None:
             raise ValueError("UNKNOWN/NOT_APPLICABLE input must not carry a numeric/text value")
+        elif self.source_mapping_refs:
+            raise ValueError("UNKNOWN/NOT_APPLICABLE inputs cannot claim source evidence mapping references")
 
         if self.input_kind == AnalysisInputKind.FX_RATE and self.value_state in {
             AnalysisInputValueState.SOURCE_STATED,

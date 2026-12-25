@@ -23427,3 +23427,11 @@
 - `47f407ad3290` test(tia): include D03 receipt bindings in default-deny RLS probes
 
 <!-- activity-event:push:47f407ad329047d727f6beaded8c33bed34cc23d -->
+
+## 2026-12-25T12:14:51.439Z — Push to refs/heads/tia/trusted-d03-receipt-binding-analysis: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `86f710154f35` fix(tia): verify exact scope and destination on D03 read receipts
+
+<!-- activity-event:push:86f710154f35093c5401b7967ff013aac3926ad9 -->

@@ -21529,3 +21529,11 @@
 - `2a58a23d1f76` feat(tia): type source mapping refs in analysis API
 
 <!-- activity-event:push:2a58a23d1f76556bfb69f323ae8fb18e4b56ee56 -->
+
+## 2026-12-25T05:36:56.474Z — Push to refs/heads/tia/analysis-input-evidence-binding: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `c0905cf98ab6` fix(tia): append mapping refs without shifting provenance constructor fields
+
+<!-- activity-event:push:c0905cf98ab666751a4d21f6ddf7a8a2e648ff5c -->

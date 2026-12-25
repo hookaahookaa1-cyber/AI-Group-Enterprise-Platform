@@ -1878,7 +1878,7 @@ class TIARequestApiTests(unittest.TestCase):
             entry for entry in restored_analysis.input_provenance
             if entry.input_key == "freight"
         )
-        self.assertEqual(restored_freight.source_evidence_ids, (evidence_id,))
+        self.assertEqual(restored_freight.source_evidence_ids, (freight_evidence_id,))
         self.assertEqual(restored_freight.value_state.value, "source_stated")
         self.assertEqual(analysis["ranked_offer_ids"], [offer["offer_id"]])
         result = analysis["results"][0]

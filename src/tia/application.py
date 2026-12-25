@@ -1375,10 +1375,79 @@ class TIAApplication:
                 offer_version=offer.version,
             )
         )
+        requested_binding_refs = {
+            binding_ref
+            for item in source_stated
+            for binding_ref in item.d03_receipt_binding_refs
+        }
+        d03_binding_records = ()
+        if requested_binding_refs:
+            if self.d03_receipt_bindings is None or self.research_project_links is None:
+                raise RuntimeError(
+                    "D03 receipt provenance requires the exact binding and TIA project-link repositories"
+                )
+            self._require_shared_uow(
+                self.d03_receipt_bindings,
+                self.research_project_links,
+                self.trade_requests,
+            )
+            collected = []
+            for evidence_id in evidence_ids:
+                collected.extend(
+                    item for item in self.d03_receipt_bindings.list_for_tia_evidence(
+                        evidence_id,
+                        business_id=record.scope.business_id,
+                    )
+                    if item.binding_id in requested_binding_refs
+                )
+            d03_binding_records = tuple(sorted(
+                collected,
+                key=lambda item: (item.tia_evidence_id, item.binding_id),
+            ))
+            if (
+                len({item.binding_id for item in d03_binding_records}) != len(d03_binding_records)
+                or {item.binding_id for item in d03_binding_records} != requested_binding_refs
+            ):
+                raise TIAResearchIntegrationError(
+                    "D03 receipt binding references do not resolve to the exact persisted Business-scoped records"
+                )
+
         validate_analysis_input_evidence_bindings(
             record, tuple(offers_by_id.values()), offer_fact_links,
             input_links, evidence_items,
+            d03_receipt_bindings=d03_binding_records,
         )
+        if requested_binding_refs:
+            bindings_by_id = {item.binding_id: item for item in d03_binding_records}
+            for provenance in source_stated:
+                if not provenance.d03_receipt_binding_refs:
+                    continue
+                offer = offers_by_id[provenance.offer_id]
+                request = self.trade_requests.get_for_business(
+                    offer.request_id, business_id=record.scope.business_id,
+                )
+                if request.scope != provenance.scope:
+                    raise TIAResearchIntegrationError(
+                        "D03 receipt provenance request does not match the exact offer scope"
+                    )
+                link = self.research_project_links.get_for_request(
+                    request_id=request.request_id,
+                    request_version=request.version,
+                    scope=request.scope,
+                )
+                if link is None:
+                    raise TIAResearchIntegrationError(
+                        "D03 receipt provenance has no current exact TIA project link"
+                    )
+                for binding_ref in provenance.d03_receipt_binding_refs:
+                    binding = bindings_by_id[binding_ref]
+                    if (
+                        binding.d03_project_id != link.project_id
+                        or binding.d03_project_version != link.project_version
+                    ):
+                        raise TIAResearchIntegrationError(
+                            "D03 receipt provenance is not bound to the exact current TIA project version"
+                        )
 
     def analyze_offers_as(
         self, context: TrustedRequestContext, *,

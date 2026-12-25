@@ -2397,7 +2397,7 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
         second_inputs = tuple(
             replace(item, value="1700") if item.key == "selling_price" else item
             for item in operational_assessment.record.inputs
-            if item.key != "landed_cost_analysis_ref"
+            if item.key not in {"landed_cost_analysis_ref", "saleable_quantity"}
         )
         second_combined = tia.analyze_offers_and_assess_as(
             context,
@@ -2414,6 +2414,17 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
         self.assertIsNone(second_combined.analysis.profitability_reused_from_analysis_id)
         self.assertEqual(Decimal("440"), second_combined.analysis.results[0].total_landed_cost_per_tonne)
         self.assertEqual(Decimal("1260"), second_combined.analysis.profitability_results[0].gross_margin_per_tonne)
+        second_profitability_readiness = next(
+            item for item in second_combined.assessment.record.results
+            if item.module is OperationalModule.PROFITABILITY
+        )
+        self.assertEqual("incomplete", second_profitability_readiness.status.value)
+        self.assertEqual("complete", second_profitability_readiness.calculation_status.value)
+        self.assertEqual(second_combined.analysis.analysis_id, second_profitability_readiness.calculation_ref)
+        self.assertEqual(
+            (f"LANDED_COST:{second_combined.analysis.analysis_id}",),
+            second_profitability_readiness.dependency_calculation_refs,
+        )
         with self.repository.transaction():
             prior_analysis = composition.repositories["commercial_analyses"].get_for_business(
                 first_analysis_id, business_id="BUS-001",
@@ -2451,6 +2462,8 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
         self.assertIn(analysis.analysis_id, calculation_section.body)
         self.assertIn("440 USD/tonne", calculation_section.body)
         self.assertIn("1260 USD/tonne", calculation_section.body)
+        self.assertIn("Operational readiness: incomplete", calculation_section.body)
+        self.assertIn("calculation state: complete", calculation_section.body)
         self.assertIn("Result contract v1", calculation_section.body)
         self.assertIn("Landed Cost calculator tia.landed_cost@1.0.0", calculation_section.body)
         self.assertIn("Profitability calculator tia.profitability@1.0.0", calculation_section.body)

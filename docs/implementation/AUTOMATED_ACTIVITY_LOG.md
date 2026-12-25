@@ -20817,3 +20817,11 @@
 - `cab4e125b4fc` feat(tia): authorize and validate persisted offer evidence mappings
 
 <!-- activity-event:push:cab4e125b4fcb97224d7a28ca713ed48c9914a0a -->
+
+## 2026-12-25T05:22:06.497Z — Push to refs/heads/tia/persisted-offer-evidence-provenance: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ea5143e35627` feat(tia): compose persisted offer evidence links in PostgreSQL runtime
+
+<!-- activity-event:push:ea5143e356277fba1335829fafb71c4e1d27dc69 -->

@@ -26193,3 +26193,11 @@
 - `03478c5b7fe7` fix(d03): assign server UTC timestamps to transfer approvals and revocations
 
 <!-- activity-event:push:03478c5b7fe70759f2e048bdebf9a5f0debc1fe6 -->
+
+## 2026-12-25T14:22:23.812Z — Push to refs/heads/d03-repository-backed-transfer-approval: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `d35d0058068f` fix(d03): require unique policy evidence refs in transfer approvals
+
+<!-- activity-event:push:d35d0058068feb556226effbdd3bc16f28fd2081 -->

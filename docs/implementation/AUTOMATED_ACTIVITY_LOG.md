@@ -22284,3 +22284,14 @@
 - `f25587dde01c` test(d03): reject wrong evidence refs and stale metadata (#2110)
 
 <!-- activity-event:push:f25587dde01c648e9dfe2c327655c1fa990aa433 -->
+
+## 2026-12-25T11:33:08.583Z — PR #2110 closed: test(d03): reject wrong evidence refs and stale metadata
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: c1009376673a45b437792c20a1272f079581ad35
+- Base: main
+- Merged: true
+- Merge commit: f25587dde01c648e9dfe2c327655c1fa990aa433
+
+<!-- activity-event:pull_request:closed:6046822911:c1009376673a45b437792c20a1272f079581ad35 -->

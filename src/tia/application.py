@@ -1114,6 +1114,17 @@ class TIAApplication:
         if any(item.offer.scope != scope for item in scenarios):
             raise ValueError("All analyzed offers must share the exact Business scope")
         actor = self._authorize(context, "tia.analysis.run", scope)
+        source_stated_requested = any(
+            getattr(item, "value_state", None) is AnalysisInputValueState.SOURCE_STATED
+            for item in input_provenance
+        )
+        if source_stated_requested and (
+            self.offer_fact_evidence_links is None
+            or self.analysis_input_evidence_links is None
+        ):
+            raise RuntimeError(
+                "SOURCE_STATED commercial inputs require exact persisted evidence mapping repositories"
+            )
         if self.offer_fact_evidence_links is not None or self.analysis_input_evidence_links is not None:
             shared_repositories = [
                 self.commercial_analysis.offers,
@@ -1166,6 +1177,17 @@ class TIAApplication:
         # shared business transaction. The request read itself then participates
         # in the same UoW as the commercial and operational writes.
         actor = self._authorize(context, "tia.analysis.run", scope)
+        source_stated_requested = any(
+            getattr(item, "value_state", None) is AnalysisInputValueState.SOURCE_STATED
+            for item in input_provenance
+        )
+        if source_stated_requested and (
+            self.offer_fact_evidence_links is None
+            or self.analysis_input_evidence_links is None
+        ):
+            raise RuntimeError(
+                "SOURCE_STATED commercial inputs require exact persisted evidence mapping repositories"
+            )
         shared_repositories = [
             self.trade_requests,
             self.commercial_analysis.offers,

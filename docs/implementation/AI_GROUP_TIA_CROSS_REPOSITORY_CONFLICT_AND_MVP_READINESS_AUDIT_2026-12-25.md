@@ -3,7 +3,7 @@
 **Date:** 2026-12-25  
 **Audit ID:** AG-TIA-CONFLICT-AUDIT-001  
 **Reviewed main:** `a4fef2382e372007a2491a7fcc714189bc783792`  
-**Feature-code baseline:** `26d2e77b0464c9ca84067028122cb51cbe6d4064` (PRs #2153 and #2154)  
+**Feature-code baseline after audit follow-up:** `5bced0918bd775c848e28028e068aed2a0d54d71` (PRs #2153, #2154 and #2156; PR #2155 merged the audit)  
 **Status:** MVP-relevant repository and decision reconciliation; not phase acceptance, production approval, or a claim that every one of the 73 architectures has been independently re-audited.
 
 ## 1. Executive disposition
@@ -146,7 +146,7 @@ Group TaskRecord, service/task catalogue and HandoffRecord exist. They are not e
 | External communication | Not operative for supplier/buyer exchange | AD-058-aligned shared gateway, exact authorization, outbox/inbox, sender/attachment evidence, idempotency and operational acceptance |
 
 ### Offer lifecycle source finding
-> **Decision update (25 December 2026):** OFR-03 is now resolved for pure domain semantics by `DEC-TIA-OFR-003_IMMUTABLE_SUPPLIER_OFFER_REVISION_SEMANTICS_2026-12-25.md`. PR #2156 adds an immutable OfferRevision/OfferRevisionChain domain and deterministic tests only. Important version distinction: Offer.version is the optimistic record version and may change for workflow/status updates; OfferRevision.revision_number is the independent supplier quote revision sequence. Existing OfferFactEvidenceLink.offer_version references the record version, not the supplier revision; a future persistent evidence contract must bind an immutable revision_id separately. The current Offer row still updates in place; no persistent revision ledger, same-UoW projection update, API, expiry enforcement or production behavior is included. Those remain W1/#521, DB2-L/#1358 and TIA Production/#455 gated.
+> **Decision update (25 December 2026):** OFR-03 is now resolved for pure domain semantics by `DEC-TIA-OFR-003_IMMUTABLE_SUPPLIER_OFFER_REVISION_SEMANTICS_2026-12-25.md`. PR #2156 merged the immutable OfferRevision/OfferRevisionChain domain and deterministic tests only. Important version distinction: Offer.version is the optimistic record version and may change for workflow/status updates; OfferRevision.revision_number is the independent supplier quote revision sequence. Existing OfferFactEvidenceLink.offer_version references the record version, not the supplier revision; a future persistent evidence contract must bind an immutable revision_id separately. The current Offer row still updates in place; no persistent revision ledger, same-UoW projection update, API, expiry enforcement or production behavior is included. Those remain W1/#521, DB2-L/#1358 and TIA Production/#455 gated.
 
 
 Current `Offer` has a version field and `valid_until`, and the repository exposes optimistic `save`; the PostgreSQL adapter updates the existing offer row/record payload. It does not provide an immutable per-revision history or a counter-offer/negotiation aggregate. RFQ drafts similarly cover draft/approval states, not dispatch/response. This is a concrete next TIA-domain package, but persistence/runtime activation must respect W1/DB2-L/TIA production gates.
@@ -200,6 +200,6 @@ It is **not** a claim that every source file, every test, every architecture AD-
 - `docs/architecture/AD-037_UNIFIED_ENTERPRISE_COLLABORATION_COMMUNICATION_DIGITAL_WORKPLACE.md` and the AD-058 scope in the architecture/department traceability records — internal vs external interaction boundary.
 - `src/tia/offers/models.py`, `src/tia/offers/postgres_repository.py`, `src/tia/outreach/models.py`, `src/tia/outreach/lifecycle.py` — current offer/RFQ state and persistence.
 - `src/group_operating_systems/tasks/`, `src/ai_group_platform/inbox.py`, `src/ai_group_platform/internal_notifications.py`, `src/group_operating_systems/mobile/telegram_gateway.py` — shared task/handoff and internal/Telegram interaction components.
-- Issues #510, #521, #417, #455, #1053, #1358 and #1529; PRs #1481, #1793, #2153 and #2154.
+- Issues #510, #521, #417, #455, #1053, #1358 and #1529; PRs #1481, #1793 (closed as superseded), #1825 (closed as superseded), #2153, #2154, #2155 and #2156.
 
 **Final disposition:** reconcile the stale authority/status records before expanding persistence or production-facing behavior. Do not restart architecture design, rebuild already implemented D03/TIA links, create duplicate Group engines, or bypass any accepted gate.

@@ -1,11 +1,11 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 4.16 — Cross-repository conflict reconciliation and operative TIA trade lifecycle checkpoint (2026-12-25)
+**Version:** 4.17 — Cross-repository reconciliation and immutable TIA offer revision checkpoint (2026-12-25)
 **Baseline date:** 2026-12-25  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
 **Current main HEAD at audit start:** `a4fef2382e372007a2491a7fcc714189bc783792` (2026-12-25; refresh live main before acting)
-**Latest application-code/test baseline:** `26d2e77b0464c9ca84067028122cb51cbe6d4064` (PR #2154 evidence-led buyer/seller match; no production runtime activation)
+**Latest application-code/test baseline:** `5bced0918bd775c848e28028e068aed2a0d54d71` (PR #2156 immutable supplier OfferRevision domain; no production runtime activation)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
 **TIA production controls:** [#455](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/455)
@@ -21,8 +21,10 @@ This section supersedes older checkpoint summaries below where their dates/basel
 ### Latest TIA delivery
 - PR #2153 merged: `docs/implementation/AI_GROUP_TIA_OPERATIVE_TRADE_LIFECYCLE_GAP_MATRIX_2026-12-25.md` — current Group/TIA capability ownership and gap matrix.
 - PR #2154 merged as `26d2e77b0464c9ca84067028122cb51cbe6d4064`: pure, immutable, non-persistent, non-binding buyer/seller potential-fit assessment and buyer-first/seller-first/balanced request direction.
-- DEC-TIA-OFR-003 resolves OFR-03 for pure domain semantics only; PR #2156 adds immutable OfferRevision/OfferRevisionChain and deterministic tests. No persistent revision ledger, API or write activation is included; W1/#521, DB2-L/#1358 and TIA Production/#455 remain gates.
-- Exact-head PR #2154 CI: TIA Operational Acceptance 320 passed / 1 warning; Final Enterprise Batch 1,082 passed / 0 failures / 0 errors / 16 skipped; Owner Dashboard Web Build and Playwright E2E, W1 D05 AST Census, TIA DB2-L AST Census and Project Activity Ledger succeeded. These are code/test results, not production acceptance.
+- PR #2155 merged the cross-repository conflict/MVP readiness audit and reconciled provider status, TIA/D07 ownership, AD-037/AD-058 communication boundaries and stale baseline documents.
+- PR #2156 merged as `5bced0918bd775c848e28028e068aed2a0d54d71`: pure immutable OfferRevision/OfferRevisionChain under DEC-TIA-OFR-003. Offer.version remains an optimistic record version, separate from supplier revision_number; no persistent revision ledger/API is included.
+- Exact-head PR #2156 CI: TIA Operational Acceptance 355 passed / 14 skipped / 1 warning; TIA PostgreSQL Persistence Conformance 797 passed / 1 warning; Final Enterprise Batch 1,082 passed / 0 failures / 0 errors / 16 skipped; W1 D05 AST Census, TIA DB2-L AST Census and Project Activity Ledger succeeded. These are code/test results, not production acceptance.
+- Exact-head PR #2154 CI is preserved in `TIA_SESSION_HANDOVER.md`; PR #2156's exact-head CI is the latest evidence above. These are code/test results, not production acceptance.
 - Existing ProductServiceIdentity, CounterpartyCapabilityAssertion, TIAIntakeSignal and commercial-context types are pure non-persistent domains. Their persistence, API, integrated acceptance and production use remain separate work.
 
 ### Current gates
@@ -44,11 +46,11 @@ This section supersedes older checkpoint summaries below where their dates/basel
 - Issue #1053 remains the umbrella for WP-1–WP-5. Its original “not implemented” findings are stale for pure domain models; persistent/API/integration gaps remain.
 - DEC-TIA-D07-LINKAGE-001 selects a conceptual explicit many-to-many `CONTRIBUTES_EVIDENCE_TO` association. No D07 link runtime or cross-scope access is implemented/authorized.
 - AD-037 is internal collaboration. External supplier/customer interaction must use the separately governed AD-058 boundary; Telegram is not a supplier messaging gateway.
-- TIA RFQ drafts/approval and manual offer intake exist. External dispatch/inbound mail, immutable offer revision history and negotiation lifecycle remain incomplete.
+- TIA RFQ drafts/approval and manual offer intake exist. The pure immutable OfferRevision chain is implemented, but persistent revision history, revision-aware evidence linkage, expiry evaluation, external dispatch/inbound mail and negotiation lifecycle remain incomplete.
 - TIA remains Trade Facilitator & Commercial Intelligence, not Principal Trading. D05 owns legal rights/contracts; D06 owns financial actuals/remuneration interpretation; D07 owns canonical Group opportunity identity/lifecycle.
 
 ### Current continuation
-Use `docs/implementation/AI_GROUP_TIA_CROSS_REPOSITORY_CONFLICT_AND_MVP_READINESS_AUDIT_2026-12-25.md`, `docs/implementation/TIA_SESSION_HANDOVER.md` and the operative lifecycle matrix as the current TIA continuation set. Reconcile stale status records before extending persistence/runtime. Continue safe non-production OfferRevision/negotiation design and tests in parallel with W1/DB2-L closure; do not enable production writes, live retrieval, external messaging or deployment before their gates.
+Use `docs/implementation/AI_GROUP_TIA_CROSS_REPOSITORY_CONFLICT_AND_MVP_READINESS_AUDIT_2026-12-25.md`, `docs/implementation/TIA_SESSION_HANDOVER.md` and the operative lifecycle matrix as the current TIA continuation set. The cross-repository status reconciliation is complete. Continue safe non-production NegotiationProposal/NegotiationEvent design and match-to-candidate/RFQ composition in parallel with W1/DB2-L closure. Persistent offer history, D07 association, external messaging and production writes remain gated; do not enable live retrieval or deployment before their approvals.
 
 ---
 

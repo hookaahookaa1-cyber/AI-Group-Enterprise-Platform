@@ -219,6 +219,19 @@ class CommercialAnalysisServiceTests(unittest.TestCase):
                 analyzed_at="2026-11-27T12:30:00Z",
             )
 
+    def test_offer_validity_changes_the_landed_cost_input_fingerprint(self):
+        original = scenario(self.first, (
+            CostComponent("freight", Decimal("100"), "USD", Decimal("1")),
+            CostComponent("insurance", Decimal("20"), "USD", Decimal("1")),
+        ))
+        before = self.service._calculation_fingerprints((original,), ())[0]
+        updated_offer = replace(
+            self.first, valid_until="2026-12-31T00:00:00Z", version=self.first.version + 1,
+        )
+        updated_scenario = replace(original, offer=updated_offer)
+        after = self.service._calculation_fingerprints((updated_scenario,), ())[0]
+        self.assertNotEqual(before, after)
+
     def test_calculator_contract_is_versioned_and_dispatch_reuses_only_unchanged_modules(self):
         original = scenario(self.first, (
             CostComponent("freight", Decimal("100"), "USD", Decimal("1")),

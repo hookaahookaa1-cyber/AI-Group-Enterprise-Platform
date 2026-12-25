@@ -22015,3 +22015,14 @@
 - `8bb7ff9a03d3` fix(tia): type offer versions and mapping link timestamps
 
 <!-- activity-event:push:8bb7ff9a03d3654b7d88a4e109fd46327ac5f619 -->
+
+## 2026-12-25T06:42:04.489Z — PR #2107 synchronize: feat(tia): add interactive evidence mapping and history readback
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 8bb7ff9a03d3654b7d88a4e109fd46327ac5f619
+- Base: main
+- Merged: false
+- Merge commit: d73904dc8e723d095cc14055b78dace91fa3b4fd
+
+<!-- activity-event:pull_request:synchronize:6043035942:8bb7ff9a03d3654b7d88a4e109fd46327ac5f619 -->

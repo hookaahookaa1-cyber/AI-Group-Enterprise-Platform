@@ -1184,6 +1184,141 @@ class TIAApplication:
             ))
         return tuple(bound)
 
+    def _prepare_d03_receipt_bindings(
+        self,
+        context: TrustedRequestContext,
+        scenarios: tuple[LandedCostScenario, ...],
+        provenance: tuple[AnalysisInputProvenance, ...],
+    ):
+        """Resolve D03 receipts only through the injected trusted read service."""
+        if self.d03_receipt_binding_reader is None:
+            return (), provenance, ()
+        source_stated = tuple(
+            item for item in provenance
+            if item.value_state is AnalysisInputValueState.SOURCE_STATED
+        )
+        if not source_stated:
+            return (), provenance, ()
+        scenario_by_offer = {item.offer.offer_id: item for item in scenarios}
+        evidence_ids_by_request = {}
+        requests_by_id = {}
+        for item in source_stated:
+            scenario = scenario_by_offer.get(item.offer_id)
+            if scenario is None or scenario.offer.scope != item.scope:
+                raise ValueError("D03 receipt preparation requires an exact analyzed Offer")
+            request = self.trade_requests.get_for_business(
+                scenario.offer.request_id,
+                business_id=item.scope.business_id,
+            )
+            if request.scope != item.scope:
+                raise ValueError("D03 receipt preparation request must match the exact Offer Business scope")
+            requests_by_id[request.request_id] = request
+            evidence_ids_by_request.setdefault(request.request_id, set()).update(
+                item.source_evidence_ids,
+            )
+
+        binding_pairs = []
+        binding_by_request_evidence = {}
+        for request_id, evidence_ids in sorted(evidence_ids_by_request.items()):
+            request = requests_by_id[request_id]
+            evidence_items = tuple(
+                self.evidence.get_evidence(evidence_id, business_id=request.scope.business_id)
+                for evidence_id in sorted(evidence_ids)
+            )
+            if any(item.scope != request.scope for item in evidence_items):
+                raise ValueError("D03 receipt preparation evidence must match the exact request Business scope")
+            bindings = self.d03_receipt_binding_reader.prepare(
+                context,
+                request=request,
+                tia_evidence=evidence_items,
+                correlation_id=f"tia-analysis:{uuid4().hex}",
+            )
+            for binding in bindings:
+                key = (request_id, binding.tia_evidence_id)
+                if key in binding_by_request_evidence:
+                    raise TIAResearchIntegrationError(
+                        "D03 returned more than one binding for the exact request and TIA evidence identity"
+                    )
+                binding_by_request_evidence[key] = binding
+                binding_pairs.append((request_id, binding))
+
+        if binding_pairs and self.d03_receipt_bindings is None:
+            raise RuntimeError("Trusted D03 receipt bindings require the append-only PostgreSQL repository")
+
+        bound = []
+        for item in provenance:
+            if item.value_state is not AnalysisInputValueState.SOURCE_STATED:
+                bound.append(item)
+                continue
+            scenario = scenario_by_offer[item.offer_id]
+            refs = tuple(
+                binding_by_request_evidence[(scenario.offer.request_id, evidence_id)].binding_id
+                for evidence_id in item.source_evidence_ids
+                if (scenario.offer.request_id, evidence_id) in binding_by_request_evidence
+            )
+            bound.append(replace(item, d03_receipt_binding_refs=refs))
+        return (
+            tuple(binding_pairs),
+            tuple(bound),
+            tuple(requests_by_id.values()) if binding_pairs else (),
+        )
+
+    def _persist_d03_receipt_bindings(self, binding_pairs) -> None:
+        if not binding_pairs:
+            return
+        if self.d03_receipt_bindings is None:
+            raise RuntimeError("D03 receipt binding repository is not configured")
+        for _, binding in binding_pairs:
+            try:
+                self.d03_receipt_bindings.add(binding)
+            except TIAEvidenceD03ReceiptBindingAlreadyExists:
+                existing = tuple(
+                    item for item in self.d03_receipt_bindings.list_for_tia_evidence(
+                        binding.tia_evidence_id,
+                        business_id=binding.scope.business_id,
+                    )
+                    if item.binding_id == binding.binding_id
+                )
+                if existing != (binding,):
+                    raise TIAResearchIntegrationError(
+                        "Existing D03 receipt binding identity conflicts with the exact read-back snapshot"
+                    )
+
+    def _assert_d03_binding_request_snapshots(self, request_snapshots, binding_pairs) -> None:
+        if not binding_pairs:
+            return
+        if self.research_project_links is None:
+            raise TIAResearchIntegrationError("Exact TIA-to-D03 project-link repository is required")
+        bindings_by_request = {}
+        for request_id, binding in binding_pairs:
+            bindings_by_request.setdefault(request_id, []).append(binding)
+        for snapshot in request_snapshots:
+            current = self.trade_requests.get_for_business(
+                snapshot.request_id, business_id=snapshot.scope.business_id,
+            )
+            if current.version != snapshot.version or current.scope != snapshot.scope:
+                raise TIAResearchIntegrationError(
+                    "TIA request version or Business scope changed during D03 receipt acquisition"
+                )
+            link = self.research_project_links.get_for_request(
+                request_id=snapshot.request_id,
+                request_version=snapshot.version,
+                scope=snapshot.scope,
+            )
+            if link is None:
+                raise TIAResearchIntegrationError(
+                    "Exact immutable TIA-to-D03 project link changed during receipt acquisition"
+                )
+            for binding in bindings_by_request.get(snapshot.request_id, ()):
+                if (
+                    binding.d03_project_id != link.project_id
+                    or binding.d03_project_version != link.project_version
+                    or binding.scope != link.scope
+                ):
+                    raise TIAResearchIntegrationError(
+                        "D03 receipt binding does not match the exact immutable TIA project link"
+                    )
+
     def _validate_source_stated_analysis_inputs(
         self, record: CommercialAnalysisRecord,
     ) -> None:

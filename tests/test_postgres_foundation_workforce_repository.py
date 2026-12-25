@@ -2453,8 +2453,7 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
             for item in verified_offer_mappings
         ))
         assert_connection_idle("after exact offer evidence coverage validation")
-        combined = tia.analyze_offers_and_assess_as(
-            context,
+        analysis_kwargs = dict(
             scenarios=(LandedCostScenario(
                 offer=offer,
                 base_currency="USD",
@@ -2543,6 +2542,30 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
                 ),
             ),
         )
+        original_append_audit = foundation.repository.append_audit
+
+        def reject_analysis_audit(event):
+            if event.action == "tia.analysis.run":
+                raise RuntimeError("injected Foundation audit append failure")
+            return original_append_audit(event)
+
+        foundation.repository.append_audit = reject_analysis_audit
+        with self.assertRaisesRegex(RuntimeError, "injected Foundation audit append failure"):
+            tia.analyze_offers_and_assess_as(context, **analysis_kwargs)
+        foundation.repository.append_audit = original_append_audit
+        assert_connection_idle("after injected Foundation audit append failure")
+        with self.repository.transaction():
+            rolled_back_bindings = composition.repositories["d03_receipt_bindings"].list_for_tia_evidence(
+                freight_evidence.evidence_id, business_id=scope.business_id,
+            )
+            rolled_back_analyses = composition.repositories["commercial_analyses"].list_for_request(
+                request.request_id, business_id=scope.business_id,
+            )
+        self.assertEqual((), rolled_back_bindings)
+        self.assertEqual((), rolled_back_analyses)
+        assert_connection_idle("after verifying binding and analysis rollback")
+
+        combined = tia.analyze_offers_and_assess_as(context, **analysis_kwargs)
         analysis = combined.analysis
         self.assertTrue(analysis.results)
         self.assertEqual((offer.offer_id,), analysis.ranked_offer_ids)

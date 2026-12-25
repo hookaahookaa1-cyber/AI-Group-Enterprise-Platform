@@ -4,7 +4,7 @@ import json
 from group_foundation.models import Scope
 from tia.requests.models import OperationalModule
 from .operational import (
-    OperationalAnalysisResult, OperationalAnalysisStatus, OperationalCalculationStatus, OperationalInput,
+    OperationalAnalysisResult, OperationalAnalysisStatus, OperationalCalculationStatus, CalculationFreshnessStatus, OperationalInput,
     OperationalInputOrigin, OperationalInputVerificationState,
 )
 from .operational_records import OperationalAssessmentRecord
@@ -53,6 +53,10 @@ def dump_operational_assessment(item: OperationalAssessmentRecord) -> str:
                 "calculator_version": value.calculator_version,
                 "calculation_input_fingerprint": value.calculation_input_fingerprint,
                 "dependency_calculation_refs": list(value.dependency_calculation_refs),
+                "calculation_freshness_status": value.calculation_freshness_status.value,
+                "freshness_checked_at": value.freshness_checked_at,
+                "calculation_stale_inputs": list(value.calculation_stale_inputs),
+                "calculation_unknown_inputs": list(value.calculation_unknown_inputs),
             }
             for value in item.results
         ],
@@ -105,6 +109,12 @@ def load_operational_assessment(raw: str) -> OperationalAssessmentRecord:
                 calculator_version=value.get("calculator_version"),
                 calculation_input_fingerprint=value.get("calculation_input_fingerprint"),
                 dependency_calculation_refs=tuple(value.get("dependency_calculation_refs", ())),
+                calculation_freshness_status=CalculationFreshnessStatus(value.get(
+                    "calculation_freshness_status", CalculationFreshnessStatus.NOT_ASSESSED.value,
+                )),
+                freshness_checked_at=value.get("freshness_checked_at"),
+                calculation_stale_inputs=tuple(value.get("calculation_stale_inputs", ())),
+                calculation_unknown_inputs=tuple(value.get("calculation_unknown_inputs", ())),
             )
             for value in data["results"]
         ),

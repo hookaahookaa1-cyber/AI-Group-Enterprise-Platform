@@ -1208,6 +1208,8 @@ class TIAApplication:
         scope = scenarios[0].offer.scope
         if any(item.offer.scope != scope for item in scenarios):
             raise ValueError("All analyzed offers must share the exact Business scope")
+        if not isinstance(input_provenance, tuple):
+            raise TypeError("input_provenance must be a tuple of AnalysisInputProvenance values")
         actor = self._authorize(context, "tia.analysis.run", scope)
         source_stated_requested = any(
             getattr(item, "value_state", None) is AnalysisInputValueState.SOURCE_STATED
@@ -1274,6 +1276,8 @@ class TIAApplication:
         # Complete standalone Foundation authorization before opening the
         # shared business transaction. The request read itself then participates
         # in the same UoW as the commercial and operational writes.
+        if not isinstance(input_provenance, tuple):
+            raise TypeError("input_provenance must be a tuple of AnalysisInputProvenance values")
         actor = self._authorize(context, "tia.analysis.run", scope)
         source_stated_requested = any(
             getattr(item, "value_state", None) is AnalysisInputValueState.SOURCE_STATED

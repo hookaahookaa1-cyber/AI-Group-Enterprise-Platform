@@ -20443,3 +20443,11 @@
 - `da13fd5189e5` feat(tia): disclose calculation freshness in reports
 
 <!-- activity-event:push:da13fd5189e50920b4057187d3c3e9e4a8a61b34 -->
+
+## 2026-12-25T05:06:51.697Z — Push to refs/heads/tia/calculation-freshness-validity: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `8f88fa89d25f` test(tia): cover calculation expiry boundaries
+
+<!-- activity-event:push:8f88fa89d25f598c58787ff89ada47e89b552464 -->

@@ -80,6 +80,37 @@ TIA_D03_RECEIPT_BINDING_POSTGRES_MIGRATIONS = (
                   AND is_nullable='YES'""",
         ),
     ),
+    SchemaMigration(
+        version=3,
+        name="add_exact_tia_request_and_project_link_identity_to_d03_bindings",
+        statements=(
+            "ALTER TABLE tia_d03_receipt_bindings ADD COLUMN tia_request_id TEXT",
+            "ALTER TABLE tia_d03_receipt_bindings ADD COLUMN tia_request_version INTEGER CHECK (tia_request_version IS NULL OR tia_request_version > 0)",
+            "ALTER TABLE tia_d03_receipt_bindings ADD COLUMN tia_project_link_id TEXT",
+            """ALTER TABLE tia_d03_receipt_bindings
+               ADD CONSTRAINT ck_tia_d03_binding_request_link_identity
+               CHECK (
+                   (tia_request_id IS NULL AND tia_request_version IS NULL AND tia_project_link_id IS NULL)
+                   OR
+                   (tia_request_id IS NOT NULL AND tia_request_version IS NOT NULL AND tia_project_link_id IS NOT NULL)
+               )""",
+        ),
+        verification_queries=(
+            """SELECT COUNT(*) = 3
+                 FROM information_schema.columns
+                WHERE table_schema=current_schema()
+                  AND table_name='tia_d03_receipt_bindings'
+                  AND (
+                    (column_name='tia_request_id' AND data_type='text' AND is_nullable='YES')
+                    OR (column_name='tia_request_version' AND data_type='integer' AND is_nullable='YES')
+                    OR (column_name='tia_project_link_id' AND data_type='text' AND is_nullable='YES')
+                  )""",
+            """SELECT COUNT(*) = 1
+                 FROM pg_constraint
+                WHERE connamespace = current_schema()::regnamespace
+                  AND conname = 'ck_tia_d03_binding_request_link_identity'""",
+        ),
+    ),
 )
 
 
@@ -103,8 +134,9 @@ class PostgreSQLTIAEvidenceD03ReceiptBindingRepository:
                 """INSERT INTO tia_d03_receipt_bindings
                    (binding_id, group_id, company_id, business_id, tia_evidence_id,
                     d03_evidence_id, d03_evidence_version, d03_source_record_version,
-                    verified_at, record_json, d03_project_version)
-                   VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                    verified_at, record_json, d03_project_version,
+                    tia_request_id, tia_request_version, tia_project_link_id)
+                   VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
                    ON CONFLICT DO NOTHING RETURNING binding_id""",
                 (
                     item.binding_id, item.scope.group_id, item.scope.company_id,
@@ -113,6 +145,9 @@ class PostgreSQLTIAEvidenceD03ReceiptBindingRepository:
                     item.verified_at.isoformat(),
                     dump_tia_evidence_d03_receipt_binding(item),
                     item.d03_project_version,
+                    item.tia_request_id,
+                    item.tia_request_version,
+                    item.tia_project_link_id,
                 ),
             )
             inserted = cur.fetchone()

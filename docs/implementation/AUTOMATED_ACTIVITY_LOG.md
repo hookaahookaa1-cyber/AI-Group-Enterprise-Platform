@@ -25921,3 +25921,11 @@
 - `41984f75adc3` feat(d03): bind model transfer authorization to exact project version
 
 <!-- activity-event:push:41984f75adc3e438b2c5de579140afa5746a3295 -->
+
+## 2026-12-25T14:08:35.011Z — Push to refs/heads/d03-exact-evidence-transfer-authorization: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `6701e2c56abd` fix(d03): recheck exact active project version before evidence byte read
+
+<!-- activity-event:push:6701e2c56abd5ff87790988af1ef2cad2d3d9981 -->

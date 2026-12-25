@@ -25953,3 +25953,11 @@
 - `7f5c764e6410` test(d03): bind model transfer decision to exact research project version
 
 <!-- activity-event:push:7f5c764e6410ef59f37ce289e2ef00c983faad1b -->
+
+## 2026-12-25T14:09:25.843Z — Push to refs/heads/d03-exact-evidence-transfer-authorization: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `0571dde77cf1` test(tia): include exact D03 project version in transfer decision
+
+<!-- activity-event:push:0571dde77cf1e616bc0e4e669d8de2693d138027 -->

@@ -2385,6 +2385,13 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
         )
         self.assertIn("shipping_feasibility: ready_for_analyst", operational_section.body)
         self.assertIn("SRC-QUANTITY", operational_section.body)
+        calculation_section = next(
+            section for section in report.sections
+            if section.heading == "7C. Persisted Landed Cost & Profitability Outputs"
+        )
+        self.assertIn(analysis.analysis_id, calculation_section.body)
+        self.assertIn("440 USD/tonne", calculation_section.body)
+        self.assertIn("1160 USD/tonne", calculation_section.body)
         assert_connection_idle("after report read-back")
 
         actions = {

@@ -20833,3 +20833,14 @@
 - `d00e71f65411` test(tia): compose authenticated PostgreSQL offer evidence provenance
 
 <!-- activity-event:push:d00e71f654112575ccf7859528f97780500626c0 -->
+
+## 2026-12-25T05:22:50.271Z — PR #2103 opened: feat(tia): persist and authorize offer fact evidence provenance
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: d00e71f654112575ccf7859528f97780500626c0
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6042046534:d00e71f654112575ccf7859528f97780500626c0 -->

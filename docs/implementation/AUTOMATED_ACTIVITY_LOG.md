@@ -20964,3 +20964,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:51731541884:1:failure -->
+
+## 2026-12-25T05:25:20.084Z — Push to refs/heads/tia/persisted-offer-evidence-provenance: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `aa456b1a1dbf` fix(tia): version RLS enablement for new provenance table
+
+<!-- activity-event:push:aa456b1a1dbfdba189a2e7b38a8ae2f46e4d618e -->

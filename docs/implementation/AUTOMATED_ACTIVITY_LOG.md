@@ -21062,3 +21062,14 @@
 - `5753e048903c` fix(tia): bind offer field locator to exact evidence source
 
 <!-- activity-event:push:5753e048903c134ced317bdabb8840035c9f4b11 -->
+
+## 2026-12-25T05:25:57.979Z — PR #2103 synchronize: feat(tia): persist and authorize offer fact evidence provenance
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 5753e048903c134ced317bdabb8840035c9f4b11
+- Base: main
+- Merged: false
+- Merge commit: 981c67e68a7a0635a33d6ed1561389dd858d3f53
+
+<!-- activity-event:pull_request:synchronize:6042046534:5753e048903c134ced317bdabb8840035c9f4b11 -->

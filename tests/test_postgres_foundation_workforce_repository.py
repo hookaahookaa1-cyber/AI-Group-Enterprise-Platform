@@ -2860,12 +2860,32 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
             revised_results[OperationalModule.SHIPPING_FEASIBILITY],
         )
         self.assertEqual(
-            prior_results[OperationalModule.LANDED_COST],
-            revised_results[OperationalModule.LANDED_COST],
+            prior_results[OperationalModule.LANDED_COST].status,
+            revised_results[OperationalModule.LANDED_COST].status,
+        )
+        self.assertEqual(
+            prior_results[OperationalModule.LANDED_COST].required_inputs,
+            revised_results[OperationalModule.LANDED_COST].required_inputs,
+        )
+        self.assertEqual(
+            prior_results[OperationalModule.LANDED_COST].missing_inputs,
+            revised_results[OperationalModule.LANDED_COST].missing_inputs,
+        )
+        self.assertNotEqual(
+            prior_results[OperationalModule.LANDED_COST].calculation_ref,
+            revised_results[OperationalModule.LANDED_COST].calculation_ref,
         )
         self.assertNotEqual(
             prior_results[OperationalModule.PROFITABILITY],
             revised_results[OperationalModule.PROFITABILITY],
+        )
+        self.assertEqual(
+            revised_analysis.analysis_id,
+            revised_results[OperationalModule.LANDED_COST].calculation_ref,
+        )
+        self.assertEqual(
+            revised_analysis.landed_cost_input_fingerprint,
+            revised_results[OperationalModule.LANDED_COST].calculation_input_fingerprint,
         )
         self.assertEqual(
             revised_analysis.analysis_id,

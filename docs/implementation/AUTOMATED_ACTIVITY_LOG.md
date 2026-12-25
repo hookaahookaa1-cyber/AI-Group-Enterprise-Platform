@@ -27355,3 +27355,11 @@
 - `ba2cce47ca9e` refactor(tia): type buyer product match inputs
 
 <!-- activity-event:push:ba2cce47ca9e7a4343289c9682dcaec0beb6e1e7 -->
+
+## 2026-12-25T20:13:19.689Z — Push to refs/heads/feat/tia-evidence-led-trade-matching-v1: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `8678cabe2c4f` test(tia): align buyer evidence with export product
+
+<!-- activity-event:push:8678cabe2c4ffb6d079101aa420054fbcfcee1fa -->

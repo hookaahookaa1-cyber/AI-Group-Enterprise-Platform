@@ -197,6 +197,7 @@ class AnalysisInputProvenance:
     base_currency: str | None = None
     source_reference: str | None = None
     source_evidence_ids: tuple[str, ...] = ()
+    source_mapping_refs: tuple[str, ...] = ()
     source_observed_at: str | None = None
     collected_at: str | None = None
     valid_until: str | None = None
@@ -215,6 +216,7 @@ class AnalysisInputProvenance:
         for name in ("value_text", "unit", "currency", "base_currency", "source_reference", "provider", "assumption_rationale"):
             _optional_text(getattr(self, name), name)
         _refs(self.source_evidence_ids, "source_evidence_ids")
+        _refs(self.source_mapping_refs, "source_mapping_refs")
         for name in ("source_observed_at", "collected_at", "valid_until"):
             value = getattr(self, name)
             if value is not None:

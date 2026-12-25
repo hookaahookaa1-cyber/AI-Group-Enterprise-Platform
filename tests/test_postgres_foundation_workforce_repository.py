@@ -35,7 +35,11 @@ from group_operating_systems.research.models import (
     ResearchSource, ResearchSourceType, ResearchTrustTier, ResearchStatus,
     ResearchProject, ResearchEvidence, ResearchEvidenceStatus,
 )
-from group_operating_systems.research.repository import SQLiteResearchRepository
+from group_operating_systems.research.postgres_repository import (
+    PostgreSQLResearchRepository,
+    apply_research_postgres_migrations,
+    verify_research_postgres_migrations,
+)
 from group_operating_systems.research.service import ResearchIntelligenceApplicationService
 from group_foundation.models import (
     ApprovalAuthorityRule, Assignment, AssignmentStatus, Business, Company,
@@ -1864,9 +1868,30 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
         )
         self.connection.commit()
 
-        d03_connection = sqlite3.connect(":memory:")
-        self.addCleanup(d03_connection.close)
-        d03_repository = SQLiteResearchRepository(d03_connection)
+        # D03's canonical research records live on a separate disposable
+        # PostgreSQL connection/schema. They are deliberately outside the
+        # shared TIA/Foundation transaction and have independent lifecycle.
+        d03_schema = "tia_d03_receipt_binding_" + uuid4().hex
+        d03_connection = psycopg.connect(DSN)
+        d03_connection.execute(f'CREATE SCHEMA "{d03_schema}"')
+        d03_connection.execute(f'SET search_path TO "{d03_schema}"')
+        d03_connection.commit()
+
+        def cleanup_d03_postgres():
+            try:
+                d03_connection.rollback()
+            finally:
+                d03_connection.close()
+                with psycopg.connect(DSN) as admin:
+                    admin.execute(f'DROP SCHEMA IF EXISTS "{d03_schema}" CASCADE')
+
+        self.addCleanup(cleanup_d03_postgres)
+        d03_migrations = apply_research_postgres_migrations(d03_connection)
+        self.assertEqual(1, d03_migrations.current_version)
+        self.assertEqual((1,), d03_migrations.applied_versions)
+        self.assertEqual(1, verify_research_postgres_migrations(d03_connection).current_version)
+        d03_repository = PostgreSQLResearchRepository(d03_connection)
+        self.assertIsNot(d03_connection, self.connection)
         d03_expected_scope = scope
         d03_audit_events = []
 

@@ -11,6 +11,7 @@ from datetime import datetime, timezone
 from enum import StrEnum
 
 from group_foundation.models import Scope
+from .models import ResearchEvidenceObjectReadReceipt
 from .model_processing_policy import (
     MODEL_PROCESSING_PURPOSE,
     ModelProcessingSourceAuthorization,
@@ -191,4 +192,57 @@ class ModelProcessingTransferAttestationVerifier:
             destination_class=authorization.destination_class,
             policy_receipt=policy_receipt,
             now=now,
+        )
+
+
+    @staticmethod
+    def verify_read_receipt(
+        attestation: ModelProcessingTransferAttestation,
+        receipt: ResearchEvidenceObjectReadReceipt,
+        *,
+        now: str,
+    ) -> bool:
+        """Bind one exact D03 byte-read receipt to its immutable transfer snapshot."""
+        if (
+            not isinstance(attestation, ModelProcessingTransferAttestation)
+            or not isinstance(receipt, ResearchEvidenceObjectReadReceipt)
+            or attestation.status is not TransferAttestationStatus.RECORDED
+            or attestation.disposition is not ProviderTransferDisposition.ALLOW
+        ):
+            return False
+        try:
+            issued_at = datetime.fromisoformat(attestation.issued_at.replace("Z", "+00:00"))
+            expires_at = datetime.fromisoformat(attestation.expires_at.replace("Z", "+00:00"))
+            verified_at = datetime.fromisoformat(receipt.verified_at.replace("Z", "+00:00"))
+            current_time = datetime.fromisoformat(now.replace("Z", "+00:00"))
+        except (AttributeError, TypeError, ValueError):
+            return False
+        if any(
+            value.tzinfo is None or value.utcoffset() != timezone.utc.utcoffset(value)
+            for value in (issued_at, expires_at, verified_at, current_time)
+        ):
+            return False
+        if not (issued_at <= verified_at <= expires_at and verified_at <= current_time):
+            return False
+        try:
+            evidence_index = attestation.evidence_ids.index(receipt.evidence_id)
+        except ValueError:
+            return False
+        expected_hash = attestation.evidence_content_hashes[evidence_index].removeprefix("sha256:")
+        actual_hash = receipt.content_hash.removeprefix("sha256:")
+        return (
+            receipt.evidence_version == attestation.evidence_versions[evidence_index]
+            and receipt.source_id == attestation.source_id
+            and receipt.source_record_version == attestation.source_version
+            and receipt.project_id == attestation.project_id
+            and receipt.scope == attestation.scope
+            and actual_hash == expected_hash
+            and receipt.transfer_authorization_ref == attestation.authorization_ref
+            and receipt.policy_verification_ref == attestation.policy_verification_ref
+            and receipt.purpose == attestation.purpose == MODEL_PROCESSING_PURPOSE
+            and receipt.destination_class == attestation.destination_class
+            and bool(receipt.document_ref.strip())
+            and bool(receipt.verifier_id.strip())
+            and bool(receipt.verification_ref.strip())
+            and receipt.size_bytes > 0
         )

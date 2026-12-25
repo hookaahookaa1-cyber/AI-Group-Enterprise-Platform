@@ -21953,3 +21953,11 @@
 - `dc2869fc5e97` feat(tia): add interactive evidence mapping and review panel
 
 <!-- activity-event:push:dc2869fc5e97b9e835d485bc4947e4bfc803ba8c -->
+
+## 2026-12-25T05:50:24.750Z — Push to refs/heads/tia/interactive-evidence-mapping-ui: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `13243c48ca82` fix(tia): type dynamic Offer fact mapping selector
+
+<!-- activity-event:push:13243c48ca826833378dd878c5fe476e226f9a5f -->

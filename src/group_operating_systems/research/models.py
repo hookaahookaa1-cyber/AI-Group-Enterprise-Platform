@@ -547,6 +547,7 @@ class ModelProcessingTransferApproval:
         if (
             not policy_evidence_refs or len(policy_evidence_refs) > 10
             or any(not _bounded_research_text(item, 256) for item in policy_evidence_refs)
+            or len(set(policy_evidence_refs)) != len(policy_evidence_refs)
         ):
             raise ValueError("Approval requires verified policy evidence references")
         if not _valid_utc_timestamp(self.approved_at) or not _valid_utc_timestamp(self.expires_at):

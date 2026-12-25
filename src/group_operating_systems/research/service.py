@@ -15,6 +15,7 @@ from .models import (
     ResearchSource,ResearchProject,ResearchEvidence,ResearchFinding,ResearchReport,
     ResearchStatus,ResearchEvidenceStatus,ResearchFindingStatus,ResearchTrustTier,
     ResearchReadOutcome,ResearchReadPage,ResearchEvidenceObjectReadReceipt,
+    ModelProcessingTransferApproval,ModelProcessingTransferApprovalRevocation,
 )
 from .repository import ResearchRepository,ResearchRecordNotFound
 from .retrieval_policy import (
@@ -24,6 +25,7 @@ from .retrieval_policy import (
 from .model_processing_policy import (
     MODEL_PROCESSING_PURPOSE,
     ModelProcessingSourceAuthorization,
+    ModelProcessingTransferApprovalError,
     UNPAID_EXTERNAL_MODEL_DESTINATION,
 )
 from group_operating_systems.jurisdiction import ActivityJurisdictionContext, JurisdictionContextError, validate_context_transition
@@ -44,7 +46,9 @@ class ResearchIntelligenceApplicationService:
                  clock:Callable[[],str],read_cursor_signer=None,coverage_audit_sink=None,
                  retrieval_grant_permission_refs:dict[str,str]|None=None,
                  model_processing_transfer_permission_ref:str|None=None,
-                 model_processing_source_authorizer=None):
+                 model_processing_source_authorizer=None,
+                 model_processing_transfer_approval_permission_ref:str|None=None,
+                 model_processing_transfer_revocation_permission_ref:str|None=None):
         required={"source.create","source.review","source.approve","project.create","project.activate",
             "evidence.capture","evidence.verify","finding.create","finding.review",
             "report.create","report.review","report.approve","research.read"}
@@ -62,11 +66,21 @@ class ResearchIntelligenceApplicationService:
         self.coverage_audit_sink=coverage_audit_sink
         self.model_processing_transfer_permission_ref = model_processing_transfer_permission_ref
         self.model_processing_source_authorizer = model_processing_source_authorizer
+        self.model_processing_transfer_approval_permission_ref = model_processing_transfer_approval_permission_ref
+        self.model_processing_transfer_revocation_permission_ref = model_processing_transfer_revocation_permission_ref
         if model_processing_transfer_permission_ref is not None and (
             not isinstance(model_processing_transfer_permission_ref, str)
             or not model_processing_transfer_permission_ref.strip()
         ):
             raise ValueError("Model-processing transfer permission reference must be non-empty")
+        for reference in (
+            model_processing_transfer_approval_permission_ref,
+            model_processing_transfer_revocation_permission_ref,
+        ):
+            if reference is not None and (
+                not isinstance(reference, str) or not reference.strip()
+            ):
+                raise ValueError("Model-processing approval/revocation permission references must be non-empty")
         if retrieval_grant_permission_refs is not None:
             if (not isinstance(retrieval_grant_permission_refs, dict)
                 or set(retrieval_grant_permission_refs) != {"create", "read", "revoke"}
@@ -100,6 +114,8 @@ class ResearchIntelligenceApplicationService:
         elif record_type=="evidence": record_id=record.evidence_id
         elif record_type=="finding": record_id=record.finding_id
         elif record_type=="report": record_id=record.report_id
+        elif record_type=="model_processing_transfer_approval": record_id=record.approval_id
+        elif record_type=="model_processing_transfer_revocation": record_id=record.revocation_id
         else: raise ValueError("Unknown research record type")
         status=record.status.value
         self.audit_sink.record_research_event(principal_id=trusted.principal.principal_id,
@@ -153,6 +169,145 @@ class ResearchIntelligenceApplicationService:
             )
         return receipt
 
+
+    @staticmethod
+    def _model_processing_utc(value):
+        try:
+            parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+        except (TypeError, ValueError, AttributeError) as exc:
+            raise ResearchServiceError("Model-processing approval timestamp is invalid") from exc
+        if parsed.tzinfo is None or parsed.utcoffset() != timezone.utc.utcoffset(parsed):
+            raise ResearchServiceError("Model-processing approval timestamps must be UTC")
+        return parsed.astimezone(timezone.utc)
+
+    def record_model_processing_transfer_approval(
+        self, context, approval: ModelProcessingTransferApproval, *, correlation_id,
+    ):
+        """Persist an Owner-verified approval for one exact D03 transfer snapshot."""
+        trusted = self._trusted(context)
+        if not isinstance(approval, ModelProcessingTransferApproval):
+            raise ResearchServiceError("Typed D03 model-processing transfer approval is required")
+        permission_ref = self.model_processing_transfer_approval_permission_ref
+        if not permission_ref:
+            raise ResearchServiceError("D03 model-processing approval recording is not configured")
+        self._validate_read_scope(approval.scope)
+        self.authorizer.require_scope(
+            trusted.principal.employee_id, permission_ref, approval.scope,
+        )
+        if approval.approved_by != trusted.principal.employee_id:
+            raise ResearchServiceError("Transfer approval reviewer must match the authenticated actor")
+        if not self.approval_verifier.verify_approved_request(
+            approval.approval_ref, task_id=approval.approval_id, scope=approval.scope,
+        ):
+            raise ResearchServiceError("Owner approval evidence is not verified for transfer approval")
+        if not self.qualified_reviewer.is_qualified_reviewer(
+            approval.approved_by, review_type="model_processing_transfer", scope=approval.scope,
+        ):
+            raise ResearchServiceError("Qualified model-processing transfer reviewer is not verified")
+        try:
+            source = self.repository.get("source", approval.source_id)
+            project = self.repository.get("project", approval.project_id)
+        except ResearchRecordNotFound as exc:
+            raise ResearchServiceError("Exact approved source/project for transfer approval was not found") from exc
+        if (
+            source.status is not ResearchStatus.APPROVED
+            or source.version != approval.source_version or source.scope != approval.scope
+            or project.status is not ResearchStatus.ACTIVE
+            or project.version != approval.project_version or project.scope != approval.scope
+            or source.source_id not in project.source_ids
+        ):
+            raise ResearchServiceError("Transfer approval must bind the exact current approved source and active project")
+        for evidence_id, evidence_version, content_hash in zip(
+            approval.evidence_ids, approval.evidence_versions, approval.evidence_content_hashes,
+        ):
+            try:
+                evidence = self.repository.get("evidence", evidence_id)
+            except ResearchRecordNotFound as exc:
+                raise ResearchServiceError("Transfer approval evidence was not found") from exc
+            if (
+                evidence.version != evidence_version or evidence.content_hash != content_hash
+                or evidence.project_id != approval.project_id
+                or evidence.source_id != approval.source_id
+                or evidence.scope != approval.scope
+                or evidence.status is not ResearchEvidenceStatus.VERIFIED
+            ):
+                raise ResearchServiceError("Transfer approval evidence is not the exact current VERIFIED snapshot")
+        policy_receipt = self._verify_source_policy_receipt(
+            source, purpose=MODEL_PROCESSING_PURPOSE,
+        )
+        policy_evidence_refs = tuple((
+            policy_receipt.terms_evidence_ref,
+            policy_receipt.license_evidence_ref,
+            policy_receipt.access_evidence_ref,
+            policy_receipt.robots_evidence_ref,
+        ))
+        if (
+            policy_receipt.verification_ref != approval.policy_verification_ref
+            or set(policy_evidence_refs) != set(approval.policy_evidence_refs)
+        ):
+            raise ResearchServiceError("Transfer approval does not match the current source-policy evidence receipt")
+        now = self._model_processing_utc(self.clock())
+        if not (
+            self._model_processing_utc(approval.approved_at)
+            <= now < self._model_processing_utc(approval.expires_at)
+        ):
+            raise ResearchServiceError("Transfer approval is not currently valid")
+        with self.transaction_context():
+            self.repository.create("model_processing_transfer_approval", approval)
+            self._audit(
+                trusted, approval, "model_processing_transfer_approval",
+                "research.source.model_processing_transfer.approval_recorded",
+                correlation_id,
+            )
+        return approval
+
+    def revoke_model_processing_transfer_approval(
+        self, context, revocation: ModelProcessingTransferApprovalRevocation, *, correlation_id,
+    ):
+        """Append an independently verified revocation; approval records are never mutated."""
+        trusted = self._trusted(context)
+        if not isinstance(revocation, ModelProcessingTransferApprovalRevocation):
+            raise ResearchServiceError("Typed D03 model-processing transfer revocation is required")
+        permission_ref = self.model_processing_transfer_revocation_permission_ref
+        if not permission_ref:
+            raise ResearchServiceError("D03 model-processing approval revocation is not configured")
+        self._validate_read_scope(revocation.scope)
+        self.authorizer.require_scope(
+            trusted.principal.employee_id, permission_ref, revocation.scope,
+        )
+        if revocation.revoked_by != trusted.principal.employee_id:
+            raise ResearchServiceError("Transfer revocation actor must match the authenticated principal")
+        try:
+            approval = self.repository.get("model_processing_transfer_approval", revocation.approval_id)
+        except ResearchRecordNotFound as exc:
+            raise ResearchServiceError("Exact transfer approval was not found") from exc
+        if approval.scope != revocation.scope:
+            raise ResearchServiceError("Transfer approval revocation scope mismatch")
+        if not self.approval_verifier.verify_approved_request(
+            revocation.revocation_ref, task_id=revocation.revocation_id, scope=revocation.scope,
+        ):
+            raise ResearchServiceError("Owner revocation approval evidence is not verified")
+        if not self.qualified_reviewer.is_qualified_reviewer(
+            revocation.revoked_by,
+            review_type="model_processing_transfer_revocation",
+            scope=revocation.scope,
+        ):
+            raise ResearchServiceError("Qualified transfer revocation reviewer is not verified")
+        existing = self.repository.list_for_scope(
+            "model_processing_transfer_revocation", revocation.scope, limit=500,
+        )
+        if len(existing) >= 500 or any(item.approval_id == revocation.approval_id for item in existing):
+            raise ResearchServiceError("Transfer approval is already revoked or revocation history is incomplete")
+        if self._model_processing_utc(revocation.revoked_at) > self._model_processing_utc(self.clock()):
+            raise ResearchServiceError("Transfer revocation cannot be future-dated")
+        with self.transaction_context():
+            self.repository.create("model_processing_transfer_revocation", revocation)
+            self._audit(
+                trusted, revocation, "model_processing_transfer_revocation",
+                "research.source.model_processing_transfer.approval_revoked",
+                correlation_id,
+            )
+        return revocation
 
     def authorize_model_processing_transfer(
         self, context, *, source_id, source_version, project_id, scope,

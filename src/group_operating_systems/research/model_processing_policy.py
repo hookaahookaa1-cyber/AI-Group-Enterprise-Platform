@@ -33,6 +33,7 @@ class ModelProcessingSourceAuthorization:
     source_version: int
     scope: Scope
     project_id: str
+    project_version: int
     evidence_ids: tuple[str, ...]
     evidence_versions: tuple[int, ...]
     evidence_content_hashes: tuple[str, ...]
@@ -57,6 +58,8 @@ class ModelProcessingSourceAuthorization:
             raise ValueError("source_version must be a positive integer")
         if not isinstance(self.scope, Scope):
             raise ValueError("exact Foundation scope is required")
+        if isinstance(self.project_version, bool) or not isinstance(self.project_version, int) or self.project_version < 1:
+            raise ValueError("project_version must be a positive integer")
         try:
             evidence_ids = tuple(self.evidence_ids)
             evidence_versions = tuple(self.evidence_versions)
@@ -107,6 +110,7 @@ class ModelProcessingSourceAuthorization:
         source_version: int,
         scope: Scope,
         project_id: str,
+        project_version: int,
         evidence_ids: tuple[str, ...],
         evidence_versions: tuple[int, ...],
         evidence_content_hashes: tuple[str, ...],
@@ -133,6 +137,7 @@ class ModelProcessingSourceAuthorization:
             or (self.source_id, self.source_version, self.scope)
             != (source_id, source_version, scope)
             or self.project_id != project_id
+            or self.project_version != project_version
             or self.evidence_ids != requested_evidence_ids
             or self.evidence_versions != requested_evidence_versions
             or self.evidence_content_hashes != requested_evidence_content_hashes
@@ -169,10 +174,10 @@ class ModelProcessingSourceAuthorization:
 
     def covers_evidence_object(
         self, *, evidence_id: str, evidence_version: int,
-        project_id: str, content_hash: str,
+        project_id: str, project_version: int, content_hash: str,
     ) -> bool:
         """Check one byte-read target is inside this exact batch authorization."""
-        if project_id != self.project_id:
+        if project_id != self.project_id or project_version != self.project_version:
             return False
         try:
             index = self.evidence_ids.index(evidence_id)
@@ -204,6 +209,7 @@ class ModelProcessingSourceAuthorizer(Protocol):
         source_version: int,
         scope: Scope,
         project_id: str,
+        project_version: int,
         evidence_ids: tuple[str, ...],
         evidence_versions: tuple[int, ...],
         evidence_content_hashes: tuple[str, ...],

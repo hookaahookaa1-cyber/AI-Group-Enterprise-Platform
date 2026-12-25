@@ -1004,3 +1004,14 @@
 - `a1f51b8e11d1` refactor(tia): type RFQ preparation scope explicitly
 
 <!-- activity-event:push:a1f51b8e11d1548acfd33bdddff5af1a20842c78 -->
+
+## 2026-12-25T21:44:36.244Z — PR #2160 synchronize: feat(tia): preserve match provenance in RFQ preparation
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: a1f51b8e11d1548acfd33bdddff5af1a20842c78
+- Base: main
+- Merged: false
+- Merge commit: 7565bcbba4abe71f950f07675185f636fd474610
+
+<!-- activity-event:pull_request:synchronize:6054233095:a1f51b8e11d1548acfd33bdddff5af1a20842c78 -->

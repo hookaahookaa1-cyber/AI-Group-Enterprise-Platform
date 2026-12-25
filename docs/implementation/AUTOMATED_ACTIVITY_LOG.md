@@ -20491,3 +20491,11 @@
 - `315e92e6ef05` test(tia): assert unknown freshness is explicit in reports
 
 <!-- activity-event:push:315e92e6ef055fe27d580c6bd9f518eaa9d91e09 -->
+
+## 2026-12-25T05:09:22.152Z — Push to refs/heads/tia/calculation-freshness-validity: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `8f83515782bd` fix(tia): include required missing cost inputs in freshness state
+
+<!-- activity-event:push:8f83515782bd892f4ca6a5f1753348ce284c2a83 -->

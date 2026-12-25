@@ -2563,3 +2563,23 @@ Consumer-side D03 receipt-binding and synthetic transfer-authorization conforman
 4. Implement the single synthetic negative/positive acceptance matrix only after those contracts are confirmed; no external bytes/provider calls.
 5. Continue W1/#521, DB2-L/#1358 and TIA Production/#455 closure work independently.
 
+
+## 2026-12-26 — PR #2169 merged: classification trust reconciliation
+
+- PR #2169 merged: `57eeb9f362966cc3f01112355a86e423af613fdd`; exact-head Project Activity Ledger and Final Enterprise Batch Acceptance passed.
+- Existing Owner-approved source-based TIA classification policy is `DEC-TIA-MVP-OPERATING-001`; bounded WP-2/WP-3 application is `DEC-TIA-WP2-WP3-CLASSIFICATION-001`. Do not create a second taxonomy.
+- Current code includes per-field payload provenance manifests, exact task/payload/scope digest binding, full leaf coverage, restrictive classification merge, model-runtime classification floor checks and exact resolver composition identity through PRs #2166/#2167.
+- Important remaining gap: `build_intake_task_payload_provenance_plan` accepts typed `IntakeTaskPayloadFieldMapping.classification` and carries it into the manifest; it does not independently derive classification from source rights or D03 policy receipts. `PostgreSQLIntakePayloadMappingRepository.save_for_request` has no trusted Foundation context or permission check. Scope-authorized later reads and immutability do not prove the mapping writer or classification decision is authoritative.
+- Concrete production D03 `SourcePolicyVerifier` and `ModelProcessingSourceAuthorizer` remain absent. D03 authorizer binds source/project/evidence/destination, while TIA's resolver separately enforces payload classification; the end-to-end proof needs trusted mapping provenance and exact same-task/runtime/transfer binding.
+- No policy/runtime code was added by PR #2169. No live provider invocation, external transfer, credentials, paid use, deployment or production activation. D03 remains manual-only; PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`.
+- W0 ACTIVE/NOT CLOSED; W1/#521 OPEN/BLOCKING W2; DB2-L/#1358 and TIA Production/#455 OPEN/GATED; #417 OPEN.
+
+### Next execution
+
+1. Trace every producer/writer of `IntakeTaskPayloadFieldMapping` and identify whether a trusted application service exists; if not, design a Foundation-authorized write boundary before implementation.
+2. Define the source-to-classification derivation contract using the existing approved source-based policy, including paid/licensed/private/unknown/derived commercial context. Do not trust caller-supplied enums.
+3. Identify concrete D05/D03 authoritative source-policy evidence and implement only a thin verifier adapter after policy ownership and evidence semantics are confirmed.
+4. Define model-processing authorizer composition against exact manifest digest, effective classification, destination/provider class, source-policy receipt and immediate pre-transfer revalidation.
+5. Run one consolidated synthetic matrix: unauthenticated mapping writer, classification downgrade, public-source/confidential-derived payload, incomplete leaf coverage, changed evidence/hash/version, stale/revoked policy, destination mismatch, resolver identity mismatch and no-transfer on uncertainty.
+6. Continue W1/#521, DB2-L/#1358, TIA Production/#455 and #417 closure independently; never interpret code/CI success as gate acceptance.
+

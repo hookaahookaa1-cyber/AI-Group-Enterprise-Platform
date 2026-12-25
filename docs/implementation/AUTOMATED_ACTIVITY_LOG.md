@@ -25991,3 +25991,14 @@
 - `fa515cbc52f4` test(d03): keep missing-authorizer probe aligned with exact evidence contract
 
 <!-- activity-event:push:fa515cbc52f47ec2fc961de0e09b0dd998afe5e2 -->
+
+## 2026-12-25T14:11:17.178Z — PR #2139 synchronize: fix(d03): bind model transfer authorization to exact evidence snapshots
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: fa515cbc52f47ec2fc961de0e09b0dd998afe5e2
+- Base: main
+- Merged: false
+- Merge commit: 8bd0f1e586e4124bb14ddd34a9ae6486574e326e
+
+<!-- activity-event:pull_request:synchronize:6048858225:fa515cbc52f47ec2fc961de0e09b0dd998afe5e2 -->

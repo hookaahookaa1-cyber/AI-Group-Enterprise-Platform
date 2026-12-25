@@ -112,3 +112,11 @@
 - `79e71b9e6b86` ci(tia): include offers in push acceptance filters
 
 <!-- activity-event:push:79e71b9e6b8693f35be7dd57a014b925e43300ed -->
+
+## 2026-12-25T20:47:52.049Z — Push to refs/heads/feat/tia-immutable-offer-revisions-v1: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `77bf8229707c` docs(tia): refresh current execution checkpoint for offer revisions
+
+<!-- activity-event:push:77bf8229707c2310c4f81104cd547b1beab4618c -->

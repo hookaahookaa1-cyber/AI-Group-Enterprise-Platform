@@ -22481,3 +22481,11 @@
 - `4f9e3a5a5646` test(tia): require exact approved D03 source version
 
 <!-- activity-event:push:4f9e3a5a5646183140c637f2c444f51ed7556984 -->
+
+## 2026-12-25T11:39:48.962Z — Push to refs/heads/tia/tia-d03-receipt-binding-contract: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `c44787685c83` feat(tia): preserve D03 evidence state in receipt binding
+
+<!-- activity-event:push:c44787685c83aadcb09ae48dc7c1e37c70be318a -->

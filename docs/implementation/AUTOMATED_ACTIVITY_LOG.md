@@ -22497,3 +22497,14 @@
 - `0b24237609a9` test(tia): assert D03 evidence state is preserved
 
 <!-- activity-event:push:0b24237609a94b5187e492e96bb07546debc3980 -->
+
+## 2026-12-25T11:39:57.738Z — PR #2113 opened: feat(tia): add exact TIA-to-D03 receipt binding contract
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 0b24237609a94b5187e492e96bb07546debc3980
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6046931669:0b24237609a94b5187e492e96bb07546debc3980 -->

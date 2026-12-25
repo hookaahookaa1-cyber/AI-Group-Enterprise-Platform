@@ -25897,3 +25897,11 @@
 - `4a9946bb4f18` test(d03): supply exact evidence identity to deny and purpose mismatch assertions
 
 <!-- activity-event:push:4a9946bb4f18c2467d1b20df4e66be8959a806e9 -->
+
+## 2026-12-25T14:07:54.948Z — Push to refs/heads/d03-exact-evidence-transfer-authorization: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `e87325eb3f90` test(d03): remove unused model transfer authorizer fixture
+
+<!-- activity-event:push:e87325eb3f906099bfbeda96ef1b28f55cda0f52 -->

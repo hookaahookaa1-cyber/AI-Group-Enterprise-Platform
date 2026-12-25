@@ -20127,3 +20127,11 @@
 - `86edaf65cd86` refactor(tia): remove obsolete report lookup variable
 
 <!-- activity-event:push:86edaf65cd866b732f993c2106d74fbae6c93ea9 -->
+
+## 2026-12-25T04:57:35.631Z — Push to refs/heads/tia/operational-calculation-state-projection: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `5cdcbcd82d0a` test(tia): use versioned linked calculation fixtures
+
+<!-- activity-event:push:5cdcbcd82d0a9a5ea19074b4d3973d702ad14b48 -->

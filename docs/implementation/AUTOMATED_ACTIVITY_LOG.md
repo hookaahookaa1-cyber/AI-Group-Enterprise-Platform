@@ -22795,3 +22795,11 @@
 - `2c7e9a6125cd` test(tia): assert D03 binding migration order and additive RLS
 
 <!-- activity-event:push:2c7e9a6125cd1f71bd9cdee06fc8e97ee93b8e8c -->
+
+## 2026-12-25T11:51:20.772Z — Push to refs/heads/tia/d03-receipt-binding-persistence-provenance: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `631d08a1d7c8` test(tia): keep conformance test runner at module end
+
+<!-- activity-event:push:631d08a1d7c82bda13ca2f3dc1739c68e45acd33 -->

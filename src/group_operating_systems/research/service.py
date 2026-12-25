@@ -158,6 +158,24 @@ class ResearchIntelligenceApplicationService:
         self, context, *, source_id, source_version, project_id, scope,
         evidence_ids, evidence_versions, destination_class, correlation_id,
     ):
+        """Return the typed decision after validating its exact source-policy receipt."""
+        authorization, _ = self._authorize_model_processing_transfer_with_receipt(
+            context,
+            source_id=source_id,
+            source_version=source_version,
+            project_id=project_id,
+            scope=scope,
+            evidence_ids=evidence_ids,
+            evidence_versions=evidence_versions,
+            destination_class=destination_class,
+            correlation_id=correlation_id,
+        )
+        return authorization
+
+    def _authorize_model_processing_transfer_with_receipt(
+        self, context, *, source_id, source_version, project_id, scope,
+        evidence_ids, evidence_versions, destination_class, correlation_id,
+    ):
         """Issue a D03 transfer decision from exact current source/evidence state.
 
         This method is intentionally unavailable unless both a dedicated
@@ -280,10 +298,46 @@ class ResearchIntelligenceApplicationService:
             purpose=MODEL_PROCESSING_PURPOSE,
             correlation_id=correlation_id,
         )
-        return authorization
+        return authorization, policy_receipt
+
+    def _model_processing_transfer_authorization_is_live(
+        self, authorization, policy_receipt, *, source, project, scope,
+        destination_class,
+    ):
+        now = self.clock()
+        return (
+            authorization.permits(
+                source_id=source.source_id,
+                source_version=source.version,
+                scope=scope,
+                project_id=project.project_id,
+                project_version=project.version,
+                evidence_ids=authorization.evidence_ids,
+                evidence_versions=authorization.evidence_versions,
+                evidence_content_hashes=authorization.evidence_content_hashes,
+                purpose=MODEL_PROCESSING_PURPOSE,
+                destination_class=destination_class,
+                policy_receipt=policy_receipt,
+                now=now,
+            )
+            and policy_receipt.matches(
+                source_id=source.source_id,
+                source_version=source.version,
+                scope=scope,
+                source_locator=source.source_locator,
+                permitted_use=source.permitted_use,
+                retrieval_mode=source.retrieval_mode,
+                purpose=MODEL_PROCESSING_PURPOSE,
+                terms_ref=source.terms_ref,
+                license_ref=source.license_ref,
+                access_policy_ref=source.access_policy_ref,
+                robots_policy_ref=source.robots_policy_ref,
+                now=now,
+            )
+        )
 
     def _read_authorized_model_processing_evidence_object(
-        self, context, authorization, *, evidence_id, evidence_version,
+        self, context, authorization, policy_receipt, *, evidence_id, evidence_version,
         source_id, source_version, project_id, scope, destination_class,
         correlation_id,
     ):
@@ -319,6 +373,13 @@ class ResearchIntelligenceApplicationService:
             or source.version != source_version
         ):
             raise ResearchServiceError("Evidence object is not bound to the exact verified D03 source and project")
+        if not self._model_processing_transfer_authorization_is_live(
+            authorization, policy_receipt, source=source, project=project,
+            scope=scope, destination_class=destination_class,
+        ):
+            raise ResearchServiceError(
+                "D03 model-processing transfer authorization or source-policy receipt expired or mismatched before byte read"
+            )
         reader = getattr(self.document_storage_verifier, "read_evidence_object", None)
         verifier_id = getattr(self.document_storage_verifier, "verifier_id", None)
         if not callable(reader) or not isinstance(verifier_id, str) or not verifier_id.strip():
@@ -339,6 +400,13 @@ class ResearchIntelligenceApplicationService:
             or actual_digest != expected_digest
         ):
             raise ResearchServiceError("D03 evidence object bytes do not match the registered SHA-256 digest")
+        if not self._model_processing_transfer_authorization_is_live(
+            authorization, policy_receipt, source=source, project=project,
+            scope=scope, destination_class=destination_class,
+        ):
+            raise ResearchServiceError(
+                "D03 model-processing transfer authorization or source-policy receipt expired during evidence read-back"
+            )
         verified_at = self.clock()
         try:
             parsed_time = datetime.fromisoformat(verified_at.replace("Z", "+00:00"))
@@ -398,7 +466,7 @@ class ResearchIntelligenceApplicationService:
             or not isinstance(project_id, str) or not project_id.strip()
         ):
             raise ResearchServiceError("Exact bounded D03 evidence identities and versions are required")
-        authorization = self.authorize_model_processing_transfer(
+        authorization, policy_receipt = self._authorize_model_processing_transfer_with_receipt(
             context,
             source_id=source_id,
             source_version=source_version,
@@ -411,7 +479,7 @@ class ResearchIntelligenceApplicationService:
         )
         receipts = tuple(
             self._read_authorized_model_processing_evidence_object(
-                context, authorization,
+                context, authorization, policy_receipt,
                 evidence_id=evidence_id,
                 evidence_version=evidence_version,
                 source_id=source_id,

@@ -20934,3 +20934,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:51731520518:1:cancelled -->
+
+## 2026-12-25T05:24:50.024Z — Push to refs/heads/tia/persisted-offer-evidence-provenance: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a279da56ef48` test(tia): include offer evidence links in PostgreSQL composition contract
+
+<!-- activity-event:push:a279da56ef4813614757ab9eef7d53f80a1dbb4c -->

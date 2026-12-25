@@ -188,6 +188,11 @@ class OperationalAssessmentService:
         for snapshot in analysis.scenario_snapshots:
             offer_id = snapshot.offer_id
             inspect_validity(f"{offer_id}:offer.valid_until", snapshot.offer_valid_until)
+            if (
+                not getattr(snapshot, "offer_source_reference", None)
+                or not getattr(snapshot, "offer_source_evidence_ids", ())
+            ):
+                unknown.append(f"{offer_id}:offer_source_evidence")
             cost_keys = [
                 ("offer_price_per_tonne", "offer_price"),
                 ("offer_fx_rate_to_base", "offer_fx_rate"),

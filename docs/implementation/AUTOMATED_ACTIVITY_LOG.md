@@ -1376,3 +1376,14 @@
 - `164f74cfee63` docs(tia): refresh owner checkpoint with RFQ contract
 
 <!-- activity-event:push:164f74cfee63d86965221a7cd8329627ee8136b2 -->
+
+## 2026-12-25T22:30:30.577Z — PR #2165 opened: docs(tia): define RFQ transaction approval and typed audit contract
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 164f74cfee63d86965221a7cd8329627ee8136b2
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6054744846:164f74cfee63d86965221a7cd8329627ee8136b2 -->

@@ -2,6 +2,7 @@ import { FormEvent, useEffect, useState } from "react";
 import {
   tiaOfferAnalysisApi, TIAAnalysisRecord, TIAEvidenceRecord, TIAOfferRecord,
   TIARiskReviewRecord, TIAReportRecord, TIAEvidenceMappingRecord,
+  TIAOfferFactEvidenceLinkInput,
 } from "./api";
 
 type Props = {
@@ -173,7 +174,7 @@ export default function TIAOfferAnalysisWorkflow(props: Props) {
     try {
       const item = await tiaOfferAnalysisApi.recordOfferFactEvidenceLink(offer.offer_id, {
         request_id: props.requestId, business_id: props.businessId,
-        offer_version: offer.version, fact_key: factKey as "price",
+        offer_version: offer.version, fact_key: factKey as TIAOfferFactEvidenceLinkInput["fact_key"],
         fact_subkey: factSubkey.trim() || null,
         fact_value_snapshot: factValueSnapshot.trim(), evidence_id: factEvidenceId,
         source_locator: factLocator.trim() || evidence.source_url,

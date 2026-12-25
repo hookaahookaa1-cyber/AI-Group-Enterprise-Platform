@@ -23873,3 +23873,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:51785364434:1:success -->
+
+## 2026-12-25T12:31:48.307Z — Push to refs/heads/tia/trusted-d03-receipt-binding-analysis: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `3e26479748b9` test(tia): align trusted D03 fixture with exact request version
+
+<!-- activity-event:push:3e26479748b9024502639e9c6caae36ee3d8eb92 -->

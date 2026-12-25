@@ -57,9 +57,12 @@ class ModelProcessingSourceAuthorization:
             raise ValueError("source_version must be a positive integer")
         if not isinstance(self.scope, Scope):
             raise ValueError("exact Foundation scope is required")
-        evidence_ids = tuple(self.evidence_ids)
-        evidence_versions = tuple(self.evidence_versions)
-        evidence_content_hashes = tuple(self.evidence_content_hashes)
+        try:
+            evidence_ids = tuple(self.evidence_ids)
+            evidence_versions = tuple(self.evidence_versions)
+            evidence_content_hashes = tuple(self.evidence_content_hashes)
+        except TypeError as exc:
+            raise ValueError("exact evidence identity, version and digest tuples are required") from exc
         if (
             not evidence_ids or len(evidence_ids) > 50
             or any(not isinstance(item, str) or not item.strip() for item in evidence_ids)
@@ -115,6 +118,12 @@ class ModelProcessingSourceAuthorization:
         """Return true only for a live ALLOW matching the exact verified policy."""
         if not isinstance(policy_receipt, SourcePolicyVerificationReceipt):
             return False
+        try:
+            requested_evidence_ids = tuple(evidence_ids)
+            requested_evidence_versions = tuple(evidence_versions)
+            requested_evidence_content_hashes = tuple(evidence_content_hashes)
+        except TypeError:
+            return False
         if (
             self.disposition is not ProviderTransferDisposition.ALLOW
             or purpose != MODEL_PROCESSING_PURPOSE
@@ -124,9 +133,9 @@ class ModelProcessingSourceAuthorization:
             or (self.source_id, self.source_version, self.scope)
             != (source_id, source_version, scope)
             or self.project_id != project_id
-            or self.evidence_ids != tuple(evidence_ids)
-            or self.evidence_versions != tuple(evidence_versions)
-            or self.evidence_content_hashes != tuple(evidence_content_hashes)
+            or self.evidence_ids != requested_evidence_ids
+            or self.evidence_versions != requested_evidence_versions
+            or self.evidence_content_hashes != requested_evidence_content_hashes
             or self.policy_verification_ref != policy_receipt.verification_ref
             or (policy_receipt.source_id, policy_receipt.source_version, policy_receipt.scope)
             != (source_id, source_version, scope)

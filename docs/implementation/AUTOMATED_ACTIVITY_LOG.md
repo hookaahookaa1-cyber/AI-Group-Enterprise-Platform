@@ -20515,3 +20515,11 @@
 - `326841db60f6` test(tia): include source evidence in fresh offer fixtures
 
 <!-- activity-event:push:326841db60f677a28100b1c4c0b2f472f930f90f -->
+
+## 2026-12-25T05:09:49.390Z — Push to refs/heads/tia/calculation-freshness-validity: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `5fbe6e8a27ae` fix(tia): require source evidence for fresh offer validity
+
+<!-- activity-event:push:5fbe6e8a27aec297f0ff9b15f5a3ea7a9891ace3 -->

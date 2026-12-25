@@ -25244,3 +25244,14 @@
 - `3ba9f468a8a3` test(tia): reject stale request links before D03 reads and preserve retry history
 
 <!-- activity-event:push:3ba9f468a8a30507eabded268e37e925592054d2 -->
+
+## 2026-12-25T13:46:42.931Z — PR #2130 opened: test(tia): run D03 receipt acceptance on PostgreSQL and reject stale links
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 3ba9f468a8a30507eabded268e37e925592054d2
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6048568237:3ba9f468a8a30507eabded268e37e925592054d2 -->

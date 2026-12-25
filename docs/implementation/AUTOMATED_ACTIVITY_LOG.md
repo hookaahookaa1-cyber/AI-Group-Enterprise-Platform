@@ -20427,3 +20427,11 @@
 - `7a7e2245badc` test(tia): provide freshness metadata in linked analysis fixtures
 
 <!-- activity-event:push:7a7e2245badc16022314f5ffe77b23ddf815132b -->
+
+## 2026-12-25T05:06:27.357Z — Push to refs/heads/tia/calculation-freshness-validity: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `95e634ccd5af` fix(tia): require freshness state for versioned calculation results
+
+<!-- activity-event:push:95e634ccd5afd0198a0e10d8b62e4c0e7d314dfd -->

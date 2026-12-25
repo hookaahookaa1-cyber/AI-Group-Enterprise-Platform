@@ -25833,3 +25833,11 @@
 - `42a4e71f1896` feat(d03): bind transfer authorization to exact project evidence versions and digests
 
 <!-- activity-event:push:42a4e71f189681b354a109b5b84c09b85d29efc5 -->
+
+## 2026-12-25T14:05:37.147Z — Push to refs/heads/d03-exact-evidence-transfer-authorization: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `2700874f313e` fix(d03): require exact project evidence versions and digests in transfer authorization
+
+<!-- activity-event:push:2700874f313e011ef51263256d5ddf0bff284344 -->

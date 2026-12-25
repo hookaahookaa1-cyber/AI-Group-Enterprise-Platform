@@ -19583,3 +19583,11 @@
 - `482bd0f119cc` feat(tia): atomically orchestrate landed-cost calculation and operational readiness
 
 <!-- activity-event:push:482bd0f119ccf77dccd04466315ae05461a35850 -->
+
+## 2026-12-25T04:32:40.323Z — Push to refs/heads/tia/atomic-commercial-operational-orchestration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a142d96fcb10` fix(tia): require landed-cost module selection for atomic calculation
+
+<!-- activity-event:push:a142d96fcb109f49ca038cfb80d1ff6cdcd7eca2 -->

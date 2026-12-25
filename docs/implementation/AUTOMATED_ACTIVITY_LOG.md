@@ -996,3 +996,11 @@
 - `0de39b0f076a` ci(tia): include RFQ match preparation acceptance
 
 <!-- activity-event:push:0de39b0f076acd024957343381f7c13ba3ac68c3 -->
+
+## 2026-12-25T21:44:31.661Z — Push to refs/heads/feat/tia-rfq-match-preparation: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a1f51b8e11d1` refactor(tia): type RFQ preparation scope explicitly
+
+<!-- activity-event:push:a1f51b8e11d1548acfd33bdddff5af1a20842c78 -->

@@ -21136,3 +21136,11 @@
 - Merge commit: 498ad93c158774d9c70d767b1d9e4dc32dc02c1c
 
 <!-- activity-event:pull_request:closed:6042046534:dbda9ebc64d9aba27cf7d3d3d61b19b8547c3e9e -->
+
+## 2026-12-25T05:27:36.255Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `498ad93c1587` feat(tia): persist and authorize offer fact evidence provenance (#2103)
+
+<!-- activity-event:push:498ad93c158774d9c70d767b1d9e4dc32dc02c1c -->

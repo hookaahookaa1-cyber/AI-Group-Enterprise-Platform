@@ -20785,3 +20785,11 @@
 - `df14fc96cd24` feat(tia): persist offer evidence provenance (codec.py)
 
 <!-- activity-event:push:df14fc96cd249dd29b9740895a7ba895750b0894 -->
+
+## 2026-12-25T05:21:35.756Z — Push to refs/heads/tia/persisted-offer-evidence-provenance: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `fe4da1f0c29d` feat(tia): persist offer evidence provenance (sqlite_repository.py)
+
+<!-- activity-event:push:fe4da1f0c29d4bb6571c8db90d5100d88e29ca0e -->

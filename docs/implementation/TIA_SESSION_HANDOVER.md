@@ -1,3 +1,19 @@
+**Updated:** 2026-12-26, after RFQ lineage current-main compatibility crosswalk  
+**Current main baseline:** b09a0087dba4d26e9309a8920bfbfb64f713c99b  
+**Latest merged PR:** #2163 — handover/checkpoint refresh after PR #2162
+
+## 0. Latest continuation override — RFQ lineage crosswalk prepared
+
+- PR #2163 merged to main as `b09a0087dba4d26e9309a8920bfbfb64f713c99b`; its Project Activity Ledger and all Final Enterprise Batch Acceptance steps succeeded.
+- Added design/source review `docs/implementation/TIA_RFQ_MATCH_LINEAGE_CURRENT_MAIN_COMPATIBILITY_CROSSWALK_2026-12-26.md` on a documentation-only branch/PR.
+- Key correction to earlier review: PostgreSQL `FoundationAuditAppendPort` implementation now exists on the existing Foundation `audit_events` system-of-record table; do not rely on the stale 21-Dec gap review's statement that no PostgreSQL typed implementation exists.
+- New concrete integration gap: generic `PostgresRepositoryUnitOfWorkFactory` emits `postgres-uow:<uuid>`, while `PostgreSQLFoundationAuditStore.current_transaction_ref()` emits a connection/XID-bound `pg-uow:...` reference and validates it. A common transaction-reference bridge/owner contract is needed before typed audit can join the future RFQ UoW.
+- RFQ handoff still uses legacy `_audit`; no RFQ-specific typed envelope identity/field mapping is established. Current `APR-RFQ-{rfq_id}` approval request does not bind exact RFQ version + lineage ID + content digest. RFQ persistence remains a versioned current projection, not append-only revision history.
+- Crosswalk is design-only. No schema/repository/API/audit/approval changes or persistent writes. W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; DB2-L/#1358 and TIA Production/#455 OPEN / GATED; Agent Runtime NON_ACTIVATABLE.
+- Next: review the transaction-reference bridge and RFQ EC-03 approval binding as two explicit contracts; then update the bounded implementation plan only after D01/D04/D05/Foundation/Architecture-Security and DB2-L conditions are evidenced. No implementation before gates and separate Owner authorization.
+
+---
+
 **Updated:** 2026-12-26, after PR #2162 RFQ match-lineage contract proposal merged
 **Current main baseline:** f3db5bf12962a5bb13d7cdb7cf187ae55e3052ef
 **Latest merge:** PR #2162 — design-only RFQ match-lineage persistence contract

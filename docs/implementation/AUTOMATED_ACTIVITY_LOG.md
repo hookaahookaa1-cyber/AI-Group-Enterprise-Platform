@@ -22045,3 +22045,14 @@
 - `3751bb6e54e6` test(tia): use persisted Offer request identity in mapping readback
 
 <!-- activity-event:push:3751bb6e54e6f6da38d5b1414282d23a12d836bf -->
+
+## 2026-12-25T06:43:27.255Z — PR #2107 synchronize: feat(tia): add interactive evidence mapping and history readback
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 3751bb6e54e6f6da38d5b1414282d23a12d836bf
+- Base: main
+- Merged: false
+- Merge commit: 1eb1f51cf626eaf63cc7146533d3ccdc9101199d
+
+<!-- activity-event:pull_request:synchronize:6043035942:3751bb6e54e6f6da38d5b1414282d23a12d836bf -->

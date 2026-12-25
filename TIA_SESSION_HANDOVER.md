@@ -2933,3 +2933,20 @@ The consumer-side D03 receipt-binding and transfer-authorization conformance wor
 1. Build one composed PostgreSQL acceptance journey connecting the exact TIA payload/evidence binding, D03 source/project/evidence versions, Foundation evidence byte-read receipt, authorization, persisted immutable attestation and exact read-back. Assert each identity/version/hash/scope boundary independently and avoid claiming cross-store atomicity.
 2. Add changed-byte/content-hash and read-receipt mismatch negative cases, including missing/duplicate/stale receipt and exact same-identity retry versus conflicting retry.
 3. Keep production identity and policy authorities, object storage/key custody/retention, independent witness/restore/failover, external byte transfer/provider activation and deployment as Owner-gated work. W0 ACTIVE/NOT CLOSED; W1 OPEN/BLOCKING; DB2-L #1358 and TIA Production #455 OPEN/GATED; Group shared engine #521 OPEN; PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`.
+
+
+## 104. Composed PostgreSQL D03 attestation and byte-read receipt journey — PR #2149 (MERGED)
+
+- PR #2149 merged to `main` as `c1f0e692922d2c39574098ecb4dea6f2dcb896e3` from exact validated head `7ae816678cde92d90610f96744df74f637a93620`.
+- Exact-head CI passed all six required workflows: PostgreSQL Persistence Conformance `51834853663`; Final Enterprise Batch Acceptance `51834853617`; W1 D05 AST Audit Producer Census `51834853644`; D03 Research Integration Contract Tests `51834853670`; DB2-L AST Census `51834853643`; Project Activity Ledger `51834853630`.
+- Extended the composed authenticated TIA → D03 → Foundation PostgreSQL journey to perform the exact Foundation byte read, persist/read back the immutable D03 transfer attestation, and verify the receipt against the attestation's evidence ID/version/hash, source ID/version, project, exact Group/Company/Business scope, authorization and policy references, purpose, destination and UTC validity window.
+- The journey repeats the same correlation identity and proves the immutable attestation collection is unchanged. Receipt mismatch cases reject evidence/source versions, project, scope, content hash, authorization/policy refs, purpose, destination and timestamps before issue, after expiry or in the future.
+- The initial PostgreSQL run exposed a test assertion that incorrectly assumed the scope contained no prior attestations. The test now selects the single attestation by its exact correlation ID and compares the full scope collection before/after retry. The corrected exact-head run passed; 796 PostgreSQL tests passed in the original run before the single assertion correction.
+- Boundary: this is composed conformance using synthetic identity/policy adapters and a filesystem-backed local content store. It does not establish production object storage, independent failure domains, key custody/retention, a production authorizer, independent witness, cross-store atomicity, live provider/model calls, outbound byte transfer, paid usage, credentials, permission widening, deployment or release.
+- Production Foundation identity/scope, concrete D03 source-policy and model-transfer authorizers, trusted-context RLS policy, production evidence storage/key custody/retention, independent restore/failover/witness, provider/spend and deployment remain Owner-gated. W0 ACTIVE/NOT CLOSED; W1 OPEN/BLOCKING; DB2-L #1358 and TIA Production #455 OPEN/GATED; Group shared engine #521 OPEN; PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`.
+
+### Next execution
+
+1. Continue with provider-neutral recovery and independent-failure-domain evidence gaps only; keep local filesystem conformance separate from production durability claims.
+2. Prepare bounded acceptance contracts for production evidence storage/key custody/retention and independent witness/read-back without activating providers, credentials or live transfers.
+3. Keep all production policy, identity, role/RLS, key custody, provider/spend, deployment and release decisions explicit Owner gates. CI success is not production readiness.

@@ -238,7 +238,7 @@ class NegotiationTimeline:
             elif event.event_type is NegotiationEventType.PROPOSAL_COUNTERED:
                 _require_state(state, {NegotiationProposalState.SUBMITTED}, event.event_type)
                 if event.related_proposal_id is None:
-                    raise ValueError("countered event must reference the counterproposal")
+                    raise ValueError("countered event must reference a linked counterproposal")
                 counter = proposal_by_id.get(event.related_proposal_id)
                 if counter is None or counter.responds_to_proposal_id != event.proposal_id:
                     raise ValueError("countered event must reference a linked counterproposal")

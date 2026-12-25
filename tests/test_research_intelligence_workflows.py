@@ -1198,6 +1198,91 @@ class PostgreSQLResearchIntelligenceAcceptanceTests(ResearchIntelligenceAcceptan
                     {"SRC-001"},
                 )
                 self.assertTrue(readback_ok)
+
+                # Bind the exact authenticated TIA -> D03 provenance packet to
+                # one persisted transfer attestation and Foundation byte-read receipt.
+                d03_source = self.repo.get("source", "SRC-001")
+                d03_evidence = self.repo.get("evidence", "EVD-001")
+                transfer_receipts = self.service.read_model_processing_evidence_objects(
+                    context,
+                    evidence_ids=(d03_evidence.evidence_id,),
+                    evidence_versions=(d03_evidence.version,),
+                    source_id=d03_source.source_id,
+                    source_version=d03_source.version,
+                    project_id=project.project_id,
+                    scope=self.scope,
+                    destination_class=UNPAID_EXTERNAL_MODEL_DESTINATION,
+                    correlation_id="tia-d03-postgres-attestation-readback-001",
+                )
+                self.assertEqual(len(transfer_receipts), 1)
+                byte_receipt = transfer_receipts[0]
+                attestations = self.repo.list_for_scope(
+                    "model_processing_attestation", self.scope,
+                )
+                self.assertEqual(len(attestations), 1)
+                attestation = attestations[0]
+                self.assertEqual(attestation.source_id, d03_source.source_id)
+                self.assertEqual(attestation.source_version, d03_source.version)
+                self.assertEqual(attestation.project_id, project.project_id)
+                self.assertEqual(attestation.project_version, project.version)
+                self.assertEqual(attestation.evidence_ids, (d03_evidence.evidence_id,))
+                self.assertEqual(attestation.evidence_versions, (d03_evidence.version,))
+                self.assertEqual(
+                    attestation.evidence_content_hashes,
+                    (d03_evidence.content_hash.removeprefix("sha256:"),),
+                )
+                self.assertEqual(byte_receipt.document_ref, verified_record.evidence_ref)
+                self.assertEqual(byte_receipt.content_hash, verified_record.sha256)
+                self.assertEqual(byte_receipt.size_bytes, verified_record.size_bytes)
+                self.assertEqual(byte_receipt.transfer_authorization_ref, attestation.authorization_ref)
+                self.assertEqual(byte_receipt.policy_verification_ref, attestation.policy_verification_ref)
+                self.assertTrue(ModelProcessingTransferAttestationVerifier.verify_read_receipt(
+                    attestation, byte_receipt, now=self.service.clock(),
+                ))
+
+                # Replaying the same exact read identity is idempotent: the same
+                # immutable attestation remains, while a fresh receipt is returned.
+                repeated_receipt = self.service.read_model_processing_evidence_objects(
+                    context,
+                    evidence_ids=(d03_evidence.evidence_id,),
+                    evidence_versions=(d03_evidence.version,),
+                    source_id=d03_source.source_id,
+                    source_version=d03_source.version,
+                    project_id=project.project_id,
+                    scope=self.scope,
+                    destination_class=UNPAID_EXTERNAL_MODEL_DESTINATION,
+                    correlation_id="tia-d03-postgres-attestation-readback-001",
+                )[0]
+                self.assertTrue(ModelProcessingTransferAttestationVerifier.verify_read_receipt(
+                    attestation, repeated_receipt, now=self.service.clock(),
+                ))
+                self.assertEqual(
+                    self.repo.list_for_scope("model_processing_attestation", self.scope),
+                    [attestation],
+                )
+
+                invalid_receipts = {
+                    "evidence_version": replace(byte_receipt, evidence_version=byte_receipt.evidence_version + 1),
+                    "source_version": replace(byte_receipt, source_record_version=byte_receipt.source_record_version + 1),
+                    "project": replace(byte_receipt, project_id="PROJ-OTHER"),
+                    "scope": replace(byte_receipt, scope=Scope(
+                        "GROUP-OTHER", company_id="CO-001", business_id="BUS-001",
+                    )),
+                    "content_hash": replace(byte_receipt, content_hash="f" * 64),
+                    "authorization": replace(byte_receipt, transfer_authorization_ref="transfer:OTHER"),
+                    "policy": replace(byte_receipt, policy_verification_ref="policy-verification:OTHER"),
+                    "purpose": replace(byte_receipt, purpose="different-purpose"),
+                    "destination": replace(byte_receipt, destination_class="different-destination"),
+                    "before_issue": replace(byte_receipt, verified_at="2026-11-28T14:54:59Z"),
+                    "after_expiry": replace(byte_receipt, verified_at="2026-11-28T15:10:01Z"),
+                    "future": replace(byte_receipt, verified_at="2026-11-28T15:00:01Z"),
+                }
+                for receipt_case, invalid_receipt in invalid_receipts.items():
+                    with self.subTest(receipt_case=receipt_case):
+                        self.assertFalse(ModelProcessingTransferAttestationVerifier.verify_read_receipt(
+                            attestation, invalid_receipt, now=self.service.clock(),
+                        ))
+
                 self.assertEqual(
                     foundation_repository.get_evidence_record_by_ref(verified_record.evidence_ref),
                     verified_record,

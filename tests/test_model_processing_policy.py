@@ -137,6 +137,41 @@ def test_authorization_rejects_misaligned_evidence_versions_and_hashes(
         replace(authorization, evidence_ids=("evidence-1", "evidence-1"))
 
 
+def test_authorization_covers_only_exact_project_evidence_version_and_digest(
+    authorization,
+):
+    assert authorization.covers_evidence_object(
+        evidence_id="evidence-1",
+        evidence_version=7,
+        project_id="project-1",
+        content_hash="a" * 64,
+    )
+    assert not authorization.covers_evidence_object(
+        evidence_id="evidence-other",
+        evidence_version=7,
+        project_id="project-1",
+        content_hash="a" * 64,
+    )
+    assert not authorization.covers_evidence_object(
+        evidence_id="evidence-1",
+        evidence_version=8,
+        project_id="project-1",
+        content_hash="a" * 64,
+    )
+    assert not authorization.covers_evidence_object(
+        evidence_id="evidence-1",
+        evidence_version=7,
+        project_id="project-other",
+        content_hash="a" * 64,
+    )
+    assert not authorization.covers_evidence_object(
+        evidence_id="evidence-1",
+        evidence_version=7,
+        project_id="project-1",
+        content_hash="b" * 64,
+    )
+
+
 def test_deny_is_never_overridden_by_verified_source_policy(
     authorization, policy_receipt, source_scope,
 ):

@@ -1941,3 +1941,24 @@ Production Foundation identity/permission setup, authoritative D03/evidence inte
 4. Keep shipping, customs, licensing, freight/insurance and tax explicitly non-calculated until their authoritative data and domain formulas are established.
 5. Preserve exact-scope fail-closed validation, source freshness and historical report immutability.
 6. Production Foundation identity/permissions, authoritative D03/evidence storage and policy verification, EC-08 typed audit/witness, independent durability/restore/failover evidence and runtime activation remain blocking gates. PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`; no live provider, external transfer, deployment or release is authorized.
+
+
+## 80. Atomic commercial calculation and operational assessment — PR #2095 (MERGED)
+
+- PR #2095 merged to `main` as `efc5a8650dd7f2c9f9d86a514616ef876015c87d` from exact validated head `1195b533f4f3d0defe61c8146f39b2c206c03284`.
+- Adds authenticated `analyze_offers_and_assess_as(...)`, atomically combining the existing deterministic Landed Cost/gross-margin analysis with operational assessment and exact persisted analysis-reference binding.
+- The operation checks exact request/Business scope, requires LANDED_COST selected on the stored request, validates typed unique operational input keys, rejects a conflicting caller-provided analysis reference, and writes commercial plus operational audit events inside the shared transaction.
+- The PostgreSQL/Foundation journey now verifies Shipping, Landed Cost and Profitability readiness, exact persisted analysis reference and report section 7C numeric output projection.
+- First exact-head CI exposed a transaction-ordering defect: request lookup opened a PostgreSQL transaction before standalone Foundation authorization. The fix performs standalone authorization first and moves request read plus exact-scope/module validation into the shared transaction. No authorization/audit guard was weakened.
+- All six required workflows passed on final exact head: PostgreSQL Conformance run 51725808537; Final Enterprise Batch run 51725808535; TIA Operational Acceptance run 51725808629; DB2-L Census run 51725808604; W1 D05 Census run 51725808558; Project Activity Ledger run 51725808547.
+- Boundary: this atomically integrates the existing deterministic calculator; it does not yet provide a general typed/versioned calculator-result envelope, immutable calculation-run history or true module-local numeric dispatch. No total-deal profit, quantity-unit conversion, tariff, tax, freight/insurance rate, FX inference or regulatory determination was added.
+
+### Next major implementation package — Operational Calculation Engine
+
+1. Define a typed, versioned calculator-result contract with exact request, Business/scope, module, input fingerprint, calculator identity/version, units/currency, status, provenance and explicit limitations.
+2. Persist immutable calculation-run/result history with idempotent identity and exact read-back; do not overwrite prior results.
+3. Add module-local dispatch for the existing Landed Cost calculator and only explicitly supported profitability derivations. Reuse unchanged module results; execute declared dependent modules only when their upstream calculation fingerprint changes.
+4. Keep Profitability per-tonne until saleable quantity units, currency normalization, cost inclusion/exclusion and required deductions are explicit. Do not infer total-deal profit.
+5. Keep Shipping, Customs, Licensing, Freight/Insurance and Tax non-calculated until authoritative data and domain formulas exist; readiness and analyst review must remain distinct from a numeric result or professional approval.
+6. Add one composed PostgreSQL acceptance journey covering input provenance → dependency-aware calculation → immutable result versions → report projection and history read-back.
+7. Production Foundation identity/permissions, authoritative D03/evidence storage and policy verification, EC-08 typed audit/witness, independent durability/restore/failover evidence and runtime activation remain separate blocking gates. PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`; no live provider, external transfer, deployment or release is authorized.

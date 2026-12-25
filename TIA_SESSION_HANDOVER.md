@@ -2830,3 +2830,25 @@ Production Foundation identity/permission setup, authoritative D03/evidence inte
 1. Implement a repository-backed, append-only D03 model-transfer approval/attestation record and verifier using the exact snapshot contract, but keep it test-only/provider-neutral until Owner selects the trusted approval authority and identity context.
 2. Keep production `SourcePolicyVerifier` and `ModelProcessingSourceAuthorizer` unavailable by default; do not turn synthetic allow decisions into production authorization.
 3. Add approval expiry/revocation and evidence-version replacement tests before considering any production activation.
+
+
+## 88. Exact D03 project-link renewal and same-receipt retry — PR #2127 (MERGED)
+
+- PR #2127 merged to `main` as `cc4b73482d50d9da9eabd151da587bbbf0d45153` from exact validated head `f07ba02f7db1c78fb19b877ecf470754561820d9`.
+- Following the active D03 project v2→v3 replacement race in #2125, the prior TIA request/project link remains immutable and continues to identify D03 project v2.
+- The acceptance journey explicitly transitions the same TIA request through `ON_HOLD` then `IN_DISCOVERY`, creating a new immutable request version. It then creates a new TIA→D03 project link bound to that exact request version and active D03 project v3.
+- The next analysis creates a binding snapshot that records the exact renewed TIA request version, new project-link ID, D03 project v3, evidence v3 and approved source record v5. The report's section 7C exposes the binding ID and exact request/project/evidence versions.
+- Repeating the exact same receipt-backed analysis reuses the same binding ID and does not append a duplicate binding row; the previously persisted report remains byte/value-equivalent on read-back.
+- Exact-head CI passed for `f07ba02f7db1c78fb19b877ecf470754561820d9`: Project Activity Ledger push `51794045652` and PR `51794068344` (also a later PR ledger event `51794271757`); DB2-L AST Census `51794068517`; PostgreSQL Persistence Conformance `51794068462`; Final Enterprise Batch Acceptance `51794068399`.
+- Synthetic D03 project/evidence records and in-memory document bytes only. No live retrieval, external byte transfer, model/provider invocation, credential/permission change, deployment or production activation.
+- This closes the exact project-link renewal acceptance gap for the synthetic conformance journey. It does not prove production D03 authorization, live source authenticity, object-storage durability or external transfer safety.
+- W0 remains ACTIVE/NOT CLOSED; W1 OPEN/BLOCKING; DB2-L #1358 and TIA Production #455 OPEN/GATED; Group shared engine #521 open; PostgreSQL Agent Runtime `NON_ACTIVATABLE`.
+
+### Next integrated package — final consolidated TIA↔D03 provenance acceptance
+
+1. Consolidate the full journey into one named acceptance test covering authenticated Foundation context, exact D03 evidence read-back, TIA binding persistence, calculation fingerprint/provenance, report section 7C, immutable history and exact retry.
+2. Add explicit stale request-version/project-link rejection before binding persistence, including assertion that no binding, analysis or report is appended.
+3. Add positive same-receipt retry and negative conflicting-snapshot duplicate-ID behavior in the same acceptance path.
+4. Retain all three TOCTOU races (approved source v4→v5, evidence v2→v3, project v2→v3) and their stable recovery behavior; preserve the distinct Foundation authorization and D03 read-back audit streams.
+5. Run the complete compatible PostgreSQL, SQLite reference, DB2-L, W1 D05, TIA Operational Acceptance and Final Enterprise Batch gates together; do not split into micro-PRs.
+6. Keep production D03 authorizer, Foundation identity/permission activation, object storage/key custody/retention, restore/failover/independent witness, EC-08, W0/W1, DB2-L, TIA Production and Group shared-engine gated.

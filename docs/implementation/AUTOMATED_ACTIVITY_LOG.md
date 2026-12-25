@@ -22787,3 +22787,11 @@
 - `f7329be2c053` test(tia): configure complete persisted evidence mapping repositories
 
 <!-- activity-event:push:f7329be2c0538f72ea029dd907f196a1dbe1cfc7 -->
+
+## 2026-12-25T11:51:13.414Z — Push to refs/heads/tia/d03-receipt-binding-persistence-provenance: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `2c7e9a6125cd` test(tia): assert D03 binding migration order and additive RLS
+
+<!-- activity-event:push:2c7e9a6125cd1f71bd9cdee06fc8e97ee93b8e8c -->

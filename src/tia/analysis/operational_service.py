@@ -65,8 +65,10 @@ class OperationalAssessmentService:
     def _module_fingerprints(
         cls, inputs: tuple[OperationalInput, ...], selected: tuple[OperationalModule, ...],
         assessed_at: str,
+        calculation_freshness: dict[str, tuple[str, tuple[str, ...], tuple[str, ...]]] | None = None,
     ) -> tuple[tuple[str, str], ...]:
         by_key = {item.key: item for item in inputs}
+        calculation_freshness = calculation_freshness or {}
         selected_set = set(selected)
         assessed = None
         selected_required_keys = {
@@ -91,6 +93,7 @@ class OperationalAssessmentService:
             is_selected = module in selected_set
             base_payloads[module] = {
                 "selected": is_selected,
+                "calculation_freshness": calculation_freshness.get(module.value),
                 "inputs": [
                     {
                         "key": key,
@@ -325,6 +328,8 @@ class OperationalAssessmentService:
     @staticmethod
     def _attach_calculation_state(
         assessment, *, selected: tuple[OperationalModule, ...], analysis,
+        assessed_at: str,
+        freshness_by_module: dict[str, tuple[CalculationFreshnessStatus, tuple[str, ...], tuple[str, ...]]],
     ):
         if analysis is None:
             return assessment
@@ -359,6 +364,10 @@ class OperationalAssessmentService:
                     calculator_id=analysis.landed_cost_calculator_id,
                     calculator_version=analysis.landed_cost_calculator_version,
                     calculation_input_fingerprint=analysis.landed_cost_input_fingerprint,
+                    calculation_freshness_status=freshness_by_module[OperationalModule.LANDED_COST.value][0],
+                    freshness_checked_at=assessed_at,
+                    calculation_stale_inputs=freshness_by_module[OperationalModule.LANDED_COST.value][1],
+                    calculation_unknown_inputs=freshness_by_module[OperationalModule.LANDED_COST.value][2],
                 ))
                 continue
             complete = (
@@ -376,6 +385,10 @@ class OperationalAssessmentService:
                 calculator_version=analysis.profitability_calculator_version,
                 calculation_input_fingerprint=analysis.profitability_input_fingerprint,
                 dependency_calculation_refs=(f"LANDED_COST:{analysis.analysis_id}",),
+                calculation_freshness_status=freshness_by_module[OperationalModule.PROFITABILITY.value][0],
+                freshness_checked_at=assessed_at,
+                calculation_stale_inputs=freshness_by_module[OperationalModule.PROFITABILITY.value][1],
+                calculation_unknown_inputs=freshness_by_module[OperationalModule.PROFITABILITY.value][2],
             ))
         return replace(assessment, results=tuple(projected))
 
@@ -397,8 +410,20 @@ class OperationalAssessmentService:
         self._validate_profitability_reference(
             request=request, inputs=inputs, analysis=linked_analysis,
         )
+        freshness_by_module = {}
+        if linked_analysis is not None and linked_analysis.result_contract_version >= 1:
+            for module in request.selected_operational_modules:
+                if module in {OperationalModule.LANDED_COST, OperationalModule.PROFITABILITY}:
+                    freshness_by_module[module.value] = self._calculation_freshness(
+                        linked_analysis, module=module, checked_at=assessed_at,
+                    )
+        freshness_fingerprints = {
+            key: (value[0].value, value[1], value[2])
+            for key, value in freshness_by_module.items()
+        }
         fingerprints = self._module_fingerprints(
             inputs, request.selected_operational_modules, assessed_at,
+            calculation_freshness=freshness_fingerprints,
         )
         fingerprint_map = dict(fingerprints)
 
@@ -421,7 +446,8 @@ class OperationalAssessmentService:
             fresh = OperationalAnalysisEngine.assess(request, inputs, assessed_at=assessed_at)
             fresh = self._attach_calculation_state(
                 fresh, selected=request.selected_operational_modules,
-                analysis=linked_analysis,
+                analysis=linked_analysis, assessed_at=assessed_at,
+                freshness_by_module=freshness_by_module,
             )
             if previous is not None:
                 old_results = {item.module: item for item in previous.results}

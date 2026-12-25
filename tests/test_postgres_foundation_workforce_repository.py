@@ -2399,7 +2399,7 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
             binding_request_snapshot = composition.repositories["trade_requests"].get_for_business(
                 request.request_id, business_id=scope.business_id,
             )
-            project_links.add(ResearchProjectLink(
+            project_links.create(ResearchProjectLink(
                 link_id="TIA-D03-LINK-PG-001",
                 request_id=binding_request_snapshot.request_id,
                 request_version=binding_request_snapshot.version,

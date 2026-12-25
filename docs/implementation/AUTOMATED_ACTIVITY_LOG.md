@@ -21926,3 +21926,11 @@
 - `fdcc51014180` feat(tia): expose exact offer evidence mapping read API
 
 <!-- activity-event:push:fdcc5101418037854e3815d95bcd0cb1ade021df -->
+
+## 2026-12-25T05:49:56.279Z — Push to refs/heads/tia/interactive-evidence-mapping-ui: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `bcb2ceaa989d` feat(tia): add typed readback client for evidence mappings
+
+<!-- activity-event:push:bcb2ceaa989dae7a59db57da64022d01d57e97e7 -->

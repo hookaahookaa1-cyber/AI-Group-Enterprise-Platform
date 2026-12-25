@@ -1795,3 +1795,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:6055588435:f70fdff2d2e4639c0916a894e272cfcedd94d46c -->
+
+## 2026-12-25T23:48:37.230Z — Push to refs/heads/docs/tia-classification-enforcement-reconciliation-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f70fdff2d2e4` docs(tia): reconcile approved classification policy with runtime gap
+
+<!-- activity-event:push:f70fdff2d2e4639c0916a894e272cfcedd94d46c -->

@@ -20435,3 +20435,11 @@
 - `95e634ccd5af` fix(tia): require freshness state for versioned calculation results
 
 <!-- activity-event:push:95e634ccd5afd0198a0e10d8b62e4c0e7d314dfd -->
+
+## 2026-12-25T05:06:36.408Z — Push to refs/heads/tia/calculation-freshness-validity: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `da13fd5189e5` feat(tia): disclose calculation freshness in reports
+
+<!-- activity-event:push:da13fd5189e50920b4057187d3c3e9e4a8a61b34 -->

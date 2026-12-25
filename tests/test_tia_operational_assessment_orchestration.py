@@ -7,10 +7,11 @@ from types import SimpleNamespace
 from group_foundation.models import Scope
 from tia.analysis.operational import (
     OperationalAnalysisStatus, OperationalInput, OperationalInputOrigin,
-    OperationalInputVerificationState,
+    OperationalInputVerificationState, CalculationFreshnessStatus,
 )
 from tia.analysis.operational_repository import SQLiteOperationalAssessmentRepository
 from tia.analysis.operational_service import OperationalAssessmentService
+from tia.analysis.operational_codec import dump_operational_assessment, load_operational_assessment
 from tia.analysis.operational_repository_port import OperationalAssessmentAlreadyExists
 from tia.analysis.landed_cost import LandedCostStatus, ProfitabilityStatus
 from tia.requests import (
@@ -251,6 +252,25 @@ class OperationalAssessmentOrchestrationTests(unittest.TestCase):
         self.assertIn(
             "OFFER-EXACT-001:offer.valid_until",
             expired_profitability.calculation_stale_inputs,
+        )
+
+        import json
+        legacy_data = json.loads(dump_operational_assessment(expired_assessment.record))
+        for value in legacy_data["results"]:
+            for key in (
+                "calculation_freshness_status", "freshness_checked_at",
+                "calculation_stale_inputs", "calculation_unknown_inputs",
+            ):
+                value.pop(key, None)
+        legacy_record = load_operational_assessment(json.dumps(legacy_data))
+        legacy_profitability = next(
+            item for item in legacy_record.results
+            if item.module is OperationalModule.PROFITABILITY
+        )
+        self.assertEqual("unknown", legacy_profitability.calculation_freshness_status.value)
+        self.assertEqual(
+            ("freshness_metadata_not_recorded",),
+            legacy_profitability.calculation_unknown_inputs,
         )
 
     def test_calculation_freshness_uses_explicit_offer_and_source_expiry_boundaries(self):

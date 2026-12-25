@@ -18,6 +18,8 @@ from .operational_repository_port import (
     OperationalAssessmentAlreadyExists,
     OperationalAssessmentRepository,
 )
+from .repository_port import CommercialAnalysisNotFound, CommercialAnalysisRepository
+from .landed_cost import LandedCostStatus
 
 
 @dataclass(frozen=True, slots=True)
@@ -40,9 +42,11 @@ class OperationalAssessmentService:
         self, *,
         requests: TradeRequestRepository,
         assessments: OperationalAssessmentRepository,
+        commercial_analyses: CommercialAnalysisRepository | None = None,
     ) -> None:
         self.requests = requests
         self.assessments = assessments
+        self.commercial_analyses = commercial_analyses
 
     @staticmethod
     def _digest(value: object) -> str:
@@ -142,6 +146,41 @@ class OperationalAssessmentService:
             for module in OperationalModule
         )
 
+
+    def _validate_profitability_reference(self, *, request, business_id: str, inputs: tuple[OperationalInput, ...]) -> None:
+        """Bind profitability readiness to a complete, exact-scope stored landed-cost analysis.
+
+        This validation is enabled in the production PostgreSQL composition, which
+        supplies the commercial-analysis repository. Lightweight readiness-only
+        compositions may omit it, but must not be treated as calculation acceptance.
+        """
+        if OperationalModule.PROFITABILITY not in request.selected_operational_modules:
+            return
+        reference = next((item for item in inputs if item.key == "landed_cost_analysis_ref"), None)
+        if reference is None or self.commercial_analyses is None:
+            return
+        try:
+            analysis = self.commercial_analyses.get_for_business(
+                reference.value, business_id=business_id,
+            )
+        except CommercialAnalysisNotFound as exc:
+            raise ValueError("Profitability must reference an existing Business-scoped landed-cost analysis") from exc
+        if analysis.request_id != request.request_id or analysis.scope != request.scope:
+            raise ValueError("Landed-cost analysis reference must belong to the exact request and Business scope")
+        if not analysis.ranking_complete or any(
+            result.status is not LandedCostStatus.COMPLETE
+            or result.total_landed_cost_per_tonne is None
+            for result in analysis.results
+        ):
+            raise ValueError("Profitability requires a complete landed-cost result for every analyzed offer")
+        if any(
+            snapshot.selling_price_per_tonne is None
+            or snapshot.selling_price_currency is None
+            or snapshot.selling_price_fx_rate_to_base is None
+            for snapshot in analysis.scenario_snapshots
+        ):
+            raise ValueError("Profitability requires explicit selling price, currency, and FX in the landed-cost snapshot")
+
     def assess(
         self, *, request_id: str, business_id: str,
         inputs: tuple[OperationalInput, ...], assessed_at: str,
@@ -154,6 +193,9 @@ class OperationalAssessmentService:
         if not isinstance(assessed_at, str) or not assessed_at.strip():
             raise ValueError("assessed_at is required")
 
+        self._validate_profitability_reference(
+            request=request, business_id=business_id, inputs=inputs,
+        )
         fingerprints = self._module_fingerprints(
             inputs, request.selected_operational_modules, assessed_at,
         )

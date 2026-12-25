@@ -595,6 +595,11 @@ class TIARequestToReportPostgreSQLVerticalSliceTests(unittest.TestCase):
 
     def test_all_seven_operational_modules_resume_independently_in_postgres(self):
         app = self.composition.tia_application
+        # This scenario isolates readiness/fingerprint resumption with synthetic
+        # placeholders. Cross-service landed-cost reference enforcement is covered
+        # separately; do not treat this readiness-only fixture as a persisted
+        # commercial calculation acceptance journey.
+        app.operational_assessment.commercial_analyses = None
         scope = Scope(
             "GRP-PG-SEVEN-MODULES", "CO-PG-SEVEN-MODULES", "BUS-PG-SEVEN-MODULES",
         )

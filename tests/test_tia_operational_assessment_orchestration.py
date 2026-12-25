@@ -2,6 +2,7 @@
 import sqlite3
 import unittest
 from dataclasses import replace
+from types import SimpleNamespace
 
 from group_foundation.models import Scope
 from tia.analysis.operational import (
@@ -11,6 +12,7 @@ from tia.analysis.operational import (
 from tia.analysis.operational_repository import SQLiteOperationalAssessmentRepository
 from tia.analysis.operational_service import OperationalAssessmentService
 from tia.analysis.operational_repository_port import OperationalAssessmentAlreadyExists
+from tia.analysis.landed_cost import LandedCostStatus
 from tia.requests import (
     BuyerMode, OperationalModule, ProductRequirements, TradeRequest, TradeType,
 )
@@ -153,6 +155,95 @@ class OperationalAssessmentOrchestrationTests(unittest.TestCase):
             OperationalAnalysisStatus.READY_FOR_ANALYST,
         )
 
+
+
+    def test_profitability_reference_must_resolve_to_complete_exact_scope_calculation(self):
+        request = replace(
+            make_request(),
+            request_id="REQ-OPS-PROFITABILITY-001",
+            selected_operational_modules=(
+                OperationalModule.SHIPPING_FEASIBILITY,
+                OperationalModule.LANDED_COST,
+                OperationalModule.PROFITABILITY,
+            ),
+        )
+        self.requests.create(request)
+        analysis = SimpleNamespace(
+            analysis_id="ANL-EXACT-001",
+            request_id=request.request_id,
+            scope=request.scope,
+            ranking_complete=True,
+            results=(SimpleNamespace(
+                status=LandedCostStatus.COMPLETE,
+                total_landed_cost_per_tonne=__import__("decimal").Decimal("1420"),
+            ),),
+            scenario_snapshots=(SimpleNamespace(
+                selling_price_per_tonne="1600",
+                selling_price_currency="USD",
+                selling_price_fx_rate_to_base="1",
+            ),),
+        )
+
+        class AnalysisLookup:
+            def get_for_business(inner_self, analysis_id, *, business_id):
+                if analysis_id != analysis.analysis_id or business_id != request.scope.business_id:
+                    from tia.analysis.repository_port import CommercialAnalysisNotFound
+                    raise CommercialAnalysisNotFound(analysis_id)
+                return analysis
+
+        service = OperationalAssessmentService(
+            requests=self.requests,
+            assessments=self.repository,
+            commercial_analyses=AnalysisLookup(),
+        )
+        inputs = input_set() + (
+            OperationalInput("landed_cost_analysis_ref", analysis.analysis_id),
+            OperationalInput("selling_price", "1600"),
+            OperationalInput("selling_currency", "USD"),
+            OperationalInput("selling_fx_rate", "1"),
+            OperationalInput("saleable_quantity", "500"),
+        )
+        result = service.assess(
+            request_id=request.request_id, business_id=request.scope.business_id,
+            inputs=inputs, assessed_at="2026-12-10T11:00:00Z",
+        )
+        profitability = next(
+            item for item in result.record.results
+            if item.module is OperationalModule.PROFITABILITY
+        )
+        self.assertEqual(profitability.status, OperationalAnalysisStatus.READY_FOR_ANALYST)
+
+    def test_profitability_rejects_unknown_landed_cost_reference(self):
+        request = replace(
+            make_request(),
+            request_id="REQ-OPS-PROFITABILITY-UNKNOWN-001",
+            selected_operational_modules=(
+                OperationalModule.LANDED_COST, OperationalModule.PROFITABILITY,
+            ),
+        )
+        self.requests.create(request)
+
+        class MissingAnalysisLookup:
+            def get_for_business(inner_self, analysis_id, *, business_id):
+                from tia.analysis.repository_port import CommercialAnalysisNotFound
+                raise CommercialAnalysisNotFound(analysis_id)
+
+        service = OperationalAssessmentService(
+            requests=self.requests, assessments=self.repository,
+            commercial_analyses=MissingAnalysisLookup(),
+        )
+        inputs = input_set() + (
+            OperationalInput("landed_cost_analysis_ref", "ANL-DOES-NOT-EXIST"),
+            OperationalInput("selling_price", "1600"),
+            OperationalInput("selling_currency", "USD"),
+            OperationalInput("selling_fx_rate", "1"),
+            OperationalInput("saleable_quantity", "500"),
+        )
+        with self.assertRaisesRegex(ValueError, "existing Business-scoped"):
+            service.assess(
+                request_id=request.request_id, business_id=request.scope.business_id,
+                inputs=inputs, assessed_at="2026-12-10T11:00:00Z",
+            )
 
     def test_upstream_landed_cost_change_invalidates_profitability_but_not_shipping(self):
         request = replace(

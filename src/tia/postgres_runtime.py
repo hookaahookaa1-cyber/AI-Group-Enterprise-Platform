@@ -176,6 +176,7 @@ def build_postgres_tia_composition(
     operational_assessment_service = OperationalAssessmentService(
         requests=requests,
         assessments=operational_assessments,
+        commercial_analyses=analyses,
     )
     reporting_service = TIAReportService(
         requests=requests,

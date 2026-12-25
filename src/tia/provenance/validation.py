@@ -283,8 +283,7 @@ def validate_analysis_input_evidence_bindings(
         for item in d03_receipt_bindings
     ):
         raise TypeError("d03_receipt_bindings must be a tuple of typed TIAEvidenceD03ReceiptBinding values")
-    bindings_by_id = {item.binding_id: item for item in d03_receipt_bindings}
-    if len(bindings_by_id) != len(d03_receipt_bindings):
+    if len({item.binding_id for item in d03_receipt_bindings}) != len(d03_receipt_bindings):
         raise ProvenanceReferenceError("duplicate D03 receipt binding identity supplied")
     offers_by_id = {item.offer_id: item for item in offers}
     if len(offers_by_id) != len(offers):

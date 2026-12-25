@@ -452,28 +452,43 @@ class ResearchReport:
         if self.version<1: raise ValueError("Version must be positive")
 
 
-def model_processing_transfer_approval_identity(record) -> str:
+def model_processing_transfer_approval_identity(
+    *,
+    source_id: str,
+    source_version: int,
+    scope: Scope,
+    project_id: str,
+    project_version: int,
+    evidence_ids: tuple[str, ...],
+    evidence_versions: tuple[int, ...],
+    evidence_content_hashes: tuple[str, ...],
+    purpose: str,
+    destination_class: str,
+    policy_verification_ref: str,
+    policy_evidence_refs: tuple[str, ...],
+    approved_by: str,
+    expires_at: str,
+) -> str:
     """Stable approval task identity bound to every transfer-relevant field."""
-    scope = record.scope
     payload = {
-        "source_id": record.source_id,
-        "source_version": record.source_version,
+        "source_id": source_id,
+        "source_version": source_version,
         "scope": {
             "group_id": scope.group_id,
             "company_id": scope.company_id,
             "business_id": scope.business_id,
         },
-        "project_id": record.project_id,
-        "project_version": record.project_version,
-        "evidence_ids": list(record.evidence_ids),
-        "evidence_versions": list(record.evidence_versions),
-        "evidence_content_hashes": list(record.evidence_content_hashes),
-        "purpose": record.purpose,
-        "destination_class": record.destination_class,
-        "policy_verification_ref": record.policy_verification_ref,
-        "policy_evidence_refs": list(record.policy_evidence_refs),
-        "approved_by": record.approved_by,
-        "expires_at": record.expires_at,
+        "project_id": project_id,
+        "project_version": project_version,
+        "evidence_ids": list(evidence_ids),
+        "evidence_versions": list(evidence_versions),
+        "evidence_content_hashes": list(evidence_content_hashes),
+        "purpose": purpose,
+        "destination_class": destination_class,
+        "policy_verification_ref": policy_verification_ref,
+        "policy_evidence_refs": list(policy_evidence_refs),
+        "approved_by": approved_by,
+        "expires_at": expires_at,
     }
     canonical = json.dumps(payload, sort_keys=True, separators=(",", ":"))
     digest = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
@@ -563,7 +578,22 @@ class ModelProcessingTransferApproval:
         object.__setattr__(self, "status", ResearchStatus(self.status))
         if self.status is not ResearchStatus.APPROVED:
             raise ValueError("Transfer approval records must be APPROVED")
-        if self.approval_id != model_processing_transfer_approval_identity(self):
+        if self.approval_id != model_processing_transfer_approval_identity(
+            source_id=self.source_id,
+            source_version=self.source_version,
+            scope=self.scope,
+            project_id=self.project_id,
+            project_version=self.project_version,
+            evidence_ids=self.evidence_ids,
+            evidence_versions=self.evidence_versions,
+            evidence_content_hashes=self.evidence_content_hashes,
+            purpose=self.purpose,
+            destination_class=self.destination_class,
+            policy_verification_ref=self.policy_verification_ref,
+            policy_evidence_refs=self.policy_evidence_refs,
+            approved_by=self.approved_by,
+            expires_at=self.expires_at,
+        ):
             raise ValueError("Approval ID must bind the exact immutable transfer snapshot")
 
 

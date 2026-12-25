@@ -21401,3 +21401,11 @@
 - `03afeabc1816` fix(tia): reserve all supported offer facts for offer evidence mappings
 
 <!-- activity-event:push:03afeabc1816ed214a6c3d3c3be6b7fbd5a339c0 -->
+
+## 2026-12-25T05:33:32.095Z — Push to refs/heads/tia/analysis-input-evidence-binding: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a7a80cc034db` fix(tia): bind all supported offer input keys to fact mappings
+
+<!-- activity-event:push:a7a80cc034db55f462a53c1747c546bf8dadf8db -->

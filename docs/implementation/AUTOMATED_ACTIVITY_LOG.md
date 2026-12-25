@@ -1562,3 +1562,11 @@
 - `3cea4f7eb891` test(tia): enforce shared intake runtime provenance identity
 
 <!-- activity-event:push:3cea4f7eb8919b93fb704b99317fd5216c67f37a -->
+
+## 2026-12-25T22:37:12.104Z — Push to refs/heads/feat/tia-intake-runtime-provenance-identity-guard-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `62a711178f8e` docs(tia): record intake runtime provenance identity guard
+
+<!-- activity-event:push:62a711178f8e1448813c9417d6fe98338f24f1aa -->

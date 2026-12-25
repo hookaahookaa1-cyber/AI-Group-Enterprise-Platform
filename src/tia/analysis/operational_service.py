@@ -11,7 +11,7 @@ from tia.requests.models import OperationalModule
 from tia.requests.repository import TradeRequestRepository
 
 from .operational import (
-    OperationalAnalysisEngine, OperationalInput,
+    OperationalAnalysisEngine, OperationalInput, OperationalCalculationStatus,
 )
 from .operational_records import OperationalAssessmentRecord
 from .operational_repository_port import (
@@ -19,7 +19,7 @@ from .operational_repository_port import (
     OperationalAssessmentRepository,
 )
 from .repository_port import CommercialAnalysisNotFound, CommercialAnalysisRepository
-from .landed_cost import LandedCostStatus
+from .landed_cost import LandedCostStatus, ProfitabilityStatus
 
 
 @dataclass(frozen=True, slots=True)
@@ -34,7 +34,7 @@ class OperationalAssessmentConcurrencyConflict(RuntimeError):
 
 
 class OperationalAssessmentService:
-    """Persists readiness only; it does not perform live operational calculations."""
+    """Persists readiness and exact references to stored calculations; it does not calculate."""
 
     MAX_CONCURRENCY_ATTEMPTS = 3
 
@@ -147,39 +147,57 @@ class OperationalAssessmentService:
         )
 
 
-    def _validate_profitability_reference(self, *, request, business_id: str, inputs: tuple[OperationalInput, ...]) -> None:
-        """Bind profitability readiness to a complete, exact-scope stored landed-cost analysis.
-
-        This validation is enabled in the production PostgreSQL composition, which
-        supplies the commercial-analysis repository. Lightweight readiness-only
-        compositions may omit it, but must not be treated as calculation acceptance.
-        """
-        if OperationalModule.PROFITABILITY not in request.selected_operational_modules:
-            return
-        if self.commercial_analyses is None:
-            # A readiness-only composition is intentionally not calculation acceptance.
-            return
-        by_key = {item.key: item for item in inputs}
-        reference = by_key.get("landed_cost_analysis_ref")
+    def _load_linked_analysis(
+        self, *, request, business_id: str, inputs: tuple[OperationalInput, ...],
+    ):
+        selected = set(request.selected_operational_modules)
+        if self.commercial_analyses is None or not selected.intersection({
+            OperationalModule.LANDED_COST, OperationalModule.PROFITABILITY,
+        }):
+            return None
+        reference = next((item for item in inputs if item.key == "landed_cost_analysis_ref"), None)
         if reference is None:
-            # Let the readiness engine report missing reference as INCOMPLETE.
-            return
+            return None
         try:
             analysis = self.commercial_analyses.get_for_business(
                 reference.value, business_id=business_id,
             )
         except CommercialAnalysisNotFound as exc:
-            raise ValueError("Profitability must reference an existing Business-scoped landed-cost analysis") from exc
+            raise ValueError("Operational calculation reference must identify an existing Business-scoped analysis") from exc
         if analysis.request_id != request.request_id or analysis.scope != request.scope:
-            raise ValueError("Landed-cost analysis reference must belong to the exact request and Business scope")
+            raise ValueError("Operational calculation reference must belong to the exact request and Business scope")
+        return analysis
+
+    def _validate_profitability_reference(
+        self, *, request, inputs: tuple[OperationalInput, ...], analysis,
+    ) -> None:
+        """Keep Profitability bound to complete, versioned, exact-scope stored outputs."""
+        if OperationalModule.PROFITABILITY not in request.selected_operational_modules:
+            return
+        if self.commercial_analyses is None:
+            # A readiness-only composition is not calculation acceptance.
+            return
+        by_key = {item.key: item for item in inputs}
+        if by_key.get("landed_cost_analysis_ref") is None:
+            return
+        if analysis is None:
+            return
+        if analysis.result_contract_version < 1 or not analysis.profitability_results:
+            raise ValueError("Profitability requires a versioned persisted calculator result")
         if not analysis.ranking_complete or any(
             result.status is not LandedCostStatus.COMPLETE
             or result.total_landed_cost_per_tonne is None
-            or result.gross_margin_per_tonne is None
-            or result.gross_margin_percent is None
             for result in analysis.results
         ):
-            raise ValueError("Profitability requires complete landed-cost and gross-margin results for every analyzed offer")
+            raise ValueError("Profitability requires complete landed-cost results for every analyzed offer")
+        if len(analysis.profitability_results) != len(analysis.results) or any(
+            result.status is not ProfitabilityStatus.COMPLETE
+            or result.gross_margin_per_tonne is None
+            or result.gross_margin_percent is None
+            or result.landed_cost_input_fingerprint != analysis.landed_cost_input_fingerprint
+            for result in analysis.profitability_results
+        ):
+            raise ValueError("Profitability requires complete typed per-tonne results bound to the exact landed-cost fingerprint")
         snapshots = analysis.scenario_snapshots
         if any(
             snapshot.selling_price_per_tonne is None
@@ -188,29 +206,32 @@ class OperationalAssessmentService:
             for snapshot in snapshots
         ):
             raise ValueError("Profitability requires explicit selling price, currency, and FX in the landed-cost snapshot")
-        # Missing operational inputs remain an INCOMPLETE readiness result;
-        # only fully supplied selling terms are compared with the stored snapshot.
-        if any(key not in by_key for key in (
-            "selling_price", "selling_currency", "selling_fx_rate", "saleable_quantity",
-        )):
+        # Saleable quantity is an operational-readiness input, not a dependency
+        # of the persisted per-tonne margin calculation. Validate the selling
+        # terms even when quantity is still missing.
+        selling_keys = ("selling_price", "selling_currency", "selling_fx_rate")
+        if any(key not in by_key for key in selling_keys):
             return
-        # The operational inputs must identify the same selling terms used by
-        # the persisted calculation; accepting a second, conflicting set would
-        # make the readiness result unrelated to the stored margin.
         from decimal import Decimal, InvalidOperation
         try:
             supplied_price = Decimal(by_key["selling_price"].value)
             supplied_fx = Decimal(by_key["selling_fx_rate"].value)
-            saleable_quantity = Decimal(by_key["saleable_quantity"].value)
             selling_currency = by_key["selling_currency"].value
-        except (KeyError, InvalidOperation, ValueError) as exc:
-            raise ValueError("Profitability requires numeric selling price, selling FX, and saleable quantity") from exc
+            saleable_quantity = (
+                Decimal(by_key["saleable_quantity"].value)
+                if "saleable_quantity" in by_key else None
+            )
+        except (InvalidOperation, ValueError) as exc:
+            raise ValueError("Profitability selling price and FX must be numeric; saleable quantity must be numeric when supplied") from exc
         if (
             not supplied_price.is_finite() or supplied_price <= 0
             or not supplied_fx.is_finite() or supplied_fx <= 0
-            or not saleable_quantity.is_finite() or saleable_quantity <= 0
+            or (
+                saleable_quantity is not None
+                and (not saleable_quantity.is_finite() or saleable_quantity <= 0)
+            )
         ):
-            raise ValueError("Profitability selling price, FX, and saleable quantity must be positive finite values")
+            raise ValueError("Profitability selling terms and any supplied saleable quantity must be positive finite values")
         if any(
             Decimal(snapshot.selling_price_per_tonne) != supplied_price
             or snapshot.selling_price_currency != selling_currency
@@ -220,6 +241,63 @@ class OperationalAssessmentService:
             raise ValueError("Profitability selling inputs must exactly match every persisted landed-cost scenario snapshot")
         if any(result.base_currency != analysis.base_currency for result in analysis.results):
             raise ValueError("Profitability landed-cost results must share the persisted analysis base currency")
+
+    @staticmethod
+    def _attach_calculation_state(
+        assessment, *, selected: tuple[OperationalModule, ...], analysis,
+    ):
+        if analysis is None:
+            return assessment
+        selected_set = set(selected)
+        projected = []
+        for result in assessment.results:
+            if result.module not in selected_set or result.module not in {
+                OperationalModule.LANDED_COST, OperationalModule.PROFITABILITY,
+            }:
+                projected.append(result)
+                continue
+            if analysis.result_contract_version < 1:
+                projected.append(replace(
+                    result,
+                    calculation_status=OperationalCalculationStatus.UNVERSIONED,
+                    calculation_ref=analysis.analysis_id,
+                ))
+                continue
+            if result.module is OperationalModule.LANDED_COST:
+                complete = analysis.ranking_complete and all(
+                    item.status is LandedCostStatus.COMPLETE
+                    and item.total_landed_cost_per_tonne is not None
+                    for item in analysis.results
+                )
+                projected.append(replace(
+                    result,
+                    calculation_status=(
+                        OperationalCalculationStatus.COMPLETE
+                        if complete else OperationalCalculationStatus.INCOMPLETE
+                    ),
+                    calculation_ref=analysis.analysis_id,
+                    calculator_id=analysis.landed_cost_calculator_id,
+                    calculator_version=analysis.landed_cost_calculator_version,
+                    calculation_input_fingerprint=analysis.landed_cost_input_fingerprint,
+                ))
+                continue
+            complete = (
+                len(analysis.profitability_results) == len(analysis.results)
+                and all(item.status is ProfitabilityStatus.COMPLETE for item in analysis.profitability_results)
+            )
+            projected.append(replace(
+                result,
+                calculation_status=(
+                    OperationalCalculationStatus.COMPLETE
+                    if complete else OperationalCalculationStatus.INCOMPLETE
+                ),
+                calculation_ref=analysis.analysis_id,
+                calculator_id=analysis.profitability_calculator_id,
+                calculator_version=analysis.profitability_calculator_version,
+                calculation_input_fingerprint=analysis.profitability_input_fingerprint,
+                dependency_calculation_refs=(f"LANDED_COST:{analysis.analysis_id}",),
+            ))
+        return replace(assessment, results=tuple(projected))
 
     def assess(
         self, *, request_id: str, business_id: str,
@@ -233,8 +311,11 @@ class OperationalAssessmentService:
         if not isinstance(assessed_at, str) or not assessed_at.strip():
             raise ValueError("assessed_at is required")
 
-        self._validate_profitability_reference(
+        linked_analysis = self._load_linked_analysis(
             request=request, business_id=business_id, inputs=inputs,
+        )
+        self._validate_profitability_reference(
+            request=request, inputs=inputs, analysis=linked_analysis,
         )
         fingerprints = self._module_fingerprints(
             inputs, request.selected_operational_modules, assessed_at,
@@ -258,6 +339,10 @@ class OperationalAssessmentService:
                 return OperationalAssessmentRun(previous, True, ())
 
             fresh = OperationalAnalysisEngine.assess(request, inputs, assessed_at=assessed_at)
+            fresh = self._attach_calculation_state(
+                fresh, selected=request.selected_operational_modules,
+                analysis=linked_analysis,
+            )
             if previous is not None:
                 old_results = {item.module: item for item in previous.results}
                 fresh = replace(

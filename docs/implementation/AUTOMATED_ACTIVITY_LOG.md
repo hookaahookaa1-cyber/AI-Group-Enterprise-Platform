@@ -1155,3 +1155,11 @@
 - `7e5f15660568` docs(tia): update handover after PR 2161
 
 <!-- activity-event:push:7e5f15660568b0a400bf3ffdec0fd90957f07f92 -->
+
+## 2026-12-25T21:54:41.715Z — Push to refs/heads/docs/tia-rfq-lineage-contract-proposal-2026-12-25: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `8417132d80f5` docs(tia): update owner checkpoint with lineage proposal
+
+<!-- activity-event:push:8417132d80f5a84e3b1f2ebc967bd6388a7d6153 -->

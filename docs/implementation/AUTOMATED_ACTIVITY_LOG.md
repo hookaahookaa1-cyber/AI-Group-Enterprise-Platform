@@ -19823,3 +19823,11 @@
 - `44f19e4a0a4e` fix(tia): include FX provenance and enforce calculation scope
 
 <!-- activity-event:push:44f19e4a0a4ebdfcf517a827b7db947c2a3bb970 -->
+
+## 2026-12-25T04:48:48.057Z — Push to refs/heads/tia/versioned-module-local-calculation-engine: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `703f9deb4fce` feat(tia): report typed versioned module calculation outputs
+
+<!-- activity-event:push:703f9deb4fce0d50e64c8c175523ee830c814590 -->

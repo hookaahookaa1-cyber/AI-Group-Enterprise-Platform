@@ -21609,3 +21609,11 @@
 - `d06d9027ca2d` test(tia): assert evidence mapping identities appear in reports
 
 <!-- activity-event:push:d06d9027ca2d28795ab826f4752273ba3b60ae51 -->
+
+## 2026-12-25T05:39:04.605Z — Push to refs/heads/tia/analysis-input-evidence-binding: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `e31cd35ddf01` test(tia): invalidate calculations when evidence mapping identity changes
+
+<!-- activity-event:push:e31cd35ddf0138f8eb9879b0e4c61df32dad1f9a -->

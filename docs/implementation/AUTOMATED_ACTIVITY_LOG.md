@@ -20411,3 +20411,11 @@
 - `044b3c00affa` feat(tia): assess explicit source expiry for stored calculations
 
 <!-- activity-event:push:044b3c00affa28230a444ec2975deac42df5851e -->
+
+## 2026-12-25T05:06:04.522Z — Push to refs/heads/tia/calculation-freshness-validity: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `14af402b0f78` feat(tia): invalidate operational calculation state at source expiry
+
+<!-- activity-event:push:14af402b0f78d2335f702b5c2b940885b65b3f07 -->

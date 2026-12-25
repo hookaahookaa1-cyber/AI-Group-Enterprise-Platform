@@ -96,3 +96,15 @@ __all__ += [
     "PostgreSQLAnalysisInputEvidenceLinkRepository",
     "SQLiteAnalysisInputEvidenceLinkRepository",
 ]
+
+from .d03_receipt_binding import (
+    TIAEvidenceD03ReceiptBinding,
+    TIAEvidenceD03ReceiptBindingError,
+    build_tia_evidence_d03_receipt_binding,
+)
+
+__all__ += [
+    "TIAEvidenceD03ReceiptBinding",
+    "TIAEvidenceD03ReceiptBindingError",
+    "build_tia_evidence_d03_receipt_binding",
+]

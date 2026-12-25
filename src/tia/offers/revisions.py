@@ -102,6 +102,12 @@ class OfferRevision:
                 raise ValueError("A revision cannot supersede itself")
 
 
+    @property
+    def offer_record_version(self) -> int:
+        """Optimistic Offer record version captured in this revision snapshot."""
+        return self.snapshot.version
+
+
 @dataclass(frozen=True, slots=True)
 class OfferRevisionChain:
     """Validated linear history for one Offer identity; revisions are never mutated."""
@@ -145,11 +151,6 @@ class OfferRevisionChain:
                     raise ValueError(
                         "Each supplier replacement must supersede the immediately previous revision"
                     )
-
-    @property
-    def offer_record_version(self) -> int:
-        """Optimistic Offer record version captured in this revision snapshot."""
-        return self.snapshot.version
 
     @property
     def latest_revision(self) -> OfferRevision:

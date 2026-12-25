@@ -697,3 +697,11 @@
 - `e8891fbd86e5` fix(tia): tighten negotiation event transitions
 
 <!-- activity-event:push:e8891fbd86e5bef24627957eef52b87848a1f983 -->
+
+## 2026-12-25T21:29:38.681Z — Push to refs/heads/feat/tia-negotiation-domain: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `5750c0d067ca` ci(tia): include negotiation lifecycle acceptance
+
+<!-- activity-event:push:5750c0d067cabebf859d6337e07312c13aaefe15 -->

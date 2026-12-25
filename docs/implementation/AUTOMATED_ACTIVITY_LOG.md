@@ -24572,3 +24572,11 @@
 - Merge commit: 2507d3ac7f2238d1be1e7949d33134bb59d56ead
 
 <!-- activity-event:pull_request:synchronize:6048063300:af2befad725e83ba26228d8b8f27895b38530cc0 -->
+
+## 2026-12-25T13:19:10.551Z — Push to refs/heads/tia/receipt-sensitive-invalidation-history: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `af2befad725e` test(tia): update expired-offer freshness tuple for calculator fingerprint
+
+<!-- activity-event:push:af2befad725e83ba26228d8b8f27895b38530cc0 -->

@@ -20111,3 +20111,11 @@
 - `1915e2910198` fix(tia): validate legacy calculation references
 
 <!-- activity-event:push:1915e2910198e50c53c5bbd2e561a8c9cc580df3 -->
+
+## 2026-12-25T04:57:02.567Z — Push to refs/heads/tia/operational-calculation-state-projection: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `10b06e362c5a` test(tia): assert operational calculation references
+
+<!-- activity-event:push:10b06e362c5aa5044f6aa222ff359d217a0b324f -->

@@ -21233,3 +21233,11 @@
 - `44b6bdfac962` feat(tia): add analysis input evidence link codec
 
 <!-- activity-event:push:44b6bdfac962e954b7744edce07786b11ed22858 -->
+
+## 2026-12-25T05:29:46.884Z — Push to refs/heads/tia/analysis-input-evidence-binding: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `e01be82a6d1c` fix(tia): type analysis input evidence repository contract
+
+<!-- activity-event:push:e01be82a6d1c7b613917f3674b141b828d87988d -->

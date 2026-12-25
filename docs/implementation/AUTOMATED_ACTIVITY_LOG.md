@@ -46,3 +46,11 @@
 - `0a5ea591a904` docs(tia): reconcile offer revision decision and gates
 
 <!-- activity-event:push:0a5ea591a904f0505f4464c63c9f8589fb92283e -->
+
+## 2026-12-25T20:46:09.356Z — Push to refs/heads/feat/tia-immutable-offer-revisions-v1: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `bc42e263ef5f` docs(tia): update handover for offer revision domain work
+
+<!-- activity-event:push:bc42e263ef5fc82c50ca22866eedd469f3c6cc89 -->

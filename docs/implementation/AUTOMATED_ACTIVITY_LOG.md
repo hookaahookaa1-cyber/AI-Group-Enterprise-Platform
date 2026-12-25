@@ -25945,3 +25945,11 @@
 - `51a745f74594` test(d03): include exact project version in transfer authorization assertions
 
 <!-- activity-event:push:51a745f74594bf462d94dd68e8a36104f4dafaa8 -->
+
+## 2026-12-25T14:09:14.660Z — Push to refs/heads/d03-exact-evidence-transfer-authorization: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `7f5c764e6410` test(d03): bind model transfer decision to exact research project version
+
+<!-- activity-event:push:7f5c764e6410ef59f37ce289e2ef00c983faad1b -->

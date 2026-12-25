@@ -24645,3 +24645,14 @@
 - `806fdb22bd98` docs(tia): update owner checkpoint for receipt-sensitive invalidation
 
 <!-- activity-event:push:806fdb22bd981a133572b15d21e7bebf7de37bc0 -->
+
+## 2026-12-25T13:21:50.164Z — PR #2122 opened: docs(tia): close out receipt-sensitive invalidation and history
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 806fdb22bd981a133572b15d21e7bebf7de37bc0
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6048249780:806fdb22bd981a133572b15d21e7bebf7de37bc0 -->

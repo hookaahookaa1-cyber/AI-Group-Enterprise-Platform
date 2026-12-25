@@ -1965,7 +1965,7 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
         class D03ModelProcessingSourceAuthorizer:
             def authorize_model_processing_source(
                 inner_self, candidate_context, *, source_id, source_version,
-                scope, project_id, evidence_ids, evidence_versions,
+                scope, project_id, project_version, evidence_ids, evidence_versions,
                 evidence_content_hashes, destination_class, correlation_id,
             ):
                 if (
@@ -1990,6 +1990,7 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
                     source_version=source_version,
                     scope=scope,
                     project_id=project_id,
+                    project_version=project_version,
                     evidence_ids=evidence_ids,
                     evidence_versions=evidence_versions,
                     evidence_content_hashes=evidence_content_hashes,

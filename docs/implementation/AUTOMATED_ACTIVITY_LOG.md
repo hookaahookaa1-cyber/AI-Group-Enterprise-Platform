@@ -19941,3 +19941,14 @@
 - `83e8cdf599ad` test(tia): preserve source provenance during selling-only recalculation
 
 <!-- activity-event:push:83e8cdf599adeb0a17d070188a9fc2ac17504814 -->
+
+## 2026-12-25T04:52:29.265Z — PR #2097 synchronize: feat(tia): versioned module-local commercial calculations
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 83e8cdf599adeb0a17d070188a9fc2ac17504814
+- Base: main
+- Merged: false
+- Merge commit: f03c3eaaf7c1fa84c6f210302101024bcc13fd47
+
+<!-- activity-event:pull_request:synchronize:6041628543:83e8cdf599adeb0a17d070188a9fc2ac17504814 -->

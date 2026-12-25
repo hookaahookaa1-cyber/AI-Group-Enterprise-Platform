@@ -148,7 +148,10 @@ class OperationalAnalysisResult:
             if any(value is not None for value in metadata) or self.dependency_calculation_refs:
                 raise ValueError("NOT_CALCULATED cannot carry calculator references or fingerprints")
         elif self.calculation_status is OperationalCalculationStatus.UNVERSIONED:
-            if not self.calculation_ref or any(value is not None for value in metadata[1:]):
+            if (
+                not isinstance(self.calculation_ref, str) or not self.calculation_ref.strip()
+                or any(value is not None for value in metadata[1:])
+            ):
                 raise ValueError("UNVERSIONED requires only an exact legacy calculation reference")
         else:
             if any(not isinstance(value, str) or not value.strip() for value in metadata):

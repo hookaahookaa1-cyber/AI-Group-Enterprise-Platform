@@ -21585,3 +21585,11 @@
 - `ab7aecf1fafb` test(tia): reject duplicate input evidence mappings per offer version
 
 <!-- activity-event:push:ab7aecf1fafb6725615aadd93e9234866eb790dd -->
+
+## 2026-12-25T05:38:18.168Z — Push to refs/heads/tia/analysis-input-evidence-binding: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `2b9144ae51af` test(tia): preserve legacy provenance decoding without mapping refs
+
+<!-- activity-event:push:2b9144ae51af2e9ae3a2bb4fb8df6cba71c7707f -->

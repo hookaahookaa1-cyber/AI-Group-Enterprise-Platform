@@ -1,4 +1,15 @@
-# TIA Session Handover — Authoritative Continuation
+**Updated:** 2026-12-25, after PR #2158 (negotiation proposal/event domain)  
+**Current main baseline:** 93c61b3d42c34340c7d5e6debea348e929e579f7  
+**Latest feature merge:** PR #2158 — non-binding NegotiationProposal / NegotiationEvent pure domain
+
+## 0. Latest continuation override — PR #2158 merged
+
+- PR #2158 merged to `main` as `93c61b3d42c34340c7d5e6debea348e929e579f7`, from exact validated head `453fc378d2c00eae70707ef37010b9fb8b7201c1`.
+- Added immutable `NegotiationProposal` / `NegotiationTerm`, append-only `NegotiationEvent` timeline, exact immutable OfferRevision ID linkage, and strict identity/scope, event-order, clarification/counterproposal linkage and lifecycle validation.
+- Supplier quote revisions remain distinct from buyer/TIA/supplier counterproposals. `PROPOSAL_ACCEPTED_FOR_NEXT_STEP` is workflow-only and is not legal acceptance, contract, order, payment or shipment authority.
+- Exact-head checks all succeeded: TIA Operational Acceptance, TIA PostgreSQL Persistence Conformance, Final Enterprise Batch Acceptance, W1 D05 AST Census, TIA DB2-L AST Census and Project Activity Ledger. PostgreSQL Conformance run #51851561122 completed successfully. This is code/test evidence, not production acceptance.
+- Scope remains pure non-persistent domain: no repository, schema/migration, authenticated API, permission/audit producer, UI, external message, RFQ dispatch, expiry enforcement or production write behavior.
+- Current main baseline is now `93c61b3d42c34340c7d5e6debea348e929e579f7`.
 
 **Updated:** 2026-12-25, after PR #2156  
 **Repository:** hookaahookaa1-cyber/AI-Group-Enterprise-Platform  

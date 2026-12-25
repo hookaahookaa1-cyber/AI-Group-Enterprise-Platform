@@ -22994,3 +22994,11 @@
 - `e296c2cce825` test(tia): include D03 receipt bindings in business migration acceptance
 
 <!-- activity-event:push:e296c2cce82545db25ad8fe2ee61295e770ce556 -->
+
+## 2026-12-25T11:55:34.301Z — Push to refs/heads/tia/d03-receipt-binding-persistence-provenance: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `fee77302b2e2` test(tia): verify D03 binding repository rejects unscoped reads
+
+<!-- activity-event:push:fee77302b2e2a4a4f44a6d80ef88df474edccae8 -->

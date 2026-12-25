@@ -1311,3 +1311,14 @@
 - `0484f07162b1` docs(tia): update owner checkpoint with RFQ lineage crosswalk
 
 <!-- activity-event:push:0484f07162b161318bc9af6ab9bf37da5cfd9038 -->
+
+## 2026-12-25T22:13:15.871Z — PR #2164 opened: docs(tia): reconcile RFQ lineage with current Foundation contracts
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 0484f07162b161318bc9af6ab9bf37da5cfd9038
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6054555365:0484f07162b161318bc9af6ab9bf37da5cfd9038 -->

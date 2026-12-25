@@ -21625,3 +21625,11 @@
 - `86774a458917` fix(tia): align absolute source references with exact evidence URLs
 
 <!-- activity-event:push:86774a458917fad17062bbc4753b85019f640475 -->
+
+## 2026-12-25T05:40:37.253Z — Push to refs/heads/tia/analysis-input-evidence-binding: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `fd2c1f08ca14` feat(tia): expose authenticated evidence mapping API endpoints
+
+<!-- activity-event:push:fd2c1f08ca14ce67f397e796cee58115e58d4607 -->

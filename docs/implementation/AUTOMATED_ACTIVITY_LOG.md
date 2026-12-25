@@ -810,3 +810,11 @@
 - `1b98349322aa` fix(tia): clarify counterproposal validation
 
 <!-- activity-event:push:1b98349322aa85d159b27d251f7612c5b10ea2f9 -->
+
+## 2026-12-25T21:36:39.994Z — Push to refs/heads/feat/tia-negotiation-domain: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `453fc378d2c0` test(tia): assert missing proposal creation event
+
+<!-- activity-event:push:453fc378d2c00eae70707ef37010b9fb8b7201c1 -->

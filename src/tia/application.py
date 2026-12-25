@@ -1260,7 +1260,10 @@ class TIAApplication:
         return (
             tuple(binding_pairs),
             tuple(bound),
-            tuple(requests_by_id.values()) if binding_pairs else (),
+            tuple(
+                requests_by_id[request_id]
+                for request_id in sorted({request_id for request_id, _ in binding_pairs})
+            ),
         )
 
     def _persist_d03_receipt_bindings(self, binding_pairs) -> None:

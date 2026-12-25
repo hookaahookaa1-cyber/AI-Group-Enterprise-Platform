@@ -22465,3 +22465,11 @@
 - `0329e49451e6` test(tia): cover exact cross-domain D03 receipt binding
 
 <!-- activity-event:push:0329e49451e6f98f02ab99d36d681424d3dfff69 -->
+
+## 2026-12-25T11:39:18.145Z — Push to refs/heads/tia/tia-d03-receipt-binding-contract: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `4ec6a8dfb4f8` feat(tia): require current approved D03 source version in binding
+
+<!-- activity-event:push:4ec6a8dfb4f85bf70eb911b1bb474a1eb07d2e10 -->

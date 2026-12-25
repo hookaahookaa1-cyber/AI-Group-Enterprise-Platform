@@ -590,3 +590,13 @@
 - `bdf0ba6d8688` docs(audit): include latest offer revision and PR reconciliation
 
 <!-- activity-event:push:bdf0ba6d86889d4a1f93e73eaf078e4fb185eb49 -->
+
+## 2026-12-25T20:55:39.405Z — Issue #1053 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/1053#issuecomment-8076224526
+- First line: PR #2156 is now merged as `5bced0918bd775c848e28028e068aed2a0d54d71`. It delivers the pure immutable OfferRevision/OfferRevisionChain domain under DEC-TIA-OFR-003; no persistent revision ledger, schema, API or production write activation. E
+
+<!-- activity-event:comment:8076224526 -->

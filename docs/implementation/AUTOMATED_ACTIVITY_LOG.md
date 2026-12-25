@@ -86,3 +86,11 @@
 - `23f41d11abab` test(tia): align revision assertions with latest semantics
 
 <!-- activity-event:push:23f41d11ababda2bec24dda5a5b6002f3a211b34 -->
+
+## 2026-12-25T20:47:09.030Z — Push to refs/heads/feat/tia-immutable-offer-revisions-v1: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `dfce9681f0cd` docs(governance): register delegated offer revision decision
+
+<!-- activity-event:push:dfce9681f0cdce72b5933fa3284e8cc5edf34b0e -->

@@ -23419,3 +23419,11 @@
 - `0dbeed527d3e` fix(tia): enforce exact TIA request and project-link binding identity
 
 <!-- activity-event:push:0dbeed527d3e8810a9ba6bbdc08b97340ca329fa -->
+
+## 2026-12-25T12:14:05.225Z — Push to refs/heads/tia/trusted-d03-receipt-binding-analysis: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `47f407ad3290` test(tia): include D03 receipt bindings in default-deny RLS probes
+
+<!-- activity-event:push:47f407ad329047d727f6beaded8c33bed34cc23d -->

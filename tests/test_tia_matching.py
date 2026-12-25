@@ -245,7 +245,7 @@ class TradeMatchAssessmentTests(unittest.TestCase):
             ),),
             capabilities=(),
             counterparties=(buyer_profile(),),
-            evidence_items=(buyer_evidence(),),
+            evidence_items=(buyer_evidence(claim_key="market_demand.thermal_coal"),),
         )
         self.assertEqual(len(packets), 1)
         packet = packets[0]

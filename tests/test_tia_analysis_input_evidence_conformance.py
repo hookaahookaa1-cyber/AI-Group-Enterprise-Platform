@@ -162,10 +162,6 @@ class PostgreSQLAnalysisInputEvidenceConformanceTests(AnalysisInputEvidenceConfo
         return self.connection.info.transaction_status.name in ("INTRANS", "INERROR")
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 # D03 receipt binding repository conformance shares this disposable PostgreSQL
 # workflow so the new migration, append-only behavior and exact Business reads
 # are exercised against both supported adapters.
@@ -343,3 +339,7 @@ class D03ReceiptBindingMigrationPlanTests(unittest.TestCase):
             security[-1].statements,
             ("ALTER TABLE tia_d03_receipt_bindings ENABLE ROW LEVEL SECURITY",),
         )
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -24702,3 +24702,11 @@
 - `21f1b86d612a` test(tia): reject D03 source-version TOCTOU and preserve binding history
 
 <!-- activity-event:push:21f1b86d612a069cb0891f044d3626389a027f48 -->
+
+## 2026-12-25T13:24:43.778Z — Push to refs/heads/tia/d03-receipt-readback-toctou-acceptance: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `cc97ebd080c4` test(tia): assert TOCTOU rejection emits no TIA analysis audit event
+
+<!-- activity-event:push:cc97ebd080c43cd873cd727d8b0459770d0f2a0c -->

@@ -713,3 +713,14 @@
 - `fbcf009a4d48` docs(tia): define non-binding negotiation semantics
 
 <!-- activity-event:push:fbcf009a4d48385e914f58fe869b3bcc67272a22 -->
+
+## 2026-12-25T21:29:57.247Z — PR #2158 opened: feat(tia): add non-binding negotiation proposal lifecycle
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: fbcf009a4d48385e914f58fe869b3bcc67272a22
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6054074934:fbcf009a4d48385e914f58fe869b3bcc67272a22 -->

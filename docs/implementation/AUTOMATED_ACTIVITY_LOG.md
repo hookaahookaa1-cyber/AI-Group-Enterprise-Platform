@@ -24762,3 +24762,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:51792212947:1:success -->
+
+## 2026-12-25T13:28:23.903Z — Push to refs/heads/tia/d03-receipt-readback-toctou-acceptance: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `3be3af524e54` test(tia): keep TOCTOU audit count reads inside managed Foundation transactions
+
+<!-- activity-event:push:3be3af524e5446097c69b20a1170b7d0b3d74366 -->

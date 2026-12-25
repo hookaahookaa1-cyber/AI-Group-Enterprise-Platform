@@ -277,7 +277,7 @@ class NegotiationTimeline:
         if created_event.proposal_id != proposal.proposal_id:
             raise ValueError("created_event must reference the new proposal")
         if created_event.offer_revision_id != proposal.offer_revision_id:
-            raise ValueError("created_event must reference the proposal's exact OfferRevision")
+            raise ValueError("created_event must reference the proposal's exact offer revision")
         return NegotiationTimeline(
             self.offer_revision,
             self.proposals + (proposal,),

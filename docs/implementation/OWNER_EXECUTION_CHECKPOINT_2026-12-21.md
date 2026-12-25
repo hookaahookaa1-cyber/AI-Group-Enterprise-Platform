@@ -2543,3 +2543,23 @@ Consumer-side D03 receipt-binding and synthetic transfer-authorization conforman
 3. Build one synthetic acceptance matrix across source-policy receipt, evidence byte read-back, exact payload classification, task/runtime identity and provider destination; keep all provider transfer disabled.
 4. Continue independent W1/#521, DB2-L/#1358 and TIA Production/#455 closure work without treating these code checks as production acceptance.
 
+
+## 2026-12-26 — PR #2168 merged: D03 production authority gap inventory
+
+- PR #2168 merged to `main`: `07adec149d4e7e0c334893dc1ca3210892d23e4d`; exact-head Project Activity Ledger and Final Enterprise Batch Acceptance passed.
+- Canonical inventory: `docs/implementation/TIA_D03_PRODUCTION_AUTHORITY_GAP_INVENTORY_2026-12-26.md`.
+- Current-main repository evidence did not identify concrete production implementations of D03 `SourcePolicyVerifier` or `ModelProcessingSourceAuthorizer`; synthetic test doubles and injected ports are not production authorities.
+- Foundation identity/permission is reusable for principal/scope authorization only. It does not determine source terms/license/robots, legal basis, data classification, model destination or consent to transfer.
+- D03 source/evidence repositories remain canonical for source/project/evidence facts; evidence hash integrity does not prove truth, legal permission or external model-transfer permission.
+- D05 must own/approve legal/source-policy semantics; Group must identify the authoritative classification and external destination policy. If no service exists, record a Group capability/governance gap rather than create local TIA policy.
+- D03 remains manual-only; PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`. No provider calls, credentials, external transfer, paid usage, deployment or production activation.
+- Production gates remain: W0 ACTIVE/NOT CLOSED; W1/#521 OPEN/BLOCKING W2; DB2-L/#1358 and TIA Production/#455 OPEN/GATED.
+
+### Next execution (after authority inventory)
+
+1. Reconcile the inventory against authoritative Group/D05 policy decisions and service contracts; identify actual owner/source-of-truth for classification, destination allowlisting, legal/terms verification, revocation and audit.
+2. Where an approved authoritative service exists, design a thin D03 adapter that consumes its signed/versioned decisions; do not duplicate its policy logic.
+3. If authority is absent, raise a bounded Group capability decision with options, owner, acceptance evidence and explicit non-authorization; do not code a permissive substitute.
+4. Implement the single synthetic negative/positive acceptance matrix only after those contracts are confirmed; no external bytes/provider calls.
+5. Continue W1/#521, DB2-L/#1358 and TIA Production/#455 closure work independently.
+

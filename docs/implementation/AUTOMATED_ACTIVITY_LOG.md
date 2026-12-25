@@ -19871,3 +19871,11 @@
 - `7feb84d5681a` fix(tia): distinguish legacy unversioned calculation records
 
 <!-- activity-event:push:7feb84d5681a7ab52ac2809511bac75ec91b7ce1 -->
+
+## 2026-12-25T04:50:05.859Z — Push to refs/heads/tia/versioned-module-local-calculation-engine: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `01663b301609` fix(tia): decode legacy analyses without false calculator versions
+
+<!-- activity-event:push:01663b30160979d1246f009d3d0a62e8c2c8d916 -->

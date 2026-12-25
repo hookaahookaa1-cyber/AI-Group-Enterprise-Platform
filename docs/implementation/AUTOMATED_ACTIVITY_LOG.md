@@ -22675,3 +22675,11 @@
 - `50ac27ec433d` feat(tia): preserve D03 receipt binding refs in analysis provenance
 
 <!-- activity-event:push:50ac27ec433d49c5c4f2e2a2c00e3c23395a5dc9 -->
+
+## 2026-12-25T11:47:52.617Z — Push to refs/heads/tia/d03-receipt-binding-persistence-provenance: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a7b7472fcca2` feat(tia): wire append-only D03 receipt binding persistence
+
+<!-- activity-event:push:a7b7472fcca2d65a244bb28843385610c8be1d2d -->

@@ -27636,3 +27636,11 @@
 - `071841658ac8` docs(tia): reconcile product capability D07 and communications gaps
 
 <!-- activity-event:push:071841658ac854c61095196727c4340608e32f1e -->
+
+## 2026-12-25T20:38:55.995Z — Push to refs/heads/docs/ai-group-tia-conflict-audit-2026-12-25: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `399b931e8b07` docs(tia): mark historical domain baselines superseded
+
+<!-- activity-event:push:399b931e8b078fbe62dac9bfdbcc5ade7a391a1a -->

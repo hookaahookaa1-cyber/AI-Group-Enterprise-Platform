@@ -23073,3 +23073,14 @@
 - `b86eb8c5d2d0` fix(tia): require exact source and mapping refs for D03 provenance
 
 <!-- activity-event:push:b86eb8c5d2d0d589fe3526efae1061a94ea6d897 -->
+
+## 2026-12-25T11:57:19.969Z — PR #2115 synchronize: feat(tia): persist D03 receipt bindings in calculation provenance
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: b86eb8c5d2d0d589fe3526efae1061a94ea6d897
+- Base: main
+- Merged: false
+- Merge commit: e14b5aad655b5d6020aafc2523bf0626953848ae
+
+<!-- activity-event:pull_request:synchronize:6047086920:b86eb8c5d2d0d589fe3526efae1061a94ea6d897 -->

@@ -818,3 +818,14 @@
 - `453fc378d2c0` test(tia): assert missing proposal creation event
 
 <!-- activity-event:push:453fc378d2c00eae70707ef37010b9fb8b7201c1 -->
+
+## 2026-12-25T21:36:42.509Z — PR #2158 synchronize: feat(tia): add non-binding negotiation proposal lifecycle
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 453fc378d2c00eae70707ef37010b9fb8b7201c1
+- Base: main
+- Merged: false
+- Merge commit: 37f43ab1d4e8f2480ddf099db8459b6171f9ab61
+
+<!-- activity-event:pull_request:synchronize:6054074934:453fc378d2c00eae70707ef37010b9fb8b7201c1 -->

@@ -23641,3 +23641,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:51784854336:1:success -->
+
+## 2026-12-25T12:27:46.386Z — Push to refs/heads/tia/trusted-d03-receipt-binding-analysis: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `47f628e414e6` feat(tia): expose immutable request project-link history for freshness checks
+
+<!-- activity-event:push:47f628e414e658821fe2164eff53dd0649f8a4d2 -->

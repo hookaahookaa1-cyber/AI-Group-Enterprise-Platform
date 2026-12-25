@@ -22246,3 +22246,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:tia/d03-evidence-reference-and-stale-metadata-guards:2f9bd99192b90867c62649509e072d5bb68e0508 -->
+
+## 2026-12-25T11:31:31.058Z — Push to refs/heads/tia/d03-evidence-reference-and-stale-metadata-guards: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `c1009376673a` test(d03): reject wrong evidence refs and stale metadata
+
+<!-- activity-event:push:c1009376673a45b437792c20a1272f079581ad35 -->

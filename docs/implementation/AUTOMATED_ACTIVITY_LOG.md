@@ -22327,3 +22327,14 @@
 - `bb4ad514521c` test(tia): use trusted context in receipt contract tests
 
 <!-- activity-event:push:bb4ad514521c7049d5f113d4b7ab2b78a3e68abd -->
+
+## 2026-12-25T11:35:24.464Z — PR #2111 opened: feat(tia): preserve exact D03 evidence readback receipts
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: bb4ad514521c7049d5f113d4b7ab2b78a3e68abd
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6046871919:bb4ad514521c7049d5f113d4b7ab2b78a3e68abd -->

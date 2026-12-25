@@ -2256,3 +2256,22 @@ W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING; DB2-L #1358, TIA Pro
 4. Extend read-back TOCTOU injection to active project-version and evidence-version replacement (approved-source version drift already proven).
 5. Prove stale request/project-link mismatch and receipt replacement preserve prior immutable history.
 6. Keep production D03 authorizer, Foundation identity/permission activation, object storage/key custody/retention, restore/failover/independent witness, EC-08, W0/W1, DB2-L, TIA Production and Group shared-engine gated.
+
+
+## 94. D03 evidence/project TOCTOU and binding-scope adversarial acceptance — PR #2125 (MERGED)
+
+- PR #2125 merged as `a1400b82657e4802483ff50cc130d32c3ed46381` from exact validated head `962d3104d37acef521ceb99fb4ce1cbad886a3c4`.
+- PostgreSQL acceptance now injects evidence v2→v3 replacement during byte read-back. The post-read metadata re-read rejects the receipt; no binding, analysis or report is committed. A stable v3 retry creates a new immutable binding/report and retains prior history.
+- Project v2→v3 replacement during byte read-back is also rejected by the post-read active-project re-read. No binding/analysis/report is committed. The immutable TIA project link still points to v2; the v3 project requires a fresh exact request-version/project-link before later use.
+- Report generation fails closed for missing persisted binding and cross-Business binding snapshots, with no report append. Conflicting duplicate binding ID cannot overwrite the existing immutable record.
+- Exact-head CI all passed: Project Activity Ledger push `51793428945`, PR `51793434439`; DB2-L `51793434357`; PostgreSQL Conformance `51793434354`; Final Enterprise Batch `51793434402`.
+- Synthetic D03 repository and in-memory bytes only. No live retrieval, external byte transfer, provider/model call, credential/permission change, deployment or production activation.
+- W0 ACTIVE/NOT CLOSED; W1 OPEN/BLOCKING; DB2-L #1358 and TIA Production #455 OPEN/GATED; Group shared engine #521 open; PostgreSQL Agent Runtime `NON_ACTIVATABLE`.
+
+### Next package — exact project-link renewal and final binding contract
+
+1. Establish a new immutable TIA request version/project link for the current D03 project after project replacement; retain prior request/link/report history.
+2. Prove authenticated exact same-receipt retry reuses the existing binding snapshot without duplicate rows; conflicting same-ID snapshots remain rejected.
+3. Prove stale request-version/project-link rejection occurs before TIA binding persistence.
+4. Consolidate positive, negative, TOCTOU, rollback, selective invalidation and report history into one-shot PostgreSQL conformance.
+5. Production D03 authorizer, Foundation identity/permission activation, object storage/key custody/retention, restore/failover/independent witness, EC-08, W0/W1, DB2-L, TIA Production and Group shared-engine remain gated.

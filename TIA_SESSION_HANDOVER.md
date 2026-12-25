@@ -2696,3 +2696,25 @@ Production Foundation identity/permission setup, authoritative D03/evidence inte
 4. Extend TOCTOU fault injection to active D03 project-version and evidence-version replacement, in addition to approved-source version drift already proven.
 5. Prove stale request-version/project-link mismatch and current receipt replacement do not rewrite prior binding/analysis/report snapshots.
 6. Keep production D03 authorizer, Foundation identity/permission activation, object storage/key custody/retention, restore/failover/independent witness, EC-08, W0/W1, DB2-L, TIA Production and Group shared-engine gated.
+
+
+## 87. D03 evidence/project TOCTOU and binding-scope adversarial acceptance — PR #2125 (MERGED)
+
+- PR #2125 merged to `main` as `a1400b82657e4802483ff50cc130d32c3ed46381` from exact validated head `962d3104d37acef521ceb99fb4ce1cbad886a3c4`.
+- Extended the real D03/PostgreSQL acceptance journey with evidence-version TOCTOU: while the document reader returns the exact registered bytes, the authoritative D03 evidence record advances v2→v3. TIA's post-read D03 evidence snapshot differs from the initial metadata and the binding read service raises `TIAEvidenceD03ReceiptBindingReadError`.
+- The evidence-version race commits no new binding, commercial analysis or report. Once the D03 evidence snapshot is stable at v3, retry succeeds with a new immutable binding and report; prior bindings and report snapshots remain unchanged.
+- Added active-project TOCTOU: while bytes are read for project v2, the D03 project record advances to v3. TIA's post-read active-project comparison detects the changed project and rejects the binding. No new binding, analysis or report is persisted. The immutable TIA request-version/project-link still identifies project v2, so the new active v3 project cannot be silently substituted; a fresh exact TIA request-version/project link is required before a later successful operation.
+- Added report-boundary fail-closed tests. If the Business-scoped binding repository returns no persisted binding for an analysis reference, report generation raises and no report is appended. If a repository returns a binding snapshot carrying another Business scope, report generation rejects the cross-scope record and no report is appended.
+- Added conflicting duplicate binding-ID test. The append-only PostgreSQL repository rejects a different snapshot under an existing binding identity and preserves the original binding history.
+- These tests complement existing D03 repository conformance for exact Business isolation and duplicate identity rejection, and the source-record v4→v5 TOCTOU test in PR #2123.
+- Exact-head CI passed for `962d3104d37acef521ceb99fb4ce1cbad886a3c4`: Project Activity Ledger push `51793428945`, PR `51793434439`; DB2-L AST Census `51793434357`; PostgreSQL Persistence Conformance `51793434354`; Final Enterprise Batch Acceptance `51793434402`.
+- Controlled synthetic D03 records and in-memory bytes only. No live retrieval, external byte transfer, model/provider call, credential/permission change, deployment or production activation. D03 remains canonical owner of evidence bytes and source policy.
+- W0 remains ACTIVE/NOT CLOSED; W1 OPEN/BLOCKING; DB2-L #1358 and TIA Production #455 OPEN/GATED; Group shared engine #521 open; PostgreSQL Agent Runtime `NON_ACTIVATABLE`.
+
+### Next integrated package — exact project-link renewal and final binding contract
+
+1. Prove a legitimate new TIA request version can establish a new immutable link to the current D03 project version after project replacement; old request/project link and old report snapshots remain readable and immutable.
+2. Add authenticated app-level exact same-receipt retry proving existing binding snapshot is reused without duplicate binding rows; conflicting same-ID snapshots remain rejected.
+3. Prove a stale request version/project link is rejected before any D03 binding persistence and that a newly versioned link resolves only the exact current project.
+4. Consolidate all positive, negative, TOCTOU, audit rollback, calculator invalidation and report-history tests into the one-shot PostgreSQL conformance path; avoid adding another micro-suite.
+5. Production D03 authorizer, Foundation identity/permission activation, object storage/key custody/retention, restore/failover/independent witness, EC-08, W0/W1, DB2-L, TIA Production and Group shared-engine remain gated.

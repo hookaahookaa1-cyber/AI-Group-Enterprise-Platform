@@ -140,7 +140,7 @@ class OfferRevisionChainTests(unittest.TestCase):
 
         self.assertEqual(chain.revisions, (first,))
         self.assertEqual(updated.revisions, (first, second))
-        self.assertEqual(updated.current_revision, second)
+        self.assertEqual(updated.latest_revision, second)
         self.assertTrue(updated.is_superseded("REV-001"))
         self.assertFalse(updated.is_superseded("REV-002"))
         self.assertEqual(updated.superseded_revision_ids, ("REV-001",))

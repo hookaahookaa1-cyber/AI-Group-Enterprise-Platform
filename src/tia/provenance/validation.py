@@ -285,7 +285,7 @@ def validate_analysis_input_evidence_bindings(
         "offer_currency": OfferFactKey.CURRENCY,
         "offer_quoted_at": OfferFactKey.QUOTED_AT,
         "offer_valid_until": OfferFactKey.VALID_UNTIL,
-     }
+    }
     for provenance in analysis_record.input_provenance:
         validate_analysis_input_provenance(provenance, analysis_record, evidence_items)
         if provenance.value_state is not AnalysisInputValueState.SOURCE_STATED:

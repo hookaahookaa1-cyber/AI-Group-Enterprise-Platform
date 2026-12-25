@@ -14,6 +14,7 @@ from tia.offers.models import Offer
 from tia.reporting.models import TIAReport
 
 from .models import (
+    AnalysisInputEvidenceLink,
     AnalysisInputKind,
     AnalysisInputProvenance,
     AnalysisInputValueState,
@@ -106,6 +107,31 @@ def validate_offer_fact_evidence_link(
         raise ProvenanceReferenceError("field value snapshot does not match the exact Offer version")
 
 
+def validate_analysis_input_evidence_link(
+    link: AnalysisInputEvidenceLink,
+    offer: Offer,
+    evidence_item: EvidenceItem,
+) -> None:
+    """Validate one calculation-input mapping against exact Offer and EvidenceItem scope."""
+    if not isinstance(link, AnalysisInputEvidenceLink):
+        raise TypeError("link must be an AnalysisInputEvidenceLink")
+    if not isinstance(offer, Offer):
+        raise TypeError("offer must be an Offer")
+    if not isinstance(evidence_item, EvidenceItem):
+        raise TypeError("evidence_item must be an EvidenceItem")
+    if link.scope != offer.scope or link.scope != evidence_item.scope:
+        raise ProvenanceReferenceError("Offer, evidence and analysis-input mapping scopes must match exactly")
+    if link.offer_id != offer.offer_id or link.offer_version != offer.version:
+        raise ProvenanceReferenceError("analysis-input mapping must reference the exact Offer ID and version")
+    if link.evidence_id != evidence_item.evidence_id:
+        raise ProvenanceReferenceError("analysis-input mapping evidence ID does not match supplied EvidenceItem")
+    if link.source_locator.startswith(("https://", "http://")) and (
+        link.source_locator != evidence_item.source_url
+        and not link.source_locator.startswith(evidence_item.source_url + "#")
+    ):
+        raise ProvenanceReferenceError("absolute analysis-input locator must be the exact EvidenceItem URL or a fragment within it")
+
+
 def _find_analysis_snapshot(record: CommercialAnalysisRecord, offer_id: str):
     matches = tuple(item for item in record.scenario_snapshots if item.offer_id == offer_id)
     if len(matches) != 1:
@@ -143,6 +169,14 @@ def validate_analysis_input_provenance(
         "inland_transport": AnalysisInputKind.INLAND_TRANSPORT,
         "handling": AnalysisInputKind.HANDLING,
     }
+    expected_component_kinds.update({
+        "offer_price_per_tonne": AnalysisInputKind.OTHER,
+        "offer_currency": AnalysisInputKind.OTHER,
+        "offer_quoted_at": AnalysisInputKind.OTHER,
+        "offer_valid_until": AnalysisInputKind.OTHER,
+        "selling_price_per_tonne": AnalysisInputKind.OTHER,
+        "selling_currency": AnalysisInputKind.OTHER,
+    })
     expected_kind = expected_component_kinds.get(provenance.input_key)
     if expected_kind is not None and provenance.input_kind != expected_kind:
         raise ProvenanceReferenceError(
@@ -171,6 +205,34 @@ def validate_analysis_input_provenance(
                 raise ProvenanceReferenceError("FX provenance currency pair does not match the analysis snapshot")
         elif expected_value is not None:
             raise ProvenanceReferenceError("FX input cannot be UNKNOWN when the analysis snapshot has a value")
+        return
+
+    scalar_snapshots = {
+        "offer_price_per_tonne": snapshot.offer_price_per_tonne,
+        "offer_currency": snapshot.offer_currency,
+        "offer_quoted_at": snapshot.offer_quoted_at,
+        "offer_valid_until": snapshot.offer_valid_until,
+        "selling_price_per_tonne": snapshot.selling_price_per_tonne,
+        "selling_currency": snapshot.selling_price_currency,
+    }
+    if provenance.input_key in scalar_snapshots:
+        expected_value = scalar_snapshots[provenance.input_key]
+        if provenance.value_state in {AnalysisInputValueState.SOURCE_STATED, AnalysisInputValueState.ASSUMPTION}:
+            if expected_value is None or provenance.value_text != str(expected_value):
+                raise ProvenanceReferenceError("scalar provenance value does not match the exact analysis snapshot")
+            if provenance.input_key in {"offer_price_per_tonne", "selling_price_per_tonne"}:
+                expected_currency = (
+                    snapshot.offer_currency if provenance.input_key == "offer_price_per_tonne"
+                    else snapshot.selling_price_currency
+                )
+                if (
+                    provenance.unit != "per_tonne"
+                    or provenance.currency != expected_currency
+                    or provenance.base_currency != analysis_record.base_currency
+                ):
+                    raise ProvenanceReferenceError("per-tonne scalar provenance unit/currency does not match the analysis snapshot")
+        elif expected_value is not None:
+            raise ProvenanceReferenceError("scalar input cannot be UNKNOWN/NOT_APPLICABLE when the snapshot has a value")
         return
 
     component = next((item for item in snapshot.cost_components if item.key == provenance.input_key), None)

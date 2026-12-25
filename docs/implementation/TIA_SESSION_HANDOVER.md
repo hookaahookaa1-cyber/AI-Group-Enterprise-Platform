@@ -1,3 +1,13 @@
+## 2026-12-26 — PR #2168 merged: D03 production authority gap inventory
+
+- PR #2168 documentation-only inventory merged to `main`: `07adec149d4e7e0c334893dc1ca3210892d23e4d`.
+- Canonical report: `docs/implementation/TIA_D03_PRODUCTION_AUTHORITY_GAP_INVENTORY_2026-12-26.md`.
+- It records that no concrete production `SourcePolicyVerifier` or `ModelProcessingSourceAuthorizer` was found; existing protocols/service paths and synthetic test doubles do not constitute production authority.
+- It separates Foundation identity/scope authorization, D03 source/evidence authority, D05 legal/source-policy ownership, Group classification/destination policy, evidence storage guarantees and audit durability.
+- It defines one synthetic acceptance matrix and required point-of-use freshness/revocation/destination checks. No policy implementation, runtime behavior, permission, schema, provider, credential, external transfer, paid use, deployment or production activation was added.
+- PR #2168 exact-head Project Activity Ledger and Final Enterprise Batch Acceptance both passed.
+- D03 remains manual-only; PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`. W0 ACTIVE/NOT CLOSED; W1/#521 OPEN/BLOCKING W2; DB2-L/#1358 and TIA Production/#455 OPEN/GATED.
+
 ## 2026-12-26 — PR #2167 merged
 
 - PR #2167 merged to `main` via squash commit `3afd87b3d1bb2c58079fbd76891aa2bed7425731` from exact validated head `d9bffea6d888e53a058cfb9eb2e483fcfb8c0394`.

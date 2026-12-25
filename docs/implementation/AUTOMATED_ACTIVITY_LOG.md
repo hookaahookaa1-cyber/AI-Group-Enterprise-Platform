@@ -19933,3 +19933,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:51727320030:1:success -->
+
+## 2026-12-25T04:52:08.937Z — Push to refs/heads/tia/versioned-module-local-calculation-engine: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `83e8cdf599ad` test(tia): preserve source provenance during selling-only recalculation
+
+<!-- activity-event:push:83e8cdf599adeb0a17d070188a9fc2ac17504814 -->

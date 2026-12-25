@@ -242,6 +242,7 @@ class ResearchIntelligenceApplicationService:
                 source_version=source_version,
                 scope=scope,
                 project_id=project_id,
+                project_version=project.version,
                 evidence_ids=evidence_ids,
                 evidence_versions=evidence_versions,
                 evidence_content_hashes=exact_evidence_content_hashes,
@@ -259,6 +260,7 @@ class ResearchIntelligenceApplicationService:
             source_version=source_version,
             scope=scope,
             project_id=project_id,
+            project_version=project.version,
             evidence_ids=evidence_ids,
             evidence_versions=evidence_versions,
             evidence_content_hashes=exact_evidence_content_hashes,
@@ -297,6 +299,7 @@ class ResearchIntelligenceApplicationService:
                 evidence_id=evidence_id,
                 evidence_version=evidence_version,
                 project_id=project_id,
+                project_version=project.version,
                 content_hash=evidence.content_hash,
             )
             or authorization.source_id != source_id

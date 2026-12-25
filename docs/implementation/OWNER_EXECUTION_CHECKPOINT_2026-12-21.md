@@ -2183,7 +2183,7 @@ W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING; DB2-L #1358, TIA Pro
 - Authenticated analysis discards caller-supplied D03 refs, resolves bindings only from the trusted read service, persists append-only bindings and attaches refs only to SOURCE_STATED provenance after exact TIA evidence and reviewed input-mapping checks. Request/project-link identity is revalidated. Binding, commercial analysis and existing Foundation audit append share the caller-owned TIA/Foundation PostgreSQL transaction.
 - D03 binding refs are included in calculation fingerprints and report section 7C. PostgreSQL composed acceptance verifies persistence, exact request/project-link identity, analysis provenance, report reference and idempotent repeat. Service adversarial tests cover ambiguous evidence, stale request link, active project drift, approved-source drift and tampered digest.
 - Exact-head CI passed: Project Activity Ledger push `51785771007`, PR `51785776211`; DB2-L Census `51785776221`; TIA Operational Acceptance `51785776230`; D03 Contract Tests `51785776247`; W1 D05 Census `51785776294`; Final Enterprise Batch `51785776251`; PostgreSQL Persistence Conformance `51785776243`.
-- Test boundary: the PostgreSQL composed TIA journey uses a deterministic typed reader stub; the read-service contract is separately tested with controlled D03 read-port/read-back fakes. Actual production D03 identity/policy authorization was not exercised. Runtime wiring is implemented, but live use remains subject to the existing D03 authorizer and permitted-use state.
+- Historical boundary at the exact #2117 head: the composed journey used a deterministic typed reader stub. PR #2119 superseded it with the concrete D03 `ResearchIntelligenceApplicationService` and adapters using synthetic authorization/policy/transfer/storage ports; PR #2130 moved the D03 repository to a separate PostgreSQL schema/connection. Production Foundation identity, D03 source-policy/transfer authorization and production object storage remain unproven.
 - D03 remains canonical for evidence metadata and bytes. TIA stores immutable binding metadata/references only. The internal D03 read-back returns receipt metadata; no external model/provider call or external byte transfer occurred. Byte integrity does not establish source authenticity, legal truth or claim approval. SOURCE_STATED remains SOURCE_STATED, not VERIFIED. No permission/credential changes, deployment, production activation or release.
 - W0 ACTIVE/NOT CLOSED; W1 OPEN/BLOCKING; DB2-L #1358 and TIA Production #455 OPEN/GATED; Group shared engine #521 open; PostgreSQL Agent Runtime `NON_ACTIVATABLE`.
 
@@ -2309,3 +2309,21 @@ W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING; DB2-L #1358, TIA Pro
 - Decisions cover Foundation identity/scope, source-policy evidence and freshness, model/provider transfer permission, object storage/key custody/retention, independent durability/recovery, provider credentials/spend and deployment/release.
 - The packet preserves the separation between source read authorization and external model/provider transfer authorization. No live transfer, model/provider call, paid usage, credential/permission change or deployment is authorized.
 - Production gates remain open; safe synthetic/provider-neutral work may continue.
+
+
+## 98. D03 PostgreSQL repository and stale request-link acceptance — PR #2130 (MERGED)
+
+- PR #2130 merged as `1b144ad1642a60c1bd7a9c78c0141d5181650336` from exact validated head `3ba9f468a8a30507eabded268e37e925592054d2`.
+- The integrated journey uses the concrete D03 `PostgreSQLResearchRepository` on a separate disposable schema/connection with migration v1 applied and verified. TIA/Foundation still share their own PostgreSQL connection/UoW; D03 is not part of that atomic transaction.
+- A new TIA request version without a matching exact project link fails before D03 reads; D03 audit count and TIA binding/analysis/report histories remain unchanged. The renewed exact link to current D03 project v3 then succeeds.
+- Same-receipt retry preserves the same binding ID and full binding history; report snapshots from before renewal remain unchanged.
+- Exact-head CI: Project Activity Ledger push `51794593234`, PR `51794615703`; PostgreSQL Persistence Conformance `51794615690`; Final Enterprise Batch `51794615658`; DB2-L AST Census `51794615677`. D03 contract/read and one-shot enterprise acceptance steps passed within Final Enterprise Batch. Separate TIA Operational Acceptance and W1 D05 census were not triggered.
+- Synthetic D03 source/policy/transfer/identity fixtures and in-memory bytes only. No live retrieval, external transfer, provider/model call, credential/permission change, deployment or production activation.
+- The consolidated matrix now records PR #2130 and D03 PostgreSQL RLS runtime policy as an open blocker; the #2133 Owner packet records the production source-policy/model-transfer authority gaps.
+- W0 ACTIVE/NOT CLOSED; W1 OPEN/BLOCKING; DB2-L #1358 and TIA Production #455 OPEN/GATED; Group shared engine #521 OPEN; PostgreSQL Agent Runtime `NON_ACTIVATABLE`.
+
+### Next execution
+
+- Use the consolidated acceptance matrix and production-authority packet as the single index for TIA/Group gate evidence.
+- Design the production D03 PostgreSQL role/RLS policy boundary without enabling broad access; default-deny remains until exact authorized roles/policies exist.
+- Prepare Owner decisions/evidence for production Foundation identity/permissions, D03 source-policy and model-transfer authorizers, object storage/key custody/retention, independent restore/failover/witness, EC-08, external provider/transfer and production release.

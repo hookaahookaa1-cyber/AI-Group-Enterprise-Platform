@@ -165,7 +165,6 @@ def build_postgres_tia_composition(
         counterparties=counterparties,
         evidence=evidence,
         offers=offers,
-        offer_fact_evidence_links=repositories["offer_fact_evidence_links"],
     )
     commercial_analysis = CommercialAnalysisService(
         offers=offers,
@@ -205,6 +204,7 @@ def build_postgres_tia_composition(
         rfqs=rfqs,
         offer_intake=offer_intake,
         offers=offers,
+        offer_fact_evidence_links=repositories["offer_fact_evidence_links"],
         commercial_analysis=commercial_analysis,
         risk_reviews=risk_review_service,
         reporting=reporting_service,

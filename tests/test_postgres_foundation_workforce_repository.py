@@ -2791,6 +2791,166 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
         self.assertIn("Profitability calculator tia.profitability@1.0.0", calculation_section.body)
         assert_connection_idle("after report read-back")
 
+        # Replace only the exact D03 evidence revision. The TIA request,
+        # project link, approved source record, mapped input and numeric values
+        # remain unchanged; only the receipt-bound source snapshot changes.
+        prior_binding_id = binding_id
+        prior_analysis = analysis
+        prior_operational_assessment = operational_assessment
+        prior_report = report
+        prior_report_snapshot = persisted_report
+        revised_d03_bytes = b"synthetic D03 freight evidence object bytes revision 2"
+        revised_d03_document_ref = "object://d03/PG/FREIGHT-002"
+        d03_document_storage.objects[revised_d03_document_ref] = revised_d03_bytes
+        current_d03_evidence = d03_repository.get(
+            "evidence", "D03-EVD-TIA-FREIGHT-001",
+        )
+        revised_d03_evidence = replace(
+            current_d03_evidence,
+            document_ref=revised_d03_document_ref,
+            content_hash=hashlib.sha256(revised_d03_bytes).hexdigest(),
+            source_version="carrier-quote-revision-2",
+            version=current_d03_evidence.version + 1,
+        )
+        d03_repository.save(
+            "evidence", revised_d03_evidence,
+            expected_version=current_d03_evidence.version,
+        )
+
+        revised_combined = tia.analyze_offers_and_assess_as(
+            context,
+            scenarios=(second_scenario,),
+            analyzed_at=NOW,
+            operational_inputs=second_inputs,
+            assessed_at=NOW,
+            input_provenance=prior_analysis.input_provenance,
+        )
+        revised_analysis = revised_combined.analysis
+        revised_assessment = revised_combined.assessment
+        revised_freight_provenance = next(
+            item for item in revised_analysis.input_provenance
+            if item.input_key == "freight"
+        )
+        self.assertEqual(1, len(revised_freight_provenance.d03_receipt_binding_refs))
+        revised_binding_id = revised_freight_provenance.d03_receipt_binding_refs[0]
+        self.assertNotEqual(prior_binding_id, revised_binding_id)
+        self.assertNotEqual(
+            prior_analysis.landed_cost_input_fingerprint,
+            revised_analysis.landed_cost_input_fingerprint,
+        )
+        self.assertNotEqual(
+            prior_analysis.profitability_input_fingerprint,
+            revised_analysis.profitability_input_fingerprint,
+        )
+        self.assertIsNone(revised_analysis.landed_cost_reused_from_analysis_id)
+        self.assertIsNone(revised_analysis.profitability_reused_from_analysis_id)
+        self.assertFalse(revised_assessment.reused)
+        self.assertEqual(
+            (OperationalModule.LANDED_COST, OperationalModule.PROFITABILITY),
+            revised_assessment.changed_modules,
+        )
+        prior_results = {
+            item.module: item for item in prior_operational_assessment.record.results
+        }
+        revised_results = {
+            item.module: item for item in revised_assessment.record.results
+        }
+        self.assertEqual(
+            prior_results[OperationalModule.SHIPPING_FEASIBILITY],
+            revised_results[OperationalModule.SHIPPING_FEASIBILITY],
+        )
+        self.assertNotEqual(
+            prior_results[OperationalModule.LANDED_COST],
+            revised_results[OperationalModule.LANDED_COST],
+        )
+        self.assertNotEqual(
+            prior_results[OperationalModule.PROFITABILITY],
+            revised_results[OperationalModule.PROFITABILITY],
+        )
+        self.assertEqual(
+            revised_analysis.analysis_id,
+            revised_results[OperationalModule.LANDED_COST].calculation_ref,
+        )
+        self.assertEqual(
+            revised_analysis.analysis_id,
+            revised_results[OperationalModule.PROFITABILITY].calculation_ref,
+        )
+        self.assertEqual(
+            revised_analysis.landed_cost_input_fingerprint,
+            revised_results[OperationalModule.LANDED_COST].calculation_input_fingerprint,
+        )
+        self.assertEqual(
+            revised_analysis.profitability_input_fingerprint,
+            revised_results[OperationalModule.PROFITABILITY].calculation_input_fingerprint,
+        )
+        with self.repository.transaction():
+            revised_binding_history = composition.repositories["d03_receipt_bindings"].list_for_tia_evidence(
+                freight_evidence.evidence_id, business_id=scope.business_id,
+            )
+            persisted_prior_analysis = composition.repositories["commercial_analyses"].get_for_business(
+                prior_analysis.analysis_id, business_id=scope.business_id,
+            )
+            persisted_revised_analysis = composition.repositories["commercial_analyses"].get_for_business(
+                revised_analysis.analysis_id, business_id=scope.business_id,
+            )
+        self.assertEqual(
+            {prior_binding_id, revised_binding_id},
+            {item.binding_id for item in revised_binding_history},
+        )
+        revised_binding = next(
+            item for item in revised_binding_history
+            if item.binding_id == revised_binding_id
+        )
+        self.assertEqual(3, revised_binding.d03_evidence_version)
+        self.assertEqual("carrier-quote-revision-2", revised_binding.d03_source_version_label)
+        self.assertEqual(revised_d03_document_ref, revised_binding.document_ref)
+        self.assertEqual(
+            hashlib.sha256(revised_d03_bytes).hexdigest(),
+            revised_binding.content_hash,
+        )
+        self.assertEqual(prior_analysis, persisted_prior_analysis)
+        self.assertEqual(revised_analysis, persisted_revised_analysis)
+        assert_connection_idle("after receipt-sensitive analysis and history read-back")
+
+        revised_report = tia.generate_report_as(
+            context, request_id=request.request_id,
+            business_id="BUS-001", generated_at="2026-12-11T12:01:00+00:00",
+        )
+        revised_report_section = next(
+            section for section in revised_report.sections
+            if section.heading == "7C. Persisted Landed Cost & Profitability Outputs"
+        )
+        self.assertIn(revised_binding_id, revised_report_section.body)
+        self.assertIn("D03-EVD-TIA-FREIGHT-001 v3", revised_report_section.body)
+        self.assertIn(revised_d03_document_ref, revised_report_section.body)
+        self.assertIn(hashlib.sha256(revised_d03_bytes).hexdigest(), revised_report_section.body)
+        self.assertNotIn(prior_binding_id, revised_report_section.body)
+        with self.repository.transaction():
+            persisted_prior_report_after_revision = composition.repositories["reports"].get_for_business(
+                prior_report.report_id, business_id=scope.business_id,
+            )
+            persisted_revised_report = composition.repositories["reports"].get_for_business(
+                revised_report.report_id, business_id=scope.business_id,
+            )
+            analysis_history = composition.repositories["commercial_analyses"].list_for_request(
+                request.request_id, business_id=scope.business_id,
+            )
+        self.assertEqual(prior_report_snapshot, persisted_prior_report_after_revision)
+        self.assertIn(prior_binding_id, next(
+            section for section in persisted_prior_report_after_revision.sections
+            if section.heading == "7C. Persisted Landed Cost & Profitability Outputs"
+        ).body)
+        self.assertIn("D03-EVD-TIA-FREIGHT-001 v2", next(
+            section for section in persisted_prior_report_after_revision.sections
+            if section.heading == "7C. Persisted Landed Cost & Profitability Outputs"
+        ).body)
+        self.assertEqual(revised_report, persisted_revised_report)
+        self.assertEqual(
+            {first_analysis_id, prior_analysis.analysis_id, revised_analysis.analysis_id},
+            {item.analysis_id for item in analysis_history},
+        )
+        assert_connection_idle("after immutable historical report read-back")
+
         self.assertTrue({
             "research.read",
             "research.source.model_processing_transfer.authorized",

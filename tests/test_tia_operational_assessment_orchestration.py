@@ -229,6 +229,9 @@ class OperationalAssessmentOrchestrationTests(unittest.TestCase):
             if item.module is OperationalModule.PROFITABILITY
         )
         self.assertEqual(profitability.status, OperationalAnalysisStatus.READY_FOR_ANALYST)
+        self.assertEqual("complete", profitability.calculation_status.value)
+        self.assertEqual(analysis.analysis_id, profitability.calculation_ref)
+        self.assertEqual(("LANDED_COST:ANL-EXACT-001",), profitability.dependency_calculation_refs)
 
     def test_profitability_rejects_selling_terms_that_differ_from_persisted_analysis(self):
         request = replace(

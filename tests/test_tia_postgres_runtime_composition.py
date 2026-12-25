@@ -17,6 +17,10 @@ from tia.agents.postgres_runtime import (
     manage_postgres_tia_agent_runtime,
 )
 from tia.agents.postgres_task_store import PostgreSQLAgentTaskStore
+from tia.agents.postgres_task_provenance import (
+    PostgreSQLD03TaskProvenanceComposition,
+    PostgreSQLTaskPayloadProvenancePlanStore,
+)
 from group_operating_systems.workforce.postgres_agent_repository import PostgreSQLAgentCapabilityRepository
 from tia.agents.worker_runner import validate_managed_runtime
 
@@ -177,6 +181,89 @@ def build_dependencies():
 
 
 class PostgreSQLRuntimeCompositionTests(unittest.TestCase):
+    def _provenance_composition(self, connection, store, resolver):
+        return PostgreSQLD03TaskProvenanceComposition(
+            task_store=store,
+            plan_store=PostgreSQLTaskPayloadProvenancePlanStore(connection),
+            classification_resolver=resolver,
+        )
+
+    def test_binds_exact_d03_provenance_composition_to_routed_executor(self):
+        connection, store, ledger, guard, profiles, workforce, executor = build_dependencies()
+
+        class Resolver:
+            def resolve(self, task): return None
+            def resolve_for_execution(self, context): return None
+
+        resolver = Resolver()
+        executor.classification_resolver = resolver
+        provenance = self._provenance_composition(connection, store, resolver)
+        runtime = build_postgres_tia_agent_runtime(
+            connection,
+            store=store,
+            foundation_authorization=FakeFoundationAuthorization(),
+            credential_provider=FakeCredentials(),
+            executor=executor,
+            model_invocation_ledger=ledger,
+            model_usage_guard=guard,
+            capability_repository=profiles,
+            foundation_workforce_port=workforce,
+            task_provenance_composition=provenance,
+        )
+        self.assertIs(runtime.task_provenance_composition, provenance)
+        self.assertIs(runtime.task_provenance_composition.plan_store.connection, connection)
+        self.assertIs(executor.classification_resolver, provenance.classification_resolver)
+        self.assertEqual(runtime.activation_status, "NON_ACTIVATABLE")
+
+    def test_rejects_d03_provenance_resolver_not_used_by_routed_executor(self):
+        connection, store, ledger, guard, profiles, workforce, executor = build_dependencies()
+
+        class Resolver:
+            def resolve(self, task): return None
+            def resolve_for_execution(self, context): return None
+
+        provenance_resolver = Resolver()
+        executor.classification_resolver = Resolver()
+        provenance = self._provenance_composition(connection, store, provenance_resolver)
+        with self.assertRaisesRegex(ValueError, "exact D03 provenance resolver"):
+            build_postgres_tia_agent_runtime(
+                connection,
+                store=store,
+                foundation_authorization=FakeFoundationAuthorization(),
+                credential_provider=FakeCredentials(),
+                executor=executor,
+                model_invocation_ledger=ledger,
+                model_usage_guard=guard,
+                capability_repository=profiles,
+                foundation_workforce_port=workforce,
+                task_provenance_composition=provenance,
+            )
+
+    def test_rejects_d03_provenance_composition_for_another_task_store(self):
+        connection, store, ledger, guard, profiles, workforce, executor = build_dependencies()
+
+        class Resolver:
+            def resolve(self, task): return None
+            def resolve_for_execution(self, context): return None
+
+        resolver = Resolver()
+        executor.classification_resolver = resolver
+        other_store = PostgreSQLAgentTaskStore(connection)
+        provenance = self._provenance_composition(connection, other_store, resolver)
+        with self.assertRaisesRegex(ValueError, "exact runtime task store"):
+            build_postgres_tia_agent_runtime(
+                connection,
+                store=store,
+                foundation_authorization=FakeFoundationAuthorization(),
+                credential_provider=FakeCredentials(),
+                executor=executor,
+                model_invocation_ledger=ledger,
+                model_usage_guard=guard,
+                capability_repository=profiles,
+                foundation_workforce_port=workforce,
+                task_provenance_composition=provenance,
+            )
+
     def test_composes_worker_only_runtime_without_sql_or_credential_access(self):
         connection, store, ledger, guard, profiles, workforce, executor = build_dependencies()
         runtime = build_postgres_tia_agent_runtime(

@@ -25881,3 +25881,11 @@
 - `ccf6901c3e7a` test(d03): reject mismatched transfer evidence snapshot before byte read
 
 <!-- activity-event:push:ccf6901c3e7a3299ca0810d69de91e24aa18141c -->
+
+## 2026-12-25T14:07:06.214Z — Push to refs/heads/d03-exact-evidence-transfer-authorization: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `8f93fd0f728b` fix(d03): make malformed transfer evidence tuples fail closed
+
+<!-- activity-event:push:8f93fd0f728bdde227df6e75507431e54e58ce01 -->

@@ -969,3 +969,11 @@
 - `1cc109e6ca7a` feat(tia): export RFQ match preparation contract
 
 <!-- activity-event:push:1cc109e6ca7a78e869b5b333450e33c0b6a65f2c -->
+
+## 2026-12-25T21:44:02.211Z — Push to refs/heads/feat/tia-rfq-match-preparation: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `0a06207f38e8` test(tia): cover match to RFQ preparation scope and provenance
+
+<!-- activity-event:push:0a06207f38e8a3038d46a83cbf5293dc9dfd93b1 -->

@@ -20483,3 +20483,11 @@
 - `bf505e14320c` test(tia): preserve legacy calculation freshness as unknown
 
 <!-- activity-event:push:bf505e14320c6d507a086dfe184e0aa333b847cc -->
+
+## 2026-12-25T05:09:11.780Z — Push to refs/heads/tia/calculation-freshness-validity: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `315e92e6ef05` test(tia): assert unknown freshness is explicit in reports
+
+<!-- activity-event:push:315e92e6ef055fe27d580c6bd9f518eaa9d91e09 -->

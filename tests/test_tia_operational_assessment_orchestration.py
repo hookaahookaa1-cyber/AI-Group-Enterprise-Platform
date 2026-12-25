@@ -335,7 +335,7 @@ class OperationalAssessmentOrchestrationTests(unittest.TestCase):
             ),),
             input_provenance=analysis.input_provenance,
         )
-        status, stale, _ = OperationalAssessmentService._calculation_freshness(
+        status, stale, _, _ = OperationalAssessmentService._calculation_freshness(
             expired_offer, module=OperationalModule.LANDED_COST, checked_at=checked_at,
         )
         self.assertEqual(CalculationFreshnessStatus.STALE_INPUTS, status)

@@ -203,3 +203,14 @@
 - `0f54674302af` fix(tia): separate quote revision from offer record version
 
 <!-- activity-event:push:0f54674302af6d61294a0fb37b5ba0d954b7a3e5 -->
+
+## 2026-12-25T20:49:34.190Z — PR #2156 synchronize: feat(tia): add immutable supplier offer revision domain
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 0f54674302af6d61294a0fb37b5ba0d954b7a3e5
+- Base: main
+- Merged: false
+- Merge commit: f9740bb982a3de72f5653eadb4e9b1398ff40677
+
+<!-- activity-event:pull_request:synchronize:6053615690:0f54674302af6d61294a0fb37b5ba0d954b7a3e5 -->

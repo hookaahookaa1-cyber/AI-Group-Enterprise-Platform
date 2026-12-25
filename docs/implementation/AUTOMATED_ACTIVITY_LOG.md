@@ -20017,3 +20017,14 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:6041677671:ef9a9fef8ed2c4b9c810139be2e3b65000250cef -->
+
+## 2026-12-25T04:54:38.119Z — PR #2098 closed: docs(tia): close versioned module-local calculation engine
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: ef9a9fef8ed2c4b9c810139be2e3b65000250cef
+- Base: main
+- Merged: true
+- Merge commit: c7cf3eae2ade862f3379fa5a8f7472e3ce5ec1d7
+
+<!-- activity-event:pull_request:closed:6041677671:ef9a9fef8ed2c4b9c810139be2e3b65000250cef -->

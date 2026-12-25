@@ -23483,3 +23483,11 @@
 - `3530495604ac` test(tia): reject request and project-link version drift in D03 bindings
 
 <!-- activity-event:push:3530495604ac2f41a51d9ba94f8f3f51a0b9e235 -->
+
+## 2026-12-25T12:19:31.713Z — Push to refs/heads/tia/trusted-d03-receipt-binding-analysis: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `93b25f964b07` fix(tia): include full typed read receipt identity in binding key
+
+<!-- activity-event:push:93b25f964b0778b63d1a8d360082e5d82eb8a563 -->

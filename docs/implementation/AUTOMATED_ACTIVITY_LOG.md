@@ -23802,3 +23802,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:51785065704:1:cancelled -->
+
+## 2026-12-25T12:28:59.441Z — Push to refs/heads/tia/trusted-d03-receipt-binding-analysis: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `95a5b382dc3f` fix(tia): require request-history support in trusted D03 binding reader
+
+<!-- activity-event:push:95a5b382dc3f5c39bc31c674f659c41971573b6e -->

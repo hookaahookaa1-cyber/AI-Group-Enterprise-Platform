@@ -23283,3 +23283,11 @@
 - `4b709cfd9637` feat(tia): resolve persisted D03 bindings and exact request project links
 
 <!-- activity-event:push:4b709cfd9637e2f5088411e6d2aed64fa5dc48d6 -->
+
+## 2026-12-25T12:09:03.664Z — Push to refs/heads/tia/trusted-d03-receipt-binding-analysis: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `dce039b399d3` fix(tia): revalidate only request snapshots with D03 bindings
+
+<!-- activity-event:push:dce039b399d3739b8404e2311f3f16d0f7e79cda -->

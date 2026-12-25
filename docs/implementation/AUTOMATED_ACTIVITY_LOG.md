@@ -566,3 +566,11 @@
 - `bcb0abc6e33c` docs(tia): mark immutable offer revision domain merged
 
 <!-- activity-event:push:bcb0abc6e33cb54956ccbe0d8f1d9e01d85c2ee7 -->
+
+## 2026-12-25T20:55:20.169Z — Push to refs/heads/docs/tia-post-offer-revision-handover-2026-12-25: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `25718f17cd90` docs(tia): mark immutable offer revision domain merged
+
+<!-- activity-event:push:25718f17cd908431fbcaa8e01a4d2ac202d496a1 -->

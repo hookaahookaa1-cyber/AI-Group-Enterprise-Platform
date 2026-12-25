@@ -101,6 +101,7 @@ def test_binding_preserves_distinct_tia_and_d03_ids_and_exact_receipt_fields():
     assert binding.d03_evidence_id == "D03-EVD-009"
     assert binding.tia_evidence_id != binding.d03_evidence_id
     assert binding.d03_evidence_version == 4
+    assert binding.d03_evidence_status is D03EvidenceStatus.VERIFIED
     assert binding.d03_source_record_version == 7
     assert binding.d03_source_version_label == "registry-revision-12"
     assert binding.document_ref == "foundation-evidence://BUSINESS-1/OBJECT-009"

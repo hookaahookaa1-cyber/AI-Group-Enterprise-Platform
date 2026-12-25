@@ -285,6 +285,12 @@ def validate_analysis_input_evidence_bindings(
         "offer_currency": OfferFactKey.CURRENCY,
         "offer_quoted_at": OfferFactKey.QUOTED_AT,
         "offer_valid_until": OfferFactKey.VALID_UNTIL,
+        "offer_quantity_min_tonnes": OfferFactKey.QUANTITY_MIN,
+        "offer_quantity_max_tonnes": OfferFactKey.QUANTITY_MAX,
+        "offer_incoterm": OfferFactKey.INCOTERM,
+        "offer_delivery_port": OfferFactKey.DELIVERY_PORT,
+        "offer_payment_terms": OfferFactKey.PAYMENT_TERMS,
+        "offer_lead_time_days": OfferFactKey.LEAD_TIME,
     }
     for provenance in analysis_record.input_provenance:
         validate_analysis_input_provenance(provenance, analysis_record, evidence_items)

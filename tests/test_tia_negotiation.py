@@ -125,9 +125,12 @@ class NegotiationTimelineTests(unittest.TestCase):
         self.assertEqual(timeline.offer_revision.revision_id, "REV-001")
 
     def test_rejects_proposal_without_created_event(self):
-        timeline = NegotiationTimeline(revision())
         with self.assertRaisesRegex(ValueError, "created event"):
-            timeline.append_event(event("EVT-1", 1, "PROP-001", NegotiationEventType.PROPOSAL_SUBMITTED))
+            NegotiationTimeline(
+                revision(),
+                (proposal(),),
+                (event("EVT-1", 1, "PROP-001", NegotiationEventType.PROPOSAL_SUBMITTED),),
+            )
 
     def test_rejects_duplicate_proposal_ids(self):
         first = proposal()

@@ -18,6 +18,10 @@ MODEL_PROCESSING_PURPOSE = "model_processing"
 UNPAID_EXTERNAL_MODEL_DESTINATION = "unpaid_external_model"
 
 
+class ModelProcessingTransferApprovalError(RuntimeError):
+    """Fail-closed transfer approval lookup or verification error."""
+
+
 class ProviderTransferDisposition(StrEnum):
     DENY = "deny"
     ALLOW = "allow"

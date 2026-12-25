@@ -4,6 +4,7 @@ from __future__ import annotations
 from dataclasses import replace
 import hashlib
 import os
+import tempfile
 import unittest
 from uuid import uuid4
 
@@ -13,6 +14,7 @@ except ImportError:  # pragma: no cover
     psycopg = None
 
 from group_foundation.evidence import EvidenceRegistryService, InMemoryEvidenceContentStore
+from group_foundation.filesystem_evidence_store import FileSystemEvidenceContentStore
 from group_foundation.postgres_workforce_repository import PostgreSQLFoundationWorkforceRepository
 from group_foundation.models import (
     Business, Company, Employee, EvidenceRecord, EvidenceStatus, Group, Scope,
@@ -152,7 +154,8 @@ class PostgreSQLFoundationEvidenceReadBackIntegrationTests(unittest.TestCase):
         self.connection.commit()
         self.repository = PostgreSQLFoundationWorkforceRepository(self.connection)
         self.connection.autocommit = True
-        self.content_store = InMemoryEvidenceContentStore()
+        self.content_directory = tempfile.TemporaryDirectory(prefix="foundation-evidence-pg-")
+        self.content_store = FileSystemEvidenceContentStore(self.content_directory.name)
         with self.connection.transaction():
             self.repository.add_group(Group("GRP-READBACK-PG", "Readback Group"))
             self.repository.add_company(Company(
@@ -166,6 +169,10 @@ class PostgreSQLFoundationEvidenceReadBackIntegrationTests(unittest.TestCase):
         self.registry = EvidenceRegistryService(self.repository, self.content_store)
 
     def tearDown(self):
+        if getattr(self, "content_store", None) is not None:
+            self.content_store.close()
+        if getattr(self, "content_directory", None) is not None:
+            self.content_directory.cleanup()
         self.connection.rollback()
         self.connection.execute("SET search_path TO public")
         self.connection.execute(f'DROP SCHEMA IF EXISTS "{self.schema}" CASCADE')
@@ -202,6 +209,38 @@ class PostgreSQLFoundationEvidenceReadBackIntegrationTests(unittest.TestCase):
             record.evidence_ref, content_hash=record.sha256, scope=scope,
         ))
         self.assertEqual(reader.read_evidence_object(record.evidence_ref, scope=scope), payload)
+
+        # Recreate the storage adapter to prove byte read-back survives adapter
+        # lifecycle restart while metadata remains in the actual PostgreSQL repo.
+        self.content_store.close()
+        self.content_store = FileSystemEvidenceContentStore(self.content_directory.name)
+        reader = FoundationBusinessEvidenceObjectReader(
+            repository=self.repository, content_store=self.content_store,
+        )
+        self.assertTrue(reader.verify_evidence_object(
+            record.evidence_ref, content_hash=record.sha256, scope=scope,
+        ))
+        self.assertEqual(reader.read_evidence_object(record.evidence_ref, scope=scope), payload)
+
+        # The PostgreSQL metadata remains integrity-verified, but changed bytes
+        # and missing bytes must never be returned as verified D03 evidence.
+        self.content_store.delete_scoped("business:BUS-READBACK-PG", verified.storage_key)
+        self.content_store.put_scoped(
+            "business:BUS-READBACK-PG", verified.storage_key, b"tampered PostgreSQL evidence",
+        )
+        self.assertFalse(reader.verify_evidence_object(
+            record.evidence_ref, content_hash=record.sha256, scope=scope,
+        ))
+        with self.assertRaises(FoundationEvidenceReadBackError):
+            reader.read_evidence_object(record.evidence_ref, scope=scope)
+
+        self.content_store.delete_scoped("business:BUS-READBACK-PG", verified.storage_key)
+        self.assertFalse(reader.verify_evidence_object(
+            record.evidence_ref, content_hash=record.sha256, scope=scope,
+        ))
+        with self.assertRaises(FoundationEvidenceReadBackError):
+            reader.read_evidence_object(record.evidence_ref, scope=scope)
+
         wrong_scope = Scope(
             "GRP-OTHER", company_id="CO-READBACK-PG",
             business_id="BUS-READBACK-PG",

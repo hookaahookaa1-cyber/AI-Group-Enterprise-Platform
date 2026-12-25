@@ -127,7 +127,7 @@ class OfferRevisionChain:
                     raise ValueError("Each supplier replacement must supersede the immediately previous revision")
 
     @property
-    def current_revision(self) -> OfferRevision:
+    def latest_revision(self) -> OfferRevision:
         return self.revisions[-1]
 
     @property

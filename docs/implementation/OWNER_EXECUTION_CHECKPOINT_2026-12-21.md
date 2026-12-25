@@ -2094,3 +2094,21 @@ W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING; DB2-L #1358, TIA Pro
 7. No live provider retrieval, data transfer, credential use, deployment or production activation is implied.
 
 W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING; DB2-L #1358, TIA Production #455 and Group shared engine #521 remain OPEN / GATED; PostgreSQL Agent Runtime remains NON_ACTIVATABLE.
+
+
+## 86. PostgreSQL-backed D03 evidence byte read-back hardening — PR #2108 (MERGED)
+
+- PR #2108 merged to `main` as `d1200c74df268ebd1014ad8c31c318805a1cabaa` from exact validated head `9482103c429458d556db056b209ddc0c64318d29`.
+- The PostgreSQL Foundation evidence read-back integration test now uses the existing filesystem-backed content store instead of an in-memory content adapter, while retaining the actual PostgreSQL Foundation metadata repository.
+- The test closes and recreates the storage adapter/reader against the same temporary storage root and reads back the exact original bytes.
+- Tampered bytes and missing bytes are rejected even when PostgreSQL metadata still records `INTEGRITY_VERIFIED`; exact Business-scope mismatch remains covered.
+- Exact-head workflows passed: PostgreSQL Persistence Conformance run 51776637037; Final Enterprise Batch run 51776637052; DB2-L AST Census run 51776637015; Project Activity Ledger run 51776637014.
+- This proves local filesystem adapter restart/read-back and fail-closed content integrity checks only. It does not prove multi-host durability, production object storage, encryption/key custody, retention/deletion, backup/restore/failover, independent witness durability, D03 authoritative policy verification or source authenticity.
+- No production storage configuration, live retrieval/transfer, paid provider, credential change, deployment or release occurred.
+
+### Next integrated execution
+
+1. Compose one end-to-end TIA → Foundation → D03 evidence journey using the exact TIA evidence reference, Foundation PostgreSQL metadata, filesystem-backed content bytes, digest/size verification and D03 reader.
+2. Exercise tampered/missing bytes, wrong Business scope, wrong evidence reference and stale/replaced metadata; reject all invalid cases without upgrading source claims to VERIFIED.
+3. Preserve the boundary between local filesystem tests and production object storage, encryption, retention, independent backup/restore/failover and witness durability.
+4. Keep production identity/policy, EC-08, W0/W1, DB2-L, TIA Production and Group shared-engine gates open; PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`.

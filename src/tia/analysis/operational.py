@@ -189,6 +189,16 @@ class OperationalAnalysisResult:
         if self.calculation_status is OperationalCalculationStatus.NOT_CALCULATED:
             if any(value is not None for value in metadata) or self.dependency_calculation_refs:
                 raise ValueError("NOT_CALCULATED cannot carry calculator references or fingerprints")
+        if self.calculation_status in {
+            OperationalCalculationStatus.NOT_CALCULATED,
+            OperationalCalculationStatus.UNVERSIONED,
+        } and self.calculation_freshness_status is not CalculationFreshnessStatus.NOT_ASSESSED:
+            raise ValueError("Uncalculated or unversioned results cannot claim assessed freshness")
+        if self.calculation_status in {
+            OperationalCalculationStatus.COMPLETE,
+            OperationalCalculationStatus.INCOMPLETE,
+        } and self.calculation_freshness_status is CalculationFreshnessStatus.NOT_ASSESSED:
+            raise ValueError("Versioned calculator results require an explicit freshness assessment")
         elif self.calculation_status is OperationalCalculationStatus.UNVERSIONED:
             if (
                 not isinstance(self.calculation_ref, str) or not self.calculation_ref.strip()

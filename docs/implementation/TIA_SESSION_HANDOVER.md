@@ -1,3 +1,15 @@
+## 2026-12-26 — PR #2171 merged: dedicated Intake payload-mapping write-authority contract
+
+- Owner approved preparing a dedicated mapping-write permission design, separate from `tia.intake.task.enqueue`, with contract review before any activation or grant.
+- PR #2171 merged to `main` as `69cf5e57bddc3cc3ce91e68fa8744e05da2844d1`; documentation-only, one new contract: `docs/implementation/TIA_INTAKE_PAYLOAD_MAPPING_WRITE_AUTHORITY_CONTRACT_2026-12-26.md`.
+- Proposed identifier: `tia.intake.payload_mapping.write`. It is not registered, activated or granted. The PR does not change source code, schema, migration, API, permissions, runtime or production data.
+- Contract defines exact Business-scope authorization with fresh Foundation `TrustedRequestContext`, canonical Intake application ownership, parent/request/evidence readback, source-policy-derived per-leaf classification, immutable mapping-set versions, idempotency, caller-owned transaction + append-only audit, and verified task-host consumption.
+- Reconciled Foundation/D05 boundaries: permission catalogue definition lifecycle is EC-04; role-permission mapping and individual grants are EC-02; Owner approval evidence remains EC-03. Existing EC-02/EC-04 class decisions do not approve this individual permission or a grant. The proposed action requires exact D05 disposition before catalogue registration; Owner-only activation and later role/grant steps remain separate.
+- Existing `tia.intake.task.enqueue` permission remains unchanged and cannot substitute for mapping-write authority. Existing enqueue activation helper must not be copied to auto-activate the new action.
+- No tests were run for this documentation-only PR; PR #2171 was merged after mergeability confirmation. No production permission catalogue readback, registration, activation, grant, mapping writer, schema, migration, provider call, external transfer or production activation occurred.
+- Issue #2170 remains OPEN/BLOCKED pending formal Foundation/D05 action disposition and subsequent implementation gates. D03 production `SourcePolicyVerifier` and `ModelProcessingSourceAuthorizer` remain separate prerequisites.
+- W0 ACTIVE/NOT CLOSED; W1/#521 OPEN/BLOCKING W2; DB2-L/#1358 and TIA Production/#455 OPEN/GATED; PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`.
+
 ## 2026-12-26 — Issue #2170 opened: trusted Intake mapping writer
 
 - Opened issue #2170: `https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/2170`.

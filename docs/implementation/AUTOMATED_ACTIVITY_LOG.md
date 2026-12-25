@@ -1814,3 +1814,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:51866489450:1:success -->
+
+## 2026-12-25T23:49:40.616Z — PR #2169 edited: docs(tia): reconcile approved classification policy with D03 enforcement gap
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: b5c0a96e995715631b17c9db2bb37ea28803b284
+- Base: main
+- Merged: false
+- Merge commit: 7c0c5ef98bc513f1d8a805dadbab10e92405495a
+
+<!-- activity-event:pull_request:edited:6055588435:b5c0a96e995715631b17c9db2bb37ea28803b284 -->

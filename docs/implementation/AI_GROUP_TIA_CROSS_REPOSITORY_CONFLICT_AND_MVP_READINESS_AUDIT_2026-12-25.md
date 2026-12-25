@@ -2,8 +2,8 @@
 
 **Date:** 2026-12-25  
 **Audit ID:** AG-TIA-CONFLICT-AUDIT-001  
-**Reviewed main:** \`a4fef2382e372007a2491a7fcc714189bc783792\`  
-**Feature-code baseline:** \`26d2e77b0464c9ca84067028122cb51cbe6d4064\` (PRs #2153 and #2154)  
+**Reviewed main:** `a4fef2382e372007a2491a7fcc714189bc783792`  
+**Feature-code baseline:** `26d2e77b0464c9ca84067028122cb51cbe6d4064` (PRs #2153 and #2154)  
 **Status:** MVP-relevant repository and decision reconciliation; not phase acceptance, production approval, or a claim that every one of the 73 architectures has been independently re-audited.
 
 ## 1. Executive disposition
@@ -22,10 +22,10 @@ The audit distinguishes:
 ## 2. Repository inventory
 
 The connected GitHub repository search for AI Group/TIA returned:
-1. \`hookaahookaa1-cyber/AI-Group-Enterprise-Platform\` — the actual implementation repository; contains Group Foundation, Group operating systems, AI Group APIs, TIA domain/application code, tests, workflows and governance/architecture records.
-2. \`hookaahookaa1-cyber/Ai-group\` — a separate repository containing only a README; no independent TIA implementation or second codebase was found there.
+1. `hookaahookaa1-cyber/AI-Group-Enterprise-Platform` — the actual implementation repository; contains Group Foundation, Group operating systems, AI Group APIs, TIA domain/application code, tests, workflows and governance/architecture records.
+2. `hookaahookaa1-cyber/Ai-group` — a separate repository containing only a README; no independent TIA implementation or second codebase was found there.
 
-No separate TIA repository was returned by the connected repository search. The actual TIA code is under \`src/tia\` in the Enterprise Platform repository. The audit therefore reviewed the two discoverable repositories and the MVP-relevant source/decision records in the implementation repository; it did not infer that inaccessible or unindexed repositories do not exist.
+No separate TIA repository was returned by the connected repository search. The actual TIA code is under `src/tia` in the Enterprise Platform repository. The audit therefore reviewed the two discoverable repositories and the MVP-relevant source/decision records in the implementation repository; it did not infer that inaccessible or unindexed repositories do not exist.
 
 ## 3. Confirmed conflicts and stale records
 
@@ -33,7 +33,7 @@ No separate TIA repository was returned by the connected repository search. The 
 
 **Severity:** HIGH — governance/status conflict; must reconcile before provider/runtime work.
 
-\`docs/governance/DECISION_REGISTER.md\` still says in DEC-BASE-007 that hosting, database, AI, search and browser providers are not finally selected.
+`docs/governance/DECISION_REGISTER.md` still says in DEC-BASE-007 that hosting, database, AI, search and browser providers are not finally selected.
 
 Later, narrower and explicit decisions exist:
 - ADR-003 (Owner-approved 2026-11-27) selects Google Cloud Run as the initial runtime target and Cloudflare as an optional edge layer. It does not authorize cloud resources, billing, credentials or deployment.
@@ -48,9 +48,9 @@ Later, narrower and explicit decisions exist:
 
 **Severity:** HIGH — execution sequencing/status drift.
 
-- \`MASTER_EXECUTION_PLAN.md\` remains Version 4.15 dated 2026-12-21, with baseline SHA \`b1d4e75...\`.
-- \`PHASE_TRACKER.md\` still exposes a 2026-12-21 continuation checkpoint and a long append-only historical record; it does not carry the 2026-12-25 feature baseline and commercial-domain changes as its current snapshot.
-- \`README.md\` still directs readers to an older 2026-12-21 continuation checkpoint and includes broad statements that no hosting/database decisions exist, despite ADR-003 and PR #1481.
+- `MASTER_EXECUTION_PLAN.md` remains Version 4.15 dated 2026-12-21, with baseline SHA `b1d4e75...`.
+- `PHASE_TRACKER.md` still exposes a 2026-12-21 continuation checkpoint and a long append-only historical record; it does not carry the 2026-12-25 feature baseline and commercial-domain changes as its current snapshot.
+- `README.md` still directs readers to an older 2026-12-21 continuation checkpoint and includes broad statements that no hosting/database decisions exist, despite ADR-003 and PR #1481.
 - Main now contains PR #2153 (capability/gap matrix) and PR #2154 (buyer/seller potential-fit assessment), with later documentation commits.
 
 **Required reconciliation:** preserve historical entries, but add one clearly marked 2026-12-25 current status override to the Master Plan and Phase Tracker, and update README's current entry point/provider wording. Do not rewrite historical evidence or imply a phase gate has closed.
@@ -62,10 +62,10 @@ Later, narrower and explicit decisions exist:
 Issue #1053's original body says no ProductServiceIdentity, typed CounterpartyCapability, or capability-led intake model was found. That was true of its earlier reviewed baseline but is no longer true of current main.
 
 Current source includes:
-- \`src/tia/products/models.py\`: immutable, non-persistent ProductServiceIdentity, alias, classification and specification domain records.
-- \`src/tia/capabilities/models.py\`: immutable, non-persistent, evidence-linked CounterpartyCapabilityAssertion and typed dimensions/geography.
-- \`src/tia/intake/models.py\` and \`lifecycle.py\`: non-persistent TIAIntakeSignal and lifecycle.
-- \`src/tia/commercial_context/models.py\`: non-persistent transaction/relationship/TIA-role/rights-reference/remuneration-scenario context.
+- `src/tia/products/models.py`: immutable, non-persistent ProductServiceIdentity, alias, classification and specification domain records.
+- `src/tia/capabilities/models.py`: immutable, non-persistent, evidence-linked CounterpartyCapabilityAssertion and typed dimensions/geography.
+- `src/tia/intake/models.py` and `lifecycle.py`: non-persistent TIAIntakeSignal and lifecycle.
+- `src/tia/commercial_context/models.py`: non-persistent transaction/relationship/TIA-role/rights-reference/remuneration-scenario context.
 - PR #2154 adds a pure, non-persistent evidence-led buyer/seller match assessment.
 
 These are not persistent, authenticated, integrated or production-accepted packages. Issue #1053 remains valid as the umbrella gap, but its current-state section must be refreshed to distinguish **pure domain implemented** from **persistence/API/integration/acceptance still missing**.
@@ -74,15 +74,15 @@ These are not persistent, authenticated, integrated or production-accepted packa
 
 **Severity:** HIGH — ownership ambiguity if the old proposal is treated as current.
 
-\`DEC-TIA-D07-LINKAGE-001\` (2026-12-19) selects an explicit many-to-many association with the non-authorizing meaning \`CONTRIBUTES_EVIDENCE_TO\` between TIAIntakeSignal and canonical D07 OpportunityRecord. It requires both canonical records to exist independently, exact scope/purpose authorization, evidence, attribution, idempotency and immutable correction/unlink history. It forbids automatic promotion and lifecycle synchronization.
+`DEC-TIA-D07-LINKAGE-001` (2026-12-19) selects an explicit many-to-many association with the non-authorizing meaning `CONTRIBUTES_EVIDENCE_TO` between TIAIntakeSignal and canonical D07 OpportunityRecord. It requires both canonical records to exist independently, exact scope/purpose authorization, evidence, attribution, idempotency and immutable correction/unlink history. It forbids automatic promotion and lifecycle synchronization.
 
-The older \`TIA_D07_OPPORTUNITY_LINKAGE_CONTRACT_PROPOSAL_2026-12-09.md\` still labels itself a design proposal and says cardinality/semantics remain undecided. It must be marked superseded by the 2026-12-19 conceptual decision. No runtime link, repository, API, permission or production association has been implemented.
+The older `TIA_D07_OPPORTUNITY_LINKAGE_CONTRACT_PROPOSAL_2026-12-09.md` still labels itself a design proposal and says cardinality/semantics remain undecided. It must be marked superseded by the 2026-12-19 conceptual decision. No runtime link, repository, API, permission or production association has been implemented.
 
 ### C-05 — D03 retrieval proposal remains open although its policy questions were superseded
 
 **Severity:** MEDIUM — stale open proposal.
 
-PR #1793 is still an open draft proposing D03 automated retrieval policy. The later Owner-authorized \`TIA-DEC-2026-12-20-04_D03_Delegated_Retrieval_Policy.md\` explicitly supersedes the proposal's unresolved policy questions within the delegated TIA/D03 scope.
+PR #1793 is still an open draft proposing D03 automated retrieval policy. The later Owner-authorized `TIA-DEC-2026-12-20-04_D03_Delegated_Retrieval_Policy.md` explicitly supersedes the proposal's unresolved policy questions within the delegated TIA/D03 scope.
 
 The effective posture remains **manual-only**. The decision permits implementation of the D03-owned contract and synthetic conformance tests, but does not authorize live HTTP retrieval, source/domain activation, external data transfer, credentials, paid services or production release. PR #1793 should be closed as superseded, with its proposal retained as historical context.
 
@@ -135,7 +135,7 @@ Group TaskRecord, service/task catalogue and HandoffRecord exist. They are not e
 
 ### Offer lifecycle source finding
 
-Current \`Offer\` has a version field and \`valid_until\`, and the repository exposes optimistic \`save\`; the PostgreSQL adapter updates the existing offer row/record payload. It does not provide an immutable per-revision history or a counter-offer/negotiation aggregate. RFQ drafts similarly cover draft/approval states, not dispatch/response. This is a concrete next TIA-domain package, but persistence/runtime activation must respect W1/DB2-L/TIA production gates.
+Current `Offer` has a version field and `valid_until`, and the repository exposes optimistic `save`; the PostgreSQL adapter updates the existing offer row/record payload. It does not provide an immutable per-revision history or a counter-offer/negotiation aggregate. RFQ drafts similarly cover draft/approval states, not dispatch/response. This is a concrete next TIA-domain package, but persistence/runtime activation must respect W1/DB2-L/TIA production gates.
 
 ## 6. Hard gates — consistent, still open
 
@@ -176,16 +176,16 @@ It is **not** a claim that every source file, every test, every architecture AD-
 
 ### Primary repository evidence
 
-- \`docs/governance/DECISION_REGISTER.md\` — current baseline decisions and later TIA-specific decisions.
-- \`docs/architecture/ADR-003-CLOUD-RUN-CLOUDFLARE-PORTABILITY.md\` — Owner-approved initial runtime target.
-- \`docs/implementation/TIA_MVP_PROVIDER_SELECTION_AND_EXECUTION_BASELINE_2026-12-13.md\` and merged PR #1481 — Supabase first TIA MVP database target, no production activation.
-- \`docs/implementation/DEC-TIA-WPA-002_OWNER_AUTHORIZATION_GEMINI_FREE_MVP.md\` — narrow PUBLIC-only Gemini Free authorization and operational prerequisites.
-- \`docs/governance/TIA-DEC-2026-12-20-04_D03_Delegated_Retrieval_Policy.md\` — manual-only effective D03 retrieval posture; PR #1793 policy questions superseded.
-- \`docs/implementation/DEC-TIA-WP1-PRODUCT-REFERENCE-001_PURE_DOMAIN_2026-12-20.md\`; \`DEC-TIA-WP2-WP3-DOMAIN-IMPLEMENTATION-001\`; \`DEC-TIA-WP4-DOMAIN-IMPLEMENTATION-001\`; \`DEC-TIA-WP5-PROVENANCE-001\` — pure domain permissions and boundaries.
-- \`docs/implementation/DEC-TIA-D07-LINKAGE-001_CAPABILITY_SIGNAL_ASSOCIATION_DECISION_2026-12-19.md\` — explicit many-to-many conceptual D07 link.
-- \`docs/architecture/AD-037_UNIFIED_ENTERPRISE_COLLABORATION_COMMUNICATION_DIGITAL_WORKPLACE.md\` and the AD-058 scope in the architecture/department traceability records — internal vs external interaction boundary.
-- \`src/tia/offers/models.py\`, \`src/tia/offers/postgres_repository.py\`, \`src/tia/outreach/models.py\`, \`src/tia/outreach/lifecycle.py\` — current offer/RFQ state and persistence.
-- \`src/group_operating_systems/tasks/\`, \`src/ai_group_platform/inbox.py\`, \`src/ai_group_platform/internal_notifications.py\`, \`src/group_operating_systems/mobile/telegram_gateway.py\` — shared task/handoff and internal/Telegram interaction components.
+- `docs/governance/DECISION_REGISTER.md` — current baseline decisions and later TIA-specific decisions.
+- `docs/architecture/ADR-003-CLOUD-RUN-CLOUDFLARE-PORTABILITY.md` — Owner-approved initial runtime target.
+- `docs/implementation/TIA_MVP_PROVIDER_SELECTION_AND_EXECUTION_BASELINE_2026-12-13.md` and merged PR #1481 — Supabase first TIA MVP database target, no production activation.
+- `docs/implementation/DEC-TIA-WPA-002_OWNER_AUTHORIZATION_GEMINI_FREE_MVP.md` — narrow PUBLIC-only Gemini Free authorization and operational prerequisites.
+- `docs/governance/TIA-DEC-2026-12-20-04_D03_Delegated_Retrieval_Policy.md` — manual-only effective D03 retrieval posture; PR #1793 policy questions superseded.
+- `docs/implementation/DEC-TIA-WP1-PRODUCT-REFERENCE-001_PURE_DOMAIN_2026-12-20.md`; `DEC-TIA-WP2-WP3-DOMAIN-IMPLEMENTATION-001`; `DEC-TIA-WP4-DOMAIN-IMPLEMENTATION-001`; `DEC-TIA-WP5-PROVENANCE-001` — pure domain permissions and boundaries.
+- `docs/implementation/DEC-TIA-D07-LINKAGE-001_CAPABILITY_SIGNAL_ASSOCIATION_DECISION_2026-12-19.md` — explicit many-to-many conceptual D07 link.
+- `docs/architecture/AD-037_UNIFIED_ENTERPRISE_COLLABORATION_COMMUNICATION_DIGITAL_WORKPLACE.md` and the AD-058 scope in the architecture/department traceability records — internal vs external interaction boundary.
+- `src/tia/offers/models.py`, `src/tia/offers/postgres_repository.py`, `src/tia/outreach/models.py`, `src/tia/outreach/lifecycle.py` — current offer/RFQ state and persistence.
+- `src/group_operating_systems/tasks/`, `src/ai_group_platform/inbox.py`, `src/ai_group_platform/internal_notifications.py`, `src/group_operating_systems/mobile/telegram_gateway.py` — shared task/handoff and internal/Telegram interaction components.
 - Issues #510, #521, #417, #455, #1053, #1358 and #1529; PRs #1481, #1793, #2153 and #2154.
 
 **Final disposition:** reconcile the stale authority/status records before expanding persistence or production-facing behavior. Do not restart architecture design, rebuild already implemented D03/TIA links, create duplicate Group engines, or bypass any accepted gate.

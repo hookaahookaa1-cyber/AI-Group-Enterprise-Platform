@@ -13,7 +13,8 @@ from tia.provenance.d03_receipt_binding import (
     build_tia_evidence_d03_receipt_binding,
 )
 from tia.research_integration.contracts import (
-    D03EvidenceStatus, ResearchEvidenceReference, ResearchSourceMetadata,
+    D03EvidenceStatus, ResearchEvidenceReference, ResearchProjectReference,
+    ResearchSourceMetadata,
 )
 
 
@@ -57,6 +58,15 @@ def _d03_evidence(*, scope=SCOPE, version=4, source_url=SOURCE_URL, digest=DIGES
 
 
 
+def _project(*, project_version=5, scope=SCOPE):
+    return ResearchProjectReference(
+        project_id="D03-PROJECT-001",
+        project_version=project_version,
+        status="active",
+        scope=scope,
+    )
+
+
 def _approved_source(*, version=7, scope=SCOPE):
     return ResearchSourceMetadata(
         source_id="D03-SOURCE-001",
@@ -93,7 +103,7 @@ def _receipt(*, scope=SCOPE, evidence_version=4, digest=DIGEST, document_ref="fo
 
 def test_binding_preserves_distinct_tia_and_d03_ids_and_exact_receipt_fields():
     binding = build_tia_evidence_d03_receipt_binding(
-        "TIA-D03-BIND-001", _tia_evidence(), _d03_evidence(), _approved_source(), _receipt(),
+        "TIA-D03-BIND-001", _tia_evidence(), _d03_evidence(), _project(), _approved_source(), _receipt(),
     )
 
     assert binding.binding_id == "TIA-D03-BIND-001"
@@ -101,6 +111,7 @@ def test_binding_preserves_distinct_tia_and_d03_ids_and_exact_receipt_fields():
     assert binding.d03_evidence_id == "D03-EVD-009"
     assert binding.tia_evidence_id != binding.d03_evidence_id
     assert binding.d03_evidence_version == 4
+    assert binding.d03_project_version == 5
     assert binding.d03_evidence_status is D03EvidenceStatus.VERIFIED
     assert binding.d03_source_record_version == 7
     assert binding.d03_source_version_label == "registry-revision-12"
@@ -120,6 +131,7 @@ def test_binding_rejects_non_exact_source_url():
             "TIA-D03-BIND-002",
             _tia_evidence(source_url=SOURCE_URL + "?tracking=1"),
             _d03_evidence(),
+            _project(),
             _approved_source(),
             _receipt(),
         )
@@ -157,6 +169,7 @@ def test_binding_rejects_stale_approved_source_version():
             "TIA-D03-BIND-005",
             _tia_evidence(),
             _d03_evidence(),
+            _project(),
             _approved_source(version=6),
             _receipt(),
         )

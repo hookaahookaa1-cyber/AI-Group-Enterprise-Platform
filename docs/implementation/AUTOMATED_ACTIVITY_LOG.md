@@ -304,3 +304,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:51846081196:1:cancelled -->
+
+## 2026-12-25T20:50:06.736Z — Push to refs/heads/feat/tia-immutable-offer-revisions-v1: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `e64eb7155f8e` docs(tia): clarify offer record and quote revision versions
+
+<!-- activity-event:push:e64eb7155f8eb0ced6f6b989ef447b7d98291503 -->

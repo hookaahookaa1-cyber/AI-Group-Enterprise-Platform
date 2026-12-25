@@ -60,4 +60,6 @@ No live external retrieval, byte transfer, model/provider invocation, credential
 
 PR #2136 adds a disposable non-owner role test proving that D03 PostgreSQL RLS returns no rows and rejects INSERT when no scope policy exists. This proves the safe default only; it does not define or authorize production tenant policies.
 
+The provider-neutral design is documented in `TIA_D03_POSTGRES_RLS_RUNTIME_POLICY_DESIGN_2026-12-25.md`. It deliberately leaves the trusted scope-context mechanism and Group/Company/Business/project policy level unresolved. A caller-set custom GUC alone is explicitly not accepted as a security boundary. No production policy or role is implemented by that design.
+
 The D03 receipt-binding acceptance matrix records consumer-side implementation/test evidence only. This decision packet makes the production authority gaps explicit; it does not request blanket approval or close any gate.

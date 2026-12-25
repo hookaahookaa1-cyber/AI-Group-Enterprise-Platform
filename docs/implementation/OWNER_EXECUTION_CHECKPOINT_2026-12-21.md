@@ -2342,3 +2342,21 @@ W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING; DB2-L #1358, TIA Pro
 - Prepare a provider-neutral D03 PostgreSQL runtime role/RLS policy design with exact Group/Company/Business scope, read/write actions, revocation and migration rollback constraints; keep it documentation/test-fixture only.
 - Do not enable production roles or policies before Owner approval and exact same-scope/cross-scope tests.
 - Continue provider-neutral source-policy and model-transfer contract work without live retrieval or external transfer.
+
+
+## 100. D03 PostgreSQL runtime RLS policy design — documentation package
+
+- PR #2137 merged as `7d3fcf63219e95b3e07b688951103c8adb8390b0` from exact validated head `35b66cd3eba378b87c2fd5644830bb1700827592`.
+- Added `TIA_D03_POSTGRES_RLS_RUNTIME_POLICY_DESIGN_2026-12-25.md` with role separation, exact table/action/scope matrix, update `USING/WITH CHECK` requirements, deny-by-default semantics, revocation, migration/rollback and adversarial tests.
+- The design treats custom GUC values as untrusted unless bound by an independent trusted mechanism. It leaves three context patterns for Owner selection: per-scope database identity, signed Foundation context, or trusted connection broker.
+- No production roles/policies/grants/credentials were created or changed. Default deny remains the only proven production-safe state; no tenant policy is configured.
+- Documentation CI passed: Project Activity Ledger push/PR `51795998339` / `51796010952`; Final Enterprise Batch `51796011050`.
+- W0 ACTIVE/NOT CLOSED; W1 OPEN/BLOCKING; DB2-L #1358 and TIA Production #455 OPEN/GATED; Group shared engine #521 OPEN; PostgreSQL Agent Runtime `NON_ACTIVATABLE`.
+
+### Owner decisions before any RLS implementation
+
+- Select the trusted scope-context mechanism.
+- Define exact Group/Company/Business/project scope semantics; NULL is never wildcard.
+- Approve runtime role topology, allowed operations, revocation/expiry and connection-pool reset.
+- Approve versioned migration and rollback plan.
+- Keep production RLS policies disabled until same-scope and cross-scope acceptance tests pass.

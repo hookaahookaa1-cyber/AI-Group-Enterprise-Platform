@@ -27588,3 +27588,11 @@
 - `ca8cc6340f8d` docs(tia): add cross-repository conflict and MVP readiness audit
 
 <!-- activity-event:push:ca8cc6340f8d21982d68526cff492f7a6e2427ab -->
+
+## 2026-12-25T20:37:17.416Z — Push to refs/heads/docs/ai-group-tia-conflict-audit-2026-12-25: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a360b5e5472b` docs(governance): reconcile scoped provider decisions
+
+<!-- activity-event:push:a360b5e5472be24ce5373c7faa786db93a506daf -->

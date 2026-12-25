@@ -1,6 +1,7 @@
 """Public WP-5 pure provenance value objects."""
 
 from .models import (
+    AnalysisInputEvidenceLink,
     AnalysisInputKind,
     AnalysisInputProvenance,
     AnalysisInputValueState,
@@ -15,6 +16,7 @@ from .models import (
 )
 
 __all__ = [
+    "AnalysisInputEvidenceLink",
     "AnalysisInputKind",
     "AnalysisInputProvenance",
     "AnalysisInputValueState",
@@ -71,4 +73,22 @@ __all__ += [
     "OFFER_FACT_EVIDENCE_POSTGRES_MIGRATIONS",
     "PostgreSQLOfferFactEvidenceLinkRepository",
     "SQLiteOfferFactEvidenceLinkRepository",
+]
+
+from .repository import (
+    AnalysisInputEvidenceLinkAlreadyExists,
+    AnalysisInputEvidenceLinkRepository,
+)
+from .postgres_repository import (
+    ANALYSIS_INPUT_EVIDENCE_POSTGRES_MIGRATIONS,
+    PostgreSQLAnalysisInputEvidenceLinkRepository,
+)
+from .sqlite_repository import SQLiteAnalysisInputEvidenceLinkRepository
+
+__all__ += [
+    "AnalysisInputEvidenceLinkAlreadyExists",
+    "AnalysisInputEvidenceLinkRepository",
+    "ANALYSIS_INPUT_EVIDENCE_POSTGRES_MIGRATIONS",
+    "PostgreSQLAnalysisInputEvidenceLinkRepository",
+    "SQLiteAnalysisInputEvidenceLinkRepository",
 ]

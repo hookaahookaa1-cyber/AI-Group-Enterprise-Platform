@@ -3,6 +3,7 @@ from .models import (
     ResearchStatus,ResearchSourceType,ResearchTrustTier,ResearchEvidenceStatus,
     ResearchFindingStatus,ResearchSource,ResearchProject,ResearchEvidence,
     ResearchReadOutcome,ResearchReadPage,ResearchFinding,ResearchReport,
+    ModelProcessingTransferApproval,ModelProcessingTransferApprovalRevocation,
 )
 from .experimentation import (
     ExperimentDesignStatus, ExperimentEnvironment, ExperimentOutcome,
@@ -34,11 +35,14 @@ from .repository import SQLiteResearchRepository,ResearchRepository,ResearchReco
 from .postgres_repository import PostgreSQLResearchRepository, RESEARCH_POSTGRES_MIGRATIONS, apply_research_postgres_migrations, verify_research_postgres_migrations
 from .foundation_evidence_storage import FoundationBusinessEvidenceObjectReader, FoundationEvidenceReadBackError
 from .service import ResearchIntelligenceApplicationService,ResearchServiceError
+from .model_processing_authorizer import D03RepositoryModelProcessingSourceAuthorizer
 
 __all__=[
     "ResearchStatus","ResearchSourceType","ResearchTrustTier","ResearchEvidenceStatus",
     "ResearchFindingStatus","ResearchSource","ResearchProject","ResearchEvidence",
-    "ResearchFinding","ResearchReport","ResearchReadOutcome","ResearchReadPage","SQLiteResearchRepository",
+    "ResearchFinding","ResearchReport","ResearchReadOutcome","ResearchReadPage",
+    "ModelProcessingTransferApproval","ModelProcessingTransferApprovalRevocation",
+    "D03RepositoryModelProcessingSourceAuthorizer","SQLiteResearchRepository",
     "ResearchRecordNotFound","ResearchRecordConflict","ResearchRepository","PostgreSQLResearchRepository",
     "RESEARCH_POSTGRES_MIGRATIONS","apply_research_postgres_migrations","verify_research_postgres_migrations","FoundationBusinessEvidenceObjectReader","FoundationEvidenceReadBackError",
     "PolicyVerification", "RetrievalAuthorizationDisposition",

@@ -2591,3 +2591,8 @@ Consumer-side D03 receipt-binding and synthetic transfer-authorization conforman
 - No new permission, schema or production path is authorized. If an existing permission cannot be shown to cover mapping creation, request the Owner/D05/Foundation decision before implementing.
 - D03 concrete production source-policy verifier and model-processing transfer authorizer remain separate blockers. Keep manual-only / `NON_ACTIVATABLE`.
 
+
+### Permission boundary clarification — 2026-12-26
+
+- Permission search found only `tia.intake.task.enqueue` for the TIA Intake path. Its contract covers enqueueing a task with immutable D03 provenance and explicitly excludes model processing, evidence transfer, provider invocation and task execution; it does not expressly define payload-mapping creation.
+- No dedicated payload-mapping write permission was found. Do not infer that enqueue permission covers the prior mapping write. If no existing approved permission/action explicitly applies, pause for Owner/D05/Foundation decision before defining or activating a new permission. No grant is authorized.

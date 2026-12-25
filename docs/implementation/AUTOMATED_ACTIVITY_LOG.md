@@ -19330,3 +19330,14 @@
 - `e665721e7053` test(tia): prove persisted PostgreSQL landed-cost profitability report journey
 
 <!-- activity-event:push:e665721e70535c8a9ddf1d076d3fed63a18c9990 -->
+
+## 2026-12-25T04:26:16.528Z — PR #2093 synchronize: feat(tia): integrate persisted landed-cost margins into profitability reporting
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: e665721e70535c8a9ddf1d076d3fed63a18c9990
+- Base: main
+- Merged: false
+- Merge commit: 9be61aad4cebc5ea01ff0fd1e3127e713811ef66
+
+<!-- activity-event:pull_request:synchronize:6041277780:e665721e70535c8a9ddf1d076d3fed63a18c9990 -->

@@ -25298,3 +25298,11 @@
 - `bbe103b91fae` docs(tia): record consolidated D03 acceptance matrix in owner checkpoint
 
 <!-- activity-event:push:bbe103b91fae505e32b872ad8d1abaee54e9c7be -->
+
+## 2026-12-25T13:48:15.914Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `1b144ad1642a` test(tia): run D03 receipt acceptance on PostgreSQL and reject stale links (#2130)
+
+<!-- activity-event:push:1b144ad1642a60c1bd7a9c78c0141d5181650336 -->

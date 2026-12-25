@@ -286,6 +286,17 @@ class AnalysisInputEvidenceLink:
             or self.base_currency != self.base_currency.upper()
         ):
             raise ValueError("base_currency must be a three-letter uppercase code")
+        if self.input_kind is AnalysisInputKind.FX_RATE and (
+            self.currency is None or self.base_currency is None
+        ):
+            raise ValueError("FX evidence mapping requires explicit source and base currencies")
+        if self.input_kind in {
+            AnalysisInputKind.COST_COMPONENT, AnalysisInputKind.FREIGHT,
+            AnalysisInputKind.INSURANCE, AnalysisInputKind.PORT_CHARGES,
+            AnalysisInputKind.CUSTOMS_DUTY, AnalysisInputKind.TAX,
+            AnalysisInputKind.INLAND_TRANSPORT, AnalysisInputKind.HANDLING,
+        } and any(value is None for value in (self.unit, self.currency, self.base_currency)):
+            raise ValueError("cost evidence mapping requires explicit unit and currencies")
         if not isinstance(self.state, FieldMappingState):
             raise ValueError("state must be a FieldMappingState")
         if self.state is not FieldMappingState.UNASSESSED:

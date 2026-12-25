@@ -91,7 +91,7 @@ def _supplier_packets(
     request: TradeRequest,
     signal: TIAIntakeSignal,
     *,
-    product_match: object,
+    product_match: ProductServiceMatchCandidate,
     identity: ProductServiceIdentity,
     capabilities: tuple[CounterpartyCapabilityAssertion, ...],
     counterparties: tuple[CounterpartyProfile, ...],

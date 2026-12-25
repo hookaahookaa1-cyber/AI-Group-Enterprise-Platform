@@ -90,6 +90,14 @@ class PostgreSQLResearchProjectLinkRepository:
             "TIA request version is already bound to a different D03 project version"
         )
 
+    def list_for_request(self, *, request_id: str, scope: Scope) -> tuple[ResearchProjectLink, ...]:
+        with self._connection.cursor() as cur:
+            cur.execute(_SELECT + """ WHERE group_id=%s AND company_id=%s AND business_id=%s
+                AND request_id=%s ORDER BY request_version DESC, created_at DESC, link_id""",
+                (scope.group_id, scope.company_id, scope.business_id, request_id))
+            rows = cur.fetchall()
+        return tuple(link_from_row(row) for row in rows)
+
     def get_for_request(self, *, request_id: str, request_version: int, scope: Scope) -> ResearchProjectLink | None:
         with self._connection.cursor() as cur:
             cur.execute(_SELECT + """ WHERE group_id=%s AND company_id=%s AND business_id=%s

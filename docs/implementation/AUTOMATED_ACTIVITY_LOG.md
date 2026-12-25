@@ -27221,3 +27221,14 @@
 - `91b9eb92f6a4` docs(tia): add operative trade lifecycle capability matrix
 
 <!-- activity-event:push:91b9eb92f6a480cc00fbe326ddf46c26c7dd842e -->
+
+## 2026-12-25T20:05:51.480Z — PR #2153 closed: docs(tia): map operative trade lifecycle and Group capability gaps
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 91b9eb92f6a480cc00fbe326ddf46c26c7dd842e
+- Base: main
+- Merged: true
+- Merge commit: 17ecccc0b5d017980d38cfed1744ac2dd1fbb64c
+
+<!-- activity-event:pull_request:closed:6053125889:91b9eb92f6a480cc00fbe326ddf46c26c7dd842e -->

@@ -25306,3 +25306,14 @@
 - `1b144ad1642a` test(tia): run D03 receipt acceptance on PostgreSQL and reject stale links (#2130)
 
 <!-- activity-event:push:1b144ad1642a60c1bd7a9c78c0141d5181650336 -->
+
+## 2026-12-25T13:48:17.069Z — PR #2130 closed: test(tia): run D03 receipt acceptance on PostgreSQL and reject stale links
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 3ba9f468a8a30507eabded268e37e925592054d2
+- Base: main
+- Merged: true
+- Merge commit: 1b144ad1642a60c1bd7a9c78c0141d5181650336
+
+<!-- activity-event:pull_request:closed:6048568237:3ba9f468a8a30507eabded268e37e925592054d2 -->

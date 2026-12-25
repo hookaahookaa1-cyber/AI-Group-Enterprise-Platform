@@ -22771,3 +22771,11 @@
 - `8621d4456c5a` refactor(tia): simplify exact D03 binding validation
 
 <!-- activity-event:push:8621d4456c5a0d71553338c1694c1e291539eccd -->
+
+## 2026-12-25T11:50:42.224Z — Push to refs/heads/tia/d03-receipt-binding-persistence-provenance: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `0f7dcee3290a` test(tia): reject caller-forged D03 receipt provenance refs
+
+<!-- activity-event:push:0f7dcee3290a5f3f509c38c6b47702f3ea8753ad -->

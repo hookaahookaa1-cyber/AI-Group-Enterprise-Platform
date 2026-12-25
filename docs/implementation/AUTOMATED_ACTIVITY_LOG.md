@@ -21385,3 +21385,11 @@
 - `f7367273d6ad` fix(tia): preflight shared UoW before commercial analysis writes
 
 <!-- activity-event:push:f7367273d6adaa64aa4d7c0b3d62c060021a05a6 -->
+
+## 2026-12-25T05:33:17.382Z — Push to refs/heads/tia/analysis-input-evidence-binding: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b02ba3364bd2` fix(tia): validate only configured provenance repositories
+
+<!-- activity-event:push:b02ba3364bd29a56aaa9f7baf03c8fb68f922349 -->

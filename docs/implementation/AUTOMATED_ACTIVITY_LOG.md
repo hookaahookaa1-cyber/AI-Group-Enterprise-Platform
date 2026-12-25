@@ -371,3 +371,11 @@
 - First line: **Important version-model clarification for OFR-03:** current `Offer.version` is the optimistic record version and may advance for workflow/status/normalization updates. It is not the supplier quote revision number. The new pure `OfferRevis
 
 <!-- activity-event:comment:8076124689 -->
+
+## 2026-12-25T20:50:25.269Z — Push to refs/heads/feat/tia-immutable-offer-revisions-v1: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `e145a1009fc8` docs(governance): clarify independent offer revision sequence
+
+<!-- activity-event:push:e145a1009fc871d90452fad7b3a293f435f44862 -->

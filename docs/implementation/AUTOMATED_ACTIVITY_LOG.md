@@ -23363,3 +23363,11 @@
 - `3535dfc7a58e` feat(tia): include request and project-link identity in receipt binding
 
 <!-- activity-event:push:3535dfc7a58e67c6bb2d6381063710e9e123ea9a -->
+
+## 2026-12-25T12:12:38.309Z — Push to refs/heads/tia/trusted-d03-receipt-binding-analysis: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `19a92874a2ef` test(tia): preserve exact TIA request and D03 project-link identity
+
+<!-- activity-event:push:19a92874a2efee99888a1169252e7ef29e4abb3d -->

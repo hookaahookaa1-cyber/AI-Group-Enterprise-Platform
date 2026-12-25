@@ -79,7 +79,7 @@ class PostgreSQLOfferFactEvidenceLinkRepository:
                    (link_id, group_id, business_id, offer_id, offer_version,
                     fact_key, fact_subkey, linked_at, record_json)
                    VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
-                   ON CONFLICT (link_id) DO NOTHING
+                   ON CONFLICT DO NOTHING
                    RETURNING link_id""",
                 (
                     item.link_id, item.scope.group_id, item.scope.business_id,
@@ -132,6 +132,9 @@ ANALYSIS_INPUT_EVIDENCE_POSTGRES_MIGRATIONS = (
             """CREATE INDEX ix_tia_analysis_input_evidence_links_offer
                ON tia_analysis_input_evidence_links
                    (business_id, offer_id, offer_version, input_key, linked_at, link_id)""",
+            """CREATE UNIQUE INDEX ux_tia_analysis_input_evidence_links_source
+               ON tia_analysis_input_evidence_links
+                   (business_id, offer_id, offer_version, input_key, evidence_id)""",
         ),
         verification_queries=(
             """SELECT COUNT(*) = 9
@@ -151,6 +154,10 @@ ANALYSIS_INPUT_EVIDENCE_POSTGRES_MIGRATIONS = (
                WHERE schemaname=current_schema()
                  AND indexname='ix_tia_analysis_input_evidence_links_offer'
                  AND indexdef LIKE '%(business_id, offer_id, offer_version, input_key, linked_at, link_id)%'""",
+            """SELECT COUNT(*) = 1 FROM pg_indexes
+               WHERE schemaname=current_schema()
+                 AND indexname='ux_tia_analysis_input_evidence_links_source'
+                 AND indexdef LIKE '%(business_id, offer_id, offer_version, input_key, evidence_id)%'""",
         ),
     ),
 )

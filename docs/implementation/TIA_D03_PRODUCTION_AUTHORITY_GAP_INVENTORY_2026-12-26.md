@@ -56,7 +56,8 @@ A future implementation must independently:
 - **D03 source registry/repository:** canonical source metadata and lifecycle authority. It is an input to verification, not itself proof that the referenced policies are current or lawful.
 - **Foundation Evidence Registry:** reusable for evidence identity/integrity if a production-grade content store and exact authorized read path are accepted. It does not decide truth, copyright/license, privacy or model-transfer permission.
 - **Group D05 / Legal & Governance:** required authority for legal interpretation and policy ownership. No code-level verifier integration was found in this inventory; an explicit approved decision/service contract is needed before adapter implementation.
-- **Group data classification / security policy:** must supply the authoritative classification and external-destination rules. Do not create a competing TIA classification engine or caller-asserted PUBLIC override.
+- **TIA MVP classification policy:** already Owner-approved in `DEC-TIA-MVP-OPERATING-001`; the bounded WP-2/WP-3 application is recorded in `DEC-TIA-WP2-WP3-CLASSIFICATION-001`. Do not invent a second taxonomy or reinterpret the approved source-based rules. The remaining gap is trusted runtime enforcement and binding the exact classified payload/derived context to transfer authorization.
+- **Current D03 transfer-authorizer interface:** it binds source/project/evidence IDs, versions, hashes and destination, but has no explicit payload manifest or classification input. It therefore cannot, by itself, prove that an entire prompt containing derived TIA commercial context is PUBLIC merely because its source evidence is public. A caller-supplied classification would not close this gap.
 - **Audit:** reuse the existing approved Group/D03 audit boundary; do not introduce a parallel TIA audit ledger.
 
 ## Consolidated acceptance matrix
@@ -66,7 +67,7 @@ A future implementation must independently:
 | Exact D03 source and project read | Current record/version/scope and source-project linkage | Contract and service path exist; production persistence/authority gate remains |
 | Source policy receipt | Four independently evidenced policy outcomes; exact source/version/purpose; fresh and revocable | Contract exists; production verifier absent |
 | Evidence bytes | Authorized read-back with exact ID/version/hash and storage guarantees | Synthetic/reference path exists; production storage guarantees absent |
-| Data classification | Trusted classification from authoritative Group source; restrictive merge of source/prompt/task labels | TIA payload binding exists; production policy authority still required |
+| Data classification | Apply Owner-approved DEC-TIA-MVP-OPERATING-001 source-based rules; restrictive merge across source, prompt, task and derived commercial context; trusted enforcement at service boundary | Policy semantics exist and WP-2/WP-3 application is recorded in DEC-TIA-WP2-WP3-CLASSIFICATION-001; current D03 authorizer port does not accept a classification or payload-manifest input, so production enforcement is not established |
 | Model transfer authorization | Typed exact-snapshot ALLOW/DENY; current policy; destination-specific permission | Contract/service path exists; production authorizer absent |
 | Transfer executor binding | Same authorization/attestation consumed immediately before outbound bytes | Composition groundwork exists; end-to-end production transfer intentionally absent |
 | Audit/revocation | Durable decision record, correlation, expiry/revocation and denial evidence | Reference contracts exist; production gate not accepted |
@@ -74,10 +75,10 @@ A future implementation must independently:
 
 ## Recommended next execution
 
-1. Obtain/identify the authoritative Group-owned data-classification and external-model transfer policy contract, plus D05 ownership of source-policy/legal determinations. If no such service exists, raise an explicit Group capability/governance gap rather than implementing local policy.
+1. Preserve the existing Owner-approved TIA source-based classification semantics. Identify the authoritative trusted runtime enforcement boundary that can classify source, prompt, task and derived context, and the Group-owned external-destination policy; D05 remains the owner for legal/source-policy interpretation. If no enforcement service exists, raise a bounded Group capability/governance gap rather than inventing policy.
 2. Define the source-policy verifier adapter contract against the exact D03 source/evidence records and approved D05 evidence semantics.
 3. Define the model-processing transfer authorizer contract against Group classification, destination policy, Foundation identity/permission and D03 point-of-use evidence read-back.
-4. Build a single synthetic acceptance matrix covering stale/revoked source, each policy UNKNOWN/REJECTED, changed evidence bytes/hash/version, changed project/scope, mismatched destination, expired authorization, caller-supplied PUBLIC, and transfer-after-revocation.
+4. Build a single synthetic acceptance matrix covering stale/revoked source, each policy UNKNOWN/REJECTED, changed evidence bytes/hash/version, changed project/scope, mismatched destination, expired authorization, caller-supplied PUBLIC, mixed/public-source plus confidential-derived prompt, restrictive source/prompt/task merge, and transfer-after-revocation.
 5. Keep live retrieval, external byte transfer, Gemini invocation, credentials, paid use, deployment and production activation disabled until all applicable gates and separate Owner approval are recorded.
 
 ## Explicit non-authorization

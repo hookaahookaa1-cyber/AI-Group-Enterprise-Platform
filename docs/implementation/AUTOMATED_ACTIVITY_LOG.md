@@ -27077,3 +27077,11 @@
 - Head: 61b636d3ac00e24f32b1bc82dbb737e74ed84e62
 
 <!-- activity-event:push:61b636d3ac00e24f32b1bc82dbb737e74ed84e62 -->
+
+## 2026-12-25T19:18:03.522Z — Push to refs/heads/test/ec08-epoch-transition-cas-concurrency: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `1a3f6d02ac5c` test(ec08): cover concurrent epoch CAS and conflicting retry
+
+<!-- activity-event:push:1a3f6d02ac5cfcc5554f1e8398e2d90b882c29e7 -->

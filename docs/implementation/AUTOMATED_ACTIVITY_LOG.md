@@ -23467,3 +23467,11 @@
 - `3b7978d7e1e6` test(tia): model distinct ambiguous D03 evidence identities
 
 <!-- activity-event:push:3b7978d7e1e66a642fcf80b6ac6ddf456419df66 -->
+
+## 2026-12-25T12:18:10.679Z — Push to refs/heads/tia/trusted-d03-receipt-binding-analysis: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f9a59517a484` fix(tia): fail closed when D03 project link lacks trusted readback adapter
+
+<!-- activity-event:push:f9a59517a484d98bf1706b1bce0505b6c2b1d00e -->

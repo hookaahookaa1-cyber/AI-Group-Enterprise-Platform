@@ -21016,3 +21016,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:51731662362:1:cancelled -->
+
+## 2026-12-25T05:25:43.291Z — Push to refs/heads/tia/persisted-offer-evidence-provenance: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `583fc28cbbf8` fix(tia): deduplicate evidence read-back for offer coverage
+
+<!-- activity-event:push:583fc28cbbf8d0fd11cacc50f1502a4a595f1609 -->

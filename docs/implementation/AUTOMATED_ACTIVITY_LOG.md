@@ -342,3 +342,11 @@
 - Merge commit: 65ae91eb3a16afd072ae68f3e9c7499ae94452f9
 
 <!-- activity-event:pull_request:synchronize:6053615690:b0b374bc111a2256aabb3fc0a87a98939ee22c87 -->
+
+## 2026-12-25T20:50:15.774Z — Push to refs/heads/feat/tia-immutable-offer-revisions-v1: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `cc1221086280` docs(tia): clarify offer record and quote revision versions
+
+<!-- activity-event:push:cc122108628014f4387d0e8187c299b10df17883 -->

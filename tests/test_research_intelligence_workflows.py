@@ -298,8 +298,6 @@ class ResearchIntelligenceAcceptanceTests(unittest.TestCase):
         self.service.model_processing_transfer_permission_ref = "p.model_processing_transfer"
         source = self.repo.get("source", "SRC-001")
         evidence = self.repo.get("evidence", "EVD-001")
-        base_authorizer = _ModelProcessingAuthorizer()
-        self.service.model_processing_source_authorizer = base_authorizer
         expected = {
             "evidence_ids": ("EVD-OTHER",),
             "evidence_versions": (evidence.version + 1,),

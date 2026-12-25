@@ -26,6 +26,7 @@ The integrated journey uses `PostgreSQLResearchRepository` for D03 records on a 
 | D03-BIND-10 | Exact same-receipt retry does not create duplicate binding row | Deterministic exact receipt resolves to same binding ID; append-only history count unchanged | PR #2127 PostgreSQL run `51794068462`; conflicting same-ID snapshot rejected in PR #2125. |
 | D03-BIND-11 | D03 PostgreSQL repository is isolated from the TIA/Foundation UoW; stale request-version link is rejected before D03 reads | Separate disposable D03 PostgreSQL schema/connection with migration v1; stale-link attempt leaves D03 audit count and TIA binding/analysis/report histories unchanged; renewed link and same-receipt retry retain exact immutable binding/report history | PR #2130; PostgreSQL Conformance `51794615690`; Final Enterprise Batch `51794615658`; DB2-L AST Census `51794615677`; Project Activity Ledger push `51794593234`, PR `51794615703`. Exact head `3ba9f468a8a30507eabded268e37e925592054d2`; merge `1b144ad1642a60c1bd7a9c78c0141d5181650336`. |
 | D03-BIND-12 | D03 PostgreSQL RLS is default-deny for non-owner runtime roles when no explicit scope policy exists | An ephemeral non-owner role with ordinary SELECT/INSERT grants sees zero rows and cannot insert into RLS-enabled D03 records; role/grants are removed after the test. No production role or policy is created. | PR #2136; PostgreSQL Conformance `51795706769`; Final Enterprise Batch `51795706789`; DB2-L AST Census `51795706900`; Project Activity Ledger push `51795657259`, PR `51795706738`. Exact head `533f118e01fd87c38bdd067d3ae0e6974d90ebea`; merge `5ac5576b29c041678ff0a10f9d1e0c146157da56`. |
+| D03-BIND-13 | Model-processing transfer authorization is bound to exact project and evidence snapshot | Typed decision binds source/version/scope, project ID/version, ordered evidence IDs/versions/SHA-256 hashes, purpose, destination, policy receipt and expiry; each byte read rechecks project/evidence version and digest. Mismatched authorizer snapshots fail before storage read and transfer-authorization audit. | PR #2139; D03 Contract `51797600357`; PostgreSQL Conformance `51797600356`; Final Enterprise Batch `51797600379`; DB2-L `51797600406`; W1 D05 `51797600344`; Project Activity Ledger push `51797595226`, PR `51797600375`. Exact head `fa515cbc52f47ec2fc961de0e09b0dd998afe5e2`; merge `c6b7f59299a2b6afde735748442e4839f7c48c4f`. |
 
 ## Merged implementation and documentation closeouts
 
@@ -41,12 +42,15 @@ The integrated journey uses `PostgreSQLResearchRepository` for D03 records on a 
 | #2131 | MERGED | Consolidated acceptance matrix and Owner gate index |
 | #2133 | MERGED | Production authority gap and explicit Owner decision packet |
 | #2136 | MERGED | Non-owner D03 PostgreSQL runtime role is proven default-deny without RLS scope policies |
+| #2139 | MERGED | Model-processing transfer authorization binds exact project/evidence versions and content digests; per-read recheck |
 
 ## CI run index
 
 All listed implementation heads passed PostgreSQL Persistence Conformance and Final Enterprise Batch. Additional TIA Operational Acceptance, D03 Contract, DB2-L and W1 D05 runs are recorded above or in the linked PRs.
 
 PR #2136 additionally passed PostgreSQL Persistence Conformance `51795706769`, Final Enterprise Batch `51795706789`, DB2-L AST Census `51795706900`, and Project Activity Ledger push/PR `51795657259` / `51795706738`. This test proves only default-deny behavior for a disposable non-owner role; it does not define production tenant policies.
+
+PR #2139 passed D03 Research Integration Contract Tests `51797600357`, PostgreSQL Persistence Conformance `51797600356`, Final Enterprise Batch `51797600379`, DB2-L AST Census `51797600406`, W1 D05 AST Census `51797600344`, and Project Activity Ledger push/PR `51797595226` / `51797600375`. Exact head `fa515cbc52f47ec2fc961de0e09b0dd998afe5e2`; merge `c6b7f59299a2b6afde735748442e4839f7c48c4f`. This is a typed-contract and synthetic-port proof only; no production transfer authorizer or external transfer was activated.
 
 Documentation-only PR #2128: Project Activity Ledger PR run `51794341475` initially encountered a transient GitHub API/Unicorn response. Only the failed ledger job was rerun and succeeded. Final Enterprise Batch run `51794341511` succeeded. No code change was made for this infrastructure retry.
 

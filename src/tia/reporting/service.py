@@ -17,6 +17,7 @@ from tia.verification.repository import VerificationRepository
 from tia.analysis.repository_port import CommercialAnalysisRepository
 from tia.analysis.risk_repository_port import RiskReviewRepository
 from tia.analysis.operational import OperationalAnalysisEngine, OperationalAnalysisStatus
+from tia.analysis.landed_cost import ProfitabilityStatus
 from tia.analysis.operational_repository_port import OperationalAssessmentRepository
 
 from .models import ReportSection, TIAReport
@@ -304,11 +305,17 @@ class TIAReportService:
                     and linked_analysis.request_id == request_id
                     and linked_analysis.scope == scope
                     and linked_analysis.ranking_complete
+                    and len(linked_analysis.profitability_results) == len(linked_analysis.results)
                     and all(
                         result.total_landed_cost_per_tonne is not None
+                        for result in linked_analysis.results
+                    )
+                    and all(
+                        result.status is ProfitabilityStatus.COMPLETE
                         and result.gross_margin_per_tonne is not None
                         and result.gross_margin_percent is not None
-                        for result in linked_analysis.results
+                        and result.landed_cost_input_fingerprint == linked_analysis.landed_cost_input_fingerprint
+                        for result in linked_analysis.profitability_results
                     )
                 ):
                     profitability_lines.append(
@@ -316,18 +323,39 @@ class TIAReportService:
                         f"calculated at {linked_analysis.analyzed_at}; "
                         f"base currency {linked_analysis.base_currency}."
                     )
+                    profitability_lines.append(
+                        f"- Result contract v{linked_analysis.result_contract_version}; "
+                        f"Landed Cost calculator {linked_analysis.landed_cost_calculator_id}@{linked_analysis.landed_cost_calculator_version}; "
+                        f"input fingerprint {linked_analysis.landed_cost_input_fingerprint}."
+                    )
+                    profitability_lines.append(
+                        f"- Profitability calculator {linked_analysis.profitability_calculator_id}@{linked_analysis.profitability_calculator_version}; "
+                        f"input fingerprint {linked_analysis.profitability_input_fingerprint}."
+                    )
+                    profitability_by_offer = {
+                        item.offer_id: item for item in linked_analysis.profitability_results
+                    }
                     for result in linked_analysis.results:
+                        margin = profitability_by_offer[result.offer_id]
                         profitability_lines.append(
                             f"- Offer {result.offer_id}: landed cost "
                             f"{result.total_landed_cost_per_tonne} {result.base_currency}/tonne; "
-                            f"gross margin {result.gross_margin_per_tonne} {result.base_currency}/tonne; "
-                            f"gross margin percent {result.gross_margin_percent}%."
+                            f"gross margin {margin.gross_margin_per_tonne} {margin.base_currency}/tonne; "
+                            f"gross margin percent {margin.gross_margin_percent}%."
                         )
                         profitability_lines.extend(
-                            f"  - Assumption: {item}" for item in result.assumptions
+                            f"  - Assumption: {item}" for item in margin.assumptions
                         )
                         profitability_lines.extend(
-                            f"  - Excluded cost: {item}" for item in result.excluded_costs
+                            f"  - Excluded cost: {item}" for item in margin.excluded_costs
+                        )
+                    if linked_analysis.landed_cost_reused_from_analysis_id:
+                        profitability_lines.append(
+                            f"- Landed Cost module reused prior result from {linked_analysis.landed_cost_reused_from_analysis_id}."
+                        )
+                    if linked_analysis.profitability_reused_from_analysis_id:
+                        profitability_lines.append(
+                            f"- Profitability module reused prior result from {linked_analysis.profitability_reused_from_analysis_id}."
                         )
                     profitability_lines.append(
                         "- These are persisted per-tonne results from the linked Landed Cost analysis. "

@@ -1761,6 +1761,14 @@ class TIARequestApiTests(unittest.TestCase):
         self.assertEqual(freight_mapping_response.status_code, 201, freight_mapping_response.text)
         self.assertEqual(freight_mapping_response.json()["state"], "mapping_reviewed")
         self.assertEqual(freight_mapping_response.json()["linked_by"], "EMP-TIA-OWNER")
+        mapping_read_response = self.client.get(
+            f"/api/v1/tia/offers/{offer['offer_id']}/evidence-mappings",
+            params={"request_id": request_id, "business_id": "BUS-TIA"},
+            headers=self.headers,
+        )
+        self.assertEqual(mapping_read_response.status_code, 200, mapping_read_response.text)
+        self.assertEqual(offer["version"], mapping_read_response.json()["offer_version"])
+        self.assertEqual(1, len(mapping_read_response.json()["input_links"]))
 
         analysis_response = self.client.post(
             "/api/v1/tia/analyses",

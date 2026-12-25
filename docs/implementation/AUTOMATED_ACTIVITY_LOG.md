@@ -22276,3 +22276,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:51778263427:1:success -->
+
+## 2026-12-25T11:33:09.113Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f25587dde01c` test(d03): reject wrong evidence refs and stale metadata (#2110)
+
+<!-- activity-event:push:f25587dde01c648e9dfe2c327655c1fa990aa433 -->

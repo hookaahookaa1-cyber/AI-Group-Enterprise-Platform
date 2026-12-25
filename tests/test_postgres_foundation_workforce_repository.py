@@ -3331,6 +3331,233 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
         self.assertEqual(report_count_before_binding_faults, len(reports_after_project_race))
         assert_connection_idle("after D03 active-project TOCTOU rejection")
 
+        # A request version change without a matching immutable project link
+        # must fail before any further D03 read or TIA binding/analysis/report
+        # write. This is distinct from the D03 project-version TOCTOU check.
+        current_request = tia.get_trade_request_as(
+            context, request_id=request.request_id, business_id=scope.business_id,
+        )
+        self.assertEqual(binding_request_snapshot.version, current_request.version)
+        on_hold_request = tia.transition_trade_request_as(
+            context,
+            request_id=request.request_id,
+            business_id=scope.business_id,
+            target=TradeRequestStatus.ON_HOLD,
+            expected_version=current_request.version,
+            occurred_at="2026-12-11T12:06:00+00:00",
+        )
+        d03_audit_count_before_stale_request_link = len(d03_audit_events)
+        with self.assertRaisesRegex(
+            TIAEvidenceD03ReceiptBindingReadError,
+            "stale D03 project link",
+        ):
+            tia.analyze_offers_and_assess_as(
+                context,
+                scenarios=(second_scenario,),
+                analyzed_at=NOW,
+                operational_inputs=second_inputs,
+                assessed_at=NOW,
+                input_provenance=evidence_recovered_analysis.input_provenance,
+            )
+        self.assertEqual(d03_audit_count_before_stale_request_link, len(d03_audit_events))
+        with self.repository.transaction():
+            bindings_after_stale_request_link = binding_repository.list_for_tia_evidence(
+                freight_evidence.evidence_id, business_id=scope.business_id,
+            )
+            analyses_after_stale_request_link = composition.repositories["commercial_analyses"].list_for_request(
+                request.request_id, business_id=scope.business_id,
+            )
+            reports_after_stale_request_link = composition.repositories["reports"].list_for_request(
+                request.request_id, business_id=scope.business_id,
+            )
+        self.assertEqual(
+            {binding_id, revised_binding_id, recovered_binding_id, evidence_recovered_binding_id},
+            {item.binding_id for item in bindings_after_stale_request_link},
+        )
+        self.assertEqual(
+            {
+                first_analysis_id, prior_analysis.analysis_id,
+                revised_analysis.analysis_id, recovered_analysis.analysis_id,
+                evidence_recovered_analysis.analysis_id,
+            },
+            {item.analysis_id for item in analyses_after_stale_request_link},
+        )
+        self.assertEqual(report_count_before_binding_faults, len(reports_after_stale_request_link))
+        assert_connection_idle("after stale request-version/project-link rejection")
+
+        # A legitimate new TIA request version may bind the current D03
+        # project version. The old link is retained and the new link is exact.
+        renewed_request = tia.transition_trade_request_as(
+            context,
+            request_id=request.request_id,
+            business_id=scope.business_id,
+            target=TradeRequestStatus.IN_DISCOVERY,
+            expected_version=on_hold_request.version,
+            occurred_at="2026-12-11T12:07:00+00:00",
+        )
+        renewed_link = ResearchProjectLink(
+            link_id="TIA-D03-LINK-PG-RENEWED-001",
+            request_id=renewed_request.request_id,
+            request_version=renewed_request.version,
+            project_id="D03-PROJECT-PG-001",
+            project_version=3,
+            scope=scope,
+            created_by=EMPLOYEE,
+            created_at="2026-12-11T12:07:30+00:00",
+        )
+        with self.connection.transaction():
+            stored_renewed_link, renewed_link_created = project_links.create(renewed_link)
+            request_link_history = project_links.list_for_request(
+                request_id=request.request_id, scope=scope,
+            )
+        self.assertTrue(renewed_link_created)
+        self.assertEqual(renewed_link, stored_renewed_link)
+        self.assertEqual((renewed_link, project_links.get_for_request(
+            request_id=request.request_id,
+            request_version=binding_request_snapshot.version,
+            scope=scope,
+        )), request_link_history)
+        self.assertEqual(renewed_request.version, request_link_history[0].request_version)
+        self.assertEqual(3, request_link_history[0].project_version)
+        assert_connection_idle("after exact renewed TIA-to-D03 project link")
+
+        historical_reports = (
+            report, revised_report, recovered_report, evidence_recovered_report,
+        )
+        with self.connection.transaction():
+            historical_report_snapshots = tuple(
+                composition.repositories["reports"].get_for_business(
+                    item.report_id, business_id=scope.business_id,
+                )
+                for item in historical_reports
+            )
+        renewed_combined = tia.analyze_offers_and_assess_as(
+            context,
+            scenarios=(second_scenario,),
+            analyzed_at=NOW,
+            operational_inputs=second_inputs,
+            assessed_at=NOW,
+            input_provenance=evidence_recovered_analysis.input_provenance,
+        )
+        renewed_analysis = renewed_combined.analysis
+        renewed_freight_provenance = next(
+            item for item in renewed_analysis.input_provenance
+            if item.input_key == "freight"
+        )
+        self.assertEqual(1, len(renewed_freight_provenance.d03_receipt_binding_refs))
+        renewed_binding_id = renewed_freight_provenance.d03_receipt_binding_refs[0]
+        self.assertNotIn(
+            renewed_binding_id,
+            {binding_id, revised_binding_id, recovered_binding_id, evidence_recovered_binding_id},
+        )
+        with self.connection.transaction():
+            renewed_binding_history = binding_repository.list_for_tia_evidence(
+                freight_evidence.evidence_id, business_id=scope.business_id,
+            )
+        renewed_binding = next(
+            item for item in renewed_binding_history
+            if item.binding_id == renewed_binding_id
+        )
+        self.assertEqual(renewed_request.request_id, renewed_binding.tia_request_id)
+        self.assertEqual(renewed_request.version, renewed_binding.tia_request_version)
+        self.assertEqual(renewed_link.link_id, renewed_binding.tia_project_link_id)
+        self.assertEqual(3, renewed_binding.d03_project_version)
+        self.assertEqual(3, renewed_binding.d03_evidence_version)
+        self.assertEqual(5, renewed_binding.d03_source_record_version)
+        self.assertEqual(
+            {binding_id, revised_binding_id, recovered_binding_id,
+             evidence_recovered_binding_id, renewed_binding_id},
+            {item.binding_id for item in renewed_binding_history},
+        )
+        assert_connection_idle("after renewed project-version binding persistence")
+
+        renewed_report = tia.generate_report_as(
+            context,
+            request_id=request.request_id,
+            business_id=scope.business_id,
+            generated_at="2026-12-11T12:08:00+00:00",
+        )
+        renewed_report_section = next(
+            section for section in renewed_report.sections
+            if section.heading == "7C. Persisted Landed Cost & Profitability Outputs"
+        )
+        self.assertIn(renewed_binding_id, renewed_report_section.body)
+        self.assertIn(f"request {renewed_request.request_id} v{renewed_request.version}", renewed_report_section.body)
+        self.assertIn(f"project link {renewed_link.link_id}", renewed_report_section.body)
+        self.assertIn("D03 project D03-PROJECT-PG-001 v3", renewed_report_section.body)
+        with self.connection.transaction():
+            persisted_renewed_report = composition.repositories["reports"].get_for_business(
+                renewed_report.report_id, business_id=scope.business_id,
+            )
+            historical_reports_after_renewal = tuple(
+                composition.repositories["reports"].get_for_business(
+                    item.report_id, business_id=scope.business_id,
+                )
+                for item in historical_reports
+            )
+        self.assertEqual(renewed_report, persisted_renewed_report)
+        self.assertEqual(historical_report_snapshots, historical_reports_after_renewal)
+        assert_connection_idle("after renewed report and immutable history read-back")
+
+        # Exact same receipt, request version and link produce the same binding
+        # identity. The application accepts the retry only after byte-for-byte
+        # snapshot equality and does not append a duplicate binding row.
+        retry_combined = tia.analyze_offers_and_assess_as(
+            context,
+            scenarios=(second_scenario,),
+            analyzed_at=NOW,
+            operational_inputs=second_inputs,
+            assessed_at=NOW,
+            input_provenance=renewed_analysis.input_provenance,
+        )
+        retry_analysis = retry_combined.analysis
+        retry_freight_provenance = next(
+            item for item in retry_analysis.input_provenance
+            if item.input_key == "freight"
+        )
+        self.assertEqual(
+            (renewed_binding_id,),
+            retry_freight_provenance.d03_receipt_binding_refs,
+        )
+        with self.connection.transaction():
+            bindings_after_exact_retry = binding_repository.list_for_tia_evidence(
+                freight_evidence.evidence_id, business_id=scope.business_id,
+            )
+        self.assertEqual(renewed_binding_history, bindings_after_exact_retry)
+        self.assertEqual(
+            renewed_binding,
+            next(item for item in bindings_after_exact_retry if item.binding_id == renewed_binding_id),
+        )
+        assert_connection_idle("after exact same-receipt idempotent retry")
+
+        retry_report = tia.generate_report_as(
+            context,
+            request_id=request.request_id,
+            business_id=scope.business_id,
+            generated_at="2026-12-11T12:09:00+00:00",
+        )
+        retry_report_section = next(
+            section for section in retry_report.sections
+            if section.heading == "7C. Persisted Landed Cost & Profitability Outputs"
+        )
+        self.assertIn(renewed_binding_id, retry_report_section.body)
+        with self.connection.transaction():
+            persisted_retry_report = composition.repositories["reports"].get_for_business(
+                retry_report.report_id, business_id=scope.business_id,
+            )
+            historical_reports_after_retry = tuple(
+                composition.repositories["reports"].get_for_business(
+                    item.report_id, business_id=scope.business_id,
+                )
+                for item in historical_reports + (renewed_report,)
+            )
+        self.assertEqual(retry_report, persisted_retry_report)
+        self.assertEqual(
+            historical_report_snapshots + (persisted_renewed_report,),
+            historical_reports_after_retry,
+        )
+        assert_connection_idle("after idempotent retry report history read-back")
+
         self.assertTrue({
             "research.read",
             "research.source.model_processing_transfer.authorized",

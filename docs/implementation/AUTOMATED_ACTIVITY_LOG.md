@@ -38,3 +38,11 @@
 - `2a58c1d5367e` refactor(tia): name latest offer revision explicitly
 
 <!-- activity-event:push:2a58c1d5367ef6b5478fff4a6bf9a650dba0049f -->
+
+## 2026-12-25T20:45:59.150Z — Push to refs/heads/feat/tia-immutable-offer-revisions-v1: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `0a5ea591a904` docs(tia): reconcile offer revision decision and gates
+
+<!-- activity-event:push:0a5ea591a904f0505f4464c63c9f8589fb92283e -->

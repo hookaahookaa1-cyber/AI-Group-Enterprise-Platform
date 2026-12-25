@@ -78,3 +78,11 @@
 - `4d551551f87e` test(tia): reject mutable offer revision snapshot collections
 
 <!-- activity-event:push:4d551551f87ebfa481e0974d4fb2500f165003ca -->
+
+## 2026-12-25T20:46:57.603Z — Push to refs/heads/feat/tia-immutable-offer-revisions-v1: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `23f41d11abab` test(tia): align revision assertions with latest semantics
+
+<!-- activity-event:push:23f41d11ababda2bec24dda5a5b6002f3a211b34 -->

@@ -23411,3 +23411,11 @@
 - `62642592467b` fix(tia): reject duplicate D03 snapshots during final read-back
 
 <!-- activity-event:push:62642592467b84c9fa1c99d727b905fcd267e59e -->
+
+## 2026-12-25T12:13:46.819Z — Push to refs/heads/tia/trusted-d03-receipt-binding-analysis: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `0dbeed527d3e` fix(tia): enforce exact TIA request and project-link binding identity
+
+<!-- activity-event:push:0dbeed527d3e8810a9ba6bbdc08b97340ca329fa -->

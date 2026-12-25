@@ -16,7 +16,7 @@ from tia.requests.progressive_requirements import assess_product_requirements
 from tia.verification.repository import VerificationRepository
 from tia.analysis.repository_port import CommercialAnalysisRepository
 from tia.analysis.risk_repository_port import RiskReviewRepository
-from tia.analysis.operational import OperationalAnalysisEngine, OperationalAnalysisStatus
+from tia.analysis.operational import OperationalAnalysisEngine, OperationalAnalysisStatus, OperationalCalculationStatus
 from tia.analysis.landed_cost import ProfitabilityStatus
 from tia.analysis.operational_repository_port import OperationalAssessmentRepository
 
@@ -225,8 +225,14 @@ class TIAReportService:
                     f"  - {result.module.value}: {result.status.value}; "
                     f"missing inputs: {', '.join(result.missing_inputs) or 'none'}; "
                     f"stale inputs: {', '.join(result.stale_inputs) or 'none'}; "
-                    f"qualified review required: {'yes' if result.qualified_review_required else 'no'}"
+                    f"qualified review required: {'yes' if result.qualified_review_required else 'no'}; "
+                    f"calculation: {result.calculation_status.value}"
                 )
+                if result.calculation_ref:
+                    operational_lines.append(
+                        f"    - Calculation reference: {result.calculation_ref}; "
+                        f"calculator: {result.calculator_id or 'legacy/unknown'}@{result.calculator_version or 'unknown'}."
+                    )
                 operational_lines.extend(f"    - Limitation: {item}" for item in result.limitations)
         operational_body = "\n".join(operational_lines) or "No operational readiness assessment is stored for this request."
         sections.append(ReportSection("7A. Operational Analysis Readiness & History", operational_body))
@@ -246,8 +252,19 @@ class TIAReportService:
                     f"- {result.module.value}: {result.status.value}; "
                     f"missing: {', '.join(result.missing_inputs) or 'none'}; "
                     f"stale: {', '.join(result.stale_inputs) or 'none'}; "
-                    f"qualified review required: {'yes' if result.qualified_review_required else 'no'}."
+                    f"qualified review required: {'yes' if result.qualified_review_required else 'no'}; "
+                    f"calculation: {result.calculation_status.value}."
                 )
+                if result.calculation_ref:
+                    latest_summary_lines.append(
+                        f"  - Calculation reference: {result.calculation_ref}; "
+                        f"calculator: {result.calculator_id or 'legacy/unknown'}@{result.calculator_version or 'unknown'}; "
+                        f"input fingerprint: {result.calculation_input_fingerprint or 'unversioned'}."
+                    )
+                    latest_summary_lines.extend(
+                        f"  - Depends on calculation: {dependency}."
+                        for dependency in result.dependency_calculation_refs
+                    )
                 required = OperationalAnalysisEngine._REQUIREMENTS[result.module]
                 for key in required:
                     item = latest_inputs.get(key)
@@ -293,11 +310,11 @@ class TIAReportService:
             landed_cost_ref = latest_inputs.get("landed_cost_analysis_ref")
             if (
                 profitability_result is not None
-                and profitability_result.status == OperationalAnalysisStatus.READY_FOR_ANALYST
-                and landed_cost_ref is not None
+                and profitability_result.calculation_status is OperationalCalculationStatus.COMPLETE
+                and profitability_result.calculation_ref is not None
             ):
                 linked_analysis = next(
-                    (item for item in analyses if item.analysis_id == landed_cost_ref.value),
+                    (item for item in analyses if item.analysis_id == profitability_result.calculation_ref),
                     None,
                 )
                 if (
@@ -318,6 +335,11 @@ class TIAReportService:
                         for result in linked_analysis.profitability_results
                     )
                 ):
+                    profitability_lines.append(
+                        f"- Operational readiness: {profitability_result.status.value}; "
+                        f"calculation state: {profitability_result.calculation_status.value}; "
+                        f"missing operational inputs: {', '.join(profitability_result.missing_inputs) or 'none'}."
+                    )
                     profitability_lines.append(
                         f"- Source analysis: {linked_analysis.analysis_id}; "
                         f"calculated at {linked_analysis.analyzed_at}; "

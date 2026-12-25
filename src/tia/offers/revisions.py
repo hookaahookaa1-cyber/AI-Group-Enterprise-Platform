@@ -52,7 +52,11 @@ class OfferRevision:
             raise ValueError("revision_number must be a positive integer")
         if not isinstance(self.kind, OfferRevisionKind):
             raise ValueError("kind must be an OfferRevisionKind")
-        if not isinstance(self.scope, Scope) or not self.scope.group_id.strip() or not self.scope.business_id:
+        if (
+            not isinstance(self.scope, Scope)
+            or not self.scope.group_id.strip()
+            or not self.scope.business_id
+        ):
             raise ValueError("An exact Group and Business scope is required")
         if not isinstance(self.snapshot, Offer):
             raise ValueError("snapshot must be an Offer")
@@ -85,7 +89,9 @@ class OfferRevision:
             if self.revision_number < 2:
                 raise ValueError("A supplier replacement must be revision 2 or later")
             if self.previous_revision_id != self.supersedes_revision_id:
-                raise ValueError("A supplier replacement must explicitly supersede its immediate predecessor")
+                raise ValueError(
+                    "A supplier replacement must explicitly supersede its immediate predecessor"
+                )
             if self.previous_revision_id == self.revision_id:
                 raise ValueError("A revision cannot supersede itself")
 
@@ -130,7 +136,9 @@ class OfferRevisionChain:
                     revision.previous_revision_id != previous.revision_id
                     or revision.supersedes_revision_id != previous.revision_id
                 ):
-                    raise ValueError("Each supplier replacement must supersede the immediately previous revision")
+                    raise ValueError(
+                        "Each supplier replacement must supersede the immediately previous revision"
+                    )
 
     @property
     def latest_revision(self) -> OfferRevision:
@@ -138,7 +146,11 @@ class OfferRevisionChain:
 
     @property
     def superseded_revision_ids(self) -> tuple[str, ...]:
-        return tuple(item.supersedes_revision_id for item in self.revisions if item.supersedes_revision_id)
+        return tuple(
+            item.supersedes_revision_id
+            for item in self.revisions
+            if item.supersedes_revision_id
+        )
 
     def is_superseded(self, revision_id: str) -> bool:
         if not isinstance(revision_id, str) or not revision_id.strip():

@@ -689,3 +689,11 @@
 - `e352147f37ab` feat(tia): export negotiation domain
 
 <!-- activity-event:push:e352147f37ab505249f83a7ca118e326035a9b64 -->
+
+## 2026-12-25T21:29:34.874Z — Push to refs/heads/feat/tia-negotiation-domain: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `e8891fbd86e5` fix(tia): tighten negotiation event transitions
+
+<!-- activity-event:push:e8891fbd86e5bef24627957eef52b87848a1f983 -->

@@ -18,7 +18,7 @@ Select **append-only immutable supplier-offer revision history** as the canonica
 2. The initial supplier quote is revision 1 and has no predecessor or superseded revision.
 3. A supplier-issued replacement quote is revision N+1, references the immediately preceding revision and explicitly supersedes that predecessor. Revision numbers are contiguous and form one linear chain; branching revisions are not permitted within one Offer identity.
 4. Every revision stores a complete immutable Offer snapshot, the exact source reference/evidence IDs for that version, who recorded it and when. A revised message/document may have a different source reference and evidence set.
-5. The existing Offer.version remains the optimistic current-version token and must equal the immutable revision number. The current Offer row is a projection, not the historical source of truth.
+5. The existing Offer.version remains the optimistic concurrency version for the current Offer record. It may advance for status/normalization/workflow updates and is **not** the supplier quote revision number. OfferRevision.revision_number is an independent contiguous sequence for supplier-issued quote revisions. The Offer snapshot preserves the Offer record version observed when the revision was captured. The current Offer row is a projection, not the historical source of truth.
 6. The revision chain preserves the exact scope, request and counterparty identity. A change to any of those creates a separate Offer identity or requires a separately governed correction; it is not a revision.
 
 ## 3. Supersession, expiry and negotiation boundaries
@@ -32,7 +32,7 @@ Select **append-only immutable supplier-offer revision history** as the canonica
 ## 4. Provenance and authority
 
 - Each revision must preserve source reference, source evidence IDs, original supplier wording where available, quote timestamp, capture actor/time, scope and exact snapshot.
-- Field-level evidence links must bind to the exact offer_id and revision/version. Evidence for one revision must not silently support a different revision.
+- Existing OfferFactEvidenceLink.offer_version denotes the Offer record's optimistic version; it must not be reinterpreted as supplier quote revision_number. A future persistent revision/evidence contract must bind to offer_id plus immutable revision_id (and preserve the Offer record version separately where needed). Evidence for one supplier revision must not silently support another.
 - NORMALIZED does not mean supplier-confirmed, independently verified, accepted or legally binding.
 - D05 remains authoritative for legal/contractual interpretation and rights. D06 remains authoritative for financial conventions, actuals and remuneration interpretation. TIA may compare commercial terms but may not infer legal acceptance, payment authority or a binding commitment.
 
@@ -54,8 +54,8 @@ Persistent repository implementation, same-UoW append/current-projection update,
 
 1. Revision 1 is valid only as INITIAL with no predecessor/supersession reference.
 2. A supplier replacement is valid only as revision N+1 and explicitly references/supersedes revision N.
-3. A chain rejects duplicate IDs/numbers, gaps, branching, wrong predecessor, mismatched offer/request/counterparty/scope and snapshot-version mismatch.
-4. Every revision retains its own source reference and evidence set; changing them does not mutate earlier snapshots.
+3. A chain rejects duplicate IDs/numbers, gaps, branching, wrong predecessor and mismatched offer/request/counterparty/scope. Supplier revision_number is independent of the Offer record version captured in its snapshot.
+4. Every revision retains its own source reference and evidence set; changing them does not mutate earlier snapshots. Tests prove Offer.version may differ from revision_number.
 5. Counter-offers cannot be represented as supplier revisions.
 6. Expiry is not silently inferred from missing/ambiguous time values and does not mutate history.
 7. No persistence, API, external communication or production behavior is introduced.

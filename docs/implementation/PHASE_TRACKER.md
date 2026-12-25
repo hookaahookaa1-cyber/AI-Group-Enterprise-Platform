@@ -1,3 +1,19 @@
+# Phase Tracker — Current Status Override
+
+> **Current snapshot: 25 December 2026.** This override is the current status summary. The historical entries below are retained for evidence/lineage; older checkpoint dates and SHAs do not override this snapshot or live GitHub state.
+
+- Current feature-code baseline: PR #2154 at `26d2e77b0464c9ca84067028122cb51cbe6d4064`; cross-repository audit and documentation reconciliation are in progress.
+- W0: ACTIVE / NOT CLOSED.
+- W1 / Issue #521: OPEN / BLOCKING W2. W2 remains BLOCKED / NOT ACCEPTED; ExecutionRun/ExecutionResult/ExecutionArtifact runtime is not accepted.
+- W3–W7: NOT ACCEPTED. TIA production integration remains sequenced after accepted W7.
+- TIA DB2-L / Issue #1358: OPEN / GATED; full PostgreSQL Agent Runtime remains NON_ACTIVATABLE.
+- TIA Production / Issue #455: OPEN / GATED. Parent program #510 and model-provider adapter execution #417 remain OPEN. TIA DB3 resilience design #1529 remains OPEN.
+- PR #2153 added the AI Group ↔ TIA operative lifecycle capability/gap matrix. PR #2154 added a pure, non-persistent, non-binding buyer/seller potential-fit assessment. Their tests are not production acceptance.
+- Provider choices are scoped: Cloud Run initial runtime target approved; Supabase PostgreSQL first TIA MVP DB target selected; Gemini Free authorized only for the PUBLIC-only TIA MVP lane. No deployment, live migration, paid use, confidential-data transfer or production cutover is authorized. Search/browser providers remain open; Neon secondary is design-only.
+- Bounded non-production design, documentation and deterministic tests may continue in parallel under DEC-AUTH-002/003 and DEC-PROGRAM-001. This does not waive any W0/W1/W2/W7, DB2-L, TIA Production or Owner-reserved control.
+- Current TIA entry points: `TIA_SESSION_HANDOVER.md`, `AI_GROUP_TIA_CROSS_REPOSITORY_CONFLICT_AND_MVP_READINESS_AUDIT_2026-12-25.md`, and `AI_GROUP_TIA_OPERATIVE_TRADE_LIFECYCLE_GAP_MATRIX_2026-12-25.md`.
+
+---
 **W1 D02 FND-055 remediation proposal — HISTORICAL / SUPERSEDED (2026-12-09):** The proposal in §17.117 was superseded by approved D02-W1-FND055-002 and merged PR #1242. Option A is now implemented/tested in the SQLite reference adapter. See EMP §17.118 and `W1_D02_FND055_MERGE_CLOSEOUT_AND_NEXT_DEPENDENCY_2026-12-09.md`.
 
 **W1 D02 FND-055 SAVEPOINT cleanup-failure characterization — HISTORICAL / REMEDIATED (2026-12-09):** PR #1236 established the hazard. D02-W1-FND055-002 and merged PR #1242 now quarantine the repository on cleanup failure, roll back repository-owned outer transactions and preserve caller-owned transaction boundaries. ROLLBACK TO, RELEASE and outer ROLLBACK fault tests pass in Final Enterprise Batch #48382060249. FND-055 remains PARTIAL / OPEN for other D02/D04/AD-040 requirements. See EMP §§17.116–17.119.

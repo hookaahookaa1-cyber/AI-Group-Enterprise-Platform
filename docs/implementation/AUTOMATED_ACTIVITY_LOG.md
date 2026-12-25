@@ -19300,3 +19300,14 @@
 - `e48e6f1cc6c9` fix(tia): normalize missing selling currency validation
 
 <!-- activity-event:push:e48e6f1cc6c9135d3e7a7988138818fe7d080da3 -->
+
+## 2026-12-25T04:25:59.985Z — PR #2093 synchronize: feat(tia): integrate persisted landed-cost margins into profitability reporting
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: e48e6f1cc6c9135d3e7a7988138818fe7d080da3
+- Base: main
+- Merged: false
+- Merge commit: e0aad7008e68afc2f5e532e4a3576d0135b6c8d7
+
+<!-- activity-event:pull_request:synchronize:6041277780:e48e6f1cc6c9135d3e7a7988138818fe7d080da3 -->

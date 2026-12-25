@@ -109,6 +109,11 @@ class OfferRevisionModelTests(unittest.TestCase):
             revision(number=2, previous_revision_id="REV-001", supersedes_revision_id="REV-001",
                      snapshot=offer(version=1))
 
+    def test_revision_snapshot_rejects_mutable_nested_collections(self):
+        mutable_snapshot = replace(offer(), source_evidence_ids=["EV-001"])
+        with self.assertRaisesRegex(ValueError, "immutable tuples"):
+            revision(snapshot=mutable_snapshot)
+
     def test_revision_identity_and_scope_must_match_snapshot(self):
         with self.assertRaisesRegex(ValueError, "identity and exact scope"):
             revision(snapshot=offer(offer_id="OFF-OTHER"))

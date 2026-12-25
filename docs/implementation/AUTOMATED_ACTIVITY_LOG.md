@@ -19235,3 +19235,11 @@
 - `3f8c61f421e7` feat(tia): bind profitability inputs to persisted landed-cost margins
 
 <!-- activity-event:push:3f8c61f421e727da18c80654a75577c4b0038d57 -->
+
+## 2026-12-25T04:25:29.658Z — Push to refs/heads/tia/operational-calculation-integration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `df7e58379c9d` test(tia): cover persisted profitability in unified commercial report
+
+<!-- activity-event:push:df7e58379c9d8ffcf02aa6c2a3c61cd966742d48 -->

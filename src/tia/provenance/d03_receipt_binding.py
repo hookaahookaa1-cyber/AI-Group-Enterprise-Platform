@@ -15,6 +15,7 @@ from tia.research_integration.contracts import (
     D03EvidenceStatus, ResearchEvidenceReference, ResearchProjectReference,
     ResearchSourceMetadata,
 )
+from tia.research_integration.link_models import ResearchProjectLink
 from tia.agents.task_payload_provenance import D03EvidenceIntegrityReceipt
 
 
@@ -48,6 +49,9 @@ class TIAEvidenceD03ReceiptBinding:
     destination_class: str
     verified_at: datetime
     d03_project_version: int | None = None
+    tia_request_id: str | None = None
+    tia_request_version: int | None = None
+    tia_project_link_id: str | None = None
 
     def __post_init__(self) -> None:
         for name in (
@@ -70,6 +74,19 @@ class TIAEvidenceD03ReceiptBinding:
             or self.d03_project_version < 1
         ):
             raise ValueError("d03_project_version must be a positive integer when known")
+        request_link_values = (
+            self.tia_request_id, self.tia_request_version, self.tia_project_link_id,
+        )
+        if any(value is not None for value in request_link_values):
+            if (
+                not isinstance(self.tia_request_id, str) or not self.tia_request_id.strip()
+                or isinstance(self.tia_request_version, bool)
+                or not isinstance(self.tia_request_version, int)
+                or self.tia_request_version < 1
+                or not isinstance(self.tia_project_link_id, str)
+                or not self.tia_project_link_id.strip()
+            ):
+                raise ValueError("TIA request and immutable project-link identity must be supplied together")
         for name in ("d03_evidence_version", "d03_source_record_version", "size_bytes"):
             value = getattr(self, name)
             if isinstance(value, bool) or not isinstance(value, int) or value < 1:
@@ -85,6 +102,10 @@ def build_tia_evidence_d03_receipt_binding(
     d03_project: ResearchProjectReference,
     approved_source: ResearchSourceMetadata,
     receipt: D03EvidenceIntegrityReceipt,
+    *,
+    request_id: str,
+    request_version: int,
+    project_link: ResearchProjectLink,
 ) -> TIAEvidenceD03ReceiptBinding:
     """Bind one TIA source item to one exact D03 record and typed byte-read receipt.
 
@@ -102,14 +123,28 @@ def build_tia_evidence_d03_receipt_binding(
         raise TypeError("approved_source must be the exact current approved ResearchSourceMetadata")
     if not isinstance(receipt, D03EvidenceIntegrityReceipt):
         raise TypeError("receipt must be a typed D03EvidenceIntegrityReceipt")
+    if not isinstance(project_link, ResearchProjectLink):
+        raise TypeError("project_link must be the exact immutable TIA ResearchProjectLink")
+    if not isinstance(request_id, str) or not request_id.strip():
+        raise ValueError("request_id is required")
+    if isinstance(request_version, bool) or not isinstance(request_version, int) or request_version < 1:
+        raise ValueError("request_version must be a positive integer")
 
     if (
         tia_evidence.scope != d03_evidence.scope
         or tia_evidence.scope != receipt.scope
         or tia_evidence.scope != approved_source.scope
         or tia_evidence.scope != d03_project.scope
+        or tia_evidence.scope != project_link.scope
     ):
         raise TIAEvidenceD03ReceiptBindingError("TIA evidence, D03 evidence, approved source and receipt must match the exact Business scope")
+    if (
+        project_link.request_id != request_id
+        or project_link.request_version != request_version
+        or project_link.project_id != d03_project.project_id
+        or project_link.project_version != d03_project.project_version
+    ):
+        raise TIAEvidenceD03ReceiptBindingError("TIA project link does not match the exact request and active D03 project version")
     if (
         d03_project.status != "active"
         or d03_project.project_id != d03_evidence.project_id
@@ -158,4 +193,7 @@ def build_tia_evidence_d03_receipt_binding(
         destination_class=receipt.destination_class,
         verified_at=receipt.verified_at,
         d03_project_version=d03_project.project_version,
+        tia_request_id=request_id,
+        tia_request_version=request_version,
+        tia_project_link_id=project_link.link_id,
     )

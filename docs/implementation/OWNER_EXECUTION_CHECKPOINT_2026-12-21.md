@@ -2131,3 +2131,22 @@ W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING; DB2-L #1358, TIA Pro
 4. Prove one composed request → TIA evidence → Foundation PostgreSQL metadata/filesystem bytes → D03 receipt → reviewed input mapping → calculation → report journey, with tamper/missing/wrong-ref/wrong-scope/stale-version/value-conflict negative cases.
 5. Preserve SOURCE_STATED vs VERIFIED semantics. A byte-read receipt proves object read-back integrity for its scope, not source-claim truth or legal approval. No live model/provider transfer is implied.
 6. Production object storage, encryption/key custody, retention/deletion, independent backup/restore/failover and witness durability, production Foundation identity/policy, EC-08, W0/W1, DB2-L, TIA Production and Group shared-engine gates remain open; PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`.
+
+
+## 88. Exact TIA ↔ D03 byte-read receipt binding contract — PR #2113 (MERGED)
+
+- PR #2113 merged as `2b59c338f0148547230f0a0846ae2b5be29c836c` from exact validated head `0b24237609a94b5187e492e96bb07546debc3980`.
+- Added immutable `TIAEvidenceD03ReceiptBinding` and builder. The contract does not equate TIA and D03 evidence IDs; it requires exact source URL, Business scope, D03 evidence ID/version, current approved D03 source ID/version and typed byte-read receipt alignment.
+- The binding preserves D03 evidence status and source-version label, source record version, project/source, document ref, digest, byte size, verifier, verification/policy/transfer references and verified time.
+- Negative tests cover URL mismatch, cross-Business scope, evidence-version drift, digest drift, document-reference drift and stale approved-source version.
+- Exact-head CI passed: Project Activity Ledger push `51779248249`, PR `51779261997`; DB2-L Census `51779262029`; W1 D05 Census `51779262004`; TIA Operational Acceptance `51779262146`; Final Enterprise Batch `51779262037`.
+- The contract is pure and not yet persisted in AnalysisInputProvenance/report snapshots. It does not establish original source authenticity or legal truth, and does not duplicate D03 bytes. No live retrieval, external transfer, model call, production activation, deployment or release.
+
+### Next major package — trusted binding persistence and calculation provenance
+
+1. Add a trusted application boundary to construct/verify bindings from authenticated D03 read-back receipts; never trust caller-supplied receipt IDs or constructed snapshots.
+2. Persist binding snapshots append-only, Business-scoped and linked to exact TIA EvidenceItem and D03 evidence/source versions.
+3. Bind only matching SOURCE_STATED calculation inputs after exact OfferFactEvidenceLink / AnalysisInputEvidenceLink checks; do not attach receipt refs to assumptions or UNKNOWN inputs.
+4. Persist binding references in AnalysisInputProvenance, include them in fingerprints and immutable codec snapshots, and expose the references in report section 7C.
+5. Compose PostgreSQL acceptance across D03 receipt, binding, analysis calculation, audit and report. Prove rollback and fail-closed missing/duplicate/stale/cross-scope/digest/value mismatch.
+6. Keep D03 authoritative for source/evidence policy and byte custody. Production object storage, encryption/key custody, retention/deletion, independent restore/failover/witness, EC-08, W0/W1, DB2-L, TIA Production and Group shared-engine gates remain open; PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`.

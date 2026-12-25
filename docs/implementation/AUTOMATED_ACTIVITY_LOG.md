@@ -1627,3 +1627,11 @@
 - Merge commit: bf7ecbe7797c58446c9698eb3fe351fac00a1cd2
 
 <!-- activity-event:pull_request:synchronize:6054820714:2a6c3e21b1a2fa81342af651104c739575403a1b -->
+
+## 2026-12-25T22:42:54.393Z — Push to refs/heads/feat/tia-intake-runtime-provenance-identity-guard-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `d9bffea6d888` test(tia): bind permission guard fixture to routed runtime
+
+<!-- activity-event:push:d9bffea6d888e53a058cfb9eb2e483fcfb8c0394 -->

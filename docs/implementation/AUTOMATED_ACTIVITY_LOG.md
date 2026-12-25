@@ -401,3 +401,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:51846120347:1:cancelled -->
+
+## 2026-12-25T20:50:35.919Z — Push to refs/heads/feat/tia-immutable-offer-revisions-v1: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `2667cc3647ef` fix(tia): validate exact revision scope identifiers
+
+<!-- activity-event:push:2667cc3647ef14141061ad5961297c219d420b74 -->

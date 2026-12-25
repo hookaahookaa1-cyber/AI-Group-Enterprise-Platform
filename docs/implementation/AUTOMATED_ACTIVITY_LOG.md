@@ -312,3 +312,11 @@
 - `e64eb7155f8e` docs(tia): clarify offer record and quote revision versions
 
 <!-- activity-event:push:e64eb7155f8eb0ced6f6b989ef447b7d98291503 -->
+
+## 2026-12-25T20:50:11.496Z — Push to refs/heads/feat/tia-immutable-offer-revisions-v1: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b0b374bc111a` docs(tia): clarify offer record and quote revision versions
+
+<!-- activity-event:push:b0b374bc111a2256aabb3fc0a87a98939ee22c87 -->

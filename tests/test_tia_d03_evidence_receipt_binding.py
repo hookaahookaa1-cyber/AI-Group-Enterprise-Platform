@@ -16,6 +16,7 @@ from tia.research_integration.contracts import (
     D03EvidenceStatus, ResearchEvidenceReference, ResearchProjectReference,
     ResearchSourceMetadata,
 )
+from tia.research_integration.link_models import ResearchProjectLink
 
 
 SCOPE = Scope("GROUP-1", "COMPANY-1", "BUSINESS-1")
@@ -67,6 +68,19 @@ def _project(*, project_version=5, scope=SCOPE):
     )
 
 
+def _project_link(*, project_version=5, request_id="REQ-001", request_version=2, scope=SCOPE):
+    return ResearchProjectLink(
+        link_id="TIA-D03-LINK-001",
+        request_id=request_id,
+        request_version=request_version,
+        project_id="D03-PROJECT-001",
+        project_version=project_version,
+        scope=scope,
+        created_by="EMP-001",
+        created_at="2026-12-25T08:00:00Z",
+    )
+
+
 def _approved_source(*, version=7, scope=SCOPE):
     return ResearchSourceMetadata(
         source_id="D03-SOURCE-001",
@@ -104,6 +118,7 @@ def _receipt(*, scope=SCOPE, evidence_version=4, digest=DIGEST, document_ref="fo
 def test_binding_preserves_distinct_tia_and_d03_ids_and_exact_receipt_fields():
     binding = build_tia_evidence_d03_receipt_binding(
         "TIA-D03-BIND-001", _tia_evidence(), _d03_evidence(), _project(), _approved_source(), _receipt(),
+        request_id="REQ-001", request_version=2, project_link=_project_link(),
     )
 
     assert binding.binding_id == "TIA-D03-BIND-001"
@@ -112,6 +127,9 @@ def test_binding_preserves_distinct_tia_and_d03_ids_and_exact_receipt_fields():
     assert binding.tia_evidence_id != binding.d03_evidence_id
     assert binding.d03_evidence_version == 4
     assert binding.d03_project_version == 5
+    assert binding.tia_request_id == "REQ-001"
+    assert binding.tia_request_version == 2
+    assert binding.tia_project_link_id == "TIA-D03-LINK-001"
     assert binding.d03_evidence_status is D03EvidenceStatus.VERIFIED
     assert binding.d03_source_record_version == 7
     assert binding.d03_source_version_label == "registry-revision-12"
@@ -134,6 +152,7 @@ def test_binding_rejects_non_exact_source_url():
             _project(),
             _approved_source(),
             _receipt(),
+            request_id="REQ-001", request_version=2, project_link=_project_link(),
         )
 
 
@@ -172,4 +191,5 @@ def test_binding_rejects_stale_approved_source_version():
             _project(),
             _approved_source(version=6),
             _receipt(),
+            request_id="REQ-001", request_version=2, project_link=_project_link(),
         )

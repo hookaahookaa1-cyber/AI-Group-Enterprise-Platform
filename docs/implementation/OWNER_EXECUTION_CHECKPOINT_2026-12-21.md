@@ -1984,3 +1984,26 @@ Production Foundation identity/permission setup, authoritative D03/evidence inte
 4. Keep only LANDED_COST → PROFITABILITY as the declared dependency unless another domain contract explicitly establishes an edge.
 5. Keep Shipping, Customs, Licensing, Freight/Insurance and Tax non-calculated until authoritative data and formulas exist. No tariff, tax, insurance, freight, FX or legal/regulatory assumptions are to be invented.
 6. Production Foundation identity/permissions, authoritative D03/evidence storage and policy verification, EC-08 typed audit/witness, independent durability/restore/failover evidence and runtime activation remain blocking gates. PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`.
+
+
+## 82. Operational calculation state distinct from readiness — PR #2099 (MERGED)
+
+- PR #2099 merged to `main` as `0762e98529e3cdac6ca54a909329694998f5bd57` from exact validated head `e4e8641e31e72047b9f5d28cb5bdc0782efab512`.
+- Immutable `OperationalAnalysisResult` now carries a separate `OperationalCalculationStatus`: `NOT_CALCULATED`, `COMPLETE`, `INCOMPLETE` or `UNVERSIONED`, plus exact calculation reference, calculator ID/version, input fingerprint and dependency references.
+- OperationalAssessmentService resolves the exact Business/request-scoped commercial analysis and projects its existing typed Landed Cost/Profitability result metadata. It does not execute calculators again or duplicate numeric result payloads.
+- Profitability selling price/currency/FX are validated against the exact persisted scenario snapshot even when saleable quantity is absent. Saleable quantity remains an operational-readiness input; it is not needed for the per-tonne margin calculation.
+- Reports 7A/7B show readiness and calculation state separately. Section 7C can display a complete persisted per-tonne result even while operational readiness is incomplete because an unrelated input such as saleable quantity is missing.
+- Legacy linked analysis records are marked `UNVERSIONED`; readiness-only compositions remain `NOT_CALCULATED`. No parallel result store or database migration was added.
+- Composed PostgreSQL/Foundation acceptance proves exact calculation reference, dependency reference, PostgreSQL codec/read-back and report projection with Profitability readiness `INCOMPLETE` while the per-tonne result is `COMPLETE`.
+- Initial PostgreSQL run exposed a test-isolation defect: a readiness-only fixture disabled the commercial-analysis repository on a shared composition and did not restore it. Added unittest cleanup to restore the original repository service. Final exact-head workflows passed: PostgreSQL Conformance run 51728622497 (780 passed, 1 warning); TIA Operational Acceptance run 51728622519; DB2-L Census run 51728622528; W1 D05 Census run 51728622524; Final Enterprise Batch run 51728622498; Project Activity Ledger run 51728622561.
+- Boundary: per-tonne result only; no total-deal profit, saleable-quantity unit inference, external data, tariff/tax/insurance/freight calculation or professional approval.
+
+### Next integrated package — freshness-aware calculation validity
+
+1. Apply the existing `AnalysisInputProvenance.valid_until` and source observation/verification metadata to calculation validity, not only fingerprints.
+2. Include offer quote validity (`quoted_at`, `valid_until`) as source lineage for commercial calculations; do not silently assume a quote remains current.
+3. Distinguish a historically complete result from a currently fresh result. Preserve the immutable historical output and project `STALE_INPUTS` when its declared source validity has expired.
+4. A refreshed source must create a new immutable analysis result with a new fingerprint; never rewrite the prior result or fabricate replacement values.
+5. Keep operational readiness, calculation completeness, calculation freshness and qualified review as separate dimensions.
+6. Add boundary-time tests for before/at/after expiry, refreshed-source invalidation and PostgreSQL report/read-back. No live source refresh or external provider call is authorized.
+7. Production Foundation identity/permissions, authoritative D03/evidence storage and policy verification, EC-08 typed audit/witness, independent durability/restore/failover evidence and runtime activation remain blocking gates. PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`.

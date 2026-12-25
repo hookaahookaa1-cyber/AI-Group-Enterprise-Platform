@@ -451,11 +451,6 @@ class OperationalAssessmentService:
                 return OperationalAssessmentRun(previous, True, ())
 
             fresh = OperationalAnalysisEngine.assess(request, inputs, assessed_at=assessed_at)
-            fresh = self._attach_calculation_state(
-                fresh, selected=request.selected_operational_modules,
-                analysis=linked_analysis, assessed_at=assessed_at,
-                freshness_by_module=freshness_by_module,
-            )
             if previous is not None:
                 old_results = {item.module: item for item in previous.results}
                 fresh = replace(
@@ -466,6 +461,14 @@ class OperationalAssessmentService:
                         for fresh_result in fresh.results
                     ),
                 )
+            # Readiness results for unchanged modules are reusable, but their
+            # attached calculator reference/fingerprint must still follow the
+            # latest immutable commercial analysis snapshot.
+            fresh = self._attach_calculation_state(
+                fresh, selected=request.selected_operational_modules,
+                analysis=linked_analysis, assessed_at=assessed_at,
+                freshness_by_module=freshness_by_module,
+            )
             record = OperationalAssessmentRecord(
                 assessment_id=f"OPS-{uuid4().hex}",
                 request_id=request_id,

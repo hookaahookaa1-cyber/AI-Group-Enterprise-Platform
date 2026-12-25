@@ -20403,3 +20403,11 @@
 - `c18623a8780f` feat(tia): persist calculation freshness state
 
 <!-- activity-event:push:c18623a8780f4d2544d1e538aad2255d0902d57f -->
+
+## 2026-12-25T05:05:48.432Z — Push to refs/heads/tia/calculation-freshness-validity: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `044b3c00affa` feat(tia): assess explicit source expiry for stored calculations
+
+<!-- activity-event:push:044b3c00affa28230a444ec2975deac42df5851e -->

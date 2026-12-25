@@ -1,10 +1,7 @@
 from datetime import datetime, timezone
-from decimal import Decimal
-
 import pytest
 
 from group_foundation.models import Scope
-from tia.agents.d03_evidence_readback import D03EvidenceReadBackRequest
 from tia.agents.task_payload_provenance import (
     D03EvidenceIntegrityReceipt,
     UNPAID_EXTERNAL_MODEL_DESTINATION,
@@ -198,11 +195,14 @@ class FakeReadBack:
         return tuple(_receipt(item, digest=self.receipt_digest) for item in requests)
 
 
-def _service(*, link=None, d03=None, readback=None):
+_DEFAULT_LINK = object()
+
+
+def _service(*, link=_DEFAULT_LINK, d03=None, readback=None):
     return TIAEvidenceD03ReceiptBindingReadService(
         research_read_port=d03 or FakeD03ReadPort(),
         evidence_readback=readback or FakeReadBack(),
-        project_links=FakeProjectLinks(_link() if link is None else link),
+        project_links=FakeProjectLinks(_link() if link is _DEFAULT_LINK else link),
     )
 
 

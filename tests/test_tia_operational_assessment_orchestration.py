@@ -199,6 +199,7 @@ class OperationalAssessmentOrchestrationTests(unittest.TestCase):
             scenario_snapshots=(SimpleNamespace(
                 offer_id="OFFER-EXACT-001",
                 offer_valid_until="2026-12-10T11:01:00Z",
+                required_component_keys=(),
                 cost_components=(),
                 selling_price_per_tonne="1600",
                 selling_price_currency="USD",
@@ -292,6 +293,7 @@ class OperationalAssessmentOrchestrationTests(unittest.TestCase):
                 offer_valid_until=future,
                 offer_source_reference="quote://source-001",
                 offer_source_evidence_ids=("EVIDENCE-FRESHNESS-001",),
+                required_component_keys=(),
                 cost_components=(),
             ),),
             input_provenance=(
@@ -327,6 +329,7 @@ class OperationalAssessmentOrchestrationTests(unittest.TestCase):
                 offer_valid_until=checked_at,
                 offer_source_reference="quote://source-001",
                 offer_source_evidence_ids=("EVIDENCE-FRESHNESS-001",),
+                required_component_keys=(),
                 cost_components=(),
             ),),
             input_provenance=analysis.input_provenance,
@@ -376,6 +379,7 @@ class OperationalAssessmentOrchestrationTests(unittest.TestCase):
             scenario_snapshots=(SimpleNamespace(
                 offer_id="OFFER-EXACT-MISMATCH-001",
                 offer_valid_until=None,
+                required_component_keys=(),
                 cost_components=(),
                 selling_price_per_tonne="1600",
                 selling_price_currency="USD",

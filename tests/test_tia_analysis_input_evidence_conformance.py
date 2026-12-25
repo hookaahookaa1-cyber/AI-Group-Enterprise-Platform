@@ -179,22 +179,6 @@ class PostgreSQLAnalysisInputEvidenceConformanceTests(AnalysisInputEvidenceConfo
 # D03 receipt binding repository conformance shares this disposable PostgreSQL
 # workflow so the new migration, append-only behavior and exact Business reads
 # are exercised against both supported adapters.
-from datetime import datetime, timezone
-
-from tia.research_integration.contracts import D03EvidenceStatus
-from tia.provenance.d03_receipt_binding import TIAEvidenceD03ReceiptBinding
-from tia.provenance.d03_receipt_binding_repository import (
-    TIAEvidenceD03ReceiptBindingAlreadyExists,
-    TIAEvidenceD03ReceiptBindingRepository,
-)
-from tia.provenance.postgres_d03_receipt_binding_repository import (
-    TIA_D03_RECEIPT_BINDING_POSTGRES_MIGRATIONS,
-    PostgreSQLTIAEvidenceD03ReceiptBindingRepository,
-)
-from tia.provenance.sqlite_d03_receipt_binding_repository import (
-    SQLiteTIAEvidenceD03ReceiptBindingRepository,
-)
-
 
 def receipt_binding(binding_id="BIND-001", *, business_id="BUS-TIA", tia_evidence_id="TIA-EVD-001"):
     return TIAEvidenceD03ReceiptBinding(

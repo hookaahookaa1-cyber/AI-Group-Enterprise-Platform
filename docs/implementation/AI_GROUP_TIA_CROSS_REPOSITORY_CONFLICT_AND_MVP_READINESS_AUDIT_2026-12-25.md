@@ -82,9 +82,9 @@ The older `TIA_D07_OPPORTUNITY_LINKAGE_CONTRACT_PROPOSAL_2026-12-09.md` still la
 
 **Severity:** MEDIUM — stale open proposal.
 
-PR #1793 is still an open draft proposing D03 automated retrieval policy. The later Owner-authorized `TIA-DEC-2026-12-20-04_D03_Delegated_Retrieval_Policy.md` explicitly supersedes the proposal's unresolved policy questions within the delegated TIA/D03 scope.
+PR #1793 was an open draft at audit start proposing D03 automated retrieval policy. It was closed as superseded during this reconciliation. The later Owner-authorized `TIA-DEC-2026-12-20-04_D03_Delegated_Retrieval_Policy.md` explicitly supersedes the proposal's unresolved policy questions within the delegated TIA/D03 scope.
 
-The effective posture remains **manual-only**. The decision permits implementation of the D03-owned contract and synthetic conformance tests, but does not authorize live HTTP retrieval, source/domain activation, external data transfer, credentials, paid services or production release. PR #1793 should be closed as superseded, with its proposal retained as historical context.
+The effective posture remains **manual-only**. The decision permits implementation of the D03-owned contract and synthetic conformance tests, but does not authorize live HTTP retrieval, source/domain activation, external data transfer, credentials, paid services or production release. PR #1793 is now closed as superseded; its proposal remains historical context.
 
 ## 4. Unresolved ownership and contract boundaries
 

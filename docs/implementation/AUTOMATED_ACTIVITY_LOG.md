@@ -450,3 +450,14 @@
 - `9c53e82737a3` fix(tia): expose record version on offer revision snapshot
 
 <!-- activity-event:push:9c53e82737a330947eb68b054528117d0e95fd4e -->
+
+## 2026-12-25T20:51:45.855Z — PR #2156 synchronize: feat(tia): add immutable supplier offer revision domain
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 9c53e82737a330947eb68b054528117d0e95fd4e
+- Base: main
+- Merged: false
+- Merge commit: 21e18e1af09d7af772eb8c361c8be6a22d8407e0
+
+<!-- activity-event:pull_request:synchronize:6053615690:9c53e82737a330947eb68b054528117d0e95fd4e -->

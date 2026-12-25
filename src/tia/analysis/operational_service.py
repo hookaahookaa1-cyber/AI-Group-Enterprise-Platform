@@ -12,6 +12,7 @@ from tia.requests.repository import TradeRequestRepository
 
 from .operational import (
     OperationalAnalysisEngine, OperationalInput, OperationalCalculationStatus,
+    CalculationFreshnessStatus,
 )
 from .operational_records import OperationalAssessmentRecord
 from .operational_repository_port import (
@@ -146,6 +147,82 @@ class OperationalAssessmentService:
             for module in OperationalModule
         )
 
+
+    @staticmethod
+    def _calculation_freshness(analysis, *, module: OperationalModule, checked_at: str):
+        """Assess only declared expiry metadata; never infer an expiry policy."""
+        try:
+            as_of = datetime.fromisoformat(checked_at.replace("Z", "+00:00"))
+            if as_of.tzinfo is None or as_of.utcoffset() is None:
+                raise ValueError("checked_at must include an explicit UTC offset")
+        except (AttributeError, TypeError, ValueError):
+            return (
+                CalculationFreshnessStatus.UNKNOWN,
+                (),
+                ("freshness_check_timestamp",),
+            )
+
+        stale: list[str] = []
+        unknown: list[str] = []
+        provenance = {}
+        for item in analysis.input_provenance:
+            provenance[(item.offer_id, item.input_key)] = item
+
+        def inspect_validity(label: str, valid_until: str | None) -> None:
+            if valid_until is None:
+                unknown.append(label)
+                return
+            try:
+                expiry = datetime.fromisoformat(valid_until.replace("Z", "+00:00"))
+                if expiry.tzinfo is None or expiry.utcoffset() is None:
+                    raise ValueError("valid_until must include an explicit UTC offset")
+            except (AttributeError, TypeError, ValueError):
+                unknown.append(label)
+                return
+            if expiry <= as_of:
+                stale.append(label)
+
+        for snapshot in analysis.scenario_snapshots:
+            offer_id = snapshot.offer_id
+            inspect_validity(f"{offer_id}:offer.valid_until", snapshot.offer_valid_until)
+            cost_keys = [
+                ("offer_price_per_tonne", "offer_price"),
+                ("offer_fx_rate_to_base", "offer_fx_rate"),
+            ]
+            for component in snapshot.cost_components:
+                cost_keys.append((component.key, f"cost_component:{component.key}"))
+                cost_keys.append((
+                    f"component_fx_rate_to_base:{component.key}",
+                    f"fx_rate:{component.key}",
+                ))
+            if module is OperationalModule.PROFITABILITY:
+                cost_keys.extend([
+                    ("selling_price", "selling_price_per_tonne"),
+                    ("selling_fx_rate", "selling_price_fx_rate_to_base"),
+                    ("selling_currency",),
+                ])
+            for aliases in cost_keys:
+                matched_key = next(
+                    (key for key in aliases if (offer_id, key) in provenance),
+                    None,
+                )
+                label = f"{offer_id}:{aliases[0]}"
+                if matched_key is None:
+                    unknown.append(label)
+                    continue
+                item = provenance[(offer_id, matched_key)]
+                if item.value_state.value != "source_stated":
+                    unknown.append(label)
+                    continue
+                inspect_validity(label, item.valid_until)
+
+        stale_values = tuple(sorted(set(stale)))
+        unknown_values = tuple(sorted(set(unknown)))
+        if stale_values:
+            return CalculationFreshnessStatus.STALE_INPUTS, stale_values, unknown_values
+        if unknown_values:
+            return CalculationFreshnessStatus.UNKNOWN, (), unknown_values
+        return CalculationFreshnessStatus.FRESH, (), ()
 
     def _load_linked_analysis(
         self, *, request, business_id: str, inputs: tuple[OperationalInput, ...],

@@ -266,9 +266,10 @@ export default function TIAOfferAnalysisWorkflow(props: Props) {
               <small>{item.provenance_id} · {item.input_kind} · Offer {item.offer_id}</small>
               <small>Value: {item.value_text ?? (item.value_state === "unknown" ? "UNKNOWN — no value recorded" : item.value_state === "not_applicable" ? "NOT APPLICABLE — no value recorded" : "No value recorded")}{item.unit ? ` ${item.unit}` : ""}{item.currency ? ` · ${item.currency}` : ""}{item.base_currency ? ` → ${item.base_currency}` : ""}</small>
               <small>Source reference: {item.source_reference || "None recorded"} · Evidence IDs: {item.source_evidence_ids.join(", ") || "None"}</small>
+              <small>Persisted mapping refs: {(item.source_mapping_refs ?? []).join(", ") || "None / not mapped"}</small>
               <small>Observed: {item.source_observed_at || "Not supplied"} · Collected: {item.collected_at || "Not supplied"} · Valid until: {item.valid_until || "Not supplied"}</small>
               <small>Assumption rationale: {item.assumption_rationale || "Not applicable / not supplied"} · Recorded by: {item.recorded_by} · {new Date(item.recorded_at).toLocaleString()}</small>
-              <small>Lineage references are preserved as supplied; this view does not independently verify source authenticity or evidence validity.</small>
+              <small>Mapping refs identify persisted field-to-evidence associations; they do not independently verify source authenticity or evidence-byte integrity.</small>
             </span>
           </article>)}</div>}
         <h3>Persisted calculated results</h3>

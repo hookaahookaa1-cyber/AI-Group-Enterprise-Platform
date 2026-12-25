@@ -1981,3 +1981,13 @@
 - `d2ed4eae865a` docs(tia): record Intake mapping permission boundary
 
 <!-- activity-event:push:d2ed4eae865a49340f5810893bdaa9ea6afbeb33 -->
+
+## 2026-12-25T23:55:05.911Z — Issue #2170 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/2170#issuecomment-8079510239
+- First line: ## Investigation update — mapping authority gate
+
+<!-- activity-event:comment:8079510239 -->

@@ -19494,3 +19494,11 @@
 - Merge commit: af9c1a6984ae020215d9d88b11cbc21006172b67
 
 <!-- activity-event:pull_request:closed:6041277780:b02c5d275445394e26a616a5d60daa00e0396e6d -->
+
+## 2026-12-25T04:30:27.384Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `af9c1a6984ae` feat(tia): integrate persisted landed-cost margins into profitability reporting (#2093)
+
+<!-- activity-event:push:af9c1a6984ae020215d9d88b11cbc21006172b67 -->

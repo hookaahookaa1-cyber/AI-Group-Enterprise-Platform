@@ -1208,11 +1208,10 @@ class TIAApplication:
                         scenario.offer.request_id,
                         business_id=item.scope.business_id,
                     )
-                    if self.research_project_links.get_for_request(
+                    if self.research_project_links.list_for_request(
                         request_id=request.request_id,
-                        request_version=request.version,
                         scope=request.scope,
-                    ) is not None:
+                    ):
                         raise TIAResearchIntegrationError(
                             "A D03-linked request cannot analyze SOURCE_STATED evidence without the trusted D03 byte-read adapter"
                         )

@@ -19903,3 +19903,11 @@
 - `de3256d0923d` test(tia): assert versioned calculation metadata in report
 
 <!-- activity-event:push:de3256d0923d20b812a28dc34ee8fda6ecb3665c -->
+
+## 2026-12-25T04:50:31.881Z — Push to refs/heads/tia/versioned-module-local-calculation-engine: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `8df3f2b91782` docs(tia): describe versioned calculator orchestration
+
+<!-- activity-event:push:8df3f2b91782853577fdfde7198b0136112adf16 -->

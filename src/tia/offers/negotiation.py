@@ -262,10 +262,27 @@ class NegotiationTimeline:
             if proposal.proposal_id not in state_by_proposal:
                 raise ValueError("every proposal must have a PROPOSAL_CREATED event")
 
-    def append_proposal(self, proposal: NegotiationProposal) -> NegotiationTimeline:
+    def append_proposal(
+        self,
+        proposal: NegotiationProposal,
+        created_event: NegotiationEvent,
+    ) -> NegotiationTimeline:
+        """Atomically add a proposal with its mandatory first lifecycle event."""
         if not isinstance(proposal, NegotiationProposal):
             raise TypeError("proposal must be a NegotiationProposal")
-        return NegotiationTimeline(self.offer_revision, self.proposals + (proposal,), self.events)
+        if not isinstance(created_event, NegotiationEvent):
+            raise TypeError("created_event must be a NegotiationEvent")
+        if created_event.event_type is not NegotiationEventType.PROPOSAL_CREATED:
+            raise ValueError("created_event must be PROPOSAL_CREATED")
+        if created_event.proposal_id != proposal.proposal_id:
+            raise ValueError("created_event must reference the new proposal")
+        if created_event.offer_revision_id != proposal.offer_revision_id:
+            raise ValueError("created_event must reference the proposal's exact OfferRevision")
+        return NegotiationTimeline(
+            self.offer_revision,
+            self.proposals + (proposal,),
+            self.events + (created_event,),
+        )
 
     def append_event(self, event: NegotiationEvent) -> NegotiationTimeline:
         if not isinstance(event, NegotiationEvent):

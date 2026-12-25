@@ -306,6 +306,13 @@ def validate_analysis_input_evidence_bindings(
             evidence_item = evidence_by_id.get(evidence_id)
             if evidence_item is None or evidence_item.scope != provenance.scope:
                 raise ProvenanceReferenceError(f"SOURCE_STATED evidence {evidence_id} is missing or outside exact scope")
+            if provenance.source_reference.startswith(("https://", "http://")) and (
+                provenance.source_reference != evidence_item.source_url
+                and not provenance.source_reference.startswith(evidence_item.source_url + "#")
+            ):
+                raise ProvenanceReferenceError(
+                    f"SOURCE_STATED source reference for {evidence_id} does not match the exact EvidenceItem URL"
+                )
 
             expected_fact = offer_fact_keys.get(provenance.input_key)
             if expected_fact is not None:

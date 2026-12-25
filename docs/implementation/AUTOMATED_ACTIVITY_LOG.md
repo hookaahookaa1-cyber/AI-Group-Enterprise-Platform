@@ -21257,3 +21257,11 @@
 - `88bbd78ed306` feat(tia): persist typed analysis input evidence links in PostgreSQL
 
 <!-- activity-event:push:88bbd78ed306ca9c847c3c2b7020fd06196886a1 -->
+
+## 2026-12-25T05:30:04.911Z — Push to refs/heads/tia/analysis-input-evidence-binding: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a949ea1877e4` feat(tia): add SQLite analysis input evidence link adapter
+
+<!-- activity-event:push:a949ea1877e47dadccbb4559e7c1e24f3706d6ec -->

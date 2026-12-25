@@ -21369,3 +21369,11 @@
 - `c30ae7667a87` test(tia): cover scalar provenance and exact input evidence links
 
 <!-- activity-event:push:c30ae7667a8744dee922ffac8993a17303da0b1b -->
+
+## 2026-12-25T05:32:43.639Z — Push to refs/heads/tia/analysis-input-evidence-binding: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `d8d6353718b0` test(tia): assert stale offer version is rejected for input evidence
+
+<!-- activity-event:push:d8d6353718b0afd34110b080fee181d4796798fd -->

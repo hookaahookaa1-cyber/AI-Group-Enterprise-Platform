@@ -21425,3 +21425,11 @@
 - `c3b447e60a46` style(tia): normalize offer evidence key mapping indentation
 
 <!-- activity-event:push:c3b447e60a464dcbae700b810be0e6451d1e0df3 -->
+
+## 2026-12-25T05:33:57.260Z — Push to refs/heads/tia/analysis-input-evidence-binding: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `1b24c4ba6fb6` fix(tia): limit analysis Offer mappings to snapshot-backed fields
+
+<!-- activity-event:push:1b24c4ba6fb6ea7b020f5a8a93dbd951da9cf457 -->

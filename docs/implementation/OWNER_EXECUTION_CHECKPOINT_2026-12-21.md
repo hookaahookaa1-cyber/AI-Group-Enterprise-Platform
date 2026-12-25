@@ -1962,3 +1962,25 @@ Production Foundation identity/permission setup, authoritative D03/evidence inte
 5. Keep Shipping, Customs, Licensing, Freight/Insurance and Tax non-calculated until authoritative data and domain formulas exist; readiness and analyst review must remain distinct from a numeric result or professional approval.
 6. Add one composed PostgreSQL acceptance journey covering input provenance → dependency-aware calculation → immutable result versions → report projection and history read-back.
 7. Production Foundation identity/permissions, authoritative D03/evidence storage and policy verification, EC-08 typed audit/witness, independent durability/restore/failover evidence and runtime activation remain separate blocking gates. PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`; no live provider, external transfer, deployment or release is authorized.
+
+
+## 81. Versioned module-local commercial calculation engine — PR #2097 (MERGED)
+
+- PR #2097 merged to `main` as `2f2ce0714b2b2752cd06b891ff7b159bd858055b` from exact validated head `83e8cdf599adeb0a17d070188a9fc2ac17504814`.
+- The existing append-only `CommercialAnalysisRecord` remains the canonical result snapshot; no duplicate calculation store or database migration was introduced.
+- New records carry result contract v1, explicit calculator IDs/versions (`tia.landed_cost@1.0.0`, `tia.profitability@1.0.0`), separate SHA-256 input fingerprints, typed per-offer `ProfitabilityResult` records and explicit prior-result reuse references. Legacy JSON remains readable as contract v0 with unknown calculator identity/version.
+- Landed Cost calculation is now separate from per-tonne Profitability calculation. A selling-term-only change reuses prior Landed Cost outputs and recalculates Profitability; unchanged Profitability fingerprints reuse typed results; a Landed Cost input change invalidates both modules through the explicit dependency fingerprint.
+- Commercial report section 7C reads typed Profitability outputs and reports contract/calculator versions, fingerprints and reuse evidence. No total-deal profit or saleable-quantity unit inference is introduced.
+- The composed PostgreSQL/Foundation acceptance journey proves selling-only recalculation, exact source provenance preservation, immutable prior analysis read-back, new analysis read-back and report projection.
+- Exact-head CI passed on `83e8cdf599adeb0a17d070188a9fc2ac17504814`: PostgreSQL Conformance run 51727509464 (780 passed, 1 warning); Final Enterprise Batch run 51727509490; TIA Operational Acceptance run 51727509426; DB2-L Census run 51727509475; W1 D05 Census run 51727509413; Project Activity Ledger PR run 51727509412 and push run 51727503524.
+- First PostgreSQL pass found one integration-test fixture defect: the selling-only recalculation did not carry forward the exact original provenance, so the cost fingerprint correctly changed. The test now passes the same persisted provenance snapshot; final PostgreSQL suite passed 780 tests.
+- Boundaries: per-tonne only; no total-deal profit, new tariffs, taxes, freight/insurance quotes, regulatory outputs or qualified professional approval. No live provider, paid usage, external transfer, deployment or production release.
+
+### Next integrated work
+
+1. Reconcile the typed commercial calculation result with the seven-module operational result contract, using exact result references and no duplicated numeric payload.
+2. Ensure readiness remains separate from calculation completeness and professional review; a selected module may have a numeric result while its operational status still requires missing data or qualified review.
+3. Preserve exact request/Business/scope, input fingerprints, source provenance/freshness, calculator versions and immutable history through report generation.
+4. Keep only LANDED_COST → PROFITABILITY as the declared dependency unless another domain contract explicitly establishes an edge.
+5. Keep Shipping, Customs, Licensing, Freight/Insurance and Tax non-calculated until authoritative data and formulas exist. No tariff, tax, insurance, freight, FX or legal/regulatory assumptions are to be invented.
+6. Production Foundation identity/permissions, authoritative D03/evidence storage and policy verification, EC-08 typed audit/witness, independent durability/restore/failover evidence and runtime activation remain blocking gates. PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`.

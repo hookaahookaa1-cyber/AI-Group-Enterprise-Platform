@@ -21179,3 +21179,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:6042109830:8b7424acee206e8cbc559bfff0bf100677200a28 -->
+
+## 2026-12-25T05:28:33.207Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `647ec6c8988c` docs(tia): close persisted offer evidence provenance (#2104)
+
+<!-- activity-event:push:647ec6c8988ce12d768b4234b55507cbf19bed2a -->

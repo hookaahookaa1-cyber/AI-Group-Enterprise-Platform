@@ -319,3 +319,27 @@ class PostgreSQLD03ReceiptBindingConformanceTests(D03ReceiptBindingConformanceMi
 
     def transaction_is_active(self):
         return self.connection.info.transaction_status.name in ("INTRANS", "INERROR")
+
+
+class D03ReceiptBindingMigrationPlanTests(unittest.TestCase):
+    def test_receipt_binding_store_is_in_the_business_migration_plan_before_rls(self):
+        from tia.postgres_migrations import (
+            TIA_BUSINESS_POSTGRES_MIGRATION_PLAN,
+            TIA_BUSINESS_SECURITY_POSTGRES_MIGRATIONS,
+        )
+        components = tuple(name for name, _ in TIA_BUSINESS_POSTGRES_MIGRATION_PLAN)
+        self.assertIn("tia.d03-receipt-bindings", components)
+        self.assertLess(
+            components.index("tia.d03-receipt-bindings"),
+            components.index("tia.business-security"),
+        )
+        security = TIA_BUSINESS_SECURITY_POSTGRES_MIGRATIONS
+        self.assertEqual(security[-1].version, 4)
+        self.assertEqual(
+            security[-1].name,
+            "enable_rls_for_tia_d03_receipt_bindings",
+        )
+        self.assertEqual(
+            security[-1].statements,
+            ("ALTER TABLE tia_d03_receipt_bindings ENABLE ROW LEVEL SECURITY",),
+        )

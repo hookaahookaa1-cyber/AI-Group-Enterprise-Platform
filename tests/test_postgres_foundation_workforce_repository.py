@@ -3209,11 +3209,11 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
 
         # Conflicting duplicate identity cannot overwrite the immutable binding.
         binding_repository = composition.repositories["d03_receipt_bindings"]
-        with self.assertRaises(TIAEvidenceD03ReceiptBindingAlreadyExists):
-            binding_repository.add(
-                replace(evidence_recovered_binding, d03_source_record_version=99)
-            )
         with self.repository.transaction():
+            with self.assertRaises(TIAEvidenceD03ReceiptBindingAlreadyExists):
+                binding_repository.add(
+                    replace(evidence_recovered_binding, d03_source_record_version=99)
+                )
             binding_history_after_duplicate = binding_repository.list_for_tia_evidence(
                 freight_evidence.evidence_id, business_id=scope.business_id,
             )

@@ -42,6 +42,13 @@ from tia.outreach.repository import RFQRepository
 from tia.offers.models import Offer
 from tia.offers.intake import OfferIntakeService
 from tia.offers.repository import OfferRepository
+from tia.provenance.models import (
+    FieldMappingState, OfferFactEvidenceLink,
+)
+from tia.provenance.repository import OfferFactEvidenceLinkRepository
+from tia.provenance.validation import (
+    validate_offer_fact_evidence_link, validate_offer_evidence_coverage,
+)
 from tia.analysis.landed_cost import LandedCostScenario
 from tia.analysis.records import CommercialAnalysisRecord
 from tia.analysis.repository_port import CommercialAnalysisNotFound
@@ -195,6 +202,7 @@ class TIAApplication:
         rfqs: RFQRepository | None = None,
         offer_intake: OfferIntakeService | None = None,
         offers: OfferRepository | None = None,
+        offer_fact_evidence_links: OfferFactEvidenceLinkRepository | None = None,
         commercial_analysis: CommercialAnalysisService | None = None,
         risk_reviews: RiskReviewService | None = None,
         reporting: TIAReportService | None = None,
@@ -212,6 +220,7 @@ class TIAApplication:
         self.rfqs = rfqs
         self.offer_intake = offer_intake
         self.offers = offers
+        self.offer_fact_evidence_links = offer_fact_evidence_links
         self.commercial_analysis = commercial_analysis
         self.risk_reviews = risk_reviews
         self.reporting = reporting
@@ -910,6 +919,72 @@ class TIAApplication:
             )
             self._audit(actor, "tia.offer.read", "trade_request", request_id, business_id)
         return result
+
+
+    def record_offer_fact_evidence_link_as(
+        self, context: TrustedRequestContext, link: OfferFactEvidenceLink,
+    ) -> OfferFactEvidenceLink:
+        """Persist one exact Offer-field mapping after Business-scoped evidence read-back.
+
+        Mapping review records the acting Owner/analyst; it is not an independent
+        source-claim confirmation or evidence-byte integrity attestation.
+        """
+        if self.offer_fact_evidence_links is None or self.offers is None:
+            raise RuntimeError("Offer fact/evidence mapping persistence is not configured")
+        if not isinstance(link, OfferFactEvidenceLink):
+            raise TypeError("link must be an OfferFactEvidenceLink")
+        actor = self._authorize(context, "tia.analysis.run", link.scope)
+        self._require_shared_uow(
+            self.offers, self.evidence, self.offer_fact_evidence_links,
+        )
+        with self.foundation.repository.transaction():
+            offer = self.offers.get_for_business(
+                link.offer_id, business_id=link.scope.business_id,
+            )
+            evidence = self.evidence.get_evidence(
+                link.evidence_id, business_id=link.scope.business_id,
+            )
+            persisted = replace(
+                link,
+                linked_by=actor,
+                mapping_reviewed_by=(
+                    actor if link.state is not FieldMappingState.UNASSESSED else None
+                ),
+            )
+            validate_offer_fact_evidence_link(persisted, offer, evidence)
+            result = self.offer_fact_evidence_links.add(persisted)
+            self._audit(
+                actor, "tia.offer.evidence.map", "offer_fact_evidence_link",
+                result.link_id, result.scope.business_id,
+            )
+        return result
+
+    def validate_offer_evidence_coverage_as(
+        self, context: TrustedRequestContext, *,
+        offer_id: str, business_id: str,
+    ) -> tuple[OfferFactEvidenceLink, ...]:
+        """Read exact current Offer/evidence records and require reviewed fact coverage."""
+        if self.offer_fact_evidence_links is None or self.offers is None:
+            raise RuntimeError("Offer fact/evidence mapping persistence is not configured")
+        actor = self._authorize_business(context, "tia.analysis.run", business_id)
+        self._require_shared_uow(
+            self.offers, self.evidence, self.offer_fact_evidence_links,
+        )
+        with self.foundation.repository.transaction():
+            offer = self.offers.get_for_business(offer_id, business_id=business_id)
+            links = self.offer_fact_evidence_links.list_for_offer(
+                offer_id, business_id=business_id, offer_version=offer.version,
+            )
+            evidence_items = tuple(
+                self.evidence.get_evidence(item.evidence_id, business_id=business_id)
+                for item in links
+            )
+            validate_offer_evidence_coverage(offer, links, evidence_items)
+            self._audit(
+                actor, "tia.offer.evidence.coverage.read", "supplier_offer",
+                offer_id, business_id,
+            )
+        return links
 
     def analyze_offers_as(
         self, context: TrustedRequestContext, *,

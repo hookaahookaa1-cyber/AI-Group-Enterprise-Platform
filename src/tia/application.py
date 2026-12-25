@@ -969,6 +969,38 @@ class TIAApplication:
             )
         return result
 
+    def list_offer_evidence_mappings_as(
+        self, context: TrustedRequestContext, *,
+        request_id: str, business_id: str, offer_id: str,
+    ) -> tuple[Offer, tuple[OfferFactEvidenceLink, ...], tuple[AnalysisInputEvidenceLink, ...]]:
+        """Read exact current Offer mapping history under the offer-read permission."""
+        if (
+            self.offers is None
+            or self.offer_fact_evidence_links is None
+            or self.analysis_input_evidence_links is None
+        ):
+            raise RuntimeError("Offer evidence mapping repositories are not configured")
+        actor = self._authorize_business(context, "tia.offer.read", business_id)
+        self._require_shared_uow(
+            self.offers, self.evidence,
+            self.offer_fact_evidence_links, self.analysis_input_evidence_links,
+        )
+        with self.foundation.repository.transaction():
+            offer = self.offers.get_for_business(offer_id, business_id=business_id)
+            if offer.request_id != request_id:
+                raise OfferNotFound(offer_id)
+            fact_links = self.offer_fact_evidence_links.list_for_offer(
+                offer_id, business_id=business_id, offer_version=offer.version,
+            )
+            input_links = self.analysis_input_evidence_links.list_for_offer(
+                offer_id, business_id=business_id, offer_version=offer.version,
+            )
+            self._audit(
+                actor, "tia.offer.evidence_mappings.read",
+                "supplier_offer", offer_id, business_id,
+            )
+        return offer, fact_links, input_links
+
     def validate_offer_evidence_coverage_as(
         self, context: TrustedRequestContext, *,
         offer_id: str, business_id: str,

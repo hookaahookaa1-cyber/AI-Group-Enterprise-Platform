@@ -1786,6 +1786,7 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
             "tia.rfq.create",
             "tia.rfq.submit",
             "tia.offer.receive",
+            "tia.offer.read",
             "tia.analysis.run",
             "tia.risk.review",
             "tia.report.generate",
@@ -2307,6 +2308,14 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
             ),
         )
         assert_connection_idle("after freight input evidence mapping")
+        read_offer, read_fact_links, read_input_links = tia.list_offer_evidence_mappings_as(
+            context, request_id=offer.request_id, business_id=scope.business_id,
+            offer_id=offer.offer_id,
+        )
+        self.assertEqual(offer.version, read_offer.version)
+        self.assertEqual(10, len(read_fact_links))
+        self.assertEqual(1, len(read_input_links))
+        assert_connection_idle("after offer evidence mapping history read-back")
         self.assertTrue(all(
             item.state is FieldMappingState.MAPPING_REVIEWED
             and item.linked_by == EMPLOYEE

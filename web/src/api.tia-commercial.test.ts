@@ -130,6 +130,16 @@ describe("TIA offer, analysis and report API", () => {
     });
   });
 
+  it("reads current-version evidence mapping history for an exact Offer", async () => {
+    const fetchMock = stubFoundationSession();
+    const { tiaOfferAnalysisApi } = await import("./api");
+    await tiaOfferAnalysisApi.listEvidenceMappings("OFR-1", "REQ-1", "BUS-1");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(fetchMock.mock.calls[0][0]).toBe(
+      "/api/v1/tia/offers/OFR-1/evidence-mappings?request_id=REQ-1&business_id=BUS-1",
+    );
+  });
+
   it("reads one analysis through the Business-scoped read endpoint", async () => {
     const fetchMock = stubFoundationSession();
     const { tiaOfferAnalysisApi } = await import("./api");

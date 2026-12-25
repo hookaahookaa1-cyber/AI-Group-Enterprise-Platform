@@ -8,6 +8,7 @@ from typing import Protocol
 from group_foundation.models import Scope
 from group_operating_systems.jurisdiction import ActivityJurisdictionContext, JurisdictionContextError, validate_context_transition
 from .retrieval_policy import PolicyVerification,SourceRetrievalAuthorizationGrant
+from .transfer_attestation import ModelProcessingTransferAttestation, TransferAttestationStatus
 from .models import (
     ResearchSource,ResearchProject,ResearchEvidence,ResearchFinding,ResearchReport,
     ResearchStatus,ResearchSourceType,ResearchTrustTier,ResearchEvidenceStatus,ResearchFindingStatus,
@@ -23,18 +24,20 @@ class ResearchRecordConflict(ResearchRepositoryError): pass
 
 class SQLiteResearchRepository:
     _MODELS={"source":ResearchSource,"project":ResearchProject,"evidence":ResearchEvidence,
-        "finding":ResearchFinding,"report":ResearchReport,"coverage_assertion":ResearchCoverageAssertion}
+        "finding":ResearchFinding,"report":ResearchReport,"coverage_assertion":ResearchCoverageAssertion,"model_processing_attestation":ModelProcessingTransferAttestation}
     _KEYS={"source":"source_id","project":"project_id","evidence":"evidence_id",
-        "finding":"finding_id","report":"report_id","coverage_assertion":"assertion_id"}
+        "finding":"finding_id","report":"report_id","coverage_assertion":"assertion_id","model_processing_attestation":"attestation_id"}
     _ENUMS={"source":{"status":ResearchStatus,"source_type":ResearchSourceType,"trust_tier":ResearchTrustTier},
         "project":{"status":ResearchStatus},"evidence":{"status":ResearchEvidenceStatus},
         "finding":{"status":ResearchFindingStatus},"report":{"status":ResearchStatus},
         "coverage_assertion":{"status":ResearchStatus,"dimension":ResearchCoverageDimension,
-            "coverage_disposition":ResearchCoverageDisposition,"freshness_state":ResearchCoverageFreshness}}
+            "coverage_disposition":ResearchCoverageDisposition,"freshness_state":ResearchCoverageFreshness},
+        "model_processing_attestation":{"status":TransferAttestationStatus}}
     _DECIMALS={"source":(),"project":(),"evidence":(),"finding":("confidence",),"report":(),
         "coverage_assertion":()}
     _TUPLES={"source":(),"project":("source_ids",),"evidence":(),"finding":("evidence_refs",),"report":("finding_refs",),
-        "coverage_assertion":("evidence_refs",)}
+        "coverage_assertion":("evidence_refs",),
+        "model_processing_attestation":("evidence_ids","evidence_versions","evidence_content_hashes")}
     _IMMUTABLE={
         "source":("scope","name","source_type","trust_tier","source_locator","permitted_use","terms_ref","license_ref","access_policy_ref","robots_policy_ref","retrieval_mode","rate_limit_per_minute","created_by","created_at"),
         "project":("scope","title","research_question","decision_context","market","geography","period_start","period_end","methodology","source_ids","created_by","created_at","jurisdiction_context"),
@@ -44,6 +47,10 @@ class SQLiteResearchRepository:
         "coverage_assertion":("source_id","source_version","assertion_version","scope","dimension","coverage_disposition",
             "claim_label","evidence_refs","freshness_state","created_by","created_at","canonical_ref",
             "taxonomy_id","taxonomy_version","coverage_period_start","coverage_period_end","limitations"),
+        "model_processing_attestation":("attestation_id","authorization_ref","authorizer_id","source_id","source_version",
+            "scope","project_id","project_version","evidence_ids","evidence_versions","evidence_content_hashes",
+            "purpose","destination_class","disposition","policy_verification_ref","issued_at","expires_at",
+            "attested_by_principal_id","attested_by_employee_id","attested_at","correlation_id","status","version"),
     }
 
     def __init__(self,connection:sqlite3.Connection):
@@ -117,7 +124,8 @@ class SQLiteResearchRepository:
         if record.version!=1: raise ValueError("New research records start at version 1")
         initial={"source":ResearchStatus.DRAFT,"project":ResearchStatus.DRAFT,
             "evidence":ResearchEvidenceStatus.CAPTURED,"finding":ResearchFindingStatus.DRAFT,
-            "report":ResearchStatus.DRAFT,"coverage_assertion":ResearchStatus.DRAFT}[record_type]
+            "report":ResearchStatus.DRAFT,"coverage_assertion":ResearchStatus.DRAFT,
+            "model_processing_attestation":TransferAttestationStatus.RECORDED}[record_type]
         if record.status!=initial: raise ValueError("Research record must start in its initial state")
         if record_type == "coverage_assertion":
             self._validate_coverage_assertion_links(record)

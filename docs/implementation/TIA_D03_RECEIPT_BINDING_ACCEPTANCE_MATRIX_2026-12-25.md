@@ -1,0 +1,63 @@
+# TIA ↔ D03 Receipt Binding Acceptance Matrix — 2026-12-25
+
+## Purpose and boundary
+
+This matrix consolidates consumer-side acceptance evidence for the trusted D03 evidence read-back and immutable receipt-binding chain. It is a traceability index, not a production authorization, source-authenticity statement, or release acceptance.
+
+D03 remains canonical for research evidence metadata and bytes. TIA persists immutable binding metadata/references and attaches them only to exact mapped `SOURCE_STATED` analysis inputs. Byte integrity does not prove original source authenticity, legal truth, or claim approval; `SOURCE_STATED` is not promoted to `VERIFIED`.
+
+All composed D03 acceptance described here uses deterministic synthetic D03 records, test-only authorization/policy ports, and an in-memory byte reader. No live external retrieval, external byte transfer, model/provider invocation, paid usage, credential/permission change, deployment, or production activation occurred.
+
+## Acceptance traceability
+
+| ID | Contract / failure mode | Implementation / persisted result | Acceptance evidence |
+|---|---|---|---|
+| D03-BIND-01 | Trusted TIA request → exact immutable request/project link → active D03 project → evidence and approved-source snapshots → typed byte-read receipt | `TIAEvidenceD03ReceiptBindingReadService`; `D03ResearchApplicationServiceAdapter`; `D03ResearchEvidenceReadBackAdapter` | PR #2117; `tests/test_tia_d03_receipt_binding_read_service.py`; PostgreSQL run `51785776243`; D03 contract `51785776247`; TIA Operational `51785776230`; Final Batch `51785776251`. Exact head `25fbe94f48304ad480bb5e28c4a393812bccfbda`. |
+| D03-BIND-02 | Exact Business, request/version, project-link/project version, evidence identity/version, source URL, current APPROVED source version, digest and receipt | Append-only `TIAEvidenceD03ReceiptBinding`; server-resolved refs attach only to mapped SOURCE_STATED provenance; refs enter calculation fingerprints | PR #2117, exact-head tests above; adversarial reader tests for stale request link, project/source drift and digest mismatch. |
+| D03-BIND-03 | PostgreSQL composition exercises actual D03 application service/read-back, not a fake binding reader | Real `ResearchIntelligenceApplicationService` fixture; versioned D03 source/project/evidence; exact byte read-back and D03 audit events | PR #2119; PostgreSQL `51789150901`; TIA Operational `51789150897`; Final Batch `51789150960`. Exact head `1653260d9394191f4b46d703d788b61bb839bac5`. |
+| D03-BIND-04 | Foundation audit append failure rolls back new TIA binding and analysis in caller-owned PostgreSQL UoW | Injected `tia.analysis.run` append failure; no new binding or analysis survives; retry succeeds | PR #2119; PostgreSQL run `51789150901`. D03 read-back audit remains a separate D03 stream. |
+| D03-BIND-05 | Report 7C carries immutable binding detail and fails closed for missing/cross-scope/mismatched binding | `TIAReportService` resolves persisted bindings; renders TIA/D03 evidence, request/link/project/source versions, document ref, digest/size/verifier, verification/policy/transfer refs, purpose/destination and verified time | PR #2119 PostgreSQL `51789150901`; missing/cross-Business report rejection in PR #2125 PostgreSQL `51793434354`. |
+| D03-BIND-06 | Receipt/source version changes only affected calculator fingerprints and declared dependents | Calculator fingerprints participate in operational module fingerprints; calculator metadata refreshes after readiness-result carry-forward | PR #2121; PostgreSQL `51791251382`; TIA Operational `51791251399`; Final Batch `51791251385`. Exact head `af2befad725e83ba26228d8b8f27895b38530cc0`. |
+| D03-BIND-07 | Approved-source TOCTOU during byte read-back is rejected; stable retry succeeds | Post-read source snapshot comparison; Foundation authorization attempt remains audited; stable v5 retry creates new binding | PR #2123; PostgreSQL `51792568192`; Final Batch `51792568204`. Exact head `9a22f211e956602695d30dbe2504227c102012ec`. |
+| D03-BIND-08 | Evidence-version and active-project TOCTOU are rejected; duplicate identity, missing binding and cross-Business report snapshot fail closed | Post-read evidence/project comparison; append-only duplicate conflict; report lookup requires exact Business scope | PR #2125; PostgreSQL `51793434354`; Final Batch `51793434402`. Exact head `962d3104d37acef521ceb99fb4ce1cbad886a3c4`. |
+| D03-BIND-09 | Replaced D03 project cannot be silently substituted under old immutable TIA link | Request transitions `IN_DISCOVERY → ON_HOLD → IN_DISCOVERY` advance request version; new link binds exact version to D03 project v3; old link remains | PR #2127; PostgreSQL `51794068462`; Final Batch `51794068399`. Exact head `f07ba02f7db1c78fb19b877ecf470754561820d9`. |
+| D03-BIND-10 | Exact same-receipt retry does not create duplicate binding row | Deterministic exact receipt resolves to same binding ID; append-only history count unchanged | PR #2127 PostgreSQL run `51794068462`; conflicting same-ID snapshot rejected in PR #2125. |
+
+## Merged implementation and documentation closeouts
+
+| PR | State | Purpose |
+|---|---|---|
+| #2117 / #2118 | MERGED | Trusted D03 receipt acquisition, TIA binding persistence, calculation provenance and initial report reference; documentation closeout |
+| #2119 / #2120 | MERGED | Actual D03 application-service/read-back acceptance, report 7C detail and atomic audit rollback; documentation closeout |
+| #2121 / #2122 | MERGED | Receipt-sensitive calculation fingerprints, selective invalidation and immutable history; documentation closeout |
+| #2123 / #2124 | MERGED | Source-version TOCTOU rejection and stable retry; documentation closeout |
+| #2125 / #2126 | MERGED | Evidence/project TOCTOU, duplicate/missing/cross-Business adversarial acceptance; documentation closeout |
+| #2127 / #2128 | MERGED | Exact request/project-link renewal and same-receipt retry; documentation closeout |
+
+## CI run index
+
+All listed implementation heads passed PostgreSQL Persistence Conformance and Final Enterprise Batch. Additional TIA Operational Acceptance, D03 Contract, DB2-L and W1 D05 runs are recorded above or in the linked PRs.
+
+Documentation-only PR #2128: Project Activity Ledger PR run `51794341475` initially encountered a transient GitHub API/Unicorn response. Only the failed ledger job was rerun and succeeded. Final Enterprise Batch run `51794341511` succeeded. No code change was made for this infrastructure retry.
+
+## Production-only Owner decisions — still open
+
+| Gate | Required Owner decision / evidence | State |
+|---|---|---|
+| Foundation identity/session/permission | Authorize production identity, session, Business scope and least-privilege permission wiring | NOT ACTIVATED |
+| D03 source policy | Approve production D03 source-policy authorizer and exact permitted-use evidence | TEST PORTS ONLY |
+| Evidence storage and key custody | Approve production object storage, encryption/key custody, retention/deletion/legal hold and access controls | NOT PROVEN |
+| Durability and recovery | Approve independent backup/restore, failover, monotonic witness, retention and RPO/RTO targets | NOT PROVEN |
+| External transfer/provider | Explicitly authorize live evidence-byte transfer, external model/provider, provider account/credentials and paid usage | NOT AUTHORIZED |
+| Deployment/release | Explicitly authorize deployment, cutover and production gate acceptance | NOT AUTHORIZED |
+
+## Overall project gate state
+
+- W0: ACTIVE / NOT CLOSED.
+- W1: OPEN / BLOCKING.
+- DB2-L #1358: OPEN / GATED.
+- TIA Production #455: OPEN / GATED.
+- Group shared engine #521: OPEN.
+- PostgreSQL Agent Runtime: `NON_ACTIVATABLE`.
+
+This matrix indexes consumer-side contract/conformance evidence only. It does not close production gates or transfer D03 system-of-record ownership to TIA.

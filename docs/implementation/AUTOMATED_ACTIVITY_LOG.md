@@ -21945,3 +21945,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:51734576173:1:success -->
+
+## 2026-12-25T05:50:15.757Z — Push to refs/heads/tia/interactive-evidence-mapping-ui: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `dc2869fc5e97` feat(tia): add interactive evidence mapping and review panel
+
+<!-- activity-event:push:dc2869fc5e97b9e835d485bc4947e4bfc803ba8c -->

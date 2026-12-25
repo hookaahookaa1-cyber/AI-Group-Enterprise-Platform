@@ -23690,3 +23690,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:51785000288:1:cancelled -->
+
+## 2026-12-25T12:28:01.667Z — Push to refs/heads/tia/trusted-d03-receipt-binding-analysis: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `38b49184a264` fix(tia): reject stale D03 project links for current analysis requests
+
+<!-- activity-event:push:38b49184a26462cc5f5fe40aa9e9513c5a8bc486 -->

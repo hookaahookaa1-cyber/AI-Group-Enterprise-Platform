@@ -21,6 +21,13 @@ class OperationalAnalysisStatus(str, Enum):
     REVIEW_REQUIRED = "review_required"
 
 
+class OperationalCalculationStatus(str, Enum):
+    NOT_CALCULATED = "not_calculated"
+    COMPLETE = "complete"
+    INCOMPLETE = "incomplete"
+    UNVERSIONED = "unversioned"
+
+
 class OperationalInputOrigin(str, Enum):
     """Declared origin; UNCLASSIFIED preserves legacy inputs without inference."""
 
@@ -112,6 +119,45 @@ class OperationalAnalysisResult:
     stale_inputs: tuple[str, ...]
     qualified_review_required: bool
     limitations: tuple[str, ...]
+    calculation_status: OperationalCalculationStatus = OperationalCalculationStatus.NOT_CALCULATED
+    calculation_ref: str | None = None
+    calculator_id: str | None = None
+    calculator_version: str | None = None
+    calculation_input_fingerprint: str | None = None
+    dependency_calculation_refs: tuple[str, ...] = ()
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.module, OperationalModule):
+            raise ValueError("module must be an OperationalModule")
+        if not isinstance(self.status, OperationalAnalysisStatus):
+            raise ValueError("status must be an OperationalAnalysisStatus")
+        if not isinstance(self.calculation_status, OperationalCalculationStatus):
+            raise ValueError("calculation_status must be an OperationalCalculationStatus")
+        if not isinstance(self.dependency_calculation_refs, tuple) or any(
+            not isinstance(item, str) or not item.strip()
+            for item in self.dependency_calculation_refs
+        ):
+            raise ValueError("dependency_calculation_refs must contain non-empty references")
+        if len(set(self.dependency_calculation_refs)) != len(self.dependency_calculation_refs):
+            raise ValueError("dependency_calculation_refs must be unique")
+        metadata = (
+            self.calculation_ref, self.calculator_id,
+            self.calculator_version, self.calculation_input_fingerprint,
+        )
+        if self.calculation_status is OperationalCalculationStatus.NOT_CALCULATED:
+            if any(value is not None for value in metadata) or self.dependency_calculation_refs:
+                raise ValueError("NOT_CALCULATED cannot carry calculator references or fingerprints")
+        elif self.calculation_status is OperationalCalculationStatus.UNVERSIONED:
+            if not self.calculation_ref or any(value is not None for value in metadata[1:]):
+                raise ValueError("UNVERSIONED requires only an exact legacy calculation reference")
+        else:
+            if any(not isinstance(value, str) or not value.strip() for value in metadata):
+                raise ValueError("Calculated module results require exact calculator metadata and a result reference")
+            if len(self.calculation_input_fingerprint) != 64 or any(
+                char not in "0123456789abcdef"
+                for char in self.calculation_input_fingerprint
+            ):
+                raise ValueError("calculation_input_fingerprint must be a lowercase SHA-256 digest")
 
 
 @dataclass(frozen=True, slots=True)

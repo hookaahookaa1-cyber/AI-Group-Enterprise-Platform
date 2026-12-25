@@ -153,8 +153,8 @@ class ProfitabilityResult:
                 self.gross_margin_per_tonne, self.gross_margin_percent,
             )):
                 raise ValueError("Complete profitability requires all numeric outputs and no missing inputs")
-        elif self.gross_margin_per_tonne is not None or self.gross_margin_percent is not None:
-            raise ValueError("Incomplete profitability cannot carry margin outputs")
+        elif not self.missing_inputs or self.gross_margin_per_tonne is not None or self.gross_margin_percent is not None:
+            raise ValueError("Incomplete profitability requires missing inputs and cannot carry margin outputs")
         for name in (
             "landed_cost_per_tonne", "selling_price_per_tonne_base",
             "gross_margin_per_tonne", "gross_margin_percent",

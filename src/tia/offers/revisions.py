@@ -80,9 +80,6 @@ class OfferRevision:
             or self.snapshot.scope != self.scope
         ):
             raise ValueError("Revision identity and exact scope must match its Offer snapshot")
-        if self.snapshot.version != self.revision_number:
-            raise ValueError("Offer snapshot version must equal revision_number")
-
         if self.kind is OfferRevisionKind.INITIAL:
             if self.revision_number != 1:
                 raise ValueError("An initial offer revision must be revision 1")
@@ -146,6 +143,11 @@ class OfferRevisionChain:
                     raise ValueError(
                         "Each supplier replacement must supersede the immediately previous revision"
                     )
+
+    @property
+    def offer_record_version(self) -> int:
+        """Optimistic Offer record version captured in this revision snapshot."""
+        return self.snapshot.version
 
     @property
     def latest_revision(self) -> OfferRevision:

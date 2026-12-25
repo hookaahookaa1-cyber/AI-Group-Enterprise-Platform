@@ -193,7 +193,7 @@ class OperationalAssessmentService:
                 ("offer_fx_rate_to_base", "offer_fx_rate"),
             ]
             components_by_key = {item.key: item for item in snapshot.cost_components}
-            for component_key in snapshot.required_component_keys:
+            for component_key in sorted(set(snapshot.required_component_keys) | set(components_by_key)):
                 cost_keys.append((component_key, f"cost_component:{component_key}"))
                 if component_key in components_by_key:
                     cost_keys.append((

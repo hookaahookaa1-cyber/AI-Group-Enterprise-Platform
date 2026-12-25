@@ -23709,3 +23709,11 @@
 - Merge commit: b298cc7c872d39b76969871d2c688cc7a6b487db
 
 <!-- activity-event:pull_request:synchronize:6047467120:38b49184a26462cc5f5fe40aa9e9513c5a8bc486 -->
+
+## 2026-12-25T12:28:10.188Z — Push to refs/heads/tia/trusted-d03-receipt-binding-analysis: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `4f53c58e1d92` fix(tia): fail closed for historical D03 links when readback is unavailable
+
+<!-- activity-event:push:4f53c58e1d92b6eea7e0bdf4acf839a82c4dc1d2 -->

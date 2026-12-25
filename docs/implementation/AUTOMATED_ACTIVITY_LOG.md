@@ -2109,3 +2109,14 @@
 - `f051dd2ea285` docs(tia): prepare D05 mapping permission decision request
 
 <!-- activity-event:push:f051dd2ea2852aa973fdf5dcacce3ea14bba53dd -->
+
+## 2026-12-25T23:57:57.287Z — PR #2172 opened: TIA: prepare D05 decision request for Intake mapping-write permission
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: f051dd2ea2852aa973fdf5dcacce3ea14bba53dd
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6055687719:f051dd2ea2852aa973fdf5dcacce3ea14bba53dd -->

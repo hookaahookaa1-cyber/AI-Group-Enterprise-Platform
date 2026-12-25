@@ -340,6 +340,91 @@ class ResearchIntelligenceAcceptanceTests(unittest.TestCase):
             self.assertEqual(reads_before, len(self.service.document_storage_verifier.read_calls))
             self.assertEqual(audit_before, len(self.audit.events))
 
+    def test_model_processing_batch_rejects_authorization_or_policy_expiry_mid_read(self):
+        self.prepare_report()
+        self.service.model_processing_transfer_permission_ref = "p.model_processing_transfer"
+        self.service.model_processing_source_authorizer = _ModelProcessingAuthorizer()
+        first = self.repo.get("evidence", "EVD-001")
+        second = ResearchEvidence(
+            "EVD-002", first.project_id, first.source_id, first.scope,
+            first.source_url, first.publisher, first.title, first.published_at,
+            first.retrieved_at, "object://verified/evidence/002",
+            first.content_hash, first.source_version, first.extraction_method,
+            "EMP-RESEARCHER",
+        )
+        self.service.capture_evidence(
+            _actor("EMP-RESEARCHER", "p-research"), second,
+            correlation_id="expiry-batch-capture",
+        )
+        self.service.verify_evidence(
+            _actor("EMP-REVIEWER", "p-reviewer"), "EVD-002",
+            correlation_id="expiry-batch-verify",
+        )
+        source = self.repo.get("source", "SRC-001")
+        evidence_ids = ("EVD-001", "EVD-002")
+        evidence_versions = tuple(
+            self.repo.get("evidence", item).version for item in evidence_ids
+        )
+
+        class ShortLivedSourcePolicy(_SourcePolicy):
+            def verify_source_policy(inner_self, *args, **kwargs):
+                receipt = super(ShortLivedSourcePolicy, inner_self).verify_source_policy(
+                    *args, **kwargs,
+                )
+                return replace(receipt, expires_at="2026-11-28T15:05:00Z")
+
+        for expiry_kind, after_first_read in (
+            ("authorization", "2026-11-28T15:11:00Z"),
+            ("policy_receipt", "2026-11-28T15:06:00Z"),
+        ):
+            with self.subTest(expiry_kind=expiry_kind):
+                clock_value = ["2026-11-28T15:00:00Z"]
+                self.service.clock = lambda: clock_value[0]
+                self.service.source_policy_verifier = (
+                    ShortLivedSourcePolicy()
+                    if expiry_kind == "policy_receipt" else _SourcePolicy()
+                )
+
+                class ExpiringDocumentStorage(_DocumentStorage):
+                    def read_evidence_object(inner_self, ref, *, scope):
+                        content = super(ExpiringDocumentStorage, inner_self).read_evidence_object(
+                            ref, scope=scope,
+                        )
+                        if len(inner_self.read_calls) == 1:
+                            clock_value[0] = after_first_read
+                        return content
+
+                storage = ExpiringDocumentStorage()
+                self.service.document_storage_verifier = storage
+                audit_start = len(self.audit.events)
+                with self.assertRaisesRegex(
+                    ResearchServiceError,
+                    "expired during evidence read-back",
+                ):
+                    self.service.read_model_processing_evidence_objects(
+                        _actor("EMP-STRATEGY", "p-strategy"),
+                        evidence_ids=evidence_ids,
+                        evidence_versions=evidence_versions,
+                        source_id="SRC-001",
+                        source_version=source.version,
+                        project_id="PROJ-001",
+                        scope=self.scope,
+                        destination_class=UNPAID_EXTERNAL_MODEL_DESTINATION,
+                        correlation_id="model-transfer-expiry-" + expiry_kind,
+                    )
+                self.assertEqual(
+                    1, len(storage.read_calls),
+                    "the second object must not be read after the first read expires the authorization",
+                )
+                new_actions = [
+                    event["action"] for event in self.audit.events[audit_start:]
+                ]
+                self.assertEqual(
+                    ["research.source.model_processing_transfer.authorized"],
+                    new_actions,
+                    "no evidence read-back receipt/audit may be emitted after expiry",
+                )
+
     def test_model_processing_evidence_readback_hashes_actual_d03_bytes(self):
         self.prepare_report()
         self.service.model_processing_transfer_permission_ref = "p.model_processing_transfer"

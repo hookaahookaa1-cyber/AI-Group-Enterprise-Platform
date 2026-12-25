@@ -262,6 +262,36 @@ class CommercialAnalysisServiceTests(unittest.TestCase):
         self.assertEqual(record.profitability_results, legacy.profitability_results)
         self.assertEqual((), legacy.input_provenance[0].source_mapping_refs)
 
+    def test_source_mapping_identity_changes_the_landed_cost_input_fingerprint(self):
+        original = scenario(self.first, (
+            CostComponent("freight", Decimal("100"), "USD", Decimal("1")),
+            CostComponent("insurance", Decimal("20"), "USD", Decimal("1")),
+        ))
+        provenance = AnalysisInputProvenance(
+            provenance_id="AIP-FREIGHT-MAPPING",
+            scope=self.first.scope,
+            analysis_id="AN-PENDING",
+            offer_id=self.first.offer_id,
+            input_key="freight",
+            input_kind=AnalysisInputKind.FREIGHT,
+            value_state=AnalysisInputValueState.SOURCE_STATED,
+            value_text="100",
+            recorded_by="EMP-001",
+            recorded_at="2026-11-27T12:30:00Z",
+            unit="per_tonne",
+            currency="USD",
+            base_currency="USD",
+            source_reference="carrier quote",
+            source_evidence_ids=("EV-FREIGHT-001",),
+            source_observed_at="2026-11-27T12:00:00Z",
+            collected_at="2026-11-27T12:05:00Z",
+        )
+        before = self.service._calculation_fingerprints((original,), (provenance,))[0]
+        after = self.service._calculation_fingerprints(
+            (original,), (replace(provenance, source_mapping_refs=("AIEL-001",)),),
+        )[0]
+        self.assertNotEqual(before, after)
+
     def test_offer_validity_changes_the_landed_cost_input_fingerprint(self):
         original = scenario(self.first, (
             CostComponent("freight", Decimal("100"), "USD", Decimal("1")),

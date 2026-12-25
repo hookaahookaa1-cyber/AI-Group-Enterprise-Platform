@@ -134,6 +134,7 @@ class TIABusinessPostgresMigrationTests(unittest.TestCase):
             "tia_intake_payload_field_mappings",
             "tia_offer_fact_evidence_links",
             "tia_analysis_input_evidence_links",
+            "tia_d03_receipt_bindings",
         )
 
         def insert_probe_row(connection, table, suffix):

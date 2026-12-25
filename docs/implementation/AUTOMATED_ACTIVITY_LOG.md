@@ -23032,3 +23032,14 @@
 - `920a253bc3fe` refactor(tia): normalize D03 receipt binding codec imports
 
 <!-- activity-event:push:920a253bc3fe56464804ee1c15b5ad8fa076c21e -->
+
+## 2026-12-25T11:56:04.694Z — PR #2115 synchronize: feat(tia): persist D03 receipt bindings in calculation provenance
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 920a253bc3fe56464804ee1c15b5ad8fa076c21e
+- Base: main
+- Merged: false
+- Merge commit: 5f615cc3f55e26229657afcd875b53c9f4faa9ea
+
+<!-- activity-event:pull_request:synchronize:6047086920:920a253bc3fe56464804ee1c15b5ad8fa076c21e -->

@@ -19831,3 +19831,11 @@
 - `703f9deb4fce` feat(tia): report typed versioned module calculation outputs
 
 <!-- activity-event:push:703f9deb4fce0d50e64c8c175523ee830c814590 -->
+
+## 2026-12-25T04:48:54.368Z — Push to refs/heads/tia/versioned-module-local-calculation-engine: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `79f8dfbcb412` fix(tia): require explicit missing inputs for incomplete profitability
+
+<!-- activity-event:push:79f8dfbcb412ab69b8118d4e0877bd5db8219866 -->

@@ -2409,6 +2409,13 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
         self.assertEqual((offer.offer_id,), analysis.ranked_offer_ids)
         self.assertEqual(EMPLOYEE, analysis.analyst_id)
         self.assertEqual(3, len(analysis.input_provenance))
+        freight_analysis_provenance = next(
+            item for item in analysis.input_provenance if item.input_key == "freight"
+        )
+        self.assertEqual(
+            ("AIEL-TIA-PG-FREIGHT-001",),
+            freight_analysis_provenance.source_mapping_refs,
+        )
         self.assertTrue(all(
             item.analysis_id == analysis.analysis_id
             for item in analysis.input_provenance
@@ -2422,6 +2429,14 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
                 analysis.analysis_id, business_id="BUS-001",
             )
         self.assertEqual(analysis.input_provenance, persisted_analysis.input_provenance)
+        persisted_freight_provenance = next(
+            item for item in persisted_analysis.input_provenance
+            if item.input_key == "freight"
+        )
+        self.assertEqual(
+            ("AIEL-TIA-PG-FREIGHT-001",),
+            persisted_freight_provenance.source_mapping_refs,
+        )
         self.assertEqual(
             {
                 "freight": AnalysisInputValueState.SOURCE_STATED,

@@ -22254,3 +22254,14 @@
 - `c1009376673a` test(d03): reject wrong evidence refs and stale metadata
 
 <!-- activity-event:push:c1009376673a45b437792c20a1272f079581ad35 -->
+
+## 2026-12-25T11:31:35.777Z — PR #2110 opened: test(d03): reject wrong evidence refs and stale metadata
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: c1009376673a45b437792c20a1272f079581ad35
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6046822911:c1009376673a45b437792c20a1272f079581ad35 -->

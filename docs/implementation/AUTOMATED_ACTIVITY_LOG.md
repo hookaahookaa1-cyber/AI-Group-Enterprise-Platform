@@ -1844,3 +1844,11 @@
 - `b5c0a96e9957` docs(tia): clarify trusted payload classification boundary
 
 <!-- activity-event:push:b5c0a96e995715631b17c9db2bb37ea28803b284 -->
+
+## 2026-12-25T23:50:01.094Z — Push to refs/heads/docs/tia-classification-enforcement-reconciliation-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `537bd47a1a3a` docs(tia): identify intake classification mapping write trust gap
+
+<!-- activity-event:push:537bd47a1a3a422280f2c5bb26d2a0d5e51eb75e -->

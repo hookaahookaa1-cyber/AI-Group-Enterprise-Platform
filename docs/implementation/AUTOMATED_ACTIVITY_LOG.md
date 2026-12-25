@@ -894,3 +894,14 @@
 - `a15579731fa1` docs(tia): update owner checkpoint after negotiation merge
 
 <!-- activity-event:push:a15579731fa1833a827c88028ca4a058b06389f9 -->
+
+## 2026-12-25T21:41:55.577Z — PR #2159 opened: docs(tia): record negotiation domain merge and continuation state
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: a15579731fa1833a827c88028ca4a058b06389f9
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6054208235:a15579731fa1833a827c88028ca4a058b06389f9 -->

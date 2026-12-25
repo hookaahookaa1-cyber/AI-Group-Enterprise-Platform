@@ -1530,3 +1530,11 @@
 - `ec20182fcddb` feat(tia): bind authenticated intake host to routed runtime provenance
 
 <!-- activity-event:push:ec20182fcddb8494e2067c9a1fe2f6e3a917add6 -->
+
+## 2026-12-25T22:36:48.788Z — Push to refs/heads/feat/tia-intake-runtime-provenance-identity-guard-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `68105468f1ab` test(tia): enforce shared intake runtime provenance identity
+
+<!-- activity-event:push:68105468f1abbdfac6f53c2e702e3f145cb559bb -->

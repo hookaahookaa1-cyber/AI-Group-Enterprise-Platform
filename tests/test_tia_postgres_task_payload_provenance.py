@@ -458,6 +458,7 @@ class PostgreSQLTaskPayloadProvenancePlanStoreTests(unittest.TestCase):
             d03_reader=D03Reader(),
             task_factory=task_factory,
             task_composition=composition,
+            runtime=type("RuntimeBinding", (), {"task_provenance_composition": composition})(),
             clock=lambda: self.now,
         )
 

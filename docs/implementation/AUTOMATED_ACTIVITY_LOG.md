@@ -1195,3 +1195,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:51853621536:1:success -->
+
+## 2026-12-25T22:09:16.262Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f3db5bf12962` docs(tia): define RFQ match-lineage persistence contract (#2162)
+
+<!-- activity-event:push:f3db5bf12962a5bb13d7cdb7cf187ae55e3052ef -->

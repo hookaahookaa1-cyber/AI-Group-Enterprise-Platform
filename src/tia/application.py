@@ -1002,6 +1002,9 @@ class TIAApplication:
             raise TypeError("link must be an AnalysisInputEvidenceLink")
         offer_fact_keys = {
             "offer_price_per_tonne", "offer_currency", "offer_quoted_at", "offer_valid_until",
+            "offer_quantity_min_tonnes", "offer_quantity_max_tonnes",
+            "offer_incoterm", "offer_delivery_port", "offer_payment_terms",
+            "offer_lead_time_days",
         }
         if link.input_key in offer_fact_keys:
             raise ValueError("Offer scalar facts must use OfferFactEvidenceLink mappings")

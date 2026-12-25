@@ -2,6 +2,7 @@
 from tia.website_intelligence.postgres_retrieval_limiter import InMemoryRetrievalReservationLimiter
 
 import os
+import hashlib
 import sqlite3
 import time
 import unittest
@@ -27,8 +28,12 @@ from group_operating_systems.research.retrieval_policy import (
     PolicyVerification, SourceRetrievalAuthorizationGrant,
     SourcePolicyVerificationReceipt,
 )
+from group_operating_systems.research.model_processing_policy import (
+    ModelProcessingSourceAuthorization, ProviderTransferDisposition,
+)
 from group_operating_systems.research.models import (
     ResearchSource, ResearchSourceType, ResearchTrustTier, ResearchStatus,
+    ResearchProject, ResearchEvidence, ResearchEvidenceStatus,
 )
 from group_operating_systems.research.repository import SQLiteResearchRepository
 from group_operating_systems.research.service import ResearchIntelligenceApplicationService
@@ -1870,7 +1875,7 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
             def require_scope(inner_self, employee_id, permission_ref, requested_scope):
                 if (
                     employee_id != EMPLOYEE
-                    or permission_ref != "permission:research.read"
+                    or permission_ref not in {"permission:research.read", "permission:model_processing.transfer"}
                     and not permission_ref.startswith("permission:retrieval_grant.")
                     or requested_scope != scope
                 ):
@@ -1913,6 +1918,51 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
                     verified_at=now, expires_at="2027-01-01T00:00:00Z",
                 )
 
+        class D03DocumentStorage:
+            verifier_id = "synthetic-d03-document-storage-reader-v1"
+
+            def __init__(inner_self):
+                inner_self.objects = {}
+
+            def read_evidence_object(inner_self, document_ref, *, scope):
+                if scope != d03_expected_scope or document_ref not in inner_self.objects:
+                    raise ValueError("exact synthetic D03 document and Business scope required")
+                return inner_self.objects[document_ref]
+
+        class D03ModelProcessingSourceAuthorizer:
+            def authorize_model_processing_source(
+                inner_self, candidate_context, *, source_id, source_version,
+                scope, evidence_ids, destination_class, correlation_id,
+            ):
+                if (
+                    candidate_context is not context
+                    or scope != d03_expected_scope
+                    or source_id != "SRC-POSTGRES-TEST"
+                    or source_version != 3
+                    or not evidence_ids
+                    or destination_class != UNPAID_EXTERNAL_MODEL_DESTINATION
+                ):
+                    raise PermissionError("synthetic exact-source transfer authorization denied")
+                return ModelProcessingSourceAuthorization(
+                    authorization_ref="transfer:synthetic:" + source_id + ":" + ",".join(evidence_ids),
+                    authorizer_id="synthetic-d03-transfer-authorizer-v1",
+                    source_id=source_id,
+                    source_version=source_version,
+                    scope=scope,
+                    purpose="model_processing",
+                    destination_class=destination_class,
+                    disposition=ProviderTransferDisposition.ALLOW,
+                    policy_verification_ref="policy-verification:" + source_id,
+                    verified_evidence_refs=(
+                        "evidence://terms", "evidence://license",
+                        "evidence://access", "evidence://robots",
+                    ),
+                    issued_at=NOW,
+                    expires_at="2027-01-01T00:00:00+00:00",
+                )
+
+        d03_document_storage = D03DocumentStorage()
+
         class D03AuditSink:
             def record_research_event(inner_self, **event):
                 d03_audit_events.append(event)
@@ -1922,7 +1972,7 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
             authorizer=D03Authorizer(),
             source_policy_verifier=D03SourcePolicyVerifier(),
             evidence_capture_verifier=object(),
-            document_storage_verifier=object(),
+            document_storage_verifier=d03_document_storage,
             qualified_reviewer=D03QualifiedReviewer(),
             finding_verifier=object(),
             report_verifier=object(),
@@ -1944,6 +1994,8 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
                 "read": "permission:retrieval_grant.read",
                 "revoke": "permission:retrieval_grant.revoke",
             },
+            model_processing_transfer_permission_ref="permission:model_processing.transfer",
+            model_processing_source_authorizer=D03ModelProcessingSourceAuthorizer(),
         )
         d03_source = ResearchSource(
             source_id="SRC-POSTGRES-TEST",
@@ -1973,6 +2025,48 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
             owner_approval_ref="APR-SRC-POSTGRES-TEST", version=3,
         )
         d03_repository.save("source", d03_approved_source, expected_version=2)
+        d03_project = ResearchProject(
+            project_id="D03-PROJECT-PG-001",
+            scope=scope,
+            title="Synthetic TIA commercial evidence project",
+            research_question="Does the synthetic carrier quote support the mapped freight input?",
+            decision_context="Controlled integration conformance only",
+            market="Synthetic freight",
+            geography="Synthetic route",
+            period_start="2026-01-01",
+            period_end="2026-12-31",
+            methodology="Deterministic synthetic fixture",
+            source_ids=("SRC-POSTGRES-TEST",),
+            created_by=EMPLOYEE,
+            created_at=NOW,
+            status=ResearchStatus.ACTIVE,
+            approval_ref="APR-D03-PROJECT-PG-001",
+            version=2,
+        )
+        d03_repository.create("project", d03_project)
+        d03_freight_bytes = b"synthetic D03 freight evidence object bytes"
+        d03_freight_document_ref = "object://d03/PG/FREIGHT-001"
+        d03_document_storage.objects[d03_freight_document_ref] = d03_freight_bytes
+        d03_repository.create("evidence", ResearchEvidence(
+            evidence_id="D03-EVD-TIA-FREIGHT-001",
+            project_id=d03_project.project_id,
+            source_id="SRC-POSTGRES-TEST",
+            scope=scope,
+            source_url="https://carrier.example/quote-001",
+            publisher="Synthetic carrier",
+            title="Synthetic carrier freight quote",
+            published_at=NOW,
+            retrieved_at=NOW,
+            document_ref=d03_freight_document_ref,
+            content_hash=hashlib.sha256(d03_freight_bytes).hexdigest(),
+            source_version="carrier-quote-revision-1",
+            extraction_method="synthetic_fixture",
+            prepared_by=EMPLOYEE,
+            status=ResearchEvidenceStatus.VERIFIED,
+            verified_by="EMP-REVIEWER",
+            verified_at=NOW,
+            version=2,
+        ))
         grant = SourceRetrievalAuthorizationGrant(
             grant_id="GRANT-POSTGRES-TEST", source_id="SRC-POSTGRES-TEST",
             source_version=3, scope=scope, origin="https://supplier.example",
@@ -2004,81 +2098,15 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
         )
         tia = composition.tia_application
 
-        class FakeD03ReceiptBindingReader:
-            def prepare(inner_self, context, *, request, tia_evidence, correlation_id):
-                link = project_links.get_for_request(
-                    request_id=request.request_id,
-                    request_version=request.version,
-                    scope=request.scope,
-                )
-                if link is None:
-                    return ()
-                bindings = []
-                for item in tia_evidence:
-                    d03 = ResearchEvidenceReference(
-                        evidence_id=f"D03-{item.evidence_id}",
-                        project_id=link.project_id,
-                        source_id="D03-SOURCE-PG-001",
-                        version=3,
-                        status=D03EvidenceStatus.VERIFIED,
-                        scope=request.scope,
-                        source_url=item.source_url,
-                        document_ref=f"foundation-evidence://{request.scope.business_id}/pg-object-1",
-                        content_hash="a" * 64,
-                        source_version="carrier-quote-revision-1",
-                        publisher="Synthetic carrier",
-                        title="Carrier freight quote",
-                        published_at=NOW,
-                        retrieved_at=NOW,
-                    )
-                    project = ResearchProjectReference(
-                        project_id=link.project_id,
-                        project_version=link.project_version,
-                        status="active",
-                        scope=request.scope,
-                    )
-                    source = ResearchSourceMetadata(
-                        source_id="D03-SOURCE-PG-001",
-                        source_version=7,
-                        status="approved",
-                        scope=request.scope,
-                        trust_tier="official",
-                        permitted_use="internal_research",
-                        coverage={},
-                        metadata_version="d03-source-v1",
-                    )
-                    receipt = D03EvidenceIntegrityReceipt(
-                        evidence_id=d03.evidence_id,
-                        evidence_version=d03.version,
-                        project_id=d03.project_id,
-                        source_id=d03.source_id,
-                        source_version=7,
-                        document_ref=d03.document_ref,
-                        content_hash=d03.content_hash,
-                        size_bytes=812,
-                        scope=request.scope,
-                        storage_verifier_id="foundation-filesystem-reader-v1",
-                        verification_ref=f"verification:{d03.evidence_id}:3",
-                        policy_verification_ref="policy:d03-source-pg-7",
-                        transfer_authorization_ref="transfer:d03-source-pg-approved",
-                        purpose="model_processing",
-                        destination_class=UNPAID_EXTERNAL_MODEL_DESTINATION,
-                        verified_at=datetime(2026, 12, 11, 12, 0, tzinfo=timezone.utc),
-                    )
-                    bindings.append(build_tia_evidence_d03_receipt_binding(
-                        "TIA-D03-BIND-PG-001",
-                        item,
-                        d03,
-                        project,
-                        source,
-                        receipt,
-                        request_id=request.request_id,
-                        request_version=request.version,
-                        project_link=link,
-                    ))
-                return tuple(bindings)
-
-        tia.d03_receipt_binding_reader = FakeD03ReceiptBindingReader()
+        self.assertEqual(
+            "D03ResearchApplicationServiceAdapter",
+            type(tia.research_read_port).__name__,
+        )
+        self.assertEqual(
+            "TIAEvidenceD03ReceiptBindingReadService",
+            type(tia.d03_receipt_binding_reader).__name__,
+        )
+        self.assertIs(tia.research_read_port._service, d03_service)
 
         def assert_connection_idle(label):
             self.assertEqual(
@@ -2404,7 +2432,7 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
                 request_id=binding_request_snapshot.request_id,
                 request_version=binding_request_snapshot.version,
                 project_id="D03-PROJECT-PG-001",
-                project_version=5,
+                project_version=2,
                 scope=scope,
                 created_by=EMPLOYEE,
                 created_at=NOW,

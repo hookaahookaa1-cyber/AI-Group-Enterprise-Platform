@@ -24049,3 +24049,11 @@
 - `013d2b475c85` test(tia): exercise real D03 authorized receipt path in PostgreSQL journey
 
 <!-- activity-event:push:013d2b475c8598da0be5db9bc665ba88f6978f8d -->
+
+## 2026-12-25T12:59:56.782Z — Push to refs/heads/tia/d03-real-receipt-report-atomic-acceptance: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f58a3e0c2292` test(tia): assert real D03 receipt metadata in persisted report
+
+<!-- activity-event:push:f58a3e0c22921db149d88677396b0790b3119823 -->

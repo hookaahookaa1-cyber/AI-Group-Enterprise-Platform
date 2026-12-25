@@ -27307,3 +27307,11 @@
 - `b778a2699c43` test(tia): cover evidence-led buyer seller matching
 
 <!-- activity-event:push:b778a2699c4336792a782b954ccf2ac121d0b1ca -->
+
+## 2026-12-25T20:12:51.293Z — Push to refs/heads/feat/tia-evidence-led-trade-matching-v1: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `2900f61c8380` feat(tia): support seller-first and balanced request direction
+
+<!-- activity-event:push:2900f61c8380b9e2eaee9ff082e00eb767ffbefa -->

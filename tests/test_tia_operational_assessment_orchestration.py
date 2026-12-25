@@ -173,6 +173,7 @@ class OperationalAssessmentOrchestrationTests(unittest.TestCase):
             request_id=request.request_id,
             scope=request.scope,
             ranking_complete=True,
+            base_currency="USD",
             results=(SimpleNamespace(
                 status=LandedCostStatus.COMPLETE,
                 total_landed_cost_per_tonne=__import__("decimal").Decimal("1420"),
@@ -230,6 +231,7 @@ class OperationalAssessmentOrchestrationTests(unittest.TestCase):
             request_id=request.request_id,
             scope=request.scope,
             ranking_complete=True,
+            base_currency="USD",
             results=(SimpleNamespace(
                 status=LandedCostStatus.COMPLETE,
                 total_landed_cost_per_tonne=__import__("decimal").Decimal("1420"),

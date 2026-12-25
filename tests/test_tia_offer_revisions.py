@@ -88,6 +88,10 @@ class OfferRevisionModelTests(unittest.TestCase):
         self.assertIsNone(item.supersedes_revision_id)
         self.assertEqual(item.snapshot.version, 1)
 
+    def test_revision_recorded_at_requires_timezone(self):
+        with self.assertRaisesRegex(ValueError, "must include a timezone"):
+            replace(revision(), recorded_at="2026-12-25T10:00:00")
+
     def test_initial_revision_rejects_predecessor(self):
         with self.assertRaisesRegex(ValueError, "cannot have a predecessor"):
             revision(previous_revision_id="REV-000")

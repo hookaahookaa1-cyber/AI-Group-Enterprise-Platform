@@ -16,7 +16,7 @@ from .models import (
     ResearchStatus,ResearchEvidenceStatus,ResearchFindingStatus,ResearchTrustTier,
     ResearchReadOutcome,ResearchReadPage,ResearchEvidenceObjectReadReceipt,
 )
-from .repository import ResearchRepository,ResearchRecordNotFound,ResearchRecordConflict
+from .repository import ResearchRepository,ResearchRecordNotFound
 from .retrieval_policy import (
     SourceRetrievalAuthorizationGrant,
     SourcePolicyVerificationReceipt,

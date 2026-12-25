@@ -20230,3 +20230,14 @@
 - `e4e8641e31e7` test(tia): assert PostgreSQL calculation state projection
 
 <!-- activity-event:push:e4e8641e31e72047b9f5d28cb5bdc0782efab512 -->
+
+## 2026-12-25T05:01:24.027Z — PR #2099 synchronize: feat(tia): separate operational readiness from calculation state
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: e4e8641e31e72047b9f5d28cb5bdc0782efab512
+- Base: main
+- Merged: false
+- Merge commit: 4ca76fca2dc295536c447d0254b61b5c382b5162
+
+<!-- activity-event:pull_request:synchronize:6041732689:e4e8641e31e72047b9f5d28cb5bdc0782efab512 -->

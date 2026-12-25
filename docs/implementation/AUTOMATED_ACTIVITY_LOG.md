@@ -24922,3 +24922,14 @@
 - `59bf324ab512` test(tia): add D03 evidence/project TOCTOU and report scope adversarial coverage
 
 <!-- activity-event:push:59bf324ab512f44d11076b186b4ad1444d65a7dd -->
+
+## 2026-12-25T13:35:24.482Z — PR #2125 opened: test(tia): prove D03 evidence and project TOCTOU fail-closed behavior
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 59bf324ab512f44d11076b186b4ad1444d65a7dd
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6048432363:59bf324ab512f44d11076b186b4ad1444d65a7dd -->

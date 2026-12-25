@@ -176,3 +176,14 @@
 - `b495ff619301` fix(tia): require timezone-aware offer revision timestamps
 
 <!-- activity-event:push:b495ff6193018844352b1e59399515c74e78f19a -->
+
+## 2026-12-25T20:48:51.937Z — PR #2156 opened: feat(tia): add immutable supplier offer revision domain
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: b25bcf1995f2da245be4dc916a291615a736f3a5
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6053615690:b25bcf1995f2da245be4dc916a291615a736f3a5 -->

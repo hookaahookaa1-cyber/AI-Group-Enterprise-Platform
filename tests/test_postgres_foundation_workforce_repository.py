@@ -1786,6 +1786,7 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
             "tia.rfq.create",
             "tia.rfq.submit",
             "tia.offer.receive",
+            "tia.offer.read",
             "tia.analysis.run",
             "tia.risk.review",
             "tia.report.generate",

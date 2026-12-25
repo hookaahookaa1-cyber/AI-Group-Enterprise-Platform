@@ -24982,3 +24982,14 @@
 - `a1400b82657e` test(tia): prove D03 evidence and project TOCTOU fail-closed behavior (#2125)
 
 <!-- activity-event:push:a1400b82657e4802483ff50cc130d32c3ed46381 -->
+
+## 2026-12-25T13:38:42.924Z — PR #2125 closed: test(tia): prove D03 evidence and project TOCTOU fail-closed behavior
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 962d3104d37acef521ceb99fb4ce1cbad886a3c4
+- Base: main
+- Merged: true
+- Merge commit: a1400b82657e4802483ff50cc130d32c3ed46381
+
+<!-- activity-event:pull_request:closed:6048432363:962d3104d37acef521ceb99fb4ce1cbad886a3c4 -->

@@ -16,6 +16,7 @@ on:
       - "src/tia/commercial_context/**"
       - "src/tia/capabilities/**"
       - "src/tia/matching/**"
+      - "src/tia/offers/**"
       - "src/tia/intake/**"
       - "src/tia/provenance/**"
       - "src/tia/analysis/**"
@@ -30,6 +31,10 @@ on:
       - "tests/test_tia_commercial_context.py"
       - "tests/test_tia_capabilities.py"
       - "tests/test_tia_matching.py"
+      - "tests/test_tia_offer_revisions.py"
+      - "tests/test_tia_offer_intake.py"
+      - "tests/test_tia_offer_conformance.py"
+      - "tests/test_tia_offer_fact_evidence_conformance.py"
       - "tests/test_tia_intake.py"
       - "tests/test_tia_intake_review.py"
       - "tests/test_tia_intake_commercial_review.py"
@@ -113,6 +118,10 @@ jobs:
             tests/test_tia_products.py \
             tests/test_tia_capabilities.py \
             tests/test_tia_matching.py \
+            tests/test_tia_offer_revisions.py \
+            tests/test_tia_offer_intake.py \
+            tests/test_tia_offer_conformance.py \
+            tests/test_tia_offer_fact_evidence_conformance.py \
             tests/test_tia_intake.py \
             tests/test_tia_intake_review.py \
             tests/test_tia_intake_commercial_review.py \

@@ -20942,3 +20942,14 @@
 - `a279da56ef48` test(tia): include offer evidence links in PostgreSQL composition contract
 
 <!-- activity-event:push:a279da56ef4813614757ab9eef7d53f80a1dbb4c -->
+
+## 2026-12-25T05:24:54.333Z — PR #2103 synchronize: feat(tia): persist and authorize offer fact evidence provenance
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: a279da56ef4813614757ab9eef7d53f80a1dbb4c
+- Base: main
+- Merged: false
+- Merge commit: 1be88e046b5a1785a36114cc5f952c53e2e921e8
+
+<!-- activity-event:pull_request:synchronize:6042046534:a279da56ef4813614757ab9eef7d53f80a1dbb4c -->

@@ -107,7 +107,7 @@ def _trusted_request():
     return context, AuthenticatedRequest(context, "corr-123")
 
 
-def _host(*, guard=None, foundation=None, scope_reader=None, provider=None, permission="tia.intake.task.enqueue"):
+def _host(*, guard=None, foundation=None, scope_reader=None, provider=None, permission="tia.intake.task.enqueue", runtime=None):
     context, request = _trusted_request()
     provider = provider or _RequestProvider(request)
     guard = guard or _RequestGuard(context)
@@ -127,6 +127,7 @@ def _host(*, guard=None, foundation=None, scope_reader=None, provider=None, perm
         d03_reader=_NoDetailReads(),
         task_factory=_NoDetailReads(),
         task_composition=composition,
+        runtime=runtime or type("RuntimeBinding", (), {"task_provenance_composition": composition})(),
         clock=lambda: __import__("datetime").datetime.fromisoformat(
             "2026-12-23T20:01:00+00:00"
         ),
@@ -352,3 +353,14 @@ def test_positive_host_journey_enqueues_exact_signal_and_d03_provenance_atomical
         "task_built",
         "atomic_enqueue",
     ]
+
+
+def test_host_rejects_runtime_with_a_different_d03_provenance_composition():
+    composition = object.__new__(PostgreSQLD03TaskProvenanceComposition)
+    object.__setattr__(composition, "task_store", SimpleNamespace(connection=None))
+    other = object.__new__(PostgreSQLD03TaskProvenanceComposition)
+    object.__setattr__(other, "task_store", SimpleNamespace(connection=None))
+    runtime = type("RuntimeBinding", (), {"task_provenance_composition": other})()
+
+    with pytest.raises(ValueError, match="share the exact D03 provenance composition"):
+        _host(runtime=runtime)

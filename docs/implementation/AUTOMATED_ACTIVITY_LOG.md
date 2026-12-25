@@ -21265,3 +21265,11 @@
 - `a949ea1877e4` feat(tia): add SQLite analysis input evidence link adapter
 
 <!-- activity-event:push:a949ea1877e47dadccbb4559e7c1e24f3706d6ec -->
+
+## 2026-12-25T05:30:18.347Z — Push to refs/heads/tia/analysis-input-evidence-binding: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `723541e03394` feat(tia): export analysis input evidence mapping types
+
+<!-- activity-event:push:723541e03394a32f5db438c6ad3d703fbb43646b -->

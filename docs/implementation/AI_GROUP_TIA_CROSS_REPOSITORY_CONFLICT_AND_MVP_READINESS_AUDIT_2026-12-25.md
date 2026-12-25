@@ -200,6 +200,6 @@ It is **not** a claim that every source file, every test, every architecture AD-
 - `docs/architecture/AD-037_UNIFIED_ENTERPRISE_COLLABORATION_COMMUNICATION_DIGITAL_WORKPLACE.md` and the AD-058 scope in the architecture/department traceability records — internal vs external interaction boundary.
 - `src/tia/offers/models.py`, `src/tia/offers/postgres_repository.py`, `src/tia/outreach/models.py`, `src/tia/outreach/lifecycle.py` — current offer/RFQ state and persistence.
 - `src/group_operating_systems/tasks/`, `src/ai_group_platform/inbox.py`, `src/ai_group_platform/internal_notifications.py`, `src/group_operating_systems/mobile/telegram_gateway.py` — shared task/handoff and internal/Telegram interaction components.
-- Issues #510, #521, #417, #455, #1053, #1358 and #1529; PRs #1481, #1793, #2153 and #2154.
+- Issues #510, #521, #417, #455, #1053, #1358 and #1529; PRs #1481, #1793 (closed as superseded), #1825 (closed as superseded), #2153, #2154, #2155 and #2156.
 
 **Final disposition:** reconcile the stale authority/status records before expanding persistence or production-facing behavior. Do not restart architecture design, rebuild already implemented D03/TIA links, create duplicate Group engines, or bypass any accepted gate.

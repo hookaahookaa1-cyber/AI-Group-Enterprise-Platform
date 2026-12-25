@@ -313,7 +313,7 @@ class ResearchIntelligenceAcceptanceTests(unittest.TestCase):
         with self.assertRaises(ResearchRecordConflict):
             self.repo.save(
                 "model_processing_attestation",
-                replace(attestation, attested_by_employee_id="EMP-OTHER", version=2),
+                replace(attestation, attested_by_employee_id="EMP-OTHER"),
                 expected_version=1,
             )
 

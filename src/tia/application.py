@@ -1478,21 +1478,27 @@ class TIAApplication:
             raise RuntimeError(
                 "SOURCE_STATED commercial inputs require exact persisted evidence mapping repositories"
             )
-        if self.offer_fact_evidence_links is not None or self.analysis_input_evidence_links is not None:
-            shared_repositories = [
-                self.commercial_analysis.offers,
-                self.commercial_analysis.analyses,
-                self.evidence,
-            ]
-            if self.offer_fact_evidence_links is not None:
-                shared_repositories.append(self.offer_fact_evidence_links)
-            if self.analysis_input_evidence_links is not None:
-                shared_repositories.append(self.analysis_input_evidence_links)
-            self._require_shared_uow(*shared_repositories)
+        bound_input_provenance = self._bind_source_stated_analysis_mapping_refs(
+            scenarios, input_provenance,
+        )
+        binding_pairs, bound_input_provenance, request_snapshots = self._prepare_d03_receipt_bindings(
+            context, scenarios, bound_input_provenance,
+        )
+        shared_repositories = [
+            self.commercial_analysis.offers,
+            self.commercial_analysis.analyses,
+            self.evidence,
+        ]
+        if self.offer_fact_evidence_links is not None:
+            shared_repositories.append(self.offer_fact_evidence_links)
+        if self.analysis_input_evidence_links is not None:
+            shared_repositories.append(self.analysis_input_evidence_links)
+        if binding_pairs:
+            shared_repositories.append(self.d03_receipt_bindings)
+        self._require_shared_uow(*shared_repositories)
         with self.foundation.repository.transaction():
-            bound_input_provenance = self._bind_source_stated_analysis_mapping_refs(
-                scenarios, input_provenance,
-            )
+            self._assert_d03_binding_request_snapshots(request_snapshots, binding_pairs)
+            self._persist_d03_receipt_bindings(binding_pairs)
             record = self.commercial_analysis.analyze(
                 scenarios, analyst_id=actor, analyzed_at=analyzed_at,
                 input_provenance=bound_input_provenance,
@@ -1546,6 +1552,12 @@ class TIAApplication:
             raise RuntimeError(
                 "SOURCE_STATED commercial inputs require exact persisted evidence mapping repositories"
             )
+        bound_input_provenance = self._bind_source_stated_analysis_mapping_refs(
+            scenarios, input_provenance,
+        )
+        binding_pairs, bound_input_provenance, request_snapshots = self._prepare_d03_receipt_bindings(
+            context, scenarios, bound_input_provenance,
+        )
         shared_repositories = [
             self.trade_requests,
             self.commercial_analysis.offers,
@@ -1556,6 +1568,8 @@ class TIAApplication:
             shared_repositories.append(self.offer_fact_evidence_links)
         if self.analysis_input_evidence_links is not None:
             shared_repositories.extend((self.analysis_input_evidence_links, self.evidence))
+        if binding_pairs:
+            shared_repositories.append(self.d03_receipt_bindings)
         self._require_shared_uow(*shared_repositories)
         by_key = {item.key: item for item in operational_inputs}
         existing_reference = by_key.get("landed_cost_analysis_ref")
@@ -1567,9 +1581,8 @@ class TIAApplication:
                 raise ValueError("Commercial scenarios must match the exact stored request scope")
             if OperationalModule.LANDED_COST not in request.selected_operational_modules:
                 raise ValueError("Atomic commercial calculation requires LANDED_COST to be selected on the request")
-            bound_input_provenance = self._bind_source_stated_analysis_mapping_refs(
-                scenarios, input_provenance,
-            )
+            self._assert_d03_binding_request_snapshots(request_snapshots, binding_pairs)
+            self._persist_d03_receipt_bindings(binding_pairs)
             analysis = self.commercial_analysis.analyze(
                 scenarios, analyst_id=actor, analyzed_at=analyzed_at,
                 input_provenance=bound_input_provenance,

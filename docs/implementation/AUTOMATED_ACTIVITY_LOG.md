@@ -20507,3 +20507,11 @@
 - `6c338d9b9c40` fix(tia): include all cost components in freshness checks
 
 <!-- activity-event:push:6c338d9b9c405999da4b52e1b2f2d76853f9bd2f -->
+
+## 2026-12-25T05:09:44.352Z — Push to refs/heads/tia/calculation-freshness-validity: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `326841db60f6` test(tia): include source evidence in fresh offer fixtures
+
+<!-- activity-event:push:326841db60f677a28100b1c4c0b2f472f930f90f -->

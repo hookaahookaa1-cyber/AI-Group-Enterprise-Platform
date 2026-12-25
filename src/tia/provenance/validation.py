@@ -301,6 +301,7 @@ def validate_analysis_input_evidence_bindings(
         ):
             raise ProvenanceReferenceError("SOURCE_STATED provenance Offer version differs from the analysis snapshot")
 
+        resolved_mapping_refs = []
         for evidence_id in provenance.source_evidence_ids:
             evidence_item = evidence_by_id.get(evidence_id)
             if evidence_item is None or evidence_item.scope != provenance.scope:
@@ -344,6 +345,11 @@ def validate_analysis_input_evidence_bindings(
                         f"SOURCE_STATED input {provenance.input_key} requires one exact reviewed calculation-input mapping per evidence ID"
                     )
                 validate_analysis_input_evidence_link(matches[0], offer, evidence_item)
+            resolved_mapping_refs.append(matches[0].link_id)
+        if tuple(resolved_mapping_refs) != provenance.source_mapping_refs:
+            raise ProvenanceReferenceError(
+                "SOURCE_STATED provenance must persist the exact reviewed evidence mapping identities"
+            )
 
 
 def validate_discovery_identity_link(

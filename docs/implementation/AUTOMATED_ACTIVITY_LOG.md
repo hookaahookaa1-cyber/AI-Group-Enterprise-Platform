@@ -20972,3 +20972,14 @@
 - `aa456b1a1dbf` fix(tia): version RLS enablement for new provenance table
 
 <!-- activity-event:push:aa456b1a1dbfdba189a2e7b38a8ae2f46e4d618e -->
+
+## 2026-12-25T05:25:25.994Z — Workflow completed: Final Enterprise Batch Acceptance Tests — cancelled
+
+- Actor: hookaahookaa1-cyber
+- Event: workflow_run
+- Run: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/51731602759
+- Head SHA: a279da56ef4813614757ab9eef7d53f80a1dbb4c
+- Branch: tia/persisted-offer-evidence-provenance
+- Event: pull_request
+
+<!-- activity-event:workflow_run:51731602759:1:cancelled -->

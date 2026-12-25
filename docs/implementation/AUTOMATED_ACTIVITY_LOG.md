@@ -21561,3 +21561,11 @@
 - `1899d5ab07fe` fix(tia): enforce one immutable evidence mapping per input source
 
 <!-- activity-event:push:1899d5ab07fe07960d4508b4b3ef09d310492424 -->
+
+## 2026-12-25T05:37:53.814Z — Push to refs/heads/tia/analysis-input-evidence-binding: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f1ce71bb987d` fix(tia): normalize composite mapping conflict handling
+
+<!-- activity-event:push:f1ce71bb987d95b82b592e1d071c24996f2bfd26 -->

@@ -21297,3 +21297,11 @@
 - `1c6601663bad` feat(tia): export analysis input evidence validation
 
 <!-- activity-event:push:1c6601663badb08a5bfd4a094ccb04bbae6c46a6 -->
+
+## 2026-12-25T05:31:09.269Z — Push to refs/heads/tia/analysis-input-evidence-binding: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `14c7c6094b6b` feat(tia): gate source-stated calculations on exact evidence mappings
+
+<!-- activity-event:push:14c7c6094b6b12804d5f16f40929dff5bdbef278 -->

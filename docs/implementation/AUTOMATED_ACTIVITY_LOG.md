@@ -27213,3 +27213,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:6053125889:91b9eb92f6a480cc00fbe326ddf46c26c7dd842e -->
+
+## 2026-12-25T20:05:47.039Z — Push to refs/heads/docs/tia-operative-trade-lifecycle-matrix-2026-12-25: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `91b9eb92f6a4` docs(tia): add operative trade lifecycle capability matrix
+
+<!-- activity-event:push:91b9eb92f6a480cc00fbe326ddf46c26c7dd842e -->

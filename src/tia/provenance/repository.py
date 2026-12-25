@@ -28,3 +28,19 @@ class OfferFactEvidenceLinkRepository(Protocol):
         self, offer_id: str, *, business_id: str, offer_version: int,
         limit: int = 500,
     ) -> tuple[OfferFactEvidenceLink, ...]: ...
+
+
+class AnalysisInputEvidenceLinkAlreadyExists(OfferFactEvidenceLinkRepositoryError):
+    """An analysis-input evidence link identifier already exists."""
+
+
+@runtime_checkable
+class AnalysisInputEvidenceLinkRepository(Protocol):
+    """Caller-transaction-owned append-only calculation-input evidence mappings."""
+
+    def add(self, item) -> object: ...
+
+    def list_for_offer(
+        self, offer_id: str, *, business_id: str, offer_version: int,
+        limit: int = 1000,
+    ) -> tuple: ...

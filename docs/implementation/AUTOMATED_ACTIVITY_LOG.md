@@ -19815,3 +19815,11 @@
 - `be0c2cd3ab70` fix(tia): validate typed profitability calculation outputs
 
 <!-- activity-event:push:be0c2cd3ab709b027d1c70475ee7bafa250a4433 -->
+
+## 2026-12-25T04:48:26.447Z — Push to refs/heads/tia/versioned-module-local-calculation-engine: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `44f19e4a0a4e` fix(tia): include FX provenance and enforce calculation scope
+
+<!-- activity-event:push:44f19e4a0a4ebdfcf517a827b7db947c2a3bb970 -->

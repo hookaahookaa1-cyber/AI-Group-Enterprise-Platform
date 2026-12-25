@@ -542,3 +542,11 @@
 - `d8bdb4fd1e21` docs(plan): advance execution baseline after offer revision merge
 
 <!-- activity-event:push:d8bdb4fd1e21c561794a35195291adfe66395a4a -->
+
+## 2026-12-25T20:55:01.660Z — Push to refs/heads/docs/tia-post-offer-revision-handover-2026-12-25: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a070d2a8a4b6` docs(readme): record merged offer revision domain
+
+<!-- activity-event:push:a070d2a8a4b6d5ccd77391cb827928f9bc294f2a -->

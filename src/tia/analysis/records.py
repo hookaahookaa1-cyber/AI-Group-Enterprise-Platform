@@ -77,7 +77,7 @@ class CommercialAnalysisRecord:
             for evidence_id in snapshot.offer_source_evidence_ids
         ):
             raise ValueError("Offer source evidence references must be non-empty strings")
-        if self.result_contract_version >= 1:
+        if self.result_contract_version >= 2:
             for snapshot in self.scenario_snapshots:
                 if (
                     not isinstance(snapshot.offer_source_reference, str)

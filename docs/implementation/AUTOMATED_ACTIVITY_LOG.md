@@ -21433,3 +21433,11 @@
 - `1b24c4ba6fb6` fix(tia): limit analysis Offer mappings to snapshot-backed fields
 
 <!-- activity-event:push:1b24c4ba6fb6ea7b020f5a8a93dbd951da9cf457 -->
+
+## 2026-12-25T05:34:12.452Z — Push to refs/heads/tia/analysis-input-evidence-binding: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `c9d0dc4b3bb1` fix(tia): require units and currencies on typed input evidence mappings
+
+<!-- activity-event:push:c9d0dc4b3bb1383f6609a023db3dd3fd5d650da9 -->

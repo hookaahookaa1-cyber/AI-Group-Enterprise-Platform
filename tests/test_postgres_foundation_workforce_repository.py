@@ -2590,6 +2590,8 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
         self.assertIn("freshness: unknown", calculation_section.body)
         self.assertIn("Calculation freshness unknown for:", calculation_section.body)
         self.assertIn("Result contract v2", calculation_section.body)
+        self.assertIn("AIEL-TIA-PG-FREIGHT-001", calculation_section.body)
+        self.assertIn("Mapping review records field-to-evidence association only", calculation_section.body)
         self.assertIn("Landed Cost calculator tia.landed_cost@1.0.0", calculation_section.body)
         self.assertIn("Profitability calculator tia.profitability@1.0.0", calculation_section.body)
         assert_connection_idle("after report read-back")

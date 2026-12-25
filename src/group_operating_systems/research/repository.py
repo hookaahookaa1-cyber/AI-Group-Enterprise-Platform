@@ -145,6 +145,8 @@ class SQLiteResearchRepository:
         return self._deserialize(record_type,row[0])
 
     def save(self,record_type,record,*,expected_version):
+        if record_type == "model_processing_attestation":
+            raise ResearchRecordConflict("Model-processing transfer attestations are append-only")
         key=getattr(record,self._KEYS[record_type]); prior=self.get(record_type,key)
         immutable=self._IMMUTABLE[record_type]
         if record_type=="project":

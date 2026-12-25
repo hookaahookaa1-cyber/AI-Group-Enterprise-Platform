@@ -1295,3 +1295,11 @@
 - `b7e92d1db42f` docs(tia): update handover with RFQ lineage crosswalk
 
 <!-- activity-event:push:b7e92d1db42fa313c74f1af3e010305a56fee8cd -->
+
+## 2026-12-25T22:13:09.328Z — Push to refs/heads/docs/tia-rfq-lineage-contract-crosswalk-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `dcf1d507ee7f` docs(tia): add RFQ lineage current-main compatibility crosswalk
+
+<!-- activity-event:push:dcf1d507ee7f5c9187866f11785c54ffc02a4276 -->

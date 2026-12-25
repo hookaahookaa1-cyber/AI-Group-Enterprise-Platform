@@ -92,6 +92,7 @@ from tia.provenance.models import (
 )
 from tia.provenance.validation import ProvenanceReferenceError
 from tia.provenance.d03_receipt_binding import build_tia_evidence_d03_receipt_binding
+from tia.provenance.d03_receipt_binding_service import TIAEvidenceD03ReceiptBindingReadError
 from tia.agents.task_payload_provenance import (
     D03EvidenceIntegrityReceipt,
     UNPAID_EXTERNAL_MODEL_DESTINATION,
@@ -1923,10 +1924,15 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
 
             def __init__(inner_self):
                 inner_self.objects = {}
+                inner_self.on_read = None
 
             def read_evidence_object(inner_self, document_ref, *, scope):
                 if scope != d03_expected_scope or document_ref not in inner_self.objects:
                     raise ValueError("exact synthetic D03 document and Business scope required")
+                callback = inner_self.on_read
+                inner_self.on_read = None
+                if callback is not None:
+                    callback()
                 return inner_self.objects[document_ref]
 
         class D03ModelProcessingSourceAuthorizer:
@@ -1938,7 +1944,7 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
                     candidate_context is not context
                     or scope != d03_expected_scope
                     or source_id != "SRC-POSTGRES-TEST"
-                    or source_version not in {3, 4}
+                    or source_version not in {3, 4, 5}
                     or not evidence_ids
                     or destination_class != UNPAID_EXTERNAL_MODEL_DESTINATION
                 ):
@@ -2964,6 +2970,135 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
             {item.analysis_id for item in analysis_history},
         )
         assert_connection_idle("after immutable historical report read-back")
+
+        # TOCTOU: change the approved D03 source version only after the exact
+        # byte object has been read, but before the TIA reader re-reads D03's
+        # authoritative source snapshot. The receipt must not be persisted.
+        def advance_source_during_byte_read():
+            source_before_race = d03_repository.get("source", "SRC-POSTGRES-TEST")
+            d03_repository.save(
+                "source",
+                replace(source_before_race, version=source_before_race.version + 1),
+                expected_version=source_before_race.version,
+            )
+
+        d03_document_storage.on_read = advance_source_during_byte_read
+        with self.assertRaisesRegex(
+            TIAEvidenceD03ReceiptBindingReadError,
+            "D03 approved source version changed during receipt verification",
+        ):
+            tia.analyze_offers_and_assess_as(
+                context,
+                scenarios=(second_scenario,),
+                analyzed_at=NOW,
+                operational_inputs=second_inputs,
+                assessed_at=NOW,
+                input_provenance=revised_analysis.input_provenance,
+            )
+        current_source_after_race = d03_repository.get("source", "SRC-POSTGRES-TEST")
+        self.assertEqual(5, current_source_after_race.version)
+        self.assertIsNone(d03_document_storage.on_read)
+        with self.repository.transaction():
+            bindings_after_race = composition.repositories["d03_receipt_bindings"].list_for_tia_evidence(
+                freight_evidence.evidence_id, business_id=scope.business_id,
+            )
+            analyses_after_race = composition.repositories["commercial_analyses"].list_for_request(
+                request.request_id, business_id=scope.business_id,
+            )
+            prior_report_after_race = composition.repositories["reports"].get_for_business(
+                prior_report.report_id, business_id=scope.business_id,
+            )
+            revised_report_after_race = composition.repositories["reports"].get_for_business(
+                revised_report.report_id, business_id=scope.business_id,
+            )
+        self.assertEqual(
+            {binding_id, revised_binding_id},
+            {item.binding_id for item in bindings_after_race},
+        )
+        self.assertEqual(
+            {first_analysis_id, prior_analysis.analysis_id, revised_analysis.analysis_id},
+            {item.analysis_id for item in analyses_after_race},
+        )
+        self.assertEqual(prior_report_snapshot, prior_report_after_race)
+        self.assertEqual(revised_report, revised_report_after_race)
+        assert_connection_idle("after D03 source-version TOCTOU rejection")
+
+        # Once the current source snapshot is stable, the same authenticated
+        # operation succeeds with a new v5 binding and preserves v3/v4 history.
+        recovered_combined = tia.analyze_offers_and_assess_as(
+            context,
+            scenarios=(second_scenario,),
+            analyzed_at=NOW,
+            operational_inputs=second_inputs,
+            assessed_at=NOW,
+            input_provenance=revised_analysis.input_provenance,
+        )
+        recovered_analysis = recovered_combined.analysis
+        recovered_assessment = recovered_combined.assessment
+        recovered_freight_provenance = next(
+            item for item in recovered_analysis.input_provenance
+            if item.input_key == "freight"
+        )
+        recovered_binding_id = recovered_freight_provenance.d03_receipt_binding_refs[0]
+        self.assertNotIn(recovered_binding_id, {binding_id, revised_binding_id})
+        self.assertEqual(
+            (OperationalModule.LANDED_COST, OperationalModule.PROFITABILITY),
+            recovered_assessment.changed_modules,
+        )
+        self.assertIsNone(recovered_analysis.landed_cost_reused_from_analysis_id)
+        self.assertIsNone(recovered_analysis.profitability_reused_from_analysis_id)
+        with self.repository.transaction():
+            final_binding_history = composition.repositories["d03_receipt_bindings"].list_for_tia_evidence(
+                freight_evidence.evidence_id, business_id=scope.business_id,
+            )
+            final_analysis_history = composition.repositories["commercial_analyses"].list_for_request(
+                request.request_id, business_id=scope.business_id,
+            )
+        self.assertEqual(
+            {binding_id, revised_binding_id, recovered_binding_id},
+            {item.binding_id for item in final_binding_history},
+        )
+        recovered_binding = next(
+            item for item in final_binding_history
+            if item.binding_id == recovered_binding_id
+        )
+        self.assertEqual(5, recovered_binding.d03_source_record_version)
+        self.assertIn(":v5", recovered_binding.policy_verification_ref)
+        self.assertIn(":source-version:5", recovered_binding.transfer_authorization_ref)
+        self.assertEqual(
+            {
+                first_analysis_id,
+                prior_analysis.analysis_id,
+                revised_analysis.analysis_id,
+                recovered_analysis.analysis_id,
+            },
+            {item.analysis_id for item in final_analysis_history},
+        )
+        recovered_report = tia.generate_report_as(
+            context, request_id=request.request_id,
+            business_id="BUS-001", generated_at="2026-12-11T12:02:00+00:00",
+        )
+        recovered_report_section = next(
+            section for section in recovered_report.sections
+            if section.heading == "7C. Persisted Landed Cost & Profitability Outputs"
+        )
+        self.assertIn(recovered_binding_id, recovered_report_section.body)
+        self.assertIn("source SRC-POSTGRES-TEST record v5", recovered_report_section.body)
+        self.assertNotIn(revised_binding_id, recovered_report_section.body)
+        with self.repository.transaction():
+            persisted_recovered_report = composition.repositories["reports"].get_for_business(
+                recovered_report.report_id, business_id=scope.business_id,
+            )
+            final_prior_report = composition.repositories["reports"].get_for_business(
+                prior_report.report_id, business_id=scope.business_id,
+            )
+            final_revised_report = composition.repositories["reports"].get_for_business(
+                revised_report.report_id, business_id=scope.business_id,
+            )
+        self.assertEqual(recovered_report, persisted_recovered_report)
+        self.assertEqual(prior_report_snapshot, final_prior_report)
+        self.assertEqual(revised_report, final_revised_report)
+        assert_connection_idle("after recovered receipt and immutable report history")
 
         self.assertTrue({
             "research.read",

@@ -3,6 +3,7 @@
 import sqlite3
 import time
 import unittest
+from datetime import datetime, timezone
 from decimal import Decimal
 
 from group_foundation.application import FoundationApplication
@@ -31,10 +32,103 @@ from tia.provenance.sqlite_repository import (
     SQLiteAnalysisInputEvidenceLinkRepository,
     SQLiteOfferFactEvidenceLinkRepository,
 )
+from tia.provenance.sqlite_d03_receipt_binding_repository import (
+    SQLiteTIAEvidenceD03ReceiptBindingRepository,
+)
+from tia.agents.task_payload_provenance import (
+    D03EvidenceIntegrityReceipt,
+    UNPAID_EXTERNAL_MODEL_DESTINATION,
+)
+from tia.provenance.d03_receipt_binding import build_tia_evidence_d03_receipt_binding
+from tia.research_integration.contracts import (
+    D03EvidenceStatus, ResearchEvidenceReference, ResearchProjectReference,
+    ResearchSourceMetadata,
+)
+from tia.research_integration.link_models import ResearchProjectLink
+from tia.research_integration.link_repository import SQLiteResearchProjectLinkRepository
 from tia.outreach import SQLiteRFQRepository
 from tia.requests import BuyerMode, ProductRequirements, SQLiteTradeRequestRepository, TradeRequest
 from tia.verification import CounterpartyVerificationService, SQLiteVerificationRepository
 from tia.website_intelligence import WebsiteInspectionService
+
+
+
+class FakeD03ReceiptBindingReader:
+    def __init__(self, project_links):
+        self.project_links = project_links
+
+    def prepare(self, context, *, request, tia_evidence, correlation_id):
+        link = self.project_links.get_for_request(
+            request_id=request.request_id,
+            request_version=request.version,
+            scope=request.scope,
+        )
+        if link is None:
+            return ()
+        bindings = []
+        for item in tia_evidence:
+            d03 = ResearchEvidenceReference(
+                evidence_id=f"D03-{item.evidence_id}",
+                project_id=link.project_id,
+                source_id="D03-SOURCE-001",
+                version=3,
+                status=D03EvidenceStatus.VERIFIED,
+                scope=request.scope,
+                source_url=item.source_url,
+                document_ref=f"foundation-evidence://{request.scope.business_id}/object-1",
+                content_hash="a" * 64,
+                source_version="registry-revision-12",
+                publisher="Official Registry",
+                title="Company registration record",
+                published_at="2026-11-20T00:00:00Z",
+                retrieved_at="2026-11-21T00:00:00Z",
+            )
+            project = ResearchProjectReference(
+                project_id=link.project_id,
+                project_version=link.project_version,
+                status="active",
+                scope=request.scope,
+            )
+            source = ResearchSourceMetadata(
+                source_id="D03-SOURCE-001",
+                source_version=7,
+                status="approved",
+                scope=request.scope,
+                trust_tier="official",
+                permitted_use="internal_research",
+                coverage={},
+                metadata_version="source-metadata-v1",
+            )
+            receipt = D03EvidenceIntegrityReceipt(
+                evidence_id=d03.evidence_id,
+                evidence_version=d03.version,
+                project_id=d03.project_id,
+                source_id=d03.source_id,
+                source_version=7,
+                document_ref=d03.document_ref,
+                content_hash=d03.content_hash,
+                size_bytes=812,
+                scope=request.scope,
+                storage_verifier_id="foundation-filesystem-reader-v1",
+                verification_ref=f"verification:{d03.evidence_id}:3",
+                policy_verification_ref="policy:approved-source-7",
+                transfer_authorization_ref="transfer:owner-approved",
+                purpose="model_processing",
+                destination_class=UNPAID_EXTERNAL_MODEL_DESTINATION,
+                verified_at=datetime(2026, 11, 27, 12, 25, tzinfo=timezone.utc),
+            )
+            bindings.append(build_tia_evidence_d03_receipt_binding(
+                f"TIA-D03-BIND-{item.evidence_id}",
+                item,
+                d03,
+                project,
+                source,
+                receipt,
+                request_id=request.request_id,
+                request_version=request.version,
+                project_link=link,
+            ))
+        return tuple(bindings)
 
 
 class StubVerifier:
@@ -100,6 +194,8 @@ class TIAAnalysisRiskApplicationTests(unittest.TestCase):
         self.offers = SQLiteOfferRepository(self.connection)
         self.offer_fact_evidence_links = SQLiteOfferFactEvidenceLinkRepository(self.connection)
         self.analysis_input_evidence_links = SQLiteAnalysisInputEvidenceLinkRepository(self.connection)
+        self.research_project_links = SQLiteResearchProjectLinkRepository(self.connection)
+        self.d03_receipt_bindings = SQLiteTIAEvidenceD03ReceiptBindingRepository(self.connection)
         self.analyses = SQLiteCommercialAnalysisRepository(self.connection)
         self.risk_records = SQLiteRiskReviewRepository(self.connection)
         offer_intake = OfferIntakeService(
@@ -119,6 +215,9 @@ class TIAAnalysisRiskApplicationTests(unittest.TestCase):
             offers=self.offers,
             offer_fact_evidence_links=self.offer_fact_evidence_links,
             analysis_input_evidence_links=self.analysis_input_evidence_links,
+            research_project_links=self.research_project_links,
+            d03_receipt_bindings=self.d03_receipt_bindings,
+            d03_receipt_binding_reader=FakeD03ReceiptBindingReader(self.research_project_links),
             commercial_analysis=CommercialAnalysisService(
                 offers=self.offers, analyses=self.analyses,
             ),
@@ -276,6 +375,90 @@ class TIAAnalysisRiskApplicationTests(unittest.TestCase):
         )
         self.assertEqual(record.input_provenance[0].source_mapping_refs, ("AIEL-D03-STRIP-001",))
         self.assertEqual(record.input_provenance[0].d03_receipt_binding_refs, ())
+
+    def test_trusted_d03_receipt_is_persisted_and_bound_to_source_stated_analysis(self):
+        request, _, source, offer = self.create_offer()
+        self.research_project_links.create(ResearchProjectLink(
+            link_id="TIA-D03-LINK-APP-001",
+            request_id=request.request_id,
+            request_version=request.version,
+            project_id="D03-PROJECT-APP-001",
+            project_version=5,
+            scope=request.scope,
+            created_by="EMP-001",
+            created_at="2026-11-27T12:00:00Z",
+        ))
+        self.app.record_analysis_input_evidence_link_as(
+            self.context,
+            AnalysisInputEvidenceLink(
+                link_id="AIEL-D03-TRUSTED-001",
+                scope=offer.scope,
+                offer_id=offer.offer_id,
+                offer_version=offer.version,
+                input_key="freight",
+                input_kind=AnalysisInputKind.FREIGHT,
+                input_value_snapshot="100",
+                evidence_id=source.evidence_id,
+                source_locator=source.source_url,
+                extraction_method="owner-reviewed-source-field",
+                linked_by="UNTRUSTED-CALLER",
+                linked_at="2026-11-27T12:20:00Z",
+                unit="per_tonne",
+                currency="USD",
+                base_currency="USD",
+                state=FieldMappingState.MAPPING_REVIEWED,
+                mapping_reviewed_by="UNTRUSTED-CALLER",
+                mapping_reviewed_at="2026-11-27T12:21:00Z",
+            ),
+        )
+        provenance = AnalysisInputProvenance(
+            provenance_id="AIP-D03-TRUSTED-001",
+            scope=offer.scope,
+            analysis_id="PENDING_SERVER_ASSIGNMENT",
+            offer_id=offer.offer_id,
+            input_key="freight",
+            input_kind=AnalysisInputKind.FREIGHT,
+            value_state=AnalysisInputValueState.SOURCE_STATED,
+            value_text="100",
+            recorded_by="UNTRUSTED-CALLER",
+            recorded_at="2026-11-27T12:30:00Z",
+            unit="per_tonne",
+            currency="USD",
+            base_currency="USD",
+            source_reference=source.source_url,
+            source_evidence_ids=(source.evidence_id,),
+            source_observed_at="2026-11-27T12:10:00Z",
+            collected_at="2026-11-27T12:11:00Z",
+        )
+        scenario = LandedCostScenario(
+            offer=offer,
+            base_currency="USD",
+            offer_fx_rate_to_base=Decimal("1"),
+            required_component_keys=("freight", "insurance"),
+            cost_components=(
+                CostComponent("freight", Decimal("100"), "USD", Decimal("1")),
+                CostComponent("insurance", Decimal("20"), "USD", Decimal("1")),
+            ),
+            analyst_id="CALLER",
+            analyzed_at="CALLER",
+        )
+        record = self.app.analyze_offers_as(
+            self.context,
+            scenarios=(scenario,),
+            analyzed_at="2026-11-27T12:30:00Z",
+            input_provenance=(provenance,),
+        )
+        binding_refs = record.input_provenance[0].d03_receipt_binding_refs
+        self.assertEqual(binding_refs, ("TIA-D03-BIND-EV-ANL-APP-001",))
+        stored = self.d03_receipt_bindings.list_for_tia_evidence(
+            source.evidence_id, business_id=offer.scope.business_id,
+        )
+        self.assertEqual(tuple(item.binding_id for item in stored), binding_refs)
+        self.assertEqual(stored[0].tia_request_id, request.request_id)
+        self.assertEqual(stored[0].tia_request_version, request.version)
+        self.assertEqual(stored[0].tia_project_link_id, "TIA-D03-LINK-APP-001")
+        self.assertEqual(stored[0].d03_project_version, 5)
+        self.assertEqual(record.input_provenance[0].value_state, AnalysisInputValueState.SOURCE_STATED)
 
     def test_analysis_read_requires_distinct_permission_and_audits_exact_business_scope(self):
         _, _, _, offer = self.create_offer()

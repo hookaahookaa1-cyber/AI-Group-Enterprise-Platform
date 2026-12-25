@@ -111,6 +111,21 @@ def build_postgres_tia_composition(
             d03_research_application_service,
         )
 
+    d03_receipt_binding_reader = None
+    if d03_research_application_service is not None and research_project_links is not None:
+        from tia.agents.d03_evidence_readback import D03ResearchEvidenceReadBackAdapter
+        from tia.provenance.d03_receipt_binding_service import (
+            TIAEvidenceD03ReceiptBindingReadService,
+        )
+
+        d03_receipt_binding_reader = TIAEvidenceD03ReceiptBindingReadService(
+            research_read_port=research_read_port,
+            evidence_readback=D03ResearchEvidenceReadBackAdapter(
+                d03_research_application_service,
+            ),
+            project_links=research_project_links,
+        )
+
     if research_project_links is not None and getattr(
         research_project_links, "connection", None,
     ) is not connection:
@@ -215,6 +230,7 @@ def build_postgres_tia_composition(
         offer_fact_evidence_links=repositories["offer_fact_evidence_links"],
         analysis_input_evidence_links=repositories["analysis_input_evidence_links"],
         d03_receipt_bindings=repositories["d03_receipt_bindings"],
+        d03_receipt_binding_reader=d03_receipt_binding_reader,
         commercial_analysis=commercial_analysis,
         risk_reviews=risk_review_service,
         reporting=reporting_service,

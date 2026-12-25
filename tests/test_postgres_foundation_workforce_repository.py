@@ -5,6 +5,7 @@ import os
 import sqlite3
 import time
 import unittest
+from datetime import datetime, timezone
 from contextlib import nullcontext
 from types import SimpleNamespace
 from contextlib import contextmanager
@@ -85,6 +86,16 @@ from tia.provenance.models import (
     AnalysisInputEvidenceLink, FieldMappingState, OfferFactEvidenceLink, OfferFactKey,
 )
 from tia.provenance.validation import ProvenanceReferenceError
+from tia.provenance.d03_receipt_binding import build_tia_evidence_d03_receipt_binding
+from tia.agents.task_payload_provenance import (
+    D03EvidenceIntegrityReceipt,
+    UNPAID_EXTERNAL_MODEL_DESTINATION,
+)
+from tia.research_integration.contracts import (
+    D03EvidenceStatus, ResearchEvidenceReference, ResearchProjectReference,
+    ResearchSourceMetadata,
+)
+from tia.research_integration.link_models import ResearchProjectLink
 from tia.analysis.operational import OperationalInput
 from tia.companies import CounterpartyProfile, CounterpartyRole
 from tia.discovery import CandidateSeed
@@ -1993,6 +2004,82 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
         )
         tia = composition.tia_application
 
+        class FakeD03ReceiptBindingReader:
+            def prepare(inner_self, context, *, request, tia_evidence, correlation_id):
+                link = project_links.get_for_request(
+                    request_id=request.request_id,
+                    request_version=request.version,
+                    scope=request.scope,
+                )
+                if link is None:
+                    return ()
+                bindings = []
+                for item in tia_evidence:
+                    d03 = ResearchEvidenceReference(
+                        evidence_id=f"D03-{item.evidence_id}",
+                        project_id=link.project_id,
+                        source_id="D03-SOURCE-PG-001",
+                        version=3,
+                        status=D03EvidenceStatus.VERIFIED,
+                        scope=request.scope,
+                        source_url=item.source_url,
+                        document_ref=f"foundation-evidence://{request.scope.business_id}/pg-object-1",
+                        content_hash="a" * 64,
+                        source_version="carrier-quote-revision-1",
+                        publisher="Synthetic carrier",
+                        title="Carrier freight quote",
+                        published_at=NOW,
+                        retrieved_at=NOW,
+                    )
+                    project = ResearchProjectReference(
+                        project_id=link.project_id,
+                        project_version=link.project_version,
+                        status="active",
+                        scope=request.scope,
+                    )
+                    source = ResearchSourceMetadata(
+                        source_id="D03-SOURCE-PG-001",
+                        source_version=7,
+                        status="approved",
+                        scope=request.scope,
+                        trust_tier="official",
+                        permitted_use="internal_research",
+                        coverage={},
+                        metadata_version="d03-source-v1",
+                    )
+                    receipt = D03EvidenceIntegrityReceipt(
+                        evidence_id=d03.evidence_id,
+                        evidence_version=d03.version,
+                        project_id=d03.project_id,
+                        source_id=d03.source_id,
+                        source_version=7,
+                        document_ref=d03.document_ref,
+                        content_hash=d03.content_hash,
+                        size_bytes=812,
+                        scope=request.scope,
+                        storage_verifier_id="foundation-filesystem-reader-v1",
+                        verification_ref=f"verification:{d03.evidence_id}:3",
+                        policy_verification_ref="policy:d03-source-pg-7",
+                        transfer_authorization_ref="transfer:d03-source-pg-approved",
+                        purpose="model_processing",
+                        destination_class=UNPAID_EXTERNAL_MODEL_DESTINATION,
+                        verified_at=datetime(2026, 12, 11, 12, 0, tzinfo=timezone.utc),
+                    )
+                    bindings.append(build_tia_evidence_d03_receipt_binding(
+                        "TIA-D03-BIND-PG-001",
+                        item,
+                        d03,
+                        project,
+                        source,
+                        receipt,
+                        request_id=request.request_id,
+                        request_version=request.version,
+                        project_link=link,
+                    ))
+                return tuple(bindings)
+
+        tia.d03_receipt_binding_reader = FakeD03ReceiptBindingReader()
+
         def assert_connection_idle(label):
             self.assertEqual(
                 0, self.connection.info.transaction_status,
@@ -2308,6 +2395,21 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
             ),
         )
         assert_connection_idle("after freight input evidence mapping")
+        with self.repository.transaction():
+            binding_request_snapshot = composition.repositories["trade_requests"].get_for_business(
+                request.request_id, business_id=scope.business_id,
+            )
+            project_links.create(ResearchProjectLink(
+                link_id="TIA-D03-LINK-PG-001",
+                request_id=binding_request_snapshot.request_id,
+                request_version=binding_request_snapshot.version,
+                project_id="D03-PROJECT-PG-001",
+                project_version=5,
+                scope=scope,
+                created_by=EMPLOYEE,
+                created_at=NOW,
+            ))
+        assert_connection_idle("after exact immutable TIA-to-D03 project link")
         read_offer, read_fact_links, read_input_links = tia.list_offer_evidence_mappings_as(
             context, request_id=offer.request_id, business_id=scope.business_id,
             offer_id=offer.offer_id,
@@ -2425,6 +2527,21 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
             ("AIEL-TIA-PG-FREIGHT-001",),
             freight_analysis_provenance.source_mapping_refs,
         )
+        self.assertEqual(
+            ("TIA-D03-BIND-PG-001",),
+            freight_analysis_provenance.d03_receipt_binding_refs,
+        )
+        with self.repository.transaction():
+            persisted_d03_bindings = composition.repositories["d03_receipt_bindings"].list_for_tia_evidence(
+                freight_evidence.evidence_id, business_id=scope.business_id,
+            )
+        self.assertEqual(
+            ("TIA-D03-BIND-PG-001",),
+            tuple(item.binding_id for item in persisted_d03_bindings),
+        )
+        self.assertEqual(discovering.request_id, persisted_d03_bindings[0].tia_request_id)
+        self.assertEqual(binding_request_snapshot.version, persisted_d03_bindings[0].tia_request_version)
+        self.assertEqual("TIA-D03-LINK-PG-001", persisted_d03_bindings[0].tia_project_link_id)
         self.assertTrue(all(
             item.analysis_id == analysis.analysis_id
             for item in analysis.input_provenance
@@ -2600,6 +2717,7 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
         self.assertIn("Calculation freshness unknown for:", calculation_section.body)
         self.assertIn("Result contract v2", calculation_section.body)
         self.assertIn("AIEL-TIA-PG-FREIGHT-001", calculation_section.body)
+        self.assertIn("TIA-D03-BIND-PG-001", calculation_section.body)
         self.assertIn("Mapping review records field-to-evidence association only", calculation_section.body)
         self.assertIn("Landed Cost calculator tia.landed_cost@1.0.0", calculation_section.body)
         self.assertIn("Profitability calculator tia.profitability@1.0.0", calculation_section.body)

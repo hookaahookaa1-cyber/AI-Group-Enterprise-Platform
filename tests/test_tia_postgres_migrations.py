@@ -38,11 +38,19 @@ class TIABusinessPostgresMigrationTests(unittest.TestCase):
         first = apply_tia_business_postgres_migrations(self.connection)
         self.assertEqual(len(first), len(TIA_BUSINESS_POSTGRES_MIGRATION_PLAN))
         self.assertTrue(all(
-            item.current_version == (4 if component == "tia.business-security" else 1)
+            item.current_version == (
+                4 if component == "tia.business-security"
+                else 3 if component == "tia.d03-receipt-bindings"
+                else 1
+            )
             for (component, _), item in zip(TIA_BUSINESS_POSTGRES_MIGRATION_PLAN, first)
         ))
         self.assertTrue(all(
-            item.applied_versions == ((1, 2, 3, 4) if component == "tia.business-security" else (1,))
+            item.applied_versions == (
+                (1, 2, 3, 4) if component == "tia.business-security"
+                else (1, 2, 3) if component == "tia.d03-receipt-bindings"
+                else (1,)
+            )
             for (component, _), item in zip(TIA_BUSINESS_POSTGRES_MIGRATION_PLAN, first)
         ))
 
@@ -126,6 +134,7 @@ class TIABusinessPostgresMigrationTests(unittest.TestCase):
             "tia_intake_payload_field_mappings",
             "tia_offer_fact_evidence_links",
             "tia_analysis_input_evidence_links",
+            "tia_d03_receipt_bindings",
         )
 
         def insert_probe_row(connection, table, suffix):

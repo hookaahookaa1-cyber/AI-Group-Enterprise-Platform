@@ -73,6 +73,16 @@ class SQLiteResearchProjectLinkRepository:
             "TIA request version is already bound to a different D03 project version"
         )
 
+    def list_for_request(
+        self, *, request_id: str, scope: Scope,
+    ) -> tuple[ResearchProjectLink, ...]:
+        rows = self._connection.execute(
+            _SELECT + """ WHERE group_id=? AND company_id=? AND business_id=?
+                           AND request_id=? ORDER BY request_version DESC, created_at DESC, link_id""",
+            (scope.group_id, scope.company_id, scope.business_id, request_id),
+        ).fetchall()
+        return tuple(link_from_row(row) for row in rows)
+
     def get_for_request(
         self, *, request_id: str, request_version: int, scope: Scope,
     ) -> ResearchProjectLink | None:

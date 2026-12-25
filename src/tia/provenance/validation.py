@@ -290,6 +290,7 @@ def validate_analysis_input_evidence_bindings(
         raise TypeError("d03_receipt_bindings must be a tuple of typed TIAEvidenceD03ReceiptBinding values")
     if len({item.binding_id for item in d03_receipt_bindings}) != len(d03_receipt_bindings):
         raise ProvenanceReferenceError("duplicate D03 receipt binding identity supplied")
+    bindings_by_id = {item.binding_id: item for item in d03_receipt_bindings}
     offers_by_id = {item.offer_id: item for item in offers}
     if len(offers_by_id) != len(offers):
         raise ProvenanceReferenceError("duplicate Offer supplied for analysis evidence validation")
@@ -373,26 +374,35 @@ def validate_analysis_input_evidence_bindings(
             )
         if provenance.d03_receipt_binding_refs:
             resolved_binding_refs = []
+            for binding_ref in provenance.d03_receipt_binding_refs:
+                binding = bindings_by_id.get(binding_ref)
+                if binding is None:
+                    raise ProvenanceReferenceError(
+                        f"D03 receipt binding {binding_ref} is not present in the exact Business-scoped repository read"
+                    )
+                if binding.tia_evidence_id not in provenance.source_evidence_ids:
+                    raise ProvenanceReferenceError(
+                        f"D03 receipt binding {binding_ref} does not map to one of the exact source evidence IDs"
+                    )
+                evidence_item = evidence_by_id[binding.tia_evidence_id]
+                if (
+                    binding.scope != provenance.scope
+                    or binding.source_url != evidence_item.source_url
+                    or binding.d03_project_version is None
+                    or binding.d03_evidence_status.value == "rejected"
+                ):
+                    raise ProvenanceReferenceError(
+                        f"D03 receipt binding {binding_ref} does not match the exact TIA evidence and active D03 project snapshot"
+                    )
             for evidence_id in provenance.source_evidence_ids:
-                evidence_item = evidence_by_id[evidence_id]
-                matches = tuple(
-                    item for item in d03_receipt_bindings
+                resolved_binding_refs.extend(
+                    item.binding_id for item in d03_receipt_bindings
                     if item.binding_id in provenance.d03_receipt_binding_refs
                     and item.tia_evidence_id == evidence_id
                 )
-                if len(matches) != 1:
-                    raise ProvenanceReferenceError(
-                        f"SOURCE_STATED evidence {evidence_id} requires one exact persisted D03 receipt binding"
-                    )
-                binding = matches[0]
-                if binding.scope != provenance.scope or binding.source_url != evidence_item.source_url:
-                    raise ProvenanceReferenceError(
-                        f"D03 receipt binding for {evidence_id} does not match the exact TIA evidence scope and source URL"
-                    )
-                resolved_binding_refs.append(binding.binding_id)
             if tuple(resolved_binding_refs) != provenance.d03_receipt_binding_refs:
                 raise ProvenanceReferenceError(
-                    "SOURCE_STATED provenance must persist the exact ordered D03 receipt binding identities"
+                    "SOURCE_STATED provenance must preserve ordered exact D03 receipt binding identities"
                 )
 
 

@@ -72,6 +72,23 @@ class D03LinkConformanceMixin:
             second,
         )
 
+    def test_request_history_is_ordered_newest_version_first(self):
+        first = link("LINK-V1", request_version=1, project_version=1)
+        second = link("LINK-V2", request_version=2, project_version=2)
+        self.repository.create(first)
+        self.repository.create(second)
+        self.assertEqual(
+            self.repository.list_for_request(request_id="REQ-001", scope=first.scope),
+            (second, first),
+        )
+        self.assertEqual(
+            self.repository.list_for_request(
+                request_id="REQ-001",
+                scope=Scope("GRP-001", "COMP-001", "BUS-OTHER"),
+            ),
+            (),
+        )
+
     def test_exact_group_company_business_scope_isolation(self):
         item = link()
         self.repository.create(item)

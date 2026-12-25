@@ -304,6 +304,12 @@ class TIAReportService:
                     and linked_analysis.request_id == request_id
                     and linked_analysis.scope == scope
                     and linked_analysis.ranking_complete
+                    and all(
+                        result.total_landed_cost_per_tonne is not None
+                        and result.gross_margin_per_tonne is not None
+                        and result.gross_margin_percent is not None
+                        for result in linked_analysis.results
+                    )
                 ):
                     profitability_lines.append(
                         f"- Source analysis: {linked_analysis.analysis_id}; "

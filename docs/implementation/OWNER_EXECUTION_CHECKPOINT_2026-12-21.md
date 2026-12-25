@@ -2215,3 +2215,24 @@ W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING; DB2-L #1358, TIA Pro
 3. Preserve previous immutable analysis and report snapshots. A newly generated report reflects the new binding while prior reports retain the old snapshot.
 4. Add PostgreSQL adversarial cases for stale/replaced receipt, evidence/source/project version drift, stale project link, missing/duplicate binding and cross-Business binding.
 5. Production D03 authorizer, Foundation identity/permission activation, object storage/key custody/retention, restore/failover/independent witness, EC-08, W0/W1, DB2-L, TIA Production and Group shared-engine remain gated.
+
+
+## 92. Receipt-sensitive calculation invalidation and immutable report history — PR #2121 (MERGED)
+
+- PR #2121 merged as `a25b3ce77b5073964a792d87b615cf8591b223cb` from exact validated head `af2befad725e83ba26228d8b8f27895b38530cc0`.
+- The PostgreSQL D03/TIA journey advances only the APPROVED D03 source-record version v3 → v4. D03 evidence content/version (v2), bytes/digest/document ref, active project, request, immutable project link, mapping and numeric values are unchanged.
+- New typed receipt identity creates a new append-only TIA binding. Both commercial Landed Cost and Profitability calculation fingerprints change and both calculators recalculate; the prior binding and analysis remain persisted.
+- Added the exact calculator input fingerprint to operational module fingerprinting. Only `LANDED_COST` and declared dependent `PROFITABILITY` invalidate on this receipt change; `SHIPPING_FEASIBILITY` remains reusable. Readiness fields stay stable where readiness inputs did not change, while calculator refs/fingerprints refresh.
+- Calculator-state attachment now occurs after readiness carry-forward, avoiding stale calculation references on otherwise reusable readiness results.
+- New report section 7C contains the v4 source/binding detail; the prior report remains unchanged with its v3 binding. Analysis and binding history retain both snapshots.
+- Exact-head CI all passed: Project Activity Ledger push `51791245838`, PR `51791251412`; W1 D05 `51791251376`; DB2-L `51791251492`; TIA Operational Acceptance `51791251399`; PostgreSQL Persistence Conformance `51791251382`; Final Enterprise Batch `51791251385`.
+- All source and authorization changes are controlled synthetic fixtures. No live retrieval, external byte transfer, model/provider invocation, credential/permission change, deployment or production activation. Production D03 authorizer remains unproven.
+- W0 ACTIVE/NOT CLOSED; W1 OPEN/BLOCKING; DB2-L #1358 and TIA Production #455 OPEN/GATED; Group shared engine #521 open; PostgreSQL Agent Runtime `NON_ACTIVATABLE`.
+
+### Next package — PostgreSQL adversarial binding acceptance
+
+1. Test missing, duplicate, cross-Business, stale request/project-link and stale D03 project/source/evidence/receipt binding cases through authenticated TIA application boundary.
+2. Inject D03 read-back TOCTOU changes between initial snapshot and post-read verification; prove no TIA binding, analysis or report is committed.
+3. Prove exact current receipt retries are idempotent; replaced receipts create new append-only bindings and do not rewrite history.
+4. Keep D03 read-back audit separate from TIA/Foundation UoW; retain existing proof that binding + analysis + Foundation audit roll back atomically on audit failure.
+5. Production D03 authorizer, Foundation identity/permission activation, object storage/key custody/retention, restore/failover/independent witness, EC-08, W0/W1, DB2-L, TIA Production and Group shared-engine remain gated.

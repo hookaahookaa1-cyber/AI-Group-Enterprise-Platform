@@ -745,3 +745,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:51850732200:1:success -->
+
+## 2026-12-25T21:35:33.071Z — Push to refs/heads/feat/tia-negotiation-domain: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `2d647bae7589` fix(tia): append proposals with creation event atomically
+
+<!-- activity-event:push:2d647bae75897956016bc2a9fe66dd4956f670dc -->

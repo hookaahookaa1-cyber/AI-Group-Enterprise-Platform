@@ -21168,3 +21168,14 @@
 - `8b7424acee20` docs(tia): close offer evidence provenance milestone
 
 <!-- activity-event:push:8b7424acee206e8cbc559bfff0bf100677200a28 -->
+
+## 2026-12-25T05:28:09.548Z — PR #2104 opened: docs(tia): close persisted offer evidence provenance
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 8b7424acee206e8cbc559bfff0bf100677200a28
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6042109830:8b7424acee206e8cbc559bfff0bf100677200a28 -->

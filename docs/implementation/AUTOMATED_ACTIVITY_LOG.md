@@ -1836,3 +1836,11 @@
 - Merge commit: b67635a593fa2de87b4b80bd3dc795f1bd428d36
 
 <!-- activity-event:pull_request:synchronize:6055588435:b5c0a96e995715631b17c9db2bb37ea28803b284 -->
+
+## 2026-12-25T23:49:51.742Z — Push to refs/heads/docs/tia-classification-enforcement-reconciliation-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b5c0a96e9957` docs(tia): clarify trusted payload classification boundary
+
+<!-- activity-event:push:b5c0a96e995715631b17c9db2bb37ea28803b284 -->

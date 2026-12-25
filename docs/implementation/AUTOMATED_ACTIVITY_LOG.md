@@ -21073,3 +21073,11 @@
 - Merge commit: 981c67e68a7a0635a33d6ed1561389dd858d3f53
 
 <!-- activity-event:pull_request:synchronize:6042046534:5753e048903c134ced317bdabb8840035c9f4b11 -->
+
+## 2026-12-25T05:26:05.917Z — Push to refs/heads/tia/persisted-offer-evidence-provenance: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `dbda9ebc64d9` fix(tia): preserve document-local evidence locators
+
+<!-- activity-event:push:dbda9ebc64d9aba27cf7d3d3d61b19b8547c3e9e -->

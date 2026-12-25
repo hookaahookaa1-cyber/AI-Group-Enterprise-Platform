@@ -22755,3 +22755,11 @@
 - `3444113c11be` fix(tia): discard caller-supplied D03 receipt binding references
 
 <!-- activity-event:push:3444113c11be87efc13bd330557e3672ea064d5e -->
+
+## 2026-12-25T11:50:08.357Z — Push to refs/heads/tia/d03-receipt-binding-persistence-provenance: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f642c8f5e555` feat(tia): validate persisted D03 receipt bindings against source evidence
+
+<!-- activity-event:push:f642c8f5e5550ede39ec47941516814a738b32fa -->

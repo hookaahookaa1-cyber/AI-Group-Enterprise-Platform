@@ -26201,3 +26201,11 @@
 - `d35d0058068f` fix(d03): require unique policy evidence refs in transfer approvals
 
 <!-- activity-event:push:d35d0058068feb556226effbdd3bc16f28fd2081 -->
+
+## 2026-12-25T14:22:33.856Z — Push to refs/heads/d03-repository-backed-transfer-approval: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `25efec8a64ec` feat(d03): export deterministic transfer approval identity helper
+
+<!-- activity-event:push:25efec8a64ec9188f1db2b0b676113c8ea1a68b4 -->

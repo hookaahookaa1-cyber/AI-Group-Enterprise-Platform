@@ -189,23 +189,19 @@ class OperationalAnalysisResult:
         if self.calculation_status is OperationalCalculationStatus.NOT_CALCULATED:
             if any(value is not None for value in metadata) or self.dependency_calculation_refs:
                 raise ValueError("NOT_CALCULATED cannot carry calculator references or fingerprints")
-        if self.calculation_status in {
-            OperationalCalculationStatus.NOT_CALCULATED,
-            OperationalCalculationStatus.UNVERSIONED,
-        } and self.calculation_freshness_status is not CalculationFreshnessStatus.NOT_ASSESSED:
-            raise ValueError("Uncalculated or unversioned results cannot claim assessed freshness")
-        if self.calculation_status in {
-            OperationalCalculationStatus.COMPLETE,
-            OperationalCalculationStatus.INCOMPLETE,
-        } and self.calculation_freshness_status is CalculationFreshnessStatus.NOT_ASSESSED:
-            raise ValueError("Versioned calculator results require an explicit freshness assessment")
+            if self.calculation_freshness_status is not CalculationFreshnessStatus.NOT_ASSESSED:
+                raise ValueError("NOT_CALCULATED cannot claim assessed freshness")
         elif self.calculation_status is OperationalCalculationStatus.UNVERSIONED:
+            if self.calculation_freshness_status is not CalculationFreshnessStatus.NOT_ASSESSED:
+                raise ValueError("UNVERSIONED cannot claim assessed freshness")
             if (
                 not isinstance(self.calculation_ref, str) or not self.calculation_ref.strip()
                 or any(value is not None for value in metadata[1:])
             ):
                 raise ValueError("UNVERSIONED requires only an exact legacy calculation reference")
         else:
+            if self.calculation_freshness_status is CalculationFreshnessStatus.NOT_ASSESSED:
+                raise ValueError("Versioned calculator results require an explicit freshness assessment")
             if any(not isinstance(value, str) or not value.strip() for value in metadata):
                 raise ValueError("Calculated module results require exact calculator metadata and a result reference")
             if len(self.calculation_input_fingerprint) != 64 or any(
@@ -213,6 +209,7 @@ class OperationalAnalysisResult:
                 for char in self.calculation_input_fingerprint
             ):
                 raise ValueError("calculation_input_fingerprint must be a lowercase SHA-256 digest")
+
 
 
 @dataclass(frozen=True, slots=True)

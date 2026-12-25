@@ -23387,3 +23387,11 @@
 - `77460c7390fe` test(tia): preserve exact TIA request and D03 project-link identity
 
 <!-- activity-event:push:77460c7390fe0dec30fe8ed1a52fa66a6bf1b857 -->
+
+## 2026-12-25T12:12:55.125Z — Push to refs/heads/tia/trusted-d03-receipt-binding-analysis: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `2d29cc05e619` test(tia): update D03 binding adversarial fixtures for request link
+
+<!-- activity-event:push:2d29cc05e619a9bd48ce09d6c7141625573ba478 -->

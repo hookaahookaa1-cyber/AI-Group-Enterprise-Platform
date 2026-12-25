@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 from decimal import Decimal
 from group_foundation.models import Scope
-from .landed_cost import CostComponent, LandedCostResult, LandedCostStatus
+from .landed_cost import CostComponent, LandedCostResult, LandedCostStatus, ProfitabilityResult, ProfitabilityStatus
 from .records import AnalysisScenarioSnapshot, CommercialAnalysisRecord
 from tia.provenance.models import AnalysisInputKind, AnalysisInputProvenance, AnalysisInputValueState
 
@@ -99,6 +99,31 @@ def dump_commercial_analysis(item: CommercialAnalysisRecord) -> str:
         ],
         "ranked_offer_ids": list(item.ranked_offer_ids),
         "ranking_complete": item.ranking_complete,
+        "result_contract_version": item.result_contract_version,
+        "landed_cost_calculator_id": item.landed_cost_calculator_id,
+        "landed_cost_calculator_version": item.landed_cost_calculator_version,
+        "landed_cost_input_fingerprint": item.landed_cost_input_fingerprint,
+        "profitability_calculator_id": item.profitability_calculator_id,
+        "profitability_calculator_version": item.profitability_calculator_version,
+        "profitability_input_fingerprint": item.profitability_input_fingerprint,
+        "profitability_reused_from_analysis_id": item.profitability_reused_from_analysis_id,
+        "landed_cost_reused_from_analysis_id": item.landed_cost_reused_from_analysis_id,
+        "profitability_results": [
+            {
+                "offer_id": x.offer_id,
+                "base_currency": x.base_currency,
+                "status": x.status.value,
+                "landed_cost_per_tonne": str(x.landed_cost_per_tonne) if x.landed_cost_per_tonne is not None else None,
+                "selling_price_per_tonne_base": str(x.selling_price_per_tonne_base) if x.selling_price_per_tonne_base is not None else None,
+                "gross_margin_per_tonne": str(x.gross_margin_per_tonne) if x.gross_margin_per_tonne is not None else None,
+                "gross_margin_percent": str(x.gross_margin_percent) if x.gross_margin_percent is not None else None,
+                "missing_inputs": list(x.missing_inputs),
+                "assumptions": list(x.assumptions),
+                "excluded_costs": list(x.excluded_costs),
+                "landed_cost_input_fingerprint": x.landed_cost_input_fingerprint,
+            }
+            for x in item.profitability_results
+        ],
     }, separators=(",", ":"), sort_keys=True)
 
 
@@ -169,6 +194,31 @@ def load_commercial_analysis(raw: str) -> CommercialAnalysisRecord:
         results=results,
         ranked_offer_ids=tuple(data["ranked_offer_ids"]),
         ranking_complete=data["ranking_complete"],
+        result_contract_version=data.get("result_contract_version", 1),
+        landed_cost_calculator_id=data.get("landed_cost_calculator_id", "tia.landed_cost"),
+        landed_cost_calculator_version=data.get("landed_cost_calculator_version", "1.0.0"),
+        landed_cost_input_fingerprint=data.get("landed_cost_input_fingerprint", ""),
+        profitability_calculator_id=data.get("profitability_calculator_id", "tia.profitability"),
+        profitability_calculator_version=data.get("profitability_calculator_version", "1.0.0"),
+        profitability_input_fingerprint=data.get("profitability_input_fingerprint", ""),
+        landed_cost_reused_from_analysis_id=data.get("landed_cost_reused_from_analysis_id"),
+        profitability_reused_from_analysis_id=data.get("profitability_reused_from_analysis_id"),
+        profitability_results=tuple(
+            ProfitabilityResult(
+                offer_id=x["offer_id"],
+                base_currency=x["base_currency"],
+                status=ProfitabilityStatus(x["status"]),
+                landed_cost_per_tonne=Decimal(x["landed_cost_per_tonne"]) if x.get("landed_cost_per_tonne") is not None else None,
+                selling_price_per_tonne_base=Decimal(x["selling_price_per_tonne_base"]) if x.get("selling_price_per_tonne_base") is not None else None,
+                gross_margin_per_tonne=Decimal(x["gross_margin_per_tonne"]) if x.get("gross_margin_per_tonne") is not None else None,
+                gross_margin_percent=Decimal(x["gross_margin_percent"]) if x.get("gross_margin_percent") is not None else None,
+                missing_inputs=tuple(x.get("missing_inputs", ())),
+                assumptions=tuple(x.get("assumptions", ())),
+                excluded_costs=tuple(x.get("excluded_costs", ())),
+                landed_cost_input_fingerprint=x.get("landed_cost_input_fingerprint"),
+            )
+            for x in data.get("profitability_results", ())
+        ),
         input_provenance=tuple(
             AnalysisInputProvenance(
                 provenance_id=x["provenance_id"],

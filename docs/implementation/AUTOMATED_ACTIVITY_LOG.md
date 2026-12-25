@@ -70,3 +70,11 @@
 - `b015053cc65d` fix(tia): enforce deep immutability for offer snapshots
 
 <!-- activity-event:push:b015053cc65d92e537594dcad7773404081d1513 -->
+
+## 2026-12-25T20:46:47.493Z — Push to refs/heads/feat/tia-immutable-offer-revisions-v1: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `4d551551f87e` test(tia): reject mutable offer revision snapshot collections
+
+<!-- activity-event:push:4d551551f87ebfa481e0974d4fb2500f165003ca -->

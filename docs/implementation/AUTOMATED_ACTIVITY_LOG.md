@@ -25017,3 +25017,14 @@
 - `9d9e11add4b7` docs(tia): record D03 evidence/project TOCTOU and binding scope tests
 
 <!-- activity-event:push:9d9e11add4b79c461172f4ba18bbe3103b366073 -->
+
+## 2026-12-25T13:39:19.819Z — PR #2126 opened: docs(tia): close out D03 binding scope adversarial acceptance
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 8323fe70f59df70d147999831aa906379bf077cc
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6048478933:8323fe70f59df70d147999831aa906379bf077cc -->

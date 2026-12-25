@@ -21985,3 +21985,14 @@
 - `80400f4f1d79` test(tia): verify API readback for persisted evidence mappings
 
 <!-- activity-event:push:80400f4f1d794fdbbf51995f921c73ceef9b8849 -->
+
+## 2026-12-25T06:40:55.337Z — PR #2107 opened: feat(tia): add interactive evidence mapping and history readback
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 72d25f3dfc1bbc34aaf3a66cdeb71e1c87e1128c
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6043035942:72d25f3dfc1bbc34aaf3a66cdeb71e1c87e1128c -->

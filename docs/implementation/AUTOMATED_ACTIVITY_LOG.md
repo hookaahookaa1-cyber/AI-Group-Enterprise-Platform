@@ -20063,3 +20063,11 @@
 - `e812d9434573` feat(tia): export operational calculation status
 
 <!-- activity-event:push:e812d9434573e707633602069f37ae5e07d41e29 -->
+
+## 2026-12-25T04:55:34.594Z — Push to refs/heads/tia/operational-calculation-state-projection: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `99fa7e301ad6` feat(tia): distinguish operational readiness from calculation state
+
+<!-- activity-event:push:99fa7e301ad6766d687fcf825fcaa3590a6e4856 -->

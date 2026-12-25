@@ -23443,3 +23443,11 @@
 - `a6c93364fa46` test(tia): cover trusted D03 receipt acquisition and freshness guards
 
 <!-- activity-event:push:a6c93364fa463e68266702cc52ca2ffa85e5b413 -->
+
+## 2026-12-25T12:15:53.740Z — Push to refs/heads/tia/trusted-d03-receipt-binding-analysis: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `e2c613cd442b` fix(tia): exercise missing D03 project link without fixture fallback
+
+<!-- activity-event:push:e2c613cd442b0865d7a91146497a773ed9d32720 -->

@@ -1040,6 +1040,101 @@ class TIAApplication:
             )
         return result
 
+    def _bind_source_stated_analysis_mapping_refs(
+        self,
+        scenarios: tuple[LandedCostScenario, ...],
+        input_provenance: tuple,
+    ) -> tuple[AnalysisInputProvenance, ...]:
+        """Resolve caller provenance to exact reviewed, persisted mapping identities."""
+        if not isinstance(input_provenance, tuple) or any(
+            not isinstance(item, AnalysisInputProvenance) for item in input_provenance
+        ):
+            raise TypeError("input_provenance must be a tuple of AnalysisInputProvenance values")
+        scenario_by_offer = {item.offer.offer_id: item for item in scenarios}
+        bound = []
+        offer_fact_keys = {
+            "offer_price_per_tonne": OfferFactKey.PRICE,
+            "offer_currency": OfferFactKey.CURRENCY,
+            "offer_quoted_at": OfferFactKey.QUOTED_AT,
+            "offer_valid_until": OfferFactKey.VALID_UNTIL,
+        }
+        for provenance in input_provenance:
+            if provenance.value_state is not AnalysisInputValueState.SOURCE_STATED:
+                bound.append(replace(provenance, source_mapping_refs=()))
+                continue
+            if (
+                self.offers is None
+                or self.offer_fact_evidence_links is None
+                or self.analysis_input_evidence_links is None
+            ):
+                raise RuntimeError("SOURCE_STATED inputs require persisted evidence mapping repositories")
+            scenario = scenario_by_offer.get(provenance.offer_id)
+            if scenario is None or scenario.offer.scope != provenance.scope:
+                raise ValueError("SOURCE_STATED provenance must reference an exact analyzed Offer")
+            offer = self.offers.get_for_business(
+                provenance.offer_id, business_id=provenance.scope.business_id,
+            )
+            if offer != scenario.offer:
+                raise ValueError("SOURCE_STATED provenance Offer must match the stored Offer version")
+            offer_fact_links = self.offer_fact_evidence_links.list_for_offer(
+                offer.offer_id, business_id=offer.scope.business_id,
+                offer_version=offer.version,
+            )
+            input_links = self.analysis_input_evidence_links.list_for_offer(
+                offer.offer_id, business_id=offer.scope.business_id,
+                offer_version=offer.version,
+            )
+            mapping_refs = []
+            for evidence_id in provenance.source_evidence_ids:
+                evidence_item = self.evidence.get_evidence(
+                    evidence_id, business_id=offer.scope.business_id,
+                )
+                if evidence_item.scope != offer.scope:
+                    raise ValueError("SOURCE_STATED evidence must match the exact Offer Business scope")
+                expected_fact = offer_fact_keys.get(provenance.input_key)
+                if expected_fact is not None:
+                    matches = tuple(
+                        item for item in offer_fact_links
+                        if item.offer_id == offer.offer_id
+                        and item.offer_version == offer.version
+                        and item.scope == offer.scope
+                        and item.fact_key is expected_fact
+                        and item.fact_subkey is None
+                        and item.evidence_id == evidence_id
+                        and item.fact_value_snapshot == provenance.value_text
+                        and item.state is FieldMappingState.MAPPING_REVIEWED
+                    )
+                    if len(matches) != 1:
+                        raise ValueError(
+                            f"SOURCE_STATED Offer input {provenance.input_key} requires one exact reviewed mapping per evidence ID"
+                        )
+                    validate_offer_fact_evidence_link(matches[0], offer, evidence_item)
+                else:
+                    matches = tuple(
+                        item for item in input_links
+                        if item.offer_id == offer.offer_id
+                        and item.offer_version == offer.version
+                        and item.scope == offer.scope
+                        and item.input_key == provenance.input_key
+                        and item.input_kind is provenance.input_kind
+                        and item.input_value_snapshot == provenance.value_text
+                        and item.unit == provenance.unit
+                        and item.currency == provenance.currency
+                        and item.base_currency == provenance.base_currency
+                        and item.evidence_id == evidence_id
+                        and item.state is FieldMappingState.MAPPING_REVIEWED
+                    )
+                    if len(matches) != 1:
+                        raise ValueError(
+                            f"SOURCE_STATED input {provenance.input_key} requires one exact reviewed mapping per evidence ID"
+                        )
+                    validate_analysis_input_evidence_link(matches[0], offer, evidence_item)
+                mapping_refs.append(matches[0].link_id)
+            bound.append(replace(
+                provenance, source_mapping_refs=tuple(mapping_refs),
+            ))
+        return tuple(bound)
+
     def _validate_source_stated_analysis_inputs(
         self, record: CommercialAnalysisRecord,
     ) -> None:
@@ -1137,9 +1232,12 @@ class TIAApplication:
                 shared_repositories.append(self.analysis_input_evidence_links)
             self._require_shared_uow(*shared_repositories)
         with self.foundation.repository.transaction():
+            bound_input_provenance = self._bind_source_stated_analysis_mapping_refs(
+                scenarios, input_provenance,
+            )
             record = self.commercial_analysis.analyze(
                 scenarios, analyst_id=actor, analyzed_at=analyzed_at,
-                input_provenance=input_provenance,
+                input_provenance=bound_input_provenance,
             )
             self._validate_source_stated_analysis_inputs(record)
             self._audit(actor, "tia.analysis.run", "commercial_analysis", record.analysis_id, scope.business_id)
@@ -1209,9 +1307,12 @@ class TIAApplication:
                 raise ValueError("Commercial scenarios must match the exact stored request scope")
             if OperationalModule.LANDED_COST not in request.selected_operational_modules:
                 raise ValueError("Atomic commercial calculation requires LANDED_COST to be selected on the request")
+            bound_input_provenance = self._bind_source_stated_analysis_mapping_refs(
+                scenarios, input_provenance,
+            )
             analysis = self.commercial_analysis.analyze(
                 scenarios, analyst_id=actor, analyzed_at=analyzed_at,
-                input_provenance=input_provenance,
+                input_provenance=bound_input_provenance,
             )
             self._validate_source_stated_analysis_inputs(analysis)
             if existing_reference is not None and existing_reference.value != analysis.analysis_id:

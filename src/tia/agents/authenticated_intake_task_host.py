@@ -179,6 +179,7 @@ class AuthenticatedIntakeTaskHost:
     d03_reader: AuthenticatedD03TaskProvenanceReader
     task_factory: AuthenticatedTaskFactory
     task_composition: PostgreSQLD03TaskProvenanceComposition
+    runtime: object
     clock: object | None = None
 
     def __post_init__(self) -> None:
@@ -202,6 +203,10 @@ class AuthenticatedIntakeTaskHost:
             raise ValueError("Authenticated Intake host must use the dedicated TIA task-enqueue permission")
         if not isinstance(self.task_composition, PostgreSQLD03TaskProvenanceComposition):
             raise TypeError("PostgreSQLD03TaskProvenanceComposition is required")
+        if self.runtime is None or getattr(self.runtime, "task_provenance_composition", None) is not self.task_composition:
+            raise ValueError(
+                "Authenticated Intake host and routed runtime must share the exact D03 provenance composition"
+            )
         intake_connection = getattr(self.intake_reader, "connection", None)
         task_connection = self.task_composition.task_store.connection
         if intake_connection is not None and intake_connection is not task_connection:

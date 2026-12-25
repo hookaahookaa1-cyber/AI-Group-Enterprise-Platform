@@ -81,6 +81,17 @@ class AnalysisInputEvidenceConformanceMixin:
             (item,),
         )
 
+    def test_one_evidence_mapping_per_input_and_offer_version(self):
+        self.repository.add(link("AIEL-UNIQUE-001"))
+        with self.assertRaises(AnalysisInputEvidenceLinkAlreadyExists):
+            self.repository.add(link("AIEL-UNIQUE-002"))
+        self.assertEqual(
+            ("AIEL-UNIQUE-001",),
+            tuple(item.link_id for item in self.repository.list_for_offer(
+                "OFF-001", business_id="BUS-TIA", offer_version=1,
+            )),
+        )
+
     def test_business_offer_version_and_input_key_isolation(self):
         values = (
             link(),

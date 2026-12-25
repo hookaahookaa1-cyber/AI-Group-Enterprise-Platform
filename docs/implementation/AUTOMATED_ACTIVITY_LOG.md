@@ -21281,3 +21281,11 @@
 - `adfe102cf0e9` feat(tia): validate exact scalar and analysis input evidence snapshots
 
 <!-- activity-event:push:adfe102cf0e9e537ca50f028a04de25d4c8e2571 -->
+
+## 2026-12-25T05:30:39.183Z — Push to refs/heads/tia/analysis-input-evidence-binding: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `5590ccfb2a77` feat(tia): require exact reviewed evidence mappings for source-stated inputs
+
+<!-- activity-event:push:5590ccfb2a777e090dcf2b3e747331be2c908c94 -->

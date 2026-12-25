@@ -2883,3 +2883,19 @@ This section supersedes the "Next integrated package" checklist in §88 where it
 ### Superseded PR cleanup
 
 - PR #2074 was closed as superseded after confirming its single-file patch is covered by the stronger current-main authenticated PostgreSQL request→assessment→report journey in `tests/test_tia_postgres_request_to_report.py` (no-op retry, three immutable assessment versions, selective shipping/tax invalidation, historical report snapshots, current open items, Business isolation and actual Foundation PostgreSQL session/audit composition). Its historical exact-head CI had passed; no behavior was dropped.
+
+
+## 90. D03 transfer authorization point-of-use expiry — PR #2143 (MERGED)
+
+- PR #2143 merged to `main` as `96647478c42cfcb95a8bd46c3ccc74a209feb5a7` from exact validated head `3e5a4af7c168eaf82d146c82fd0130970e82c4f7`.
+- Tightened `ModelProcessingSourceAuthorization.permits(...)` so both the transfer authorization validity interval and the exact source-policy verification receipt validity interval must include the current UTC time.
+- The batch read path now retains the exact policy receipt together with the typed transfer decision and revalidates both immediately before and after each byte read. If either expires while a bounded batch is in progress, the operation stops before the next object read and emits no read-back receipt/audit for the expired attempt.
+- Added controlled-clock batch coverage for transfer authorization expiry and source-policy receipt expiry between the first and second evidence reads. Each case proves only the first byte read occurred; no evidence read-back verified event is emitted after expiry.
+- Exact-head CI passed for `3e5a4af7c168eaf82d146c82fd0130970e82c4f7`: D03 Research Integration Contract Tests `51816268738`; PostgreSQL Persistence Conformance `51816268729`; Final Enterprise Batch `51816268708`; DB2-L AST Census `51816268687`; W1 D05 AST Audit Producer Census `51816268829`; Project Activity Ledger `51816268681`.
+- Synthetic authorizer, source-policy receipt and in-memory evidence bytes only. No live retrieval, external byte transfer, provider/model call, credentials/permissions, deployment or production activation.
+- PR #2142 merged `f1e65a16827f6d88d2aa493cb8d3693ca5ea1fc0` and reconciles the handover with PRs #2130/#2136/#2139; the consolidated matrix and production Owner decision packet remain the source of truth.
+- Production D03 authorizers, Foundation identity/scope, RLS tenant policies, object storage/key custody/retention, independent recovery/witness, external provider/spend and deployment remain Owner-gated. W0 ACTIVE/NOT CLOSED; W1 OPEN/BLOCKING; DB2-L #1358 and TIA Production #455 OPEN/GATED; Group shared engine #521 open; PostgreSQL Agent Runtime `NON_ACTIVATABLE`.
+
+### Next execution boundary
+
+The consumer-side D03 receipt-binding and transfer-authorization conformance work is complete for the currently selected synthetic contracts. Continue only bounded provider-neutral tests and migration/runbook preparation. Production progress now depends on explicit Owner decisions recorded in `TIA_D03_PRODUCTION_AUTHORITY_GAP_AND_OWNER_DECISION_PACKET_2026-12-25.md`; no production policy, role, source read or external transfer is inferred from CI success.

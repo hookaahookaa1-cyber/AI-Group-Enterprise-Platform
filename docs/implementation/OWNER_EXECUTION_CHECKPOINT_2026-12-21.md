@@ -2360,3 +2360,19 @@ W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING; DB2-L #1358, TIA Pro
 - Approve runtime role topology, allowed operations, revocation/expiry and connection-pool reset.
 - Approve versioned migration and rollback plan.
 - Keep production RLS policies disabled until same-scope and cross-scope acceptance tests pass.
+
+
+## 101. Exact D03 model-processing transfer snapshot binding — PR #2139 (MERGED)
+
+- PR #2139 merged as `c6b7f59299a2b6afde735748442e4839f7c48c4f` from exact head `fa515cbc52f47ec2fc961de0e09b0dd998afe5e2`.
+- The typed transfer authorization now binds source ID/version/scope, project ID/version, ordered evidence IDs/versions/SHA-256 digests, purpose, destination, policy receipt and expiry.
+- Each evidence byte read rechecks that its exact project/evidence version/digest is covered by the same typed authorization. Wrong project/evidence/version/hash decisions fail before storage read and transfer-authorized audit.
+- Exact-head CI passed: D03 Contract `51797600357`; PostgreSQL Conformance `51797600356`; Final Enterprise Batch `51797600379`; DB2-L `51797600406`; W1 D05 `51797600344`; Project Activity Ledger push/PR `51797595226` / `51797600375`.
+- Production SourcePolicyVerifier and ModelProcessingSourceAuthorizer remain unimplemented; synthetic tests only, no external transfer/provider invocation or production activation.
+- W0 ACTIVE/NOT CLOSED; W1 OPEN/BLOCKING; DB2-L #1358 and TIA Production #455 OPEN/GATED; Group shared engine #521 OPEN; PostgreSQL Agent Runtime `NON_ACTIVATABLE`.
+
+### Next execution
+
+- Add an append-only D03 model-transfer approval/attestation record and verifier against this exact snapshot contract, but only as a test-only/provider-neutral implementation until Owner selects the trusted identity/approval authority.
+- Add expiry, revocation and evidence-version replacement tests.
+- Do not enable production source-policy or model-transfer authorizers, external provider transfer or credentials without Owner authorization.

@@ -2810,3 +2810,23 @@ Production Foundation identity/permission setup, authoritative D03/evidence inte
 3. Approve the runtime role topology, allowed SELECT/INSERT/UPDATE actions and explicit no-DELETE behavior.
 4. Approve context expiry/revocation, connection-pool reset, role credential lifecycle and migration rollback.
 5. Only after those decisions, add positive same-scope and negative cross-scope tests and a versioned policy migration. Until then, preserve default deny.
+
+
+## 94. Exact D03 model-processing transfer snapshot binding — PR #2139 (MERGED)
+
+- PR #2139 merged to `main` as `c6b7f59299a2b6afde735748442e4839f7c48c4f` from exact validated head `fa515cbc52f47ec2fc961de0e09b0dd998afe5e2`.
+- `ModelProcessingSourceAuthorization` now binds exact source ID/version/scope, D03 project ID/version, ordered evidence IDs/versions/SHA-256 content hashes, purpose, destination class, policy-verification reference and validity interval.
+- `authorize_model_processing_transfer` reads the exact active project and current VERIFIED evidence records, derives the exact ordered content hashes, passes the full snapshot to the injected authorizer and requires the returned typed decision to echo it exactly. Missing, malformed, duplicate, stale or mismatched identity/version/hash tuples fail closed.
+- Before each byte read, `_read_authorized_model_processing_evidence_object` rechecks that the evidence ID/version/digest and project ID/version are covered by the same authorization snapshot. Mismatch fails before storage access and before a transfer-authorized audit event is appended.
+- Added unit tests for source/project/evidence identity, project version, evidence version, digest, purpose, destination and expiry mismatch; integrated tests prove wrong project/evidence/version/digest authorizer snapshots do not trigger byte reads or transfer authorization audit.
+- First D03 Contract run on the earlier head exposed one legacy negative test call missing the newly required `project_id` and `evidence_versions` arguments. The probe was updated and the exact final head rerun; all required workflows passed.
+- Exact-head CI passed: Project Activity Ledger push `51797595226`, PR `51797600375`; D03 Research Integration Contract Tests `51797600357`; PostgreSQL Persistence Conformance `51797600356`; Final Enterprise Batch Acceptance `51797600379`; DB2-L AST Census `51797600406`; W1 D05 AST Census `51797600344`.
+- This is typed-contract and synthetic-port conformance only. The production `ModelProcessingSourceAuthorizer` and `SourcePolicyVerifier` remain unimplemented; no live provider call, external byte transfer, credential/permission change, deployment or production activation occurred.
+- Updated the acceptance matrix and Owner authority packet with exact evidence-snapshot transfer proof. Production source-policy, transfer-authorizer, Foundation identity, storage/key custody, RLS, independent durability/witness, EC-08 and release gates remain open.
+- W0 ACTIVE/NOT CLOSED; W1 OPEN/BLOCKING; DB2-L #1358 and TIA Production #455 OPEN/GATED; Group shared engine #521 open; PostgreSQL Agent Runtime `NON_ACTIVATABLE`.
+
+### Next execution
+
+1. Implement a repository-backed, append-only D03 model-transfer approval/attestation record and verifier using the exact snapshot contract, but keep it test-only/provider-neutral until Owner selects the trusted approval authority and identity context.
+2. Keep production `SourcePolicyVerifier` and `ModelProcessingSourceAuthorizer` unavailable by default; do not turn synthetic allow decisions into production authorization.
+3. Add approval expiry/revocation and evidence-version replacement tests before considering any production activation.

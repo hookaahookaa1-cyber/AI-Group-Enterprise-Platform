@@ -2175,17 +2175,6 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
             expected_version=ready.version, occurred_at=NOW,
         )
         assert_connection_idle("after second TradeRequest transition")
-        project_links.add(ResearchProjectLink(
-            link_id="TIA-D03-LINK-PG-001",
-            request_id=discovering.request_id,
-            request_version=discovering.version,
-            project_id="D03-PROJECT-PG-001",
-            project_version=5,
-            scope=scope,
-            created_by=EMPLOYEE,
-            created_at=NOW,
-        ))
-        assert_connection_idle("after exact immutable TIA-to-D03 project link")
         discovery_result = tia.run_discovery_as(
             context, request_id=discovering.request_id,
             business_id="BUS-001", adapter=FakeDiscoveryAdapter(),
@@ -2406,6 +2395,21 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
             ),
         )
         assert_connection_idle("after freight input evidence mapping")
+        with self.repository.transaction():
+            binding_request_snapshot = composition.repositories["trade_requests"].get_for_business(
+                request.request_id, business_id=scope.business_id,
+            )
+            project_links.add(ResearchProjectLink(
+                link_id="TIA-D03-LINK-PG-001",
+                request_id=binding_request_snapshot.request_id,
+                request_version=binding_request_snapshot.version,
+                project_id="D03-PROJECT-PG-001",
+                project_version=5,
+                scope=scope,
+                created_by=EMPLOYEE,
+                created_at=NOW,
+            ))
+        assert_connection_idle("after exact immutable TIA-to-D03 project link")
         read_offer, read_fact_links, read_input_links = tia.list_offer_evidence_mappings_as(
             context, request_id=offer.request_id, business_id=scope.business_id,
             offer_id=offer.offer_id,
@@ -2535,7 +2539,7 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
             tuple(item.binding_id for item in persisted_d03_bindings),
         )
         self.assertEqual(discovering.request_id, persisted_d03_bindings[0].tia_request_id)
-        self.assertEqual(discovering.version, persisted_d03_bindings[0].tia_request_version)
+        self.assertEqual(binding_request_snapshot.version, persisted_d03_bindings[0].tia_request_version)
         self.assertEqual("TIA-D03-LINK-PG-001", persisted_d03_bindings[0].tia_project_link_id)
         self.assertTrue(all(
             item.analysis_id == analysis.analysis_id

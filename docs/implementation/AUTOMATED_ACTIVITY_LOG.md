@@ -19243,3 +19243,11 @@
 - `df7e58379c9d` test(tia): cover persisted profitability in unified commercial report
 
 <!-- activity-event:push:df7e58379c9d8ffcf02aa6c2a3c61cd966742d48 -->
+
+## 2026-12-25T04:25:32.608Z — Push to refs/heads/tia/operational-calculation-integration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `c77e0be4d635` test(tia): reject profitability inputs that diverge from stored analysis
+
+<!-- activity-event:push:c77e0be4d6357fb731400efda27d2709dd265be4 -->

@@ -21758,3 +21758,14 @@
 - Merge commit: 2655578b47f9f1118233f88cdbc6c70388e67946
 
 <!-- activity-event:pull_request:synchronize:6042272586:b1250a08ddefef95d812cbbcc410e9ddbcee9add -->
+
+## 2026-12-25T05:44:51.189Z — PR #2105 synchronize: feat(tia): bind source-stated calculation inputs to immutable evidence mappings
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 32690b8797fa46c86fd0acf01bb31c65e0ce679a
+- Base: main
+- Merged: false
+- Merge commit: 07d585bbf9c96eead4afe5b3280796bcccfd7f61
+
+<!-- activity-event:pull_request:synchronize:6042272586:32690b8797fa46c86fd0acf01bb31c65e0ce679a -->

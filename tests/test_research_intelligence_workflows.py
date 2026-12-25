@@ -89,14 +89,22 @@ class _SourcePolicy:
 
 class _ModelProcessingAuthorizer:
     def authorize_model_processing_source(
-        self, context, *, source_id, source_version, scope, evidence_ids,
+        self, context, *, source_id, source_version, scope, project_id,
+        evidence_ids, evidence_versions, evidence_content_hashes,
         destination_class, correlation_id,
     ):
+        self.project_id = project_id
         self.evidence_ids = evidence_ids
+        self.evidence_versions = evidence_versions
+        self.evidence_content_hashes = evidence_content_hashes
         return ModelProcessingSourceAuthorization(
             authorization_ref="transfer:" + source_id,
             authorizer_id="synthetic-transfer-authorizer",
             source_id=source_id, source_version=source_version, scope=scope,
+            project_id=project_id,
+            evidence_ids=evidence_ids,
+            evidence_versions=evidence_versions,
+            evidence_content_hashes=evidence_content_hashes,
             purpose=MODEL_PROCESSING_PURPOSE,
             destination_class=destination_class,
             disposition=ProviderTransferDisposition.ALLOW,
@@ -264,13 +272,19 @@ class ResearchIntelligenceAcceptanceTests(unittest.TestCase):
         decision = self.service.authorize_model_processing_transfer(
             _actor("EMP-STRATEGY", "p-strategy"),
             source_id="SRC-001", source_version=source.version, scope=self.scope,
+            project_id="PROJ-001",
             evidence_ids=("EVD-001",),
+            evidence_versions=(self.repo.get("evidence", "EVD-001").version,),
             destination_class=UNPAID_EXTERNAL_MODEL_DESTINATION,
             correlation_id="model-transfer-1",
         )
         self.assertEqual(decision.disposition, ProviderTransferDisposition.ALLOW)
+        self.assertEqual(self.service.model_processing_source_authorizer.project_id, "PROJ-001")
         self.assertEqual(self.service.model_processing_source_authorizer.evidence_ids, ("EVD-001",))
-        self.assertEqual(self.service.model_processing_source_authorizer.evidence_ids, ("EVD-001",))
+        self.assertEqual(
+            self.service.model_processing_source_authorizer.evidence_versions,
+            (self.repo.get("evidence", "EVD-001").version,),
+        )
         self.assertEqual(
             self.audit.events[-1]["action"],
             "research.source.model_processing_transfer.authorized",

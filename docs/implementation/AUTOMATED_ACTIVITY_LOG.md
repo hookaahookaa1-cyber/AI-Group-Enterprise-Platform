@@ -25913,3 +25913,11 @@
 - `c185f694abc1` docs(d03): clarify exact evidence snapshot transfer authorization contract
 
 <!-- activity-event:push:c185f694abc170a67b3802aa34a0ec84ff4e46c9 -->
+
+## 2026-12-25T14:08:30.977Z — Push to refs/heads/d03-exact-evidence-transfer-authorization: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `41984f75adc3` feat(d03): bind model transfer authorization to exact project version
+
+<!-- activity-event:push:41984f75adc3e438b2c5de579140afa5746a3295 -->

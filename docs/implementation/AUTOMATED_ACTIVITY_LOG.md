@@ -23275,3 +23275,11 @@
 - `ee76565eb752` feat(tia): prepare and persist trusted D03 receipt bindings in analysis
 
 <!-- activity-event:push:ee76565eb752376af9143d94efe87853c7c4de95 -->
+
+## 2026-12-25T12:08:54.671Z — Push to refs/heads/tia/trusted-d03-receipt-binding-analysis: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `4b709cfd9637` feat(tia): resolve persisted D03 bindings and exact request project links
+
+<!-- activity-event:push:4b709cfd9637e2f5088411e6d2aed64fa5dc48d6 -->

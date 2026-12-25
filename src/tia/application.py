@@ -43,10 +43,14 @@ from tia.offers.models import Offer
 from tia.offers.intake import OfferIntakeService
 from tia.offers.repository import OfferRepository
 from tia.provenance.models import (
-    FieldMappingState, OfferFactEvidenceLink,
+    AnalysisInputEvidenceLink, AnalysisInputProvenance, AnalysisInputValueState,
+    FieldMappingState, OfferFactEvidenceLink, OfferFactKey,
 )
-from tia.provenance.repository import OfferFactEvidenceLinkRepository
+from tia.provenance.repository import (
+    AnalysisInputEvidenceLinkRepository, OfferFactEvidenceLinkRepository,
+)
 from tia.provenance.validation import (
+    validate_analysis_input_evidence_bindings, validate_analysis_input_evidence_link,
     validate_offer_fact_evidence_link, validate_offer_evidence_coverage,
 )
 from tia.analysis.landed_cost import LandedCostScenario
@@ -203,6 +207,7 @@ class TIAApplication:
         offer_intake: OfferIntakeService | None = None,
         offers: OfferRepository | None = None,
         offer_fact_evidence_links: OfferFactEvidenceLinkRepository | None = None,
+        analysis_input_evidence_links: AnalysisInputEvidenceLinkRepository | None = None,
         commercial_analysis: CommercialAnalysisService | None = None,
         risk_reviews: RiskReviewService | None = None,
         reporting: TIAReportService | None = None,
@@ -221,6 +226,7 @@ class TIAApplication:
         self.offer_intake = offer_intake
         self.offers = offers
         self.offer_fact_evidence_links = offer_fact_evidence_links
+        self.analysis_input_evidence_links = analysis_input_evidence_links
         self.commercial_analysis = commercial_analysis
         self.risk_reviews = risk_reviews
         self.reporting = reporting
@@ -986,6 +992,107 @@ class TIAApplication:
             )
         return links
 
+    def record_analysis_input_evidence_link_as(
+        self, context: TrustedRequestContext, link: AnalysisInputEvidenceLink,
+    ) -> AnalysisInputEvidenceLink:
+        """Persist one reviewed source mapping for a non-Offer calculation input."""
+        if self.analysis_input_evidence_links is None or self.offers is None:
+            raise RuntimeError("Analysis input evidence mapping persistence is not configured")
+        if not isinstance(link, AnalysisInputEvidenceLink):
+            raise TypeError("link must be an AnalysisInputEvidenceLink")
+        offer_fact_keys = {
+            "offer_price_per_tonne", "offer_currency", "offer_quoted_at", "offer_valid_until",
+        }
+        if link.input_key in offer_fact_keys:
+            raise ValueError("Offer scalar facts must use OfferFactEvidenceLink mappings")
+        actor = self._authorize(context, "tia.analysis.run", link.scope)
+        self._require_shared_uow(
+            self.offers, self.evidence, self.analysis_input_evidence_links,
+        )
+        with self.foundation.repository.transaction():
+            offer = self.offers.get_for_business(
+                link.offer_id, business_id=link.scope.business_id,
+            )
+            evidence = self.evidence.get_evidence(
+                link.evidence_id, business_id=link.scope.business_id,
+            )
+            persisted = replace(
+                link,
+                linked_by=actor,
+                mapping_reviewed_by=(
+                    actor if link.state is not FieldMappingState.UNASSESSED else None
+                ),
+            )
+            validate_analysis_input_evidence_link(persisted, offer, evidence)
+            result = self.analysis_input_evidence_links.add(persisted)
+            self._audit(
+                actor, "tia.analysis.input.evidence.map",
+                "analysis_input_evidence_link", result.link_id,
+                result.scope.business_id,
+            )
+        return result
+
+    def _validate_source_stated_analysis_inputs(
+        self, record: CommercialAnalysisRecord,
+    ) -> None:
+        source_stated = tuple(
+            item for item in record.input_provenance
+            if item.value_state is AnalysisInputValueState.SOURCE_STATED
+        )
+        if not source_stated:
+            return
+        if (
+            self.offers is None
+            or self.offer_fact_evidence_links is None
+            or self.analysis_input_evidence_links is None
+        ):
+            raise RuntimeError(
+                "SOURCE_STATED commercial inputs require Offer and analysis-input evidence mapping repositories"
+            )
+        self._require_shared_uow(
+            self.commercial_analysis.offers,
+            self.commercial_analysis.analyses,
+            self.evidence,
+            self.offer_fact_evidence_links,
+            self.analysis_input_evidence_links,
+        )
+        offers_by_id = {}
+        for item in source_stated:
+            if item.offer_id not in offers_by_id:
+                offers_by_id[item.offer_id] = self.offers.get_for_business(
+                    item.offer_id, business_id=record.scope.business_id,
+                )
+        evidence_ids = sorted({
+            evidence_id for item in source_stated
+            for evidence_id in item.source_evidence_ids
+        })
+        evidence_items = tuple(
+            self.evidence.get_evidence(
+                evidence_id, business_id=record.scope.business_id,
+            )
+            for evidence_id in evidence_ids
+        )
+        offer_fact_links = tuple(
+            link
+            for offer in offers_by_id.values()
+            for link in self.offer_fact_evidence_links.list_for_offer(
+                offer.offer_id, business_id=record.scope.business_id,
+                offer_version=offer.version,
+            )
+        )
+        input_links = tuple(
+            link
+            for offer in offers_by_id.values()
+            for link in self.analysis_input_evidence_links.list_for_offer(
+                offer.offer_id, business_id=record.scope.business_id,
+                offer_version=offer.version,
+            )
+        )
+        validate_analysis_input_evidence_bindings(
+            record, tuple(offers_by_id.values()), offer_fact_links,
+            input_links, evidence_items,
+        )
+
     def analyze_offers_as(
         self, context: TrustedRequestContext, *,
         scenarios: tuple[LandedCostScenario, ...], analyzed_at: str,
@@ -1004,6 +1111,7 @@ class TIAApplication:
                 scenarios, analyst_id=actor, analyzed_at=analyzed_at,
                 input_provenance=input_provenance,
             )
+            self._validate_source_stated_analysis_inputs(record)
             self._audit(actor, "tia.analysis.run", "commercial_analysis", record.analysis_id, scope.business_id)
         return record
 
@@ -1039,12 +1147,17 @@ class TIAApplication:
         # shared business transaction. The request read itself then participates
         # in the same UoW as the commercial and operational writes.
         actor = self._authorize(context, "tia.analysis.run", scope)
-        self._require_shared_uow(
+        shared_repositories = [
             self.trade_requests,
             self.commercial_analysis.offers,
             self.commercial_analysis.analyses,
             self.operational_assessment.assessments,
-        )
+        ]
+        if self.offer_fact_evidence_links is not None:
+            shared_repositories.append(self.offer_fact_evidence_links)
+        if self.analysis_input_evidence_links is not None:
+            shared_repositories.extend((self.analysis_input_evidence_links, self.evidence))
+        self._require_shared_uow(*shared_repositories)
         by_key = {item.key: item for item in operational_inputs}
         existing_reference = by_key.get("landed_cost_analysis_ref")
         with self.foundation.repository.transaction():
@@ -1059,6 +1172,7 @@ class TIAApplication:
                 scenarios, analyst_id=actor, analyzed_at=analyzed_at,
                 input_provenance=input_provenance,
             )
+            self._validate_source_stated_analysis_inputs(analysis)
             if existing_reference is not None and existing_reference.value != analysis.analysis_id:
                 raise ValueError("Supplied landed_cost_analysis_ref conflicts with the new persisted analysis")
             bound_inputs = tuple(

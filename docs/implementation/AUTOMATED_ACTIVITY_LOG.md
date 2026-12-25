@@ -23002,3 +23002,14 @@
 - `fee77302b2e2` test(tia): verify D03 binding repository rejects unscoped reads
 
 <!-- activity-event:push:fee77302b2e2a4a4f44a6d80ef88df474edccae8 -->
+
+## 2026-12-25T11:55:44.246Z — PR #2115 synchronize: feat(tia): persist D03 receipt bindings in calculation provenance
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: fee77302b2e2a4a4f44a6d80ef88df474edccae8
+- Base: main
+- Merged: false
+- Merge commit: f19239bf40b88586c5a34902af3386d0a96e827f
+
+<!-- activity-event:pull_request:synchronize:6047086920:fee77302b2e2a4a4f44a6d80ef88df474edccae8 -->

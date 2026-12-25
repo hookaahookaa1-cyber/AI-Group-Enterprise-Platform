@@ -317,6 +317,80 @@ class ResearchIntelligenceAcceptanceTests(unittest.TestCase):
                 expected_version=1,
             )
 
+    def test_model_processing_attestation_revalidates_snapshot_lifecycle_and_attestation_time(self):
+        self.prepare_report()
+        self.service.model_processing_transfer_permission_ref = "p.model_processing_transfer"
+        self.service.model_processing_source_authorizer = _ModelProcessingAuthorizer()
+        source = self.repo.get("source", "SRC-001")
+        evidence = self.repo.get("evidence", "EVD-001")
+        authorization = self.service.authorize_model_processing_transfer(
+            _actor("EMP-STRATEGY", "p-strategy"),
+            source_id=source.source_id,
+            source_version=source.version,
+            scope=self.scope,
+            project_id="PROJ-001",
+            evidence_ids=(evidence.evidence_id,),
+            evidence_versions=(evidence.version,),
+            destination_class=UNPAID_EXTERNAL_MODEL_DESTINATION,
+            correlation_id="model-transfer-lifecycle",
+        )
+        attestation = self.repo.list_for_scope(
+            "model_processing_attestation", self.scope,
+        )[0]
+        receipt = self.service._verify_source_policy_receipt(
+            source, purpose=MODEL_PROCESSING_PURPOSE,
+        )
+        self.assertTrue(ModelProcessingTransferAttestationVerifier.verify(
+            attestation, authorization, receipt, now=self.service.clock(),
+        ))
+
+        changed_scope = Scope("GROUP-OTHER", company_id="CO-001", business_id="BUS-001")
+        changed_snapshots = {
+            "authorizer_id": "different-authorizer",
+            "source_id": "SRC-OTHER",
+            "source_version": authorization.source_version + 1,
+            "scope": changed_scope,
+            "project_id": "PROJ-OTHER",
+            "project_version": authorization.project_version + 1,
+            "evidence_ids": ("EVD-OTHER",),
+            "evidence_versions": (authorization.evidence_versions[0] + 1,),
+            "evidence_content_hashes": ("f" * 64,),
+            "purpose": "different-purpose",
+            "destination_class": "different-destination",
+            "policy_verification_ref": "policy-verification:replaced",
+            "issued_at": "2026-11-28T14:56:00Z",
+            "expires_at": "2026-11-28T15:11:00Z",
+        }
+        for field_name, value in changed_snapshots.items():
+            with self.subTest(snapshot_field=field_name):
+                changed = replace(authorization, **{field_name: value})
+                self.assertFalse(ModelProcessingTransferAttestationVerifier.verify(
+                    attestation, changed, receipt, now=self.service.clock(),
+                ))
+
+        revoked_receipt = replace(
+            receipt,
+            terms_verification=PolicyVerification.UNKNOWN,
+            terms_evidence_ref=None,
+        )
+        self.assertFalse(ModelProcessingTransferAttestationVerifier.verify(
+            attestation, authorization, revoked_receipt, now=self.service.clock(),
+        ))
+        self.assertFalse(ModelProcessingTransferAttestationVerifier.verify(
+            attestation, authorization, receipt, now="2026-11-28T15:10:01Z",
+        ))
+
+        with self.subTest(attestation_time="before_authorization"):
+            before_issue = replace(attestation, attested_at="2026-11-28T14:54:59Z")
+            self.assertFalse(ModelProcessingTransferAttestationVerifier.verify(
+                before_issue, authorization, receipt, now=self.service.clock(),
+            ))
+        with self.subTest(attestation_time="after_current_time"):
+            future_attestation = replace(attestation, attested_at="2026-11-28T15:00:01Z")
+            self.assertFalse(ModelProcessingTransferAttestationVerifier.verify(
+                future_attestation, authorization, receipt, now=self.service.clock(),
+            ))
+
     def test_model_processing_transfer_rejects_authorizer_snapshot_drift_before_readback(self):
         self.prepare_report()
         self.service.model_processing_transfer_permission_ref = "p.model_processing_transfer"

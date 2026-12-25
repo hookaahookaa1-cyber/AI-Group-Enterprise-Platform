@@ -23717,3 +23717,14 @@
 - `4f53c58e1d92` fix(tia): fail closed for historical D03 links when readback is unavailable
 
 <!-- activity-event:push:4f53c58e1d92b6eea7e0bdf4acf839a82c4dc1d2 -->
+
+## 2026-12-25T12:28:12.172Z — Workflow completed: Final Enterprise Batch Acceptance Tests — cancelled
+
+- Actor: hookaahookaa1-cyber
+- Event: workflow_run
+- Run: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/51785008284
+- Head SHA: 94b76cb8c26d90c7db244a2ceed7ae626dffcf75
+- Branch: tia/trusted-d03-receipt-binding-analysis
+- Event: pull_request
+
+<!-- activity-event:workflow_run:51785008284:1:cancelled -->

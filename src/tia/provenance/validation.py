@@ -12,6 +12,10 @@ from tia.discovery.models import DiscoveryCandidate
 from tia.evidence.models import EvidenceItem
 from tia.offers.models import Offer
 from tia.reporting.models import TIAReport
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from .d03_receipt_binding import TIAEvidenceD03ReceiptBinding
 
 from .models import (
     AnalysisInputEvidenceLink,
@@ -26,9 +30,6 @@ from .models import (
     ReportLineageLink,
     ReportSourceRecordKind,
 )
-from .d03_receipt_binding import TIAEvidenceD03ReceiptBinding
-
-
 class ProvenanceReferenceError(ValueError):
     """Raised when supplied source/record references do not match exactly."""
 
@@ -278,6 +279,7 @@ def validate_analysis_input_evidence_bindings(
     ):
         raise TypeError("input_evidence_links must be a tuple of AnalysisInputEvidenceLink values")
     evidence_by_id = _index_evidence(evidence_items)
+    from .d03_receipt_binding import TIAEvidenceD03ReceiptBinding
     if not isinstance(d03_receipt_bindings, tuple) or any(
         not isinstance(item, TIAEvidenceD03ReceiptBinding)
         for item in d03_receipt_bindings

@@ -26,7 +26,7 @@ from tia.discovery.models import DiscoveryCandidateStatus
 from tia.discovery.ports import DiscoveryAdapter
 from tia.evidence.models import EvidenceItem
 from tia.evidence.repository import TIAEvidenceRepository
-from tia.requests.models import TradeRequest, TradeRequestStatus
+from tia.requests.models import OperationalModule, TradeRequest, TradeRequestStatus
 from tia.requests.lifecycle import TradeRequestLifecycle
 from tia.requests.repository import (
     TradeRequestRepository, TradeRequestAlreadyExists, TradeRequestNotFound,
@@ -965,6 +965,8 @@ class TIAApplication:
         )
         if request.scope != scope:
             raise ValueError("Commercial scenarios must match the exact stored request scope")
+        if OperationalModule.LANDED_COST not in request.selected_operational_modules:
+            raise ValueError("Atomic commercial calculation requires LANDED_COST to be selected on the request")
         actor = self._authorize(context, "tia.analysis.run", scope)
         self._require_shared_uow(
             self.trade_requests,

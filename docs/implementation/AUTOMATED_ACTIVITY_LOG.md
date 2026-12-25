@@ -25865,3 +25865,11 @@
 - `19552b837d8a` test(tia): bind PostgreSQL D03 transfer decision to exact evidence snapshots
 
 <!-- activity-event:push:19552b837d8aa2acb438ff6a8f4349ee29f4c00a -->
+
+## 2026-12-25T14:06:32.016Z — Push to refs/heads/d03-exact-evidence-transfer-authorization: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `01844a8e03fc` test(d03): reject evidence outside exact transfer authorization snapshot
+
+<!-- activity-event:push:01844a8e03fcac3e31a33ae93d3dffb8724c4910 -->

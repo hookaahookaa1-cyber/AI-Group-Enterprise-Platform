@@ -2583,3 +2583,11 @@ Consumer-side D03 receipt-binding and synthetic transfer-authorization conforman
 5. Run one consolidated synthetic matrix: unauthenticated mapping writer, classification downgrade, public-source/confidential-derived payload, incomplete leaf coverage, changed evidence/hash/version, stale/revoked policy, destination mismatch, resolver identity mismatch and no-transfer on uncertainty.
 6. Continue W1/#521, DB2-L/#1358, TIA Production/#455 and #417 closure independently; never interpret code/CI success as gate acceptance.
 
+
+## 2026-12-26 — Issue #2170 opened: trusted Intake mapping writer
+
+- Issue #2170 tracks the concrete Intake classification trust gap: `PostgreSQLIntakePayloadMappingRepository.save_for_request` accepts typed mapping/classification values without Foundation trusted context or permission. Repository search found test call sites but no production application-service writer.
+- Scope is to identify the canonical Intake service, use an existing approved mapping-write permission, authenticate exact scope, re-read parent/evidence facts, derive classification from approved policy/trusted source facts, preserve immutable versioned mapping sets and audit, and bind verified mapping provenance through the exact task/runtime manifest.
+- No new permission, schema or production path is authorized. If an existing permission cannot be shown to cover mapping creation, request the Owner/D05/Foundation decision before implementing.
+- D03 concrete production source-policy verifier and model-processing transfer authorizer remain separate blockers. Keep manual-only / `NON_ACTIVATABLE`.
+

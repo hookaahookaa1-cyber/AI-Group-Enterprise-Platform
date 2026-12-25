@@ -1316,6 +1316,9 @@ class TIAApplication:
                 if (
                     binding.d03_project_id != link.project_id
                     or binding.d03_project_version != link.project_version
+                    or binding.tia_request_id != snapshot.request_id
+                    or binding.tia_request_version != snapshot.version
+                    or binding.tia_project_link_id != link.link_id
                     or binding.scope != link.scope
                 ):
                     raise TIAResearchIntegrationError(
@@ -1447,6 +1450,9 @@ class TIAApplication:
                     if (
                         binding.d03_project_id != link.project_id
                         or binding.d03_project_version != link.project_version
+                        or binding.tia_request_id != request.request_id
+                        or binding.tia_request_version != request.version
+                        or binding.tia_project_link_id != link.link_id
                     ):
                         raise TIAResearchIntegrationError(
                             "D03 receipt provenance is not bound to the exact current TIA project version"

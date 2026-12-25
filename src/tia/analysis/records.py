@@ -155,6 +155,16 @@ class CommercialAnalysisRecord:
             not isinstance(item, ProfitabilityResult) for item in self.profitability_results
         ):
             raise ValueError("profitability_results must contain ProfitabilityResult values")
+        if self.result_contract_version == 0:
+            if self.landed_cost_input_fingerprint or self.profitability_input_fingerprint or self.profitability_results:
+                raise ValueError("Legacy unversioned analyses cannot claim versioned calculator fingerprints/results")
+        else:
+            if not self.landed_cost_input_fingerprint or not self.profitability_input_fingerprint:
+                raise ValueError("Versioned calculation results require both module input fingerprints")
+            if not self.profitability_results or len(self.profitability_results) != len(self.results):
+                raise ValueError("Versioned calculation results require one typed profitability result per offer")
+            if self.landed_cost_calculator_id == "legacy.unknown" or self.profitability_calculator_id == "legacy.unknown":
+                raise ValueError("Versioned calculation results require explicit calculator identities")
         if self.profitability_results:
             profitability_ids = tuple(item.offer_id for item in self.profitability_results)
             if profitability_ids != snapshot_ids:

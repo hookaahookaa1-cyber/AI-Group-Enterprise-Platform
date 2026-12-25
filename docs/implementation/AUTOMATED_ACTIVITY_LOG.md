@@ -104,3 +104,11 @@
 - First line: ## OFR-03 decision — 25 December 2026
 
 <!-- activity-event:comment:8076068730 -->
+
+## 2026-12-25T20:47:30.533Z — Push to refs/heads/feat/tia-immutable-offer-revisions-v1: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `79e71b9e6b86` ci(tia): include offers in push acceptance filters
+
+<!-- activity-event:push:79e71b9e6b8693f35be7dd57a014b925e43300ed -->

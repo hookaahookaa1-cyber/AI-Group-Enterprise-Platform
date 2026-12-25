@@ -29,6 +29,9 @@ from tia.companies.sqlite_repository import SQLiteCounterpartyRepository
 from tia.evidence.sqlite_repository import SQLiteTIAEvidenceRepository
 from tia.offers.intake import OfferIntakeService
 from tia.offers.sqlite_repository import SQLiteOfferRepository
+from tia.provenance.sqlite_repository import (
+    SQLiteOfferFactEvidenceLinkRepository, SQLiteAnalysisInputEvidenceLinkRepository,
+)
 from tia.outreach.sqlite_repository import SQLiteRFQRepository
 from tia.requests.sqlite_repository import SQLiteTradeRequestRepository
 from tia.discovery.models import CandidateSeed, DiscoveryCandidate
@@ -229,6 +232,8 @@ class TIARequestApiTests(unittest.TestCase):
         self.evidence = SQLiteTIAEvidenceRepository(self.connection)
         self.rfqs = SQLiteRFQRepository(self.connection)
         self.offers = SQLiteOfferRepository(self.connection)
+        self.offer_fact_evidence_links = SQLiteOfferFactEvidenceLinkRepository(self.connection)
+        self.analysis_input_evidence_links = SQLiteAnalysisInputEvidenceLinkRepository(self.connection)
         self.analyses = SQLiteCommercialAnalysisRepository(self.connection)
         self.commercial_analysis = CommercialAnalysisService(
             offers=self.offers, analyses=self.analyses,
@@ -283,6 +288,8 @@ class TIARequestApiTests(unittest.TestCase):
             rfqs=self.rfqs,
             offer_intake=self.offer_intake,
             offers=self.offers,
+            offer_fact_evidence_links=self.offer_fact_evidence_links,
+            analysis_input_evidence_links=self.analysis_input_evidence_links,
             commercial_analysis=self.commercial_analysis,
             risk_reviews=self.risk_review_service,
             reporting=self.reporting_service,

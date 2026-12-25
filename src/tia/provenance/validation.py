@@ -90,11 +90,11 @@ def validate_offer_fact_evidence_link(
         raise ProvenanceReferenceError("field mapping must reference the exact Offer ID and version")
     if link.evidence_id != evidence_item.evidence_id:
         raise ProvenanceReferenceError("field mapping evidence ID does not match supplied EvidenceItem")
-    if (
+    if link.source_locator.startswith(("https://", "http://")) and (
         link.source_locator != evidence_item.source_url
         and not link.source_locator.startswith(evidence_item.source_url + "#")
     ):
-        raise ProvenanceReferenceError("field mapping source locator must be the exact EvidenceItem URL or a fragment within it")
+        raise ProvenanceReferenceError("absolute field mapping locator must be the exact EvidenceItem URL or a fragment within it")
     if link.evidence_id not in offer.source_evidence_ids:
         raise ProvenanceReferenceError("field mapping evidence is not referenced by the Offer")
     if evidence_item.subject_type != "counterparty" or evidence_item.subject_id != offer.counterparty_id:

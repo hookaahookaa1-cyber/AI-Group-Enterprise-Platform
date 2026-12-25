@@ -5,6 +5,7 @@ from types import SimpleNamespace
 import pytest
 
 from group_foundation.models import Scope
+from group_foundation.trusted_identity import TrustedRequestContext
 from tia.agents.postgres_authenticated_d03_intake_reader import (
     AuthenticatedD03IntakeReaderError,
     PostgreSQLAuthenticatedD03TaskProvenanceReader,
@@ -146,7 +147,7 @@ def test_read_evidence_readback_receipts_preserves_exact_typed_receipt_identity(
     reader = _reader()
     reader._readback = _ReceiptReadback()
 
-    receipts = reader.read_evidence_readback_receipts(object(), packet, approved)
+    receipts = reader.read_evidence_readback_receipts(object.__new__(TrustedRequestContext), packet, approved)
 
     assert len(receipts) == 1
     receipt = receipts[0]
@@ -162,7 +163,7 @@ def test_read_evidence_readback_receipts_preserves_exact_typed_receipt_identity(
     assert receipt.verification_ref == "verification:D03-EVD-001"
     assert receipt.policy_verification_ref == "policy:approved-source-7"
     assert receipt.transfer_authorization_ref == "transfer:owner-approved"
-    assert reader.verify_evidence_readback(object(), packet, approved) is True
+    assert reader.verify_evidence_readback(object.__new__(TrustedRequestContext), packet, approved) is True
 
 
 def test_read_evidence_readback_receipts_rejects_digest_drift():
@@ -172,7 +173,7 @@ def test_read_evidence_readback_receipts_rejects_digest_drift():
     reader._readback = _ReceiptReadback(digest="b" * 64)
 
     with pytest.raises(AuthenticatedD03IntakeReaderError, match="differs from the exact linked evidence metadata"):
-        reader.read_evidence_readback_receipts(object(), packet, approved)
+        reader.read_evidence_readback_receipts(object.__new__(TrustedRequestContext), packet, approved)
 
 
 def test_read_evidence_readback_receipts_rejects_incomplete_receipt_set():
@@ -182,7 +183,7 @@ def test_read_evidence_readback_receipts_rejects_incomplete_receipt_set():
     reader._readback = _ReceiptReadback(evidence_ids=set())
 
     with pytest.raises(AuthenticatedD03IntakeReaderError, match="do not exactly cover"):
-        reader.read_evidence_readback_receipts(object(), packet, approved)
+        reader.read_evidence_readback_receipts(object.__new__(TrustedRequestContext), packet, approved)
 
 
 def test_tia_request_link_and_evidence_repositories_must_share_exact_connection():

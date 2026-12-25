@@ -20451,3 +20451,11 @@
 - `8f88fa89d25f` test(tia): cover calculation expiry boundaries
 
 <!-- activity-event:push:8f88fa89d25f598c58787ff89ada47e89b552464 -->
+
+## 2026-12-25T05:07:41.191Z — Push to refs/heads/tia/calculation-freshness-validity: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `7d74db9d7010` test(tia): version assessments when commercial source expires
+
+<!-- activity-event:push:7d74db9d70101f0f4494295ae13f5ba4cb3c3d8e -->

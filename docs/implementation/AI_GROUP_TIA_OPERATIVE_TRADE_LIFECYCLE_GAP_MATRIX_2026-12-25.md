@@ -213,7 +213,8 @@ Repository sources reviewed for this matrix:
 - `docs/implementation/AI_GROUP_TIA_INTEGRATED_MVP_EXECUTION_PACKAGE_2026-12-14.md` — shared Group assets, TIA consumption and production dependencies.
 - `docs/implementation/W1_D05_EC08_TIA_COMMERCIAL_PROCESS_TOOL_ACTIVITY_DECISION.md` — exact approved TIA audit action boundary; RFQ approval is not dispatch.
 - `docs/implementation/TIA_D03_RECEIPT_BINDING_ACCEPTANCE_MATRIX_2026-12-25.md` and `docs/implementation/TIA_D03_PRODUCTION_AUTHORITY_GAP_AND_OWNER_DECISION_PACKET_2026-12-25.md` — synthetic consumer-side receipt-binding evidence and remaining production authority gaps.
-- `docs/implementation/DEC-TIA-WP2-CAPABILITY-001_INITIAL_CATEGORY_DIMENSION_DECISION_2026-12-19.md` and `docs/implementation/TIA_WP2_OWNER_DECISION_PRELIMINARY_DOMAIN_REFERENCE_2026-12-18.md` — bounded capability vocabulary and prior no-runtime/no-matcher baseline.\n- `docs/implementation/DEC-TIA-TRADE-MATCH-001_EVIDENCE_LED_BUYER_SELLER_MATCHING_2026-12-25.md` — Owner-directed scope for the initial non-persistent, non-binding match assessment.
+- `docs/implementation/DEC-TIA-WP2-CAPABILITY-001_INITIAL_CATEGORY_DIMENSION_DECISION_2026-12-19.md` and `docs/implementation/TIA_WP2_OWNER_DECISION_PRELIMINARY_DOMAIN_REFERENCE_2026-12-18.md` — bounded capability vocabulary and prior no-runtime/no-matcher baseline.
+- `docs/implementation/DEC-TIA-TRADE-MATCH-001_EVIDENCE_LED_BUYER_SELLER_MATCHING_2026-12-25.md` — Owner-directed scope for the initial non-persistent, non-binding match assessment.
 - `docs/implementation/TIA_WP4_COMMERCIAL_STRUCTURE_DECISION_OPTIONS_2026-12-18.md` — D07/D05/D06 ownership boundaries and Day-One non-principal-trading limits.
 - Current main `17ecccc0b5d017980d38cfed1744ac2dd1fbb64c`; Issues [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521), [#455](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/455) and [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510) remain open.
 
@@ -227,8 +228,8 @@ Repository sources reviewed for this matrix:
 
 ## 11. Immediate next execution action
 
-The request→D03 project link, read-only coverage, layered plan and synthetic receipt-binding composition already exist and have CI evidence. Do not rebuild them. Start **Package B — Buyer/Seller Match → RFQ Draft** with a pure, non-persistent match assessment that consumes the existing exact product identity, capability assertion, counterparty, intake signal and evidence/review records. Use the Owner's new explicit requirement for buyer/seller and cross-trade matching, but keep the first increment non-binding and non-ranking: potential-fit, reasons, evidence, warnings and unresolved gaps only.
+The request→D03 project link, read-only coverage, layered plan and synthetic receipt-binding composition already exist and have CI evidence. PR #2154 adds the first pure buyer/seller potential-fit assessment and buyer-mode selection; it does not add persistence or authenticated API composition. Next, connect those assessments to the existing candidate review and RFQ draft flow after the W1/DB2-L/TIA production gates. Then advance to immutable offer revisions and negotiation history, followed by the canonical D07 opportunity association.
 
-In parallel, continue W1/#521, D03 production-authority and TIA production-gate work. Do not implement W2 runtime, activate source/provider execution, send external RFQs or receive external mail automatically before the relevant gates and Owner approvals.
+In parallel, continue W1/#521 and D03 production-authority closure. Do not implement W2 runtime, activate source/provider execution, send external RFQs or receive external mail automatically before the relevant gates and Owner approvals.
 
 **Completion is measured by the demonstrated request-to-research-to-candidate journey, not by this document or by code presence alone.**

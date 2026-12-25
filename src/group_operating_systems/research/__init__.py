@@ -4,6 +4,7 @@ from .models import (
     ResearchFindingStatus,ResearchSource,ResearchProject,ResearchEvidence,
     ResearchReadOutcome,ResearchReadPage,ResearchFinding,ResearchReport,
     ModelProcessingTransferApproval,ModelProcessingTransferApprovalRevocation,
+    model_processing_transfer_approval_identity,
 )
 from .experimentation import (
     ExperimentDesignStatus, ExperimentEnvironment, ExperimentOutcome,
@@ -42,6 +43,7 @@ __all__=[
     "ResearchFindingStatus","ResearchSource","ResearchProject","ResearchEvidence",
     "ResearchFinding","ResearchReport","ResearchReadOutcome","ResearchReadPage",
     "ModelProcessingTransferApproval","ModelProcessingTransferApprovalRevocation",
+    "model_processing_transfer_approval_identity",
     "D03RepositoryModelProcessingSourceAuthorizer","SQLiteResearchRepository",
     "ResearchRecordNotFound","ResearchRecordConflict","ResearchRepository","PostgreSQLResearchRepository",
     "RESEARCH_POSTGRES_MIGRATIONS","apply_research_postgres_migrations","verify_research_postgres_migrations","FoundationBusinessEvidenceObjectReader","FoundationEvidenceReadBackError",

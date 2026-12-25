@@ -292,6 +292,81 @@ class CommercialAnalysisServiceTests(unittest.TestCase):
         )[0]
         self.assertNotEqual(before, after)
 
+
+    def test_d03_receipt_binding_refs_are_immutable_provenance_and_fingerprint_inputs(self):
+        original = scenario(self.first, (
+            CostComponent("freight", Decimal("100"), "USD", Decimal("1")),
+            CostComponent("insurance", Decimal("20"), "USD", Decimal("1")),
+        ))
+        source = AnalysisInputProvenance(
+            provenance_id="AIP-FREIGHT-D03-001",
+            scope=self.first.scope,
+            analysis_id="PENDING_SERVER_ASSIGNMENT",
+            offer_id=self.first.offer_id,
+            input_key="freight",
+            input_kind=AnalysisInputKind.FREIGHT,
+            value_state=AnalysisInputValueState.SOURCE_STATED,
+            value_text="100",
+            recorded_by="UNTRUSTED_HTTP_CALLER",
+            recorded_at="2026-11-27T12:30:00Z",
+            unit="per_tonne",
+            currency="USD",
+            base_currency="USD",
+            source_reference="https://carrier.example/quote",
+            source_evidence_ids=("TIA-EVD-FREIGHT-001",),
+            source_observed_at="2026-11-27T12:00:00Z",
+            collected_at="2026-11-27T12:05:00Z",
+            source_mapping_refs=("AIEL-FREIGHT-001",),
+        )
+        without_binding = self.service._calculation_fingerprints((original,), (source,))
+        with_binding = self.service._calculation_fingerprints(
+            (original,),
+            (replace(source, d03_receipt_binding_refs=("TIA-D03-BIND-001",)),),
+        )
+        self.assertNotEqual(without_binding[0], with_binding[0])
+        self.assertNotEqual(without_binding[1], with_binding[1])
+
+        record = self.service.analyze(
+            (original,),
+            analyst_id="EMP-001",
+            analyzed_at="2026-11-27T12:30:00Z",
+            input_provenance=(
+                replace(source, d03_receipt_binding_refs=("TIA-D03-BIND-001",)),
+            ),
+        )
+        self.assertEqual(
+            record.input_provenance[0].d03_receipt_binding_refs,
+            ("TIA-D03-BIND-001",),
+        )
+        restored = self.analyses.get_for_business(
+            record.analysis_id, business_id="BUS-TIA",
+        )
+        self.assertEqual(
+            restored.input_provenance[0].d03_receipt_binding_refs,
+            ("TIA-D03-BIND-001",),
+        )
+
+    def test_assumptions_cannot_claim_d03_receipt_binding_refs(self):
+        with self.assertRaisesRegex(ValueError, "assumptions cannot claim D03 byte-read receipt bindings"):
+            AnalysisInputProvenance(
+                provenance_id="AIP-ASSUMPTION-D03-001",
+                scope=self.first.scope,
+                analysis_id="AN-001",
+                offer_id=self.first.offer_id,
+                input_key="freight",
+                input_kind=AnalysisInputKind.FREIGHT,
+                value_state=AnalysisInputValueState.ASSUMPTION,
+                value_text="100",
+                recorded_by="EMP-001",
+                recorded_at="2026-11-27T12:30:00Z",
+                unit="per_tonne",
+                currency="USD",
+                base_currency="USD",
+                assumption_rationale="Explicit synthetic assumption.",
+                d03_receipt_binding_refs=("TIA-D03-BIND-001",),
+            )
+
+
     def test_offer_validity_changes_the_landed_cost_input_fingerprint(self):
         original = scenario(self.first, (
             CostComponent("freight", Decimal("100"), "USD", Decimal("1")),

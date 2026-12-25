@@ -6,12 +6,17 @@ not query repositories, create links, mutate source records or authorize access.
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 from tia.analysis.records import CommercialAnalysisRecord
 from tia.companies.models import CounterpartyProfile
 from tia.discovery.models import DiscoveryCandidate
 from tia.evidence.models import EvidenceItem
 from tia.offers.models import Offer
 from tia.reporting.models import TIAReport
+
+if TYPE_CHECKING:
+    from .d03_receipt_binding import TIAEvidenceD03ReceiptBinding
 
 from .models import (
     AnalysisInputEvidenceLink,
@@ -261,6 +266,7 @@ def validate_analysis_input_evidence_bindings(
     offer_fact_links: tuple[OfferFactEvidenceLink, ...],
     input_evidence_links: tuple[AnalysisInputEvidenceLink, ...],
     evidence_items: tuple[EvidenceItem, ...],
+    d03_receipt_bindings: tuple[TIAEvidenceD03ReceiptBinding, ...] = (),
 ) -> None:
     """Require exact reviewed evidence mappings for every SOURCE_STATED analysis input."""
     if not isinstance(analysis_record, CommercialAnalysisRecord):
@@ -276,6 +282,14 @@ def validate_analysis_input_evidence_bindings(
     ):
         raise TypeError("input_evidence_links must be a tuple of AnalysisInputEvidenceLink values")
     evidence_by_id = _index_evidence(evidence_items)
+    from .d03_receipt_binding import TIAEvidenceD03ReceiptBinding
+    if not isinstance(d03_receipt_bindings, tuple) or any(
+        not isinstance(item, TIAEvidenceD03ReceiptBinding)
+        for item in d03_receipt_bindings
+    ):
+        raise TypeError("d03_receipt_bindings must be a tuple of typed TIAEvidenceD03ReceiptBinding values")
+    if len({item.binding_id for item in d03_receipt_bindings}) != len(d03_receipt_bindings):
+        raise ProvenanceReferenceError("duplicate D03 receipt binding identity supplied")
     offers_by_id = {item.offer_id: item for item in offers}
     if len(offers_by_id) != len(offers):
         raise ProvenanceReferenceError("duplicate Offer supplied for analysis evidence validation")
@@ -357,6 +371,29 @@ def validate_analysis_input_evidence_bindings(
             raise ProvenanceReferenceError(
                 "SOURCE_STATED provenance must persist the exact reviewed evidence mapping identities"
             )
+        if provenance.d03_receipt_binding_refs:
+            resolved_binding_refs = []
+            for evidence_id in provenance.source_evidence_ids:
+                evidence_item = evidence_by_id[evidence_id]
+                matches = tuple(
+                    item for item in d03_receipt_bindings
+                    if item.binding_id in provenance.d03_receipt_binding_refs
+                    and item.tia_evidence_id == evidence_id
+                )
+                if len(matches) != 1:
+                    raise ProvenanceReferenceError(
+                        f"SOURCE_STATED evidence {evidence_id} requires one exact persisted D03 receipt binding"
+                    )
+                binding = matches[0]
+                if binding.scope != provenance.scope or binding.source_url != evidence_item.source_url:
+                    raise ProvenanceReferenceError(
+                        f"D03 receipt binding for {evidence_id} does not match the exact TIA evidence scope and source URL"
+                    )
+                resolved_binding_refs.append(binding.binding_id)
+            if tuple(resolved_binding_refs) != provenance.d03_receipt_binding_refs:
+                raise ProvenanceReferenceError(
+                    "SOURCE_STATED provenance must persist the exact ordered D03 receipt binding identities"
+                )
 
 
 def validate_discovery_identity_link(

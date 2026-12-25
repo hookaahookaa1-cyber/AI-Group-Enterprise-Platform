@@ -406,7 +406,8 @@ class TIAReportService:
                                 f"  - Input provenance {provenance.input_key}: "
                                 f"{provenance.value_state.value} = {provenance.value_text or 'no value'}; "
                                 f"evidence IDs: {', '.join(provenance.source_evidence_ids) or 'none'}; "
-                                f"mapping refs: {', '.join(provenance.source_mapping_refs) or 'not recorded'}."
+                                f"mapping refs: {', '.join(provenance.source_mapping_refs) or 'not recorded'}; "
+                                f"D03 receipt bindings: {', '.join(provenance.d03_receipt_binding_refs) or 'not recorded'}."
                             )
                             if provenance.value_state.value == "source_stated":
                                 profitability_lines.append(

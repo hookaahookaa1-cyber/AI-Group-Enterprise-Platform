@@ -203,6 +203,7 @@ class AnalysisInputProvenance:
     provider: str | None = None
     assumption_rationale: str | None = None
     source_mapping_refs: tuple[str, ...] = ()
+    d03_receipt_binding_refs: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
         for name in ("provenance_id", "analysis_id", "offer_id", "input_key", "recorded_by"):
@@ -217,6 +218,7 @@ class AnalysisInputProvenance:
             _optional_text(getattr(self, name), name)
         _refs(self.source_evidence_ids, "source_evidence_ids")
         _refs(self.source_mapping_refs, "source_mapping_refs")
+        _refs(self.d03_receipt_binding_refs, "d03_receipt_binding_refs")
         for name in ("source_observed_at", "collected_at", "valid_until"):
             value = getattr(self, name)
             if value is not None:
@@ -232,10 +234,19 @@ class AnalysisInputProvenance:
                 raise ValueError("assumption input requires value and explicit rationale")
             if self.source_mapping_refs:
                 raise ValueError("assumptions cannot claim source evidence mapping references")
+            if self.d03_receipt_binding_refs:
+                raise ValueError("assumptions cannot claim D03 byte-read receipt bindings")
         elif self.value_text is not None:
             raise ValueError("UNKNOWN/NOT_APPLICABLE input must not carry a numeric/text value")
         elif self.source_mapping_refs:
             raise ValueError("UNKNOWN/NOT_APPLICABLE inputs cannot claim source evidence mapping references")
+        elif self.d03_receipt_binding_refs:
+            raise ValueError("UNKNOWN/NOT_APPLICABLE inputs cannot claim D03 byte-read receipt bindings")
+
+        if self.d03_receipt_binding_refs and not self.source_evidence_ids:
+            raise ValueError("D03 byte-read receipt bindings require exact TIA source evidence IDs")
+        if self.d03_receipt_binding_refs and not self.source_mapping_refs:
+            raise ValueError("D03 byte-read receipt bindings require reviewed calculation-input mapping references")
 
         if self.input_kind == AnalysisInputKind.FX_RATE and self.value_state in {
             AnalysisInputValueState.SOURCE_STATED,

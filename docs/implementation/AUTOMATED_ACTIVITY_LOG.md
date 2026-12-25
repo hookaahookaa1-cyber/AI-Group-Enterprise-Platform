@@ -21617,3 +21617,11 @@
 - `e31cd35ddf01` test(tia): invalidate calculations when evidence mapping identity changes
 
 <!-- activity-event:push:e31cd35ddf0138f8eb9879b0e4c61df32dad1f9a -->
+
+## 2026-12-25T05:39:18.836Z — Push to refs/heads/tia/analysis-input-evidence-binding: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `86774a458917` fix(tia): align absolute source references with exact evidence URLs
+
+<!-- activity-event:push:86774a458917fad17062bbc4753b85019f640475 -->

@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from typing import Protocol, runtime_checkable
 
-from .models import OfferFactEvidenceLink
+from .models import AnalysisInputEvidenceLink, OfferFactEvidenceLink
 
 
 class OfferFactEvidenceLinkRepositoryError(RuntimeError):
@@ -38,9 +38,9 @@ class AnalysisInputEvidenceLinkAlreadyExists(OfferFactEvidenceLinkRepositoryErro
 class AnalysisInputEvidenceLinkRepository(Protocol):
     """Caller-transaction-owned append-only calculation-input evidence mappings."""
 
-    def add(self, item) -> object: ...
+    def add(self, item: AnalysisInputEvidenceLink) -> AnalysisInputEvidenceLink: ...
 
     def list_for_offer(
         self, offer_id: str, *, business_id: str, offer_version: int,
         limit: int = 1000,
-    ) -> tuple: ...
+    ) -> tuple[AnalysisInputEvidenceLink, ...]: ...

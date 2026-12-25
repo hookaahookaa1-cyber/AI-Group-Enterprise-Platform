@@ -156,9 +156,13 @@ class OperationalAssessmentService:
         """
         if OperationalModule.PROFITABILITY not in request.selected_operational_modules:
             return
-        reference = next((item for item in inputs if item.key == "landed_cost_analysis_ref"), None)
-        if reference is None or self.commercial_analyses is None:
+        if self.commercial_analyses is None:
+            # A readiness-only composition is intentionally not calculation acceptance.
             return
+        by_key = {item.key: item for item in inputs}
+        reference = by_key.get("landed_cost_analysis_ref")
+        if reference is None:
+            raise ValueError("Profitability must reference an existing Business-scoped landed-cost analysis")
         try:
             analysis = self.commercial_analyses.get_for_business(
                 reference.value, business_id=business_id,
@@ -170,16 +174,45 @@ class OperationalAssessmentService:
         if not analysis.ranking_complete or any(
             result.status is not LandedCostStatus.COMPLETE
             or result.total_landed_cost_per_tonne is None
+            or result.gross_margin_per_tonne is None
+            or result.gross_margin_percent is None
             for result in analysis.results
         ):
-            raise ValueError("Profitability requires a complete landed-cost result for every analyzed offer")
+            raise ValueError("Profitability requires complete landed-cost and gross-margin results for every analyzed offer")
+        snapshots = analysis.scenario_snapshots
         if any(
             snapshot.selling_price_per_tonne is None
             or snapshot.selling_price_currency is None
             or snapshot.selling_price_fx_rate_to_base is None
-            for snapshot in analysis.scenario_snapshots
+            for snapshot in snapshots
         ):
             raise ValueError("Profitability requires explicit selling price, currency, and FX in the landed-cost snapshot")
+        # The operational inputs must identify the same selling terms used by
+        # the persisted calculation; accepting a second, conflicting set would
+        # make the readiness result unrelated to the stored margin.
+        from decimal import Decimal, InvalidOperation
+        try:
+            supplied_price = Decimal(by_key["selling_price"].value)
+            supplied_fx = Decimal(by_key["selling_fx_rate"].value)
+            saleable_quantity = Decimal(by_key["saleable_quantity"].value)
+        except (KeyError, InvalidOperation, ValueError) as exc:
+            raise ValueError("Profitability requires numeric selling price, selling FX, and saleable quantity") from exc
+        if (
+            not supplied_price.is_finite() or supplied_price <= 0
+            or not supplied_fx.is_finite() or supplied_fx <= 0
+            or not saleable_quantity.is_finite() or saleable_quantity <= 0
+        ):
+            raise ValueError("Profitability selling price, FX, and saleable quantity must be positive finite values")
+        selling_currency = by_key["selling_currency"].value
+        if any(
+            Decimal(snapshot.selling_price_per_tonne) != supplied_price
+            or snapshot.selling_price_currency != selling_currency
+            or Decimal(snapshot.selling_price_fx_rate_to_base) != supplied_fx
+            for snapshot in snapshots
+        ):
+            raise ValueError("Profitability selling inputs must exactly match every persisted landed-cost scenario snapshot")
+        if any(result.base_currency != analysis.base_currency for result in analysis.results):
+            raise ValueError("Profitability landed-cost results must share the persisted analysis base currency")
 
     def assess(
         self, *, request_id: str, business_id: str,

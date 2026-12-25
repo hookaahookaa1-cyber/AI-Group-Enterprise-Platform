@@ -21273,3 +21273,11 @@
 - `723541e03394` feat(tia): export analysis input evidence mapping types
 
 <!-- activity-event:push:723541e03394a32f5db438c6ad3d703fbb43646b -->
+
+## 2026-12-25T05:30:26.518Z — Push to refs/heads/tia/analysis-input-evidence-binding: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `adfe102cf0e9` feat(tia): validate exact scalar and analysis input evidence snapshots
+
+<!-- activity-event:push:adfe102cf0e9e537ca50f028a04de25d4c8e2571 -->

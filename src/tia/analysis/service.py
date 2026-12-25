@@ -102,6 +102,7 @@ class CommercialAnalysisService:
                 *(component.key for component in scenario.cost_components),
                 "offer_fx_rate_to_base",
                 "offer_price_per_tonne",
+                *(f"component_fx_rate_to_base:{component.key}" for component in scenario.cost_components),
             }
             landed_payload["scenarios"].append({
                 "offer_id": scenario.offer.offer_id,
@@ -175,6 +176,10 @@ class CommercialAnalysisService:
             for item in scenarios
         ):
             raise CommercialAnalysisError("All offers must belong to the same request and exact Business scope")
+        if len({item.offer.offer_id for item in scenarios}) != len(scenarios):
+            raise CommercialAnalysisError("Offer IDs in a calculation run must be unique")
+        if len({item.base_currency for item in scenarios}) != 1:
+            raise CommercialAnalysisError("All scenarios must use the same base currency")
         for scenario in scenarios:
             try:
                 stored = self.offers.get_for_business(

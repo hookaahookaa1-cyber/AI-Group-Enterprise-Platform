@@ -2093,3 +2093,11 @@
 - `edcd73d81026` docs(tia): checkpoint mapping write authority contract
 
 <!-- activity-event:push:edcd73d8102627a56c9295df6caa7edf5bb7fb00 -->
+
+## 2026-12-25T23:57:53.361Z — Git ref create: branch docs/tia-intake-mapping-permission-d05-decision-request-2026-12-26
+
+- Actor: hookaahookaa1-cyber
+- Event: create
+- Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
+
+<!-- activity-event:create:branch:docs/tia-intake-mapping-permission-d05-decision-request-2026-12-26:edcd73d8102627a56c9295df6caa7edf5bb7fb00 -->

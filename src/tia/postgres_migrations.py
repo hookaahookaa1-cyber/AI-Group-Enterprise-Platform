@@ -46,7 +46,6 @@ _TIA_BUSINESS_TABLES = (
     "tia_intake_signals",
     "tia_intake_signal_transitions",
     "tia_intake_payload_field_mappings",
-    "tia_offer_fact_evidence_links",
 )
 
 TIA_BUSINESS_SECURITY_POSTGRES_MIGRATIONS = (
@@ -76,6 +75,22 @@ TIA_BUSINESS_SECURITY_POSTGRES_MIGRATIONS = (
                 SELECT relrowsecurity
                   FROM pg_class
                  WHERE oid = to_regclass(current_schema() || '.ai_group_schema_migrations')
+            ), FALSE)
+            """,
+        ),
+    ),
+    SchemaMigration(
+        version=2,
+        name="enable_rls_for_offer_fact_evidence_links",
+        statements=(
+            "ALTER TABLE tia_offer_fact_evidence_links ENABLE ROW LEVEL SECURITY",
+        ),
+        verification_queries=(
+            """
+            SELECT COALESCE((
+                SELECT relrowsecurity
+                  FROM pg_class
+                 WHERE oid = to_regclass(current_schema() || '.tia_offer_fact_evidence_links')
             ), FALSE)
             """,
         ),

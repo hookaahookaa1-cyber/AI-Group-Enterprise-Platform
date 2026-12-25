@@ -20459,3 +20459,11 @@
 - `7d74db9d7010` test(tia): version assessments when commercial source expires
 
 <!-- activity-event:push:7d74db9d70101f0f4494295ae13f5ba4cb3c3d8e -->
+
+## 2026-12-25T05:08:08.528Z — Push to refs/heads/tia/calculation-freshness-validity: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `d9af08599bb4` fix(tia): preserve pre-freshness operational records
+
+<!-- activity-event:push:d9af08599bb495a74a30320a3e564c45ada510ae -->

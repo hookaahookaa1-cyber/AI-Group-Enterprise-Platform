@@ -19270,3 +19270,14 @@
 - `17f28b8c9db2` test(tia): correct gross margin percentage expectation
 
 <!-- activity-event:push:17f28b8c9db29994dd232273fe67779fa193fec0 -->
+
+## 2026-12-25T04:25:42.175Z — PR #2093 synchronize: feat(tia): integrate persisted landed-cost margins into profitability reporting
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 17f28b8c9db29994dd232273fe67779fa193fec0
+- Base: main
+- Merged: false
+- Merge commit: d00862cf7b1ccaa4e1b69da0de0775a240d703d8
+
+<!-- activity-event:pull_request:synchronize:6041277780:17f28b8c9db29994dd232273fe67779fa193fec0 -->

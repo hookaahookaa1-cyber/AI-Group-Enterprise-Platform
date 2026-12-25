@@ -13,6 +13,8 @@ from .models import (
     ResearchStatus,ResearchSourceType,ResearchTrustTier,ResearchEvidenceStatus,ResearchFindingStatus,
     ResearchCoverageAssertion,ResearchCoverageDimension,ResearchCoverageDisposition,
     ResearchCoverageFreshness,
+    ModelProcessingTransferApproval,
+    ModelProcessingTransferApprovalRevocation,
 )
 
 
@@ -23,18 +25,26 @@ class ResearchRecordConflict(ResearchRepositoryError): pass
 
 class SQLiteResearchRepository:
     _MODELS={"source":ResearchSource,"project":ResearchProject,"evidence":ResearchEvidence,
-        "finding":ResearchFinding,"report":ResearchReport,"coverage_assertion":ResearchCoverageAssertion}
+        "finding":ResearchFinding,"report":ResearchReport,"coverage_assertion":ResearchCoverageAssertion,
+        "model_processing_transfer_approval":ModelProcessingTransferApproval,
+        "model_processing_transfer_revocation":ModelProcessingTransferApprovalRevocation}
     _KEYS={"source":"source_id","project":"project_id","evidence":"evidence_id",
-        "finding":"finding_id","report":"report_id","coverage_assertion":"assertion_id"}
+        "finding":"finding_id","report":"report_id","coverage_assertion":"assertion_id",
+        "model_processing_transfer_approval":"approval_id",
+        "model_processing_transfer_revocation":"revocation_id"}
     _ENUMS={"source":{"status":ResearchStatus,"source_type":ResearchSourceType,"trust_tier":ResearchTrustTier},
         "project":{"status":ResearchStatus},"evidence":{"status":ResearchEvidenceStatus},
         "finding":{"status":ResearchFindingStatus},"report":{"status":ResearchStatus},
         "coverage_assertion":{"status":ResearchStatus,"dimension":ResearchCoverageDimension,
-            "coverage_disposition":ResearchCoverageDisposition,"freshness_state":ResearchCoverageFreshness}}
+            "coverage_disposition":ResearchCoverageDisposition,"freshness_state":ResearchCoverageFreshness},
+        "model_processing_transfer_approval":{"status":ResearchStatus},
+        "model_processing_transfer_revocation":{"status":ResearchStatus}}
     _DECIMALS={"source":(),"project":(),"evidence":(),"finding":("confidence",),"report":(),
-        "coverage_assertion":()}
+        "coverage_assertion":(),"model_processing_transfer_approval":(),"model_processing_transfer_revocation":()}
     _TUPLES={"source":(),"project":("source_ids",),"evidence":(),"finding":("evidence_refs",),"report":("finding_refs",),
-        "coverage_assertion":("evidence_refs",)}
+        "coverage_assertion":("evidence_refs",),
+        "model_processing_transfer_approval":("evidence_ids","evidence_versions","evidence_content_hashes","policy_evidence_refs"),
+        "model_processing_transfer_revocation":()}
     _IMMUTABLE={
         "source":("scope","name","source_type","trust_tier","source_locator","permitted_use","terms_ref","license_ref","access_policy_ref","robots_policy_ref","retrieval_mode","rate_limit_per_minute","created_by","created_at"),
         "project":("scope","title","research_question","decision_context","market","geography","period_start","period_end","methodology","source_ids","created_by","created_at","jurisdiction_context"),
@@ -44,7 +54,10 @@ class SQLiteResearchRepository:
         "coverage_assertion":("source_id","source_version","assertion_version","scope","dimension","coverage_disposition",
             "claim_label","evidence_refs","freshness_state","created_by","created_at","canonical_ref",
             "taxonomy_id","taxonomy_version","coverage_period_start","coverage_period_end","limitations"),
+        "model_processing_transfer_approval":(),
+        "model_processing_transfer_revocation":(),
     }
+    _APPEND_ONLY = {"model_processing_transfer_approval", "model_processing_transfer_revocation"}
 
     def __init__(self,connection:sqlite3.Connection):
         if not isinstance(connection,sqlite3.Connection): raise TypeError("SQLite connection required")
@@ -117,7 +130,9 @@ class SQLiteResearchRepository:
         if record.version!=1: raise ValueError("New research records start at version 1")
         initial={"source":ResearchStatus.DRAFT,"project":ResearchStatus.DRAFT,
             "evidence":ResearchEvidenceStatus.CAPTURED,"finding":ResearchFindingStatus.DRAFT,
-            "report":ResearchStatus.DRAFT,"coverage_assertion":ResearchStatus.DRAFT}[record_type]
+            "report":ResearchStatus.DRAFT,"coverage_assertion":ResearchStatus.DRAFT,
+            "model_processing_transfer_approval":ResearchStatus.APPROVED,
+            "model_processing_transfer_revocation":ResearchStatus.COMPLETED}[record_type]
         if record.status!=initial: raise ValueError("Research record must start in its initial state")
         if record_type == "coverage_assertion":
             self._validate_coverage_assertion_links(record)
@@ -137,6 +152,8 @@ class SQLiteResearchRepository:
         return self._deserialize(record_type,row[0])
 
     def save(self,record_type,record,*,expected_version):
+        if record_type in self._APPEND_ONLY:
+            raise ResearchRecordConflict("Model-processing transfer approvals and revocations are append-only")
         key=getattr(record,self._KEYS[record_type]); prior=self.get(record_type,key)
         immutable=self._IMMUTABLE[record_type]
         if record_type=="project":

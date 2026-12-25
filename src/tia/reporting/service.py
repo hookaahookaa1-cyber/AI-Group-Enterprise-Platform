@@ -240,7 +240,8 @@ class TIAReportService:
                 if result.calculation_ref:
                     operational_lines.append(
                         f"    - Calculation reference: {result.calculation_ref}; "
-                        f"calculator: {result.calculator_id or 'legacy/unknown'}@{result.calculator_version or 'unknown'}."
+                        f"calculator: {result.calculator_id or 'legacy/unknown'}@{result.calculator_version or 'unknown'}; "
+                        f"freshness checked at: {result.freshness_checked_at or 'not assessed'}."
                     )
                 operational_lines.extend(f"    - Limitation: {item}" for item in result.limitations)
         operational_body = "\n".join(operational_lines) or "No operational readiness assessment is stored for this request."
@@ -277,7 +278,8 @@ class TIAReportService:
                     latest_summary_lines.append(
                         f"  - Calculation reference: {result.calculation_ref}; "
                         f"calculator: {result.calculator_id or 'legacy/unknown'}@{result.calculator_version or 'unknown'}; "
-                        f"input fingerprint: {result.calculation_input_fingerprint or 'unversioned'}."
+                        f"input fingerprint: {result.calculation_input_fingerprint or 'unversioned'}; "
+                        f"freshness checked at: {result.freshness_checked_at or 'not assessed'}."
                     )
                     latest_summary_lines.extend(
                         f"  - Depends on calculation: {dependency}."
@@ -355,6 +357,7 @@ class TIAReportService:
                         f"- Operational readiness: {profitability_result.status.value}; "
                         f"calculation state: {profitability_result.calculation_status.value}; "
                         f"freshness: {profitability_result.calculation_freshness_status.value}; "
+                        f"freshness checked at: {profitability_result.freshness_checked_at or 'not assessed'}; "
                         f"missing operational inputs: {', '.join(profitability_result.missing_inputs) or 'none'}."
                     )
                     if profitability_result.calculation_stale_inputs:

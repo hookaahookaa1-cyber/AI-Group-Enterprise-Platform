@@ -6,13 +6,14 @@ not query repositories, create links, mutate source records or authorize access.
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 from tia.analysis.records import CommercialAnalysisRecord
 from tia.companies.models import CounterpartyProfile
 from tia.discovery.models import DiscoveryCandidate
 from tia.evidence.models import EvidenceItem
 from tia.offers.models import Offer
 from tia.reporting.models import TIAReport
-from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from .d03_receipt_binding import TIAEvidenceD03ReceiptBinding
@@ -30,6 +31,8 @@ from .models import (
     ReportLineageLink,
     ReportSourceRecordKind,
 )
+
+
 class ProvenanceReferenceError(ValueError):
     """Raised when supplied source/record references do not match exactly."""
 

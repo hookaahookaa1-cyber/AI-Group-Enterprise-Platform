@@ -19767,3 +19767,11 @@
 - `8f0eff2e862e` feat(tia): separate landed cost and per-tonne profitability calculators
 
 <!-- activity-event:push:8f0eff2e862e98b0250914a81daac8054d7acad2 -->
+
+## 2026-12-25T04:47:06.143Z — Push to refs/heads/tia/versioned-module-local-calculation-engine: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f7e8e315887b` feat(tia): version immutable calculator result records
+
+<!-- activity-event:push:f7e8e315887b198736a01c490c8c38828b6e89f9 -->

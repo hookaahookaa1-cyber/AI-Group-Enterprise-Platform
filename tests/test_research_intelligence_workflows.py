@@ -1399,6 +1399,7 @@ class PostgreSQLResearchIntelligenceAcceptanceTests(ResearchIntelligenceAcceptan
                     d03_reader=reader,
                     task_factory=task_factory,
                     task_composition=composition,
+                    runtime=type("RuntimeBinding", (), {"task_provenance_composition": composition})(),
                     clock=lambda: host_now,
                 )
                 submission = IntakeTaskSubmission(

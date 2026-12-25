@@ -24381,3 +24381,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:51790656059:1:success -->
+
+## 2026-12-25T13:16:01.270Z — Push to refs/heads/tia/receipt-sensitive-invalidation-history: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `902ecd3850ac` fix(tia): refresh calculator provenance after readiness result reuse
+
+<!-- activity-event:push:902ecd3850ac7ad2f67035b084c1f2c166ef18ed -->

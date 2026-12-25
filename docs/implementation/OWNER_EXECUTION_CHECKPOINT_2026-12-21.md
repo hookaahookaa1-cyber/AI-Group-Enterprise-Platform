@@ -2327,3 +2327,18 @@ W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING; DB2-L #1358, TIA Pro
 - Use the consolidated acceptance matrix and production-authority packet as the single index for TIA/Group gate evidence.
 - Design the production D03 PostgreSQL role/RLS policy boundary without enabling broad access; default-deny remains until exact authorized roles/policies exist.
 - Prepare Owner decisions/evidence for production Foundation identity/permissions, D03 source-policy and model-transfer authorizers, object storage/key custody/retention, independent restore/failover/witness, EC-08, external provider/transfer and production release.
+
+
+## 99. D03 PostgreSQL non-owner RLS default-deny proof — PR #2136 (MERGED)
+
+- PR #2136 merged as `5ac5576b29c041678ff0a10f9d1e0c146157da56` from exact validated head `533f118e01fd87c38bdd067d3ae0e6974d90ebea`.
+- A disposable non-owner role with ordinary SELECT/INSERT privileges is tested against the RLS-enabled D03 research table. With no policies, SELECT returns zero rows and INSERT fails. The test cleans up the role/grants.
+- Exact-head CI passed: PostgreSQL Conformance `51795706769`; Final Enterprise Batch `51795706789`; DB2-L AST Census `51795706900`; Project Activity Ledger push/PR `51795657259` / `51795706738`.
+- This proves default deny only; no production tenant policy or role is configured or activated. The acceptance matrix and production authority packet now record the proof and Owner RLS decision.
+- W0 ACTIVE/NOT CLOSED; W1 OPEN/BLOCKING; DB2-L #1358 and TIA Production #455 OPEN/GATED; Group shared engine #521 OPEN; PostgreSQL Agent Runtime `NON_ACTIVATABLE`.
+
+### Next execution
+
+- Prepare a provider-neutral D03 PostgreSQL runtime role/RLS policy design with exact Group/Company/Business scope, read/write actions, revocation and migration rollback constraints; keep it documentation/test-fixture only.
+- Do not enable production roles or policies before Owner approval and exact same-scope/cross-scope tests.
+- Continue provider-neutral source-policy and model-transfer contract work without live retrieval or external transfer.

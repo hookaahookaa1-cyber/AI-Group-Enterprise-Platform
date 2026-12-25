@@ -24400,3 +24400,11 @@
 - Merge commit: 9cb2f8c5f86d282753b00b6edb94993c1e93a77d
 
 <!-- activity-event:pull_request:synchronize:6048063300:902ecd3850ac7ad2f67035b084c1f2c166ef18ed -->
+
+## 2026-12-25T13:16:46.122Z — Push to refs/heads/tia/receipt-sensitive-invalidation-history: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `6e037201db43` fix(tia): include calculator fingerprints in module invalidation graph
+
+<!-- activity-event:push:6e037201db4391d3843818685fc8ad7e8ae60f3c -->

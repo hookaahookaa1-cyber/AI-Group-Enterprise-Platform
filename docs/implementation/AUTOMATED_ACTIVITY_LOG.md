@@ -23491,3 +23491,14 @@
 - `93b25f964b07` fix(tia): include full typed read receipt identity in binding key
 
 <!-- activity-event:push:93b25f964b0778b63d1a8d360082e5d82eb8a563 -->
+
+## 2026-12-25T12:20:14.579Z — PR #2117 opened: feat(tia): bind trusted D03 read receipts into commercial analysis
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 93b25f964b0778b63d1a8d360082e5d82eb8a563
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6047467120:93b25f964b0778b63d1a8d360082e5d82eb8a563 -->

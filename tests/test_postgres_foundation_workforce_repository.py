@@ -82,7 +82,7 @@ from tia.analysis import (
 )
 from tia.provenance.models import (
     AnalysisInputKind, AnalysisInputProvenance, AnalysisInputValueState,
-    FieldMappingState, OfferFactEvidenceLink, OfferFactKey,
+    FieldMappingState, OfferFactEvidenceLink, OfferFactKey, ProvenanceReferenceError,
 )
 from tia.analysis.operational import OperationalInput
 from tia.companies import CounterpartyProfile, CounterpartyRole
@@ -2214,6 +2214,25 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
             payment_terms="Letter of credit at sight",
         ))
         assert_connection_idle("after offer intake")
+        invalid_price_mapping = OfferFactEvidenceLink(
+            link_id="OFL-TIA-PG-INVALID-PRICE",
+            scope=scope,
+            offer_id=offer.offer_id,
+            offer_version=offer.version,
+            fact_key=OfferFactKey.PRICE,
+            fact_value_snapshot="999",
+            evidence_id=legal_evidence.evidence_id,
+            source_locator=legal_evidence.source_url,
+            extraction_method="owner_reviewed_source_field_mapping",
+            linked_by="UNTRUSTED-CALLER",
+            linked_at=NOW,
+            state=FieldMappingState.MAPPING_REVIEWED,
+            mapping_reviewed_by="UNTRUSTED-CALLER",
+            mapping_reviewed_at=NOW,
+        )
+        with self.assertRaises(ProvenanceReferenceError):
+            tia.record_offer_fact_evidence_link_as(context, invalid_price_mapping)
+        assert_connection_idle("after rejected mismatched Offer fact mapping")
         offer_fact_mappings = (
             (OfferFactKey.PRICE, None, "320"),
             (OfferFactKey.CURRENCY, None, "USD"),

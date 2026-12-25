@@ -26389,3 +26389,14 @@
 - `e8a8ad781645` test(d03): reject transfer and policy expiry during evidence batch reads
 
 <!-- activity-event:push:e8a8ad781645f5797830d922ec09ef72de78184e -->
+
+## 2026-12-25T16:41:18.757Z — PR #2143 opened: fix(d03): enforce transfer authorization expiry at each evidence read
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: e8a8ad781645f5797830d922ec09ef72de78184e
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6050738557:e8a8ad781645f5797830d922ec09ef72de78184e -->

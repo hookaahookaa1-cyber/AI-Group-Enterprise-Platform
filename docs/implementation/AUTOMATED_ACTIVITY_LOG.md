@@ -24849,3 +24849,11 @@
 - `06c2e202338f` test(tia): prove D03 receipt read-back TOCTOU rejection (#2123)
 
 <!-- activity-event:push:06c2e202338fe7bc4e06f35cb12e219dbd6b5ef9 -->
+
+## 2026-12-25T13:31:55.432Z — Push to refs/heads/tia/d03-readback-toctou-closeout: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `3e70855d59b0` docs(tia): record D03 TOCTOU rejection and stable retry
+
+<!-- activity-event:push:3e70855d59b02aa0486c6cbed838275ba2f4a928 -->

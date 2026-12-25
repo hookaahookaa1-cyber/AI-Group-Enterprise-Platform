@@ -24430,3 +24430,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:51790893080:1:cancelled -->
+
+## 2026-12-25T13:17:01.504Z — Push to refs/heads/tia/receipt-sensitive-invalidation-history: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `c479d486c2e1` test(tia): require landed-cost and profitability invalidation on receipt drift
+
+<!-- activity-event:push:c479d486c2e1fa6ca74d15e56956275c17f30b57 -->

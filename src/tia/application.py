@@ -976,8 +976,8 @@ class TIAApplication:
                 offer_id, business_id=business_id, offer_version=offer.version,
             )
             evidence_items = tuple(
-                self.evidence.get_evidence(item.evidence_id, business_id=business_id)
-                for item in links
+                self.evidence.get_evidence(evidence_id, business_id=business_id)
+                for evidence_id in sorted({item.evidence_id for item in links})
             )
             validate_offer_evidence_coverage(offer, links, evidence_items)
             self._audit(

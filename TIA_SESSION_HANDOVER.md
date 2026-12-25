@@ -2548,3 +2548,22 @@ Production Foundation identity/permission setup, authoritative D03/evidence inte
 4. Keep shipping, customs, licensing, freight/insurance and tax explicitly non-calculated until their authoritative data and domain formulas are established.
 5. Preserve exact-scope fail-closed validation, source freshness and historical report immutability.
 6. Production Foundation identity/permissions, authoritative D03/evidence storage and policy verification, EC-08 typed audit/witness, independent durability/restore/failover evidence and runtime activation remain blocking gates. PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`; no live provider, external transfer, deployment or release is authorized.
+
+
+## 80. D03 byte-read receipt preservation and fail-closed identity guards — PRs #2110/#2111 (MERGED)
+
+- PR #2110 merged to `main` as `f25587dde01c648e9dfe2c327655c1fa990aa433`. Added negative Foundation read-back coverage for a wrong evidence reference and stale/replaced registry metadata digest. Both verification and byte read-back fail closed.
+- PR #2110 exact-head CI passed: Project Activity Ledger push/PR, DB2-L AST Census, PostgreSQL Persistence Conformance run `51778263415`, and Final Enterprise Batch run `51778263427`.
+- PR #2111 merged to `main` as `e69862c8dcff48c04d631eb1ce675ada9c496fde` from exact validated head `bb4ad514521c7049d5f113d4b7ab2b78a3e68abd`.
+- The authenticated PostgreSQL Intake-to-D03 provenance reader now exposes `read_evidence_readback_receipts()`, returning the exact immutable D03 integrity receipts instead of discarding them behind a boolean. The compatibility `verify_evidence_readback()` delegates to this typed method.
+- Receipt coverage is fail-closed for duplicate or incomplete evidence sets, exact packet project/scope drift, changed evidence version/source version/document reference/content digest, and mismatched receipt scope. Returned receipts are deterministically ordered by evidence ID and preserve byte size, storage verifier, verification reference, policy reference and transfer authorization reference.
+- Added tests for exact receipt identity preservation, digest drift and incomplete receipt sets. Exact-head CI passed: Project Activity Ledger push run `51778702264` and PR run `51778723965`; DB2-L Census `51778723972`; W1 D05 Census `51778724006`; Final Enterprise Batch `51778724032`.
+- These receipts prove only the D03 authorized byte-read contract for the exact evidence snapshot. They do not prove original source authenticity, independent witness durability, legal truth, production object storage, or permission to invoke an external model. No live provider invocation or external transfer occurred.
+
+### Next integrated execution
+
+1. Carry exact D03 receipt identity forward into the TIA calculation/report provenance chain; do not reduce a successful read-back to a boolean or infer receipt identity from a TIA EvidenceItem ID.
+2. Bind TIA EvidenceItem → exact D03 evidence ID/version → document reference/digest/size → verification/policy/transfer references, with exact Business/project/source scope and source-version checks.
+3. Compose that receipt binding with the existing immutable OfferFactEvidenceLink / AnalysisInputEvidenceLink and AnalysisInputProvenance fingerprints so mapping or receipt changes invalidate only the affected calculation and declared dependents.
+4. Add end-to-end positive and adversarial tests: missing receipt, duplicate receipt, wrong evidence ID/version, wrong project/Business, digest/size drift, stale approved source version, and mapping-to-input value mismatch. All invalid cases fail closed; SOURCE_STATED remains distinct from VERIFIED.
+5. Keep production source-policy verifier, independent evidence authenticity, production object storage/key custody/retention, independent restore/failover/witness, EC-08, W0/W1, DB2-L, TIA Production and Group shared-engine gates open. PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`.

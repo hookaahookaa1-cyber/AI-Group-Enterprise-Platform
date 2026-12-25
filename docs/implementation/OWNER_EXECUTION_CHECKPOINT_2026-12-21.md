@@ -2061,3 +2061,36 @@ Production Foundation identity/permission setup, authoritative D03/evidence inte
 7. No live provider retrieval, byte transfer, new paid services, or production identity/policy activation is implied. If an authoritative evidence verifier is unavailable, keep the claim SOURCE_STATED/UNVERIFIED and continue only within bounded partial-analysis rules.
 
 W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING; DB2-L #1358, TIA Production #455 and Group shared engine #521 remain OPEN / GATED; PostgreSQL Agent Runtime remains NON_ACTIVATABLE.
+
+
+## 85. Source-stated calculation input evidence binding — PR #2105 (MERGED)
+
+- PR #2105 merged to `main` as `983faff3d96822f3aa7e937ab8d3b3eb104bc3eb` from exact validated head `5898fe208129fd75bd443e390f7cad599f567491`.
+- Added immutable `AnalysisInputEvidenceLink` model, provider-neutral repository port, SQLite reference adapter and PostgreSQL adapter. Exact Business/Offer/version/input-key lookup; unique mapping identity per input/evidence/Offer version; duplicate and caller-transaction behavior covered.
+- Added PostgreSQL component migration `tia.analysis-input-evidence-links` and default-deny RLS security migration v3. Existing security migration v1/v2 checksums remain unchanged.
+- Added authenticated application and API operations to record Offer fact mappings and non-Offer calculation-input mappings. Linked/review actor and timestamps are bound by the authenticated application/server.
+- Before calculation, each SOURCE_STATED input is resolved to exactly one MAPPING_REVIEWED mapping per source EvidenceItem. Offer price/currency/quoted-at/valid-until map to exact `OfferFactEvidenceLink`; non-Offer cost/FX/selling inputs map to exact `AnalysisInputEvidenceLink` with input key, kind, value, unit, currency, base currency, evidence ID and Offer version.
+- Mapping IDs are bound into immutable `AnalysisInputProvenance.source_mapping_refs` before calculation; they participate in the calculation input fingerprint, survive commercial codec persistence/read-back, appear in the analysis API and UI, and are projected in report section 7C.
+- The mapping is validated again inside the shared Foundation/TIA unit of work before commit. Missing, wrong-scope, wrong-version, unreviewed or mismatched mappings prevent calculation/audit commit.
+- Legacy commercial records without `source_mapping_refs` remain readable with an empty tuple; no historical record is rewritten.
+- Exact-head CI passed on `5898fe208129fd75bd443e390f7cad599f567491`: PostgreSQL Conformance run 51734292333; TIA Operational Acceptance run 51734292359; DB2-L Census run 51734292358; W1 D05 Census run 51734292323; Final Enterprise Batch run 51734292334; Project Activity Ledger run 51734292375; Owner Dashboard Web Build run 51734292419; Owner Dashboard Playwright E2E run 51734292338.
+
+### Explicit limits
+
+- `MAPPING_REVIEWED` records the authenticated actor's review of a field-to-source association. It is not independent claim confirmation or second-person review.
+- This package does not prove original source authenticity, evidence-byte digest/integrity, Foundation object-store read-back, D03 authoritative verification, or external-source freshness.
+- The analysis UI displays mapping references but does not yet provide a complete interactive mapping-capture/review form. API endpoints and typed client calls are available.
+- SOURCE_STATED remains SOURCE_STATED; no transition to VERIFIED is inferred from an evidence ID or mapping review.
+- No live source retrieval/refresh, external transfer, paid provider, production activation, deployment or release.
+
+### Next integrated package — interactive evidence mapping and authoritative evidence verification
+
+1. Add an interactive Offer fact and calculation-input evidence mapping panel to the analysis UI, using the new typed API endpoints and exact current Offer version.
+2. Present source evidence metadata and locator, current value snapshot, mapping state, actor and review time; show conflicts and stale Offer versions explicitly. Do not allow silent overwrites; a corrected Offer version or new evidence ID is required where immutable mappings conflict.
+3. Add exact read/list/coverage endpoints for persisted mapping history and mapping status so the UI can refresh and display immutable link identities.
+4. Connect TIA EvidenceItem references to authoritative evidence bytes/content metadata where available; require exact scope, content digest, size and read-back receipt before any future independent verification state.
+5. Integrate D03 typed evidence/claim verifier only when a concrete authoritative verifier and policy receipt are available. Until then, source claims remain SOURCE_STATED/UNVERIFIED.
+6. Keep all analysis snapshots, mapping links and report versions immutable; mapping-only changes must invalidate only the affected input/module and declared dependents.
+7. No live provider retrieval, data transfer, credential use, deployment or production activation is implied.
+
+W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING; DB2-L #1358, TIA Production #455 and Group shared engine #521 remain OPEN / GATED; PostgreSQL Agent Runtime remains NON_ACTIVATABLE.

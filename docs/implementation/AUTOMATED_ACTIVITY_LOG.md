@@ -30,3 +30,11 @@
 - `87ebd48e34e0` test(tia): assert latest revision projection
 
 <!-- activity-event:push:87ebd48e34e06d1ed5a1a6604872a47ac0ad25c7 -->
+
+## 2026-12-25T20:45:48.225Z — Push to refs/heads/feat/tia-immutable-offer-revisions-v1: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `2a58c1d5367e` refactor(tia): name latest offer revision explicitly
+
+<!-- activity-event:push:2a58c1d5367ef6b5478fff4a6bf9a650dba0049f -->

@@ -25,6 +25,7 @@ The integrated journey uses `PostgreSQLResearchRepository` for D03 records on a 
 | D03-BIND-09 | Replaced D03 project cannot be silently substituted under old immutable TIA link | Request transitions `IN_DISCOVERY → ON_HOLD → IN_DISCOVERY` advance request version; new link binds exact version to D03 project v3; old link remains | PR #2127; PostgreSQL `51794068462`; Final Batch `51794068399`. Exact head `f07ba02f7db1c78fb19b877ecf470754561820d9`. |
 | D03-BIND-10 | Exact same-receipt retry does not create duplicate binding row | Deterministic exact receipt resolves to same binding ID; append-only history count unchanged | PR #2127 PostgreSQL run `51794068462`; conflicting same-ID snapshot rejected in PR #2125. |
 | D03-BIND-11 | D03 PostgreSQL repository is isolated from the TIA/Foundation UoW; stale request-version link is rejected before D03 reads | Separate disposable D03 PostgreSQL schema/connection with migration v1; stale-link attempt leaves D03 audit count and TIA binding/analysis/report histories unchanged; renewed link and same-receipt retry retain exact immutable binding/report history | PR #2130; PostgreSQL Conformance `51794615690`; Final Enterprise Batch `51794615658`; DB2-L AST Census `51794615677`; Project Activity Ledger push `51794593234`, PR `51794615703`. Exact head `3ba9f468a8a30507eabded268e37e925592054d2`; merge `1b144ad1642a60c1bd7a9c78c0141d5181650336`. |
+| D03-BIND-12 | D03 PostgreSQL RLS is default-deny for non-owner runtime roles when no explicit scope policy exists | An ephemeral non-owner role with ordinary SELECT/INSERT grants sees zero rows and cannot insert into RLS-enabled D03 records; role/grants are removed after the test. No production role or policy is created. | PR #2136; PostgreSQL Conformance `51795706769`; Final Enterprise Batch `51795706789`; DB2-L AST Census `51795706900`; Project Activity Ledger push `51795657259`, PR `51795706738`. Exact head `533f118e01fd87c38bdd067d3ae0e6974d90ebea`; merge `5ac5576b29c041678ff0a10f9d1e0c146157da56`. |
 
 ## Merged implementation and documentation closeouts
 
@@ -39,10 +40,13 @@ The integrated journey uses `PostgreSQLResearchRepository` for D03 records on a 
 | #2130 | MERGED | Separate PostgreSQL D03 repository, stale request-link fail-closed proof and exact retry/report-history strengthening |
 | #2131 | MERGED | Consolidated acceptance matrix and Owner gate index |
 | #2133 | MERGED | Production authority gap and explicit Owner decision packet |
+| #2136 | MERGED | Non-owner D03 PostgreSQL runtime role is proven default-deny without RLS scope policies |
 
 ## CI run index
 
 All listed implementation heads passed PostgreSQL Persistence Conformance and Final Enterprise Batch. Additional TIA Operational Acceptance, D03 Contract, DB2-L and W1 D05 runs are recorded above or in the linked PRs.
+
+PR #2136 additionally passed PostgreSQL Persistence Conformance `51795706769`, Final Enterprise Batch `51795706789`, DB2-L AST Census `51795706900`, and Project Activity Ledger push/PR `51795657259` / `51795706738`. This test proves only default-deny behavior for a disposable non-owner role; it does not define production tenant policies.
 
 Documentation-only PR #2128: Project Activity Ledger PR run `51794341475` initially encountered a transient GitHub API/Unicorn response. Only the failed ledger job was rerun and succeeded. Final Enterprise Batch run `51794341511` succeeded. No code change was made for this infrastructure retry.
 
@@ -52,7 +56,7 @@ Documentation-only PR #2128: Project Activity Ledger PR run `51794341475` initia
 |---|---|---|
 | Foundation identity/session/permission | Authorize production identity, session, Business scope and least-privilege permission wiring | NOT ACTIVATED |
 | D03 source policy | Approve production D03 source-policy authorizer and exact permitted-use evidence | TEST PORTS ONLY |
-| D03 PostgreSQL runtime security | Define and verify exact runtime roles/RLS policies; migrations remain default-deny until explicit policies are accepted | NOT CONFIGURED |
+| D03 PostgreSQL runtime security | Define and verify exact runtime roles/RLS policies; migrations remain default-deny until explicit policies are accepted | DEFAULT DENY TESTED; PRODUCTION POLICIES NOT CONFIGURED |
 | Evidence storage and key custody | Approve production object storage, encryption/key custody, retention/deletion/legal hold and access controls | NOT PROVEN |
 | Durability and recovery | Approve independent backup/restore, failover, monotonic witness, retention and RPO/RTO targets | NOT PROVEN |
 | External transfer/provider | Explicitly authorize live evidence-byte transfer, external model/provider, provider account/credentials and paid usage | NOT AUTHORIZED |

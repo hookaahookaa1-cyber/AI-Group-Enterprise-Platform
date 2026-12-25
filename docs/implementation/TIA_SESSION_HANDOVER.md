@@ -1,3 +1,13 @@
+## 2026-12-26 — PR #2172 merged: D05 mapping permission decision request
+
+- PR #2172 merged to `main` as `e9747e959946759897c88eefb13b53d7479f6fee`; documentation-only decision request: `docs/implementation/TIA_INTAKE_PAYLOAD_MAPPING_PERMISSION_D05_DECISION_REQUEST_2026-12-26.md`.
+- It asks D05 to disposition proposed `tia.intake.payload_mapping.write`, exact Business scope/resource semantics, EC-02 authorization evaluation, EC-04 catalogue lifecycle, EC-08 mapping-set producer classification, Owner-reserved status, later role/grant prerequisites and audit/transaction behavior.
+- This is a prepared request, not a D05 decision. EC-02/EC-04 class boundaries do not approve the individual permission or a grant; EC-08 event classification remains explicitly open.
+- PR #2171 contract remains merged at `69cf5e57bddc3cc3ce91e68fa8744e05da2844d1`. The proposed action remains unregistered, inactive and ungranted. Existing `tia.intake.task.enqueue` remains unchanged and separate.
+- Issue #2170 updated with both merged artifacts and remains OPEN/BLOCKED pending formal D05 disposition. No source code, schema, migration, permission catalogue state, role mapping, grant, production write, provider call or external transfer changed.
+- Next: D05 decision on the exact action and audit mapping; then only the separately governed catalogue DRAFT/Owner activation/role mapping/grant sequence as applicable. After authority is resolved, resume canonical Intake writer implementation planning.
+- Production gates unchanged: W0 ACTIVE/NOT CLOSED; W1/#521 OPEN/BLOCKING W2; DB2-L/#1358 and TIA Production/#455 OPEN/GATED; PostgreSQL Agent Runtime `NON_ACTIVATABLE`.
+
 ## 2026-12-26 — PR #2171 merged: dedicated Intake payload-mapping write-authority contract
 
 - Owner approved preparing a dedicated mapping-write permission design, separate from `tia.intake.task.enqueue`, with contract review before any activation or grant.

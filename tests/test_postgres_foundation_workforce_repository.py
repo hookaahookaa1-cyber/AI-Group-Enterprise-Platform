@@ -2352,7 +2352,21 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
             if item.module is OperationalModule.SHIPPING_FEASIBILITY
         )
         self.assertEqual("ready_for_analyst", shipping_result.status.value)
-        assert_connection_idle("after operational assessment")
+        landed_cost_result = next(
+            item for item in operational_assessment.record.results
+            if item.module is OperationalModule.LANDED_COST
+        )
+        profitability_result = next(
+            item for item in operational_assessment.record.results
+            if item.module is OperationalModule.PROFITABILITY
+        )
+        self.assertEqual("ready_for_analyst", landed_cost_result.status.value)
+        self.assertEqual("ready_for_analyst", profitability_result.status.value)
+        self.assertIn(
+            ("landed_cost_analysis_ref", analysis.analysis_id),
+            tuple((item.key, item.value) for item in operational_assessment.record.inputs),
+        )
+        assert_connection_idle("after atomic commercial/operational assessment")
 
         report = tia.generate_report_as(
             context, request_id=request.request_id,

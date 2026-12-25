@@ -193,6 +193,22 @@ def test_binding_rejects_receipt_drift_from_exact_d03_snapshot(d03, receipt):
             project_link=_project_link(),
         )
 
+
+def test_binding_rejects_request_or_project_link_version_drift():
+    with pytest.raises(TIAEvidenceD03ReceiptBindingError, match="exact request and active D03 project version"):
+        build_tia_evidence_d03_receipt_binding(
+            "TIA-D03-BIND-006",
+            _tia_evidence(),
+            _d03_evidence(),
+            _project(),
+            _approved_source(),
+            _receipt(),
+            request_id="REQ-001",
+            request_version=3,
+            project_link=_project_link(request_version=2),
+        )
+
+
 def test_binding_rejects_stale_approved_source_version():
     with pytest.raises(TIAEvidenceD03ReceiptBindingError, match="exact current approved D03 source version"):
         build_tia_evidence_d03_receipt_binding(

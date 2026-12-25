@@ -23355,3 +23355,11 @@
 - `32314c22a5ac` feat(tia): persist exact TIA request and project-link identity
 
 <!-- activity-event:push:32314c22a5ac9baf9174b29f5c6d26cc0b37373f -->
+
+## 2026-12-25T12:12:22.125Z — Push to refs/heads/tia/trusted-d03-receipt-binding-analysis: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `3535dfc7a58e` feat(tia): include request and project-link identity in receipt binding
+
+<!-- activity-event:push:3535dfc7a58e67c6bb2d6381063710e9e123ea9a -->

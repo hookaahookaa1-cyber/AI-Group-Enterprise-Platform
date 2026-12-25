@@ -20809,3 +20809,11 @@
 - `d7709dd4df81` feat(tia): add offer evidence mappings to business migration plan
 
 <!-- activity-event:push:d7709dd4df81aa677adcb08c86b2b2210e32aa86 -->
+
+## 2026-12-25T05:22:07.720Z — Push to refs/heads/tia/persisted-offer-evidence-provenance: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `cab4e125b4fc` feat(tia): authorize and validate persisted offer evidence mappings
+
+<!-- activity-event:push:cab4e125b4fcb97224d7a28ca713ed48c9914a0a -->

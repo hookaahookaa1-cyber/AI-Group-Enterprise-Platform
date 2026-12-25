@@ -16,7 +16,7 @@ from .models import (
     ResearchStatus,ResearchEvidenceStatus,ResearchFindingStatus,ResearchTrustTier,
     ResearchReadOutcome,ResearchReadPage,ResearchEvidenceObjectReadReceipt,
 )
-from .repository import ResearchRepository,ResearchRecordNotFound
+from .repository import ResearchRepository,ResearchRecordNotFound,ResearchRecordConflict
 from .retrieval_policy import (
     SourceRetrievalAuthorizationGrant,
     SourcePolicyVerificationReceipt,
@@ -301,7 +301,17 @@ class ResearchIntelligenceApplicationService:
             attested_at=self.clock(),
             correlation_id=correlation_id,
         )
-        self.repository.create("model_processing_attestation", attestation)
+        try:
+            self.repository.create("model_processing_attestation", attestation)
+        except ResearchRecordConflict:
+            # A repeated exact read-back may reuse its stable correlation ID.
+            # Preserve the first immutable timestamp and accept only an exact
+            # decision/actor snapshot; never overwrite or mint a replacement.
+            prior = self.repository.get("model_processing_attestation", attestation_id)
+            if replace(prior, attested_at=attestation.attested_at) != attestation:
+                raise ResearchServiceError(
+                    "D03 transfer attestation identity conflicts with its immutable snapshot"
+                )
         self.audit_sink.record_research_event(
             principal_id=trusted.principal.principal_id,
             employee_id=trusted.principal.employee_id,

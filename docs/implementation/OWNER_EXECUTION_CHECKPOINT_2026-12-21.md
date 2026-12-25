@@ -2030,3 +2030,34 @@ Production Foundation identity/permission setup, authoritative D03/evidence inte
 5. Preserve existing per-module fingerprints and immutable calculation/assessment history; provenance-only changes invalidate only the affected module and declared dependents.
 6. No live website/provider retrieval, external data transfer, paid provider usage, or authoritative D03/production verifier is implied. If a required verification port is unavailable, remain UNVERIFIED/UNKNOWN and proceed with bounded partial analysis.
 7. Production Foundation identity/permissions, authoritative D03/evidence storage and policy verification, EC-08 typed audit/witness, independent durability/restore/failover evidence and runtime activation remain blocking gates. PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`.
+
+
+## 84. Persisted Offer fact/evidence provenance — PR #2103 (MERGED)
+
+- PR #2103 merged to `main` as `498ad93c158774d9c70d767b1d9e4dc32dc02c1c` from exact validated head `dbda9ebc64d9aba27cf7d3d3d61b19b8547c3e9e`.
+- Added provider-neutral append-only `OfferFactEvidenceLinkRepository`, SQLite reference adapter and PostgreSQL adapter. Supports exact Business/Offer/version listing, deterministic ordering, duplicate link-ID rejection and caller-owned transactions.
+- Added PostgreSQL component migration `tia.offer-fact-evidence-links`; RLS enablement is security migration v2, preserving the already accepted security migration v1 checksum. The new table is included in default-deny RLS inventory and the ordered TIA business migration plan.
+- PostgreSQL TIA runtime composes the mapping repository on the exact same connection as Foundation, Offers and TIA Evidence.
+- New Foundation-authorized application operations: record one mapping after exact current Offer + Business-scoped EvidenceItem readback; bind linked/review actor to authenticated principal; append Foundation audit; validate complete reviewed coverage for exact current Offer version.
+- The composed PostgreSQL request-to-report journey persisted and read back ten material Offer fact mappings (price, currency, quantity bounds, Incoterm, delivery port, quote time, validity, payment terms and quality specification). A mismatched price snapshot is rejected before persistence.
+- Exact-head CI on `dbda9ebc64d9aba27cf7d3d3d61b19b8547c3e9`: PostgreSQL Conformance run 51731762921 (783 passed, 1 warning); TIA Operational Acceptance run 51731763027; DB2-L Census run 51731762914; W1 D05 Census run 51731762905; Project Activity Ledger run 51731763033; Final Enterprise Batch run 51731762897.
+
+### Explicit limits
+
+- `MAPPING_REVIEWED` means the authenticated actor reviewed the association between one exact Offer field snapshot and a source EvidenceItem. It is not independent claim confirmation or a second-person review.
+- TIA EvidenceItem remains source metadata/observation; this PR does not prove original source authenticity, evidence-byte digest/integrity, Foundation object-store read-back, D03 authoritative verification or live-source freshness.
+- `validate_offer_evidence_coverage_as` validates exact current Offer version only. Historical mappings remain immutable and separately addressable by version.
+- Commercial analysis still does not enforce exact mapping for every SOURCE_STATED `AnalysisInputProvenance` item. The explicit persistence/coverage operations are available, but the analysis transaction has not yet made those bindings a mandatory calculation gate.
+- No external retrieval/transfer, paid provider, source refresh, production activation or deployment.
+
+### Next integrated package — source-stated calculation input evidence binding
+
+1. Extend exact-snapshot provenance validation to cover offer price/currency, selling price/currency, FX and all cost-component keys; current pure validation is strongest for cost components and FX.
+2. Require every `SOURCE_STATED` input to read back each referenced TIA EvidenceItem in the exact Business scope. Preserve evidence source/claim metadata and reject missing, cross-scope or conflicting references.
+3. For Offer facts, require the matching `MAPPING_REVIEWED` OfferFactEvidenceLink for the exact Offer ID/version/fact key/value snapshot and one of the provenance evidence IDs.
+4. For non-Offer cost/FX inputs, add a typed immutable analysis-input-to-evidence mapping contract (input key, value/unit/currency snapshot, evidence ID, locator, actor/time and mapping state); do not overload OfferFactEvidenceLink.
+5. Validate all source-stated bindings inside the same Foundation/TIA analysis unit of work before commit; any mismatch rolls back both analysis and Foundation audit. Assumptions remain explicitly ASSUMPTION and unknown inputs remain UNKNOWN.
+6. Expose mapping/evidence state in immutable analysis snapshots and report projection. Evidence presence or mapping review must never become VERIFIED without an authoritative verifier/receipt.
+7. No live provider retrieval, byte transfer, new paid services, or production identity/policy activation is implied. If an authoritative evidence verifier is unavailable, keep the claim SOURCE_STATED/UNVERIFIED and continue only within bounded partial-analysis rules.
+
+W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING; DB2-L #1358, TIA Production #455 and Group shared engine #521 remain OPEN / GATED; PostgreSQL Agent Runtime remains NON_ACTIVATABLE.

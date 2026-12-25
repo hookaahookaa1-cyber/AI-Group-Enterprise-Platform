@@ -237,6 +237,66 @@ class OperationalAssessmentOrchestrationTests(unittest.TestCase):
         self.assertEqual(analysis.analysis_id, profitability.calculation_ref)
         self.assertEqual(("LANDED_COST:ANL-EXACT-001",), profitability.dependency_calculation_refs)
 
+    def test_calculation_freshness_uses_explicit_offer_and_source_expiry_boundaries(self):
+        from types import SimpleNamespace
+
+        def source_input(key, valid_until):
+            return SimpleNamespace(
+                offer_id="OFFER-FRESHNESS-001",
+                input_key=key,
+                value_state=SimpleNamespace(value="source_stated"),
+                valid_until=valid_until,
+            )
+
+        checked_at = "2026-12-25T10:00:00Z"
+        future = "2026-12-25T10:00:01Z"
+        analysis = SimpleNamespace(
+            scenario_snapshots=(SimpleNamespace(
+                offer_id="OFFER-FRESHNESS-001",
+                offer_valid_until=future,
+                cost_components=(),
+            ),),
+            input_provenance=(
+                source_input("offer_price_per_tonne", future),
+                source_input("offer_fx_rate_to_base", future),
+            ),
+        )
+        status, stale, unknown = OperationalAssessmentService._calculation_freshness(
+            analysis, module=OperationalModule.LANDED_COST, checked_at=checked_at,
+        )
+        self.assertEqual(CalculationFreshnessStatus.FRESH, status)
+        self.assertEqual((), stale)
+        self.assertEqual((), unknown)
+
+        expired_source = SimpleNamespace(
+            **{
+                "scenario_snapshots": analysis.scenario_snapshots,
+                "input_provenance": (
+                    source_input("offer_price_per_tonne", future),
+                    source_input("offer_fx_rate_to_base", checked_at),
+                ),
+            }
+        )
+        status, stale, _ = OperationalAssessmentService._calculation_freshness(
+            expired_source, module=OperationalModule.LANDED_COST, checked_at=checked_at,
+        )
+        self.assertEqual(CalculationFreshnessStatus.STALE_INPUTS, status)
+        self.assertIn("OFFER-FRESHNESS-001:offer_fx_rate_to_base", stale)
+
+        expired_offer = SimpleNamespace(
+            scenario_snapshots=(SimpleNamespace(
+                offer_id="OFFER-FRESHNESS-001",
+                offer_valid_until=checked_at,
+                cost_components=(),
+            ),),
+            input_provenance=analysis.input_provenance,
+        )
+        status, stale, _ = OperationalAssessmentService._calculation_freshness(
+            expired_offer, module=OperationalModule.LANDED_COST, checked_at=checked_at,
+        )
+        self.assertEqual(CalculationFreshnessStatus.STALE_INPUTS, status)
+        self.assertIn("OFFER-FRESHNESS-001:offer.valid_until", stale)
+
     def test_profitability_rejects_selling_terms_that_differ_from_persisted_analysis(self):
         request = replace(
             make_request(),

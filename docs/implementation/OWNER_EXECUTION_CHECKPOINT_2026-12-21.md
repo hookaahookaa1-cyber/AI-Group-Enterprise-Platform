@@ -2376,3 +2376,23 @@ W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING; DB2-L #1358, TIA Pro
 - Add an append-only D03 model-transfer approval/attestation record and verifier against this exact snapshot contract, but only as a test-only/provider-neutral implementation until Owner selects the trusted identity/approval authority.
 - Add expiry, revocation and evidence-version replacement tests.
 - Do not enable production source-policy or model-transfer authorizers, external provider transfer or credentials without Owner authorization.
+
+
+## 95. Exact D03 project-link renewal and same-receipt retry — PR #2127 (MERGED)
+
+- PR #2127 merged as `cc4b73482d50d9da9eabd151da587bbbf0d45153` from exact validated head `f07ba02f7db1c78fb19b877ecf470754561820d9`.
+- After D03 project v2→v3 replacement, the original TIA request/project link remains immutable at v2. The test advances the request through `ON_HOLD`→`IN_DISCOVERY`, creates a new immutable request version, then creates a new exact project link to D03 project v3.
+- The persisted TIA binding and report section 7C record the renewed request version, new link ID, D03 project v3, evidence v3 and approved source v5.
+- An exact same-receipt retry reuses the existing binding ID and does not add a duplicate row; persisted report read-back is unchanged.
+- Exact-head CI: Project Activity Ledger push `51794045652`, PR `51794068344` (later PR event `51794271757`); DB2-L `51794068517`; PostgreSQL Conformance `51794068462`; Final Enterprise Batch `51794068399`. All completed successfully.
+- Synthetic D03 data and in-memory bytes only. No live retrieval, external transfer, provider/model call, credentials/permissions, deployment or production activation.
+- W0 ACTIVE/NOT CLOSED; W1 OPEN/BLOCKING; DB2-L #1358 and TIA Production #455 OPEN/GATED; Group shared engine #521 open; PostgreSQL Agent Runtime `NON_ACTIVATABLE`.
+
+### Next package — consolidated TIA↔D03 provenance acceptance
+
+1. One named acceptance journey across Foundation-authenticated context → D03 exact byte receipt → TIA immutable binding → calculation fingerprint/provenance → report 7C/history → exact retry.
+2. Explicit stale request-version/project-link rejection before binding persistence, with no binding/analysis/report append.
+3. Same-receipt idempotency and conflicting same-ID snapshot rejection in the same journey.
+4. Preserve source/evidence/project TOCTOU races and stable recovery, with Foundation authorization and D03 read-back audits kept distinct.
+5. Batch all compatible PostgreSQL, SQLite, DB2-L, W1 D05, TIA Operational Acceptance and Final Enterprise Batch gates.
+6. Production D03 authorizer, Foundation identity/permission activation, object storage/key custody/retention, restore/failover/independent witness, EC-08, W0/W1, DB2-L, TIA Production and Group shared-engine remain gated.

@@ -86,6 +86,18 @@ PR #1793 was an open draft at audit start proposing D03 automated retrieval poli
 
 The effective posture remains **manual-only**. The decision permits implementation of the D03-owned contract and synthetic conformance tests, but does not authorize live HTTP retrieval, source/domain activation, external data transfer, credentials, paid services or production release. PR #1793 is now closed as superseded; its proposal remains historical context.
 
+## 3.1 Open pull-request triage
+
+The following open drafts were inspected to prevent a proposal or test probe from being mistaken for an accepted operating capability:
+- PR #1750 and #1756: W1 workload-auth attempt-identity/recovery design notes. They remain design/review material, not W1 acceptance or runtime authorization.
+- PR #1769: D03→D04 knowledge integration contract draft; it is non-mergeable and still records missing D03 per-Finding read/authority surfaces. Do not compose it as a live integration or treat it as D03 retrieval permission.
+- PR #1876: future deal-engineering company concept, explicitly future-only and not a change to TIA MVP scope.
+- PR #904: intentionally red EC-05 exact-scope authorization probe; its own instructions say do not merge while red.
+- PR #169: proposed AIMO architecture, still a draft and not an approved Group domain.
+- PR #1068: shadow-only lab concept; no runtime/provider activation and no TIA priority change.
+- PR #1793 (D03 automated retrieval proposal) and PR #1825 (21 December checkpoint refresh) were closed as superseded during this reconciliation. Their decision/history context is preserved in the later D03 policy and current Owner checkpoint.
+
+None of these drafts closes W1/W2/W7 or authorizes external communication, live retrieval, provider activation or production behavior.
 ## 4. Unresolved ownership and contract boundaries
 
 ### U-01 — AD-023 Group product/service portfolio vs TIA WP-1 reference

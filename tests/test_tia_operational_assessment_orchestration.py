@@ -185,6 +185,7 @@ class OperationalAssessmentOrchestrationTests(unittest.TestCase):
                 gross_margin_percent=__import__("decimal").Decimal("11.25"),
                 landed_cost_input_fingerprint="a" * 64,
             ),),
+            input_provenance=(),
             ranking_complete=True,
             base_currency="USD",
             results=(SimpleNamespace(
@@ -195,6 +196,9 @@ class OperationalAssessmentOrchestrationTests(unittest.TestCase):
                 base_currency="USD",
             ),),
             scenario_snapshots=(SimpleNamespace(
+                offer_id="OFFER-EXACT-001",
+                offer_valid_until=None,
+                cost_components=(),
                 selling_price_per_tonne="1600",
                 selling_price_currency="USD",
                 selling_price_fx_rate_to_base="1",
@@ -259,6 +263,7 @@ class OperationalAssessmentOrchestrationTests(unittest.TestCase):
                 gross_margin_percent=__import__("decimal").Decimal("11.25"),
                 landed_cost_input_fingerprint="c" * 64,
             ),),
+            input_provenance=(),
             ranking_complete=True,
             base_currency="USD",
             results=(SimpleNamespace(
@@ -269,6 +274,9 @@ class OperationalAssessmentOrchestrationTests(unittest.TestCase):
                 base_currency="USD",
             ),),
             scenario_snapshots=(SimpleNamespace(
+                offer_id="OFFER-EXACT-MISMATCH-001",
+                offer_valid_until=None,
+                cost_components=(),
                 selling_price_per_tonne="1600",
                 selling_price_currency="USD",
                 selling_price_fx_rate_to_base="1",

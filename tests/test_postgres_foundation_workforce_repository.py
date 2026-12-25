@@ -1900,7 +1900,7 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
                 access_policy_ref, robots_policy_ref, now,
             ):
                 return SourcePolicyVerificationReceipt(
-                    verification_ref="policy-verification:" + source_id,
+                    verification_ref="policy-verification:" + source_id + ":v" + str(source_version),
                     verifier_id="synthetic-d03-policy-verifier",
                     source_id=source_id, source_version=source_version, scope=scope,
                     source_locator=locator, permitted_use=permitted_use,
@@ -1938,13 +1938,16 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
                     candidate_context is not context
                     or scope != d03_expected_scope
                     or source_id != "SRC-POSTGRES-TEST"
-                    or source_version != 3
+                    or source_version not in {3, 4}
                     or not evidence_ids
                     or destination_class != UNPAID_EXTERNAL_MODEL_DESTINATION
                 ):
                     raise PermissionError("synthetic exact-source transfer authorization denied")
                 return ModelProcessingSourceAuthorization(
-                    authorization_ref="transfer:synthetic:" + source_id + ":" + ",".join(evidence_ids),
+                    authorization_ref=(
+                        "transfer:synthetic:" + source_id + ":" + ",".join(evidence_ids)
+                        + ":source-version:" + str(source_version)
+                    ),
                     authorizer_id="synthetic-d03-transfer-authorizer-v1",
                     source_id=source_id,
                     source_version=source_version,
@@ -2791,30 +2794,25 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
         self.assertIn("Profitability calculator tia.profitability@1.0.0", calculation_section.body)
         assert_connection_idle("after report read-back")
 
-        # Replace only the exact D03 evidence revision. The TIA request,
-        # project link, approved source record, mapped input and numeric values
-        # remain unchanged; only the receipt-bound source snapshot changes.
+        # Advance only the exact currently APPROVED D03 source-record
+        # version. Evidence bytes, evidence identity/version, active project,
+        # TIA request, immutable project link, mapping and numeric inputs remain
+        # unchanged; the new typed receipt must still get a distinct binding.
         prior_binding_id = binding_id
         prior_analysis = analysis
         prior_operational_assessment = operational_assessment
         prior_report = report
         prior_report_snapshot = persisted_report
-        revised_d03_bytes = b"synthetic D03 freight evidence object bytes revision 2"
-        revised_d03_document_ref = "object://d03/PG/FREIGHT-002"
-        d03_document_storage.objects[revised_d03_document_ref] = revised_d03_bytes
-        current_d03_evidence = d03_repository.get(
-            "evidence", "D03-EVD-TIA-FREIGHT-001",
+        current_approved_source = d03_repository.get(
+            "source", "SRC-POSTGRES-TEST",
         )
-        revised_d03_evidence = replace(
-            current_d03_evidence,
-            document_ref=revised_d03_document_ref,
-            content_hash=hashlib.sha256(revised_d03_bytes).hexdigest(),
-            source_version="carrier-quote-revision-2",
-            version=current_d03_evidence.version + 1,
+        revised_approved_source = replace(
+            current_approved_source,
+            version=current_approved_source.version + 1,
         )
         d03_repository.save(
-            "evidence", revised_d03_evidence,
-            expected_version=current_d03_evidence.version,
+            "source", revised_approved_source,
+            expected_version=current_approved_source.version,
         )
 
         revised_combined = tia.analyze_offers_and_assess_as(
@@ -2901,11 +2899,12 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
             item for item in revised_binding_history
             if item.binding_id == revised_binding_id
         )
-        self.assertEqual(3, revised_binding.d03_evidence_version)
-        self.assertEqual("carrier-quote-revision-2", revised_binding.d03_source_version_label)
-        self.assertEqual(revised_d03_document_ref, revised_binding.document_ref)
+        self.assertEqual(2, revised_binding.d03_evidence_version)
+        self.assertEqual(4, revised_binding.d03_source_record_version)
+        self.assertEqual("carrier-quote-revision-1", revised_binding.d03_source_version_label)
+        self.assertEqual(d03_freight_document_ref, revised_binding.document_ref)
         self.assertEqual(
-            hashlib.sha256(revised_d03_bytes).hexdigest(),
+            hashlib.sha256(d03_freight_bytes).hexdigest(),
             revised_binding.content_hash,
         )
         self.assertEqual(prior_analysis, persisted_prior_analysis)
@@ -2921,9 +2920,10 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
             if section.heading == "7C. Persisted Landed Cost & Profitability Outputs"
         )
         self.assertIn(revised_binding_id, revised_report_section.body)
-        self.assertIn("D03-EVD-TIA-FREIGHT-001 v3", revised_report_section.body)
-        self.assertIn(revised_d03_document_ref, revised_report_section.body)
-        self.assertIn(hashlib.sha256(revised_d03_bytes).hexdigest(), revised_report_section.body)
+        self.assertIn("D03-EVD-TIA-FREIGHT-001 v2", revised_report_section.body)
+        self.assertIn("source SRC-POSTGRES-TEST record v4", revised_report_section.body)
+        self.assertIn(d03_freight_document_ref, revised_report_section.body)
+        self.assertIn(hashlib.sha256(d03_freight_bytes).hexdigest(), revised_report_section.body)
         self.assertNotIn(prior_binding_id, revised_report_section.body)
         with self.repository.transaction():
             persisted_prior_report_after_revision = composition.repositories["reports"].get_for_business(

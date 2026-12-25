@@ -25,7 +25,7 @@ class CommercialAnalysisError(ValueError):
 class CommercialAnalysisService:
     """Persist immutable calculation snapshots and reuse unchanged module outputs."""
 
-    RESULT_CONTRACT_VERSION = 1
+    RESULT_CONTRACT_VERSION = 2
 
     def __init__(
         self,

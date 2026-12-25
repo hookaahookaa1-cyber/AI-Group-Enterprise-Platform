@@ -35,7 +35,6 @@ from group_operating_systems.research.models import (
     ResearchSource, ResearchSourceType, ResearchTrustTier, ResearchStatus,
     ResearchProject, ResearchEvidence, ResearchEvidenceStatus,
 )
-from group_operating_systems.research.repository import SQLiteResearchRepository
 from group_operating_systems.research.postgres_repository import (
     PostgreSQLResearchRepository,
     apply_research_postgres_migrations,

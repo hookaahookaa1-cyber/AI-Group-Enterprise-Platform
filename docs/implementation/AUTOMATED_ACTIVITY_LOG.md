@@ -379,3 +379,14 @@
 - `e145a1009fc8` docs(governance): clarify independent offer revision sequence
 
 <!-- activity-event:push:e145a1009fc871d90452fad7b3a293f435f44862 -->
+
+## 2026-12-25T20:50:25.779Z — PR #2156 synchronize: feat(tia): add immutable supplier offer revision domain
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: e145a1009fc871d90452fad7b3a293f435f44862
+- Base: main
+- Merged: false
+- Merge commit: ec57c0093d3e522b53101f6f2c77bd65eeccd2bf
+
+<!-- activity-event:pull_request:synchronize:6053615690:e145a1009fc871d90452fad7b3a293f435f44862 -->

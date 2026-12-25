@@ -25374,3 +25374,11 @@
 - `a71c0b23613a` docs(tia): add consolidated D03 receipt binding acceptance matrix (#2131)
 
 <!-- activity-event:push:a71c0b23613ab2f9f430d5def5bdea3e20bdc7bf -->
+
+## 2026-12-25T13:49:44.356Z — Push to refs/heads/tia/d03-binding-evidence-index-closeout: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `8476ef906eb0` docs(tia): record separate D03 PostgreSQL acceptance and evidence index
+
+<!-- activity-event:push:8476ef906eb0cc2e385a1660346e94ac7e4ea023 -->

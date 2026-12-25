@@ -49,6 +49,7 @@ from tia.provenance.models import (
 from tia.provenance.repository import (
     AnalysisInputEvidenceLinkRepository, OfferFactEvidenceLinkRepository,
 )
+from tia.provenance.d03_receipt_binding_repository import TIAEvidenceD03ReceiptBindingRepository
 from tia.provenance.validation import (
     validate_analysis_input_evidence_bindings, validate_analysis_input_evidence_link,
     validate_offer_fact_evidence_link, validate_offer_evidence_coverage,
@@ -208,6 +209,7 @@ class TIAApplication:
         offers: OfferRepository | None = None,
         offer_fact_evidence_links: OfferFactEvidenceLinkRepository | None = None,
         analysis_input_evidence_links: AnalysisInputEvidenceLinkRepository | None = None,
+        d03_receipt_bindings: TIAEvidenceD03ReceiptBindingRepository | None = None,
         commercial_analysis: CommercialAnalysisService | None = None,
         risk_reviews: RiskReviewService | None = None,
         reporting: TIAReportService | None = None,
@@ -227,6 +229,7 @@ class TIAApplication:
         self.offers = offers
         self.offer_fact_evidence_links = offer_fact_evidence_links
         self.analysis_input_evidence_links = analysis_input_evidence_links
+        self.d03_receipt_bindings = d03_receipt_bindings
         self.commercial_analysis = commercial_analysis
         self.risk_reviews = risk_reviews
         self.reporting = reporting

@@ -19450,3 +19450,14 @@
 - Merge commit: 76c4a75e2646dab384d2c0035df53ef848800bf2
 
 <!-- activity-event:pull_request:synchronize:6041277780:f9868fe580401095324409e7f8381ecbbd1060f6 -->
+
+## 2026-12-25T04:27:43.957Z — PR #2093 synchronize: feat(tia): integrate persisted landed-cost margins into profitability reporting
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: b02c5d275445394e26a616a5d60daa00e0396e6d
+- Base: main
+- Merged: false
+- Merge commit: 05c02fbbe3360a2a15ab7c3767e0e147d33c7382
+
+<!-- activity-event:pull_request:synchronize:6041277780:b02c5d275445394e26a616a5d60daa00e0396e6d -->

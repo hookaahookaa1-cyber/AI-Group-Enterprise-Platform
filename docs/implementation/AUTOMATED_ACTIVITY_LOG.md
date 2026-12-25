@@ -21521,3 +21521,11 @@
 - `7c329d6937a5` feat(tia): display persisted evidence mapping refs in analysis workflow
 
 <!-- activity-event:push:7c329d6937a5300cafc8bd5546368fbf9066fd29 -->
+
+## 2026-12-25T05:36:50.533Z — Push to refs/heads/tia/analysis-input-evidence-binding: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `2a58a23d1f76` feat(tia): type source mapping refs in analysis API
+
+<!-- activity-event:push:2a58a23d1f76556bfb69f323ae8fb18e4b56ee56 -->

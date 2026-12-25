@@ -718,6 +718,11 @@ class TIARequestToReportPostgreSQLVerticalSliceTests(unittest.TestCase):
         # placeholders. Cross-service landed-cost reference enforcement is covered
         # separately; do not treat this readiness-only fixture as a persisted
         # commercial calculation acceptance journey.
+        original_commercial_analyses = app.operational_assessment.commercial_analyses
+        self.addCleanup(
+            setattr, app.operational_assessment,
+            "commercial_analyses", original_commercial_analyses,
+        )
         app.operational_assessment.commercial_analyses = None
         scope = Scope(
             "GRP-PG-SEVEN-MODULES", "CO-PG-SEVEN-MODULES", "BUS-PG-SEVEN-MODULES",

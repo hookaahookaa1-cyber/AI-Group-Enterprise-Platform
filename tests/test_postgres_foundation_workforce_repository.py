@@ -2281,7 +2281,9 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
             observation="Synthetic quote states USD 100 per tonne freight.",
             polarity=EvidencePolarity.SUPPORTS,
         )
-        composition.repositories["evidence"].add_evidence(freight_evidence)
+        with self.repository.transaction():
+            composition.repositories["evidence"].add_evidence(freight_evidence)
+        assert_connection_idle("after freight evidence capture")
         tia.record_analysis_input_evidence_link_as(
             context, AnalysisInputEvidenceLink(
                 link_id="AIEL-TIA-PG-FREIGHT-001",
@@ -2304,6 +2306,7 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
                 mapping_reviewed_at=NOW,
             ),
         )
+        assert_connection_idle("after freight input evidence mapping")
         self.assertTrue(all(
             item.state is FieldMappingState.MAPPING_REVIEWED
             and item.linked_by == EMPLOYEE

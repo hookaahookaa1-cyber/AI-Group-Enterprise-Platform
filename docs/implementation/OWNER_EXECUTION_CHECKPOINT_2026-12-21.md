@@ -1919,3 +1919,25 @@ The current readiness/orchestration/reporting sub-scope is closed for the covere
 Next major package: move from readiness-only orchestration to the Operational Calculation Engine. Establish typed calculator contracts and deterministic calculation execution for modules whose inputs and formulas are explicit (starting with landed cost and profitability), preserve missing-input and qualified-review gates, and keep shipping, customs, licensing, freight/insurance and tax outputs explicitly non-calculated until authoritative data and domain rules exist. Build one composed acceptance journey across request → input provenance → dependency-aware calculation → persisted versions → unified report. Do not invent tariffs, taxes, freight premiums, insurance rates, customs decisions, or legal clearance.
 
 Production Foundation identity/permission setup, authoritative D03/evidence integration, EC-08 typed audit/witness acceptance, independent durability/restore/failover evidence and runtime activation remain separate blocking gates. PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`.
+
+
+## 79. Persisted Landed Cost → Profitability calculation integration — PR #2093 (MERGED)
+
+- PR #2093 merged to `main` as `af9c1a6984ae020215d9d88b11cbc21006172b67` from exact validated head `b02c5d275445394e26a616a5d60daa00e0396e6d`.
+- The operational Profitability guard now requires the linked stored Landed Cost analysis to be Business/request/scope exact, ranking-complete, and to contain per-offer landed-cost and gross-margin outputs in one base currency.
+- When selling inputs are supplied, operational selling price, currency and FX must exactly match every persisted scenario snapshot. Missing required readiness inputs remain `INCOMPLETE`; a supplied unknown, mismatched, incomplete or conflicting reference fails closed.
+- The unified report adds section `7C. Persisted Landed Cost & Profitability Outputs`, projecting only a persisted, exact-scope linked analysis whose calculated outputs are present. It displays per-tonne landed cost, gross margin, gross-margin percentage, assumptions and excluded costs.
+- Added acceptance coverage for selling-term mismatch, persisted output reporting, and a composed PostgreSQL journey that persists an offer and Landed Cost analysis, validates Profitability readiness against the stored analysis, generates the report and reads assessment/report state back from PostgreSQL.
+- Exact-head checks on `b02c5d275445394e26a616a5d60daa00e0396e6d` passed: PostgreSQL Conformance (run 51724490529), Final Enterprise Batch Acceptance (run 51724490624), TIA Operational Acceptance, DB2-L Census, W1 D05 Census and Project Activity Ledger.
+- The first test pass identified fixture and test-contract issues; these were corrected on the same branch without weakening production validation. Final exact-head CI was green before merge.
+- Calculation boundary: reuses the existing deterministic Decimal Landed Cost calculator and its stored per-tonne gross-margin result. It does not implement new tariff, tax, freight, insurance, FX or regulatory calculations. It does not project total-deal profit because the persisted contract does not establish the saleable-quantity unit or all commercial deductions. Readiness is not professional approval.
+- This is a calculation integration and report projection milestone, not proof of complete seven-module numeric execution or production readiness.
+
+### Next integrated execution
+
+1. Establish a typed, versioned calculator-result contract and module-local dispatch so only changed modules and declared dependents execute calculations; keep independent module results reusable.
+2. Add deterministic calculation versioning, provenance and immutable result history linked to exact request, Business, scope, input fingerprint and calculator version.
+3. Expand profitability only after saleable quantity units, currency normalization, included/excluded cost treatment and any required deductions are explicitly represented; otherwise retain per-tonne outputs and a clear limitation.
+4. Keep shipping, customs, licensing, freight/insurance and tax explicitly non-calculated until their authoritative data and domain formulas are established.
+5. Preserve exact-scope fail-closed validation, source freshness and historical report immutability.
+6. Production Foundation identity/permissions, authoritative D03/evidence storage and policy verification, EC-08 typed audit/witness, independent durability/restore/failover evidence and runtime activation remain blocking gates. PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`; no live provider, external transfer, deployment or release is authorized.

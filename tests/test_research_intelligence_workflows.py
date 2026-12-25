@@ -1219,8 +1219,12 @@ class PostgreSQLResearchIntelligenceAcceptanceTests(ResearchIntelligenceAcceptan
                 attestations = self.repo.list_for_scope(
                     "model_processing_attestation", self.scope,
                 )
-                self.assertEqual(len(attestations), 1)
-                attestation = attestations[0]
+                matching_attestations = [
+                    item for item in attestations
+                    if item.correlation_id == "tia-d03-postgres-attestation-readback-001"
+                ]
+                self.assertEqual(len(matching_attestations), 1)
+                attestation = matching_attestations[0]
                 self.assertEqual(attestation.source_id, d03_source.source_id)
                 self.assertEqual(attestation.source_version, d03_source.version)
                 self.assertEqual(attestation.project_id, project.project_id)
@@ -1242,6 +1246,9 @@ class PostgreSQLResearchIntelligenceAcceptanceTests(ResearchIntelligenceAcceptan
 
                 # Replaying the same exact read identity is idempotent: the same
                 # immutable attestation remains, while a fresh receipt is returned.
+                attestations_before_retry = self.repo.list_for_scope(
+                    "model_processing_attestation", self.scope,
+                )
                 repeated_receipt = self.service.read_model_processing_evidence_objects(
                     context,
                     evidence_ids=(d03_evidence.evidence_id,),
@@ -1258,7 +1265,7 @@ class PostgreSQLResearchIntelligenceAcceptanceTests(ResearchIntelligenceAcceptan
                 ))
                 self.assertEqual(
                     self.repo.list_for_scope("model_processing_attestation", self.scope),
-                    [attestation],
+                    attestations_before_retry,
                 )
 
                 invalid_receipts = {

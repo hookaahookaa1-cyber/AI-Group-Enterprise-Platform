@@ -20769,3 +20769,11 @@
 - `b268c207f146` feat(tia): persist offer evidence provenance (postgres_repository.py)
 
 <!-- activity-event:push:b268c207f146cbdcee8ac1561bfdf44ee8116538 -->
+
+## 2026-12-25T05:21:31.367Z — Push to refs/heads/tia/persisted-offer-evidence-provenance: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `6994bd418274` feat(tia): persist offer evidence provenance (test_tia_offer_fact_evidence_conformance.py)
+
+<!-- activity-event:push:6994bd418274ca09c61ebfae1b1e521d3e909599 -->

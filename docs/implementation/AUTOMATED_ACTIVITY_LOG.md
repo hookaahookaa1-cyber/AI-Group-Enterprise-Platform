@@ -21601,3 +21601,11 @@
 - `59fca4b24de5` feat(tia): project immutable input evidence mapping refs into reports
 
 <!-- activity-event:push:59fca4b24de5a5c4ca8743928b8b59dd3a29a767 -->
+
+## 2026-12-25T05:38:50.789Z — Push to refs/heads/tia/analysis-input-evidence-binding: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `d06d9027ca2d` test(tia): assert evidence mapping identities appear in reports
+
+<!-- activity-event:push:d06d9027ca2d28795ab826f4752273ba3b60ae51 -->

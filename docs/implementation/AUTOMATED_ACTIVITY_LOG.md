@@ -27699,3 +27699,11 @@
 - First line: Superseded by Owner-authorized `docs/governance/TIA-DEC-2026-12-20-04_D03_Delegated_Retrieval_Policy.md` (2026-12-20), which explicitly settles the policy questions within the delegated TIA/D03 scope. The effective posture remains manual-on
 
 <!-- activity-event:comment:8075920926 -->
+
+## 2026-12-25T20:39:43.992Z — Push to refs/heads/docs/ai-group-tia-conflict-audit-2026-12-25: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `9b9596bdae1a` docs(governance): clarify TIA and D07 product ownership boundaries
+
+<!-- activity-event:push:9b9596bdae1a08a34a64aa7937b30cb3286f5cb1 -->

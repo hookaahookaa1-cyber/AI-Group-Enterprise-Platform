@@ -19863,3 +19863,11 @@
 - `e66f02c97f1e` test(tia): preserve incomplete profitability without selling terms
 
 <!-- activity-event:push:e66f02c97f1e16028e9d3bc3b3824c1ce73d4d5d -->
+
+## 2026-12-25T04:50:02.018Z — Push to refs/heads/tia/versioned-module-local-calculation-engine: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `7feb84d5681a` fix(tia): distinguish legacy unversioned calculation records
+
+<!-- activity-event:push:7feb84d5681a7ab52ac2809511bac75ec91b7ce1 -->

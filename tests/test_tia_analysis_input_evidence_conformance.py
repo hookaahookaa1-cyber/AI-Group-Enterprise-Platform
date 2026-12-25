@@ -189,6 +189,7 @@ def receipt_binding(binding_id="BIND-001", *, business_id="BUS-TIA", tia_evidenc
         d03_evidence_version=3,
         d03_evidence_status=D03EvidenceStatus.VERIFIED,
         d03_project_id="D03-PROJECT-001",
+        d03_project_version=2,
         d03_source_id="D03-SOURCE-001",
         d03_source_record_version=7,
         d03_source_version_label="registry-revision-7",

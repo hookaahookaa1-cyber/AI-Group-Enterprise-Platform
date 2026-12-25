@@ -20923,3 +20923,14 @@
 - Merge commit: b04e886a17c6c283bbddab4f0c2cfe0fd7d4ff18
 
 <!-- activity-event:pull_request:synchronize:6042046534:68bf0e62a5d45338d43ffd0592754bede469d5d9 -->
+
+## 2026-12-25T05:24:44.385Z — Workflow completed: Final Enterprise Batch Acceptance Tests — cancelled
+
+- Actor: hookaahookaa1-cyber
+- Event: workflow_run
+- Run: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/51731520518
+- Head SHA: 2269e4d7a01315c8ea02fb773b5cb926ce37ecd1
+- Branch: tia/persisted-offer-evidence-provenance
+- Event: pull_request
+
+<!-- activity-event:workflow_run:51731520518:1:cancelled -->

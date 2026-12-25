@@ -2275,3 +2275,21 @@ W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING; DB2-L #1358, TIA Pro
 3. Prove stale request-version/project-link rejection occurs before TIA binding persistence.
 4. Consolidate positive, negative, TOCTOU, rollback, selective invalidation and report history into one-shot PostgreSQL conformance.
 5. Production D03 authorizer, Foundation identity/permission activation, object storage/key custody/retention, restore/failover/independent witness, EC-08, W0/W1, DB2-L, TIA Production and Group shared-engine remain gated.
+
+
+## 95. Exact TIA request/project-link renewal and same-receipt retry — PR #2127 (MERGED)
+
+- PR #2127 merged as `cc4b73482d50d9da9eabd151da587bbbf0d45153` from exact validated head `f07ba02f7db1c78fb19b877ecf470754561820d9`.
+- After D03 project v2→v3 replacement, old TIA request/project link remains v2 and fails closed. The same request is transitioned IN_DISCOVERY → ON_HOLD → IN_DISCOVERY to advance its immutable version; a new exact link binds that version to active D03 project v3.
+- New binding/report records exact request version, `TIA-D03-LINK-PG-002`, project v3, evidence v3 and approved source v5. Both old and new project-link versions remain in history.
+- Exact same-receipt retry resolves to the same binding ID and adds no duplicate binding row. Conflicting same-ID snapshots remain rejected by PR #2125.
+- Exact-head CI passed: Project Activity Ledger push `51794045652`, PR `51794068344`; DB2-L `51794068517`; PostgreSQL Conformance `51794068462`; Final Enterprise Batch `51794068399`.
+- Synthetic fixtures only. No live retrieval, external byte transfer, provider/model invocation, credential/permission changes, deployment or production activation.
+- W0 ACTIVE/NOT CLOSED; W1 OPEN/BLOCKING; DB2-L #1358 and TIA Production #455 OPEN/GATED; Group shared engine #521 open; PostgreSQL Agent Runtime `NON_ACTIVATABLE`.
+
+### Next package — integrated binding contract closure and Owner gate preparation
+
+1. Consolidate all D03 binding positive/negative, duplicate/missing/cross-Business, TOCTOU, request-link renewal, exact retry, rollback, selective invalidation and immutable report history into the existing one-shot PostgreSQL acceptance workflow.
+2. Produce one evidence-index/traceability matrix linking assertions to CI runs, persisted TIA bindings, D03 receipts, analysis fingerprints, report snapshots and audit events without copying evidence bytes.
+3. List production-only Owner decisions explicitly: Foundation identity/permission activation; production D03 source-policy authorizer; production object storage/key custody/retention; independent restore/failover/witness; external transfer/provider activation; production release gates.
+4. No production activation or gate closure until Owner decisions and supporting evidence are satisfied.

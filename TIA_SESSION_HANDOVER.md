@@ -2718,3 +2718,22 @@ Production Foundation identity/permission setup, authoritative D03/evidence inte
 3. Prove a stale request version/project link is rejected before any D03 binding persistence and that a newly versioned link resolves only the exact current project.
 4. Consolidate all positive, negative, TOCTOU, audit rollback, calculator invalidation and report-history tests into the one-shot PostgreSQL conformance path; avoid adding another micro-suite.
 5. Production D03 authorizer, Foundation identity/permission activation, object storage/key custody/retention, restore/failover/independent witness, EC-08, W0/W1, DB2-L, TIA Production and Group shared-engine remain gated.
+
+
+## 88. Exact TIA request/project-link renewal and same-receipt retry — PR #2127 (MERGED)
+
+- PR #2127 merged to `main` as `cc4b73482d50d9da9eabd151da587bbbf0d45153` from exact validated head `f07ba02f7db1c78fb19b877ecf470754561820d9`.
+- After D03 project v2→v3 replacement, the old immutable TIA request/project link remains bound to project v2 and is rejected. The test explicitly transitions the same Business request `IN_DISCOVERY → ON_HOLD → IN_DISCOVERY`, advancing its immutable request version, then creates a new project link for that exact new request version and active D03 project v3.
+- The new binding proves exact request version, project-link ID `TIA-D03-LINK-PG-002`, D03 project v3, evidence v3 and approved source v5. Project-link history retains both the original request-version/project-v2 link and the new request-version/project-v3 link, ordered newest-first.
+- The authenticated analysis/report journey succeeds only after the new exact link exists. Report section 7C records the new request/link/project identities; earlier v3/v4/v5 source and evidence reports remain immutable.
+- Repeating the exact same current receipt-backed analysis produces the same binding ID and no additional binding row. Conflicting same-ID snapshots remain rejected (PR #2125).
+- Exact-head CI passed for `f07ba02f7db1c78fb19b877ecf470754561820d9`: Project Activity Ledger push `51794045652`, PR `51794068344`; DB2-L AST Census `51794068517`; PostgreSQL Persistence Conformance `51794068462`; Final Enterprise Batch Acceptance `51794068399`.
+- All D03 records, authorization decisions and bytes are deterministic synthetic fixtures. No live retrieval, external byte transfer, model/provider invocation, credential/permission change, deployment or production activation.
+- W0 remains ACTIVE/NOT CLOSED; W1 OPEN/BLOCKING; DB2-L #1358 and TIA Production #455 OPEN/GATED; Group shared engine #521 open; PostgreSQL Agent Runtime `NON_ACTIVATABLE`.
+
+### Next package — integrated binding contract closure and Owner gate preparation
+
+1. Consolidate the D03 binding positive, duplicate, missing, cross-Business, source/evidence/project TOCTOU, request-link renewal, exact retry, audit rollback, selective calculation invalidation and immutable report history into the existing one-shot PostgreSQL acceptance workflow.
+2. Produce a single evidence-index/traceability matrix linking each acceptance assertion to its CI run, persisted TIA binding, D03 read receipt, analysis fingerprint, report snapshot and audit event, without copying evidence bytes.
+3. Separate the remaining production-only blockers into explicit Owner decisions: Foundation identity/permission activation; production D03 source-policy authorizer; production evidence object storage/key custody/retention; independent restore/failover/witness; external transfer/provider activation; and production release gates.
+4. Do not activate production or close W0/W1/DB2-L/TIA Production/Group shared-engine until those Owner decisions and independent evidence are available.

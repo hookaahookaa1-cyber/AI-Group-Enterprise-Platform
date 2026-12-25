@@ -29,6 +29,7 @@ from tia.agents.postgres_intake_payload_mapping import POSTGRES_INTAKE_PAYLOAD_M
 from tia.provenance import (
     OFFER_FACT_EVIDENCE_POSTGRES_MIGRATIONS,
     ANALYSIS_INPUT_EVIDENCE_POSTGRES_MIGRATIONS,
+    TIA_D03_RECEIPT_BINDING_POSTGRES_MIGRATIONS,
 )
 
 
@@ -114,6 +115,22 @@ TIA_BUSINESS_SECURITY_POSTGRES_MIGRATIONS = (
             """,
         ),
     ),
+    SchemaMigration(
+        version=4,
+        name="enable_rls_for_tia_d03_receipt_bindings",
+        statements=(
+            "ALTER TABLE tia_d03_receipt_bindings ENABLE ROW LEVEL SECURITY",
+        ),
+        verification_queries=(
+            """
+            SELECT COALESCE((
+                SELECT relrowsecurity
+                  FROM pg_class
+                 WHERE oid = to_regclass(current_schema() || '.tia_d03_receipt_bindings')
+            ), FALSE)
+            """,
+        ),
+    ),
 )
 
 # Component identifiers intentionally match the identifiers used by the
@@ -135,6 +152,7 @@ TIA_BUSINESS_POSTGRES_MIGRATION_PLAN = (
     ("tia.intake-payload-mappings", POSTGRES_INTAKE_PAYLOAD_MAPPING_MIGRATIONS),
     ("tia.offer-fact-evidence-links", OFFER_FACT_EVIDENCE_POSTGRES_MIGRATIONS),
     ("tia.analysis-input-evidence-links", ANALYSIS_INPUT_EVIDENCE_POSTGRES_MIGRATIONS),
+    ("tia.d03-receipt-bindings", TIA_D03_RECEIPT_BINDING_POSTGRES_MIGRATIONS),
     ("tia.business-security", TIA_BUSINESS_SECURITY_POSTGRES_MIGRATIONS),
 )
 

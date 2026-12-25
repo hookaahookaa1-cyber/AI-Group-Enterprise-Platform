@@ -2362,6 +2362,10 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
         )
         self.assertEqual("ready_for_analyst", landed_cost_result.status.value)
         self.assertEqual("ready_for_analyst", profitability_result.status.value)
+        self.assertEqual("complete", landed_cost_result.calculation_status.value)
+        self.assertEqual("complete", profitability_result.calculation_status.value)
+        self.assertEqual(analysis.analysis_id, landed_cost_result.calculation_ref)
+        self.assertEqual(analysis.analysis_id, profitability_result.calculation_ref)
         self.assertIn(
             ("landed_cost_analysis_ref", analysis.analysis_id),
             tuple((item.key, item.value) for item in operational_assessment.record.inputs),

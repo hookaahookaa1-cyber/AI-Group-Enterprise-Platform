@@ -25155,3 +25155,11 @@
 - `416fdb86975f` docs(tia): record exact D03 project link renewal and receipt retry
 
 <!-- activity-event:push:416fdb86975f78b19b2e6faf1c94e553f7be0b44 -->
+
+## 2026-12-25T13:44:27.024Z — Push to refs/heads/tia/d03-exact-project-link-renewal: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ef24dc00379a` test(tia): prove exact project-link renewal and receipt retry idempotency
+
+<!-- activity-event:push:ef24dc00379abcde3f3f62ad05043282d7493b07 -->

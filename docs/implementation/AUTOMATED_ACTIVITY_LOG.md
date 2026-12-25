@@ -24340,3 +24340,11 @@
 - Merge commit: 07d813b98a84b0094724250f34b3beb2d7f01498
 
 <!-- activity-event:pull_request:edited:6048063300:deb7c75ce5ab24e0408631fcf2537a7dbc4da4cb -->
+
+## 2026-12-25T13:14:11.218Z — Push to refs/heads/tia/receipt-sensitive-invalidation-history: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `4bdf69a43710` test(tia): assert unchanged landed-cost readiness with refreshed calculator provenance
+
+<!-- activity-event:push:4bdf69a437104a977b47d2b8d7f6f35f332c9b53 -->

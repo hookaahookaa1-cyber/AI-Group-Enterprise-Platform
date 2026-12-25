@@ -253,6 +253,56 @@ class TIAEvidenceD03ReceiptBindingReadService:
         if len(receipt_by_id) != len(receipts) or set(receipt_by_id) != set(unique_d03):
             raise TIAEvidenceD03ReceiptBindingReadError("D03 receipts do not exactly cover the selected evidence set")
 
+        # Re-read the authoritative D03 snapshots after byte verification. This
+        # detects project/source/evidence replacement during the read-back window.
+        active_after = self._d03.read_active_project(
+            context,
+            scope=request.scope,
+            purpose=self._PURPOSE,
+            correlation_id=correlation_id,
+            project_id=project.project_id,
+        )
+        if (
+            not isinstance(active_after, ResearchReadPage)
+            or active_after.scope != request.scope
+            or active_after.outcome is not ResearchReadOutcome.COMPLETE
+            or len(active_after.items) != 1
+            or active_after.items[0] != project
+        ):
+            raise TIAEvidenceD03ReceiptBindingReadError("D03 active project changed during receipt verification")
+        evidence_after = self._collect_pages(
+            lambda cursor: self._d03.list_project_evidence(
+                context,
+                scope=request.scope,
+                purpose=self._PURPOSE,
+                correlation_id=correlation_id,
+                project_id=project.project_id,
+                cursor=cursor,
+                page_size=self._PAGE_SIZE,
+            ),
+            scope=request.scope,
+        )
+        evidence_after_by_id = {item.evidence_id: item for item in evidence_after}
+        if any(evidence_after_by_id.get(evidence_id) != item for evidence_id, item in unique_d03.items()):
+            raise TIAEvidenceD03ReceiptBindingReadError("D03 evidence metadata changed during receipt verification")
+        approved_after = self._collect_pages(
+            lambda cursor: self._d03.list_approved_sources(
+                context,
+                scope=request.scope,
+                purpose=self._PURPOSE,
+                correlation_id=correlation_id,
+                cursor=cursor,
+                page_size=self._PAGE_SIZE,
+            ),
+            scope=request.scope,
+        )
+        approved_after_by_id = {item.source_id: item for item in approved_after}
+        if any(
+            approved_after_by_id.get(source_id) != source_by_id[source_id]
+            for source_id in {item.source_id for item in unique_d03.values()}
+        ):
+            raise TIAEvidenceD03ReceiptBindingReadError("D03 approved source version changed during receipt verification")
+
         bindings = []
         for tia_item, d03_item in matched:
             source = source_by_id[d03_item.source_id]
@@ -289,7 +339,7 @@ class TIAEvidenceD03ReceiptBindingReadService:
                 raise TIAEvidenceD03ReceiptBindingReadError("D03 page contract or exact Business scope mismatch")
             if page.outcome not in {ResearchReadOutcome.COMPLETE, ResearchReadOutcome.INCOMPLETE}:
                 raise TIAEvidenceD03ReceiptBindingReadError("D03 read outcome is not complete")
-            if not page.snapshot_ref or not page.ordering:
+            if not page.snapshot_ref or not page.ordering or not page.query_fingerprint:
                 raise TIAEvidenceD03ReceiptBindingReadError("D03 snapshot identity or deterministic ordering is missing")
             if expected_fingerprint is None:
                 expected_fingerprint = page.query_fingerprint

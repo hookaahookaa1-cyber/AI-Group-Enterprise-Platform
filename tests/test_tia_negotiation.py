@@ -99,8 +99,9 @@ class NegotiationProposalTests(unittest.TestCase):
 class NegotiationTimelineTests(unittest.TestCase):
     def test_submit_clarify_respond_accept_for_next_step(self):
         first = proposal()
-        timeline = NegotiationTimeline(revision()).append_proposal(first)
-        timeline = timeline.append_event(event("EVT-1", 1, first.proposal_id, NegotiationEventType.PROPOSAL_CREATED))
+        timeline = NegotiationTimeline(revision()).append_proposal(
+            first, event("EVT-1", 1, first.proposal_id, NegotiationEventType.PROPOSAL_CREATED)
+        )
         timeline = timeline.append_event(event("EVT-2", 2, first.proposal_id, NegotiationEventType.PROPOSAL_SUBMITTED, previous="EVT-1"))
         timeline = timeline.append_event(event("EVT-3", 3, first.proposal_id, NegotiationEventType.CLARIFICATION_REQUESTED, previous="EVT-2"))
         timeline = timeline.append_event(event("EVT-4", 4, first.proposal_id, NegotiationEventType.CLARIFICATION_RESPONDED, previous="EVT-3", related_event="EVT-3"))
@@ -111,63 +112,76 @@ class NegotiationTimelineTests(unittest.TestCase):
     def test_counterproposal_is_separate_and_does_not_change_supplier_revision(self):
         first = proposal()
         counter = proposal("PROP-002", role=NegotiationPartyRole.SUPPLIER, responds_to="PROP-001")
-        timeline = NegotiationTimeline(revision()).append_proposal(first).append_proposal(counter)
-        timeline = timeline.append_event(event("EVT-1", 1, "PROP-001", NegotiationEventType.PROPOSAL_CREATED))
+        timeline = NegotiationTimeline(revision()).append_proposal(
+            first, event("EVT-1", 1, "PROP-001", NegotiationEventType.PROPOSAL_CREATED)
+        )
         timeline = timeline.append_event(event("EVT-2", 2, "PROP-001", NegotiationEventType.PROPOSAL_SUBMITTED, previous="EVT-1"))
-        timeline = timeline.append_event(event("EVT-3", 3, "PROP-001", NegotiationEventType.PROPOSAL_COUNTERED, previous="EVT-2", related_proposal="PROP-002"))
-        timeline = timeline.append_event(event("EVT-4", 4, "PROP-002", NegotiationEventType.PROPOSAL_CREATED, previous="EVT-3"))
+        timeline = timeline.append_proposal(
+            counter, event("EVT-3", 3, "PROP-002", NegotiationEventType.PROPOSAL_CREATED, previous="EVT-2")
+        )
+        timeline = timeline.append_event(event("EVT-4", 4, "PROP-001", NegotiationEventType.PROPOSAL_COUNTERED, previous="EVT-3", related_proposal="PROP-002"))
         self.assertEqual(timeline.state_of("PROP-001"), NegotiationProposalState.COUNTERED)
         self.assertEqual(timeline.state_of("PROP-002"), NegotiationProposalState.DRAFT)
         self.assertEqual(timeline.offer_revision.revision_id, "REV-001")
 
     def test_rejects_proposal_without_created_event(self):
-        timeline = NegotiationTimeline(revision()).append_proposal(proposal())
+        timeline = NegotiationTimeline(revision())
         with self.assertRaisesRegex(ValueError, "created event"):
             timeline.append_event(event("EVT-1", 1, "PROP-001", NegotiationEventType.PROPOSAL_SUBMITTED))
 
     def test_rejects_duplicate_proposal_ids(self):
-        timeline = NegotiationTimeline(revision()).append_proposal(proposal())
+        first = proposal()
+        timeline = NegotiationTimeline(revision()).append_proposal(
+            first, event("EVT-1", 1, "PROP-001", NegotiationEventType.PROPOSAL_CREATED)
+        )
         with self.assertRaisesRegex(ValueError, "unique"):
-            timeline.append_proposal(proposal())
+            timeline.append_proposal(
+                proposal(), event("EVT-2", 2, "PROP-001", NegotiationEventType.PROPOSAL_CREATED, previous="EVT-1")
+            )
 
     def test_rejects_cross_revision_or_scope_reference(self):
         timeline = NegotiationTimeline(revision())
         with self.assertRaisesRegex(ValueError, "exact offer revision"):
-            timeline.append_proposal(proposal(offer_revision_id="REV-OTHER"))
+            timeline.append_proposal(proposal(offer_revision_id="REV-OTHER"), event("EVT-1", 1, "PROP-001", NegotiationEventType.PROPOSAL_CREATED))
         with self.assertRaisesRegex(ValueError, "exact offer revision"):
-            timeline.append_proposal(proposal(business_id="BUS-OTHER"))
+            timeline.append_proposal(proposal(business_id="BUS-OTHER"), event("EVT-1", 1, "PROP-001", NegotiationEventType.PROPOSAL_CREATED))
 
     def test_countered_event_requires_linked_counterproposal(self):
-        timeline = NegotiationTimeline(revision()).append_proposal(proposal())
-        timeline = timeline.append_event(event("EVT-1", 1, "PROP-001", NegotiationEventType.PROPOSAL_CREATED))
+        timeline = NegotiationTimeline(revision()).append_proposal(
+            proposal(), event("EVT-1", 1, "PROP-001", NegotiationEventType.PROPOSAL_CREATED)
+        )
         timeline = timeline.append_event(event("EVT-2", 2, "PROP-001", NegotiationEventType.PROPOSAL_SUBMITTED, previous="EVT-1"))
         with self.assertRaisesRegex(ValueError, "linked counterproposal"):
             timeline.append_event(event("EVT-3", 3, "PROP-001", NegotiationEventType.PROPOSAL_COUNTERED, previous="EVT-2"))
 
     def test_clarification_response_must_reference_open_question_event(self):
-        timeline = NegotiationTimeline(revision()).append_proposal(proposal())
-        timeline = timeline.append_event(event("EVT-1", 1, "PROP-001", NegotiationEventType.PROPOSAL_CREATED))
+        timeline = NegotiationTimeline(revision()).append_proposal(
+            proposal(), event("EVT-1", 1, "PROP-001", NegotiationEventType.PROPOSAL_CREATED)
+        )
         timeline = timeline.append_event(event("EVT-2", 2, "PROP-001", NegotiationEventType.PROPOSAL_SUBMITTED, previous="EVT-1"))
         timeline = timeline.append_event(event("EVT-3", 3, "PROP-001", NegotiationEventType.CLARIFICATION_REQUESTED, previous="EVT-2"))
         with self.assertRaisesRegex(ValueError, "outstanding clarification"):
             timeline.append_event(event("EVT-4", 4, "PROP-001", NegotiationEventType.CLARIFICATION_RESPONDED, previous="EVT-3", related_event="EVT-WRONG"))
 
     def test_rejects_terminal_state_transition(self):
-        timeline = NegotiationTimeline(revision()).append_proposal(proposal())
-        timeline = timeline.append_event(event("EVT-1", 1, "PROP-001", NegotiationEventType.PROPOSAL_CREATED))
+        timeline = NegotiationTimeline(revision()).append_proposal(
+            proposal(), event("EVT-1", 1, "PROP-001", NegotiationEventType.PROPOSAL_CREATED)
+        )
         timeline = timeline.append_event(event("EVT-2", 2, "PROP-001", NegotiationEventType.PROPOSAL_WITHDRAWN, previous="EVT-1"))
         with self.assertRaisesRegex(ValueError, "invalid negotiation transition"):
             timeline.append_event(event("EVT-3", 3, "PROP-001", NegotiationEventType.PROPOSAL_SUBMITTED, previous="EVT-2"))
 
     def test_rejects_non_monotonic_event_time(self):
-        timeline = NegotiationTimeline(revision()).append_proposal(proposal())
-        timeline = timeline.append_event(event("EVT-1", 1, "PROP-001", NegotiationEventType.PROPOSAL_CREATED, at="2026-12-25T10:02:00Z"))
+        timeline = NegotiationTimeline(revision()).append_proposal(
+            proposal(), event("EVT-1", 1, "PROP-001", NegotiationEventType.PROPOSAL_CREATED, at="2026-12-25T10:02:00Z")
+        )
         with self.assertRaisesRegex(ValueError, "timestamps must not move backwards"):
             timeline.append_event(event("EVT-2", 2, "PROP-001", NegotiationEventType.PROPOSAL_SUBMITTED, previous="EVT-1", at="2026-12-25T10:01:00Z"))
 
     def test_rejects_event_chain_gap_or_wrong_predecessor(self):
-        timeline = NegotiationTimeline(revision()).append_proposal(proposal())
-        timeline = timeline.append_event(event("EVT-1", 1, "PROP-001", NegotiationEventType.PROPOSAL_CREATED))
+        timeline = NegotiationTimeline(revision()).append_proposal(
+            proposal(), event("EVT-1", 1, "PROP-001", NegotiationEventType.PROPOSAL_CREATED)
+        )
         with self.assertRaisesRegex(ValueError, "contiguous"):
             timeline.append_event(event("EVT-3", 3, "PROP-001", NegotiationEventType.PROPOSAL_SUBMITTED, previous="EVT-1"))
 

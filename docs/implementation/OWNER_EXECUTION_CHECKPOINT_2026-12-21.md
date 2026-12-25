@@ -2007,3 +2007,26 @@ Production Foundation identity/permission setup, authoritative D03/evidence inte
 5. Keep operational readiness, calculation completeness, calculation freshness and qualified review as separate dimensions.
 6. Add boundary-time tests for before/at/after expiry, refreshed-source invalidation and PostgreSQL report/read-back. No live source refresh or external provider call is authorized.
 7. Production Foundation identity/permissions, authoritative D03/evidence storage and policy verification, EC-08 typed audit/witness, independent durability/restore/failover evidence and runtime activation remain blocking gates. PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`.
+
+
+## 83. Freshness-aware commercial calculation validity — PR #2101 (MERGED)
+
+- PR #2101 merged to `main` as `be37de36764e4d0f7f8d173c8ffe27daa0cfd684` from exact validated head `28bf4a431c327583ae0ccbd9efa5cfb9837a21f2`.
+- Commercial result contract advanced to v2. Immutable scenario snapshots now preserve offer source reference, quote timestamp, optional validity boundary, source evidence IDs and offer version; those fields participate in the Landed Cost input fingerprint.
+- Contract v1 analysis records remain readable. Because v1 snapshots do not carry quote validity metadata, their freshness is UNKNOWN rather than implicitly fresh.
+- Calculation freshness is separate from numeric completion and operational readiness. FRESH requires explicit offer source/evidence, a future offer validity boundary, and source-stated provenance with future `valid_until` for every relevant calculation input. STALE_INPUTS is set when any declared expiry is at or before the assessment time. UNKNOWN is used when validity/evidence is missing or cannot be interpreted. No age threshold is inferred from quoted/observed timestamps.
+- Freshness state is part of the operational module fingerprint. Crossing an expiry creates a new immutable operational assessment version; it does not rewrite the historical commercial result or previous assessments. A refreshed offer/provenance snapshot changes the analysis fingerprint and can produce a new result.
+- Reports 7A/7B/7C show freshness, stale/unknown input keys and checked-at time. Complete historical numeric outputs remain visible but are clearly marked stale/unknown.
+- Pre-freshness operational assessment JSON remains readable; prior calculated records decode as freshness UNKNOWN, never FRESH by default.
+- No new database migration, source refresh, live provider call, external transfer, paid usage or production activation.
+- Exact-head CI passed on `28bf4a431c327583ae0ccbd9efa5cfb9837a21f2`: PostgreSQL Conformance run 51730098921 (783 passed, 1 warning); TIA Operational Acceptance run 51730099016; DB2-L Census run 51730098937; W1 D05 Census run 51730098993; Project Activity Ledger run 51730098922; Final Enterprise Batch run 51730098991.
+
+### Next integrated package — evidence-backed calculation provenance
+
+1. Connect `AnalysisInputProvenance` to the existing TIA evidence repository and `OfferFactEvidenceLink` records; caller-supplied evidence IDs/source references alone are not independent verification.
+2. Require exact Business scope, offer ID/version, fact key/value snapshot, source evidence ID and immutable source locator alignment for each source-stated material input.
+3. Distinguish source-stated, analyst-assumed, evidence-linked, independently verified, conflicting and unknown states. Do not upgrade `SOURCE_STATED` to VERIFIED merely because an evidence ID is present.
+4. Verify that referenced TIA evidence records exist in the exact Business and that authorized content integrity/read-back evidence supports the exact bytes/digest before using them as verified calculation provenance.
+5. Preserve existing per-module fingerprints and immutable calculation/assessment history; provenance-only changes invalidate only the affected module and declared dependents.
+6. No live website/provider retrieval, external data transfer, paid provider usage, or authoritative D03/production verifier is implied. If a required verification port is unavailable, remain UNVERIFIED/UNKNOWN and proceed with bounded partial analysis.
+7. Production Foundation identity/permissions, authoritative D03/evidence storage and policy verification, EC-08 typed audit/witness, independent durability/restore/failover evidence and runtime activation remain blocking gates. PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`.

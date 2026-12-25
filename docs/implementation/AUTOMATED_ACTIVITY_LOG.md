@@ -19791,3 +19791,11 @@
 - `6a28c8e42e8d` feat(tia): persist typed versioned profitability results
 
 <!-- activity-event:push:6a28c8e42e8d83d510ba4614628e39c492d551f0 -->
+
+## 2026-12-25T04:47:45.977Z — Push to refs/heads/tia/versioned-module-local-calculation-engine: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `383f06add33b` feat(tia): export typed profitability calculator
+
+<!-- activity-event:push:383f06add33bbac5233525f76faec45e8e3295f8 -->

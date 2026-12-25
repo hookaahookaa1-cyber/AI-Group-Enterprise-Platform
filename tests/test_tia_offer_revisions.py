@@ -162,9 +162,11 @@ class OfferRevisionChainTests(unittest.TestCase):
     def test_chain_rejects_duplicate_revision_ids(self):
         with self.assertRaisesRegex(ValueError, "unique"):
             OfferRevisionChain((
-                revision(revision_id="REV-DUP"),
-                revision(number=2, revision_id="REV-DUP",
-                         previous_revision_id="REV-DUP", supersedes_revision_id="REV-DUP"),
+                revision(revision_id="REV-001"),
+                revision(number=2, revision_id="REV-002",
+                         previous_revision_id="REV-001", supersedes_revision_id="REV-001"),
+                revision(number=3, revision_id="REV-001",
+                         previous_revision_id="REV-002", supersedes_revision_id="REV-002"),
             ))
 
     def test_chain_rejects_cross_business_identity(self):

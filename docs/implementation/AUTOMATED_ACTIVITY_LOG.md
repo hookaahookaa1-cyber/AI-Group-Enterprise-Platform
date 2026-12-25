@@ -21313,3 +21313,11 @@
 - `3d1cee2e52f7` feat(tia): compose calculation input evidence mappings
 
 <!-- activity-event:push:3d1cee2e52f78651dffda428abc5d5f6aa0e5ec1 -->
+
+## 2026-12-25T05:31:31.296Z — Push to refs/heads/tia/analysis-input-evidence-binding: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `71ff7603b9b7` feat(tia): add analysis input evidence migration and RLS v3
+
+<!-- activity-event:push:71ff7603b9b7bae549e146f73060c4ac27580dc6 -->

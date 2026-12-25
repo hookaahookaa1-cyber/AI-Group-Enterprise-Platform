@@ -24482,3 +24482,11 @@
 - Merge commit: 0c6d2d7850559b2a7fb57ac5a4640105c9f7ed53
 
 <!-- activity-event:pull_request:synchronize:6048063300:fc1efe04ded9817ab39323b4d9e49b527003153f -->
+
+## 2026-12-25T13:17:51.953Z — Push to refs/heads/tia/receipt-sensitive-invalidation-history: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `fc1efe04ded9` fix(tia): keep calculator fingerprint optional for legacy assessment adapters
+
+<!-- activity-event:push:fc1efe04ded9817ab39323b4d9e49b527003153f -->

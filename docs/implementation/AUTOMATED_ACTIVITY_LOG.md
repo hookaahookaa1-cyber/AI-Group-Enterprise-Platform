@@ -21187,3 +21187,14 @@
 - `647ec6c8988c` docs(tia): close persisted offer evidence provenance (#2104)
 
 <!-- activity-event:push:647ec6c8988ce12d768b4234b55507cbf19bed2a -->
+
+## 2026-12-25T05:28:35.280Z — PR #2104 closed: docs(tia): close persisted offer evidence provenance
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 8b7424acee206e8cbc559bfff0bf100677200a28
+- Base: main
+- Merged: true
+- Merge commit: 647ec6c8988ce12d768b4234b55507cbf19bed2a
+
+<!-- activity-event:pull_request:closed:6042109830:8b7424acee206e8cbc559bfff0bf100677200a28 -->

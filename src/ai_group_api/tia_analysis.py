@@ -12,7 +12,11 @@ from pydantic import BaseModel, Field
 from group_foundation.errors import AccessDeniedError
 from tia.analysis.landed_cost import CostComponent, LandedCostScenario, LandedCostStatus
 from tia.analysis.repository_port import CommercialAnalysisNotFound
+from tia.evidence.repository import EvidenceNotFound
 from tia.offers.sqlite_repository import OfferNotFound
+from tia.provenance.repository import (
+    AnalysisInputEvidenceLinkAlreadyExists, OfferFactEvidenceLinkAlreadyExists,
+)
 from tia.provenance.models import (
     AnalysisInputEvidenceLink, AnalysisInputKind, AnalysisInputProvenance,
     AnalysisInputValueState, FieldMappingState, OfferFactEvidenceLink, OfferFactKey,
@@ -196,6 +200,10 @@ def register_tia_analysis_routes(app, tia_application) -> None:
             raise HTTPException(status_code=404, detail="tia_offer_not_found") from exc
         if isinstance(exc, CommercialAnalysisNotFound):
             raise HTTPException(status_code=404, detail="tia_analysis_not_found") from exc
+        if isinstance(exc, EvidenceNotFound):
+            raise HTTPException(status_code=404, detail="tia_evidence_not_found") from exc
+        if isinstance(exc, (AnalysisInputEvidenceLinkAlreadyExists, OfferFactEvidenceLinkAlreadyExists)):
+            raise HTTPException(status_code=409, detail="tia_evidence_mapping_conflict") from exc
         if isinstance(exc, (ValueError, TypeError)):
             raise HTTPException(status_code=422, detail="invalid_tia_analysis") from exc
         raise exc

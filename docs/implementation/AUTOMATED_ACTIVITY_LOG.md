@@ -27232,3 +27232,11 @@
 - Merge commit: 17ecccc0b5d017980d38cfed1744ac2dd1fbb64c
 
 <!-- activity-event:pull_request:closed:6053125889:91b9eb92f6a480cc00fbe326ddf46c26c7dd842e -->
+
+## 2026-12-25T20:05:54.315Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `17ecccc0b5d0` docs(tia): map operative trade lifecycle capability gaps
+
+<!-- activity-event:push:17ecccc0b5d017980d38cfed1744ac2dd1fbb64c -->

@@ -25506,3 +25506,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:51795165385:1:success -->
+
+## 2026-12-25T13:52:15.562Z — PR #2133 closed: docs(tia): define D03 production authority gaps and Owner decisions
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: c1cd85d7d32e5b2da91c4ac7e8c624f101d2a55c
+- Base: main
+- Merged: true
+- Merge commit: 95f4d6b0ce9e0e70a95de4aa239352407e8c3a20
+
+<!-- activity-event:pull_request:closed:6048618525:c1cd85d7d32e5b2da91c4ac7e8c624f101d2a55c -->

@@ -25905,3 +25905,11 @@
 - `e87325eb3f90` test(d03): remove unused model transfer authorizer fixture
 
 <!-- activity-event:push:e87325eb3f906099bfbeda96ef1b28f55cda0f52 -->
+
+## 2026-12-25T14:08:05.560Z — Push to refs/heads/d03-exact-evidence-transfer-authorization: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `c185f694abc1` docs(d03): clarify exact evidence snapshot transfer authorization contract
+
+<!-- activity-event:push:c185f694abc170a67b3802aa34a0ec84ff4e46c9 -->

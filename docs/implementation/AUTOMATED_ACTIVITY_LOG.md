@@ -616,3 +616,14 @@
 - `b37b6380b0d0` docs(tia): advance current feature and plan baselines
 
 <!-- activity-event:push:b37b6380b0d0c96b8034f5dfb8c5acec5813e629 -->
+
+## 2026-12-25T20:55:59.314Z — PR #2157 opened: docs(tia): refresh handover after immutable offer revision merge
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: b37b6380b0d0c96b8034f5dfb8c5acec5813e629
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6053695921:b37b6380b0d0c96b8034f5dfb8c5acec5813e629 -->

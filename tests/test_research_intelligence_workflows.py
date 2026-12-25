@@ -20,7 +20,8 @@ from group_operating_systems.research.models import (
     ResearchSource,ResearchProject,ResearchEvidence,ResearchFinding,ResearchReport,
     ResearchStatus,ResearchSourceType,ResearchTrustTier,ResearchEvidenceStatus,ResearchFindingStatus,
 )
-from group_operating_systems.research.repository import SQLiteResearchRepository
+from group_operating_systems.research.repository import SQLiteResearchRepository, ResearchRecordConflict
+from group_operating_systems.research.transfer_attestation import ModelProcessingTransferAttestationVerifier
 from group_operating_systems.research.foundation_evidence_storage import FoundationBusinessEvidenceObjectReader
 from group_operating_systems.research.postgres_repository import (
     PostgreSQLResearchRepository, apply_research_postgres_migrations,
@@ -298,6 +299,23 @@ class ResearchIntelligenceAcceptanceTests(unittest.TestCase):
             self.audit.events[-1]["action"],
             "research.source.model_processing_transfer.authorized",
         )
+        attestations = self.repo.list_for_scope("model_processing_attestation", self.scope)
+        self.assertEqual(len(attestations), 1)
+        attestation = attestations[0]
+        self.assertEqual(attestation.authorization_ref, decision.authorization_ref)
+        self.assertEqual(attestation.evidence_ids, ("EVD-001",))
+        policy_receipt = self.service._verify_source_policy_receipt(
+            source, purpose="model_processing",
+        )
+        self.assertTrue(ModelProcessingTransferAttestationVerifier.verify(
+            attestation, decision, policy_receipt, now=self.service.clock(),
+        ))
+        with self.assertRaises(ResearchRecordConflict):
+            self.repo.save(
+                "model_processing_attestation",
+                replace(attestation, attested_by_employee_id="EMP-OTHER"),
+                expected_version=1,
+            )
 
     def test_model_processing_transfer_rejects_authorizer_snapshot_drift_before_readback(self):
         self.prepare_report()

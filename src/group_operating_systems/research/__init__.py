@@ -33,6 +33,10 @@ from .retrieval_policy import (
 from .repository import SQLiteResearchRepository,ResearchRepository,ResearchRecordNotFound,ResearchRecordConflict
 from .postgres_repository import PostgreSQLResearchRepository, RESEARCH_POSTGRES_MIGRATIONS, apply_research_postgres_migrations, verify_research_postgres_migrations
 from .foundation_evidence_storage import FoundationBusinessEvidenceObjectReader, FoundationEvidenceReadBackError
+from .transfer_attestation import (
+    ModelProcessingTransferAttestation, ModelProcessingTransferAttestationVerifier,
+    TransferAttestationStatus,
+)
 from .service import ResearchIntelligenceApplicationService,ResearchServiceError
 
 __all__=[
@@ -46,6 +50,8 @@ __all__=[
     "SourcePolicyVerificationReceipt", "SourcePolicyVerifier",
     "SourceRetrievalAuthorizationGrant", "evaluate_source_retrieval_authorization",
     "ResearchIntelligenceApplicationService","ResearchServiceError",
+    "ModelProcessingTransferAttestation", "ModelProcessingTransferAttestationVerifier",
+    "TransferAttestationStatus",
     "ExperimentDesignStatus","ExperimentEnvironment","ExperimentOutcome",
     "ExperimentDesign","ExperimentResult",
     "CriterionDisposition","PrototypeCriterionResult","ProofOfConceptRecord",

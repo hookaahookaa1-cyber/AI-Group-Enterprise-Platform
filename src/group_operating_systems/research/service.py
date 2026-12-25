@@ -16,7 +16,7 @@ from .models import (
     ResearchStatus,ResearchEvidenceStatus,ResearchFindingStatus,ResearchTrustTier,
     ResearchReadOutcome,ResearchReadPage,ResearchEvidenceObjectReadReceipt,
 )
-from .repository import ResearchRepository,ResearchRecordNotFound
+from .repository import ResearchRepository,ResearchRecordNotFound,ResearchRecordConflict
 from .retrieval_policy import (
     SourceRetrievalAuthorizationGrant,
     SourcePolicyVerificationReceipt,
@@ -26,6 +26,7 @@ from .model_processing_policy import (
     ModelProcessingSourceAuthorization,
     UNPAID_EXTERNAL_MODEL_DESTINATION,
 )
+from .transfer_attestation import ModelProcessingTransferAttestation
 from group_operating_systems.jurisdiction import ActivityJurisdictionContext, JurisdictionContextError, validate_context_transition
 
 
@@ -288,6 +289,29 @@ class ResearchIntelligenceApplicationService:
             now=self.clock(),
         ):
             raise ResearchServiceError("D03 model-processing provider transfer is denied or unproven")
+        attestation_id = "MPA-" + hashlib.sha256(
+            (authorization.authorization_ref + "|" + correlation_id + "|" + scope.group_id + "|"
+             + str(scope.company_id) + "|" + str(scope.business_id)).encode("utf-8")
+        ).hexdigest()[:32].upper()
+        attestation = ModelProcessingTransferAttestation.from_authorization(
+            authorization,
+            attestation_id=attestation_id,
+            principal_id=trusted.principal.principal_id,
+            employee_id=trusted.principal.employee_id,
+            attested_at=self.clock(),
+            correlation_id=correlation_id,
+        )
+        try:
+            self.repository.create("model_processing_attestation", attestation)
+        except ResearchRecordConflict:
+            # A repeated exact read-back may reuse its stable correlation ID.
+            # Preserve the first immutable timestamp and accept only an exact
+            # decision/actor snapshot; never overwrite or mint a replacement.
+            prior = self.repository.get("model_processing_attestation", attestation_id)
+            if replace(prior, attested_at=attestation.attested_at) != attestation:
+                raise ResearchServiceError(
+                    "D03 transfer attestation identity conflicts with its immutable snapshot"
+                )
         self.audit_sink.record_research_event(
             principal_id=trusted.principal.principal_id,
             employee_id=trusted.principal.employee_id,

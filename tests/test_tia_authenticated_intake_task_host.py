@@ -324,6 +324,7 @@ def test_positive_host_journey_enqueues_exact_signal_and_d03_provenance_atomical
         d03_reader=PersistedD03Reader(),
         task_factory=task_factory,
         task_composition=composition,
+        runtime=type("RuntimeBinding", (), {"task_provenance_composition": composition})(),
         clock=lambda: now,
     )
 

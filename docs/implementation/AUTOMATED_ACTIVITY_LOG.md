@@ -780,3 +780,14 @@
 - `423735aca427` fix(tia): clarify exact revision validation
 
 <!-- activity-event:push:423735aca427212e4062ae5a8348e21b20d061eb -->
+
+## 2026-12-25T21:35:49.796Z — PR #2158 synchronize: feat(tia): add non-binding negotiation proposal lifecycle
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 423735aca427212e4062ae5a8348e21b20d061eb
+- Base: main
+- Merged: false
+- Merge commit: f085e717ca70813ad2a1dcf89d00bfd34f5e39f1
+
+<!-- activity-event:pull_request:synchronize:6054074934:423735aca427212e4062ae5a8348e21b20d061eb -->

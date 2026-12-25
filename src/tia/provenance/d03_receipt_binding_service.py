@@ -252,6 +252,15 @@ class TIAEvidenceD03ReceiptBindingReadService:
         receipt_by_id = {item.evidence_id: item for item in receipts}
         if len(receipt_by_id) != len(receipts) or set(receipt_by_id) != set(unique_d03):
             raise TIAEvidenceD03ReceiptBindingReadError("D03 receipts do not exactly cover the selected evidence set")
+        if any(
+            item.scope != request.scope
+            or item.purpose != "model_processing"
+            or item.destination_class != UNPAID_EXTERNAL_MODEL_DESTINATION
+            for item in receipts
+        ):
+            raise TIAEvidenceD03ReceiptBindingReadError(
+                "D03 byte-read receipts do not preserve the exact scope and authorized processing destination"
+            )
 
         # Re-read the authoritative D03 snapshots after byte verification. This
         # detects project/source/evidence replacement during the read-back window.

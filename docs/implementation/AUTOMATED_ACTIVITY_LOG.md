@@ -23843,3 +23843,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:51785144355:1:success -->
+
+## 2026-12-25T12:30:41.937Z — Push to refs/heads/tia/trusted-d03-receipt-binding-analysis: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b521a72af1ca` fix(tia): index exact D03 receipt bindings before provenance validation
+
+<!-- activity-event:push:b521a72af1ca41205932c39aac4e5c65a05923fa -->

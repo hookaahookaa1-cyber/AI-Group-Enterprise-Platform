@@ -23,6 +23,11 @@ from tia.companies import CounterpartyProfile, CounterpartyRole, SQLiteCounterpa
 from tia.discovery import DiscoveryIngestionService, SQLiteDiscoveryRepository
 from tia.evidence import EvidenceItem, EvidencePolarity, SQLiteTIAEvidenceRepository
 from tia.offers import Offer, OfferIntakeService, SQLiteOfferRepository
+from tia.provenance.models import (
+    AnalysisInputEvidenceLink, AnalysisInputKind, AnalysisInputProvenance,
+    AnalysisInputValueState, FieldMappingState,
+)
+from tia.provenance.sqlite_repository import SQLiteAnalysisInputEvidenceLinkRepository
 from tia.outreach import SQLiteRFQRepository
 from tia.requests import BuyerMode, ProductRequirements, SQLiteTradeRequestRepository, TradeRequest
 from tia.verification import CounterpartyVerificationService, SQLiteVerificationRepository
@@ -90,6 +95,7 @@ class TIAAnalysisRiskApplicationTests(unittest.TestCase):
         self.discovery = SQLiteDiscoveryRepository(self.connection)
         self.verification = SQLiteVerificationRepository(self.connection)
         self.offers = SQLiteOfferRepository(self.connection)
+        self.analysis_input_evidence_links = SQLiteAnalysisInputEvidenceLinkRepository(self.connection)
         self.analyses = SQLiteCommercialAnalysisRepository(self.connection)
         self.risk_records = SQLiteRiskReviewRepository(self.connection)
         offer_intake = OfferIntakeService(
@@ -107,6 +113,7 @@ class TIAAnalysisRiskApplicationTests(unittest.TestCase):
             rfqs=SQLiteRFQRepository(self.connection),
             offer_intake=offer_intake,
             offers=self.offers,
+            analysis_input_evidence_links=self.analysis_input_evidence_links,
             commercial_analysis=CommercialAnalysisService(
                 offers=self.offers, analyses=self.analyses,
             ),
@@ -201,6 +208,69 @@ class TIAAnalysisRiskApplicationTests(unittest.TestCase):
             self.analyses.get_for_business(record.analysis_id, business_id="BUS-TIA"),
             record,
         )
+
+    def test_caller_supplied_d03_receipt_binding_refs_are_discarded_before_analysis(self):
+        _, _, source, offer = self.create_offer()
+        self.app.record_analysis_input_evidence_link_as(
+            self.context,
+            AnalysisInputEvidenceLink(
+                link_id="AIEL-D03-STRIP-001",
+                scope=offer.scope,
+                offer_id=offer.offer_id,
+                offer_version=offer.version,
+                input_key="freight",
+                input_kind=AnalysisInputKind.FREIGHT,
+                input_value_snapshot="100",
+                evidence_id=source.evidence_id,
+                source_locator=source.source_url,
+                extraction_method="owner-reviewed-source-field",
+                linked_by="UNTRUSTED-CALLER",
+                linked_at="2026-11-27T12:20:00Z",
+                unit="per_tonne",
+                currency="USD",
+                base_currency="USD",
+                state=FieldMappingState.MAPPING_REVIEWED,
+                mapping_reviewed_by="UNTRUSTED-CALLER",
+                mapping_reviewed_at="2026-11-27T12:21:00Z",
+            ),
+        )
+        provenance = AnalysisInputProvenance(
+            provenance_id="AIP-D03-STRIP-001",
+            scope=offer.scope,
+            analysis_id="PENDING_SERVER_ASSIGNMENT",
+            offer_id=offer.offer_id,
+            input_key="freight",
+            input_kind=AnalysisInputKind.FREIGHT,
+            value_state=AnalysisInputValueState.SOURCE_STATED,
+            value_text="100",
+            recorded_by="UNTRUSTED-CALLER",
+            recorded_at="2026-11-27T12:30:00Z",
+            unit="per_tonne",
+            currency="USD",
+            base_currency="USD",
+            source_reference=source.source_url,
+            source_evidence_ids=(source.evidence_id,),
+            source_observed_at="2026-11-27T12:10:00Z",
+            collected_at="2026-11-27T12:11:00Z",
+            d03_receipt_binding_refs=("CALLER-FABRICATED-BINDING",),
+        )
+        scenario = LandedCostScenario(
+            offer=offer,
+            base_currency="USD",
+            offer_fx_rate_to_base=Decimal("1"),
+            required_component_keys=("freight",),
+            cost_components=(CostComponent("freight", Decimal("100"), "USD", Decimal("1")),),
+            analyst_id="CALLER",
+            analyzed_at="CALLER",
+        )
+        record = self.app.analyze_offers_as(
+            self.context,
+            scenarios=(scenario,),
+            analyzed_at="2026-11-27T12:30:00Z",
+            input_provenance=(provenance,),
+        )
+        self.assertEqual(record.input_provenance[0].source_mapping_refs, ("AIEL-D03-STRIP-001",))
+        self.assertEqual(record.input_provenance[0].d03_receipt_binding_refs, ())
 
     def test_analysis_read_requires_distinct_permission_and_audits_exact_business_scope(self):
         _, _, _, offer = self.create_offer()

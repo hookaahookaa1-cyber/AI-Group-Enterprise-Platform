@@ -23307,3 +23307,11 @@
 - `5e1e405c198a` fix(tia): keep D03 receipt preparation inside the caller-owned analysis UoW
 
 <!-- activity-event:push:5e1e405c198a4472b248ab2ecd728ea32d587ea3 -->
+
+## 2026-12-25T12:10:23.220Z — Push to refs/heads/tia/trusted-d03-receipt-binding-analysis: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `6856c7665ed4` feat(tia): export trusted D03 receipt binding read service
+
+<!-- activity-event:push:6856c7665ed4f4397cd690843ddc8966333b5975 -->

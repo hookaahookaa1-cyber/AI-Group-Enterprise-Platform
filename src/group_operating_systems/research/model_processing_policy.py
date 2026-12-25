@@ -170,7 +170,15 @@ class ModelProcessingSourceAuthorization:
             expires = _parse_utc(self.expires_at, "expires_at")
         except (TypeError, ValueError, AttributeError):
             return False
-        return issued <= current < expires
+        try:
+            policy_verified = _parse_utc(policy_receipt.verified_at, "policy_receipt.verified_at")
+            policy_expires = _parse_utc(policy_receipt.expires_at, "policy_receipt.expires_at")
+        except (TypeError, ValueError, AttributeError):
+            return False
+        return (
+            issued <= current < expires
+            and policy_verified <= current < policy_expires
+        )
 
     def covers_evidence_object(
         self, *, evidence_id: str, evidence_version: int,

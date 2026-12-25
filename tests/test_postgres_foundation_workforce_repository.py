@@ -82,6 +82,7 @@ from tia.analysis import (
 )
 from tia.provenance.models import (
     AnalysisInputKind, AnalysisInputProvenance, AnalysisInputValueState,
+    FieldMappingState, OfferFactEvidenceLink, OfferFactKey,
 )
 from tia.analysis.operational import OperationalInput
 from tia.companies import CounterpartyProfile, CounterpartyRole
@@ -2213,6 +2214,48 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
             payment_terms="Letter of credit at sight",
         ))
         assert_connection_idle("after offer intake")
+        offer_fact_mappings = (
+            (OfferFactKey.PRICE, None, "320"),
+            (OfferFactKey.CURRENCY, None, "USD"),
+            (OfferFactKey.QUANTITY_MIN, None, "500"),
+            (OfferFactKey.QUANTITY_MAX, None, "1000"),
+            (OfferFactKey.INCOTERM, None, "CIF Incoterms 2020"),
+            (OfferFactKey.DELIVERY_PORT, None, "Jebel Ali"),
+            (OfferFactKey.QUOTED_AT, None, NOW),
+            (OfferFactKey.VALID_UNTIL, None, "2027-01-31"),
+            (OfferFactKey.PAYMENT_TERMS, None, "Letter of credit at sight"),
+            (OfferFactKey.QUALITY_SPEC, "protein", "12.5 %"),
+        )
+        for index, (fact_key, fact_subkey, fact_value) in enumerate(offer_fact_mappings):
+            tia.record_offer_fact_evidence_link_as(context, OfferFactEvidenceLink(
+                link_id=f"OFL-TIA-PG-{index:03d}",
+                scope=scope,
+                offer_id=offer.offer_id,
+                offer_version=offer.version,
+                fact_key=fact_key,
+                fact_subkey=fact_subkey,
+                fact_value_snapshot=fact_value,
+                evidence_id=legal_evidence.evidence_id,
+                source_locator=legal_evidence.source_url,
+                extraction_method="owner_reviewed_source_field_mapping",
+                linked_by="UNTRUSTED-CALLER",
+                linked_at=NOW,
+                state=FieldMappingState.MAPPING_REVIEWED,
+                mapping_reviewed_by="UNTRUSTED-CALLER",
+                mapping_reviewed_at=NOW,
+            ))
+            assert_connection_idle(f"after offer evidence mapping {index}")
+        verified_offer_mappings = tia.validate_offer_evidence_coverage_as(
+            context, offer_id=offer.offer_id, business_id=scope.business_id,
+        )
+        self.assertEqual(10, len(verified_offer_mappings))
+        self.assertTrue(all(
+            item.state is FieldMappingState.MAPPING_REVIEWED
+            and item.linked_by == EMPLOYEE
+            and item.mapping_reviewed_by == EMPLOYEE
+            for item in verified_offer_mappings
+        ))
+        assert_connection_idle("after exact offer evidence coverage validation")
         combined = tia.analyze_offers_and_assess_as(
             context,
             scenarios=(LandedCostScenario(

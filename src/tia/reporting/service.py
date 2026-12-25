@@ -47,6 +47,7 @@ class TIAReportService:
         rfqs: RFQRepository,
         reports: TIAReportRepository,
         operational_assessments: OperationalAssessmentRepository | None = None,
+        d03_receipt_bindings=None,
     ) -> None:
         self.requests = requests
         self.discovery = discovery
@@ -59,6 +60,7 @@ class TIAReportService:
         self.rfqs = rfqs
         self.reports = reports
         self.operational_assessments = operational_assessments
+        self.d03_receipt_bindings = d03_receipt_bindings
 
     def generate(
         self, *, request_id: str, business_id: str,
@@ -70,6 +72,27 @@ class TIAReportService:
         candidates = self.discovery.list_for_request(request_id, business_id=business_id)
         offers = self.offers.list_for_request(request_id, business_id=business_id)
         analyses = self.analyses.list_for_request(request_id, business_id=business_id)
+        referenced_binding_ids = {
+            reference
+            for analysis in analyses
+            for provenance in analysis.input_provenance
+            for reference in provenance.d03_receipt_binding_refs
+        }
+        binding_by_id = {}
+        if referenced_binding_ids:
+            if self.d03_receipt_bindings is None:
+                raise ValueError("D03 receipt binding repository is required to render referenced analysis provenance")
+            persisted_bindings = self.d03_receipt_bindings.list_for_business(
+                business_id=business_id, limit=1000,
+            )
+            binding_by_id = {
+                item.binding_id: item for item in persisted_bindings
+                if item.binding_id in referenced_binding_ids
+            }
+            if set(binding_by_id) != referenced_binding_ids:
+                raise ValueError("Report references a missing persisted D03 receipt binding")
+            if any(item.scope != scope for item in binding_by_id.values()):
+                raise ValueError("D03 receipt bindings must belong to the exact report Business scope")
         operational_assessments = (
             self.operational_assessments.list_for_request(request_id, business_id=business_id)
             if self.operational_assessments is not None else ()
@@ -385,6 +408,7 @@ class TIAReportService:
                     profitability_by_offer = {
                         item.offer_id: item for item in linked_analysis.profitability_results
                     }
+                    referenced_tia_evidence_ids = set()
                     for result in linked_analysis.results:
                         margin = profitability_by_offer[result.offer_id]
                         profitability_lines.append(
@@ -409,6 +433,29 @@ class TIAReportService:
                                 f"mapping refs: {', '.join(provenance.source_mapping_refs) or 'not recorded'}; "
                                 f"D03 receipt bindings: {', '.join(provenance.d03_receipt_binding_refs) or 'not recorded'}."
                             )
+                            for binding_ref in provenance.d03_receipt_binding_refs:
+                                binding = binding_by_id.get(binding_ref)
+                                if binding is None or binding.tia_evidence_id not in provenance.source_evidence_ids:
+                                    raise ValueError("D03 receipt binding does not match the exact source-stated input evidence")
+                                referenced_tia_evidence_ids.add(binding.tia_evidence_id)
+                                profitability_lines.append(
+                                    f"    - D03 receipt binding {binding.binding_id}: "
+                                    f"TIA evidence {binding.tia_evidence_id}; "
+                                    f"D03 evidence {binding.d03_evidence_id} v{binding.d03_evidence_version} "
+                                    f"({binding.d03_evidence_status.value}); "
+                                    f"request {binding.tia_request_id} v{binding.tia_request_version}; "
+                                    f"project link {binding.tia_project_link_id}; "
+                                    f"D03 project {binding.d03_project_id} v{binding.d03_project_version}; "
+                                    f"source {binding.d03_source_id} record v{binding.d03_source_record_version} "
+                                    f"(source version label {binding.d03_source_version_label}); "
+                                    f"document {binding.document_ref}; SHA-256 {binding.content_hash}; "
+                                    f"bytes {binding.size_bytes}; verifier {binding.storage_verifier_id}; "
+                                    f"verification {binding.verification_ref}; "
+                                    f"policy {binding.policy_verification_ref}; "
+                                    f"transfer {binding.transfer_authorization_ref}; "
+                                    f"purpose {binding.purpose}; destination {binding.destination_class}; "
+                                    f"verified {binding.verified_at.isoformat()}."
+                                )
                             if provenance.value_state.value == "source_stated":
                                 profitability_lines.append(
                                     "    - Mapping review records field-to-evidence association only; "
@@ -431,6 +478,9 @@ class TIAReportService:
             "7C. Persisted Landed Cost & Profitability Outputs",
             "\n".join(profitability_lines)
             or "No validated persisted profitability calculation is available for the latest operational assessment.",
+            tuple(sorted({
+                binding.tia_evidence_id for binding in binding_by_id.values()
+            })),
         ))
         risk_body = "\n".join(
             f"- {item.offer_id}: disposition {item.disposition.value}; reviewer {item.reviewer_id}; "

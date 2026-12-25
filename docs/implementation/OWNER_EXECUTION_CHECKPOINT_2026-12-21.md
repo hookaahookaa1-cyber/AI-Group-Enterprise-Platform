@@ -2504,3 +2504,10 @@ Consumer-side D03 receipt-binding and synthetic transfer-authorization conforman
 1. Continue only provider-neutral conformance and evidence preparation. Distinguish synthetic CAS concurrency from real provider multi-process and failover guarantees.
 2. Keep CP-21 explicitly unmodeled while the checkpoint port has no transaction API; do not invent transaction ownership semantics.
 3. Keep independent anchor, production key custody, restore/failover, RPO/RTO targets, provider/spend, credentials, deployment and release behind explicit Owner authorization.
+
+## Historical 21 December — PR #1824 merge and EC-08 decision boundary
+
+- PR #1824 merged as `38d983c86aae435650282062199bfa89fe7343d8`. Exact-head Project Activity Ledger and Final Enterprise Batch Acceptance succeeded.
+- The candidate EC-08 Owner decision brief is `docs/implementation/W1_D02_EC08_OWNER_DECISION_BRIEF_CANDIDATES_2026-12-21.md`; it is recommendations-only, not an Owner decision or accepted D02 contract.
+- The 21 December boundary remains historical: no producer identity, event mapping, Foundation typed adapter or runtime gating may be implemented until the applicable Owner D02 selection and D04/D05/D01 plus Foundation / Architecture-Security acceptance are explicit.
+- This historical entry does not override the 25 December current status at the top of this checkpoint.

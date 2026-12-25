@@ -21441,3 +21441,11 @@
 - `c9d0dc4b3bb1` fix(tia): require units and currencies on typed input evidence mappings
 
 <!-- activity-event:push:c9d0dc4b3bb1383f6609a023db3dd3fd5d650da9 -->
+
+## 2026-12-25T05:34:18.573Z — Push to refs/heads/tia/analysis-input-evidence-binding: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `e089e56c7b36` fix(tia): clear review timestamp on unassessed evidence mappings
+
+<!-- activity-event:push:e089e56c7b362494200a2ed2cce30a04be41e868 -->

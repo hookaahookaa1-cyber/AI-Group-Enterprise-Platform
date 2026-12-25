@@ -1,6 +1,7 @@
 """Prepared final-batch acceptance tests for D03 research and intelligence."""
 import sqlite3
 import os
+from dataclasses import replace
 from uuid import uuid4
 
 try:
@@ -128,6 +129,7 @@ class _DocumentStorage:
 
     def __init__(self):
         self.payload = b"synthetic canonical D03 evidence object bytes"
+        self.read_calls = []
 
     def verify_evidence_object(self,ref,*,content_hash,scope):
         return ref.startswith("object://verified/") and len(content_hash)>=32
@@ -135,6 +137,7 @@ class _DocumentStorage:
     def read_evidence_object(self,ref,*,scope):
         if not ref.startswith("object://verified/") or not isinstance(scope,Scope):
             raise ValueError("exact D03 object and scope required")
+        self.read_calls.append((ref, scope))
         return self.payload
 
 
@@ -289,6 +292,48 @@ class ResearchIntelligenceAcceptanceTests(unittest.TestCase):
             self.audit.events[-1]["action"],
             "research.source.model_processing_transfer.authorized",
         )
+
+    def test_model_processing_transfer_rejects_authorizer_snapshot_drift_before_readback(self):
+        self.prepare_report()
+        self.service.model_processing_transfer_permission_ref = "p.model_processing_transfer"
+        source = self.repo.get("source", "SRC-001")
+        evidence = self.repo.get("evidence", "EVD-001")
+        base_authorizer = _ModelProcessingAuthorizer()
+        self.service.model_processing_source_authorizer = base_authorizer
+        expected = {
+            "evidence_ids": ("EVD-OTHER",),
+            "evidence_versions": (evidence.version + 1,),
+            "evidence_content_hashes": ("f" * 64,),
+            "project_id": "PROJ-OTHER",
+        }
+        for field_name, wrong_value in expected.items():
+            class MismatchedAuthorizer(_ModelProcessingAuthorizer):
+                def authorize_model_processing_source(inner_self, *args, **kwargs):
+                    decision = super(MismatchedAuthorizer, inner_self).authorize_model_processing_source(
+                        *args, **kwargs,
+                    )
+                    return replace(decision, **{field_name: wrong_value})
+
+            self.service.model_processing_source_authorizer = MismatchedAuthorizer()
+            reads_before = len(self.service.document_storage_verifier.read_calls)
+            audit_before = len(self.audit.events)
+            with self.assertRaisesRegex(
+                ResearchServiceError,
+                "provider transfer is denied or unproven",
+            ):
+                self.service.read_model_processing_evidence_object(
+                    _actor("EMP-STRATEGY", "p-strategy"),
+                    evidence_id="EVD-001",
+                    evidence_version=evidence.version,
+                    source_id="SRC-001",
+                    source_version=source.version,
+                    project_id="PROJ-001",
+                    scope=self.scope,
+                    destination_class=UNPAID_EXTERNAL_MODEL_DESTINATION,
+                    correlation_id="model-transfer-mismatch-" + field_name,
+                )
+            self.assertEqual(reads_before, len(self.service.document_storage_verifier.read_calls))
+            self.assertEqual(audit_before, len(self.audit.events))
 
     def test_model_processing_evidence_readback_hashes_actual_d03_bytes(self):
         self.prepare_report()

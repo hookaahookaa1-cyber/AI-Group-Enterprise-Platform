@@ -20371,3 +20371,11 @@
 - `026937c7a675` feat(tia): fingerprint quote validity and offer version
 
 <!-- activity-event:push:026937c7a675103424e33b7fe807ddccd2024008 -->
+
+## 2026-12-25T05:05:08.240Z — Push to refs/heads/tia/calculation-freshness-validity: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `8faeb83c4c89` feat(tia): persist offer validity in analysis snapshots
+
+<!-- activity-event:push:8faeb83c4c89c3153c46ffbca2416efa74cd38c2 -->

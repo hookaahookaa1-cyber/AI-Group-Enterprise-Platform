@@ -301,12 +301,13 @@ class OperationalAssessmentOrchestrationTests(unittest.TestCase):
                 source_input("offer_fx_rate_to_base", future),
             ),
         )
-        status, stale, unknown = OperationalAssessmentService._calculation_freshness(
+        status, stale, unknown, calculation_fingerprint = OperationalAssessmentService._calculation_freshness(
             analysis, module=OperationalModule.LANDED_COST, checked_at=checked_at,
         )
         self.assertEqual(CalculationFreshnessStatus.FRESH, status)
         self.assertEqual((), stale)
         self.assertEqual((), unknown)
+        self.assertIsNone(calculation_fingerprint)
 
         expired_source = SimpleNamespace(
             **{
@@ -317,7 +318,7 @@ class OperationalAssessmentOrchestrationTests(unittest.TestCase):
                 ),
             }
         )
-        status, stale, _ = OperationalAssessmentService._calculation_freshness(
+        status, stale, _, _ = OperationalAssessmentService._calculation_freshness(
             expired_source, module=OperationalModule.LANDED_COST, checked_at=checked_at,
         )
         self.assertEqual(CalculationFreshnessStatus.STALE_INPUTS, status)
@@ -334,7 +335,7 @@ class OperationalAssessmentOrchestrationTests(unittest.TestCase):
             ),),
             input_provenance=analysis.input_provenance,
         )
-        status, stale, _ = OperationalAssessmentService._calculation_freshness(
+        status, stale, _, _ = OperationalAssessmentService._calculation_freshness(
             expired_offer, module=OperationalModule.LANDED_COST, checked_at=checked_at,
         )
         self.assertEqual(CalculationFreshnessStatus.STALE_INPUTS, status)

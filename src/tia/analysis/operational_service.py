@@ -65,7 +65,7 @@ class OperationalAssessmentService:
     def _module_fingerprints(
         cls, inputs: tuple[OperationalInput, ...], selected: tuple[OperationalModule, ...],
         assessed_at: str,
-        calculation_freshness: dict[str, tuple[str, tuple[str, ...], tuple[str, ...]]] | None = None,
+        calculation_freshness: dict[str, tuple[str, tuple[str, ...], tuple[str, ...], str | None]] | None = None,
     ) -> tuple[tuple[str, str], ...]:
         by_key = {item.key: item for item in inputs}
         calculation_freshness = calculation_freshness or {}
@@ -153,7 +153,14 @@ class OperationalAssessmentService:
 
     @staticmethod
     def _calculation_freshness(analysis, *, module: OperationalModule, checked_at: str):
-        """Assess only declared expiry metadata; never infer an expiry policy."""
+        """Assess declared expiry metadata and bind module reuse to calculator inputs."""
+        calculation_fingerprint = getattr(
+            analysis,
+            "landed_cost_input_fingerprint"
+            if module is OperationalModule.LANDED_COST
+            else "profitability_input_fingerprint",
+            None,
+        )
         try:
             as_of = datetime.fromisoformat(checked_at.replace("Z", "+00:00"))
             if as_of.tzinfo is None or as_of.utcoffset() is None:
@@ -163,6 +170,7 @@ class OperationalAssessmentService:
                 CalculationFreshnessStatus.UNKNOWN,
                 (),
                 ("freshness_check_timestamp",),
+                calculation_fingerprint,
             )
 
         stale: list[str] = []
@@ -229,10 +237,10 @@ class OperationalAssessmentService:
         stale_values = tuple(sorted(set(stale)))
         unknown_values = tuple(sorted(set(unknown)))
         if stale_values:
-            return CalculationFreshnessStatus.STALE_INPUTS, stale_values, unknown_values
+            return CalculationFreshnessStatus.STALE_INPUTS, stale_values, unknown_values, calculation_fingerprint
         if unknown_values:
-            return CalculationFreshnessStatus.UNKNOWN, (), unknown_values
-        return CalculationFreshnessStatus.FRESH, (), ()
+            return CalculationFreshnessStatus.UNKNOWN, (), unknown_values, calculation_fingerprint
+        return CalculationFreshnessStatus.FRESH, (), (), calculation_fingerprint
 
     def _load_linked_analysis(
         self, *, request, business_id: str, inputs: tuple[OperationalInput, ...],
@@ -425,7 +433,7 @@ class OperationalAssessmentService:
                         linked_analysis, module=module, checked_at=assessed_at,
                     )
         freshness_fingerprints = {
-            key: (value[0].value, value[1], value[2])
+            key: (value[0].value, value[1], value[2], value[3])
             for key, value in freshness_by_module.items()
         }
         fingerprints = self._module_fingerprints(
@@ -451,11 +459,6 @@ class OperationalAssessmentService:
                 return OperationalAssessmentRun(previous, True, ())
 
             fresh = OperationalAnalysisEngine.assess(request, inputs, assessed_at=assessed_at)
-            fresh = self._attach_calculation_state(
-                fresh, selected=request.selected_operational_modules,
-                analysis=linked_analysis, assessed_at=assessed_at,
-                freshness_by_module=freshness_by_module,
-            )
             if previous is not None:
                 old_results = {item.module: item for item in previous.results}
                 fresh = replace(
@@ -466,6 +469,14 @@ class OperationalAssessmentService:
                         for fresh_result in fresh.results
                     ),
                 )
+            # Readiness results for unchanged modules are reusable, but their
+            # attached calculator reference/fingerprint must still follow the
+            # latest immutable commercial analysis snapshot.
+            fresh = self._attach_calculation_state(
+                fresh, selected=request.selected_operational_modules,
+                analysis=linked_analysis, assessed_at=assessed_at,
+                freshness_by_module=freshness_by_module,
+            )
             record = OperationalAssessmentRecord(
                 assessment_id=f"OPS-{uuid4().hex}",
                 request_id=request_id,

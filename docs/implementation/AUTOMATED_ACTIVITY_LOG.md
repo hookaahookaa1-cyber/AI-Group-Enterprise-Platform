@@ -1173,3 +1173,14 @@
 - First line: ### 25 Dec — RFQ match-lineage persistence design proposal
 
 <!-- activity-event:comment:8077323149 -->
+
+## 2026-12-25T21:54:51.188Z — PR #2162 opened: docs(tia): define RFQ match-lineage persistence contract
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 8417132d80f5a84e3b1f2ebc967bd6388a7d6153
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6054350956:8417132d80f5a84e3b1f2ebc967bd6388a7d6153 -->

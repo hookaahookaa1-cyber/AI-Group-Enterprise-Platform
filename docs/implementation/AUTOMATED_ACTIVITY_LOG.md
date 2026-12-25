@@ -20893,3 +20893,14 @@
 - `2269e4d7a013` test(tia): reject mismatched offer fact evidence snapshots
 
 <!-- activity-event:push:2269e4d7a01315c8ea02fb773b5cb926ce37ecd1 -->
+
+## 2026-12-25T05:24:13.573Z — PR #2103 synchronize: feat(tia): persist and authorize offer fact evidence provenance
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 2269e4d7a01315c8ea02fb773b5cb926ce37ecd1
+- Base: main
+- Merged: false
+- Merge commit: ff644a251de0afa683b072679f4f1e248f678406
+
+<!-- activity-event:pull_request:synchronize:6042046534:2269e4d7a01315c8ea02fb773b5cb926ce37ecd1 -->

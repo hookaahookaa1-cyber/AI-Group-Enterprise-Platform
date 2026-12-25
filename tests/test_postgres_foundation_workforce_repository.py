@@ -3346,6 +3346,57 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
             expected_version=current_request.version,
             occurred_at="2026-12-11T12:06:00+00:00",
         )
+        # The new request version has no matching link yet. Reject before
+        # consulting D03, persisting a binding, or appending analysis/report.
+        d03_audit_count_before_stale_link = len(d03_audit_events)
+        with self.assertRaisesRegex(
+            TIAEvidenceD03ReceiptBindingReadError,
+            "stale D03 project link",
+        ):
+            tia.analyze_offers_and_assess_as(
+                context,
+                scenarios=(second_scenario,),
+                analyzed_at=NOW,
+                operational_inputs=second_inputs,
+                assessed_at=NOW,
+                input_provenance=evidence_recovered_analysis.input_provenance,
+            )
+        self.assertEqual(d03_audit_count_before_stale_link, len(d03_audit_events))
+        with self.repository.transaction():
+            bindings_after_stale_link = binding_repository.list_for_tia_evidence(
+                freight_evidence.evidence_id, business_id=scope.business_id,
+            )
+            analyses_after_stale_link = composition.repositories["commercial_analyses"].list_for_request(
+                request.request_id, business_id=scope.business_id,
+            )
+            reports_after_stale_link = composition.repositories["reports"].list_for_request(
+                request.request_id, business_id=scope.business_id,
+            )
+        self.assertEqual(
+            {binding_id, revised_binding_id, recovered_binding_id, evidence_recovered_binding_id},
+            {item.binding_id for item in bindings_after_stale_link},
+        )
+        self.assertEqual(
+            {
+                first_analysis_id, prior_analysis.analysis_id,
+                revised_analysis.analysis_id, recovered_analysis.analysis_id,
+                evidence_recovered_analysis.analysis_id,
+            },
+            {item.analysis_id for item in analyses_after_stale_link},
+        )
+        self.assertEqual(report_count_before_binding_faults, len(reports_after_stale_link))
+        assert_connection_idle("after stale request-version/project-link rejection")
+
+        prior_reports_before_link_renewal = (
+            report, revised_report, recovered_report, evidence_recovered_report,
+        )
+        with self.connection.transaction():
+            prior_report_snapshots_before_link_renewal = tuple(
+                composition.repositories["reports"].get_for_business(
+                    item.report_id, business_id=scope.business_id,
+                )
+                for item in prior_reports_before_link_renewal
+            )
         renewed_request = tia.transition_trade_request_as(
             context,
             request_id=request.request_id,
@@ -3417,6 +3468,18 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
         self.assertIn(f"request {request.request_id} v{renewed_request.version}", link_renewed_section.body)
         self.assertIn("project link TIA-D03-LINK-PG-002", link_renewed_section.body)
         self.assertIn("D03 project D03-PROJECT-PG-001 v3", link_renewed_section.body)
+        with self.connection.transaction():
+            prior_reports_after_link_renewal = tuple(
+                composition.repositories["reports"].get_for_business(
+                    item.report_id, business_id=scope.business_id,
+                )
+                for item in prior_reports_before_link_renewal
+            )
+        self.assertEqual(
+            prior_report_snapshots_before_link_renewal,
+            prior_reports_after_link_renewal,
+        )
+        assert_connection_idle("after immutable pre-renewal report history read-back")
 
         # An exact same-receipt retry reuses the existing immutable binding
         # snapshot rather than appending a duplicate binding identity.
@@ -3442,6 +3505,7 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
             )
         self.assertEqual(link_renewed_binding_id, exact_retry_binding_id)
         self.assertEqual(binding_count_before_exact_retry, len(binding_history_after_exact_retry))
+        self.assertEqual(link_renewed_binding_history, binding_history_after_exact_retry)
         self.assertEqual(link_renewed_report, persisted_link_renewed_report)
         assert_connection_idle("after exact same-receipt retry")
 

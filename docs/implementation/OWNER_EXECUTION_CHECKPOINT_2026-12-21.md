@@ -2194,3 +2194,24 @@ W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING; DB2-L #1358, TIA Pro
 3. Prove receipt changes invalidate only affected input/module fingerprints and declared dependents; preserve unrelated calculation reuse and historical report snapshots.
 4. Add PostgreSQL audit-append failure injection proving new binding and analysis roll back together in the caller-owned UoW.
 5. Keep production source-policy verifier, object storage/key custody/retention/deletion, independent restore/failover/witness, EC-08, W0/W1, DB2-L, TIA Production and Group shared-engine gates open pending their existing evidence and Owner decisions.
+
+
+## 91. Concrete D03 receipt path, report detail and atomic rollback — PR #2119 (MERGED)
+
+- PR #2119 merged as `e4784654d6960b417cb5f881285b72b791a05661` from exact validated head `1653260d9394191f4b46d703d788b61bb839bac5`.
+- Replaced the PostgreSQL journey's fake binding reader with the factory-composed D03 application-service adapter, typed evidence read-back adapter and trusted TIA receipt-binding reader. The journey uses an actual `ResearchIntelligenceApplicationService` backed by a controlled synthetic D03 repository.
+- The D03 fixture follows real record lifecycle rules: approved source v3; project DRAFT v1 → ACTIVE v2; evidence CAPTURED v1 → VERIFIED v2. The test-only byte reader returns deterministic bytes and the D03 service checks SHA-256, exact scope/source/project/evidence versions and typed receipt fields.
+- The test uses explicit synthetic D03 permission, source-policy and model-processing authorization ports. D03 authorized read, approved-source and byte-read audit events are exercised. Production Foundation identity, source-policy authorizer, live transfer permission and production object storage remain unproven.
+- PostgreSQL composition injects the append-only D03 binding repository into `TIAReportService`. Report section 7C now resolves persisted bindings and renders the exact TIA/D03 evidence identity, versions/status, request/project-link/project identity, approved-source version, document ref, digest, byte size, verifier and verification/policy/transfer refs, purpose/destination and verified time. Missing, cross-scope or evidence-mismatched binding refs fail closed. No evidence bytes are copied.
+- Audit fault injection rejects Foundation `tia.analysis.run` append after binding and analysis writes. The same PostgreSQL UoW rolls back both records; the same operation then succeeds on retry. D03's read-only audit remains a separate D03 record stream.
+- Exact-head CI all passed: Project Activity Ledger push `51789145628`, PR `51789150890`; DB2-L `51789150888`; W1 D05 `51789150893`; TIA Operational Acceptance `51789150897`; PostgreSQL Persistence Conformance `51789150901`; Final Enterprise Batch `51789150960`.
+- No live HTTP, external byte transfer, model/provider call, paid usage, credentials/permission changes, deployment or production activation. The synthetic transfer authorization is not production permission. Integrity does not prove source authenticity or legal truth; SOURCE_STATED is not VERIFIED.
+- W0 ACTIVE/NOT CLOSED; W1 OPEN/BLOCKING; DB2-L #1358 and TIA Production #455 OPEN/GATED; Group shared engine #521 open; PostgreSQL Agent Runtime `NON_ACTIVATABLE`.
+
+### Next package — receipt-sensitive invalidation and immutable history
+
+1. Mutate only one exact D03 evidence/source/project/receipt version for one mapped SOURCE_STATED input; prove binding identity and that input fingerprint change while unrelated inputs remain stable/reusable.
+2. Prove only the affected calculation and declared dependents invalidate (PROFITABILITY depends on LANDED_COST); do not recalculate unrelated modules.
+3. Preserve previous immutable analysis and report snapshots. A newly generated report reflects the new binding while prior reports retain the old snapshot.
+4. Add PostgreSQL adversarial cases for stale/replaced receipt, evidence/source/project version drift, stale project link, missing/duplicate binding and cross-Business binding.
+5. Production D03 authorizer, Foundation identity/permission activation, object storage/key custody/retention, restore/failover/independent witness, EC-08, W0/W1, DB2-L, TIA Production and Group shared-engine remain gated.

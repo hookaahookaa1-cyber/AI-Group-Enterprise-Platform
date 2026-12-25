@@ -301,13 +301,11 @@ class TIAReportService:
         profitability_lines = []
         if operational_assessments:
             latest_operational = operational_assessments[0]
-            latest_inputs = {item.key: item for item in latest_operational.inputs}
             profitability_result = next(
                 (item for item in latest_operational.results
                  if item.module is OperationalModule.PROFITABILITY),
                 None,
             )
-            landed_cost_ref = latest_inputs.get("landed_cost_analysis_ref")
             if (
                 profitability_result is not None
                 and profitability_result.calculation_status is OperationalCalculationStatus.COMPLETE

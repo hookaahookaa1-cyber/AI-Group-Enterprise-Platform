@@ -110,7 +110,7 @@ class CommercialAnalysisService:
                 "offer_currency": scenario.offer.currency,
                 "offer_source_evidence_ids": list(scenario.offer.source_evidence_ids),
                 "offer_fx_rate_to_base": str(scenario.offer_fx_rate_to_base),
-                "required_component_keys": list(scenario.required_component_keys),
+                "required_component_keys": sorted(scenario.required_component_keys),
                 "cost_components": [
                     {
                         "key": item.key,

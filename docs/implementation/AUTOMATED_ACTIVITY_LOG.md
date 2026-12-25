@@ -22803,3 +22803,14 @@
 - `631d08a1d7c8` test(tia): keep conformance test runner at module end
 
 <!-- activity-event:push:631d08a1d7c82bda13ca2f3dc1739c68e45acd33 -->
+
+## 2026-12-25T11:51:30.162Z — PR #2115 opened: feat(tia): persist D03 receipt bindings in calculation provenance
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 631d08a1d7c82bda13ca2f3dc1739c68e45acd33
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6047086920:631d08a1d7c82bda13ca2f3dc1739c68e45acd33 -->

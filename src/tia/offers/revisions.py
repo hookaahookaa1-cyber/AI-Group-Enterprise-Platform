@@ -61,8 +61,10 @@ class OfferRevision:
             raise ValueError("kind must be an OfferRevisionKind")
         if (
             not isinstance(self.scope, Scope)
+            or not isinstance(self.scope.group_id, str)
             or not self.scope.group_id.strip()
-            or not self.scope.business_id
+            or not isinstance(self.scope.business_id, str)
+            or not self.scope.business_id.strip()
         ):
             raise ValueError("An exact Group and Business scope is required")
         if not isinstance(self.snapshot, Offer):

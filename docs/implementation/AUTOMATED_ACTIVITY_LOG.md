@@ -22037,3 +22037,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:51741458367:1:success -->
+
+## 2026-12-25T06:43:24.866Z — Push to refs/heads/tia/interactive-evidence-mapping-ui: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `3751bb6e54e6` test(tia): use persisted Offer request identity in mapping readback
+
+<!-- activity-event:push:3751bb6e54e6f6da38d5b1414282d23a12d836bf -->

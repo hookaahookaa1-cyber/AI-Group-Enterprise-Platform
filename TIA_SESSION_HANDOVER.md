@@ -2654,3 +2654,24 @@ Production Foundation identity/permission setup, authoritative D03/evidence inte
 3. Preserve prior commercial analyses and generated report snapshots byte-for-byte/record-for-record; a newly generated report must expose the new receipt snapshot while old reports retain the prior one.
 4. Add adversarial PostgreSQL acceptance for stale/replaced receipt, evidence-version drift, source-record-version drift, project-link drift, missing binding, duplicate binding identity and cross-Business binding.
 5. Keep production D03 source-policy authorizer, Foundation identity/permission activation, object storage/key custody/retention, restore/failover/independent witness, EC-08, W0/W1, DB2-L, TIA Production and Group shared-engine gates open until their existing evidence and Owner decisions are satisfied.
+
+
+## 85. Receipt-sensitive calculation invalidation and immutable report history — PR #2121 (MERGED)
+
+- PR #2121 merged to `main` as `a25b3ce77b5073964a792d87b615cf8591b223cb` from exact validated head `af2befad725e83ba26228d8b8f27895b38530cc0`.
+- Extended the concrete D03/PostgreSQL request-to-report journey by advancing only the current APPROVED D03 source-record version from v3 to v4. D03 evidence identity/content/version (v2), document bytes/digest/ref, active project/version, TIA request, immutable request↔project link, source URL, mapping and numeric offer values stay unchanged.
+- The exact typed receipt changes because approved source-record version, source-policy verification ref and transfer-authorization ref are bound to v4. A new append-only TIA binding ID is persisted; the prior v3 binding remains. The commercial analysis fingerprints for both Landed Cost and Profitability change, both calculators recalculate (no previous calculation reuse), and the historical analysis remains unchanged.
+- Added the calculator input fingerprint to each selected calculation module's freshness/fingerprint payload. Operational module invalidation now follows actual calculator input change and the declared dependency graph: D03 source receipt change invalidates `LANDED_COST` and its dependent `PROFITABILITY`; `SHIPPING_FEASIBILITY` remains exactly reusable. Readiness status/required/missing values remain stable where their inputs are unchanged, while attached calculation references/fingerprints are refreshed to the new immutable analysis.
+- Moved calculator-state attachment after unchanged readiness-result carry-forward. This preserves reusable readiness outputs but prevents a reused module result from retaining an obsolete calculator analysis reference/fingerprint.
+- Generated a second immutable report. New section 7C displays source-record v4 and the new binding; re-read of the earlier report proves it still contains the original v3 binding snapshot. The analysis history retains the prior and revised analysis records; binding history retains both immutable snapshots.
+- Exact-head CI passed for `af2befad725e83ba26228d8b8f27895b38530cc0`: Project Activity Ledger push `51791245838`, PR `51791251412`; W1 D05 AST Census `51791251376`; DB2-L AST Census `51791251492`; TIA Operational Acceptance `51791251399`; PostgreSQL Persistence Conformance `51791251382`; Final Enterprise Batch Acceptance `51791251385`.
+- D03 source version change is performed against a controlled synthetic D03 repository record; no live source authorization or provider was used. No evidence bytes were changed or transferred externally, no model/provider was invoked, and no credential/permission changes, deployment or production activation occurred. The synthetic D03 authorizer remains test-only.
+- W0 remains ACTIVE/NOT CLOSED; W1 OPEN/BLOCKING; DB2-L #1358 and TIA Production #455 OPEN/GATED; Group shared engine #521 open; PostgreSQL Agent Runtime `NON_ACTIVATABLE`.
+
+### Next integrated package — PostgreSQL adversarial binding acceptance
+
+1. Compose failure cases at the authenticated TIA application boundary for missing binding, duplicate binding identity, cross-Business binding, stale request/project link and stale project/source/evidence/receipt version.
+2. Inject read-back TOCTOU changes between initial D03 snapshot and post-read verification for evidence version, approved source version and active project version; prove no TIA binding/analysis/report is committed.
+3. Prove an exact repeated request with the same current receipt is idempotent, while a replaced receipt yields a new append-only binding and never rewrites historical analyses/reports.
+4. Keep D03 read-back audit separate from TIA/Foundation UoW; test TIA binding + analysis + Foundation audit rollback together, already proven for audit append failure.
+5. Production D03 source-policy authorizer, Foundation identity/permission activation, object storage/key custody/retention, restore/failover/independent witness, EC-08, W0/W1, DB2-L, TIA Production and Group shared-engine remain gated.

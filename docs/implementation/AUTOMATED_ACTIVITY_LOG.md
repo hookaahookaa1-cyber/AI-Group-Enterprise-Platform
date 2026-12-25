@@ -19227,3 +19227,11 @@
 - `01608ceffbd9` feat(tia): expose persisted landed-cost margins in commercial report
 
 <!-- activity-event:push:01608ceffbd9b5f8623471b360653c94f8ce0afd -->
+
+## 2026-12-25T04:25:08.587Z — Push to refs/heads/tia/operational-calculation-integration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `3f8c61f421e7` feat(tia): bind profitability inputs to persisted landed-cost margins
+
+<!-- activity-event:push:3f8c61f421e727da18c80654a75577c4b0038d57 -->

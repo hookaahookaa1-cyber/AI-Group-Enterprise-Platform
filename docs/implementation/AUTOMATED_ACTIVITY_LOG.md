@@ -23291,3 +23291,11 @@
 - `dce039b399d3` fix(tia): revalidate only request snapshots with D03 bindings
 
 <!-- activity-event:push:dce039b399d3739b8404e2311f3f16d0f7e79cda -->
+
+## 2026-12-25T12:09:31.782Z — Push to refs/heads/tia/trusted-d03-receipt-binding-analysis: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `560f2f129dda` feat(tia): persist trusted D03 receipts atomically with commercial analysis
+
+<!-- activity-event:push:560f2f129dda338c4eac6008198e39f451875bb5 -->

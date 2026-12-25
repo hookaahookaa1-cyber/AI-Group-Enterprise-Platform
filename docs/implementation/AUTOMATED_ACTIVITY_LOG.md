@@ -1825,3 +1825,14 @@
 - Merge commit: 7c0c5ef98bc513f1d8a805dadbab10e92405495a
 
 <!-- activity-event:pull_request:edited:6055588435:b5c0a96e995715631b17c9db2bb37ea28803b284 -->
+
+## 2026-12-25T23:49:41.143Z — PR #2169 synchronize: docs(tia): reconcile approved classification policy with D03 enforcement gap
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: b5c0a96e995715631b17c9db2bb37ea28803b284
+- Base: main
+- Merged: false
+- Merge commit: b67635a593fa2de87b4b80bd3dc795f1bd428d36
+
+<!-- activity-event:pull_request:synchronize:6055588435:b5c0a96e995715631b17c9db2bb37ea28803b284 -->

@@ -25873,3 +25873,11 @@
 - `01844a8e03fc` test(d03): reject evidence outside exact transfer authorization snapshot
 
 <!-- activity-event:push:01844a8e03fcac3e31a33ae93d3dffb8724c4910 -->
+
+## 2026-12-25T14:06:52.449Z — Push to refs/heads/d03-exact-evidence-transfer-authorization: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ccf6901c3e7a` test(d03): reject mismatched transfer evidence snapshot before byte read
+
+<!-- activity-event:push:ccf6901c3e7a3299ca0810d69de91e24aa18141c -->

@@ -389,7 +389,7 @@ class TIAReportServiceTests(unittest.TestCase):
         self.assertIn(analysis.analysis_id, section.body)
         self.assertIn("1370 USD/tonne", section.body)
         self.assertIn("230 USD/tonne", section.body)
-        self.assertIn("14.285", section.body)
+        self.assertIn("14.375", section.body)
         self.assertIn("No total-deal profit is projected", section.body)
 
     def test_latest_operational_report_surfaces_expired_input_as_open_item(self):

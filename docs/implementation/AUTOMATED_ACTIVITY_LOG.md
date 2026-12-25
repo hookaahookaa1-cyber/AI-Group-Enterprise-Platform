@@ -255,3 +255,14 @@
 - `b1646d0d5763` docs(tia): separate supplier revision and record version semantics
 
 <!-- activity-event:push:b1646d0d5763fb7b6163345d31fc3718d2156b51 -->
+
+## 2026-12-25T20:49:52.135Z — PR #2156 synchronize: feat(tia): add immutable supplier offer revision domain
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: b1646d0d5763fb7b6163345d31fc3718d2156b51
+- Base: main
+- Merged: false
+- Merge commit: bf055a8e61ec8e855655e73ebadf00e2003e21cf
+
+<!-- activity-event:pull_request:synchronize:6053615690:b1646d0d5763fb7b6163345d31fc3718d2156b51 -->

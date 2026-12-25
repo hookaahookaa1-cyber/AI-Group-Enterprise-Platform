@@ -27151,3 +27151,14 @@
 - `a8731e467ba7` docs(ec08): update owner checkpoint for epoch CAS tests
 
 <!-- activity-event:push:a8731e467ba7d7f34edfb23bec1a1b3872ea0dc7 -->
+
+## 2026-12-25T19:19:48.057Z — PR #2152 opened: docs(ec08): close out epoch transition CAS conformance
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: a8731e467ba7d7f34edfb23bec1a1b3872ea0dc7
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6052603097:a8731e467ba7d7f34edfb23bec1a1b3872ea0dc7 -->

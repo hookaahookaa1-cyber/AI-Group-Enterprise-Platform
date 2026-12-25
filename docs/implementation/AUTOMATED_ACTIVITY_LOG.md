@@ -23403,3 +23403,11 @@
 - `19bc0ffb9d06` fix(tia): revalidate D03 project source and evidence after byte read-back
 
 <!-- activity-event:push:19bc0ffb9d06c7db01c870e172e4000ceaffd89b -->
+
+## 2026-12-25T12:13:34.789Z — Push to refs/heads/tia/trusted-d03-receipt-binding-analysis: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `62642592467b` fix(tia): reject duplicate D03 snapshots during final read-back
+
+<!-- activity-event:push:62642592467b84c9fa1c99d727b905fcd267e59e -->

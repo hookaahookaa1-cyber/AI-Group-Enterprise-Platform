@@ -184,7 +184,7 @@ class PostgreSQLAnalysisInputEvidenceLinkRepository:
                    (link_id, group_id, business_id, offer_id, offer_version,
                     input_key, evidence_id, linked_at, record_json)
                    VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
-                   ON CONFLICT (link_id) DO NOTHING
+                   ON CONFLICT DO NOTHING
                    RETURNING link_id""",
                 (
                     item.link_id, item.scope.group_id, item.scope.business_id,

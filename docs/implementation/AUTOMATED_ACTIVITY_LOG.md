@@ -23395,3 +23395,11 @@
 - `2d29cc05e619` test(tia): update D03 binding adversarial fixtures for request link
 
 <!-- activity-event:push:2d29cc05e619a9bd48ce09d6c7141625573ba478 -->
+
+## 2026-12-25T12:13:26.195Z — Push to refs/heads/tia/trusted-d03-receipt-binding-analysis: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `19bc0ffb9d06` fix(tia): revalidate D03 project source and evidence after byte read-back
+
+<!-- activity-event:push:19bc0ffb9d06c7db01c870e172e4000ceaffd89b -->

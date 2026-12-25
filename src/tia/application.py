@@ -960,13 +960,9 @@ class TIAApplication:
             raise ValueError("Operational input keys must be unique")
         request_id = scenarios[0].offer.request_id
         scope = scenarios[0].offer.scope
-        request = self.trade_requests.get_for_business(
-            request_id, business_id=scope.business_id,
-        )
-        if request.scope != scope:
-            raise ValueError("Commercial scenarios must match the exact stored request scope")
-        if OperationalModule.LANDED_COST not in request.selected_operational_modules:
-            raise ValueError("Atomic commercial calculation requires LANDED_COST to be selected on the request")
+        # Complete standalone Foundation authorization before opening the
+        # shared business transaction. The request read itself then participates
+        # in the same UoW as the commercial and operational writes.
         actor = self._authorize(context, "tia.analysis.run", scope)
         self._require_shared_uow(
             self.trade_requests,
@@ -977,6 +973,13 @@ class TIAApplication:
         by_key = {item.key: item for item in operational_inputs}
         existing_reference = by_key.get("landed_cost_analysis_ref")
         with self.foundation.repository.transaction():
+            request = self.trade_requests.get_for_business(
+                request_id, business_id=scope.business_id,
+            )
+            if request.scope != scope:
+                raise ValueError("Commercial scenarios must match the exact stored request scope")
+            if OperationalModule.LANDED_COST not in request.selected_operational_modules:
+                raise ValueError("Atomic commercial calculation requires LANDED_COST to be selected on the request")
             analysis = self.commercial_analysis.analyze(
                 scenarios, analyst_id=actor, analyzed_at=analyzed_at,
                 input_provenance=input_provenance,

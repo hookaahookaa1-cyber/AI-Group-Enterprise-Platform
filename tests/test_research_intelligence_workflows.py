@@ -526,8 +526,10 @@ class ResearchIntelligenceAcceptanceTests(unittest.TestCase):
         with self.assertRaises(ResearchServiceError):
             self.service.authorize_model_processing_transfer(
                 _actor("EMP-STRATEGY", "p-strategy"),
-                source_id="SRC-001", source_version=source.version, scope=self.scope,
+                source_id="SRC-001", source_version=source.version,
+                project_id="PROJ-001", scope=self.scope,
                 evidence_ids=("EVD-001",),
+                evidence_versions=(self.repo.get("evidence", "EVD-001").version,),
                 destination_class=UNPAID_EXTERNAL_MODEL_DESTINATION,
                 correlation_id="model-transfer-denied",
             )

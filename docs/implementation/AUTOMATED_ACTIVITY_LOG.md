@@ -20419,3 +20419,11 @@
 - `14af402b0f78` feat(tia): invalidate operational calculation state at source expiry
 
 <!-- activity-event:push:14af402b0f78d2335f702b5c2b940885b65b3f07 -->
+
+## 2026-12-25T05:06:20.208Z — Push to refs/heads/tia/calculation-freshness-validity: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `7a7e2245badc` test(tia): provide freshness metadata in linked analysis fixtures
+
+<!-- activity-event:push:7a7e2245badc16022314f5ffe77b23ddf815132b -->

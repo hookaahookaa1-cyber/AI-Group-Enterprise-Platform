@@ -2301,3 +2301,11 @@ W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING; DB2-L #1358, TIA Pro
 - Matrix includes trusted read-back, immutable Business/request/project/source/evidence binding, actual D03 service exercise, audit rollback, report 7C, selective calculator invalidation, source/evidence/project TOCTOU, missing/cross-Business report rejection, duplicate identity, request-link renewal and same-receipt retry.
 - It separates synthetic test adapters from production identity, source-policy, storage/key custody, durability/recovery, external transfer/provider and deployment/release decisions.
 - Matrix is evidence indexing only; it does not close W0/W1, DB2-L #1358, TIA Production #455 or Group shared-engine #521. PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`.
+
+
+## 97. Production authority gap confirmation and Owner decision packet
+
+- Added `docs/implementation/TIA_D03_PRODUCTION_AUTHORITY_GAP_AND_OWNER_DECISION_PACKET_2026-12-25.md`. It records the protocol-only state of D03 source-policy and model-processing authorizers, exact production decisions and required evidence.
+- Decisions cover Foundation identity/scope, source-policy evidence and freshness, model/provider transfer permission, object storage/key custody/retention, independent durability/recovery, provider credentials/spend and deployment/release.
+- The packet preserves the separation between source read authorization and external model/provider transfer authorization. No live transfer, model/provider call, paid usage, credential/permission change or deployment is authorized.
+- Production gates remain open; safe synthetic/provider-neutral work may continue.

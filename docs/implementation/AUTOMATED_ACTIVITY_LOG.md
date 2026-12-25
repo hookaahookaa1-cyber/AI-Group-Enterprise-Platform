@@ -21545,3 +21545,11 @@
 - `eee060e0675d` test(tia): assert immutable calculation records preserve mapping identities
 
 <!-- activity-event:push:eee060e0675dbabd933c6073424b365e1086c45e -->
+
+## 2026-12-25T05:37:39.060Z — Push to refs/heads/tia/analysis-input-evidence-binding: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f7084ca382aa` fix(tia): restrict evidence mapping refs to source-stated inputs
+
+<!-- activity-event:push:f7084ca382aa86caf5cbbd076b47f6fd2bd09292 -->

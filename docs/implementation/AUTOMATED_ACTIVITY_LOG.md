@@ -25009,3 +25009,11 @@
 - `8323fe70f59d` docs(tia): update owner checkpoint for D03 binding adversarial coverage
 
 <!-- activity-event:push:8323fe70f59df70d147999831aa906379bf077cc -->
+
+## 2026-12-25T13:39:24.264Z — Push to refs/heads/tia/d03-binding-scope-adversarial-closeout: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `9d9e11add4b7` docs(tia): record D03 evidence/project TOCTOU and binding scope tests
+
+<!-- activity-event:push:9d9e11add4b79c461172f4ba18bbe3103b366073 -->

@@ -108,10 +108,15 @@ class OfferRevisionModelTests(unittest.TestCase):
                 supersedes_revision_id="REV-000",
             )
 
-    def test_revision_number_must_match_snapshot_version(self):
-        with self.assertRaisesRegex(ValueError, "snapshot version"):
-            revision(number=2, previous_revision_id="REV-001", supersedes_revision_id="REV-001",
-                     snapshot=offer(version=1))
+    def test_supplier_revision_number_is_independent_of_offer_record_version(self):
+        item = revision(
+            number=2,
+            previous_revision_id="REV-001",
+            supersedes_revision_id="REV-001",
+            snapshot=offer(version=3),
+        )
+        self.assertEqual(item.revision_number, 2)
+        self.assertEqual(item.offer_record_version, 3)
 
     def test_revision_snapshot_rejects_mutable_nested_collections(self):
         mutable_snapshot = replace(offer(), source_evidence_ids=["EV-001"])
@@ -134,7 +139,7 @@ class OfferRevisionChainTests(unittest.TestCase):
         first = revision()
         chain = OfferRevisionChain((first,))
         second_snapshot = offer(
-            version=2,
+            version=3,
             source_reference="EMAIL-MSG-002",
             source_evidence_ids=("EV-002", "EV-003"),
             price="1210.00",
@@ -150,6 +155,8 @@ class OfferRevisionChainTests(unittest.TestCase):
         self.assertEqual(chain.revisions, (first,))
         self.assertEqual(updated.revisions, (first, second))
         self.assertEqual(updated.latest_revision, second)
+        self.assertEqual(updated.latest_revision.revision_number, 2)
+        self.assertEqual(updated.latest_revision.offer_record_version, 3)
         self.assertTrue(updated.is_superseded("REV-001"))
         self.assertFalse(updated.is_superseded("REV-002"))
         self.assertEqual(updated.superseded_revision_ids, ("REV-001",))

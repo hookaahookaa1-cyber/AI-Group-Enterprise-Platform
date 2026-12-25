@@ -21225,3 +21225,11 @@
 - `5fd7960b1f0f` feat(tia): model typed analysis input evidence links
 
 <!-- activity-event:push:5fd7960b1f0fa116c2d8bc5ff22a1e748f7019b9 -->
+
+## 2026-12-25T05:29:35.275Z — Push to refs/heads/tia/analysis-input-evidence-binding: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `44b6bdfac962` feat(tia): add analysis input evidence link codec
+
+<!-- activity-event:push:44b6bdfac962e954b7744edce07786b11ed22858 -->

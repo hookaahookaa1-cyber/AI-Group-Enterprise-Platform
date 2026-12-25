@@ -19251,3 +19251,14 @@
 - `c77e0be4d635` test(tia): reject profitability inputs that diverge from stored analysis
 
 <!-- activity-event:push:c77e0be4d6357fb731400efda27d2709dd265be4 -->
+
+## 2026-12-25T04:25:37.037Z — PR #2093 opened: feat(tia): integrate persisted landed-cost margins into profitability reporting
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: df7e58379c9d8ffcf02aa6c2a3c61cd966742d48
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6041277780:df7e58379c9d8ffcf02aa6c2a3c61cd966742d48 -->

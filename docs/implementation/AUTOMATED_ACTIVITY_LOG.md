@@ -21739,3 +21739,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:51733917584:1:failure -->
+
+## 2026-12-25T05:44:00.643Z — Push to refs/heads/tia/analysis-input-evidence-binding: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b1250a08ddef` test(tia): assert freight provenance uses exact carrier evidence
+
+<!-- activity-event:push:b1250a08ddefef95d812cbbcc410e9ddbcee9add -->

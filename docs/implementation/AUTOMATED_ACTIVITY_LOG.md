@@ -1203,3 +1203,14 @@
 - `f3db5bf12962` docs(tia): define RFQ match-lineage persistence contract (#2162)
 
 <!-- activity-event:push:f3db5bf12962a5bb13d7cdb7cf187ae55e3052ef -->
+
+## 2026-12-25T22:09:16.842Z — PR #2162 closed: docs(tia): define RFQ match-lineage persistence contract
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 8417132d80f5a84e3b1f2ebc967bd6388a7d6153
+- Base: main
+- Merged: true
+- Merge commit: f3db5bf12962a5bb13d7cdb7cf187ae55e3052ef
+
+<!-- activity-event:pull_request:closed:6054350956:8417132d80f5a84e3b1f2ebc967bd6388a7d6153 -->

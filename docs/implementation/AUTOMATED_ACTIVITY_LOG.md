@@ -20855,3 +20855,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:51731341570:1:failure -->
+
+## 2026-12-25T05:23:32.665Z — Push to refs/heads/tia/persisted-offer-evidence-provenance: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ed4327dbc345` fix(tia): wire evidence mapping repository to application
+
+<!-- activity-event:push:ed4327dbc34582a209a09886fc9dd5a204d258f5 -->

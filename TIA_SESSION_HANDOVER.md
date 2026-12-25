@@ -2899,3 +2899,21 @@ This section supersedes the "Next integrated package" checklist in §88 where it
 ### Next execution boundary
 
 The consumer-side D03 receipt-binding and transfer-authorization conformance work is complete for the currently selected synthetic contracts. Continue only bounded provider-neutral tests and migration/runbook preparation. Production progress now depends on explicit Owner decisions recorded in `TIA_D03_PRODUCTION_AUTHORITY_GAP_AND_OWNER_DECISION_PACKET_2026-12-25.md`; no production policy, role, source read or external transfer is inferred from CI success.
+
+
+## 102. D03 immutable model-processing transfer attestation — PR #2145 (MERGED)
+
+- PR #2145 merged to `main` as `6c8c55fcceed837925ca4dda0ebf131cfef32cd5` from exact validated head `2ff4b86248176f0172629aaf54d0fdc7b2c358ec`.
+- Exact-head CI passed all six workflows: TIA PostgreSQL Persistence Conformance run `51833346836`; Final Enterprise Batch Acceptance run `51833346838`; W1 D05 AST Census run `51833346875`; D03 Research Integration Contract Tests run `51833347016`; DB2-L AST Census run `51833346825`; Project Activity Ledger run `51833346890`.
+- Added immutable version-1 `ModelProcessingTransferAttestation`, bound to exact authorization ref/authorizer, source ID/version/scope, project ID/version, ordered evidence IDs/versions/SHA-256 digests, purpose, destination class, ALLOW disposition, policy verification ref, issue/expiry times, attesting principal/employee refs and correlation ID.
+- Added a pure verifier against the exact typed authorization and current policy receipt. Persisted via existing D03 research-record repositories in SQLite and PostgreSQL; no parallel store or schema migration. Repository save/update rejects attestation mutation.
+- Exact retry with stable authorization/correlation identity preserves the first immutable timestamp and accepts only an otherwise exact decision/actor snapshot; conflicting snapshots fail closed.
+- Boundary: this records a typed decision snapshot only. It is not a cryptographic signature, independent witness, Owner approval, production authorizer, or permission to transfer bytes. Audit sink and attestation persistence remain distinct commit boundaries; no cross-store atomicity is claimed. Synthetic policy/identity adapters only; no live transfer, provider/model invocation, paid usage, credentials, permission changes, deployment or production activation.
+- PR #2096 documentation closeout is confirmed merged as `bf9c54f05f3e0e3dbaeb76ae599fddfe39cdd023`.
+- Production Foundation identity/scope, concrete D03 source-policy and model-transfer authorizers, trusted-context RLS policy, object storage/key custody/retention, independent restore/failover/witness, provider/spend and deployment remain Owner-gated. W0 ACTIVE/NOT CLOSED; W1 OPEN/BLOCKING; DB2-L #1358 and TIA Production #455 OPEN/GATED; Group shared engine #521 OPEN; PostgreSQL Agent Runtime `NON_ACTIVATABLE`.
+
+### Next execution
+
+1. Extend D03 attestation lifecycle conformance with explicit expiry, revocation/current-policy change, source/project/evidence replacement, exact retry and conflicting duplicate cases; preserve append-only history.
+2. Add a single composed PostgreSQL acceptance journey that proves the attestation read-back and its relationship to the exact D03 byte-read receipt and TIA binding without conflating their authorities or transaction boundaries.
+3. Keep production authorizer, identity, object storage/key custody/retention, independent witness/recovery, external transfer/provider activation and release as explicit Owner gates. Do not activate them based on synthetic CI.

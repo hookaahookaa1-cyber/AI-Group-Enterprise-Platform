@@ -166,6 +166,8 @@ class CommercialAnalysisRecord:
                     raise ValueError("Persisted margin projection must match the typed profitability result")
                 if result.gross_margin_percent != landed.gross_margin_percent:
                     raise ValueError("Persisted margin percentage must match the typed profitability result")
+                if result.landed_cost_input_fingerprint != self.landed_cost_input_fingerprint:
+                    raise ValueError("Profitability result must bind the exact landed-cost input fingerprint")
         for name in ("landed_cost_reused_from_analysis_id", "profitability_reused_from_analysis_id"):
             value = getattr(self, name)
             if value is not None and (not isinstance(value, str) or not value.strip() or value == self.analysis_id):

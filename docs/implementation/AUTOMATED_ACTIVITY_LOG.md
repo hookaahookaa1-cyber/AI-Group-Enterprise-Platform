@@ -23562,3 +23562,11 @@
 - Merge commit: f091d824e82518ec1bfd8a0f8d68add0a64b9166
 
 <!-- activity-event:pull_request:synchronize:6047467120:c475967d5251610a7dbcf421b4092574b3e4e8e9 -->
+
+## 2026-12-25T12:24:43.274Z — Push to refs/heads/tia/trusted-d03-receipt-binding-analysis: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `d0f2b21bbc45` test(tia): link D03 evidence to the current PostgreSQL request version
+
+<!-- activity-event:push:d0f2b21bbc45c1f29ab08a7e7025aae3ce25ebc6 -->

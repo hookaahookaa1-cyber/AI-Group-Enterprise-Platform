@@ -91,10 +91,11 @@ class _SourcePolicy:
 class _ModelProcessingAuthorizer:
     def authorize_model_processing_source(
         self, context, *, source_id, source_version, scope, project_id,
-        evidence_ids, evidence_versions, evidence_content_hashes,
+        project_version, evidence_ids, evidence_versions, evidence_content_hashes,
         destination_class, correlation_id,
     ):
         self.project_id = project_id
+        self.project_version = project_version
         self.evidence_ids = evidence_ids
         self.evidence_versions = evidence_versions
         self.evidence_content_hashes = evidence_content_hashes
@@ -103,6 +104,7 @@ class _ModelProcessingAuthorizer:
             authorizer_id="synthetic-transfer-authorizer",
             source_id=source_id, source_version=source_version, scope=scope,
             project_id=project_id,
+            project_version=project_version,
             evidence_ids=evidence_ids,
             evidence_versions=evidence_versions,
             evidence_content_hashes=evidence_content_hashes,
@@ -283,6 +285,10 @@ class ResearchIntelligenceAcceptanceTests(unittest.TestCase):
         )
         self.assertEqual(decision.disposition, ProviderTransferDisposition.ALLOW)
         self.assertEqual(self.service.model_processing_source_authorizer.project_id, "PROJ-001")
+        self.assertEqual(
+            self.service.model_processing_source_authorizer.project_version,
+            self.repo.get("project", "PROJ-001").version,
+        )
         self.assertEqual(self.service.model_processing_source_authorizer.evidence_ids, ("EVD-001",))
         self.assertEqual(
             self.service.model_processing_source_authorizer.evidence_versions,
@@ -303,6 +309,7 @@ class ResearchIntelligenceAcceptanceTests(unittest.TestCase):
             "evidence_versions": (evidence.version + 1,),
             "evidence_content_hashes": ("f" * 64,),
             "project_id": "PROJ-OTHER",
+            "project_version": self.repo.get("project", "PROJ-001").version + 1,
         }
         for field_name, wrong_value in expected.items():
             class MismatchedAuthorizer(_ModelProcessingAuthorizer):

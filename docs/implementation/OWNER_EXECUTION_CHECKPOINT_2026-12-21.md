@@ -2396,3 +2396,22 @@ W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING; DB2-L #1358, TIA Pro
 4. Preserve source/evidence/project TOCTOU races and stable recovery, with Foundation authorization and D03 read-back audits kept distinct.
 5. Batch all compatible PostgreSQL, SQLite, DB2-L, W1 D05, TIA Operational Acceptance and Final Enterprise Batch gates.
 6. Production D03 authorizer, Foundation identity/permission activation, object storage/key custody/retention, restore/failover/independent witness, EC-08, W0/W1, DB2-L, TIA Production and Group shared-engine remain gated.
+
+
+## 96. Current-main reconciliation — consolidated TIA↔D03 acceptance and production authority boundary (2026-12-25)
+
+This section supersedes the overlapping "Next package" checklist in §95; the consolidated consumer-side acceptance is already merged.
+
+- PR #2130 merged `1b144ad1642a60c1bd7a9c78c0141d5181650336` (head `3ba9f468a8a30507eabded268e37e925592054d2`). Separate disposable D03 PostgreSQL schema/connection; stale request-version/project-link rejection before D03 read; no D03 audit or TIA binding/analysis/report append on rejection; exact link renewal, same-receipt retry and immutable report history. Exact CI: PostgreSQL `51794615690`, Final Batch `51794615658`, DB2-L `51794615677`, Ledger push/PR `51794593234` / `51794615703`.
+- PR #2136 merged `5ac5576b29c041678ff0a10f9d1e0c146157da56`: non-owner PostgreSQL role with ordinary SELECT/INSERT grants remains default-denied by D03 RLS when no policies exist. This is not production tenant-policy acceptance. Exact CI: PostgreSQL `51795706769`, Final Batch `51795706789`, DB2-L `51795706900`.
+- PR #2139 merged `c6b7f59299a2b6afde735748442e4839f7c48c4f`: typed model-processing transfer authorization binds exact source/version/scope, project/version, evidence IDs/versions/digests, purpose, destination, policy receipt and validity; project/evidence snapshots are rechecked before each read. Synthetic authorizer only. Exact CI: D03 Contract `51797600357`, PostgreSQL `51797600356`, Final Batch `51797600379`, DB2-L `51797600406`, W1 D05 `51797600344`.
+- PRs #2140/#2141 record the exact transfer snapshot contract and project-link renewal closeout. See `TIA_D03_RECEIPT_BINDING_ACCEPTANCE_MATRIX_2026-12-25.md` for the full traceability index and `TIA_D03_PRODUCTION_AUTHORITY_GAP_AND_OWNER_DECISION_PACKET_2026-12-25.md` for Owner decisions.
+
+### Current boundary and next execution
+
+- Consumer-side TIA↔D03 binding, immutable persistence, calculator/report provenance, TOCTOU rejection/recovery, stale-link rejection, exact project-link renewal, idempotent retry, conflicting duplicate rejection and report scope guards are covered by merged synthetic PostgreSQL acceptance.
+- D03 remains canonical owner of evidence metadata, policy and bytes. No source authenticity or legal truth is inferred from byte integrity.
+- Production Foundation identity/scope, concrete D03 source-policy and model-transfer authorizers, RLS trusted-context/tenant policy, object storage/key custody/retention, independent restore/failover/witness, provider/spend and deployment remain Owner-gated.
+- Continue only bounded provider-neutral/synthetic work and disposable migration rehearsals. Do not repeat the consolidated acceptance package or activate production roles/policies, live retrieval, external transfer, provider usage, credentials or deployment without explicit Owner authorization.
+- The next production-boundary input is an explicit Owner decision on the authoritative Foundation scope-context pattern and Group/Company/Business/project isolation level. The current provider-neutral RLS design deliberately leaves both unresolved; a caller-set custom GUC is not sufficient.
+- PR #2074 was closed as superseded: its test-only patch is covered by the stronger current-main authenticated PostgreSQL assessment/report journey with no-op retry, three immutable versions, selective module invalidation, historical reports, current open items, Business isolation and actual Foundation PostgreSQL session/audit composition. Historical exact-head CI had passed.

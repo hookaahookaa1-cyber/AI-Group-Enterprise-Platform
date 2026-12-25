@@ -2852,3 +2852,34 @@ Production Foundation identity/permission setup, authoritative D03/evidence inte
 4. Retain all three TOCTOU races (approved source v4→v5, evidence v2→v3, project v2→v3) and their stable recovery behavior; preserve the distinct Foundation authorization and D03 read-back audit streams.
 5. Run the complete compatible PostgreSQL, SQLite reference, DB2-L, W1 D05, TIA Operational Acceptance and Final Enterprise Batch gates together; do not split into micro-PRs.
 6. Keep production D03 authorizer, Foundation identity/permission activation, object storage/key custody/retention, restore/failover/independent witness, EC-08, W0/W1, DB2-L, TIA Production and Group shared-engine gated.
+
+
+## 89. Current-main reconciliation — consolidated TIA↔D03 acceptance and production authority boundary (2026-12-25)
+
+This section supersedes the "Next integrated package" checklist in §88 where it overlaps work already merged after PR #2127.
+
+### Consolidated acceptance is already present on main
+
+- PR #2130 merged `1b144ad1642a60c1bd7a9c78c0141d5181650336` from exact head `3ba9f468a8a30507eabded268e37e925592054d2`. It runs the TIA↔D03 receipt acceptance through a separate disposable PostgreSQL D03 schema/connection, rejects stale TIA request-version/project links before D03 reads, proves no D03 audit/binding/analysis/report append on that rejected attempt, and then proves exact renewed link + same-receipt retry + report history. Exact CI: PostgreSQL `51794615690`, Final Enterprise Batch `51794615658`, DB2-L `51794615677`, Project Activity Ledger push/PR `51794593234` / `51794615703`.
+- PR #2136 merged `5ac5576b29c041678ff0a10f9d1e0c146157da56`. A disposable non-owner PostgreSQL role with ordinary SELECT/INSERT grants sees no D03 rows and cannot insert when RLS has no policies. This confirms default-deny only; it does not authorize a production role or define tenant policies. Exact CI: PostgreSQL `51795706769`, Final Enterprise Batch `51795706789`, DB2-L `51795706900`.
+- PR #2139 merged `c6b7f59299a2b6afde735748442e4839f7c48c4f`. The typed model-processing transfer decision is bound to exact source ID/version/scope, project ID/version, ordered evidence IDs/versions/SHA-256 hashes, purpose, destination, policy receipt and validity interval; the service rechecks project/evidence snapshots before each byte read. Exact CI: D03 Contract `51797600357`, PostgreSQL `51797600356`, Final Enterprise Batch `51797600379`, DB2-L `51797600406`, W1 D05 `51797600344`.
+- PR #2140 records the exact model-transfer evidence snapshot contract. PR #2141 records the exact project-link renewal and same-receipt retry closeout.
+- The consolidated acceptance matrix is `docs/implementation/TIA_D03_RECEIPT_BINDING_ACCEPTANCE_MATRIX_2026-12-25.md`; the production authority decision packet is `docs/implementation/TIA_D03_PRODUCTION_AUTHORITY_GAP_AND_OWNER_DECISION_PACKET_2026-12-25.md`.
+
+### Current technical boundary
+
+- Consumer-side TIA↔D03 receipt binding, persistence, calculator fingerprint/provenance, report 7C, immutable history, source/evidence/project TOCTOU rejection, stable recovery, stale request-link rejection, exact link renewal, same-receipt idempotency and conflicting duplicate identity rejection are covered by merged synthetic PostgreSQL acceptance.
+- D03 remains canonical owner of research evidence metadata, policy and bytes. TIA stores exact immutable binding metadata/references only.
+- D03 runtime RLS remains default-deny because no production tenant policies or trusted scope-context mechanism are selected. The caller-set custom GUC alone is explicitly not an acceptable security boundary.
+- Production Foundation identity/scope provider, concrete D03 `SourcePolicyVerifier`, concrete `ModelProcessingSourceAuthorizer`, object storage/key custody/retention, independent restore/failover/witness, provider transfer/spend, and deployment remain unimplemented or unauthorized.
+
+### Next execution
+
+1. Do not repeat the already-completed consolidated acceptance package. Use the matrix as the source of truth for merged consumer-side evidence.
+2. Continue only provider-neutral/synthetic fail-closed tests, documentation and disposable migration rehearsals that do not choose production policy or change credentials/permissions.
+3. Production activation requires explicit Owner decisions in the 2026-12-25 decision packet: Foundation identity/scope; D03 source-policy verifier; RLS scope-context and role/policy matrix; model-processing destination/purpose; evidence storage/key custody/retention; durability/RPO/RTO/witness; provider/spend; deployment/cutover.
+4. Do not activate live retrieval, external byte transfer, model/provider usage, production roles/RLS policies, credentials, deployment or release based on the synthetic conformance results.
+
+### Superseded PR cleanup
+
+- PR #2074 was closed as superseded after confirming its single-file patch is covered by the stronger current-main authenticated PostgreSQL request→assessment→report journey in `tests/test_tia_postgres_request_to_report.py` (no-op retry, three immutable assessment versions, selective shipping/tax invalidation, historical report snapshots, current open items, Business isolation and actual Foundation PostgreSQL session/audit composition). Its historical exact-head CI had passed; no behavior was dropped.

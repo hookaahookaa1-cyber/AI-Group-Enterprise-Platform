@@ -21553,3 +21553,11 @@
 - `f7084ca382aa` fix(tia): restrict evidence mapping refs to source-stated inputs
 
 <!-- activity-event:push:f7084ca382aa86caf5cbbd076b47f6fd2bd09292 -->
+
+## 2026-12-25T05:37:43.253Z — Push to refs/heads/tia/analysis-input-evidence-binding: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `1899d5ab07fe` fix(tia): enforce one immutable evidence mapping per input source
+
+<!-- activity-event:push:1899d5ab07fe07960d4508b4b3ef09d310492424 -->

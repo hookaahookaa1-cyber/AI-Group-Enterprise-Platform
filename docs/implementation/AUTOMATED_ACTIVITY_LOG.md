@@ -27910,3 +27910,11 @@
 - `5070c9e742a4` docs(tia): decide immutable supplier offer revision semantics
 
 <!-- activity-event:push:5070c9e742a448eaff8a3e83ce03f8682770fbbc -->
+
+## 2026-12-25T20:44:57.836Z — Push to refs/heads/feat/tia-immutable-offer-revisions-v1: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `5c68dc941fd1` feat(tia): add immutable offer revision domain
+
+<!-- activity-event:push:5c68dc941fd1bd3d16a79e4ef77107dc27d97144 -->

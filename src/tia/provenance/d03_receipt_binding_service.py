@@ -43,9 +43,15 @@ def _binding_id(
     d03_evidence: ResearchEvidenceReference,
     d03_project: ResearchProjectReference,
     receipt,
+    request_id: str,
+    request_version: int,
+    project_link,
 ) -> str:
     identity = {
         "profile": "tia-d03-receipt-binding-v1",
+        "tia_request_id": request_id,
+        "tia_request_version": request_version,
+        "tia_project_link_id": project_link.link_id,
         "scope": {
             "group_id": tia_evidence.scope.group_id,
             "company_id": tia_evidence.scope.company_id,
@@ -251,7 +257,10 @@ class TIAEvidenceD03ReceiptBindingReadService:
         for tia_item, d03_item in matched:
             source = source_by_id[d03_item.source_id]
             receipt = receipt_by_id[d03_item.evidence_id]
-            binding_id = _binding_id(tia_item, d03_item, project, receipt)
+            binding_id = _binding_id(
+                tia_item, d03_item, project, receipt,
+                request.request_id, request.version, link,
+            )
             bindings.append(build_tia_evidence_d03_receipt_binding(
                 binding_id,
                 tia_item,
@@ -259,6 +268,9 @@ class TIAEvidenceD03ReceiptBindingReadService:
                 project,
                 source,
                 receipt,
+                request_id=request.request_id,
+                request_version=request.version,
+                project_link=link,
             ))
         if len({item.binding_id for item in bindings}) != len(bindings):
             raise TIAEvidenceD03ReceiptBindingReadError("D03 receipt binding identities are not unique")

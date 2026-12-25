@@ -428,7 +428,7 @@ class InMemoryProvenanceReferenceValidationTests(unittest.TestCase):
         validate_analysis_input_evidence_link(item, sample_offer(), sample_evidence())
         with self.assertRaises(ProvenanceReferenceError):
             validate_analysis_input_evidence_link(
-                replace(item, input_value_snapshot="120"),
+                replace(item, offer_version=2),
                 sample_offer(), sample_evidence(),
             )
 

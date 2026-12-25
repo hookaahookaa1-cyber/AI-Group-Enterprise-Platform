@@ -23323,3 +23323,11 @@
 - `b8c5f060cbb6` feat(tia): compose trusted D03 receipt reader from application service
 
 <!-- activity-event:push:b8c5f060cbb63c588d37a556cc0ef64b90a85f3a -->
+
+## 2026-12-25T12:11:26.407Z — Push to refs/heads/tia/trusted-d03-receipt-binding-analysis: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `feffe5244d77` feat(tia): preserve exact request and project-link identity in D03 bindings
+
+<!-- activity-event:push:feffe5244d77bba8eb3f0ffedf466595a6bac201 -->

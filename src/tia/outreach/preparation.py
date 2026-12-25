@@ -11,6 +11,7 @@ from dataclasses import dataclass
 
 from tia.companies.models import CounterpartyProfile, CounterpartyStatus
 from tia.evidence.models import EvidenceItem
+from group_foundation.models import Scope
 from tia.matching.models import TradeMatchPacket, TradeMatchSide, TradeMatchState
 from tia.outreach.models import RFQDraft, RFQStatus
 from tia.requests.models import BuyerMode, TradeRequest, TradeRequestStatus
@@ -25,7 +26,7 @@ class RFQDraftPreparationPacket:
     """Internal review bundle; not a persisted or dispatchable RFQ artifact."""
 
     request_id: str
-    scope: object
+    scope: Scope
     counterparty_id: str
     product_service_id: str
     match_packet: TradeMatchPacket

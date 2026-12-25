@@ -22814,3 +22814,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:6047086920:631d08a1d7c82bda13ca2f3dc1739c68e45acd33 -->
+
+## 2026-12-25T11:51:55.919Z — Push to refs/heads/tia/d03-receipt-binding-persistence-provenance: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `d66e97dc4abb` refactor(tia): defer D03 binding import to avoid package cycles
+
+<!-- activity-event:push:d66e97dc4abb24a536f522c0f4702584baf0e6c7 -->

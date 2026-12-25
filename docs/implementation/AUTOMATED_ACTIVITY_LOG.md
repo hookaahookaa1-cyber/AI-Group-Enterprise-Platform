@@ -21633,3 +21633,11 @@
 - `fd2c1f08ca14` feat(tia): expose authenticated evidence mapping API endpoints
 
 <!-- activity-event:push:fd2c1f08ca14ce67f397e796cee58115e58d4607 -->
+
+## 2026-12-25T05:41:04.008Z — Push to refs/heads/tia/analysis-input-evidence-binding: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a4addfcb41f0` feat(tia): add typed client calls for evidence mapping endpoints
+
+<!-- activity-event:push:a4addfcb41f033b415f68014e999a9e0b1f29b3c -->

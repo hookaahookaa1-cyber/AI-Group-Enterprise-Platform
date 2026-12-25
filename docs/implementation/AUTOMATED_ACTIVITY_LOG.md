@@ -20620,3 +20620,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:51729952942:1:cancelled -->
+
+## 2026-12-25T05:13:01.687Z — Push to refs/heads/tia/calculation-freshness-validity: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `28bf4a431c32` docs(tia): clarify freshness projection does not refresh sources
+
+<!-- activity-event:push:28bf4a431c327583ae0ccbd9efa5cfb9837a21f2 -->

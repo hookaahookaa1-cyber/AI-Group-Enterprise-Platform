@@ -27339,3 +27339,11 @@
 - `f67d697a9b4f` refactor(tia): type exact product match inputs
 
 <!-- activity-event:push:f67d697a9b4fa506e6f668dabc64bd2d9ce8bfc2 -->
+
+## 2026-12-25T20:13:12.459Z — Push to refs/heads/feat/tia-evidence-led-trade-matching-v1: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `5456a312eee6` test(tia): cover all trade request directions
+
+<!-- activity-event:push:5456a312eee6f7b4fc305554d9726c8dac748559 -->

@@ -34,6 +34,8 @@ from tia.offers.postgres_repository import PostgreSQLOfferRepository
 from tia.provenance.postgres_repository import (
     PostgreSQLOfferFactEvidenceLinkRepository,
     PostgreSQLAnalysisInputEvidenceLinkRepository,
+)
+from tia.provenance.postgres_d03_receipt_binding_repository import (
     PostgreSQLTIAEvidenceD03ReceiptBindingRepository,
 )
 from tia.outreach.postgres_repository import PostgreSQLRFQRepository

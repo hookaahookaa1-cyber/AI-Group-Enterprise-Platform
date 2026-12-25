@@ -21305,3 +21305,11 @@
 - `14c7c6094b6b` feat(tia): gate source-stated calculations on exact evidence mappings
 
 <!-- activity-event:push:14c7c6094b6b12804d5f16f40929dff5bdbef278 -->
+
+## 2026-12-25T05:31:27.988Z — Push to refs/heads/tia/analysis-input-evidence-binding: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `3d1cee2e52f7` feat(tia): compose calculation input evidence mappings
+
+<!-- activity-event:push:3d1cee2e52f78651dffda428abc5d5f6aa0e5ec1 -->

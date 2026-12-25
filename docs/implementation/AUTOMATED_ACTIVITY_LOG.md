@@ -19439,3 +19439,14 @@
 - `b02c5d275445` test(tia): complete analysis fixtures with base currency
 
 <!-- activity-event:push:b02c5d275445394e26a616a5d60daa00e0396e6d -->
+
+## 2026-12-25T04:27:43.455Z — PR #2093 synchronize: feat(tia): integrate persisted landed-cost margins into profitability reporting
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: f9868fe580401095324409e7f8381ecbbd1060f6
+- Base: main
+- Merged: false
+- Merge commit: 76c4a75e2646dab384d2c0035df53ef848800bf2
+
+<!-- activity-event:pull_request:synchronize:6041277780:f9868fe580401095324409e7f8381ecbbd1060f6 -->

@@ -2450,6 +2450,9 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
         self.assertIn(analysis.analysis_id, calculation_section.body)
         self.assertIn("440 USD/tonne", calculation_section.body)
         self.assertIn("1260 USD/tonne", calculation_section.body)
+        self.assertIn("Result contract v1", calculation_section.body)
+        self.assertIn("Landed Cost calculator tia.landed_cost@1.0.0", calculation_section.body)
+        self.assertIn("Profitability calculator tia.profitability@1.0.0", calculation_section.body)
         assert_connection_idle("after report read-back")
 
         actions = {

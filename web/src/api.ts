@@ -302,6 +302,7 @@ export type TIAAnalysisInputProvenance = {
   input_kind: string; value_state: "source_stated" | "assumption" | "unknown" | "not_applicable";
   value_text: string | null; unit: string | null; currency: string | null; base_currency: string | null;
   source_reference: string | null; source_evidence_ids: string[];
+  source_mapping_refs?: string[];
   source_observed_at: string | null; collected_at: string | null; valid_until: string | null;
   provider: string | null; assumption_rationale: string | null; recorded_by: string; recorded_at: string;
 };

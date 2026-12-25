@@ -20095,3 +20095,11 @@
 - `fc0a6d83a3c5` feat(tia): report calculation state separately from readiness
 
 <!-- activity-event:push:fc0a6d83a3c5838f252605259d6344c40b17f2b2 -->
+
+## 2026-12-25T04:56:21.868Z — Push to refs/heads/tia/operational-calculation-state-projection: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `8aded1287fc3` test(tia): prove per-tonne calculation can complete before readiness
+
+<!-- activity-event:push:8aded1287fc37bb62d8788564cb798b1f75eb8cb -->

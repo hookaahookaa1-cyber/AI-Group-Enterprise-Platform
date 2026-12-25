@@ -2448,3 +2448,19 @@ Consumer-side D03 receipt-binding and synthetic transfer-authorization conforman
 1. Extend D03 attestation lifecycle conformance with explicit expiry, revocation/current-policy change, source/project/evidence replacement, exact retry and conflicting duplicate cases; preserve append-only history.
 2. Add a single composed PostgreSQL acceptance journey that proves the attestation read-back and its relationship to the exact D03 byte-read receipt and TIA binding without conflating their authorities or transaction boundaries.
 3. Keep production authorizer, identity, object storage/key custody/retention, independent witness/recovery, external transfer/provider activation and release as explicit Owner gates. Do not activate them based on synthetic CI.
+
+
+## 103. D03 transfer-attestation lifecycle conformance — PR #2147 (MERGED)
+
+- PR #2147 merged to `main` as `15d858c10646dbf9a27ef132a3232fbd417bc31e` from exact validated head `ec74a4b90bc17b3e53fd8dcf6ece0aa2e69f60a4`.
+- All six exact-head workflows passed: D03 Research Integration Contract Tests run `51833856069`; Project Activity Ledger `51833856042`; DB2-L AST Census `51833856035`; W1 D05 AST Audit Producer Census `51833856047`; Final Enterprise Batch Acceptance `51833856026`; PostgreSQL Persistence Conformance `51833856030`.
+- The pure attestation verifier now checks that `attested_at` falls within the exact authorization issuance/expiry window and is not later than the verification's current time. Malformed timestamps fail closed.
+- Batched D03 lifecycle tests reject authorizer/source/source-version/scope/project/project-version/evidence-ID/evidence-version/evidence-digest/purpose/destination/policy-reference snapshot drift; a revoked/unknown policy receipt; expired authorization; and attestation timestamps before issuance or after verification time.
+- This strengthens verification of an immutable historical decision snapshot. It does not add a revocation registry, current production policy lookup, cryptographic signature, independent witness, Owner approval, or production transfer authorization. Synthetic fixtures remain the only exercised identity/policy authority.
+- PostgreSQL conformance, D03 contracts, enterprise batch and both AST censuses plus ledger passed on the exact PR head. This is conformance evidence, not production readiness.
+
+### Next execution
+
+1. Build one composed PostgreSQL acceptance journey connecting the exact TIA payload/evidence binding, D03 source/project/evidence versions, Foundation evidence byte-read receipt, authorization, persisted immutable attestation and exact read-back. Assert each identity/version/hash/scope boundary independently and avoid claiming cross-store atomicity.
+2. Add changed-byte/content-hash and read-receipt mismatch negative cases, including missing/duplicate/stale receipt and exact same-identity retry versus conflicting retry.
+3. Keep production identity and policy authorities, object storage/key custody/retention, independent witness/restore/failover, external byte transfer/provider activation and deployment as Owner-gated work. W0 ACTIVE/NOT CLOSED; W1 OPEN/BLOCKING; DB2-L #1358 and TIA Production #455 OPEN/GATED; Group shared engine #521 OPEN; PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`.

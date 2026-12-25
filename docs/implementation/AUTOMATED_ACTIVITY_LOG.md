@@ -1344,3 +1344,11 @@
 - Merge commit: 32b7a3e24594e56e04a02c0ddfe61a3e21614c96
 
 <!-- activity-event:pull_request:closed:6054555365:0484f07162b161318bc9af6ab9bf37da5cfd9038 -->
+
+## 2026-12-25T22:29:00.352Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `32b7a3e24594` docs(tia): reconcile RFQ lineage with current Foundation contracts (#2164)
+
+<!-- activity-event:push:32b7a3e24594e56e04a02c0ddfe61a3e21614c96 -->

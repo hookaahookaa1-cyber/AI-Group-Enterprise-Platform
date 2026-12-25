@@ -26,6 +26,7 @@ from tia.verification import VERIFICATION_POSTGRES_MIGRATIONS
 from tia.research_integration import TIA_D03_LINK_POSTGRES_MIGRATIONS
 from tia.intake import POSTGRES_INTAKE_SIGNAL_MIGRATIONS
 from tia.agents.postgres_intake_payload_mapping import POSTGRES_INTAKE_PAYLOAD_MAPPING_MIGRATIONS
+from tia.provenance import OFFER_FACT_EVIDENCE_POSTGRES_MIGRATIONS
 
 
 _TIA_BUSINESS_TABLES = (
@@ -78,6 +79,22 @@ TIA_BUSINESS_SECURITY_POSTGRES_MIGRATIONS = (
             """,
         ),
     ),
+    SchemaMigration(
+        version=2,
+        name="enable_rls_for_offer_fact_evidence_links",
+        statements=(
+            "ALTER TABLE tia_offer_fact_evidence_links ENABLE ROW LEVEL SECURITY",
+        ),
+        verification_queries=(
+            """
+            SELECT COALESCE((
+                SELECT relrowsecurity
+                  FROM pg_class
+                 WHERE oid = to_regclass(current_schema() || '.tia_offer_fact_evidence_links')
+            ), FALSE)
+            """,
+        ),
+    ),
 )
 
 # Component identifiers intentionally match the identifiers used by the
@@ -97,6 +114,7 @@ TIA_BUSINESS_POSTGRES_MIGRATION_PLAN = (
     ("tia.verification", VERIFICATION_POSTGRES_MIGRATIONS),
     ("tia.intake-signals", POSTGRES_INTAKE_SIGNAL_MIGRATIONS),
     ("tia.intake-payload-mappings", POSTGRES_INTAKE_PAYLOAD_MAPPING_MIGRATIONS),
+    ("tia.offer-fact-evidence-links", OFFER_FACT_EVIDENCE_POSTGRES_MIGRATIONS),
     ("tia.business-security", TIA_BUSINESS_SECURITY_POSTGRES_MIGRATIONS),
 )
 

@@ -155,6 +155,11 @@ class FakeProjectLinks:
     def __init__(self, link):
         self.link = link
 
+    def list_for_request(self, *, request_id, scope):
+        if self.link is None or self.link.request_id != request_id or self.link.scope != scope:
+            return ()
+        return (self.link,)
+
     def get_for_request(self, *, request_id, request_version, scope):
         if (
             self.link is None
@@ -261,6 +266,19 @@ def test_ambiguous_d03_source_url_fails_closed():
             request=_request(),
             tia_evidence=(_tia_evidence(),),
             correlation_id="tia-analysis:correlation-003",
+        )
+
+
+def test_stale_request_version_project_link_fails_closed():
+    d03 = FakeD03ReadPort()
+    service = _service(link=_link(request_version=3), d03=d03)
+
+    with pytest.raises(TIAEvidenceD03ReceiptBindingReadError, match="stale D03 project link"):
+        service.prepare(
+            object(),
+            request=_request(),
+            tia_evidence=(_tia_evidence(),),
+            correlation_id="tia-analysis:correlation-stale-link",
         )
 
 

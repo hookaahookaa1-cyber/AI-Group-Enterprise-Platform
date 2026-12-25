@@ -886,3 +886,11 @@
 - `a96186fefa54` docs(tia): record merged negotiation domain handover
 
 <!-- activity-event:push:a96186fefa5470238d43ef8789a7e76b6663e961 -->
+
+## 2026-12-25T21:41:48.049Z — Push to refs/heads/docs/tia-negotiation-merge-handover-2026-12-25: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a15579731fa1` docs(tia): update owner checkpoint after negotiation merge
+
+<!-- activity-event:push:a15579731fa1833a827c88028ca4a058b06389f9 -->

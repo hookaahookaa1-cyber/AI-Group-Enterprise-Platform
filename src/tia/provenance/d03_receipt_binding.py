@@ -12,7 +12,8 @@ from datetime import datetime
 from group_foundation.models import Scope
 from tia.evidence.models import EvidenceItem
 from tia.research_integration.contracts import (
-    D03EvidenceStatus, ResearchEvidenceReference, ResearchSourceMetadata,
+    D03EvidenceStatus, ResearchEvidenceReference, ResearchProjectReference,
+    ResearchSourceMetadata,
 )
 from tia.agents.task_payload_provenance import D03EvidenceIntegrityReceipt
 
@@ -46,6 +47,7 @@ class TIAEvidenceD03ReceiptBinding:
     purpose: str
     destination_class: str
     verified_at: datetime
+    d03_project_version: int | None = None
 
     def __post_init__(self) -> None:
         for name in (
@@ -62,6 +64,12 @@ class TIAEvidenceD03ReceiptBinding:
             raise ValueError("exact Foundation Business scope is required")
         if not isinstance(self.d03_evidence_status, D03EvidenceStatus):
             raise ValueError("d03_evidence_status must preserve the exact D03 evidence state")
+        if self.d03_project_version is not None and (
+            isinstance(self.d03_project_version, bool)
+            or not isinstance(self.d03_project_version, int)
+            or self.d03_project_version < 1
+        ):
+            raise ValueError("d03_project_version must be a positive integer when known")
         for name in ("d03_evidence_version", "d03_source_record_version", "size_bytes"):
             value = getattr(self, name)
             if isinstance(value, bool) or not isinstance(value, int) or value < 1:
@@ -74,6 +82,7 @@ def build_tia_evidence_d03_receipt_binding(
     binding_id: str,
     tia_evidence: EvidenceItem,
     d03_evidence: ResearchEvidenceReference,
+    d03_project: ResearchProjectReference,
     approved_source: ResearchSourceMetadata,
     receipt: D03EvidenceIntegrityReceipt,
 ) -> TIAEvidenceD03ReceiptBinding:
@@ -87,6 +96,8 @@ def build_tia_evidence_d03_receipt_binding(
         raise TypeError("tia_evidence must be an EvidenceItem")
     if not isinstance(d03_evidence, ResearchEvidenceReference):
         raise TypeError("d03_evidence must be a ResearchEvidenceReference")
+    if not isinstance(d03_project, ResearchProjectReference):
+        raise TypeError("d03_project must be the exact active ResearchProjectReference")
     if not isinstance(approved_source, ResearchSourceMetadata):
         raise TypeError("approved_source must be the exact current approved ResearchSourceMetadata")
     if not isinstance(receipt, D03EvidenceIntegrityReceipt):
@@ -96,8 +107,14 @@ def build_tia_evidence_d03_receipt_binding(
         tia_evidence.scope != d03_evidence.scope
         or tia_evidence.scope != receipt.scope
         or tia_evidence.scope != approved_source.scope
+        or tia_evidence.scope != d03_project.scope
     ):
         raise TIAEvidenceD03ReceiptBindingError("TIA evidence, D03 evidence, approved source and receipt must match the exact Business scope")
+    if (
+        d03_project.status != "active"
+        or d03_project.project_id != d03_evidence.project_id
+    ):
+        raise TIAEvidenceD03ReceiptBindingError("D03 evidence must belong to the exact active project version")
     if (
         approved_source.source_id != d03_evidence.source_id
         or approved_source.source_version != receipt.source_version
@@ -140,4 +157,5 @@ def build_tia_evidence_d03_receipt_binding(
         purpose=receipt.purpose,
         destination_class=receipt.destination_class,
         verified_at=receipt.verified_at,
+        d03_project_version=d03_project.project_version,
     )

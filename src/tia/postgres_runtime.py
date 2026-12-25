@@ -34,6 +34,7 @@ from tia.offers.postgres_repository import PostgreSQLOfferRepository
 from tia.provenance.postgres_repository import (
     PostgreSQLOfferFactEvidenceLinkRepository,
     PostgreSQLAnalysisInputEvidenceLinkRepository,
+    PostgreSQLTIAEvidenceD03ReceiptBindingRepository,
 )
 from tia.outreach.postgres_repository import PostgreSQLRFQRepository
 from tia.reporting.postgres_repository import PostgreSQLTIAReportRepository
@@ -125,6 +126,7 @@ def build_postgres_tia_composition(
         "offers": PostgreSQLOfferRepository(connection),
         "offer_fact_evidence_links": PostgreSQLOfferFactEvidenceLinkRepository(connection),
         "analysis_input_evidence_links": PostgreSQLAnalysisInputEvidenceLinkRepository(connection),
+        "d03_receipt_bindings": PostgreSQLTIAEvidenceD03ReceiptBindingRepository(connection),
         "rfqs": PostgreSQLRFQRepository(connection),
         "commercial_analyses": PostgreSQLCommercialAnalysisRepository(connection),
         "risk_reviews": PostgreSQLRiskReviewRepository(connection),
@@ -210,6 +212,7 @@ def build_postgres_tia_composition(
         offers=offers,
         offer_fact_evidence_links=repositories["offer_fact_evidence_links"],
         analysis_input_evidence_links=repositories["analysis_input_evidence_links"],
+        d03_receipt_bindings=repositories["d03_receipt_bindings"],
         commercial_analysis=commercial_analysis,
         risk_reviews=risk_review_service,
         reporting=reporting_service,

@@ -197,12 +197,12 @@ class AnalysisInputProvenance:
     base_currency: str | None = None
     source_reference: str | None = None
     source_evidence_ids: tuple[str, ...] = ()
-    source_mapping_refs: tuple[str, ...] = ()
     source_observed_at: str | None = None
     collected_at: str | None = None
     valid_until: str | None = None
     provider: str | None = None
     assumption_rationale: str | None = None
+    source_mapping_refs: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
         for name in ("provenance_id", "analysis_id", "offer_id", "input_key", "recorded_by"):

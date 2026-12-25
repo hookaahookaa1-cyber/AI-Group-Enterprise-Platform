@@ -154,10 +154,12 @@ class OperationalAssessmentService:
     @staticmethod
     def _calculation_freshness(analysis, *, module: OperationalModule, checked_at: str):
         """Assess declared expiry metadata and bind module reuse to calculator inputs."""
-        calculation_fingerprint = (
-            analysis.landed_cost_input_fingerprint
+        calculation_fingerprint = getattr(
+            analysis,
+            "landed_cost_input_fingerprint"
             if module is OperationalModule.LANDED_COST
-            else analysis.profitability_input_fingerprint
+            else "profitability_input_fingerprint",
+            None,
         )
         try:
             as_of = datetime.fromisoformat(checked_at.replace("Z", "+00:00"))

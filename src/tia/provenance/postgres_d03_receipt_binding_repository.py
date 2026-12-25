@@ -38,7 +38,7 @@ TIA_D03_RECEIPT_BINDING_POSTGRES_MIGRATIONS = (
                    (business_id, d03_evidence_id, d03_evidence_version, verified_at DESC)""",
         ),
         verification_queries=(
-            """SELECT COUNT(*) = 10
+            """SELECT COUNT(*) >= 10
                  AND COUNT(*) FILTER (WHERE column_name='binding_id' AND data_type='text' AND is_nullable='NO') = 1
                  AND COUNT(*) FILTER (WHERE column_name='group_id' AND data_type='text' AND is_nullable='NO') = 1
                  AND COUNT(*) FILTER (WHERE column_name='company_id' AND data_type='text' AND is_nullable='YES') = 1

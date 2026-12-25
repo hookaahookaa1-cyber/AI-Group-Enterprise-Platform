@@ -57,6 +57,12 @@ class OfferRevision:
         if not isinstance(self.snapshot, Offer):
             raise ValueError("snapshot must be an Offer")
         if (
+            not isinstance(self.snapshot.quality_specs, tuple)
+            or not isinstance(self.snapshot.source_evidence_ids, tuple)
+            or not isinstance(self.snapshot.open_questions, tuple)
+        ):
+            raise ValueError("Offer snapshot collections must be immutable tuples")
+        if (
             self.snapshot.offer_id != self.offer_id
             or self.snapshot.request_id != self.request_id
             or self.snapshot.counterparty_id != self.counterparty_id

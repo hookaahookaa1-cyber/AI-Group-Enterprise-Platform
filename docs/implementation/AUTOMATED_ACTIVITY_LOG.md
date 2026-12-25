@@ -23475,3 +23475,11 @@
 - `f9a59517a484` fix(tia): fail closed when D03 project link lacks trusted readback adapter
 
 <!-- activity-event:push:f9a59517a484d98bf1706b1bce0505b6c2b1d00e -->
+
+## 2026-12-25T12:19:09.803Z — Push to refs/heads/tia/trusted-d03-receipt-binding-analysis: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `3530495604ac` test(tia): reject request and project-link version drift in D03 bindings
+
+<!-- activity-event:push:3530495604ac2f41a51d9ba94f8f3f51a0b9e235 -->

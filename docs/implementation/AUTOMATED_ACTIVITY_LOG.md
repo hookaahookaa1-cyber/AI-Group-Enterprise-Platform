@@ -21361,3 +21361,11 @@
 - `a0e8039dfb5f` test(tia): gate source-stated freight on exact evidence mapping
 
 <!-- activity-event:push:a0e8039dfb5f9cfc2e455079ceb2287f762689b2 -->
+
+## 2026-12-25T05:32:36.416Z — Push to refs/heads/tia/analysis-input-evidence-binding: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `c30ae7667a87` test(tia): cover scalar provenance and exact input evidence links
+
+<!-- activity-event:push:c30ae7667a8744dee922ffac8993a17303da0b1b -->

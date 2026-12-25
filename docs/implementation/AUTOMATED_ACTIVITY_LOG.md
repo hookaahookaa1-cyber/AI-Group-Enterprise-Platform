@@ -21837,3 +21837,14 @@
 - `983faff3d968` feat(tia): bind source-stated calculation inputs to immutable evidence mappings (#2105)
 
 <!-- activity-event:push:983faff3d96822f3aa7e937ab8d3b3eb104bc3eb -->
+
+## 2026-12-25T05:48:08.048Z — PR #2105 closed: feat(tia): bind source-stated calculation inputs to immutable evidence mappings
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 5898fe208129fd75bd443e390f7cad599f567491
+- Base: main
+- Merged: true
+- Merge commit: 983faff3d96822f3aa7e937ab8d3b3eb104bc3eb
+
+<!-- activity-event:pull_request:closed:6042272586:5898fe208129fd75bd443e390f7cad599f567491 -->

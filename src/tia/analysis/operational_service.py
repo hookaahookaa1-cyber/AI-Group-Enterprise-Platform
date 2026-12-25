@@ -192,12 +192,14 @@ class OperationalAssessmentService:
                 ("offer_price_per_tonne", "offer_price"),
                 ("offer_fx_rate_to_base", "offer_fx_rate"),
             ]
-            for component in snapshot.cost_components:
-                cost_keys.append((component.key, f"cost_component:{component.key}"))
-                cost_keys.append((
-                    f"component_fx_rate_to_base:{component.key}",
-                    f"fx_rate:{component.key}",
-                ))
+            components_by_key = {item.key: item for item in snapshot.cost_components}
+            for component_key in snapshot.required_component_keys:
+                cost_keys.append((component_key, f"cost_component:{component_key}"))
+                if component_key in components_by_key:
+                    cost_keys.append((
+                        f"component_fx_rate_to_base:{component_key}",
+                        f"fx_rate:{component_key}",
+                    ))
             if module is OperationalModule.PROFITABILITY:
                 cost_keys.extend([
                     ("selling_price", "selling_price_per_tonne"),

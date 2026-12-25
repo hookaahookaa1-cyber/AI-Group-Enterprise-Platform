@@ -681,3 +681,11 @@
 - `5cc5a31b07ba` feat(tia): add non-binding negotiation domain
 
 <!-- activity-event:push:5cc5a31b07ba21e56ef83a60afbf6743e986a0e8 -->
+
+## 2026-12-25T21:29:05.846Z — Push to refs/heads/feat/tia-negotiation-domain: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `e352147f37ab` feat(tia): export negotiation domain
+
+<!-- activity-event:push:e352147f37ab505249f83a7ca118e326035a9b64 -->

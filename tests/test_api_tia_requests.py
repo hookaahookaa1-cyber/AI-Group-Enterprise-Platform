@@ -1864,7 +1864,7 @@ class TIARequestApiTests(unittest.TestCase):
         self.assertTrue(all(entry["recorded_at"] == analysis["analyzed_at"] for entry in analysis["input_provenance"]))
         self.assertEqual(
             next(entry for entry in analysis["input_provenance"] if entry["input_key"] == "freight")["source_evidence_ids"],
-            [evidence_id],
+            [freight_evidence_id],
         )
         restored_analysis = self.analyses.get_for_business(
             analysis["analysis_id"], business_id="BUS-TIA",

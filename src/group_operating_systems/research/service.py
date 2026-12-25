@@ -290,7 +290,7 @@ class ResearchIntelligenceApplicationService:
         ):
             raise ResearchServiceError("D03 model-processing provider transfer is denied or unproven")
         attestation_id = "MPA-" + hashlib.sha256(
-            (authorization.authorization_ref + "|" + scope.group_id + "|"
+            (authorization.authorization_ref + "|" + correlation_id + "|" + scope.group_id + "|"
              + str(scope.company_id) + "|" + str(scope.business_id)).encode("utf-8")
         ).hexdigest()[:32].upper()
         attestation = ModelProcessingTransferAttestation.from_authorization(

@@ -2415,3 +2415,18 @@ This section supersedes the overlapping "Next package" checklist in §95; the co
 - Continue only bounded provider-neutral/synthetic work and disposable migration rehearsals. Do not repeat the consolidated acceptance package or activate production roles/policies, live retrieval, external transfer, provider usage, credentials or deployment without explicit Owner authorization.
 - The next production-boundary input is an explicit Owner decision on the authoritative Foundation scope-context pattern and Group/Company/Business/project isolation level. The current provider-neutral RLS design deliberately leaves both unresolved; a caller-set custom GUC is not sufficient.
 - PR #2074 was closed as superseded: its test-only patch is covered by the stronger current-main authenticated PostgreSQL assessment/report journey with no-op retry, three immutable versions, selective module invalidation, historical reports, current open items, Business isolation and actual Foundation PostgreSQL session/audit composition. Historical exact-head CI had passed.
+
+
+## 97. D03 transfer authorization point-of-use expiry — PR #2143 (MERGED)
+
+- PR #2143 merged as `96647478c42cfcb95a8bd46c3ccc74a209feb5a7` from exact validated head `3e5a4af7c168eaf82d146c82fd0130970e82c4f7`.
+- Transfer authorization and the exact source-policy receipt must both remain valid at the current UTC time. The batch reader rechecks both immediately before and after each byte read; expiry during the batch stops before the next object and prevents an expired read-back receipt/audit.
+- Controlled-clock tests cover transfer-authorization expiry and source-policy receipt expiry between the first and second object reads. Only the first object is read; no evidence read-back verified event is emitted after expiry.
+- Exact-head CI all passed: D03 Contract `51816268738`; PostgreSQL `51816268729`; Final Batch `51816268708`; DB2-L `51816268687`; W1 D05 `51816268829`; Project Activity Ledger `51816268681`.
+- Synthetic authorizers/receipts and in-memory bytes only. No live retrieval, external transfer, provider/model call, credential/permission change, deployment or production activation.
+- PR #2142 merged as `f1e65a16827f6d88d2aa493cb8d3693ca5ea1fc0` and reconciles the earlier checklist against current-main PRs #2130/#2136/#2139.
+- Production Foundation identity/scope, D03 source-policy and model-transfer authorizers, RLS tenant policy, object storage/key custody/retention, independent recovery/witness, provider/spend and deployment remain Owner-gated. W0 ACTIVE/NOT CLOSED; W1 OPEN/BLOCKING; DB2-L #1358 and TIA Production #455 OPEN/GATED; Group shared engine #521 open; PostgreSQL Agent Runtime `NON_ACTIVATABLE`.
+
+### Next boundary
+
+Consumer-side D03 receipt-binding and synthetic transfer-authorization conformance are complete for the currently selected contracts. Continue only provider-neutral tests, migration rehearsal and runbook preparation. Production activation requires explicit Owner decisions in the 2026-12-25 authority packet; CI success does not authorize live source reads, external byte transfer, provider usage, production roles/policies or deployment.

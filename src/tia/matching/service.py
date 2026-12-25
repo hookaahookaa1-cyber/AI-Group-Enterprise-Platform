@@ -184,7 +184,7 @@ def _buyer_packets(
     request: TradeRequest,
     signal: TIAIntakeSignal,
     *,
-    product_match: object,
+    product_match: ProductServiceMatchCandidate,
     identity: ProductServiceIdentity,
     counterparties: tuple[CounterpartyProfile, ...],
     evidence_items: tuple[EvidenceItem, ...],

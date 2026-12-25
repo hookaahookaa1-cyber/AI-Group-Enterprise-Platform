@@ -21747,3 +21747,14 @@
 - `b1250a08ddef` test(tia): assert freight provenance uses exact carrier evidence
 
 <!-- activity-event:push:b1250a08ddefef95d812cbbcc410e9ddbcee9add -->
+
+## 2026-12-25T05:44:04.931Z — PR #2105 synchronize: feat(tia): bind source-stated calculation inputs to immutable evidence mappings
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: b1250a08ddefef95d812cbbcc410e9ddbcee9add
+- Base: main
+- Merged: false
+- Merge commit: 2655578b47f9f1118233f88cdbc6c70388e67946
+
+<!-- activity-event:pull_request:synchronize:6042272586:b1250a08ddefef95d812cbbcc410e9ddbcee9add -->

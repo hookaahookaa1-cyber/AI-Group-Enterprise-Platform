@@ -57,6 +57,11 @@ def authorization(source_scope):
         source_id="source-1",
         source_version=3,
         scope=source_scope,
+        project_id="project-1",
+        project_version=5,
+        evidence_ids=("evidence-1",),
+        evidence_versions=(7,),
+        evidence_content_hashes=("a" * 64,),
         purpose=MODEL_PROCESSING_PURPOSE,
         destination_class=UNPAID_EXTERNAL_MODEL_DESTINATION,
         disposition=ProviderTransferDisposition.ALLOW,
@@ -77,6 +82,11 @@ def test_exact_live_model_processing_transfer_is_permitted(
         source_id="source-1",
         source_version=3,
         scope=source_scope,
+        project_id="project-1",
+        project_version=5,
+        evidence_ids=("evidence-1",),
+        evidence_versions=(7,),
+        evidence_content_hashes=("a" * 64,),
         purpose=MODEL_PROCESSING_PURPOSE,
         destination_class=UNPAID_EXTERNAL_MODEL_DESTINATION,
         policy_receipt=policy_receipt,
@@ -89,6 +99,11 @@ def test_exact_live_model_processing_transfer_is_permitted(
     [
         {"source_id": "source-other"},
         {"source_version": 4},
+        {"project_id": "project-other"},
+        {"project_version": 6},
+        {"evidence_ids": ("evidence-other",)},
+        {"evidence_versions": (8,)},
+        {"evidence_content_hashes": ("b" * 64,)},
         {"purpose": "research"},
         {"destination_class": "unknown_external_model"},
         {"now": "2026-12-23T10:15:00Z"},
@@ -101,6 +116,11 @@ def test_transfer_authorization_rejects_identity_or_time_mismatch(
         "source_id": "source-1",
         "source_version": 3,
         "scope": source_scope,
+        "project_id": "project-1",
+        "project_version": 5,
+        "evidence_ids": ("evidence-1",),
+        "evidence_versions": (7,),
+        "evidence_content_hashes": ("a" * 64,),
         "purpose": MODEL_PROCESSING_PURPOSE,
         "destination_class": UNPAID_EXTERNAL_MODEL_DESTINATION,
         "policy_receipt": policy_receipt,
@@ -108,6 +128,57 @@ def test_transfer_authorization_rejects_identity_or_time_mismatch(
     }
     args.update(overrides)
     assert not authorization.permits(**args)
+
+
+def test_authorization_rejects_misaligned_evidence_versions_and_hashes(
+    authorization, policy_receipt, source_scope,
+):
+    with pytest.raises(ValueError, match="versions must align"):
+        replace(authorization, evidence_versions=(7, 8))
+    with pytest.raises(ValueError, match="content hashes must align"):
+        replace(authorization, evidence_content_hashes=("a" * 64, "b" * 64))
+    with pytest.raises(ValueError, match="unique evidence IDs"):
+        replace(authorization, evidence_ids=("evidence-1", "evidence-1"))
+
+
+def test_authorization_covers_only_exact_project_evidence_version_and_digest(
+    authorization,
+):
+    assert authorization.covers_evidence_object(
+        evidence_id="evidence-1",
+        evidence_version=7,
+        project_id="project-1",
+        project_version=5,
+        content_hash="a" * 64,
+    )
+    assert not authorization.covers_evidence_object(
+        evidence_id="evidence-other",
+        evidence_version=7,
+        project_id="project-1",
+        project_version=5,
+        content_hash="a" * 64,
+    )
+    assert not authorization.covers_evidence_object(
+        evidence_id="evidence-1",
+        evidence_version=8,
+        project_id="project-1",
+        project_version=5,
+        content_hash="a" * 64,
+    )
+    assert not authorization.covers_evidence_object(
+        evidence_id="evidence-1",
+        evidence_version=7,
+        project_id="project-other",
+        project_version=5,
+        content_hash="a" * 64,
+    )
+    assert not authorization.covers_evidence_object(
+        evidence_id="evidence-1",
+        evidence_version=7,
+        project_id="project-1",
+        project_version=5,
+        content_hash="b" * 64,
+    )
 
 
 def test_deny_is_never_overridden_by_verified_source_policy(
@@ -118,6 +189,11 @@ def test_deny_is_never_overridden_by_verified_source_policy(
         source_id="source-1",
         source_version=3,
         scope=source_scope,
+        project_id="project-1",
+        project_version=5,
+        evidence_ids=("evidence-1",),
+        evidence_versions=(7,),
+        evidence_content_hashes=("a" * 64,),
         purpose=MODEL_PROCESSING_PURPOSE,
         destination_class=UNPAID_EXTERNAL_MODEL_DESTINATION,
         policy_receipt=policy_receipt,
@@ -133,6 +209,11 @@ def test_policy_receipt_must_be_for_model_processing(
         source_id="source-1",
         source_version=3,
         scope=source_scope,
+        project_id="project-1",
+        project_version=5,
+        evidence_ids=("evidence-1",),
+        evidence_versions=(7,),
+        evidence_content_hashes=("a" * 64,),
         purpose=MODEL_PROCESSING_PURPOSE,
         destination_class=UNPAID_EXTERNAL_MODEL_DESTINATION,
         policy_receipt=other_purpose,

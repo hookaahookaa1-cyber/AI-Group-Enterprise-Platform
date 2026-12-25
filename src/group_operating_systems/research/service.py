@@ -155,8 +155,8 @@ class ResearchIntelligenceApplicationService:
 
 
     def authorize_model_processing_transfer(
-        self, context, *, source_id, source_version, scope, evidence_ids,
-        destination_class, correlation_id,
+        self, context, *, source_id, source_version, project_id, scope,
+        evidence_ids, evidence_versions, destination_class, correlation_id,
     ):
         """Issue a D03 transfer decision from exact current source/evidence state.
 
@@ -181,12 +181,20 @@ class ResearchIntelligenceApplicationService:
             not isinstance(source_id, str) or not source_id.strip()
             or isinstance(source_version, bool) or not isinstance(source_version, int)
             or source_version < 1
+            or not isinstance(project_id, str) or not project_id.strip()
             or destination_class != UNPAID_EXTERNAL_MODEL_DESTINATION
             or not isinstance(evidence_ids, tuple) or not evidence_ids
+            or len(evidence_ids) > 50
             or any(not isinstance(item, str) or not item.strip() for item in evidence_ids)
             or len(set(evidence_ids)) != len(evidence_ids)
+            or not isinstance(evidence_versions, tuple)
+            or len(evidence_versions) != len(evidence_ids)
+            or any(isinstance(item, bool) or not isinstance(item, int) or item < 1
+                   for item in evidence_versions)
         ):
-            raise ResearchServiceError("Exact source, destination and evidence identities are required")
+            raise ResearchServiceError(
+                "Exact source, project, bounded evidence identities and versions are required"
+            )
         try:
             source = self.repository.get("source", source_id)
         except ResearchRecordNotFound as exc:
@@ -196,25 +204,34 @@ class ResearchIntelligenceApplicationService:
             or source.version != source_version or source.scope != scope
         ):
             raise ResearchServiceError("Model-processing transfer requires the exact current approved source version")
-        projects = []
-        for evidence_id in evidence_ids:
+        try:
+            project = self.repository.get("project", project_id)
+        except ResearchRecordNotFound as exc:
+            raise ResearchServiceError("Exact D03 project was not found") from exc
+        if (
+            project.status is not ResearchStatus.ACTIVE
+            or project.scope != scope or source_id not in project.source_ids
+        ):
+            raise ResearchServiceError(
+                "Model-processing transfer requires the exact active project and source"
+            )
+        evidence_content_hashes = []
+        for evidence_id, evidence_version in zip(evidence_ids, evidence_versions):
             try:
                 evidence = self.repository.get("evidence", evidence_id)
-                project = self.repository.get("project", evidence.project_id)
             except ResearchRecordNotFound as exc:
-                raise ResearchServiceError("Exact project or evidence record was not found") from exc
+                raise ResearchServiceError("Exact D03 evidence record was not found") from exc
             if (
-                evidence.status is not ResearchEvidenceStatus.VERIFIED
+                evidence.version != evidence_version
+                or evidence.project_id != project_id
+                or evidence.status is not ResearchEvidenceStatus.VERIFIED
                 or evidence.source_id != source_id or evidence.scope != scope
-                or project.status is not ResearchStatus.ACTIVE
-                or project.scope != scope or source_id not in project.source_ids
             ):
                 raise ResearchServiceError(
-                    "Transfer evidence must be independently verified and linked to the exact active project and source version"
+                    "Transfer evidence must match the exact verified evidence ID/version, project and source"
                 )
-            projects.append(project.project_id)
-        if len(set(projects)) != 1:
-            raise ResearchServiceError("Transfer evidence must belong to one exact research project")
+            evidence_content_hashes.append(evidence.content_hash)
+        exact_evidence_content_hashes = tuple(evidence_content_hashes)
         policy_receipt = self._verify_source_policy_receipt(
             source, purpose=MODEL_PROCESSING_PURPOSE,
         )
@@ -224,7 +241,11 @@ class ResearchIntelligenceApplicationService:
                 source_id=source_id,
                 source_version=source_version,
                 scope=scope,
+                project_id=project_id,
+                project_version=project.version,
                 evidence_ids=evidence_ids,
+                evidence_versions=evidence_versions,
+                evidence_content_hashes=exact_evidence_content_hashes,
                 destination_class=destination_class,
                 correlation_id=correlation_id,
             )
@@ -238,6 +259,11 @@ class ResearchIntelligenceApplicationService:
             source_id=source_id,
             source_version=source_version,
             scope=scope,
+            project_id=project_id,
+            project_version=project.version,
+            evidence_ids=evidence_ids,
+            evidence_versions=evidence_versions,
+            evidence_content_hashes=exact_evidence_content_hashes,
             purpose=MODEL_PROCESSING_PURPOSE,
             destination_class=destination_class,
             policy_receipt=policy_receipt,
@@ -269,7 +295,19 @@ class ResearchIntelligenceApplicationService:
         except ResearchRecordNotFound as exc:
             raise ResearchServiceError("Exact D03 evidence, project or source record was not found") from exc
         if (
-            evidence.version != evidence_version
+            not authorization.covers_evidence_object(
+                evidence_id=evidence_id,
+                evidence_version=evidence_version,
+                project_id=project_id,
+                project_version=project.version,
+                content_hash=evidence.content_hash,
+            )
+            or authorization.source_id != source_id
+            or authorization.source_version != source_version
+            or authorization.scope != scope
+            or authorization.purpose != MODEL_PROCESSING_PURPOSE
+            or authorization.destination_class != destination_class
+            or evidence.version != evidence_version
             or evidence.project_id != project_id
             or evidence.source_id != source_id
             or evidence.scope != scope
@@ -364,8 +402,10 @@ class ResearchIntelligenceApplicationService:
             context,
             source_id=source_id,
             source_version=source_version,
+            project_id=project_id,
             scope=scope,
             evidence_ids=evidence_ids,
+            evidence_versions=evidence_versions,
             destination_class=destination_class,
             correlation_id=correlation_id,
         )

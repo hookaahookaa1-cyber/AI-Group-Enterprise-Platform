@@ -1965,14 +1965,18 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
         class D03ModelProcessingSourceAuthorizer:
             def authorize_model_processing_source(
                 inner_self, candidate_context, *, source_id, source_version,
-                scope, evidence_ids, destination_class, correlation_id,
+                scope, project_id, project_version, evidence_ids, evidence_versions,
+                evidence_content_hashes, destination_class, correlation_id,
             ):
                 if (
                     candidate_context is not context
                     or scope != d03_expected_scope
                     or source_id != "SRC-POSTGRES-TEST"
                     or source_version not in {3, 4, 5}
+                    or project_id != "D03-PROJECT-PG-001"
                     or not evidence_ids
+                    or len(evidence_versions) != len(evidence_ids)
+                    or len(evidence_content_hashes) != len(evidence_ids)
                     or destination_class != UNPAID_EXTERNAL_MODEL_DESTINATION
                 ):
                     raise PermissionError("synthetic exact-source transfer authorization denied")
@@ -1985,6 +1989,11 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
                     source_id=source_id,
                     source_version=source_version,
                     scope=scope,
+                    project_id=project_id,
+                    project_version=project_version,
+                    evidence_ids=evidence_ids,
+                    evidence_versions=evidence_versions,
+                    evidence_content_hashes=evidence_content_hashes,
                     purpose="model_processing",
                     destination_class=destination_class,
                     disposition=ProviderTransferDisposition.ALLOW,

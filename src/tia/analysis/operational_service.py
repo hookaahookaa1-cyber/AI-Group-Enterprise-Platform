@@ -195,6 +195,7 @@ class OperationalAssessmentService:
             supplied_price = Decimal(by_key["selling_price"].value)
             supplied_fx = Decimal(by_key["selling_fx_rate"].value)
             saleable_quantity = Decimal(by_key["saleable_quantity"].value)
+            selling_currency = by_key["selling_currency"].value
         except (KeyError, InvalidOperation, ValueError) as exc:
             raise ValueError("Profitability requires numeric selling price, selling FX, and saleable quantity") from exc
         if (
@@ -203,7 +204,6 @@ class OperationalAssessmentService:
             or not saleable_quantity.is_finite() or saleable_quantity <= 0
         ):
             raise ValueError("Profitability selling price, FX, and saleable quantity must be positive finite values")
-        selling_currency = by_key["selling_currency"].value
         if any(
             Decimal(snapshot.selling_price_per_tonne) != supplied_price
             or snapshot.selling_price_currency != selling_currency

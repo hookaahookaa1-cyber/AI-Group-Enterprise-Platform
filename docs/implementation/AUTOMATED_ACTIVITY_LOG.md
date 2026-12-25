@@ -361,3 +361,13 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:51846096544:1:cancelled -->
+
+## 2026-12-25T20:50:15.575Z — Issue #1053 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/1053#issuecomment-8076124689
+- First line: **Important version-model clarification for OFR-03:** current `Offer.version` is the optimistic record version and may advance for workflow/status/normalization updates. It is not the supplier quote revision number. The new pure `OfferRevis
+
+<!-- activity-event:comment:8076124689 -->

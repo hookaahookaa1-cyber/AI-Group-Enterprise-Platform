@@ -26,6 +26,10 @@ class AnalysisScenarioSnapshot:
     assumptions: tuple[str, ...]
     excluded_costs: tuple[str, ...]
     offer_source_evidence_ids: tuple[str, ...] = ()
+    offer_source_reference: str | None = None
+    offer_quoted_at: str | None = None
+    offer_valid_until: str | None = None
+    offer_version: int | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -73,6 +77,18 @@ class CommercialAnalysisRecord:
             for evidence_id in snapshot.offer_source_evidence_ids
         ):
             raise ValueError("Offer source evidence references must be non-empty strings")
+        if self.result_contract_version >= 1:
+            for snapshot in self.scenario_snapshots:
+                if (
+                    not isinstance(snapshot.offer_source_reference, str)
+                    or not snapshot.offer_source_reference.strip()
+                    or not isinstance(snapshot.offer_quoted_at, str)
+                    or not snapshot.offer_quoted_at.strip()
+                    or isinstance(snapshot.offer_version, bool)
+                    or not isinstance(snapshot.offer_version, int)
+                    or snapshot.offer_version < 1
+                ):
+                    raise ValueError("Versioned analysis snapshots require exact offer source, quote time and version")
         from tia.provenance.models import (
             AnalysisInputKind, AnalysisInputProvenance, AnalysisInputValueState,
         )

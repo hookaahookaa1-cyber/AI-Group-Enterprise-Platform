@@ -22238,3 +22238,11 @@
 - `2f9bd99192b9` docs(tia): close out PostgreSQL evidence byte read-back hardening (#2109)
 
 <!-- activity-event:push:2f9bd99192b90867c62649509e072d5bb68e0508 -->
+
+## 2026-12-25T11:31:20.668Z — Git ref create: branch tia/d03-evidence-reference-and-stale-metadata-guards
+
+- Actor: hookaahookaa1-cyber
+- Event: create
+- Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
+
+<!-- activity-event:create:branch:tia/d03-evidence-reference-and-stale-metadata-guards:2f9bd99192b90867c62649509e072d5bb68e0508 -->

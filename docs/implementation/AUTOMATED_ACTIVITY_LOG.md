@@ -22747,3 +22747,11 @@
 - `3280a234b578` test(tia): bind D03 receipt refs into immutable calculation provenance
 
 <!-- activity-event:push:3280a234b5787ba29b49f1ca3884446f248a8eef -->
+
+## 2026-12-25T11:49:28.962Z — Push to refs/heads/tia/d03-receipt-binding-persistence-provenance: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `3444113c11be` fix(tia): discard caller-supplied D03 receipt binding references
+
+<!-- activity-event:push:3444113c11be87efc13bd330557e3672ea064d5e -->

@@ -25752,3 +25752,11 @@
 - `c9ba805b23d8` docs(d03): define provider-neutral PostgreSQL RLS runtime policy design
 
 <!-- activity-event:push:c9ba805b23d812a1380f54e2643e7d80459cb1b1 -->
+
+## 2026-12-25T14:01:08.592Z — Push to refs/heads/tia/d03-postgres-rls-policy-design: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `0c01f7b04170` docs(d03): link runtime RLS policy design from Owner decision packet
+
+<!-- activity-event:push:0c01f7b041703476faad43f7ecdfb99fb469379c -->

@@ -1230,3 +1230,14 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:docs/tia-rfq-lineage-merge-handover-2026-12-26:f3db5bf12962a5bb13d7cdb7cf187ae55e3052ef -->
+
+## 2026-12-25T22:09:56.640Z — PR #2163 opened: docs(tia): refresh handover after RFQ lineage proposal merge
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 19a124dbf1cbcecd44fab078903b73a07d3d79a2
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6054518749:19a124dbf1cbcecd44fab078903b73a07d3d79a2 -->

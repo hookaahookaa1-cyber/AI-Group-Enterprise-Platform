@@ -2028,3 +2028,11 @@
 - `272e7f0686eb` docs(tia): propose intake payload mapping write authority contract
 
 <!-- activity-event:push:272e7f0686eb40e71c7f9ec28c7adba1c2fa1a39 -->
+
+## 2026-12-25T23:57:03.153Z — Push to refs/heads/docs/tia-intake-payload-mapping-write-authority-contract-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `38482a338e1f` docs(tia): clarify Foundation permission lifecycle and D05 boundary
+
+<!-- activity-event:push:38482a338e1ff25ecfddfa1b8d4a8b60abfd1c7b -->

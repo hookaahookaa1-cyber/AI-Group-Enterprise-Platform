@@ -26373,3 +26373,11 @@
 - `ec9d4c08ed28` fix(d03): enforce source policy receipt expiry in transfer decisions
 
 <!-- activity-event:push:ec9d4c08ed28ba847afb3ed72390ff770f222602 -->
+
+## 2026-12-25T16:40:33.744Z — Push to refs/heads/d03/transfer-authorization-point-of-use-expiry: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `0c2dd0e4ae90` fix(d03): revalidate transfer and source policy expiry at each byte read
+
+<!-- activity-event:push:0c2dd0e4ae902425accc705fd6576b27c6215e3b -->

@@ -724,3 +724,13 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:6054074934:fbcf009a4d48385e914f58fe869b3bcc67272a22 -->
+
+## 2026-12-25T21:30:20.882Z — Issue #1053 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/1053#issuecomment-8076872866
+- First line: Negotiation domain increment prepared in PR #2158: immutable non-binding NegotiationProposal/NegotiationTerm records and an append-only NegotiationEvent timeline anchored to exact OfferRevision IDs; includes submit/clarification/counter/acc
+
+<!-- activity-event:comment:8076872866 -->

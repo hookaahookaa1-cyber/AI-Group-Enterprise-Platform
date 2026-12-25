@@ -2745,3 +2745,24 @@ Production Foundation identity/permission setup, authoritative D03/evidence inte
 - Matrix maps the trusted D03 read/receipt path, exact scope/version binding, actual D03 service acceptance, atomic audit rollback, report 7C detail, receipt-sensitive calculation invalidation, source/evidence/project TOCTOU, missing/cross-Business report rejection, duplicate identity protection, immutable project-link renewal and exact-receipt retry to implementation heads and CI runs.
 - Explicitly distinguishes test-only synthetic D03 identity/policy/byte-store ports from production dependencies. It lists open Owner decisions for Foundation identity/permissions, production D03 source policy, production evidence storage/key custody/retention, independent durability/recovery, external provider/transfer and deployment/release.
 - No production gate is closed by this matrix. W0 ACTIVE/NOT CLOSED; W1 OPEN/BLOCKING; DB2-L #1358 and TIA Production #455 OPEN/GATED; Group shared engine #521 OPEN; PostgreSQL Agent Runtime `NON_ACTIVATABLE`.
+
+
+## 90. D03 PostgreSQL repository and stale request-link acceptance — PR #2130 (MERGED)
+
+- PR #2130 merged to `main` as `1b144ad1642a60c1bd7a9c78c0141d5181650336` from exact validated head `3ba9f468a8a30507eabded268e37e925592054d2`.
+- The integrated TIA/Foundation request-to-report journey now exercises D03's actual `PostgreSQLResearchRepository` in a separate disposable PostgreSQL schema and independent connection. D03 migration v1 is applied and verified. TIA/Foundation retain their shared caller-owned connection/UoW; no cross-domain atomicity is claimed.
+- A request version advanced without a matching exact TIA→D03 project link is rejected before any D03 read. The D03 audit event count does not increase, and TIA binding, analysis and report histories remain unchanged for that rejected attempt.
+- The already-merged #2127 path then renews the request through `IN_DISCOVERY → ON_HOLD → IN_DISCOVERY`, creates a new immutable project link to D03 project v3 and succeeds. The new report carries exact request/link/project/evidence/source versions; prior report snapshots remain immutable.
+- Exact same-receipt retry reuses the same binding identity. #2130 strengthens the check by comparing the full append-only binding history, not only row count.
+- Exact-head CI passed: Project Activity Ledger push `51794593234`, PR `51794615703`; PostgreSQL Persistence Conformance `51794615690`; Final Enterprise Batch Acceptance `51794615658`; DB2-L AST Census `51794615677`. Final batch D03 contract tests, D03 authorized research reads and one-shot D01–D09 acceptance all passed. No separate TIA Operational Acceptance or W1 D05 census was triggered for this test-only PR.
+- The D03 records are synthetic. Identity, permission, source-policy and model-transfer authorizers are controlled test ports; document bytes are in-memory test bytes. No live retrieval, external transfer, model/provider call, credential/permission change, deployment or production activation occurred.
+- D03 remains canonical for evidence metadata and bytes. Byte integrity is not source authenticity, legal truth or regulatory approval; `SOURCE_STATED` remains distinct from `VERIFIED`.
+- Added PR #2130 evidence to `docs/implementation/TIA_D03_RECEIPT_BINDING_ACCEPTANCE_MATRIX_2026-12-25.md`. The matrix now includes the separate D03 PostgreSQL repository and records D03 PostgreSQL RLS runtime policy as an open production blocker.
+- W0 ACTIVE/NOT CLOSED; W1 OPEN/BLOCKING; DB2-L #1358 and TIA Production #455 OPEN/GATED; Group shared engine #521 open; PostgreSQL Agent Runtime `NON_ACTIVATABLE`.
+
+### Next execution
+
+1. Reconcile the acceptance matrix into the existing TIA/Group gate evidence packages without duplicating tests.
+2. Define and test the production D03 PostgreSQL runtime-role/RLS policy boundary; migrations remain default-deny until exact roles/policies are authorized.
+3. Prepare evidence and explicit Owner decisions for production Foundation identity/permissions, D03 source-policy and model-transfer authorizers, evidence storage/key custody/retention, independent restore/failover/witness, EC-08, external provider transfer and deployment/release.
+4. No live source retrieval/transfer, provider invocation, credentials/permission widening, deployment or production release without explicit Owner approval.

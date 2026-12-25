@@ -25236,3 +25236,11 @@
 - Merge commit: 2740646e4e5821186563c1df506a5841fa0a0d7c
 
 <!-- activity-event:pull_request:closed:6048540984:9e8ceb24735d5bc2b055367194c354fb9d21e805 -->
+
+## 2026-12-25T13:46:32.161Z — Push to refs/heads/tia/d03-postgres-receipt-link-stale-guard: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `3ba9f468a8a3` test(tia): reject stale request links before D03 reads and preserve retry history
+
+<!-- activity-event:push:3ba9f468a8a30507eabded268e37e925592054d2 -->

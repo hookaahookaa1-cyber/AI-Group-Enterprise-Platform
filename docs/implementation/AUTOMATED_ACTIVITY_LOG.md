@@ -21417,3 +21417,11 @@
 - `6143d9306bf5` fix(tia): limit calculation fact keys to immutable snapshot fields
 
 <!-- activity-event:push:6143d9306bf5fd74fa5e420b96a9e61f43bcaf50 -->
+
+## 2026-12-25T05:33:53.251Z — Push to refs/heads/tia/analysis-input-evidence-binding: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `c3b447e60a46` style(tia): normalize offer evidence key mapping indentation
+
+<!-- activity-event:push:c3b447e60a464dcbae700b810be0e6451d1e0df3 -->

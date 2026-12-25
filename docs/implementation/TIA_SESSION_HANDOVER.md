@@ -1,3 +1,16 @@
+**Updated:** 2026-12-25, after PR #2160 (match-to-RFQ preparation composition)  
+**Current main baseline:** aa88924b9b7a5535b32e794999901a015ed6a604  
+**Latest feature merge:** PR #2160 — exact match/evidence-preserving internal RFQ preparation packet
+
+## 0. Latest continuation override — PR #2160 merged
+
+- PR #2160 merged to `main` as `aa88924b9b7a5535b32e794999901a015ed6a604`, from exact validated head `a1f51b8e11d1548acfd33bdddff5af1a20842c78`.
+- Added `RFQDraftPreparationPacket` / `build_rfq_draft_preparation_packet` as a pure composition of an exact-scope `TradeMatchPacket`, the matching `CounterpartyProfile`, a human-authored new `RFQDraft`, and all referenced evidence records.
+- Enforces exact request/scope/counterparty identity, request buyer/seller direction, potential-match state, active counterparty status, new unsubmitted draft state and complete same-scope evidence references. Preserves the full match packet, product identity reference, capability assertion IDs and evidence references.
+- Exact-head CI all succeeded: TIA Operational Acceptance, TIA PostgreSQL Persistence Conformance, Final Enterprise Batch Acceptance, W1 D05 AST Census, TIA DB2-L AST Census and Project Activity Ledger.
+- Important limit: packet is deliberately non-persistable. Existing `RFQDraft` storage does not retain match/evidence lineage; no repository/schema/API/permission/audit/UI integration, approval submission or dispatch was added. Human review remains mandatory. No commercial terms are inferred.
+- Next: prepare the bounded persistence/API/audit contract for durable RFQ match lineage only after W1/#521, DB2-L/#1358 and TIA Production/#455 gates are accepted. In parallel, continue the D07 association implementation contract and AD-058 gateway boundary design without runtime activation.
+
 **Updated:** 2026-12-25, after PR #2158 (negotiation proposal/event domain)  
 **Current main baseline:** 93c61b3d42c34340c7d5e6debea348e929e579f7  
 **Latest feature merge:** PR #2158 — non-binding NegotiationProposal / NegotiationEvent pure domain

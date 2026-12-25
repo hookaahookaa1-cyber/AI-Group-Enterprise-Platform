@@ -2737,3 +2737,11 @@ Production Foundation identity/permission setup, authoritative D03/evidence inte
 2. Produce a single evidence-index/traceability matrix linking each acceptance assertion to its CI run, persisted TIA binding, D03 read receipt, analysis fingerprint, report snapshot and audit event, without copying evidence bytes.
 3. Separate the remaining production-only blockers into explicit Owner decisions: Foundation identity/permission activation; production D03 source-policy authorizer; production evidence object storage/key custody/retention; independent restore/failover/witness; external transfer/provider activation; and production release gates.
 4. Do not activate production or close W0/W1/DB2-L/TIA Production/Group shared-engine until those Owner decisions and independent evidence are available.
+
+
+## 89. Consolidated TIA↔D03 receipt binding acceptance matrix
+
+- Added `docs/implementation/TIA_D03_RECEIPT_BINDING_ACCEPTANCE_MATRIX_2026-12-25.md` as the consolidated traceability index for PRs #2117–#2128.
+- Matrix maps the trusted D03 read/receipt path, exact scope/version binding, actual D03 service acceptance, atomic audit rollback, report 7C detail, receipt-sensitive calculation invalidation, source/evidence/project TOCTOU, missing/cross-Business report rejection, duplicate identity protection, immutable project-link renewal and exact-receipt retry to implementation heads and CI runs.
+- Explicitly distinguishes test-only synthetic D03 identity/policy/byte-store ports from production dependencies. It lists open Owner decisions for Foundation identity/permissions, production D03 source policy, production evidence storage/key custody/retention, independent durability/recovery, external provider/transfer and deployment/release.
+- No production gate is closed by this matrix. W0 ACTIVE/NOT CLOSED; W1 OPEN/BLOCKING; DB2-L #1358 and TIA Production #455 OPEN/GATED; Group shared engine #521 OPEN; PostgreSQL Agent Runtime `NON_ACTIVATABLE`.

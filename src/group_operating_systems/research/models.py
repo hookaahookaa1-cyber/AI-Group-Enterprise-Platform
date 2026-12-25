@@ -6,6 +6,8 @@ from decimal import Decimal
 from datetime import date, datetime, timezone
 from enum import StrEnum
 import unicodedata
+import hashlib
+import json
 from group_foundation.models import Scope
 from group_operating_systems.jurisdiction import ActivityJurisdictionContext
 
@@ -450,6 +452,34 @@ class ResearchReport:
         if self.version<1: raise ValueError("Version must be positive")
 
 
+def model_processing_transfer_approval_identity(record) -> str:
+    """Stable approval task identity bound to every transfer-relevant field."""
+    scope = record.scope
+    payload = {
+        "source_id": record.source_id,
+        "source_version": record.source_version,
+        "scope": {
+            "group_id": scope.group_id,
+            "company_id": scope.company_id,
+            "business_id": scope.business_id,
+        },
+        "project_id": record.project_id,
+        "project_version": record.project_version,
+        "evidence_ids": list(record.evidence_ids),
+        "evidence_versions": list(record.evidence_versions),
+        "evidence_content_hashes": list(record.evidence_content_hashes),
+        "purpose": record.purpose,
+        "destination_class": record.destination_class,
+        "policy_verification_ref": record.policy_verification_ref,
+        "policy_evidence_refs": list(record.policy_evidence_refs),
+        "approved_by": record.approved_by,
+        "expires_at": record.expires_at,
+    }
+    canonical = json.dumps(payload, sort_keys=True, separators=(",", ":"))
+    digest = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+    return f"D03-MPTA-{digest}"
+
+
 @dataclass(frozen=True, slots=True)
 class ModelProcessingTransferApproval:
     """Append-only Owner/reviewer approval for one exact D03 transfer snapshot."""
@@ -532,6 +562,8 @@ class ModelProcessingTransferApproval:
         object.__setattr__(self, "status", ResearchStatus(self.status))
         if self.status is not ResearchStatus.APPROVED:
             raise ValueError("Transfer approval records must be APPROVED")
+        if self.approval_id != model_processing_transfer_approval_identity(self):
+            raise ValueError("Approval ID must bind the exact immutable transfer snapshot")
 
 
 @dataclass(frozen=True, slots=True)

@@ -290,6 +290,55 @@ def register_tia_analysis_routes(app, tia_application) -> None:
         methods=["POST"], status_code=201, tags=["tia-analysis"],
     )
 
+    async def list_offer_evidence_mappings(
+        offer_id: str,
+        request_id: str,
+        business_id: str,
+        context=Depends(require_csrf),
+    ):
+        try:
+            offer, fact_links, input_links = tia_application.list_offer_evidence_mappings_as(
+                context, request_id=request_id, business_id=business_id,
+                offer_id=offer_id,
+            )
+            return {
+                "offer_id": offer.offer_id,
+                "offer_version": offer.version,
+                "fact_links": [{
+                    "link_id": item.link_id, "fact_key": item.fact_key.value,
+                    "fact_subkey": item.fact_subkey,
+                    "fact_value_snapshot": item.fact_value_snapshot,
+                    "evidence_id": item.evidence_id,
+                    "source_locator": item.source_locator,
+                    "extraction_method": item.extraction_method,
+                    "state": item.state.value, "linked_by": item.linked_by,
+                    "linked_at": item.linked_at,
+                    "mapping_reviewed_by": item.mapping_reviewed_by,
+                    "mapping_reviewed_at": item.mapping_reviewed_at,
+                } for item in fact_links],
+                "input_links": [{
+                    "link_id": item.link_id, "input_key": item.input_key,
+                    "input_kind": item.input_kind.value,
+                    "input_value_snapshot": item.input_value_snapshot,
+                    "unit": item.unit, "currency": item.currency,
+                    "base_currency": item.base_currency,
+                    "evidence_id": item.evidence_id,
+                    "source_locator": item.source_locator,
+                    "extraction_method": item.extraction_method,
+                    "state": item.state.value, "linked_by": item.linked_by,
+                    "linked_at": item.linked_at,
+                    "mapping_reviewed_by": item.mapping_reviewed_by,
+                    "mapping_reviewed_at": item.mapping_reviewed_at,
+                } for item in input_links],
+            }
+        except Exception as exc:
+            translate_error(exc)
+
+    app.add_api_route(
+        "/api/v1/tia/offers/{offer_id}/evidence-mappings",
+        list_offer_evidence_mappings, methods=["GET"], tags=["tia-analysis"],
+    )
+
     async def create_offer_fact_evidence_link(
         offer_id: str,
         payload: TIAOfferFactEvidenceLinkInput,

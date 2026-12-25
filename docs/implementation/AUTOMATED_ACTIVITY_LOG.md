@@ -331,3 +331,14 @@
 - Merge commit: 84e935b9f4b1b42cc624f385b4d44653499e2499
 
 <!-- activity-event:pull_request:synchronize:6053615690:e965bb9acd2fa7564ac7f141820d5754cff6a412 -->
+
+## 2026-12-25T20:50:14.754Z — PR #2156 synchronize: feat(tia): add immutable supplier offer revision domain
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: b0b374bc111a2256aabb3fc0a87a98939ee22c87
+- Base: main
+- Merged: false
+- Merge commit: 65ae91eb3a16afd072ae68f3e9c7499ae94452f9
+
+<!-- activity-event:pull_request:synchronize:6053615690:b0b374bc111a2256aabb3fc0a87a98939ee22c87 -->

@@ -135,6 +135,33 @@ class FoundationBusinessEvidenceObjectReaderTests(unittest.TestCase):
         ))
 
 
+
+    def test_wrong_foundation_evidence_reference_fails_closed(self):
+        wrong_ref = "evidence://EVD-READBACK-OTHER"
+        self.assertFalse(self.reader.verify_evidence_object(
+            wrong_ref,
+            content_hash=self.record.sha256,
+            scope=self.scope,
+        ))
+        with self.assertRaises(FoundationEvidenceReadBackError):
+            self.reader.read_evidence_object(wrong_ref, scope=self.scope)
+
+    def test_stale_replaced_metadata_digest_fails_closed(self):
+        # Keep the requested evidence reference and stored bytes unchanged, but
+        # simulate a stale/replaced registry snapshot with a different digest.
+        # D03 must not treat the reference alone or INTEGRITY_VERIFIED status as
+        # sufficient when the bytes do not match the currently read metadata.
+        self.repository.evidence = replace(
+            self.record, sha256="0" * 64,
+        )
+        self.assertFalse(self.reader.verify_evidence_object(
+            self.record.evidence_ref,
+            content_hash=self.record.sha256,
+            scope=self.scope,
+        ))
+        with self.assertRaises(FoundationEvidenceReadBackError):
+            self.reader.read_evidence_object(self.record.evidence_ref, scope=self.scope)
+
 if __name__ == "__main__":
     unittest.main()
 

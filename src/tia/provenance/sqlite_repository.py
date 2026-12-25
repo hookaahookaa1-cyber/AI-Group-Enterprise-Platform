@@ -101,6 +101,11 @@ class SQLiteAnalysisInputEvidenceLinkRepository:
             ON tia_analysis_input_evidence_links
                 (business_id, offer_id, offer_version, input_key, linked_at, link_id)
         """)
+        self._connection.execute("""
+            CREATE UNIQUE INDEX IF NOT EXISTS ux_tia_analysis_input_evidence_links_source
+            ON tia_analysis_input_evidence_links
+                (business_id, offer_id, offer_version, input_key, evidence_id)
+        """)
 
     @property
     def connection(self):

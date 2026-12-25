@@ -24531,3 +24531,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:51791101306:1:cancelled -->
+
+## 2026-12-25T13:18:15.694Z — Push to refs/heads/tia/receipt-sensitive-invalidation-history: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `deb072d3a434` test(tia): keep legacy freshness fixture unpacking minimal
+
+<!-- activity-event:push:deb072d3a4342021cc6a38cc4cc6726970198be9 -->

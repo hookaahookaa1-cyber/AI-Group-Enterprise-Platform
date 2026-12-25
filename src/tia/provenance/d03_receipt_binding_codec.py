@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+from datetime import datetime
 
 from group_foundation.models import Scope
 from tia.research_integration.contracts import D03EvidenceStatus
@@ -44,7 +45,6 @@ def dump_tia_evidence_d03_receipt_binding(item: TIAEvidenceD03ReceiptBinding) ->
 def load_tia_evidence_d03_receipt_binding(raw: str) -> TIAEvidenceD03ReceiptBinding:
     data = json.loads(raw)
     scope = data["scope"]
-    from datetime import datetime
     return TIAEvidenceD03ReceiptBinding(
         binding_id=data["binding_id"],
         scope=Scope(

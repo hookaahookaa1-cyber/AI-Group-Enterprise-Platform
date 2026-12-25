@@ -19371,3 +19371,11 @@
 - Merge commit: 2fd9bc6af5c25c2da5a3618da3de72c71d281c77
 
 <!-- activity-event:pull_request:synchronize:6041277780:f7acefc09f1050d0312fa70e234f711be47a8b30 -->
+
+## 2026-12-25T04:27:05.948Z — Push to refs/heads/tia/operational-calculation-integration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `5162d266b117` test(tia): provide persisted margin fields in profitability fixture
+
+<!-- activity-event:push:5162d266b11728fcbf0a5ecfc5792e3db6d421ad -->

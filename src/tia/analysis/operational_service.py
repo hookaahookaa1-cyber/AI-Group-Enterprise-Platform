@@ -162,7 +162,8 @@ class OperationalAssessmentService:
         by_key = {item.key: item for item in inputs}
         reference = by_key.get("landed_cost_analysis_ref")
         if reference is None:
-            raise ValueError("Profitability must reference an existing Business-scoped landed-cost analysis")
+            # Let the readiness engine report missing reference as INCOMPLETE.
+            return
         try:
             analysis = self.commercial_analyses.get_for_business(
                 reference.value, business_id=business_id,
@@ -187,6 +188,12 @@ class OperationalAssessmentService:
             for snapshot in snapshots
         ):
             raise ValueError("Profitability requires explicit selling price, currency, and FX in the landed-cost snapshot")
+        # Missing operational inputs remain an INCOMPLETE readiness result;
+        # only fully supplied selling terms are compared with the stored snapshot.
+        if any(key not in by_key for key in (
+            "selling_price", "selling_currency", "selling_fx_rate", "saleable_quantity",
+        )):
+            return
         # The operational inputs must identify the same selling terms used by
         # the persisted calculation; accepting a second, conflicting set would
         # make the readiness result unrelated to the stored margin.

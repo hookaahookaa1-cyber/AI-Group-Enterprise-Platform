@@ -26282,3 +26282,13 @@
 - `68289c00683d` docs(tia): close out exact D03 project-link renewal (#2141)
 
 <!-- activity-event:push:68289c00683d2c184a83e966e0f7efdbcc11286e -->
+
+## 2026-12-25T16:35:05.654Z — PR #2074 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/pull/2074#issuecomment-8071238462
+- First line: Closing as superseded by the stronger current-main PostgreSQL authenticated request→assessment→report acceptance in `tests/test_tia_postgres_request_to_report.py` (three immutable assessment versions, exact no-op retry, selective shipping/t
+
+<!-- activity-event:comment:8071238462 -->

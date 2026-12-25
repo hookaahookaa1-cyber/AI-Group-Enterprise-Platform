@@ -21024,3 +21024,14 @@
 - `583fc28cbbf8` fix(tia): deduplicate evidence read-back for offer coverage
 
 <!-- activity-event:push:583fc28cbbf8d0fd11cacc50f1502a4a595f1609 -->
+
+## 2026-12-25T05:25:46.912Z — PR #2103 synchronize: feat(tia): persist and authorize offer fact evidence provenance
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 583fc28cbbf8d0fd11cacc50f1502a4a595f1609
+- Base: main
+- Merged: false
+- Merge commit: 08616781b91986034928b80544a490eb4e28fd05
+
+<!-- activity-event:pull_request:synchronize:6042046534:583fc28cbbf8d0fd11cacc50f1502a4a595f1609 -->

@@ -688,6 +688,11 @@ class TIARequestToReportPostgreSQLVerticalSliceTests(unittest.TestCase):
                  if item.module is OperationalModule.PROFITABILITY),
             OperationalAnalysisStatus.READY_FOR_ANALYST,
         )
+        self.assertEqual(
+            next(item.calculation_status.value for item in assessed.record.results
+                 if item.module is OperationalModule.PROFITABILITY),
+            "complete",
+        )
         report = app.reporting.generate(
             request_id=request.request_id,
             business_id=scope.business_id,

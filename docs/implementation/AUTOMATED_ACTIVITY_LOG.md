@@ -25857,3 +25857,11 @@
 - `215f9d5c0d2d` test(d03): echo exact project evidence versions and hashes in transfer authorizer
 
 <!-- activity-event:push:215f9d5c0d2d7e92e0c14bd07cbec2d9ea8e6b81 -->
+
+## 2026-12-25T14:06:29.060Z — Push to refs/heads/d03-exact-evidence-transfer-authorization: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `19552b837d8a` test(tia): bind PostgreSQL D03 transfer decision to exact evidence snapshots
+
+<!-- activity-event:push:19552b837d8aa2acb438ff6a8f4349ee29f4c00a -->

@@ -600,3 +600,11 @@
 - First line: PR #2156 is now merged as `5bced0918bd775c848e28028e068aed2a0d54d71`. It delivers the pure immutable OfferRevision/OfferRevisionChain domain under DEC-TIA-OFR-003; no persistent revision ledger, schema, API or production write activation. E
 
 <!-- activity-event:comment:8076224526 -->
+
+## 2026-12-25T20:55:48.656Z — Push to refs/heads/docs/tia-post-offer-revision-handover-2026-12-25: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a1093858d6af` docs(tia): advance current feature and plan baselines
+
+<!-- activity-event:push:a1093858d6af9cc68bca103b6bc624fceef249e7 -->

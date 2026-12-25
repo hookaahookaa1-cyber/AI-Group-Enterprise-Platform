@@ -1852,3 +1852,14 @@
 - `537bd47a1a3a` docs(tia): identify intake classification mapping write trust gap
 
 <!-- activity-event:push:537bd47a1a3a422280f2c5bb26d2a0d5e51eb75e -->
+
+## 2026-12-25T23:50:03.394Z — PR #2169 synchronize: docs(tia): reconcile approved classification policy with D03 enforcement gap
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 537bd47a1a3a422280f2c5bb26d2a0d5e51eb75e
+- Base: main
+- Merged: false
+- Merge commit: 7c0c5ef98bc513f1d8a805dadbab10e92405495a
+
+<!-- activity-event:pull_request:synchronize:6055588435:537bd47a1a3a422280f2c5bb26d2a0d5e51eb75e -->

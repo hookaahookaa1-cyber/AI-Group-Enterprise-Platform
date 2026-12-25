@@ -82,13 +82,13 @@ from tia.analysis import (
 )
 from tia.provenance.models import (
     AnalysisInputKind, AnalysisInputProvenance, AnalysisInputValueState,
-    FieldMappingState, OfferFactEvidenceLink, OfferFactKey,
+    AnalysisInputEvidenceLink, FieldMappingState, OfferFactEvidenceLink, OfferFactKey,
 )
 from tia.provenance.validation import ProvenanceReferenceError
 from tia.analysis.operational import OperationalInput
 from tia.companies import CounterpartyProfile, CounterpartyRole
 from tia.discovery import CandidateSeed
-from tia.evidence import EvidencePolarity
+from tia.evidence import EvidenceItem, EvidencePolarity
 from tia.offers import Offer, OfferQualitySpec
 from tia.outreach import RFQDraft, RFQStatus
 from tia.requests import (
@@ -2269,6 +2269,41 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
             context, offer_id=offer.offer_id, business_id=scope.business_id,
         )
         self.assertEqual(10, len(verified_offer_mappings))
+        freight_evidence = EvidenceItem(
+            evidence_id="EV-TIA-PG-FREIGHT-001",
+            scope=scope,
+            subject_type="counterparty",
+            subject_id=counterparty.counterparty_id,
+            claim_key="freight_quote",
+            source_url="https://carrier.example/quote-001",
+            source_name="Synthetic carrier quote",
+            collected_at=NOW,
+            observation="Synthetic quote states USD 100 per tonne freight.",
+            polarity=EvidencePolarity.SUPPORTS,
+        )
+        composition.repositories["evidence"].add_evidence(freight_evidence)
+        tia.record_analysis_input_evidence_link_as(
+            context, AnalysisInputEvidenceLink(
+                link_id="AIEL-TIA-PG-FREIGHT-001",
+                scope=scope,
+                offer_id=offer.offer_id,
+                offer_version=offer.version,
+                input_key="freight",
+                input_kind=AnalysisInputKind.FREIGHT,
+                input_value_snapshot="100",
+                evidence_id=freight_evidence.evidence_id,
+                source_locator=freight_evidence.source_url,
+                extraction_method="owner_reviewed_carrier_quote_mapping",
+                linked_by="UNTRUSTED-CALLER",
+                linked_at=NOW,
+                unit="per_tonne",
+                currency="USD",
+                base_currency="USD",
+                state=FieldMappingState.MAPPING_REVIEWED,
+                mapping_reviewed_by="UNTRUSTED-CALLER",
+                mapping_reviewed_at=NOW,
+            ),
+        )
         self.assertTrue(all(
             item.state is FieldMappingState.MAPPING_REVIEWED
             and item.linked_by == EMPLOYEE
@@ -2321,14 +2356,17 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
                     offer_id=offer.offer_id,
                     input_key="freight",
                     input_kind=AnalysisInputKind.FREIGHT,
-                    value_state=AnalysisInputValueState.ASSUMPTION,
+                    value_state=AnalysisInputValueState.SOURCE_STATED,
                     value_text="100",
                     recorded_by="UNTRUSTED-CALLER",
                     recorded_at=NOW,
                     unit="per_tonne",
                     currency="USD",
                     base_currency="USD",
-                    assumption_rationale="Synthetic PostgreSQL journey freight assumption.",
+                    source_reference=freight_evidence.source_url,
+                    source_evidence_ids=(freight_evidence.evidence_id,),
+                    source_observed_at=NOW,
+                    collected_at=NOW,
                 ),
                 AnalysisInputProvenance(
                     provenance_id="AIP-PG-JOURNEY-INSURANCE",
@@ -2383,7 +2421,7 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
         self.assertEqual(analysis.input_provenance, persisted_analysis.input_provenance)
         self.assertEqual(
             {
-                "freight": AnalysisInputValueState.ASSUMPTION,
+                "freight": AnalysisInputValueState.SOURCE_STATED,
                 "insurance": AnalysisInputValueState.ASSUMPTION,
                 "offer_fx_rate_to_base": AnalysisInputValueState.ASSUMPTION,
             },

@@ -136,3 +136,13 @@ __all__ += [
     "PostgreSQLTIAEvidenceD03ReceiptBindingRepository",
     "SQLiteTIAEvidenceD03ReceiptBindingRepository",
 ]
+
+from .d03_receipt_binding_service import (
+    TIAEvidenceD03ReceiptBindingReadError,
+    TIAEvidenceD03ReceiptBindingReadService,
+)
+
+__all__ += [
+    "TIAEvidenceD03ReceiptBindingReadError",
+    "TIAEvidenceD03ReceiptBindingReadService",
+]

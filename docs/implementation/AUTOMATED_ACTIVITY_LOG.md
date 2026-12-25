@@ -2020,3 +2020,11 @@
 - First line: ## Owner direction received — dedicated mapping-write authority
 
 <!-- activity-event:comment:8079538484 -->
+
+## 2026-12-25T23:56:45.929Z — Push to refs/heads/docs/tia-intake-payload-mapping-write-authority-contract-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `272e7f0686eb` docs(tia): propose intake payload mapping write authority contract
+
+<!-- activity-event:push:272e7f0686eb40e71c7f9ec28c7adba1c2fa1a39 -->

@@ -149,3 +149,16 @@ W0/W1, W2, DB2-L and TIA Production gates remain independently applicable. Postg
 **Not approved or performed:** Permission Catalogue registration, activation, grants, schema/migration, authenticated writer implementation, production persistence or any provider/external operation.
 
 Related issue: #2170.
+
+
+## 11. Foundation permission lifecycle and D05 event-class boundary
+
+The existing Foundation governance model separates three different records/authorities:
+
+- Permission definition creation and lifecycle (`permission_catalog.create`, `permission_catalog.transition`) belong to D05 EC-04. EC-04 approves the event-class boundary only; it does not approve this specific permission definition or its contents.
+- Role-to-permission mapping and individual subject grants/revocations belong to D05 EC-02. They require an ACTIVE catalogue definition and their own governed approval/assignment conditions.
+- Approval requests and final Owner approval evidence remain separate D05 EC-03 records. They must be referenced, not conflated with the catalogue lifecycle event.
+
+Accordingly, the next governance packet must ask D05 to disposition the exact proposed action's semantics and event/resource mapping under the already-approved EC-02/EC-04 boundaries. If accepted, the catalogue definition may be prepared as DRAFT through the existing Owner-controlled Foundation lifecycle. Owner-only activation is a separate explicit step. Role mapping and individual Business-scoped grant remain separate later steps and are not implied by activation.
+
+The existing source helper `ensure_tia_intake_task_enqueue_permission_active` is a precedent only for the narrow enqueue permission. It must not be copied or broadened to activate the proposed mapping-write permission automatically. No production catalogue state has been inspected; source implementation is not evidence of live catalogue contents or grants.

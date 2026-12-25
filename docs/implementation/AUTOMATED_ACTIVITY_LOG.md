@@ -23903,3 +23903,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:51785504120:1:success -->
+
+## 2026-12-25T12:33:59.894Z — Push to refs/heads/tia/trusted-d03-receipt-binding-analysis: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `25fbe94f4830` test(tia): close PostgreSQL read transaction after binding read-back
+
+<!-- activity-event:push:25fbe94f48304ad480bb5e28c4a393812bccfbda -->

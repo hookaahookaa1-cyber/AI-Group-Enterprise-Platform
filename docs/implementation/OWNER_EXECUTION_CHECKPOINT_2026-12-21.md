@@ -2293,3 +2293,11 @@ W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING; DB2-L #1358, TIA Pro
 2. Produce one evidence-index/traceability matrix linking assertions to CI runs, persisted TIA bindings, D03 receipts, analysis fingerprints, report snapshots and audit events without copying evidence bytes.
 3. List production-only Owner decisions explicitly: Foundation identity/permission activation; production D03 source-policy authorizer; production object storage/key custody/retention; independent restore/failover/witness; external transfer/provider activation; production release gates.
 4. No production activation or gate closure until Owner decisions and supporting evidence are satisfied.
+
+
+## 96. Consolidated TIA↔D03 receipt binding acceptance matrix
+
+- Added `docs/implementation/TIA_D03_RECEIPT_BINDING_ACCEPTANCE_MATRIX_2026-12-25.md`, mapping PRs #2117–#2128 to concrete assertions, implementation/test artifacts and exact-head CI runs.
+- Matrix includes trusted read-back, immutable Business/request/project/source/evidence binding, actual D03 service exercise, audit rollback, report 7C, selective calculator invalidation, source/evidence/project TOCTOU, missing/cross-Business report rejection, duplicate identity, request-link renewal and same-receipt retry.
+- It separates synthetic test adapters from production identity, source-policy, storage/key custody, durability/recovery, external transfer/provider and deployment/release decisions.
+- Matrix is evidence indexing only; it does not close W0/W1, DB2-L #1358, TIA Production #455 or Group shared-engine #521. PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`.

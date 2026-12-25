@@ -20499,3 +20499,11 @@
 - `8f83515782bd` fix(tia): include required missing cost inputs in freshness state
 
 <!-- activity-event:push:8f83515782bd892f4ca6a5f1753348ce284c2a83 -->
+
+## 2026-12-25T05:09:28.719Z — Push to refs/heads/tia/calculation-freshness-validity: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `6c338d9b9c40` fix(tia): include all cost components in freshness checks
+
+<!-- activity-event:push:6c338d9b9c405999da4b52e1b2f2d76853f9bd2f -->

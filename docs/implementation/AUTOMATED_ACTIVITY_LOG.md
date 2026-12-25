@@ -21657,3 +21657,14 @@
 - `e7102d928d14` fix(tia): translate evidence mapping conflicts and missing evidence
 
 <!-- activity-event:push:e7102d928d1445eecb8fefc73b744cfb342669e2 -->
+
+## 2026-12-25T05:41:49.364Z — PR #2105 opened: feat(tia): bind source-stated calculation inputs to immutable evidence mappings
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: e7102d928d1445eecb8fefc73b744cfb342669e2
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6042272586:e7102d928d1445eecb8fefc73b744cfb342669e2 -->

@@ -62,6 +62,24 @@ TIA_D03_RECEIPT_BINDING_POSTGRES_MIGRATIONS = (
                  AND indexdef LIKE '%(business_id, d03_evidence_id, d03_evidence_version, verified_at DESC)%'""",
         ),
     ),
+    SchemaMigration(
+        version=2,
+        name="add_exact_d03_project_version_to_receipt_bindings",
+        statements=(
+            """ALTER TABLE tia_d03_receipt_bindings
+               ADD COLUMN d03_project_version INTEGER
+               CHECK (d03_project_version IS NULL OR d03_project_version > 0)""",
+        ),
+        verification_queries=(
+            """SELECT COUNT(*) = 1
+                 FROM information_schema.columns
+                WHERE table_schema=current_schema()
+                  AND table_name='tia_d03_receipt_bindings'
+                  AND column_name='d03_project_version'
+                  AND data_type='integer'
+                  AND is_nullable='YES'""",
+        ),
+    ),
 )
 
 
@@ -85,8 +103,8 @@ class PostgreSQLTIAEvidenceD03ReceiptBindingRepository:
                 """INSERT INTO tia_d03_receipt_bindings
                    (binding_id, group_id, company_id, business_id, tia_evidence_id,
                     d03_evidence_id, d03_evidence_version, d03_source_record_version,
-                    verified_at, record_json)
-                   VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                    verified_at, record_json, d03_project_version)
+                   VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
                    ON CONFLICT DO NOTHING RETURNING binding_id""",
                 (
                     item.binding_id, item.scope.group_id, item.scope.company_id,
@@ -94,6 +112,7 @@ class PostgreSQLTIAEvidenceD03ReceiptBindingRepository:
                     item.d03_evidence_version, item.d03_source_record_version,
                     item.verified_at.isoformat(),
                     dump_tia_evidence_d03_receipt_binding(item),
+                    item.d03_project_version,
                 ),
             )
             inserted = cur.fetchone()

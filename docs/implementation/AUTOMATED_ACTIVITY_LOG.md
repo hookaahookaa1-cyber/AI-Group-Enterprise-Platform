@@ -21249,3 +21249,11 @@
 - `b81969ff9803` feat(tia): define analysis input evidence repository port
 
 <!-- activity-event:push:b81969ff9803c3bf184172e04b56a61eb24a9af6 -->
+
+## 2026-12-25T05:30:02.236Z — Push to refs/heads/tia/analysis-input-evidence-binding: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `88bbd78ed306` feat(tia): persist typed analysis input evidence links in PostgreSQL
+
+<!-- activity-event:push:88bbd78ed306ca9c847c3c2b7020fd06196886a1 -->

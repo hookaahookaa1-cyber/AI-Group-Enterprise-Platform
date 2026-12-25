@@ -2308,7 +2308,7 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
         )
         assert_connection_idle("after freight input evidence mapping")
         read_offer, read_fact_links, read_input_links = tia.list_offer_evidence_mappings_as(
-            context, request_id=request_id, business_id=scope.business_id,
+            context, request_id=offer.request_id, business_id=scope.business_id,
             offer_id=offer.offer_id,
         )
         self.assertEqual(offer.version, read_offer.version)

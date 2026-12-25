@@ -19360,3 +19360,14 @@
 - `f7acefc09f10` fix(tia): preserve incomplete readiness for missing profitability inputs
 
 <!-- activity-event:push:f7acefc09f1050d0312fa70e234f711be47a8b30 -->
+
+## 2026-12-25T04:26:53.493Z — PR #2093 synchronize: feat(tia): integrate persisted landed-cost margins into profitability reporting
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: f7acefc09f1050d0312fa70e234f711be47a8b30
+- Base: main
+- Merged: false
+- Merge commit: 2fd9bc6af5c25c2da5a3618da3de72c71d281c77
+
+<!-- activity-event:pull_request:synchronize:6041277780:f7acefc09f1050d0312fa70e234f711be47a8b30 -->

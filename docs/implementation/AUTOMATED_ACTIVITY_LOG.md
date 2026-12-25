@@ -23671,3 +23671,11 @@
 - Merge commit: 32190d560e4d52b885347b9e531b53dc9d80d8cd
 
 <!-- activity-event:pull_request:synchronize:6047467120:94b76cb8c26d90c7db244a2ceed7ae626dffcf75 -->
+
+## 2026-12-25T12:27:52.895Z — Push to refs/heads/tia/trusted-d03-receipt-binding-analysis: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `94b76cb8c26d` feat(tia): expose immutable request project-link history for freshness checks
+
+<!-- activity-event:push:94b76cb8c26d90c7db244a2ceed7ae626dffcf75 -->

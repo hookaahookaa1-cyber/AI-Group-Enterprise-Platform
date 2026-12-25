@@ -217,9 +217,6 @@ class NegotiationTimeline:
             if event.event_type is NegotiationEventType.PROPOSAL_CREATED:
                 if state is not None:
                     raise ValueError("a proposal can be created only once")
-                if event.event_number != 1 and proposal.created_at < self.events[-1].occurred_at:
-                    # Creation is represented by its first event, not by wall-clock arrival order.
-                    pass
                 state_by_proposal[event.proposal_id] = NegotiationProposalState.DRAFT
             elif state is None:
                 raise ValueError("proposal must have a created event before other events")
@@ -227,7 +224,7 @@ class NegotiationTimeline:
                 _require_state(state, {NegotiationProposalState.DRAFT}, event.event_type)
                 state_by_proposal[event.proposal_id] = NegotiationProposalState.SUBMITTED
             elif event.event_type is NegotiationEventType.CLARIFICATION_REQUESTED:
-                _require_state(state, {NegotiationProposalState.SUBMITTED, NegotiationProposalState.AWAITING_CLARIFICATION}, event.event_type)
+                _require_state(state, {NegotiationProposalState.SUBMITTED}, event.event_type)
                 if event.related_event_id is not None or event.related_proposal_id is not None:
                     raise ValueError("clarification request cannot carry a related event or proposal")
                 pending_clarification[event.proposal_id] = event.event_id

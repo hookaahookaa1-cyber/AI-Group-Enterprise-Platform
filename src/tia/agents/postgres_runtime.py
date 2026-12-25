@@ -42,6 +42,7 @@ from .postgres_model_usage_governance import PostgreSQLModelUsageGuard
 from .postgres_reconciliation import PostgreSQLTIAReconciliationStore
 from .postgres_tool_broker import PostgreSQLTIAToolBrokerComponents
 from .postgres_task_store import PostgreSQLAgentTaskStore
+from .postgres_task_provenance import PostgreSQLD03TaskProvenanceComposition
 from .worker import TIAAgentTaskWorker
 from .workforce_candidates import (
     FoundationExactWorkforceAssignmentVerifier,
@@ -205,6 +206,7 @@ class PostgreSQLTIAAgentRuntime:
     model_usage_audit_relay: PostgreSQLModelUsageAuditOutboxRelay | None = None
     incident_projection_components: PostgreSQLTIAIncidentProjectionComponents | None = None
     tool_broker_components: PostgreSQLTIAToolBrokerComponents | None = None
+    task_provenance_composition: PostgreSQLD03TaskProvenanceComposition | None = None
     activation_status: str = "NON_ACTIVATABLE"
 
     @property
@@ -286,6 +288,7 @@ def build_postgres_tia_agent_runtime(
     incident_projection_components: PostgreSQLTIAIncidentProjectionComponents | None = None,
     foundation_agent_authorizer: FoundationAgentCapabilityAuthorizer | None = None,
     tool_broker_components: PostgreSQLTIAToolBrokerComponents | None = None,
+    task_provenance_composition: PostgreSQLD03TaskProvenanceComposition | None = None,
 ) -> PostgreSQLTIAAgentRuntime:
     """Compose the PostgreSQL TIA worker and optional Foundation-scoped recovery loop.
 
@@ -330,6 +333,18 @@ def build_postgres_tia_agent_runtime(
         raise ValueError("routed executor and runtime must share the exact model invocation ledger")
     if getattr(executor, "model_usage_guard", None) is not model_usage_guard:
         raise ValueError("routed executor and runtime must share the exact model usage guard")
+    if task_provenance_composition is not None:
+        if not isinstance(task_provenance_composition, PostgreSQLD03TaskProvenanceComposition):
+            raise TypeError("PostgreSQLD03TaskProvenanceComposition is required")
+        if task_provenance_composition.task_store is not store:
+            raise ValueError("D03 provenance composition must use the exact runtime task store")
+        if task_provenance_composition.plan_store.connection is not connection:
+            raise ValueError("D03 provenance plan store must use the exact runtime PostgreSQL connection")
+        resolver = task_provenance_composition.classification_resolver
+        if not callable(getattr(resolver, "resolve_for_execution", None)):
+            raise TypeError("D03 provenance resolver must support exact AgentExecutionContext resolution")
+        if getattr(executor, "classification_resolver", None) is not resolver:
+            raise ValueError("routed executor must use the exact D03 provenance resolver from the runtime composition")
     if not isinstance(allow_initial_alternate_claims, bool):
         raise TypeError("allow_initial_alternate_claims must be boolean")
     if foundation_authorization is None or credential_provider is None:
@@ -524,4 +539,5 @@ def build_postgres_tia_agent_runtime(
         model_usage_audit_relay=model_usage_audit_relay,
         incident_projection_components=incident_projection_components,
         tool_broker_components=tool_broker_components,
+        task_provenance_composition=task_provenance_composition,
     )

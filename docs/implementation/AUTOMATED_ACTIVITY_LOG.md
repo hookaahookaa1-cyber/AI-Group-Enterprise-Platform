@@ -961,3 +961,11 @@
 - `2085684598dd` feat(tia): compose match evidence into RFQ review packet
 
 <!-- activity-event:push:2085684598ddc9faf9138f6696a90096a77dd02e -->
+
+## 2026-12-25T21:43:59.632Z — Push to refs/heads/feat/tia-rfq-match-preparation: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `1cc109e6ca7a` feat(tia): export RFQ match preparation contract
+
+<!-- activity-event:push:1cc109e6ca7a78e869b5b333450e33c0b6a65f2c -->

@@ -21457,3 +21457,11 @@
 - `de8c625c9f74` fix(tia): reject source-stated analysis before writes without evidence repositories
 
 <!-- activity-event:push:de8c625c9f74fee54afa09edeb78a334f7cbf006 -->
+
+## 2026-12-25T05:35:44.050Z — Push to refs/heads/tia/analysis-input-evidence-binding: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `0e1d1ec84cd0` feat(tia): persist source mapping refs in immutable commercial records
+
+<!-- activity-event:push:0e1d1ec84cd040cab6b853dfcd866bd855fff44c -->

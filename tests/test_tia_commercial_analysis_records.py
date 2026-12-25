@@ -240,7 +240,7 @@ class CommercialAnalysisServiceTests(unittest.TestCase):
         first = self.service.analyze(
             (original,), analyst_id="EMP-001", analyzed_at="2026-11-27T12:30:00Z",
         )
-        self.assertEqual(first.result_contract_version, 1)
+        self.assertEqual(first.result_contract_version, 2)
         self.assertEqual(first.landed_cost_calculator_id, "tia.landed_cost")
         self.assertEqual(first.profitability_calculator_id, "tia.profitability")
         self.assertEqual(len(first.landed_cost_input_fingerprint), 64)

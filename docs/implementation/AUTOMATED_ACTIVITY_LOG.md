@@ -21698,3 +21698,11 @@
 - Merge commit: 66057ef467c8e94cb9d76a36e4ff8930a5e826c2
 
 <!-- activity-event:pull_request:synchronize:6042272586:146ca6f0d85187161c868118ce317e013640c64b -->
+
+## 2026-12-25T05:43:15.352Z — Push to refs/heads/tia/analysis-input-evidence-binding: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `9f3ac2a36b37` test(tia): require and expose exact source-stated input mappings in API flow
+
+<!-- activity-event:push:9f3ac2a36b371f0f9866ef9f1da0e781402f38df -->

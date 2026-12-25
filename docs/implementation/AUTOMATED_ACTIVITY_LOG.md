@@ -23299,3 +23299,11 @@
 - `560f2f129dda` feat(tia): persist trusted D03 receipts atomically with commercial analysis
 
 <!-- activity-event:push:560f2f129dda338c4eac6008198e39f451875bb5 -->
+
+## 2026-12-25T12:10:03.805Z — Push to refs/heads/tia/trusted-d03-receipt-binding-analysis: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `5e1e405c198a` fix(tia): keep D03 receipt preparation inside the caller-owned analysis UoW
+
+<!-- activity-event:push:5e1e405c198a4472b248ab2ecd728ea32d587ea3 -->

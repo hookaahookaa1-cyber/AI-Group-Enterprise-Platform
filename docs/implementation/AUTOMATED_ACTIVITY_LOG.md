@@ -27315,3 +27315,11 @@
 - `2900f61c8380` feat(tia): support seller-first and balanced request direction
 
 <!-- activity-event:push:2900f61c8380b9e2eaee9ff082e00eb767ffbefa -->
+
+## 2026-12-25T20:12:53.365Z — Push to refs/heads/feat/tia-evidence-led-trade-matching-v1: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `3eecb3e7e019` feat(tia): expose buyer and seller request direction
+
+<!-- activity-event:push:3eecb3e7e019dd3dcbb1d1ccff5f45edd45e1e22 -->

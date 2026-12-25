@@ -103,6 +103,33 @@ describe("TIA offer, analysis and report API", () => {
     });
   });
 
+  it("records exact Offer fact and calculation-input evidence mappings", async () => {
+    const fetchMock = stubFoundationSession();
+    const { tiaOfferAnalysisApi } = await import("./api");
+    await tiaOfferAnalysisApi.recordOfferFactEvidenceLink("OFR-1", {
+      request_id: "REQ-1", business_id: "BUS-1", offer_version: 3,
+      fact_key: "price", fact_value_snapshot: "900", evidence_id: "EVD-1",
+      source_locator: "page 2, price row", extraction_method: "owner_review",
+      state: "mapping_reviewed",
+    });
+    await tiaOfferAnalysisApi.recordAnalysisInputEvidenceLink("OFR-1", {
+      request_id: "REQ-1", business_id: "BUS-1", offer_version: 3,
+      input_key: "freight", input_kind: "freight", input_value_snapshot: "40",
+      evidence_id: "EVD-2", source_locator: "page 1, freight row",
+      extraction_method: "owner_review", unit: "per_tonne",
+      currency: "USD", base_currency: "USD", state: "mapping_reviewed",
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(fetchMock.mock.calls[0][0]).toBe("/api/v1/tia/offers/OFR-1/fact-evidence-links");
+    expect(fetchMock.mock.calls[1][0]).toBe("/api/v1/tia/offers/OFR-1/analysis-input-evidence-links");
+    expect(JSON.parse(String((fetchMock.mock.calls[0][1] as RequestInit).body))).toMatchObject({
+      offer_version: 3, fact_key: "price", evidence_id: "EVD-1",
+    });
+    expect(JSON.parse(String((fetchMock.mock.calls[1][1] as RequestInit).body))).toMatchObject({
+      offer_version: 3, input_key: "freight", input_value_snapshot: "40",
+    });
+  });
+
   it("reads one analysis through the Business-scoped read endpoint", async () => {
     const fetchMock = stubFoundationSession();
     const { tiaOfferAnalysisApi } = await import("./api");

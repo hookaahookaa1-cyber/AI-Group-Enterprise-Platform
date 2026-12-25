@@ -399,6 +399,20 @@ class TIAReportService:
                         profitability_lines.extend(
                             f"  - Excluded cost: {item}" for item in margin.excluded_costs
                         )
+                        for provenance in linked_analysis.input_provenance:
+                            if provenance.offer_id != result.offer_id:
+                                continue
+                            profitability_lines.append(
+                                f"  - Input provenance {provenance.input_key}: "
+                                f"{provenance.value_state.value} = {provenance.value_text or 'no value'}; "
+                                f"evidence IDs: {', '.join(provenance.source_evidence_ids) or 'none'}; "
+                                f"mapping refs: {', '.join(provenance.source_mapping_refs) or 'not recorded'}."
+                            )
+                            if provenance.value_state.value == "source_stated":
+                                profitability_lines.append(
+                                    "    - Mapping review records field-to-evidence association only; "
+                                    "it is not independent claim verification or evidence-byte integrity proof."
+                                )
                     if linked_analysis.landed_cost_reused_from_analysis_id:
                         profitability_lines.append(
                             f"- Landed Cost module reused prior result from {linked_analysis.landed_cost_reused_from_analysis_id}."

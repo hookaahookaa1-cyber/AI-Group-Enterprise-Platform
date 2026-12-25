@@ -5,6 +5,7 @@ from dataclasses import replace
 
 from group_foundation.models import Scope
 from tia.provenance import (
+    AnalysisInputEvidenceLink,
     AnalysisInputKind,
     AnalysisInputProvenance,
     AnalysisInputValueState,
@@ -18,6 +19,7 @@ from tia.provenance import (
     ReportSourceRecordKind,
     ProvenanceReferenceError,
     validate_analysis_input_provenance,
+    validate_analysis_input_evidence_link,
     validate_analysis_provenance_coverage,
     validate_offer_evidence_coverage,
     validate_report_lineage_coverage,
@@ -375,6 +377,61 @@ def sample_counterparty(**overrides):
 
 
 class InMemoryProvenanceReferenceValidationTests(unittest.TestCase):
+    def test_offer_price_scalar_provenance_matches_immutable_analysis_snapshot(self):
+        provenance = AnalysisInputProvenance(
+            provenance_id="AIP-OFFER-PRICE",
+            scope=SCOPE,
+            analysis_id="AN-001",
+            offer_id="OFFER-001",
+            input_key="offer_price_per_tonne",
+            input_kind=AnalysisInputKind.OTHER,
+            value_state=AnalysisInputValueState.SOURCE_STATED,
+            value_text="1250.00",
+            recorded_by="analyst",
+            recorded_at="2026-12-19T10:00:00Z",
+            unit="per_tonne",
+            currency="USD",
+            base_currency="USD",
+            source_reference="supplier quote",
+            source_evidence_ids=("EV-001",),
+            source_observed_at="2026-12-19T09:00:00Z",
+            collected_at="2026-12-19T09:10:00Z",
+        )
+        record = sample_analysis_record()
+        validate_analysis_input_provenance(provenance, record, (sample_evidence(),))
+        with self.assertRaises(ProvenanceReferenceError):
+            validate_analysis_input_provenance(
+                replace(provenance, value_text="1300.00"), record, (sample_evidence(),),
+            )
+
+    def test_calculation_input_evidence_link_matches_exact_offer_and_evidence(self):
+        item = AnalysisInputEvidenceLink(
+            link_id="AIEL-VALID",
+            scope=SCOPE,
+            offer_id="OFFER-001",
+            offer_version=1,
+            input_key="freight",
+            input_kind=AnalysisInputKind.FREIGHT,
+            input_value_snapshot="100",
+            evidence_id="EV-001",
+            source_locator="https://supplier.example/quote#freight",
+            extraction_method="manual_quote_review",
+            linked_by="reviewer",
+            linked_at="2026-12-19T10:00:00Z",
+            unit="per_tonne",
+            currency="USD",
+            base_currency="USD",
+            state=FieldMappingState.MAPPING_REVIEWED,
+            mapping_reviewed_by="reviewer",
+            mapping_reviewed_at="2026-12-19T10:15:00Z",
+        )
+        validate_analysis_input_evidence_link(item, sample_offer(), sample_evidence())
+        with self.assertRaises(ProvenanceReferenceError):
+            validate_analysis_input_evidence_link(
+                replace(item, offer_version=2),
+                sample_offer(), sample_evidence(),
+            )
+
     def test_offer_fact_link_matches_exact_offer_version_value_and_evidence(self):
         offer = sample_offer()
         evidence = sample_evidence()

@@ -302,6 +302,7 @@ export type TIAAnalysisInputProvenance = {
   input_kind: string; value_state: "source_stated" | "assumption" | "unknown" | "not_applicable";
   value_text: string | null; unit: string | null; currency: string | null; base_currency: string | null;
   source_reference: string | null; source_evidence_ids: string[];
+  source_mapping_refs?: string[];
   source_observed_at: string | null; collected_at: string | null; valid_until: string | null;
   provider: string | null; assumption_rationale: string | null; recorded_by: string; recorded_at: string;
 };
@@ -311,6 +312,30 @@ export type TIAAnalysisScenarioSnapshot = {
   cost_components: { key: string; amount_per_tonne: string; currency: string; fx_rate_to_base: string }[];
   selling_price_per_tonne: string | null; selling_price_currency: string | null;
   selling_price_fx_rate_to_base: string | null; assumptions: string[]; excluded_costs: string[];
+};
+export type TIAOfferFactEvidenceLinkInput = {
+  request_id: string; business_id: string; offer_version: number;
+  fact_key: "price" | "currency" | "quantity_min" | "quantity_max" | "incoterm" |
+    "delivery_port" | "quality_spec" | "quoted_at" | "valid_until" | "payment_terms" |
+    "lead_time" | "other";
+  fact_subkey?: string | null; fact_value_snapshot: string; evidence_id: string;
+  source_locator: string; extraction_method: string;
+  state?: "unassessed" | "mapping_reviewed" | "conflicting" | "outdated" | "rejected" | "unknown";
+};
+export type TIAAnalysisInputEvidenceLinkInput = {
+  request_id: string; business_id: string; offer_version: number;
+  input_key: string; input_kind: string; input_value_snapshot: string;
+  evidence_id: string; source_locator: string; extraction_method: string;
+  unit?: string | null; currency?: string | null; base_currency?: string | null;
+  state?: "unassessed" | "mapping_reviewed" | "conflicting" | "outdated" | "rejected" | "unknown";
+};
+export type TIAEvidenceMappingRecord = {
+  link_id: string; offer_id: string; offer_version: number; evidence_id: string;
+  source_locator: string; state: string; linked_by: string;
+  mapping_reviewed_by: string | null; mapping_reviewed_at: string | null;
+  fact_key?: string; fact_subkey?: string | null; fact_value_snapshot?: string;
+  input_key?: string; input_kind?: string; input_value_snapshot?: string;
+  unit?: string | null; currency?: string | null; base_currency?: string | null;
 };
 export type TIAAnalysisRecord = {
   analysis_id: string; request_id: string;
@@ -346,6 +371,16 @@ export const tiaOfferAnalysisApi = {
     ),
   receiveOffer: (payload: TIAOfferInput) =>
     post<TIAOfferRecord>("/api/v1/tia/offers", payload),
+  recordOfferFactEvidenceLink: (offerId: string, payload: TIAOfferFactEvidenceLinkInput) =>
+    post<TIAEvidenceMappingRecord>(
+      `/api/v1/tia/offers/${encodeURIComponent(offerId)}/fact-evidence-links`,
+      payload,
+    ),
+  recordAnalysisInputEvidenceLink: (offerId: string, payload: TIAAnalysisInputEvidenceLinkInput) =>
+    post<TIAEvidenceMappingRecord>(
+      `/api/v1/tia/offers/${encodeURIComponent(offerId)}/analysis-input-evidence-links`,
+      payload,
+    ),
   analyze: (requestId: string, businessId: string, scenario: {
     offer_id: string; base_currency: string; offer_fx_rate_to_base: string;
     required_component_keys: string[];

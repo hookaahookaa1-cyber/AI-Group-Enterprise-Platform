@@ -238,7 +238,7 @@ class PostgreSQLTIACompositionTests(unittest.TestCase):
                 "trade_requests", "counterparties", "evidence", "discovery",
                 "verifications", "offers", "rfqs", "commercial_analyses",
                 "risk_reviews", "operational_assessments", "reports",
-                "offer_fact_evidence_links",
+                "offer_fact_evidence_links", "analysis_input_evidence_links",
             },
             set(composition.repositories),
         )

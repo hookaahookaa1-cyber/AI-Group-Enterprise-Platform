@@ -493,7 +493,7 @@ test("runs counterparty evidence, verification and RFQ approval handoff without 
   await expect(page.getByText("AIP-FREIGHT-1")).toBeVisible();
   await expect(page.getByText("UNKNOWN — no value recorded")).toBeVisible();
   await expect(page.getByText("Offer evidence references: EVD-COMM-1")).toBeVisible();
-  await expect(page.getByText(/Lineage references are preserved as supplied/)).toBeVisible();
+  await expect(page.getByText(/Mapping refs identify persisted field-to-evidence associations/)).toBeVisible();
 
   // A later authorization denial must clear any previously displayed record.
   await page.route("**/api/v1/tia/analyses/ANL-COMM-1?business_id=BUS-1", route =>

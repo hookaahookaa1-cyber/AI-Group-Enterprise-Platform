@@ -14,6 +14,7 @@ from tia.offers.models import Offer
 from tia.reporting.models import TIAReport
 
 from .models import (
+    AnalysisInputEvidenceLink,
     AnalysisInputKind,
     AnalysisInputProvenance,
     AnalysisInputValueState,
@@ -106,6 +107,31 @@ def validate_offer_fact_evidence_link(
         raise ProvenanceReferenceError("field value snapshot does not match the exact Offer version")
 
 
+def validate_analysis_input_evidence_link(
+    link: AnalysisInputEvidenceLink,
+    offer: Offer,
+    evidence_item: EvidenceItem,
+) -> None:
+    """Validate one calculation-input mapping against exact Offer and EvidenceItem scope."""
+    if not isinstance(link, AnalysisInputEvidenceLink):
+        raise TypeError("link must be an AnalysisInputEvidenceLink")
+    if not isinstance(offer, Offer):
+        raise TypeError("offer must be an Offer")
+    if not isinstance(evidence_item, EvidenceItem):
+        raise TypeError("evidence_item must be an EvidenceItem")
+    if link.scope != offer.scope or link.scope != evidence_item.scope:
+        raise ProvenanceReferenceError("Offer, evidence and analysis-input mapping scopes must match exactly")
+    if link.offer_id != offer.offer_id or link.offer_version != offer.version:
+        raise ProvenanceReferenceError("analysis-input mapping must reference the exact Offer ID and version")
+    if link.evidence_id != evidence_item.evidence_id:
+        raise ProvenanceReferenceError("analysis-input mapping evidence ID does not match supplied EvidenceItem")
+    if link.source_locator.startswith(("https://", "http://")) and (
+        link.source_locator != evidence_item.source_url
+        and not link.source_locator.startswith(evidence_item.source_url + "#")
+    ):
+        raise ProvenanceReferenceError("absolute analysis-input locator must be the exact EvidenceItem URL or a fragment within it")
+
+
 def _find_analysis_snapshot(record: CommercialAnalysisRecord, offer_id: str):
     matches = tuple(item for item in record.scenario_snapshots if item.offer_id == offer_id)
     if len(matches) != 1:
@@ -143,6 +169,14 @@ def validate_analysis_input_provenance(
         "inland_transport": AnalysisInputKind.INLAND_TRANSPORT,
         "handling": AnalysisInputKind.HANDLING,
     }
+    expected_component_kinds.update({
+        "offer_price_per_tonne": AnalysisInputKind.OTHER,
+        "offer_currency": AnalysisInputKind.OTHER,
+        "offer_quoted_at": AnalysisInputKind.OTHER,
+        "offer_valid_until": AnalysisInputKind.OTHER,
+        "selling_price_per_tonne": AnalysisInputKind.OTHER,
+        "selling_currency": AnalysisInputKind.OTHER,
+    })
     expected_kind = expected_component_kinds.get(provenance.input_key)
     if expected_kind is not None and provenance.input_kind != expected_kind:
         raise ProvenanceReferenceError(
@@ -173,6 +207,34 @@ def validate_analysis_input_provenance(
             raise ProvenanceReferenceError("FX input cannot be UNKNOWN when the analysis snapshot has a value")
         return
 
+    scalar_snapshots = {
+        "offer_price_per_tonne": snapshot.offer_price_per_tonne,
+        "offer_currency": snapshot.offer_currency,
+        "offer_quoted_at": snapshot.offer_quoted_at,
+        "offer_valid_until": snapshot.offer_valid_until,
+        "selling_price_per_tonne": snapshot.selling_price_per_tonne,
+        "selling_currency": snapshot.selling_price_currency,
+    }
+    if provenance.input_key in scalar_snapshots:
+        expected_value = scalar_snapshots[provenance.input_key]
+        if provenance.value_state in {AnalysisInputValueState.SOURCE_STATED, AnalysisInputValueState.ASSUMPTION}:
+            if expected_value is None or provenance.value_text != str(expected_value):
+                raise ProvenanceReferenceError("scalar provenance value does not match the exact analysis snapshot")
+            if provenance.input_key in {"offer_price_per_tonne", "selling_price_per_tonne"}:
+                expected_currency = (
+                    snapshot.offer_currency if provenance.input_key == "offer_price_per_tonne"
+                    else snapshot.selling_price_currency
+                )
+                if (
+                    provenance.unit != "per_tonne"
+                    or provenance.currency != expected_currency
+                    or provenance.base_currency != analysis_record.base_currency
+                ):
+                    raise ProvenanceReferenceError("per-tonne scalar provenance unit/currency does not match the analysis snapshot")
+        elif expected_value is not None:
+            raise ProvenanceReferenceError("scalar input cannot be UNKNOWN/NOT_APPLICABLE when the snapshot has a value")
+        return
+
     component = next((item for item in snapshot.cost_components if item.key == provenance.input_key), None)
     if provenance.value_state in {AnalysisInputValueState.SOURCE_STATED, AnalysisInputValueState.ASSUMPTION}:
         if component is None:
@@ -191,6 +253,110 @@ def validate_analysis_input_provenance(
         raise ProvenanceReferenceError("UNKNOWN input is not a required component in the analysis snapshot")
     elif provenance.value_state == AnalysisInputValueState.NOT_APPLICABLE and provenance.input_key in snapshot.required_component_keys:
         raise ProvenanceReferenceError("a required component cannot be marked NOT_APPLICABLE")
+
+
+def validate_analysis_input_evidence_bindings(
+    analysis_record: CommercialAnalysisRecord,
+    offers: tuple[Offer, ...],
+    offer_fact_links: tuple[OfferFactEvidenceLink, ...],
+    input_evidence_links: tuple[AnalysisInputEvidenceLink, ...],
+    evidence_items: tuple[EvidenceItem, ...],
+) -> None:
+    """Require exact reviewed evidence mappings for every SOURCE_STATED analysis input."""
+    if not isinstance(analysis_record, CommercialAnalysisRecord):
+        raise TypeError("analysis_record must be a CommercialAnalysisRecord")
+    if not isinstance(offers, tuple) or any(not isinstance(item, Offer) for item in offers):
+        raise TypeError("offers must be a tuple of Offer values")
+    if not isinstance(offer_fact_links, tuple) or any(
+        not isinstance(item, OfferFactEvidenceLink) for item in offer_fact_links
+    ):
+        raise TypeError("offer_fact_links must be a tuple of OfferFactEvidenceLink values")
+    if not isinstance(input_evidence_links, tuple) or any(
+        not isinstance(item, AnalysisInputEvidenceLink) for item in input_evidence_links
+    ):
+        raise TypeError("input_evidence_links must be a tuple of AnalysisInputEvidenceLink values")
+    evidence_by_id = _index_evidence(evidence_items)
+    offers_by_id = {item.offer_id: item for item in offers}
+    if len(offers_by_id) != len(offers):
+        raise ProvenanceReferenceError("duplicate Offer supplied for analysis evidence validation")
+
+    offer_fact_keys = {
+        "offer_price_per_tonne": OfferFactKey.PRICE,
+        "offer_currency": OfferFactKey.CURRENCY,
+        "offer_quoted_at": OfferFactKey.QUOTED_AT,
+        "offer_valid_until": OfferFactKey.VALID_UNTIL,
+    }
+    for provenance in analysis_record.input_provenance:
+        validate_analysis_input_provenance(provenance, analysis_record, evidence_items)
+        if provenance.value_state is not AnalysisInputValueState.SOURCE_STATED:
+            continue
+        offer = offers_by_id.get(provenance.offer_id)
+        if offer is None or offer.scope != analysis_record.scope:
+            raise ProvenanceReferenceError("SOURCE_STATED provenance requires the exact analyzed Offer")
+        if provenance.scope != offer.scope:
+            raise ProvenanceReferenceError("SOURCE_STATED provenance scope does not match the exact Offer")
+        if offer.version != next(
+            snapshot.offer_version for snapshot in analysis_record.scenario_snapshots
+            if snapshot.offer_id == provenance.offer_id
+        ):
+            raise ProvenanceReferenceError("SOURCE_STATED provenance Offer version differs from the analysis snapshot")
+
+        resolved_mapping_refs = []
+        for evidence_id in provenance.source_evidence_ids:
+            evidence_item = evidence_by_id.get(evidence_id)
+            if evidence_item is None or evidence_item.scope != provenance.scope:
+                raise ProvenanceReferenceError(f"SOURCE_STATED evidence {evidence_id} is missing or outside exact scope")
+            if provenance.source_reference.startswith(("https://", "http://")) and (
+                provenance.source_reference != evidence_item.source_url
+                and not provenance.source_reference.startswith(evidence_item.source_url + "#")
+            ):
+                raise ProvenanceReferenceError(
+                    f"SOURCE_STATED source reference for {evidence_id} does not match the exact EvidenceItem URL"
+                )
+
+            expected_fact = offer_fact_keys.get(provenance.input_key)
+            if expected_fact is not None:
+                matches = tuple(
+                    item for item in offer_fact_links
+                    if item.offer_id == offer.offer_id
+                    and item.offer_version == offer.version
+                    and item.scope == offer.scope
+                    and item.fact_key is expected_fact
+                    and item.fact_subkey is None
+                    and item.evidence_id == evidence_id
+                    and item.fact_value_snapshot == provenance.value_text
+                    and item.state is FieldMappingState.MAPPING_REVIEWED
+                )
+                if len(matches) != 1:
+                    raise ProvenanceReferenceError(
+                        f"SOURCE_STATED Offer input {provenance.input_key} requires one exact reviewed Offer fact mapping per evidence ID"
+                    )
+                validate_offer_fact_evidence_link(matches[0], offer, evidence_item)
+            else:
+                matches = tuple(
+                    item for item in input_evidence_links
+                    if item.offer_id == offer.offer_id
+                    and item.offer_version == offer.version
+                    and item.scope == offer.scope
+                    and item.input_key == provenance.input_key
+                    and item.input_kind is provenance.input_kind
+                    and item.input_value_snapshot == provenance.value_text
+                    and item.unit == provenance.unit
+                    and item.currency == provenance.currency
+                    and item.base_currency == provenance.base_currency
+                    and item.evidence_id == evidence_id
+                    and item.state is FieldMappingState.MAPPING_REVIEWED
+                )
+                if len(matches) != 1:
+                    raise ProvenanceReferenceError(
+                        f"SOURCE_STATED input {provenance.input_key} requires one exact reviewed calculation-input mapping per evidence ID"
+                    )
+                validate_analysis_input_evidence_link(matches[0], offer, evidence_item)
+            resolved_mapping_refs.append(matches[0].link_id)
+        if tuple(resolved_mapping_refs) != provenance.source_mapping_refs:
+            raise ProvenanceReferenceError(
+                "SOURCE_STATED provenance must persist the exact reviewed evidence mapping identities"
+            )
 
 
 def validate_discovery_identity_link(

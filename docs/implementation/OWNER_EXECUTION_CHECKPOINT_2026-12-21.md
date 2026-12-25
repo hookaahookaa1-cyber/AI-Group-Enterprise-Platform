@@ -2527,3 +2527,19 @@ Consumer-side D03 receipt-binding and synthetic transfer-authorization conforman
 - The candidate EC-08 Owner decision brief is `docs/implementation/W1_D02_EC08_OWNER_DECISION_BRIEF_CANDIDATES_2026-12-21.md`; it is recommendations-only, not an Owner decision or accepted D02 contract.
 - The 21 December boundary remains historical: no producer identity, event mapping, Foundation typed adapter or runtime gating may be implemented until the applicable Owner D02 selection and D04/D05/D01 plus Foundation / Architecture-Security acceptance are explicit.
 - This historical entry does not override the 25 December current status at the top of this checkpoint.
+## 2026-12-26 — PR #2167 merged
+
+- PR #2167 squash-merged to `main`: `3afd87b3d1bb2c58079fbd76891aa2bed7425731`; validated head `d9bffea6d888e53a058cfb9eb2e483fcfb8c0394`.
+- All six exact-head workflows passed: TIA Agent Runtime, PostgreSQL Persistence Conformance, W1 D05 Census, DB2-L Census, Project Activity Ledger and Final Enterprise Batch Acceptance.
+- Intake enqueue host and routed runtime now fail closed unless they share the exact D03 provenance composition object. The change is bounded to composition identity and tests.
+- Remaining D03 gap: concrete trusted source-policy verifier and model-processing transfer authorizer are absent/injected prerequisites. Do not infer PUBLIC or authorize provider transfer from caller claims, URLs, or evidence references.
+- No live provider/model calls, external transfer, paid use, credentials, migrations, deployment or production activation. PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`.
+- W0 ACTIVE/NOT CLOSED; W1/#521 OPEN/BLOCKING W2; DB2-L/#1358 and TIA Production/#455 OPEN/GATED.
+
+### Next execution
+
+1. Inventory trusted Group-owned sources of truth that could implement D03 source-policy verification and point-of-use model-transfer authorization; document revocation, freshness, scope, destination and audit guarantees before coding.
+2. If no existing authoritative Group service satisfies the contracts, present the missing capability as a governance/design gap rather than creating caller-asserted policy.
+3. Build one synthetic acceptance matrix across source-policy receipt, evidence byte read-back, exact payload classification, task/runtime identity and provider destination; keep all provider transfer disabled.
+4. Continue independent W1/#521, DB2-L/#1358 and TIA Production/#455 closure work without treating these code checks as production acceptance.
+

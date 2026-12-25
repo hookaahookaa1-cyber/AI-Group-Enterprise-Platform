@@ -35,7 +35,7 @@ class OperationalAssessmentConcurrencyConflict(RuntimeError):
 
 
 class OperationalAssessmentService:
-    """Persists readiness and exact references to stored calculations; it does not calculate."""
+    """Persists readiness, stored calculation references and declared expiry state; it never recalculates or refreshes sources."""
 
     MAX_CONCURRENCY_ATTEMPTS = 3
 

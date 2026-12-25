@@ -2950,3 +2950,18 @@ The consumer-side D03 receipt-binding and transfer-authorization conformance wor
 1. Continue with provider-neutral recovery and independent-failure-domain evidence gaps only; keep local filesystem conformance separate from production durability claims.
 2. Prepare bounded acceptance contracts for production evidence storage/key custody/retention and independent witness/read-back without activating providers, credentials or live transfers.
 3. Keep all production policy, identity, role/RLS, key custody, provider/spend, deployment and release decisions explicit Owner gates. CI success is not production readiness.
+
+
+## 105. EC-08 epoch-transition CAS concurrency conformance — PR #2151 (MERGED)
+
+- PR #2151 merged to `main` as `160685d5556b3d36e6a3c1df24af58885ae6a580` from exact validated head `1a3f6d02ac5cfcc5554f1e8398e2d90b882c29e7`.
+- Added deterministic concurrent distinct epoch-transition CAS coverage against the in-memory reference: two transitions race from the same exact prior checkpoint; exactly one commits, the other returns typed CONFLICT, and the stored head equals the winning target.
+- Added stable transition-ID conflict coverage: replaying the same transition identity with altered immutable transition content is rejected and leaves the committed head unchanged.
+- All four exact-head workflows passed: TIA Agent Runtime `51835278971`; Final Enterprise Batch Acceptance `51835278983`; TIA DB2-L AST Census `51835278990`; Project Activity Ledger `51835278969`.
+- Boundary: this closes two additional synthetic reference-model cases for CP-11 and conflicting same-identity retry. It does not establish multi-process/provider concurrency, durable storage, independent anchor, split-brain safety, production key custody, backup/restore/failover, CP-24, or operational acceptance. Full PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`; W0 ACTIVE/NOT CLOSED; W1 OPEN/BLOCKING; DB2-L #1358 and TIA Production #455 OPEN/GATED; Group shared engine #521 OPEN.
+
+### Next execution
+
+1. Continue only provider-neutral conformance and evidence preparation. Distinguish synthetic CAS concurrency from real provider multi-process and failover guarantees.
+2. Keep CP-21 explicitly unmodeled while the checkpoint port has no transaction API; do not invent transaction ownership semantics.
+3. Keep independent anchor, production key custody, restore/failover, RPO/RTO targets, provider/spend, credentials, deployment and release behind explicit Owner authorization.

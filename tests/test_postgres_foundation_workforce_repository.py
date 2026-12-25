@@ -2555,18 +2555,14 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
             ("AIEL-TIA-PG-FREIGHT-001",),
             freight_analysis_provenance.source_mapping_refs,
         )
-        self.assertEqual(
-            ("TIA-D03-BIND-PG-001",),
-            freight_analysis_provenance.d03_receipt_binding_refs,
-        )
+        self.assertEqual(1, len(freight_analysis_provenance.d03_receipt_binding_refs))
+        binding_id = freight_analysis_provenance.d03_receipt_binding_refs[0]
+        self.assertTrue(binding_id.startswith("TIA-D03-BIND-"))
         with self.repository.transaction():
             persisted_d03_bindings = composition.repositories["d03_receipt_bindings"].list_for_tia_evidence(
                 freight_evidence.evidence_id, business_id=scope.business_id,
             )
-        self.assertEqual(
-            ("TIA-D03-BIND-PG-001",),
-            tuple(item.binding_id for item in persisted_d03_bindings),
-        )
+        self.assertEqual((binding_id,), tuple(item.binding_id for item in persisted_d03_bindings))
         self.assertEqual(discovering.request_id, persisted_d03_bindings[0].tia_request_id)
         self.assertEqual(binding_request_snapshot.version, persisted_d03_bindings[0].tia_request_version)
         self.assertEqual("TIA-D03-LINK-PG-001", persisted_d03_bindings[0].tia_project_link_id)
@@ -2745,12 +2741,26 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
         self.assertIn("Calculation freshness unknown for:", calculation_section.body)
         self.assertIn("Result contract v2", calculation_section.body)
         self.assertIn("AIEL-TIA-PG-FREIGHT-001", calculation_section.body)
-        self.assertIn("TIA-D03-BIND-PG-001", calculation_section.body)
+        self.assertIn(binding_id, calculation_section.body)
+        self.assertIn("D03-EVD-TIA-FREIGHT-001 v2", calculation_section.body)
+        self.assertIn("D03 project D03-PROJECT-PG-001 v2", calculation_section.body)
+        self.assertIn("source SRC-POSTGRES-TEST record v3", calculation_section.body)
+        self.assertIn("object://d03/PG/FREIGHT-001", calculation_section.body)
+        self.assertIn(hashlib.sha256(d03_freight_bytes).hexdigest(), calculation_section.body)
+        self.assertIn(f"bytes {len(d03_freight_bytes)}", calculation_section.body)
+        self.assertIn("synthetic-d03-document-storage-reader-v1", calculation_section.body)
+        self.assertIn("policy-verification:SRC-POSTGRES-TEST", calculation_section.body)
+        self.assertIn("transfer:synthetic:SRC-POSTGRES-TEST:D03-EVD-TIA-FREIGHT-001", calculation_section.body)
         self.assertIn("Mapping review records field-to-evidence association only", calculation_section.body)
         self.assertIn("Landed Cost calculator tia.landed_cost@1.0.0", calculation_section.body)
         self.assertIn("Profitability calculator tia.profitability@1.0.0", calculation_section.body)
         assert_connection_idle("after report read-back")
 
+        self.assertTrue({
+            "research.read",
+            "research.source.model_processing_transfer.authorized",
+            "research.evidence.object.read_back_verified",
+        }.issubset({event["action"] for event in d03_audit_events}))
         actions = {
             event.action for event in self.repository.list_audit_events()
         }

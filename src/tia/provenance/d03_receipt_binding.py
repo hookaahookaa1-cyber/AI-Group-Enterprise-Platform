@@ -11,7 +11,7 @@ from datetime import datetime
 
 from group_foundation.models import Scope
 from tia.evidence.models import EvidenceItem
-from tia.research_integration.contracts import ResearchEvidenceReference
+from tia.research_integration.contracts import ResearchEvidenceReference, ResearchSourceMetadata
 from tia.agents.task_payload_provenance import D03EvidenceIntegrityReceipt
 
 
@@ -69,6 +69,7 @@ def build_tia_evidence_d03_receipt_binding(
     binding_id: str,
     tia_evidence: EvidenceItem,
     d03_evidence: ResearchEvidenceReference,
+    approved_source: ResearchSourceMetadata,
     receipt: D03EvidenceIntegrityReceipt,
 ) -> TIAEvidenceD03ReceiptBinding:
     """Bind one TIA source item to one exact D03 record and typed byte-read receipt.
@@ -81,11 +82,23 @@ def build_tia_evidence_d03_receipt_binding(
         raise TypeError("tia_evidence must be an EvidenceItem")
     if not isinstance(d03_evidence, ResearchEvidenceReference):
         raise TypeError("d03_evidence must be a ResearchEvidenceReference")
+    if not isinstance(approved_source, ResearchSourceMetadata):
+        raise TypeError("approved_source must be the exact current approved ResearchSourceMetadata")
     if not isinstance(receipt, D03EvidenceIntegrityReceipt):
         raise TypeError("receipt must be a typed D03EvidenceIntegrityReceipt")
 
-    if tia_evidence.scope != d03_evidence.scope or tia_evidence.scope != receipt.scope:
-        raise TIAEvidenceD03ReceiptBindingError("TIA evidence, D03 evidence and receipt must match the exact Business scope")
+    if (
+        tia_evidence.scope != d03_evidence.scope
+        or tia_evidence.scope != receipt.scope
+        or tia_evidence.scope != approved_source.scope
+    ):
+        raise TIAEvidenceD03ReceiptBindingError("TIA evidence, D03 evidence, approved source and receipt must match the exact Business scope")
+    if (
+        approved_source.source_id != d03_evidence.source_id
+        or approved_source.source_version != receipt.source_version
+        or approved_source.status != "approved"
+    ):
+        raise TIAEvidenceD03ReceiptBindingError("Receipt must match the exact current approved D03 source version")
     if tia_evidence.source_url != d03_evidence.source_url:
         raise TIAEvidenceD03ReceiptBindingError("TIA and D03 source URLs must match byte-for-byte")
     expected = (

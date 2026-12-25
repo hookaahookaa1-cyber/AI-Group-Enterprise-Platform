@@ -34,7 +34,7 @@ class SQLiteResearchRepository:
             "coverage_disposition":ResearchCoverageDisposition,"freshness_state":ResearchCoverageFreshness},
         "model_processing_attestation":{"status":TransferAttestationStatus}}
     _DECIMALS={"source":(),"project":(),"evidence":(),"finding":("confidence",),"report":(),
-        "coverage_assertion":()}
+        "coverage_assertion":(), "model_processing_attestation":()}
     _TUPLES={"source":(),"project":("source_ids",),"evidence":(),"finding":("evidence_refs",),"report":("finding_refs",),
         "coverage_assertion":("evidence_refs",),
         "model_processing_attestation":("evidence_ids","evidence_versions","evidence_content_hashes")}

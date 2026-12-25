@@ -1,7 +1,7 @@
 import { FormEvent, useEffect, useState } from "react";
 import {
   tiaOfferAnalysisApi, TIAAnalysisRecord, TIAEvidenceRecord, TIAOfferRecord,
-  TIARiskReviewRecord, TIAReportRecord,
+  TIARiskReviewRecord, TIAReportRecord, TIAEvidenceMappingRecord,
 } from "./api";
 
 type Props = {
@@ -52,6 +52,26 @@ export default function TIAOfferAnalysisWorkflow(props: Props) {
   const [riskReview, setRiskReview] = useState<TIARiskReviewRecord | null>(null);
   const [reportOpenItems, setReportOpenItems] = useState("");
   const [report, setReport] = useState<TIAReportRecord | null>(null);
+  const [factLinks, setFactLinks] = useState<TIAEvidenceMappingRecord[]>([]);
+  const [inputLinks, setInputLinks] = useState<TIAEvidenceMappingRecord[]>([]);
+  const [mappingLoading, setMappingLoading] = useState(false);
+  const [factKey, setFactKey] = useState("price");
+  const [factSubkey, setFactSubkey] = useState("");
+  const [factValueSnapshot, setFactValueSnapshot] = useState("");
+  const [factEvidenceId, setFactEvidenceId] = useState("");
+  const [factLocator, setFactLocator] = useState("");
+  const [factExtractionMethod, setFactExtractionMethod] = useState("owner_reviewed_manual_mapping");
+  const [factReviewed, setFactReviewed] = useState(false);
+  const [inputKey, setInputKey] = useState("freight");
+  const [inputKind, setInputKind] = useState("freight");
+  const [inputValueSnapshot, setInputValueSnapshot] = useState("");
+  const [inputEvidenceId, setInputEvidenceId] = useState("");
+  const [inputLocator, setInputLocator] = useState("");
+  const [inputExtractionMethod, setInputExtractionMethod] = useState("owner_reviewed_source_input_mapping");
+  const [inputUnit, setInputUnit] = useState("per_tonne");
+  const [inputCurrency, setInputCurrency] = useState("USD");
+  const [inputBaseCurrency, setInputBaseCurrency] = useState("USD");
+  const [inputReviewed, setInputReviewed] = useState(false);
 
   async function refreshOffers() {
     setLoading(true); setError("");
@@ -63,7 +83,26 @@ export default function TIAOfferAnalysisWorkflow(props: Props) {
       setError(reason instanceof Error ? reason.message : "Unable to load offer records.");
     } finally { setLoading(false); }
   }
+  async function refreshEvidenceMappings(offerId = selectedOfferId) {
+    if (!offerId) { setFactLinks([]); setInputLinks([]); return; }
+    setMappingLoading(true);
+    try {
+      const result = await tiaOfferAnalysisApi.listEvidenceMappings(
+        offerId, props.requestId, props.businessId,
+      );
+      setFactLinks(result.fact_links);
+      setInputLinks(result.input_links);
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Unable to load evidence mappings.");
+    } finally { setMappingLoading(false); }
+  }
+
   useEffect(() => { void refreshOffers(); }, [props.requestId, props.businessId]);
+  useEffect(() => { void refreshEvidenceMappings(selectedOfferId); }, [selectedOfferId, props.requestId, props.businessId]);
+  useEffect(() => {
+    if (!factEvidenceId && props.evidence.length) setFactEvidenceId(props.evidence[0].evidence_id);
+    if (!inputEvidenceId && props.evidence.length) setInputEvidenceId(props.evidence[0].evidence_id);
+  }, [props.evidence, factEvidenceId, inputEvidenceId]);
 
   async function receiveOffer(event: FormEvent) {
     event.preventDefault();
@@ -121,6 +160,58 @@ export default function TIAOfferAnalysisWorkflow(props: Props) {
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Unable to record commercial analysis.");
     } finally { setLoading(false); }
+  }
+
+  async function recordFactEvidenceMapping(event: FormEvent) {
+    event.preventDefault();
+    const offer = offers.find(item => item.offer_id === selectedOfferId);
+    if (!offer || !factValueSnapshot.trim() || !factEvidenceId || !factExtractionMethod.trim()) return;
+    if (["quality_spec", "other"].includes(factKey) && !factSubkey.trim()) return;
+    const evidence = props.evidence.find(item => item.evidence_id === factEvidenceId);
+    if (!evidence) return;
+    setMappingLoading(true); setError(""); setNotice("");
+    try {
+      const item = await tiaOfferAnalysisApi.recordOfferFactEvidenceLink(offer.offer_id, {
+        request_id: props.requestId, business_id: props.businessId,
+        offer_version: offer.version, fact_key: factKey as "price",
+        fact_subkey: factSubkey.trim() || null,
+        fact_value_snapshot: factValueSnapshot.trim(), evidence_id: factEvidenceId,
+        source_locator: factLocator.trim() || evidence.source_url,
+        extraction_method: factExtractionMethod.trim(),
+        state: factReviewed ? "mapping_reviewed" : "unassessed",
+      });
+      setFactValueSnapshot(""); setFactSubkey(""); setFactReviewed(false);
+      setNotice(`Offer fact mapping recorded: ${item.link_id}. Mapping review does not verify the claim or source authenticity.`);
+      await refreshEvidenceMappings(offer.offer_id);
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Unable to record Offer fact mapping.");
+    } finally { setMappingLoading(false); }
+  }
+
+  async function recordInputEvidenceMapping(event: FormEvent) {
+    event.preventDefault();
+    const offer = offers.find(item => item.offer_id === selectedOfferId);
+    if (!offer || !inputKey.trim() || !inputValueSnapshot.trim() || !inputEvidenceId || !inputExtractionMethod.trim()) return;
+    const evidence = props.evidence.find(item => item.evidence_id === inputEvidenceId);
+    if (!evidence) return;
+    setMappingLoading(true); setError(""); setNotice("");
+    try {
+      const item = await tiaOfferAnalysisApi.recordAnalysisInputEvidenceLink(offer.offer_id, {
+        request_id: props.requestId, business_id: props.businessId,
+        offer_version: offer.version, input_key: inputKey.trim(),
+        input_kind: inputKind, input_value_snapshot: inputValueSnapshot.trim(),
+        evidence_id: inputEvidenceId, source_locator: inputLocator.trim() || evidence.source_url,
+        extraction_method: inputExtractionMethod.trim(),
+        unit: inputUnit.trim() || null, currency: inputCurrency.trim() || null,
+        base_currency: inputBaseCurrency.trim() || null,
+        state: inputReviewed ? "mapping_reviewed" : "unassessed",
+      });
+      setInputValueSnapshot(""); setInputReviewed(false);
+      setNotice(`Calculation input mapping recorded: ${item.link_id}. It will be eligible for SOURCE_STATED analysis only when its exact snapshot matches.`);
+      await refreshEvidenceMappings(offer.offer_id);
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Unable to record calculation input mapping.");
+    } finally { setMappingLoading(false); }
   }
 
   async function recordRisk(event: FormEvent) {
@@ -213,6 +304,51 @@ export default function TIAOfferAnalysisWorkflow(props: Props) {
           </label>)}</div>}
         {selectedOffer && <div className="tia-selection-note">Selected offer: {selectedOffer.offer_id}. Quantity range {selectedOffer.quantity_min_tonnes}–{selectedOffer.quantity_max_tonnes} tonnes. Original source: {selectedOffer.source_reference}</div>}
       </div>
+    </div>
+
+    <div className="tia-detail">
+      <div className="section-heading"><div><h2>Evidence mapping for selected offer</h2><p>Bind exact field/input snapshots to existing evidence records before using SOURCE_STATED provenance.</p></div><button type="button" className="text-button" onClick={() => void refreshEvidenceMappings()} disabled={mappingLoading || !selectedOffer}>Refresh mappings</button></div>
+      <div className="coverage-boundary">A reviewed mapping records that you matched a field to an evidence item. It does not authenticate the source, prove the claim, or verify the original file bytes. Use the exact value and current Offer version.</div>
+      {!selectedOffer ? <div className="empty">Select an Offer to manage its evidence mappings.</div> : <>
+        <div className="tia-rfq-state"><div><b>{selectedOffer.offer_id} · version {selectedOffer.version}</b><small>{factLinks.length} Offer fact mapping(s) · {inputLinks.length} calculation-input mapping(s) · {mappingLoading ? "Refreshing…" : "Current version only"}</small></div></div>
+        <div className="tia-commercial-grid">
+          <div>
+            <h3>Map an Offer fact</h3>
+            <form className="tia-intake-form" onSubmit={recordFactEvidenceMapping}>
+              <label>Offer fact<select value={factKey} onChange={event => setFactKey(event.target.value)}><option value="price">Price</option><option value="currency">Currency</option><option value="quantity_min">Minimum quantity</option><option value="quantity_max">Maximum quantity</option><option value="incoterm">Incoterm</option><option value="delivery_port">Delivery port</option><option value="quoted_at">Quoted at</option><option value="valid_until">Valid until</option><option value="payment_terms">Payment terms</option><option value="lead_time">Lead time</option><option value="quality_spec">Quality specification</option><option value="other">Other</option></select></label>
+              {["quality_spec", "other"].includes(factKey) && <label>Fact subkey<input value={factSubkey} onChange={event => setFactSubkey(event.target.value)} required maxLength={128} /></label>}
+              <label>Exact Offer value snapshot<input value={factValueSnapshot} onChange={event => setFactValueSnapshot(event.target.value)} required maxLength={2048} placeholder="Must exactly match the saved Offer field" /></label>
+              <label>Evidence item<select value={factEvidenceId} onChange={event => setFactEvidenceId(event.target.value)} required><option value="">Select evidence…</option>{props.evidence.map(item => <option key={item.evidence_id} value={item.evidence_id}>{item.evidence_id} · {item.claim_key}</option>)}</select></label>
+              <label>Source locator<input value={factLocator} onChange={event => setFactLocator(event.target.value)} maxLength={2048} placeholder="URL fragment, page/section or field locator" /></label>
+              <label>Extraction / review method<input value={factExtractionMethod} onChange={event => setFactExtractionMethod(event.target.value)} required maxLength={128} /></label>
+              <label className="tia-full-field"><input type="checkbox" checked={factReviewed} onChange={event => setFactReviewed(event.target.checked)} /> I reviewed this field-to-evidence association (not source authenticity or claim truth).</label>
+              <button className="refresh" type="submit" disabled={mappingLoading || !selectedOffer || !factValueSnapshot.trim() || !factEvidenceId}>Save Offer fact mapping</button>
+            </form>
+          </div>
+          <div>
+            <h3>Map a calculation input</h3>
+            <form className="tia-intake-form" onSubmit={recordInputEvidenceMapping}>
+              <label>Input key<input value={inputKey} onChange={event => setInputKey(event.target.value)} required maxLength={128} placeholder="freight, insurance, offer_fx_rate_to_base…" /></label>
+              <label>Input kind<select value={inputKind} onChange={event => setInputKind(event.target.value)}><option value="freight">Freight</option><option value="insurance">Insurance</option><option value="port_charges">Port charges</option><option value="customs_duty">Customs duty</option><option value="tax">Tax</option><option value="inland_transport">Inland transport</option><option value="handling">Handling</option><option value="fx_rate">FX rate</option><option value="cost_component">Other cost component</option><option value="other">Other</option></select></label>
+              <label>Exact input value snapshot<input value={inputValueSnapshot} onChange={event => setInputValueSnapshot(event.target.value)} required maxLength={2048} placeholder="Exact numeric/text value used in provenance" /></label>
+              <label>Evidence item<select value={inputEvidenceId} onChange={event => setInputEvidenceId(event.target.value)} required><option value="">Select evidence…</option>{props.evidence.map(item => <option key={item.evidence_id} value={item.evidence_id}>{item.evidence_id} · {item.claim_key}</option>)}</select></label>
+              <label>Source locator<input value={inputLocator} onChange={event => setInputLocator(event.target.value)} maxLength={2048} placeholder="URL fragment, page/section or field locator" /></label>
+              <label>Extraction / review method<input value={inputExtractionMethod} onChange={event => setInputExtractionMethod(event.target.value)} required maxLength={128} /></label>
+              <label>Unit<input value={inputUnit} onChange={event => setInputUnit(event.target.value)} maxLength={64} /></label>
+              <label>Source currency<input value={inputCurrency} onChange={event => setInputCurrency(event.target.value.toUpperCase())} maxLength={3} /></label>
+              <label>Base currency<input value={inputBaseCurrency} onChange={event => setInputBaseCurrency(event.target.value.toUpperCase())} maxLength={3} /></label>
+              <label className="tia-full-field"><input type="checkbox" checked={inputReviewed} onChange={event => setInputReviewed(event.target.checked)} /> I reviewed this input-to-evidence association (not source authenticity or claim truth).</label>
+              <button className="refresh" type="submit" disabled={mappingLoading || !selectedOffer || !inputKey.trim() || !inputValueSnapshot.trim() || !inputEvidenceId}>Save calculation input mapping</button>
+            </form>
+          </div>
+        </div>
+        <h3>Persisted mappings · Offer version {selectedOffer.version}</h3>
+        {!factLinks.length && !inputLinks.length ? <div className="empty">No evidence mappings recorded for this Offer version.</div> :
+          <div className="tia-evidence-list">
+            {factLinks.map(item => <article className="tia-evidence-item" key={item.link_id}><span><b>Offer fact · {item.fact_key}{item.fact_subkey ? `/${item.fact_subkey}` : ""} = {item.fact_value_snapshot}</b><small>{item.link_id} · Evidence {item.evidence_id} · {item.state}</small><small>Locator: {item.source_locator} · Linked by {item.linked_by} · {item.linked_at}</small><small>Mapping reviewed by: {item.mapping_reviewed_by || "Not reviewed"} · {item.mapping_reviewed_at || "No review time"}</small></span></article>)}
+            {inputLinks.map(item => <article className="tia-evidence-item" key={item.link_id}><span><b>Input · {item.input_key} = {item.input_value_snapshot} {item.unit || ""}</b><small>{item.link_id} · {item.input_kind} · Evidence {item.evidence_id} · {item.state}</small><small>Currency: {item.currency || "Not supplied"} → {item.base_currency || "Not supplied"} · Locator: {item.source_locator}</small><small>Mapping reviewed by: {item.mapping_reviewed_by || "Not reviewed"} · {item.mapping_reviewed_at || "No review time"}</small></span></article>)}
+          </div>}
+      </>}
     </div>
 
     <div className="tia-detail">

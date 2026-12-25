@@ -20087,3 +20087,11 @@
 - `2f33c6219419` feat(tia): project stored calculator states into operational assessments
 
 <!-- activity-event:push:2f33c62194198637f585dc035304467ffcdb7f29 -->
+
+## 2026-12-25T04:56:09.941Z — Push to refs/heads/tia/operational-calculation-state-projection: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `fc0a6d83a3c5` feat(tia): report calculation state separately from readiness
+
+<!-- activity-event:push:fc0a6d83a3c5838f252605259d6344c40b17f2b2 -->

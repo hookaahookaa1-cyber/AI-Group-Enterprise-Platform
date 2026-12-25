@@ -2,6 +2,7 @@
 import os
 import sqlite3
 import unittest
+from datetime import datetime, timezone
 from uuid import uuid4
 
 DSN = os.environ.get("AI_GROUP_POSTGRES_DSN")
@@ -23,6 +24,19 @@ from tia.provenance.repository import (
     AnalysisInputEvidenceLinkAlreadyExists, AnalysisInputEvidenceLinkRepository,
 )
 from tia.provenance.sqlite_repository import SQLiteAnalysisInputEvidenceLinkRepository
+from tia.research_integration.contracts import D03EvidenceStatus
+from tia.provenance.d03_receipt_binding import TIAEvidenceD03ReceiptBinding
+from tia.provenance.d03_receipt_binding_repository import (
+    TIAEvidenceD03ReceiptBindingAlreadyExists,
+    TIAEvidenceD03ReceiptBindingRepository,
+)
+from tia.provenance.postgres_d03_receipt_binding_repository import (
+    TIA_D03_RECEIPT_BINDING_POSTGRES_MIGRATIONS,
+    PostgreSQLTIAEvidenceD03ReceiptBindingRepository,
+)
+from tia.provenance.sqlite_d03_receipt_binding_repository import (
+    SQLiteTIAEvidenceD03ReceiptBindingRepository,
+)
 
 
 def link(link_id="AIEL-001", *, business_id="BUS-TIA", offer_version=1, input_key="freight"):

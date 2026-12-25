@@ -20467,3 +20467,11 @@
 - `d9af08599bb4` fix(tia): preserve pre-freshness operational records
 
 <!-- activity-event:push:d9af08599bb495a74a30320a3e564c45ada510ae -->
+
+## 2026-12-25T05:08:23.099Z — Push to refs/heads/tia/calculation-freshness-validity: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `d54e2e5ead20` test(tia): invalidate calculations when offer validity changes
+
+<!-- activity-event:push:d54e2e5ead20cb847018759d74262011c9ddb5f1 -->

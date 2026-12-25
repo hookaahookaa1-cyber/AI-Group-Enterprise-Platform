@@ -1,3 +1,11 @@
+## 2026-12-26 — Issue #2170 opened: trusted Intake mapping writer
+
+- Opened issue #2170: `https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/2170`.
+- Current repository search found `PostgreSQLIntakePayloadMappingRepository.save_for_request` called from tests only; no production application-service writer was identified in the search. The repository method accepts field classification without Foundation trusted context/permission, while the downstream planner carries that classification through.
+- #2170 scopes the next implementation: identify canonical Intake service, authenticate mapping writes under existing approved permissions, re-read exact scoped parent/evidence records, derive classification from approved policy/trusted facts, preserve immutable mapping revisions and audit in caller-owned transaction, and bind mapping provenance to task manifest/runtime.
+- No new permission or schema is authorized by the issue. If no existing permission applies, stop for the required governance decision. D03 SourcePolicyVerifier and ModelProcessingSourceAuthorizer remain separate prerequisites.
+- No provider calls, external transfer, credentials, paid use, deployment or production activation. Runtime remains `NON_ACTIVATABLE`.
+
 ## 2026-12-26 — PR #2169 merged: classification enforcement reconciliation
 
 - PR #2169 merged to `main`: `57eeb9f362966cc3f01112355a86e423af613fdd`; exact-head Enterprise Batch Acceptance and Project Activity Ledger succeeded.

@@ -190,6 +190,7 @@ class FoundationAuthenticatedRequestProviderTests(unittest.TestCase):
             d03_reader=NoDetailReads(),
             task_factory=NoDetailReads(),
             task_composition=composition,
+            runtime=type("RuntimeBinding", (), {"task_provenance_composition": composition})(),
         )
 
         with self.assertRaisesRegex(AuthenticatedIntakeHostError, "enqueue failed closed"):

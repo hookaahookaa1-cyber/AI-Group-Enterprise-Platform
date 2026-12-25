@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import datetime
 from enum import Enum
 
 from group_foundation.models import Scope
@@ -44,6 +45,12 @@ class OfferRevision:
             value = getattr(self, name)
             if not isinstance(value, str) or not value.strip():
                 raise ValueError(f"{name} is required")
+        try:
+            recorded_at = datetime.fromisoformat(self.recorded_at.replace("Z", "+00:00"))
+        except ValueError as exc:
+            raise ValueError("recorded_at must be an ISO-8601 timestamp") from exc
+        if recorded_at.tzinfo is None or recorded_at.utcoffset() is None:
+            raise ValueError("recorded_at must include a timezone")
         if (
             isinstance(self.revision_number, bool)
             or not isinstance(self.revision_number, int)

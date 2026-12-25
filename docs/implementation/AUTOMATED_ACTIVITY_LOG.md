@@ -23259,3 +23259,11 @@
 - `79205c1d13f2` fix(tia): validate exact subset of D03 bindings for mixed source inputs
 
 <!-- activity-event:push:79205c1d13f2bec63c920af7684d843f30f73aee -->
+
+## 2026-12-25T12:08:04.496Z — Push to refs/heads/tia/trusted-d03-receipt-binding-analysis: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `6792f566cc24` feat(tia): inject trusted D03 receipt binding reader into application
+
+<!-- activity-event:push:6792f566cc247449d147e1153623b2cbf15dc2dc -->

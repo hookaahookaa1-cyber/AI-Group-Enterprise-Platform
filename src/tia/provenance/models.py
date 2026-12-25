@@ -243,6 +243,11 @@ class AnalysisInputProvenance:
         elif self.d03_receipt_binding_refs:
             raise ValueError("UNKNOWN/NOT_APPLICABLE inputs cannot claim D03 byte-read receipt bindings")
 
+        if self.d03_receipt_binding_refs and not self.source_evidence_ids:
+            raise ValueError("D03 byte-read receipt bindings require exact TIA source evidence IDs")
+        if self.d03_receipt_binding_refs and not self.source_mapping_refs:
+            raise ValueError("D03 byte-read receipt bindings require reviewed calculation-input mapping references")
+
         if self.input_kind == AnalysisInputKind.FX_RATE and self.value_state in {
             AnalysisInputValueState.SOURCE_STATED,
             AnalysisInputValueState.ASSUMPTION,

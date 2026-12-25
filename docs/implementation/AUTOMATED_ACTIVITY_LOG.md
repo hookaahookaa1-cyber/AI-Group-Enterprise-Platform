@@ -22731,3 +22731,11 @@
 - `06f22b64fd7b` test(tia): add SQLite and PostgreSQL D03 receipt binding conformance
 
 <!-- activity-event:push:06f22b64fd7b4b937fb078ed0d8e7d5b01148d22 -->
+
+## 2026-12-25T11:49:05.362Z — Push to refs/heads/tia/d03-receipt-binding-persistence-provenance: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `1024c929ac2f` fix(tia): import D03 binding adapter from its module
+
+<!-- activity-event:push:1024c929ac2ff74f720dbbf1340e7f893942d087 -->

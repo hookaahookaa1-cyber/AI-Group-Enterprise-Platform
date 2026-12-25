@@ -283,7 +283,10 @@ class TIAEvidenceD03ReceiptBindingReadService:
             scope=request.scope,
         )
         evidence_after_by_id = {item.evidence_id: item for item in evidence_after}
-        if any(evidence_after_by_id.get(evidence_id) != item for evidence_id, item in unique_d03.items()):
+        if (
+            len(evidence_after_by_id) != len(evidence_after)
+            or any(evidence_after_by_id.get(evidence_id) != item for evidence_id, item in unique_d03.items())
+        ):
             raise TIAEvidenceD03ReceiptBindingReadError("D03 evidence metadata changed during receipt verification")
         approved_after = self._collect_pages(
             lambda cursor: self._d03.list_approved_sources(
@@ -297,7 +300,7 @@ class TIAEvidenceD03ReceiptBindingReadService:
             scope=request.scope,
         )
         approved_after_by_id = {item.source_id: item for item in approved_after}
-        if any(
+        if len(approved_after_by_id) != len(approved_after) or any(
             approved_after_by_id.get(source_id) != source_by_id[source_id]
             for source_id in {item.source_id for item in unique_d03.values()}
         ):

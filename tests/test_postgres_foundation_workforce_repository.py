@@ -3031,7 +3031,9 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
         )
         self.assertEqual(prior_report_snapshot, prior_report_after_race)
         self.assertEqual(revised_report, revised_report_after_race)
-        self.assertEqual(analysis_audit_count_before_race, analysis_audit_count_after_race)
+        # Foundation records the authorized attempt, while the protected TIA
+        # binding/analysis/report writes remain absent.
+        self.assertEqual(analysis_audit_count_before_race + 1, analysis_audit_count_after_race)
         assert_connection_idle("after D03 source-version TOCTOU rejection")
 
         # Once the current source snapshot is stable, the same authenticated

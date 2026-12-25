@@ -1,8 +1,11 @@
 # TIA–D07 Opportunity Linkage Contract — Design Proposal
 
+> **Superseded for conceptual cardinality and link semantics:** `DEC-TIA-D07-LINKAGE-001` (2026-12-19) selected an explicit many-to-many `CONTRIBUTES_EVIDENCE_TO` association between TIAIntakeSignal and canonical D07 OpportunityRecord. The decision preserves independent lifecycles, forbids automatic promotion/synchronization and requires exact-scope authorization, evidence, idempotency and immutable link history. This 9 December proposal remains historical design lineage only; it is not the current source of conceptual linkage decisions. Runtime association, schema, API, permission and production behavior remain unapproved/gated by W1/#521, DB2-L/#1358 and TIA Production/#455.
+
+
 **Date:** 2026-12-09  
 **Related work:** Issue #1053; source-to-code review merged in PR #1194  
-**Status:** DESIGN PROPOSAL — NOT AN APPROVED ARCHITECTURE DECISION OR RUNTIME CONTRACT  
+**Status:** HISTORICAL DESIGN PROPOSAL — CONCEPTUAL LINKAGE DECISION SUPERSEDED; NO RUNTIME CONTRACT OR IMPLEMENTATION  
 **Baseline:** `main` at `f94256128c94750ae6bdb8110bc51679ce93eb31`
 
 ## 1. Purpose

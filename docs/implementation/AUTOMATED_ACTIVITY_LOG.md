@@ -1045,3 +1045,14 @@
 - `aa88924b9b7a` feat(tia): preserve match provenance in RFQ preparation (#2160)
 
 <!-- activity-event:push:aa88924b9b7a5535b32e794999901a015ed6a604 -->
+
+## 2026-12-25T21:46:10.749Z — PR #2160 closed: feat(tia): preserve match provenance in RFQ preparation
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: a1f51b8e11d1548acfd33bdddff5af1a20842c78
+- Base: main
+- Merged: true
+- Merge commit: aa88924b9b7a5535b32e794999901a015ed6a604
+
+<!-- activity-event:pull_request:closed:6054233095:a1f51b8e11d1548acfd33bdddff5af1a20842c78 -->

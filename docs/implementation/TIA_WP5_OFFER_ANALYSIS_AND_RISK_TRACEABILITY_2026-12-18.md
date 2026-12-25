@@ -1,4 +1,7 @@
 # TIA WP-5 — Supplier Offer, Commercial Analysis and Risk Traceability
+
+> **Current-state decision update (2026-12-25):** OFR-03 is now decided for pure domain semantics by `DEC-TIA-OFR-003_IMMUTABLE_SUPPLIER_OFFER_REVISION_SEMANTICS_2026-12-25.md`: append-only immutable supplier quote snapshots, explicit linear supersession, and counter-offers kept outside supplier Offer revisions. The pure `OfferRevision` / `OfferRevisionChain` contract and deterministic tests are being added in PR #2156. `Offer.version` remains the optimistic record version and is independent of supplier `revision_number`; existing `OfferFactEvidenceLink.offer_version` is a record-version reference, so future revision evidence must bind an immutable `revision_id` separately. This does not authorize a persistent revision table/repository, schema migration, API/write activation, external communications or production use; those remain W1/#521, DB2-L/#1358 and TIA Production/#455 gated. This 18 December source inventory remains historical for its reviewed baseline.
+
 **Date:** 2026-12-18  
 **Review basis:** repository `main` at `3e9d95e6cc34b55c41d62eb597e2dd3e71c16be6`  
 **Scope:** bounded source, model, codec, service, persistence, application-facade, route-registration, migration and reference-test inspection. Documentation only.
@@ -196,7 +199,7 @@ The code does not timestamp the effective observation of each cost or FX input s
 |---|---|---|
 | OFR-01 | Field-level mapping from quotation facts to source evidence, including document/page/URL span and extraction method. | TIA Data Owner / D03 provenance |
 | OFR-02 | Required quotation evidence for price, currency, quantity, quality, Incoterm, port, payment and validity. | TIA commercial owner; D05 for legal meaning |
-| OFR-03 | Whether to add immutable Offer revision history/supersession rather than mutable optimistic versions. | Product owner / W1 & DB2-L |
+| OFR-03 | Append-only immutable supplier OfferRevision snapshots with explicit linear supersession; counter-offers remain separate negotiation proposals. | DEC-TIA-OFR-003 resolves pure domain semantics under DEC-AUTH-004; persistence/API/write activation remains gated by W1/#521, DB2-L/#1358 and TIA Production/#455. |
 | OFR-04 | Controlled Incoterm, place, quality taxonomy and UOM conversion authority. | D05 legal meaning; WP1 taxonomy owner; D06 where financial conventions apply |
 | ANL-01 | Source lineage for every FX and cost input: source, quote/effective time, currency pair/direction, units, jurisdiction, method and evidence ID. | D06 Finance; D03 provenance |
 | ANL-02 | Approved base currency, FX source hierarchy, rate type/time basis, rounding and precision conventions. | D06 Finance; do not infer |

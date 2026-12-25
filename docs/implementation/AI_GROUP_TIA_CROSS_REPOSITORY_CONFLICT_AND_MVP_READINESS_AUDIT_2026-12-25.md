@@ -146,6 +146,8 @@ Group TaskRecord, service/task catalogue and HandoffRecord exist. They are not e
 | External communication | Not operative for supplier/buyer exchange | AD-058-aligned shared gateway, exact authorization, outbox/inbox, sender/attachment evidence, idempotency and operational acceptance |
 
 ### Offer lifecycle source finding
+> **Decision update (25 December 2026):** OFR-03 is now resolved for pure domain semantics by `DEC-TIA-OFR-003_IMMUTABLE_SUPPLIER_OFFER_REVISION_SEMANTICS_2026-12-25.md`. PR #2156 adds an immutable OfferRevision/OfferRevisionChain domain and deterministic tests only. Important version distinction: Offer.version is the optimistic record version and may change for workflow/status updates; OfferRevision.revision_number is the independent supplier quote revision sequence. Existing OfferFactEvidenceLink.offer_version references the record version, not the supplier revision; a future persistent evidence contract must bind an immutable revision_id separately. The current Offer row still updates in place; no persistent revision ledger, same-UoW projection update, API, expiry enforcement or production behavior is included. Those remain W1/#521, DB2-L/#1358 and TIA Production/#455 gated.
+
 
 Current `Offer` has a version field and `valid_until`, and the repository exposes optimistic `save`; the PostgreSQL adapter updates the existing offer row/record payload. It does not provide an immutable per-revision history or a counter-offer/negotiation aggregate. RFQ drafts similarly cover draft/approval states, not dispatch/response. This is a concrete next TIA-domain package, but persistence/runtime activation must respect W1/DB2-L/TIA production gates.
 

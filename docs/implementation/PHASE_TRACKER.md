@@ -2,7 +2,7 @@
 
 > **Current snapshot: 25 December 2026.** This override is the current status summary. The historical entries below are retained for evidence/lineage; older checkpoint dates and SHAs do not override this snapshot or live GitHub state.
 
-- Current feature-code baseline: PR #2154 at `26d2e77b0464c9ca84067028122cb51cbe6d4064`; cross-repository audit and documentation reconciliation are in progress.
+- Current feature-code baseline: PR #2154 at `26d2e77b0464c9ca84067028122cb51cbe6d4064`; PR #2155 merged the cross-repository audit/reconciliation; PR #2156 is implementing the pure immutable OfferRevision domain under DEC-TIA-OFR-003.
 - W0: ACTIVE / NOT CLOSED.
 - W1 / Issue #521: OPEN / BLOCKING W2. W2 remains BLOCKED / NOT ACCEPTED; ExecutionRun/ExecutionResult/ExecutionArtifact runtime is not accepted.
 - W3–W7: NOT ACCEPTED. TIA production integration remains sequenced after accepted W7.

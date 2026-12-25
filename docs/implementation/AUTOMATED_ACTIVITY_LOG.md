@@ -62,3 +62,11 @@
 - `46254781e613` docs(tia): record immutable offer revision domain and next step
 
 <!-- activity-event:push:46254781e613a743dcbcaa87a65f4cd71acc6344 -->
+
+## 2026-12-25T20:46:38.339Z — Push to refs/heads/feat/tia-immutable-offer-revisions-v1: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b015053cc65d` fix(tia): enforce deep immutability for offer snapshots
+
+<!-- activity-event:push:b015053cc65d92e537594dcad7773404081d1513 -->

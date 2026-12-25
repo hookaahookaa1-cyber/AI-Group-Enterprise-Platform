@@ -22643,3 +22643,11 @@
 - `eb66da5f6584` feat(tia): add SQLite D03 receipt binding reference adapter
 
 <!-- activity-event:push:eb66da5f6584b4bd4da4e1b6a28284ae8a92b516 -->
+
+## 2026-12-25T11:47:02.753Z — Push to refs/heads/tia/d03-receipt-binding-persistence-provenance: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `03917f64c493` feat(tia): preserve D03 receipt binding refs in analysis provenance
+
+<!-- activity-event:push:03917f64c4938ee340bee49e5712a8e52306f5f4 -->

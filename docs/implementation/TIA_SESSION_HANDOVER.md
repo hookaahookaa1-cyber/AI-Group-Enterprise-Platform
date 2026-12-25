@@ -1,9 +1,9 @@
 # TIA Session Handover — Authoritative Continuation
 
-**Updated:** 2026-12-25, after PR #2154  
+**Updated:** 2026-12-25, after PR #2156  
 **Repository:** hookaahookaa1-cyber/AI-Group-Enterprise-Platform  
-**Current main baseline at handover:** 26d2e77b0464c9ca84067028122cb51cbe6d4064  
-**Latest feature merge:** PR #2154 — feat(tia): add evidence-led buyer seller match assessment  
+**Current main baseline at handover:** 5bced0918bd775c848e28028e068aed2a0d54d71  
+**Latest feature merge:** PR #2156 — feat(tia): add immutable supplier offer revision domain  
 **Architecture authority:** AI Group is the shared enterprise intelligence/orchestration engine; TIA is the trade-domain application. Do not duplicate Group capabilities in TIA.
 
 ## 1. Owner's outcome
@@ -46,6 +46,25 @@ Cross-trade geography must always keep supplier country, goods origin, buyer cou
 - No numeric score, ranking, qualification, verified availability, legal clearance, offer acceptance or deal commitment.
 - TIA workspace now allows buyer_first, seller_first and balanced request direction; backend already supported these values.
 
+### Merged PR #2155 — cross-repository conflict audit
+- Added `AI_GROUP_TIA_CROSS_REPOSITORY_CONFLICT_AND_MVP_READINESS_AUDIT_2026-12-25.md` and reconciled provider scope, current status records, TIA/D07 ownership and AD-037 vs AD-058 communication boundaries.
+- Updated DECISION_REGISTER, Master Execution Plan, Phase Tracker, README, data ownership register and historical TIA baseline labels.
+- Issue #1053 now records the pure-domain implementation status. Superseded draft PRs #1793 and #1825 were closed; their relevant decision/history is retained.
+
+### Merged PR #2156 — immutable supplier OfferRevision domain
+- DEC-TIA-OFR-003 resolves OFR-03 for pure domain semantics under DEC-AUTH-004.
+- Added immutable OfferRevision / OfferRevisionChain with explicit linear supersession, exact scope/identity, source evidence and timezone-aware capture metadata.
+- Supplier revision_number is independent of Offer.version (optimistic record version); existing OfferFactEvidenceLink.offer_version is a record-version reference, not a supplier revision ID.
+- Counter-offers remain separate future NegotiationProposal/NegotiationEvent records. No persistence, API, expiry enforcement, external communication or production write activation was added.
+
+### CI evidence at PR #2156 exact head
+- TIA Operational Acceptance: **355 passed, 14 skipped, 1 warning**.
+- TIA PostgreSQL Persistence Conformance: **797 passed, 1 warning**.
+- Final Enterprise Batch Acceptance: **1,082 passed, 0 failures, 0 errors, 16 skipped**.
+- W1 D05 AST Audit Producer Census, TIA DB2-L AST Census and Project Activity Ledger: success.
+- PR #2156 merged as `5bced0918bd775c848e28028e068aed2a0d54d71`.
+
+These are code/test results, not production acceptance.
 ### Existing TIA commercial workflow
 The TIA workspace already connects:
 - request creation and progressive product-requirement assessment;

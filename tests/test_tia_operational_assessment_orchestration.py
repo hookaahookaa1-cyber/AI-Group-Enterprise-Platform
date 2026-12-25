@@ -290,6 +290,8 @@ class OperationalAssessmentOrchestrationTests(unittest.TestCase):
             scenario_snapshots=(SimpleNamespace(
                 offer_id="OFFER-FRESHNESS-001",
                 offer_valid_until=future,
+                offer_source_reference="quote://source-001",
+                offer_source_evidence_ids=("EVIDENCE-FRESHNESS-001",),
                 cost_components=(),
             ),),
             input_provenance=(
@@ -323,6 +325,8 @@ class OperationalAssessmentOrchestrationTests(unittest.TestCase):
             scenario_snapshots=(SimpleNamespace(
                 offer_id="OFFER-FRESHNESS-001",
                 offer_valid_until=checked_at,
+                offer_source_reference="quote://source-001",
+                offer_source_evidence_ids=("EVIDENCE-FRESHNESS-001",),
                 cost_components=(),
             ),),
             input_provenance=analysis.input_provenance,

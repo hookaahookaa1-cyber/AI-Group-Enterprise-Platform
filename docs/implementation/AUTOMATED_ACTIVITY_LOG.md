@@ -22,3 +22,11 @@
 - `74e58793fee0` ci(tia): include offer lifecycle in operational acceptance
 
 <!-- activity-event:push:74e58793fee0b6ba402958332b1bd877065e160d -->
+
+## 2026-12-25T20:45:47.268Z — Push to refs/heads/feat/tia-immutable-offer-revisions-v1: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `87ebd48e34e0` test(tia): assert latest revision projection
+
+<!-- activity-event:push:87ebd48e34e06d1ed5a1a6604872a47ac0ad25c7 -->

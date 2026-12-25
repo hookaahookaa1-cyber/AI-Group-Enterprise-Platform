@@ -21489,3 +21489,11 @@
 - `724006293bbf` feat(tia): bind immutable evidence mapping refs before calculation
 
 <!-- activity-event:push:724006293bbf4401d4d6e661d2d65b5520d82835 -->
+
+## 2026-12-25T05:36:26.201Z — Push to refs/heads/tia/analysis-input-evidence-binding: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `04a93004faa0` fix(tia): verify immutable mapping refs match source-stated provenance
+
+<!-- activity-event:push:04a93004faa0804f4c19c9bfe07dae20639795df -->

@@ -2773,3 +2773,21 @@ Production Foundation identity/permission setup, authoritative D03/evidence inte
 2. Define and test the production D03 PostgreSQL runtime-role/RLS policy boundary; migrations remain default-deny until exact roles/policies are authorized.
 3. Prepare evidence and explicit Owner decisions for Foundation identity/permissions, D03 source-policy and model-transfer authorizers, evidence storage/key custody/retention, independent restore/failover/witness, EC-08, external provider transfer and deployment/release.
 4. No live source retrieval/transfer, provider invocation, credentials/permission widening, deployment or production release without explicit Owner approval.
+
+
+## 92. D03 PostgreSQL non-owner RLS default-deny proof — PR #2136 (MERGED)
+
+- PR #2136 merged to `main` as `5ac5576b29c041678ff0a10f9d1e0c146157da56` from exact validated head `533f118e01fd87c38bdd067d3ae0e6974d90ebea`.
+- Strengthened `tests/test_d03_postgres_research_repository.py` beyond catalog inspection: the test creates a unique disposable non-owner role, grants only schema USAGE and table SELECT/INSERT, and sets that role against the RLS-enabled D03 research table.
+- With no row policies defined, the non-owner role reads zero rows and its INSERT is rejected by PostgreSQL row-level security. The test rolls back and removes the ephemeral role/grants. It does not create or modify any production role or policy.
+- Exact-head CI passed: PostgreSQL Persistence Conformance `51795706769`; Final Enterprise Batch Acceptance `51795706789`; DB2-L AST Census `51795706900`; Project Activity Ledger push `51795657259`, PR `51795706738`.
+- This confirms the safe default-deny state only. Production D03 runtime roles and Group/Company/Business RLS policies remain undefined and unconfigured. No tenant policy, role, grant, permission or credential was widened.
+- Updated the consolidated receipt-binding matrix and production authority decision packet with this evidence and an explicit Owner decision for production D03 RLS role/policy design.
+- W0 ACTIVE/NOT CLOSED; W1 OPEN/BLOCKING; DB2-L #1358 and TIA Production #455 OPEN/GATED; Group shared engine #521 open; PostgreSQL Agent Runtime `NON_ACTIVATABLE`.
+
+### Next execution
+
+1. Draft a provider-neutral D03 PostgreSQL runtime role/RLS policy design with exact table/action/scope matrix, deny-by-default semantics, revocation and migration/rollback constraints; keep it documentation/test-fixture only.
+2. Add negative/positive disposable-role tests only after the exact scope policy contract is agreed. Do not activate a production role or policy.
+3. Continue production source-policy and model-processing authorization contract work without live retrieval or external byte transfer.
+4. Keep Foundation identity, production source-policy/transfer authorizers, object storage/key custody/retention, independent restore/failover/witness, EC-08 and deployment/release gated.

@@ -25806,3 +25806,14 @@
 - `6bddb38788d2` docs(d03): define provider-neutral PostgreSQL RLS runtime policy design (#2138)
 
 <!-- activity-event:push:6bddb38788d23e68c1fc0a1e219806c1a46a0a82 -->
+
+## 2026-12-25T14:02:59.521Z — PR #2138 closed: docs(d03): define provider-neutral PostgreSQL RLS runtime policy design
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: ae79971067c72f0704e288ae36e1b8a0b3a27f4b
+- Base: main
+- Merged: true
+- Merge commit: 6bddb38788d23e68c1fc0a1e219806c1a46a0a82
+
+<!-- activity-event:pull_request:closed:6048750646:ae79971067c72f0704e288ae36e1b8a0b3a27f4b -->

@@ -27202,3 +27202,14 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:docs/tia-operative-trade-lifecycle-matrix-2026-12-25:c21cf616c17d048488c975879a43a72e31e71d38 -->
+
+## 2026-12-25T20:05:42.822Z — PR #2153 opened: docs(tia): map operative trade lifecycle and Group capability gaps
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 91b9eb92f6a480cc00fbe326ddf46c26c7dd842e
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6053125889:91b9eb92f6a480cc00fbe326ddf46c26c7dd842e -->

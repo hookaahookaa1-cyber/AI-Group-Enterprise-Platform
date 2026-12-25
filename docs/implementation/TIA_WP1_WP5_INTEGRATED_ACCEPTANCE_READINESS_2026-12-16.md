@@ -1,7 +1,10 @@
 # TIA WP-1–WP-5 Integrated Acceptance Readiness
 
+> **Current-state correction (2026-12-25):** The “not yet evidenced as implemented” findings below describe the 16 December baseline. Subsequent bounded pure-domain work added ProductServiceIdentity/alias/classification/specification records (WP-1), CounterpartyCapabilityAssertion and TIAIntakeSignal/lifecycle (WP-2/WP-3), commercial-context records (WP-4), provenance value objects (WP-5), and the buyer/seller potential-fit matcher (PR #2154). These are immutable, non-persistent/reference domains. They do not establish persistent package acceptance, authenticated APIs, D07 association runtime, production permissions, external retrieval/communications or W0/W1/W7/DB2-L/TIA Production acceptance. Use the 25 December Cross-Repository Conflict & MVP Readiness Audit and Operative Trade Lifecycle Matrix for current status.
+
+
 **Date:** 2026-12-16  
-**Status:** TEST-READINESS AUDIT — NOT RUNTIME APPROVAL OR GATE ACCEPTANCE  
+**Status:** HISTORICAL TEST-READINESS BASELINE (2026-12-16) — PARTIALLY SUPERSEDED BY LATER PURE-DOMAIN MERGES; NOT RUNTIME APPROVAL OR GATE ACCEPTANCE  
 **Reviewed baseline:** `main` at `2c380e074f0856d72c15ad5c9b74daa9f1f95e17`  
 **Related work:** Issue #1053; WP-1–WP-5 source-to-contract reconciliations; consolidated Owner & Department Decision Packet dated 2026-12-16.
 

@@ -21679,3 +21679,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:51733729035:1:failure -->
+
+## 2026-12-25T05:43:04.271Z — Push to refs/heads/tia/analysis-input-evidence-binding: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `146ca6f0d851` test(tia): configure SQLite evidence mapping repositories in API fixture
+
+<!-- activity-event:push:146ca6f0d85187161c868118ce317e013640c64b -->

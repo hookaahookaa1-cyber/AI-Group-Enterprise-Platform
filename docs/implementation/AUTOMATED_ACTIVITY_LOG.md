@@ -1037,3 +1037,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:51852456455:1:success -->
+
+## 2026-12-25T21:46:10.454Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `aa88924b9b7a` feat(tia): preserve match provenance in RFQ preparation (#2160)
+
+<!-- activity-event:push:aa88924b9b7a5535b32e794999901a015ed6a604 -->

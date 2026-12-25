@@ -149,6 +149,15 @@ class ModelProcessingTransferAttestationVerifier:
             return False
         if not isinstance(authorization, ModelProcessingSourceAuthorization):
             return False
+        try:
+            issued_at = datetime.fromisoformat(authorization.issued_at.replace("Z", "+00:00"))
+            expires_at = datetime.fromisoformat(authorization.expires_at.replace("Z", "+00:00"))
+            attested_at = datetime.fromisoformat(attestation.attested_at.replace("Z", "+00:00"))
+            current_time = datetime.fromisoformat(now.replace("Z", "+00:00"))
+        except (AttributeError, TypeError, ValueError):
+            return False
+        if not (issued_at <= attested_at <= expires_at and attested_at <= current_time):
+            return False
         if (
             attestation.authorization_ref != authorization.authorization_ref
             or attestation.authorizer_id != authorization.authorizer_id

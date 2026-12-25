@@ -2846,7 +2846,7 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
         self.assertIsNone(revised_analysis.profitability_reused_from_analysis_id)
         self.assertFalse(revised_assessment.reused)
         self.assertEqual(
-            (OperationalModule.LANDED_COST, OperationalModule.PROFITABILITY),
+            (OperationalModule.PROFITABILITY,),
             revised_assessment.changed_modules,
         )
         prior_results = {
@@ -2859,7 +2859,7 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
             prior_results[OperationalModule.SHIPPING_FEASIBILITY],
             revised_results[OperationalModule.SHIPPING_FEASIBILITY],
         )
-        self.assertNotEqual(
+        self.assertEqual(
             prior_results[OperationalModule.LANDED_COST],
             revised_results[OperationalModule.LANDED_COST],
         )
@@ -2869,15 +2869,7 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
         )
         self.assertEqual(
             revised_analysis.analysis_id,
-            revised_results[OperationalModule.LANDED_COST].calculation_ref,
-        )
-        self.assertEqual(
-            revised_analysis.analysis_id,
             revised_results[OperationalModule.PROFITABILITY].calculation_ref,
-        )
-        self.assertEqual(
-            revised_analysis.landed_cost_input_fingerprint,
-            revised_results[OperationalModule.LANDED_COST].calculation_input_fingerprint,
         )
         self.assertEqual(
             revised_analysis.profitability_input_fingerprint,

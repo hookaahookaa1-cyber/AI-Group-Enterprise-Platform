@@ -24490,3 +24490,11 @@
 - `fc1efe04ded9` fix(tia): keep calculator fingerprint optional for legacy assessment adapters
 
 <!-- activity-event:push:fc1efe04ded9817ab39323b4d9e49b527003153f -->
+
+## 2026-12-25T13:18:02.365Z — Push to refs/heads/tia/receipt-sensitive-invalidation-history: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `28ecceb64795` test(tia): cover optional calculator fingerprint in legacy freshness fixtures
+
+<!-- activity-event:push:28ecceb64795fcd3b7f271b701e26d8cb691fa20 -->

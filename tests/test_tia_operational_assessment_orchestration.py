@@ -176,6 +176,9 @@ class OperationalAssessmentOrchestrationTests(unittest.TestCase):
             results=(SimpleNamespace(
                 status=LandedCostStatus.COMPLETE,
                 total_landed_cost_per_tonne=__import__("decimal").Decimal("1420"),
+                gross_margin_per_tonne=__import__("decimal").Decimal("180"),
+                gross_margin_percent=__import__("decimal").Decimal("11.25"),
+                base_currency="USD",
             ),),
             scenario_snapshots=(SimpleNamespace(
                 selling_price_per_tonne="1600",

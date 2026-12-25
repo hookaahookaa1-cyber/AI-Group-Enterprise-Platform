@@ -187,3 +187,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:6053615690:b25bcf1995f2da245be4dc916a291615a736f3a5 -->
+
+## 2026-12-25T20:48:56.553Z — Push to refs/heads/feat/tia-immutable-offer-revisions-v1: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b25bcf1995f2` test(tia): require timezone-aware revision capture time
+
+<!-- activity-event:push:b25bcf1995f2da245be4dc916a291615a736f3a5 -->

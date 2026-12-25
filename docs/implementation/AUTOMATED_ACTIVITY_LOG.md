@@ -21649,3 +21649,11 @@
 - `7310fc677342` test(tia): cover evidence mapping API client calls
 
 <!-- activity-event:push:7310fc6773421e48781108294fc4f3f0ab953418 -->
+
+## 2026-12-25T05:41:31.775Z — Push to refs/heads/tia/analysis-input-evidence-binding: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `e7102d928d14` fix(tia): translate evidence mapping conflicts and missing evidence
+
+<!-- activity-event:push:e7102d928d1445eecb8fefc73b744cfb342669e2 -->

@@ -20904,3 +20904,11 @@
 - Merge commit: ff644a251de0afa683b072679f4f1e248f678406
 
 <!-- activity-event:pull_request:synchronize:6042046534:2269e4d7a01315c8ea02fb773b5cb926ce37ecd1 -->
+
+## 2026-12-25T05:24:19.921Z — Push to refs/heads/tia/persisted-offer-evidence-provenance: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `68bf0e62a5d4` test(tia): import provenance validation error from its module
+
+<!-- activity-event:push:68bf0e62a5d45338d43ffd0592754bede469d5d9 -->

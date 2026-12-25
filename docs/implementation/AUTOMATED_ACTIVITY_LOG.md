@@ -24280,3 +24280,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:51790115912:1:success -->
+
+## 2026-12-25T13:11:24.167Z — Push to refs/heads/tia/receipt-sensitive-invalidation-history: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b6280953dddd` test(tia): bind synthetic transfer authorization to exact source record version
+
+<!-- activity-event:push:b6280953ddddb2bc45b8ab58ee10d4e8f84789a5 -->

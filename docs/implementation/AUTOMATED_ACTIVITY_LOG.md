@@ -20885,3 +20885,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:51731443176:1:failure -->
+
+## 2026-12-25T05:24:13.067Z — Push to refs/heads/tia/persisted-offer-evidence-provenance: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `2269e4d7a013` test(tia): reject mismatched offer fact evidence snapshots
+
+<!-- activity-event:push:2269e4d7a01315c8ea02fb773b5cb926ce37ecd1 -->

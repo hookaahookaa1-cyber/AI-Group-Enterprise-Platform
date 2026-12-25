@@ -61,3 +61,8 @@ Documentation-only PR #2128: Project Activity Ledger PR run `51794341475` initia
 - PostgreSQL Agent Runtime: `NON_ACTIVATABLE`.
 
 This matrix indexes consumer-side contract/conformance evidence only. It does not close production gates or transfer D03 system-of-record ownership to TIA.
+
+
+## Production authority gap companion
+
+See `TIA_D03_PRODUCTION_AUTHORITY_GAP_AND_OWNER_DECISION_PACKET_2026-12-25.md` for the verified protocol-only status of the D03 source-policy/model-processing authorizers and the exact Owner decisions/evidence required before production activation. The acceptance matrix remains consumer-side conformance evidence, not production authorization.

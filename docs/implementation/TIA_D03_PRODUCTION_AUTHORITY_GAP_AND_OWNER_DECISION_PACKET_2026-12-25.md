@@ -1,0 +1,59 @@
+# TIA ↔ D03 Production Authority Gap and Owner Decision Packet — 2026-12-25
+
+## Executive status
+
+The consumer-side TIA↔D03 receipt-binding contract is implemented and covered by synthetic PostgreSQL acceptance. The concrete D03 application-service/read-back path, typed receipt, immutable TIA binding, calculator/report provenance, TOCTOU rejection, audit rollback, report scope rejection, project-link renewal and exact-receipt retry have passed the CI evidence indexed in `TIA_D03_RECEIPT_BINDING_ACCEPTANCE_MATRIX_2026-12-25.md`.
+
+This does **not** establish production authorization. Repository inspection confirms:
+
+- `src/group_operating_systems/research/retrieval_policy.py` defines the `SourcePolicyVerifier` protocol. The implementation contract requires a verifier to inspect exact terms, license, access policy and robots policy for the exact source locator, source ID/version, scope, permitted use, retrieval mode, purpose and current time.
+- `src/group_operating_systems/research/model_processing_policy.py` defines the `ModelProcessingSourceAuthorizer` protocol. Its contract requires caller authentication, current source/project/scope revalidation, independently VERIFIED evidence bound to that source/version, a fresh `SourcePolicyVerificationReceipt` for `model_processing`, and an explicit provider-transfer ALLOW/DENY for the exact destination class.
+- The source-policy contract documentation explicitly states that the repository has the protocol and synthetic test doubles but no concrete production `SourcePolicyVerifier`. The composed PostgreSQL journey also uses test-only D03 permission, policy and transfer authorizers. No production implementation of `ModelProcessingSourceAuthorizer` was found in the repository search.
+- Foundation production identity/session/permission wiring, production object storage/key custody/retention, independent recovery/witness and production deployment remain separate open gates.
+
+The typed protocols fail closed when required trusted ports are missing. Do not replace these dependencies with URL presence, role IDs, synthetic receipts, caller-supplied refs or test-only allow decisions.
+
+## Owner decisions required
+
+| Decision | Owner must explicitly determine/provide | Technical evidence required before activation | Current state |
+|---|---|---|---|
+| 1. Foundation identity and exact scope | Which production identity/session authority supplies authenticated principal, employee, role and exact Group/Company/Business scope; approved least-privilege permission set and session/CSRF controls | Concrete trusted-context provider; positive and cross-Business negative tests against production Foundation stores; revocation/expiry and audit read-back | NOT AUTHORIZED / NOT WIRED |
+| 2. D03 source-policy verifier | Which source classes are in scope; exact permitted purposes and retrieval modes; authoritative terms/license/access/robots evidence and qualified review where required; freshness and expiry policy; authorized approver | Concrete `SourcePolicyVerifier` resolving each exact evidence reference and returning source/version/scope/purpose-bound typed receipts; negative tests for missing, stale, ambiguous, revoked and mismatched policy | PROTOCOL + SYNTHETIC TESTS ONLY |
+| 3. D03 model-processing transfer authorizer | Whether any model/provider destination is allowed; exact destination class/provider, purpose, evidence set, data classification, transfer conditions and expiry | Concrete `ModelProcessingSourceAuthorizer` authenticating caller and revalidating source/project/evidence at point of use; typed DENY by default; exact source/version/scope/destination binding; no implicit provider permission | PROTOCOL + SYNTHETIC TESTS ONLY |
+| 4. Evidence storage and key custody | Production storage provider/region, encryption and KMS/key owner, access controls, retention, deletion, legal hold and audit requirements | Concrete durable object store; byte integrity/read-back; key rotation/revocation; retention/deletion tests; cross-process and multi-host reads; no secrets or bytes in TIA audit metadata | NOT PROVEN |
+| 5. Durability, recovery and independent witness | Owner-approved RPO/RTO targets, backup frequency/retention, restore/failover design, failure-domain independence and witness ownership | Real provider backup/restore/failover drill; monotonic independent witness; recovery evidence and exact RPO/RTO measurement; no synthetic test substituted for provider proof | NOT PROVEN |
+| 6. External model/provider and spend | Provider/account, model, purpose, payload classes, geography, retention/no-training terms, credentials/key custody, spend cap and approval for any live transfer | Explicit transfer authorization, credential custody and rotation, provider contract/settings evidence, spend guardrails, payload-class tests and audit trail | NOT AUTHORIZED |
+| 7. Deployment/cutover/release | Target environment, deployment window, rollback owner, release criteria and explicit acceptance of remaining residual risks | Environment-specific configuration, secrets and permissions, migration/recovery rehearsal, operational runbook and Owner-approved release evidence | NOT AUTHORIZED |
+
+No tariff, legal interpretation, source permission, provider policy, spend amount, retention period, RPO/RTO value, region or credential is inferred by this packet.
+
+## Dependency order
+
+1. **Identity and scope first:** without concrete Foundation identity and exact Business authorization, the D03 trusted context cannot be activated.
+2. **Source-policy and transfer decisions next:** source read/retrieval and model-processing transfer are separate permissions. Approval to read does not imply approval to transfer bytes to a model/provider.
+3. **Storage and durability before production evidence:** local filesystem/in-memory test stores do not prove production object storage, key custody, multi-host durability or independent recovery.
+4. **Provider activation only after explicit transfer approval:** no provider account, credentials, live external bytes or paid model call is used before Owner authorization.
+5. **Deployment last:** no production deployment/cutover/release while W0/W1/DB2-L/TIA Production/Group shared-engine gates remain open.
+
+## What can continue without production authorization
+
+The following bounded work remains safe to execute against local/synthetic fixtures:
+
+- Provider-neutral adapter interfaces and contract validation.
+- Negative tests proving missing/ambiguous/revoked/stale authorization fails closed.
+- Persistence codecs, immutable history and transaction rollback tests.
+- Operational readiness, calculation fingerprint and report provenance tests.
+- Documentation, traceability matrices, migration rehearsal on disposable databases and runbook preparation.
+
+No live external retrieval, byte transfer, model/provider invocation, credential/permission change, deployment or production activation is included.
+
+## Current project gate state
+
+- W0: ACTIVE / NOT CLOSED.
+- W1: OPEN / BLOCKING.
+- DB2-L #1358: OPEN / GATED.
+- TIA Production #455: OPEN / GATED.
+- Group shared engine #521: OPEN.
+- PostgreSQL Agent Runtime: `NON_ACTIVATABLE`.
+
+The D03 receipt-binding acceptance matrix records consumer-side implementation/test evidence only. This decision packet makes the production authority gaps explicit; it does not request blanket approval or close any gate.

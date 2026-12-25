@@ -2745,3 +2745,11 @@ Production Foundation identity/permission setup, authoritative D03/evidence inte
 - Matrix maps the trusted D03 read/receipt path, exact scope/version binding, actual D03 service acceptance, atomic audit rollback, report 7C detail, receipt-sensitive calculation invalidation, source/evidence/project TOCTOU, missing/cross-Business report rejection, duplicate identity protection, immutable project-link renewal and exact-receipt retry to implementation heads and CI runs.
 - Explicitly distinguishes test-only synthetic D03 identity/policy/byte-store ports from production dependencies. It lists open Owner decisions for Foundation identity/permissions, production D03 source policy, production evidence storage/key custody/retention, independent durability/recovery, external provider/transfer and deployment/release.
 - No production gate is closed by this matrix. W0 ACTIVE/NOT CLOSED; W1 OPEN/BLOCKING; DB2-L #1358 and TIA Production #455 OPEN/GATED; Group shared engine #521 OPEN; PostgreSQL Agent Runtime `NON_ACTIVATABLE`.
+
+
+## 90. Production authority gap confirmation and Owner decision packet
+
+- Repository inspection reconfirmed that `SourcePolicyVerifier` and `ModelProcessingSourceAuthorizer` are protocols with explicit trusted contracts; the D03 receipt acceptance uses synthetic test doubles, not production implementations.
+- Added `docs/implementation/TIA_D03_PRODUCTION_AUTHORITY_GAP_AND_OWNER_DECISION_PACKET_2026-12-25.md` with the exact Owner decisions and required technical evidence for Foundation identity/scope, D03 source policy, model-processing transfer, evidence storage/key custody, independent durability/recovery, provider/spend and deployment/release.
+- The packet distinguishes permission to read/retrieve from permission to transfer evidence bytes to a model/provider. No live source retrieval, external transfer, model call, paid usage, credential/permission change or deployment is authorized.
+- Safe local/provider-neutral tests and documentation can continue. Production activation remains blocked: W0 ACTIVE/NOT CLOSED; W1 OPEN/BLOCKING; DB2-L #1358 and TIA Production #455 OPEN/GATED; Group shared engine #521 OPEN; PostgreSQL Agent Runtime `NON_ACTIVATABLE`.

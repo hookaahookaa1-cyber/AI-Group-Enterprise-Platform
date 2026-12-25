@@ -215,6 +215,7 @@ def build_postgres_tia_composition(
         rfqs=rfqs,
         reports=reports,
         operational_assessments=operational_assessments,
+        d03_receipt_bindings=repositories["d03_receipt_bindings"],
     )
     tia_application = TIAApplication(
         foundation_application,

@@ -1107,13 +1107,16 @@ class TIAApplication:
             raise ValueError("All analyzed offers must share the exact Business scope")
         actor = self._authorize(context, "tia.analysis.run", scope)
         if self.offer_fact_evidence_links is not None or self.analysis_input_evidence_links is not None:
-            self._require_shared_uow(
+            shared_repositories = [
                 self.commercial_analysis.offers,
                 self.commercial_analysis.analyses,
                 self.evidence,
-                self.offer_fact_evidence_links,
-                self.analysis_input_evidence_links,
-            )
+            ]
+            if self.offer_fact_evidence_links is not None:
+                shared_repositories.append(self.offer_fact_evidence_links)
+            if self.analysis_input_evidence_links is not None:
+                shared_repositories.append(self.analysis_input_evidence_links)
+            self._require_shared_uow(*shared_repositories)
         with self.foundation.repository.transaction():
             record = self.commercial_analysis.analyze(
                 scenarios, analyst_id=actor, analyzed_at=analyzed_at,

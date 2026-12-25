@@ -1268,3 +1268,14 @@
 - `b09a0087dba4` docs(tia): refresh handover after RFQ lineage proposal merge (#2163)
 
 <!-- activity-event:push:b09a0087dba4d26e9309a8920bfbfb64f713c99b -->
+
+## 2026-12-25T22:12:00.613Z — PR #2163 closed: docs(tia): refresh handover after RFQ lineage proposal merge
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 19a124dbf1cbcecd44fab078903b73a07d3d79a2
+- Base: main
+- Merged: true
+- Merge commit: b09a0087dba4d26e9309a8920bfbfb64f713c99b
+
+<!-- activity-event:pull_request:closed:6054518749:19a124dbf1cbcecd44fab078903b73a07d3d79a2 -->

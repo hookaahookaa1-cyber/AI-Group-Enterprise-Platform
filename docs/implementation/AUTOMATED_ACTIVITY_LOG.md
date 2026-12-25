@@ -22822,3 +22822,14 @@
 - `d66e97dc4abb` refactor(tia): defer D03 binding import to avoid package cycles
 
 <!-- activity-event:push:d66e97dc4abb24a536f522c0f4702584baf0e6c7 -->
+
+## 2026-12-25T11:52:01.289Z — PR #2115 synchronize: feat(tia): persist D03 receipt bindings in calculation provenance
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: d66e97dc4abb24a536f522c0f4702584baf0e6c7
+- Base: main
+- Merged: false
+- Merge commit: 153c58c1dc4d0ad4a4e9206c7b43438a0e69e06c
+
+<!-- activity-event:pull_request:synchronize:6047086920:d66e97dc4abb24a536f522c0f4702584baf0e6c7 -->

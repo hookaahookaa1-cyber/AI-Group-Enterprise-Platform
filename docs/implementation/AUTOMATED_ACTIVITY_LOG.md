@@ -21465,3 +21465,11 @@
 - `0e1d1ec84cd0` feat(tia): persist source mapping refs in immutable commercial records
 
 <!-- activity-event:push:0e1d1ec84cd040cab6b853dfcd866bd855fff44c -->
+
+## 2026-12-25T05:35:53.821Z — Push to refs/heads/tia/analysis-input-evidence-binding: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a3365ee16082` feat(tia): snapshot exact evidence mapping references with provenance
+
+<!-- activity-event:push:a3365ee16082b13ba63f3f5e1fed43fd9fc19562 -->

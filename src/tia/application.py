@@ -1095,7 +1095,9 @@ class TIAApplication:
         }
         for provenance in input_provenance:
             if provenance.value_state is not AnalysisInputValueState.SOURCE_STATED:
-                bound.append(replace(provenance, source_mapping_refs=()))
+                bound.append(replace(
+                    provenance, source_mapping_refs=(), d03_receipt_binding_refs=(),
+                ))
                 continue
             if (
                 self.offers is None
@@ -1165,8 +1167,12 @@ class TIAApplication:
                         )
                     validate_analysis_input_evidence_link(matches[0], offer, evidence_item)
                 mapping_refs.append(matches[0].link_id)
+            # D03 binding references are never trusted from the caller. A later
+            # authenticated D03 read-back step may add server-resolved identities.
             bound.append(replace(
-                provenance, source_mapping_refs=tuple(mapping_refs),
+                provenance,
+                source_mapping_refs=tuple(mapping_refs),
+                d03_receipt_binding_refs=(),
             ))
         return tuple(bound)
 

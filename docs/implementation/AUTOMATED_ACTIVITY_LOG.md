@@ -26476,3 +26476,14 @@
 - `cfc1faab3bc8` docs(tia): add D03 transfer expiry to acceptance matrix
 
 <!-- activity-event:push:cfc1faab3bc80ed6cbe3f2ed140baf4c24f6a821 -->
+
+## 2026-12-25T16:44:20.857Z — PR #2144 opened: docs(d03): record transfer authorization point-of-use expiry
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: cfc1faab3bc80ed6cbe3f2ed140baf4c24f6a821
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6050777747:cfc1faab3bc80ed6cbe3f2ed140baf4c24f6a821 -->

@@ -45,6 +45,7 @@ class PostgreSQLResearchRepository(SQLiteResearchRepository):
         initial = {
             "source": "draft", "project": "draft", "evidence": "captured",
             "finding": "draft", "report": "draft", "coverage_assertion": "draft",
+            "model_processing_attestation": "recorded",
         }[record_type]
         if record.status.value != initial:
             raise ValueError("Research record must start in its initial state")
@@ -84,6 +85,8 @@ class PostgreSQLResearchRepository(SQLiteResearchRepository):
         return self._deserialize(record_type, row[0])
 
     def save(self, record_type, record, *, expected_version):
+        if record_type == "model_processing_attestation":
+            raise ResearchRecordConflict("Model-processing transfer attestations are append-only")
         if record_type not in self._MODELS or not isinstance(record, self._MODELS[record_type]):
             raise TypeError("Research record type/model mismatch")
         if isinstance(expected_version, bool) or not isinstance(expected_version, int) or expected_version < 1:

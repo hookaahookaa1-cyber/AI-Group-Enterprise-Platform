@@ -85,6 +85,54 @@ class PostgreSQLResearchRepositoryTests(unittest.TestCase):
             )
             self.assertEqual(cur.fetchone()[0], 0)
 
+    def test_non_owner_runtime_role_is_default_denied_without_scope_policy(self):
+        self.repository.create("source", self.source)
+        self.connection.commit()
+
+        role_name = "d03_runtime_" + uuid4().hex
+        role_created = False
+        try:
+            with self.connection.cursor() as cur:
+                cur.execute(f'CREATE ROLE "{role_name}" NOLOGIN')
+                cur.execute(
+                    f'GRANT USAGE ON SCHEMA "{self.schema}" TO "{role_name}"'
+                )
+                cur.execute(
+                    f'GRANT SELECT, INSERT ON group_research_records TO "{role_name}"'
+                )
+            self.connection.commit()
+            role_created = True
+
+            self.connection.execute(f'SET ROLE "{role_name}"')
+            self.assertEqual(
+                role_name,
+                self.connection.execute("SELECT current_user").fetchone()[0],
+            )
+            # RLS is enabled and there is deliberately no tenant policy.
+            # A non-owner role with ordinary SQL privileges must see no rows.
+            self.assertEqual(
+                (),
+                tuple(self.connection.execute(
+                    "SELECT record_id FROM group_research_records"
+                ).fetchall()),
+            )
+            # INSERT must fail closed rather than relying on caller predicates.
+            with self.assertRaises(psycopg.errors.InsufficientPrivilege):
+                self.connection.execute(
+                    """INSERT INTO group_research_records
+                       (record_type, record_id, group_id, company_id, business_id,
+                        project_id, status, version, record_json)
+                       VALUES ('source', 'RLS-BYPASS-ATTEMPT', 'GRP-D03',
+                               'CO-D03', 'BUS-D03', NULL, 'draft', 1, '{}')"""
+                )
+        finally:
+            self.connection.rollback()
+            if role_created:
+                self.connection.execute("RESET ROLE")
+                self.connection.execute(f'DROP OWNED BY "{role_name}"')
+                self.connection.execute(f'DROP ROLE "{role_name}"')
+                self.connection.commit()
+
     def test_round_trip_and_exact_scope_enumeration(self):
         self.repository.create("source", self.source)
         self.connection.commit()

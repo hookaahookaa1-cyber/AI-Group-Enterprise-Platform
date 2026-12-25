@@ -281,6 +281,7 @@ export type TIAOfferRecord = {
   source_evidence_ids: string[]; created_by: string; created_at: string;
   original_price_text: string; valid_until: string | null; payment_terms: string;
   lead_time_days: number | null; open_questions: string[]; status: string;
+  version: number; updated_at: string;
 };
 export type TIAOfferInput = {
   scope: { group_id: string; company_id?: string | null; business_id: string };
@@ -331,7 +332,7 @@ export type TIAAnalysisInputEvidenceLinkInput = {
 };
 export type TIAEvidenceMappingRecord = {
   link_id: string; offer_id: string; offer_version: number; evidence_id: string;
-  source_locator: string; state: string; linked_by: string;
+  source_locator: string; state: string; linked_by: string; linked_at: string;
   mapping_reviewed_by: string | null; mapping_reviewed_at: string | null;
   fact_key?: string; fact_subkey?: string | null; fact_value_snapshot?: string;
   input_key?: string; input_kind?: string; input_value_snapshot?: string;

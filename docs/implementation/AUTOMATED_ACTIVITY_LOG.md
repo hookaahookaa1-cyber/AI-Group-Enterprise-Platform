@@ -26963,3 +26963,14 @@
 - `7ae816678cde` test(d03): scope attestation assertions to exact read identity
 
 <!-- activity-event:push:7ae816678cde92d90610f96744df74f637a93620 -->
+
+## 2026-12-25T19:14:45.479Z — PR #2149 synchronize: test(d03): compose PostgreSQL provenance with transfer attestation read-back
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 7ae816678cde92d90610f96744df74f637a93620
+- Base: main
+- Merged: false
+- Merge commit: d4b3187fa4d2316f0991bf48029035daa69b9608
+
+<!-- activity-event:pull_request:synchronize:6052492444:7ae816678cde92d90610f96744df74f637a93620 -->

@@ -20994,3 +20994,14 @@
 - Merge commit: 4567ff24da2598299c5f96eb3e06cbc248092115
 
 <!-- activity-event:pull_request:synchronize:6042046534:aa456b1a1dbfdba189a2e7b38a8ae2f46e4d618e -->
+
+## 2026-12-25T05:25:36.578Z — PR #2103 synchronize: feat(tia): persist and authorize offer fact evidence provenance
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 6c1e6b0478fc6b331d50a1b9065b44b697253611
+- Base: main
+- Merged: false
+- Merge commit: 40d2b940f33f9b477ddb1ac66238a20b4e10d31e
+
+<!-- activity-event:pull_request:synchronize:6042046534:6c1e6b0478fc6b331d50a1b9065b44b697253611 -->

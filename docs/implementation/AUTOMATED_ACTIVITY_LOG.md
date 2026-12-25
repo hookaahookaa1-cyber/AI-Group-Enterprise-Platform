@@ -19759,3 +19759,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:tia/versioned-module-local-calculation-engine:bf9c54f05f3e0e3dbaeb76ae599fddfe39cdd023 -->
+
+## 2026-12-25T04:46:48.256Z — Push to refs/heads/tia/versioned-module-local-calculation-engine: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `8f0eff2e862e` feat(tia): separate landed cost and per-tonne profitability calculators
+
+<!-- activity-event:push:8f0eff2e862e98b0250914a81daac8054d7acad2 -->

@@ -2150,3 +2150,24 @@ W0 remains ACTIVE / NOT CLOSED; W1 remains OPEN / BLOCKING; DB2-L #1358, TIA Pro
 4. Persist binding references in AnalysisInputProvenance, include them in fingerprints and immutable codec snapshots, and expose the references in report section 7C.
 5. Compose PostgreSQL acceptance across D03 receipt, binding, analysis calculation, audit and report. Prove rollback and fail-closed missing/duplicate/stale/cross-scope/digest/value mismatch.
 6. Keep D03 authoritative for source/evidence policy and byte custody. Production object storage, encryption/key custody, retention/deletion, independent restore/failover/witness, EC-08, W0/W1, DB2-L, TIA Production and Group shared-engine gates remain open; PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`.
+
+
+## 89. PostgreSQL D03 receipt binding persistence and calculation provenance — PR #2115 (MERGED)
+
+- PR #2115 merged as `3f7f58be23f7766e288d3e516aa9eb8a2617e0d3` from exact validated head `b86eb8c5d2d0d589fe3526efae1061a94ea6d897`.
+- Added append-only `TIAEvidenceD03ReceiptBinding` storage with SQLite reference and PostgreSQL adapters, a new table migration and additive RLS migration v4. Existing security migration v1-v3 remain unchanged.
+- PostgreSQL repository is composed on the exact caller-owned Foundation/TIA connection. It supports exact Business-scoped reads, immutable history and caller-owned transaction semantics.
+- `AnalysisInputProvenance.d03_receipt_binding_refs` is persisted by the commercial-analysis codec, included in non-empty calculation fingerprints, exposed in API read output and report section 7C. Empty D03 refs preserve historical fingerprint bytes; legacy records default to empty.
+- D03 refs require SOURCE_STATED, exact TIA source evidence IDs and reviewed calculation-input mapping refs. Assumption/UNKNOWN states cannot claim bindings. Authenticated analysis strips caller-supplied D03 refs; no trusted binding acquisition/write operation is implemented yet.
+- Exact-head CI passed: Project Activity Ledger push `51781292830`, PR `51781298863`; TIA Operational Acceptance `51781298928`; PostgreSQL Persistence Conformance `51781298871`; Final Enterprise Batch `51781298868`; Web Build `51781298913`; Playwright E2E `51781298866`; DB2-L Census `51781298870`; W1 D05 Census `51781298874`.
+- This is persistence/provenance representation and test acceptance only, not production deployment, production storage durability, live D03 read/transfer, source authenticity or external model authorization. D03 remains canonical for evidence metadata and bytes.
+
+### Next major package — trusted receipt acquisition and composed analysis/report
+
+1. Add a TIA-authenticated application operation that obtains current D03 evidence/source snapshots and typed byte-read receipts from the authorized D03 path; reject caller-created binding objects/IDs.
+2. Require exact TIA evidence ↔ D03 evidence/version ↔ current approved source version ↔ receipt identity, including Business/project/source/document/digest/size/verifier/policy/transfer references.
+3. Persist the binding append-only and Business-scoped with Foundation audit in the same TIA transaction; injected audit failure must roll back the binding.
+4. Resolve persisted binding refs server-side for SOURCE_STATED inputs only after exact OfferFactEvidenceLink and AnalysisInputEvidenceLink/value validation. Revalidate current D03 freshness before attaching refs; preserve historical snapshots without silently reusing stale approvals.
+5. Prove receipt/mapping changes invalidate only the affected calculation and declared dependents; expose exact refs in immutable calculation/report history.
+6. Add one PostgreSQL composed journey with tampered/missing/duplicate/wrong-scope/wrong-version/stale-source/digest/size/value-mismatch and rollback tests.
+7. Do not upgrade SOURCE_STATED to VERIFIED based on byte-read integrity. No source authenticity, legal truth, regulatory approval or external model permission is inferred. Production source verifier, storage/key custody/retention, independent restore/failover/witness, EC-08, W0/W1, DB2-L, TIA Production and Group shared-engine gates remain open; PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`.

@@ -26365,3 +26365,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:d03/transfer-authorization-point-of-use-expiry:f1e65a16827f6d88d2aa493cb8d3693ca5ea1fc0 -->
+
+## 2026-12-25T16:40:18.563Z — Push to refs/heads/d03/transfer-authorization-point-of-use-expiry: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ec9d4c08ed28` fix(d03): enforce source policy receipt expiry in transfer decisions
+
+<!-- activity-event:push:ec9d4c08ed28ba847afb3ed72390ff770f222602 -->

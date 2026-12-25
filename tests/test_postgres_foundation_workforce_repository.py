@@ -2064,7 +2064,11 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
             trial_lot_max_tonnes=Decimal("1000"),
             destination_ports=("Jebel Ali",),
             open_questions=("Confirm final shipment window",),
-            selected_operational_modules=(OperationalModule.SHIPPING_FEASIBILITY,),
+            selected_operational_modules=(
+                OperationalModule.SHIPPING_FEASIBILITY,
+                OperationalModule.LANDED_COST,
+                OperationalModule.PROFITABILITY,
+            ),
             created_by="UNTRUSTED-CALLER",
             created_at=NOW,
         )
@@ -2209,7 +2213,7 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
             payment_terms="Letter of credit at sight",
         ))
         assert_connection_idle("after offer intake")
-        analysis = tia.analyze_offers_as(
+        combined = tia.analyze_offers_and_assess_as(
             context,
             scenarios=(LandedCostScenario(
                 offer=offer,
@@ -2229,6 +2233,23 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
                 excluded_costs=("Inland transport",),
             ),),
             analyzed_at=NOW,
+            operational_inputs=(
+                OperationalInput("origin_port", "Callao", "SRC-ORIGIN", NOW),
+                OperationalInput("destination_port", "Jebel Ali", "SRC-DEST", NOW),
+                OperationalInput("cargo_description", "Milling wheat", "SRC-CARGO", NOW),
+                OperationalInput("cargo_quantity", "750", "SRC-QUANTITY", NOW),
+                OperationalInput("ready_date", "2027-01-15", "SRC-READY-DATE", NOW),
+                OperationalInput("transport_mode", "sea", "SRC-MODE", NOW),
+                OperationalInput("offer_price", "320"),
+                OperationalInput("offer_currency", "USD"),
+                OperationalInput("offer_fx_rate", "1"),
+                OperationalInput("required_cost_components", "freight,insurance"),
+                OperationalInput("selling_price", "1600"),
+                OperationalInput("selling_currency", "USD"),
+                OperationalInput("selling_fx_rate", "1"),
+                OperationalInput("saleable_quantity", "750"),
+            ),
+            assessed_at=NOW,
             input_provenance=(
                 AnalysisInputProvenance(
                     provenance_id="AIP-PG-JOURNEY-FREIGHT",
@@ -2279,6 +2300,7 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
                 ),
             ),
         )
+        analysis = combined.analysis
         self.assertTrue(analysis.results)
         self.assertEqual((offer.offer_id,), analysis.ranked_offer_ids)
         self.assertEqual(EMPLOYEE, analysis.analyst_id)
@@ -2322,20 +2344,7 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
         self.assertEqual(offer.offer_id, risk_review.offer_id)
         assert_connection_idle("after risk review")
 
-        operational_assessment = tia.run_operational_assessment_as(
-            context,
-            request_id=request.request_id,
-            business_id="BUS-001",
-            inputs=(
-                OperationalInput("origin_port", "Callao", "SRC-ORIGIN", NOW),
-                OperationalInput("destination_port", "Jebel Ali", "SRC-DEST", NOW),
-                OperationalInput("cargo_description", "Milling wheat", "SRC-CARGO", NOW),
-                OperationalInput("cargo_quantity", "750", "SRC-QUANTITY", NOW),
-                OperationalInput("ready_date", "2027-01-15", "SRC-READY-DATE", NOW),
-                OperationalInput("transport_mode", "sea", "SRC-MODE", NOW),
-            ),
-            assessed_at=NOW,
-        )
+        operational_assessment = combined.assessment
         self.assertFalse(operational_assessment.reused)
         self.assertEqual(1, operational_assessment.record.version)
         shipping_result = next(
@@ -2343,7 +2352,21 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
             if item.module is OperationalModule.SHIPPING_FEASIBILITY
         )
         self.assertEqual("ready_for_analyst", shipping_result.status.value)
-        assert_connection_idle("after operational assessment")
+        landed_cost_result = next(
+            item for item in operational_assessment.record.results
+            if item.module is OperationalModule.LANDED_COST
+        )
+        profitability_result = next(
+            item for item in operational_assessment.record.results
+            if item.module is OperationalModule.PROFITABILITY
+        )
+        self.assertEqual("ready_for_analyst", landed_cost_result.status.value)
+        self.assertEqual("ready_for_analyst", profitability_result.status.value)
+        self.assertIn(
+            ("landed_cost_analysis_ref", analysis.analysis_id),
+            tuple((item.key, item.value) for item in operational_assessment.record.inputs),
+        )
+        assert_connection_idle("after atomic commercial/operational assessment")
 
         report = tia.generate_report_as(
             context, request_id=request.request_id,
@@ -2362,6 +2385,13 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
         )
         self.assertIn("shipping_feasibility: ready_for_analyst", operational_section.body)
         self.assertIn("SRC-QUANTITY", operational_section.body)
+        calculation_section = next(
+            section for section in report.sections
+            if section.heading == "7C. Persisted Landed Cost & Profitability Outputs"
+        )
+        self.assertIn(analysis.analysis_id, calculation_section.body)
+        self.assertIn("440 USD/tonne", calculation_section.body)
+        self.assertIn("1160 USD/tonne", calculation_section.body)
         assert_connection_idle("after report read-back")
 
         actions = {

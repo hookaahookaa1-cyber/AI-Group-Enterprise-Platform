@@ -26,7 +26,7 @@ from tia.discovery.models import DiscoveryCandidateStatus
 from tia.discovery.ports import DiscoveryAdapter
 from tia.evidence.models import EvidenceItem
 from tia.evidence.repository import TIAEvidenceRepository
-from tia.requests.models import TradeRequest, TradeRequestStatus
+from tia.requests.models import OperationalModule, TradeRequest, TradeRequestStatus
 from tia.requests.lifecycle import TradeRequestLifecycle
 from tia.requests.repository import (
     TradeRequestRepository, TradeRequestAlreadyExists, TradeRequestNotFound,
@@ -82,6 +82,13 @@ class TradeRequestCreationOutcome:
     request_id: str
     idempotent_replay: bool
     request: TradeRequest | None = None
+
+@dataclass(frozen=True, slots=True)
+class CommercialOperationalAssessmentOutcome:
+    """Atomic commercial calculation plus its linked operational assessment."""
+
+    analysis: CommercialAnalysisRecord
+    assessment: OperationalAssessmentRun
 
 
 def _validate_tia_request_idempotency_key(value: str) -> str:
@@ -924,6 +931,86 @@ class TIAApplication:
             )
             self._audit(actor, "tia.analysis.run", "commercial_analysis", record.analysis_id, scope.business_id)
         return record
+
+    def analyze_offers_and_assess_as(
+        self, context: TrustedRequestContext, *,
+        scenarios: tuple[LandedCostScenario, ...],
+        analyzed_at: str,
+        operational_inputs: tuple[OperationalInput, ...],
+        assessed_at: str,
+        input_provenance: tuple = (),
+    ) -> CommercialOperationalAssessmentOutcome:
+        """Run the existing landed-cost/margin calculator and bind its exact result
+        to operational readiness in one Foundation/TIA transaction.
+
+        This is deliberately limited to the existing deterministic calculator.
+        It does not synthesize missing costs, rates, units, or regulatory outputs.
+        """
+        if self.commercial_analysis is None or self.operational_assessment is None:
+            raise RuntimeError("Commercial analysis and operational assessment services are required")
+        if not scenarios:
+            raise ValueError("At least one offer scenario is required")
+        if any(item.offer.scope != scenarios[0].offer.scope
+               or item.offer.request_id != scenarios[0].offer.request_id
+               for item in scenarios):
+            raise ValueError("All analyzed offers must share one exact request and Business scope")
+        if any(not isinstance(item, OperationalInput) for item in operational_inputs):
+            raise TypeError("operational_inputs must contain OperationalInput records")
+        if len({item.key for item in operational_inputs}) != len(operational_inputs):
+            raise ValueError("Operational input keys must be unique")
+        request_id = scenarios[0].offer.request_id
+        scope = scenarios[0].offer.scope
+        # Complete standalone Foundation authorization before opening the
+        # shared business transaction. The request read itself then participates
+        # in the same UoW as the commercial and operational writes.
+        actor = self._authorize(context, "tia.analysis.run", scope)
+        self._require_shared_uow(
+            self.trade_requests,
+            self.commercial_analysis.offers,
+            self.commercial_analysis.analyses,
+            self.operational_assessment.assessments,
+        )
+        by_key = {item.key: item for item in operational_inputs}
+        existing_reference = by_key.get("landed_cost_analysis_ref")
+        with self.foundation.repository.transaction():
+            request = self.trade_requests.get_for_business(
+                request_id, business_id=scope.business_id,
+            )
+            if request.scope != scope:
+                raise ValueError("Commercial scenarios must match the exact stored request scope")
+            if OperationalModule.LANDED_COST not in request.selected_operational_modules:
+                raise ValueError("Atomic commercial calculation requires LANDED_COST to be selected on the request")
+            analysis = self.commercial_analysis.analyze(
+                scenarios, analyst_id=actor, analyzed_at=analyzed_at,
+                input_provenance=input_provenance,
+            )
+            if existing_reference is not None and existing_reference.value != analysis.analysis_id:
+                raise ValueError("Supplied landed_cost_analysis_ref conflicts with the new persisted analysis")
+            bound_inputs = tuple(
+                item for item in operational_inputs
+                if item.key != "landed_cost_analysis_ref"
+            ) + (
+                OperationalInput(
+                    "landed_cost_analysis_ref", analysis.analysis_id,
+                    source_reference=f"tia-commercial-analysis:{analysis.analysis_id}",
+                    observed_at=analyzed_at,
+                ),
+            )
+            assessment = self.operational_assessment.assess(
+                request_id=request_id, business_id=scope.business_id,
+                inputs=bound_inputs, assessed_at=assessed_at,
+            )
+            self._audit(
+                actor, "tia.analysis.run", "commercial_analysis",
+                analysis.analysis_id, scope.business_id,
+            )
+            self._audit(
+                actor,
+                "tia.operational_analysis.reuse" if assessment.reused else "tia.operational_analysis.run",
+                "operational_assessment", assessment.record.assessment_id,
+                scope.business_id,
+            )
+        return CommercialOperationalAssessmentOutcome(analysis, assessment)
 
     def read_analysis_as(
         self, context: TrustedRequestContext, *,

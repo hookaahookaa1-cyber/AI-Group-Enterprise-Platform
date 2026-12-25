@@ -21569,3 +21569,11 @@
 - `f1ce71bb987d` fix(tia): normalize composite mapping conflict handling
 
 <!-- activity-event:push:f1ce71bb987d95b82b592e1d071c24996f2bfd26 -->
+
+## 2026-12-25T05:37:57.252Z — Push to refs/heads/tia/analysis-input-evidence-binding: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `c8ccddeb9c8c` fix(tia): enforce unique calculation input evidence mapping
+
+<!-- activity-event:push:c8ccddeb9c8c6e96e48c84b121623271333aaf1d -->

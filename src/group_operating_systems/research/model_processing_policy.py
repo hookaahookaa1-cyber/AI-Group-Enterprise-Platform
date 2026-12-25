@@ -25,7 +25,7 @@ class ProviderTransferDisposition(StrEnum):
 
 @dataclass(frozen=True, slots=True)
 class ModelProcessingSourceAuthorization:
-    """Trusted, exact-source decision for one model-processing destination."""
+    """Trusted decision bound to one exact source, project and evidence snapshot."""
 
     authorization_ref: str
     authorizer_id: str
@@ -189,10 +189,11 @@ class ModelProcessingSourceAuthorizer(Protocol):
 
     Implementations must authenticate the caller, read the exact current source
     version and project/scope, verify independently VERIFIED evidence belongs
-    to that source/version, obtain a fresh SourcePolicyVerificationReceipt for
-    model_processing, and explicitly decide provider transfer. Missing or
-    ambiguous transfer policy MUST produce DENY. Reference presence alone is
-    never evidence verification.
+    to that source/version/project, and return the exact ordered evidence IDs,
+    versions and SHA-256 digests covered by the decision. It must obtain a fresh
+    SourcePolicyVerificationReceipt for model_processing and explicitly decide
+    provider transfer. Missing or ambiguous transfer policy MUST produce DENY.
+    Reference presence alone is never evidence verification.
     """
 
     def authorize_model_processing_source(

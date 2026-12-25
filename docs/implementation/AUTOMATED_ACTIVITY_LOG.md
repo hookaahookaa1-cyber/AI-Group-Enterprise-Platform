@@ -20347,3 +20347,11 @@
 - Merge commit: dfde04c7266f1826ccd36f5dca99fea75c6d6f2f
 
 <!-- activity-event:pull_request:closed:6041799290:32acdf691a7803e2f62c8e928aef4c82a51acd95 -->
+
+## 2026-12-25T05:04:46.263Z — Push to refs/heads/tia/calculation-freshness-validity: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `01af05a6ccb2` feat(tia): preserve offer validity in calculation snapshots
+
+<!-- activity-event:push:01af05a6ccb23d01e9615ef4ceae14fc81ceb3a6 -->

@@ -1,3 +1,13 @@
+## 2026-12-26 — PR #2169 merged: classification enforcement reconciliation
+
+- PR #2169 merged to `main`: `57eeb9f362966cc3f01112355a86e423af613fdd`; exact-head Enterprise Batch Acceptance and Project Activity Ledger succeeded.
+- Updated `docs/implementation/TIA_D03_PRODUCTION_AUTHORITY_GAP_INVENTORY_2026-12-26.md` to reflect Owner-approved classification policy `DEC-TIA-MVP-OPERATING-001` and WP-2/WP-3 application `DEC-TIA-WP2-WP3-CLASSIFICATION-001`.
+- Current TIA code includes field-level `TaskPayloadProvenanceManifest`, complete payload-leaf coverage, payload digest binding, most-restrictive classification resolver and model-runtime classification floor. PRs #2166/#2167 bind the exact same D03 resolver composition to the routed runtime and authenticated Intake host.
+- Remaining trust gap: `IntakeTaskPayloadFieldMapping.classification` is passed through by the planner; it is not independently derived there from source rights/D03 policy evidence. `PostgreSQLIntakePayloadMappingRepository.save_for_request` accepts mappings/classification without a `TrustedRequestContext` or permission check. A later scope-authorized read and immutable stored row do not authenticate the writer or prove classification correctness.
+- D03 `SourcePolicyVerifier` and `ModelProcessingSourceAuthorizer` still lack concrete production implementations. D03 transfer authorizer does not itself receive effective whole-payload class; end-to-end guarantee relies on exact task manifest/resolver, trusted mapping producer and runtime route floor. Composition identity is closed; policy authority is not.
+- No source-code change was made in PR #2169; documentation only. No live Gemini invocation, external data transfer, credentials, paid usage, deployment or production activation.
+- W0 ACTIVE/NOT CLOSED; W1/#521 OPEN/BLOCKING W2; DB2-L/#1358 and TIA Production/#455 OPEN/GATED; #417 remains OPEN.
+
 ## 2026-12-26 — PR #2168 merged: D03 production authority gap inventory
 
 - PR #2168 documentation-only inventory merged to `main`: `07adec149d4e7e0c334893dc1ca3210892d23e4d`.

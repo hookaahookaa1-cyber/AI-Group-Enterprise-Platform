@@ -21593,3 +21593,11 @@
 - `2b9144ae51af` test(tia): preserve legacy provenance decoding without mapping refs
 
 <!-- activity-event:push:2b9144ae51af2e9ae3a2bb4fb8df6cba71c7707f -->
+
+## 2026-12-25T05:38:44.525Z — Push to refs/heads/tia/analysis-input-evidence-binding: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `59fca4b24de5` feat(tia): project immutable input evidence mapping refs into reports
+
+<!-- activity-event:push:59fca4b24de5a5c4ca8743928b8b59dd3a29a767 -->

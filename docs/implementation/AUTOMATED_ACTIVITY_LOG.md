@@ -24944,3 +24944,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:51793248283:1:success -->
+
+## 2026-12-25T13:36:51.740Z — Push to refs/heads/tia/d03-binding-scope-adversarial-acceptance: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `962d3104d37a` test(tia): keep duplicate binding rejection inside caller-owned transaction
+
+<!-- activity-event:push:962d3104d37acef521ceb99fb4ce1cbad886a3c4 -->

@@ -1,16 +1,53 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 4.15 — TIA backend/runtime, RLS and invocation commit-recovery checkpoint (2026-12-21)
-**Baseline date:** 2026-12-08  
+**Version:** 4.16 — Cross-repository conflict reconciliation and operative TIA trade lifecycle checkpoint (2026-12-25)
+**Baseline date:** 2026-12-25  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD at checkpoint:** `b1d4e75bb046dbf8542a8705d33cf8f93f711054` (2026-12-21; PR #1874 merged; see latest checkpoint for live verification)
-**Latest application-code/test baseline:** `b1d4e75bb046dbf8542a8705d33cf8f93f711054` (PR #1874 PostgreSQL model-invocation COMMIT-ack-loss characterization; no production runtime activation)
+**Current main HEAD at audit start:** `a4fef2382e372007a2491a7fcc714189bc783792` (2026-12-25; refresh live main before acting)
+**Latest application-code/test baseline:** `26d2e77b0464c9ca84067028122cb51cbe6d4064` (PR #2154 evidence-led buyer/seller match; no production runtime activation)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
 **TIA production controls:** [#455](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/455)
 
 > This is the repository's consolidated execution reference. It reconciles the approved source specifications, Owner decisions, current implementation evidence, open blockers and dependency order. It does not replace the source specifications or decision register, and it does not authorize spending, provider activation, production deployment, external outreach or launch.
+
+---
+
+## Current authoritative status — 25 December 2026
+
+This section supersedes older checkpoint summaries below where their dates/baselines differ. Historical evidence remains preserved; always refresh live GitHub state before acting.
+
+### Latest TIA delivery
+- PR #2153 merged: `docs/implementation/AI_GROUP_TIA_OPERATIVE_TRADE_LIFECYCLE_GAP_MATRIX_2026-12-25.md` — current Group/TIA capability ownership and gap matrix.
+- PR #2154 merged as `26d2e77b0464c9ca84067028122cb51cbe6d4064`: pure, immutable, non-persistent, non-binding buyer/seller potential-fit assessment and buyer-first/seller-first/balanced request direction.
+- Exact-head PR #2154 CI: TIA Operational Acceptance 320 passed / 1 warning; Final Enterprise Batch 1,082 passed / 0 failures / 0 errors / 16 skipped; Owner Dashboard Web Build and Playwright E2E, W1 D05 AST Census, TIA DB2-L AST Census and Project Activity Ledger succeeded. These are code/test results, not production acceptance.
+- Existing ProductServiceIdentity, CounterpartyCapabilityAssertion, TIAIntakeSignal and commercial-context types are pure non-persistent domains. Their persistence, API, integrated acceptance and production use remain separate work.
+
+### Current gates
+- W0 ACTIVE / NOT CLOSED.
+- W1 / #521 OPEN / BLOCKING W2; W2 remains BLOCKED / NOT ACCEPTED.
+- W3–W7 remain unaccepted; TIA production integration remains after accepted W7.
+- DB2-L / #1358 OPEN / GATED; full PostgreSQL Agent Runtime NON_ACTIVATABLE.
+- TIA Production / #455 OPEN / GATED; parent program #510 OPEN; TIA model-provider adapter execution #417 OPEN; DB3 resilience design #1529 OPEN.
+- DEC-AUTH-002/003 and DEC-PROGRAM-001 allow bounded non-production development and testing in parallel. They do not waive W0/W1/W2/W7, DB2-L, TIA Production or Owner-reserved controls.
+
+### Provider decision reconciliation
+- Cloud Run is the approved initial runtime target under ADR-003; deployment/resources/credentials remain unauthorized.
+- Supabase PostgreSQL is the first TIA MVP database target under Owner-confirmed PR #1481; no live migration/schema/deployment/production cutover is authorized.
+- Gemini Free is authorized only for the bounded PUBLIC-only TIA MVP lane under DEC-TIA-WPA-002, subject to operational prerequisites. No confidential data, paid fallback or billing is authorized.
+- Search/browser providers remain unselected; Supabase Storage is only a candidate; Neon secondary is design-only under #1529, not an approved production provider.
+- DEC-BASE-007 has been reconciled to these scoped decisions; remaining provider/production choices stay open.
+
+### Commercial and cross-system boundaries
+- Issue #1053 remains the umbrella for WP-1–WP-5. Its original “not implemented” findings are stale for pure domain models; persistent/API/integration gaps remain.
+- DEC-TIA-D07-LINKAGE-001 selects a conceptual explicit many-to-many `CONTRIBUTES_EVIDENCE_TO` association. No D07 link runtime or cross-scope access is implemented/authorized.
+- AD-037 is internal collaboration. External supplier/customer interaction must use the separately governed AD-058 boundary; Telegram is not a supplier messaging gateway.
+- TIA RFQ drafts/approval and manual offer intake exist. External dispatch/inbound mail, immutable offer revision history and negotiation lifecycle remain incomplete.
+- TIA remains Trade Facilitator & Commercial Intelligence, not Principal Trading. D05 owns legal rights/contracts; D06 owns financial actuals/remuneration interpretation; D07 owns canonical Group opportunity identity/lifecycle.
+
+### Current continuation
+Use `docs/implementation/AI_GROUP_TIA_CROSS_REPOSITORY_CONFLICT_AND_MVP_READINESS_AUDIT_2026-12-25.md`, `docs/implementation/TIA_SESSION_HANDOVER.md` and the operative lifecycle matrix as the current TIA continuation set. Reconcile stale status records before extending persistence/runtime. Continue safe non-production OfferRevision/negotiation design and tests in parallel with W1/DB2-L closure; do not enable production writes, live retrieval, external messaging or deployment before their gates.
 
 ---
 

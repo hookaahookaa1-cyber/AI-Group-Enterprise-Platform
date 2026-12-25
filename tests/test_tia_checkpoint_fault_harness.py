@@ -146,5 +146,96 @@ class TIAWitnessCheckpointFaultHarnessTests(unittest.TestCase):
         with self.assertRaises(TIAWitnessCheckpointConflict):
             self.store.advance_checkpoint(expected=self.genesis, candidate=replace(original, event_hash="d" * 64))
 
+
+    def test_concurrent_distinct_epoch_transitions_have_exactly_one_winner(self):
+        from types import SimpleNamespace
+
+        expected = self.genesis
+        transitions = (
+            SimpleNamespace(
+                transition_id="EPOCH-A", scope_ref=expected.scope_ref,
+                stream_id=expected.stream_id, prior_epoch=expected.epoch,
+                prior_checkpoint_id=expected.checkpoint_id,
+                prior_sequence=expected.sequence, prior_hash=expected.event_hash,
+                reason_code="KEY_ROTATION",
+            ),
+            SimpleNamespace(
+                transition_id="EPOCH-B", scope_ref=expected.scope_ref,
+                stream_id=expected.stream_id, prior_epoch=expected.epoch,
+                prior_checkpoint_id=expected.checkpoint_id,
+                prior_sequence=expected.sequence, prior_hash=expected.event_hash,
+                reason_code="KEY_ROTATION",
+            ),
+        )
+        targets = tuple(
+            TIAWitnessTrustedCheckpoint(
+                checkpoint_id=transition.transition_id,
+                scope_ref=expected.scope_ref, stream_id=expected.stream_id,
+                epoch=expected.epoch + 1, sequence=0,
+                event_hash=expected.event_hash,
+            )
+            for transition in transitions
+        )
+        barrier, outcomes, lock = threading.Barrier(2), [], threading.Lock()
+
+        def advance(transition, target):
+            barrier.wait()
+            try:
+                result = self.store.advance_epoch(
+                    expected=expected, transition=transition, target=target,
+                )
+                outcome = ("committed", result.checkpoint_id)
+            except TIAWitnessCheckpointConflict:
+                outcome = ("conflict", transition.transition_id)
+            with lock:
+                outcomes.append(outcome)
+
+        threads = [
+            threading.Thread(target=advance, args=pair)
+            for pair in zip(transitions, targets)
+        ]
+        for thread in threads:
+            thread.start()
+        for thread in threads:
+            thread.join(timeout=5)
+        self.assertTrue(all(not thread.is_alive() for thread in threads))
+        self.assertEqual(sum(kind == "committed" for kind, _ in outcomes), 1)
+        self.assertEqual(sum(kind == "conflict" for kind, _ in outcomes), 1)
+        winner = next(value for kind, value in outcomes if kind == "committed")
+        self.assertEqual(
+            self.store.read_checkpoint(expected.scope_ref, expected.stream_id),
+            next(target for target in targets if target.checkpoint_id == winner),
+        )
+
+    def test_epoch_transition_identity_with_changed_content_is_conflict(self):
+        from types import SimpleNamespace
+
+        expected = self.genesis
+        transition = SimpleNamespace(
+            transition_id="EPOCH-STABLE", scope_ref=expected.scope_ref,
+            stream_id=expected.stream_id, prior_epoch=expected.epoch,
+            prior_checkpoint_id=expected.checkpoint_id,
+            prior_sequence=expected.sequence, prior_hash=expected.event_hash,
+            reason_code="KEY_ROTATION",
+        )
+        target = TIAWitnessTrustedCheckpoint(
+            checkpoint_id=transition.transition_id,
+            scope_ref=expected.scope_ref, stream_id=expected.stream_id,
+            epoch=expected.epoch + 1, sequence=0, event_hash=expected.event_hash,
+        )
+        self.store.advance_epoch(expected=expected, transition=transition, target=target)
+        altered = SimpleNamespace(
+            transition_id=transition.transition_id, scope_ref=transition.scope_ref,
+            stream_id=transition.stream_id, prior_epoch=transition.prior_epoch,
+            prior_checkpoint_id=transition.prior_checkpoint_id,
+            prior_sequence=transition.prior_sequence, prior_hash=transition.prior_hash,
+            reason_code="EMERGENCY_RECOVERY",
+        )
+        with self.assertRaises(TIAWitnessCheckpointConflict):
+            self.store.advance_epoch(expected=expected, transition=altered, target=target)
+        self.assertEqual(
+            self.store.read_checkpoint(expected.scope_ref, expected.stream_id), target,
+        )
+
 if __name__ == "__main__":
     unittest.main()

@@ -6795,3 +6795,14 @@
 - `992517b70f66` fix(research): bind catalogue profile review identity
 
 <!-- activity-event:push:992517b70f667b4d0cf6496bfb9be4c81d6d58c5 -->
+
+## 2026-12-26T17:21:36.177Z — PR #2186 synchronize: D03: add source catalogue metadata projection
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 992517b70f667b4d0cf6496bfb9be4c81d6d58c5
+- Base: feat/group-research-search-provider-contract-2026-12-26
+- Merged: false
+- Merge commit: afaa6d85f5a326fe01406af2937162be26fc29b8
+
+<!-- activity-event:pull_request:synchronize:6067103149:992517b70f667b4d0cf6496bfb9be4c81d6d58c5 -->

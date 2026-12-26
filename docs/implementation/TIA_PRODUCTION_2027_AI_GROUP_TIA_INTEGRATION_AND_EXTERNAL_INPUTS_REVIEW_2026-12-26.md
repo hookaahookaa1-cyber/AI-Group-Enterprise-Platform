@@ -497,3 +497,19 @@ PR #2187 adds the first pure executable country-frontier composition after PR #2
 PR #2187 is intentionally stacked on #2184 and remains open. At this review point only the Project Activity Ledger workflow has run on its head and succeeded; no functional test suite has yet been observed for #2187. Do not claim its tests passed. The pure mapper trusts the upstream evidence-state classification and does not verify D03 source policy, discover countries from the internet, infer legal origin, qualify suppliers, establish route feasibility or claim exhaustive coverage.
 
 The next required increment is the evidence-producing country-signal pipeline: product-specific official trade/production/processing/export evidence, source freshness and conflict handling, plus a governed reasoned expansion/stop policy. It must be composed through Group/D03 research and exact source grants; no second source master, provider activation, model transfer, supplier outreach or production activation is implied.
+
+
+## 8F. D03-to-TIA country evidence projection seam (2026-12-26)
+
+PR #2188 adds a strict read-side projection from canonical D03 `ResearchSource`, `ResearchEvidence` and `ResearchFinding` records into TIA product/country/role signals.
+
+The projection requires:
+- exact source ID/version, evidence ID/version and reviewed finding ID/version;
+- verified evidence, a reviewed structured `country_market_role` finding, exact evidence-to-finding/project linkage and identical Foundation scope;
+- a current UTC observation/expiry window;
+- for `SOURCE_VERIFIED`, an Owner-approved tier-1 official registry or regulator source;
+- for `SUPPLIER_CONFIRMED`, a company-primary source with tier-1 or tier-2 trust.
+
+It projects explicit structured claims only. It does not mine countries from arbitrary prose, create or verify D03 evidence, fetch a source, validate the production SourcePolicyVerifier, authorize model transfer, determine legal origin, qualify a supplier or assert current availability.
+
+This is a TIA interpretation/projection boundary over Group/D03-owned evidence, not a second evidence store or source catalogue. D03 retrieval grants and model-processing transfer authorization remain independent gates. CI and functional tests for PR #2188 must be observed on the exact head before claiming acceptance.

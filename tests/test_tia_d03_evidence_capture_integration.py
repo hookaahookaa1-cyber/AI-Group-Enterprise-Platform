@@ -98,9 +98,6 @@ class TIAEvidenceCaptureD03IntegrationTests(unittest.TestCase):
             access_policy_ref="access://public", robots_policy_ref="robots://allow",
             retrieval_mode="automated_http_v1", rate_limit_per_minute=10,
             created_by="EMP-RESEARCHER", created_at="2026-11-28T09:00:00Z",
-            status=ResearchStatus.APPROVED, reviewed_by="EMP-REVIEWER",
-            reviewed_at="2026-11-28T09:10:00Z",
-            owner_approval_ref="APR-OWNER-SRC-TIA-CAPTURE", version=3,
         )
         project = ResearchProject(
             project_id="PROJ-TIA-CAPTURE", scope=self.scope,
@@ -112,11 +109,31 @@ class TIAEvidenceCaptureD03IntegrationTests(unittest.TestCase):
             methodology="Bounded authorized HTTP evidence capture",
             source_ids=(source.source_id,), created_by="EMP-RESEARCHER",
             created_at="2026-11-28T09:20:00Z",
-            status=ResearchStatus.ACTIVE,
-            approval_ref="APR-OWNER-PROJ-TIA-CAPTURE", version=2,
         )
-        self.service.repository.create("source", source)
-        self.service.repository.create("project", project)
+        self.service.create_source_draft(
+            _actor("EMP-RESEARCHER", "p-research"), source,
+            correlation_id="tia-capture-source-create",
+        )
+        self.service.review_source(
+            _actor("EMP-REVIEWER", "p-reviewer"), source.source_id,
+            correlation_id="tia-capture-source-review",
+        )
+        self.service.approve_source(
+            _actor("EMP-OWNER", "p-owner"), source.source_id,
+            approval_ref="APR-OWNER-" + source.source_id,
+            correlation_id="tia-capture-source-approve",
+        )
+        self.service.create_project(
+            _actor("EMP-RESEARCHER", "p-research"), project,
+            correlation_id="tia-capture-project-create",
+        )
+        self.service.activate_project(
+            _actor("EMP-OWNER", "p-owner"), project.project_id,
+            approval_ref="APR-OWNER-" + project.project_id,
+            correlation_id="tia-capture-project-activate",
+        )
+        source = self.service.repository.get("source", source.source_id)
+        project = self.service.repository.get("project", project.project_id)
         grant = SourceRetrievalAuthorizationGrant(
             grant_id="GRANT-TIA-CAPTURE", source_id=source.source_id,
             source_version=source.version, scope=self.scope,

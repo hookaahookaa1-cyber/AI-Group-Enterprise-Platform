@@ -9741,3 +9741,14 @@
 - `1237c2628b1b` docs(tia): record discovery and adaptive country integration checkpoint
 
 <!-- activity-event:push:1237c2628b1b026ec45faa20bc2208512ead4bfb -->
+
+## 2026-12-26T18:51:03.236Z — PR #2188 closed: TIA: project governed D03 evidence into adaptive country intelligence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 6adc1e74d8af25a3c1884ed29b1a4c3b04908359
+- Base: feat/tia-adaptive-country-research-map-2026-12-26
+- Merged: false
+- Merge commit: 11414111bbc2c5edf66ddae3da45efbb99c85ce8
+
+<!-- activity-event:pull_request:closed:6067254444:6adc1e74d8af25a3c1884ed29b1a4c3b04908359 -->

@@ -9309,3 +9309,15 @@
 - `3e4a7ccb8ca1` Merge pull request #2190 from hookaahookaa1-cyber/feat/tia-group-search-request-adapter-2026-12-26
 
 <!-- activity-event:push:3e4a7ccb8ca17c8565fcb80a4b7bd7ddcfd14f8c -->
+
+## 2026-12-26T18:44:36.759Z — Push to refs/heads/feat/tia-country-desk-search-lead-projection-2026-12-26: 5 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `6762e614eadc` Add evidence-backed non-destructive TIA entity resolution
+- `6fd22aea46ce` Test evidence-backed non-destructive TIA entity resolution
+- `8fab0027b01b` Align entity name test with trimmed assertion contract
+- `99bb9891b5b6` Export TIA evidence-backed entity resolution contracts
+- `29f87119b53e` Merge pull request #2192 from hookaahookaa1-cyber/feat/tia-evidence-backed-entity-resolution-2026-12-26
+
+<!-- activity-event:push:29f87119b53ea9cb2afcce8ba7da09d198702817 -->

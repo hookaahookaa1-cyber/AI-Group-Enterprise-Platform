@@ -175,6 +175,7 @@ def build_country_intelligence_discovery_plan(
         if _utc(profile.review_due_at, "review_due_at") <= current:
             continue
         eligible.append(profile)
+    eligible.sort(key=lambda item: (item.source_id, item.source_version, item.profile_version))
 
     selected_codes = {item.country_code for item in intent.selected_country_roles}
     targets: list[CountrySourceDiscoveryTarget] = []
@@ -253,6 +254,11 @@ def build_country_intelligence_discovery_plan(
         "request_id": intent.request_id,
         "request_version": intent.request_version,
         "product_key": intent.product_key,
+        "scope": {
+            "group_id": intent.scope.group_id,
+            "company_id": intent.scope.company_id,
+            "business_id": intent.scope.business_id,
+        },
         "targets": [
             [x.country_code, x.country_role, x.language, x.commodity_category,
              x.source_category, x.source_id, x.source_version, x.profile_version]

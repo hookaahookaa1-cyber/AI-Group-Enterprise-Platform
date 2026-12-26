@@ -8516,3 +8516,14 @@
 - Merge commit: e3aa3fe45c3fde679a394b98dbaf0dc8a3cdf2cd
 
 <!-- activity-event:pull_request:synchronize:6067610324:44d677e7874b798d7416346f8e71b4cc96641150 -->
+
+## 2026-12-26T18:04:11.493Z — PR #2196 synchronize: TIA: map validated source fetches into canonical D03 evidence records
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 93cd20e6d28bb9e7e631b09f59026fad15353fbd
+- Base: feat/tia-source-fetch-integrity-validation-2026-12-26
+- Merged: false
+- Merge commit: 0a96440f6c5fc65f7600be3e8ab5cd09c1b3350b
+
+<!-- activity-event:pull_request:synchronize:6067610324:93cd20e6d28bb9e7e631b09f59026fad15353fbd -->

@@ -169,8 +169,8 @@ class PostgreSQLIntakePayloadMappingAuditRelay:
         event = item.event_json
         if not isinstance(event, dict):
             raise IntakeMappingAuditRelayError("source-owned audit projection must be a JSON object")
-        canonical_event = cls._canonical(event)
-        if cls._digest(canonical_event) != item.event_digest:
+        canonical_event = self._canonical(event)
+        if self._digest(canonical_event) != item.event_digest:
             raise IntakeMappingAuditRelayError("source-owned audit projection digest is invalid")
         if (
             item.outbox_id != item.mapping_set_id
@@ -204,7 +204,7 @@ class PostgreSQLIntakePayloadMappingAuditRelay:
         if parsed.tzinfo is None or parsed.utcoffset() is None:
             raise IntakeMappingAuditRelayError("audit occurred_at must be timezone-aware")
         occurred_at = parsed.astimezone(timezone.utc).isoformat(timespec="microseconds").replace("+00:00", "Z")
-        scope_ref = cls._canonical(scope)
+        scope_ref = self._canonical(scope)
         return FoundationAuditEnvelopeV1(
             source_system=item.source_system,
             source_event_id=item.source_event_id,

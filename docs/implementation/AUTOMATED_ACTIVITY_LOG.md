@@ -4026,3 +4026,11 @@
 - `5f6c31db2937` fix(tia): validate D03 source policy scope across complete packet
 
 <!-- activity-event:push:5f6c31db29371fae6ff59af6efee242fc05557b7 -->
+
+## 2026-12-26T01:12:18.770Z — Push to refs/heads/feat/tia-intake-mapping-immutable-authorized-writer-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `736cfb32344b` fix(tia): read verification references from typed D03 receipts
+
+<!-- activity-event:push:736cfb32344b8bf863f21959ea24aceff3a7e57f -->

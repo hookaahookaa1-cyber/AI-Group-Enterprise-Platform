@@ -6443,3 +6443,14 @@
 - `e480ab5d7eb9` docs(tia): define country-desk research and best-deal operating model
 
 <!-- activity-event:push:e480ab5d7eb9fe39d13292da4393c42a70f74aac -->
+
+## 2026-12-26T16:16:52.545Z — PR #2183 synchronize: docs: review TIA Production 2027 integration readiness
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: e480ab5d7eb9fe39d13292da4393c42a70f74aac
+- Base: main
+- Merged: false
+- Merge commit: a3da774842cda66245e84c76c061b5bffb347ace
+
+<!-- activity-event:pull_request:synchronize:6066154213:e480ab5d7eb9fe39d13292da4393c42a70f74aac -->

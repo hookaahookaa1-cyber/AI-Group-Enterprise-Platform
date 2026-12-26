@@ -152,6 +152,15 @@ class TiaSourceEvidenceAcquisitionTests(unittest.TestCase):
         with self.assertRaisesRegex(SourceEvidenceAcquisitionError, "max_response_bytes"):
             build(max_response_bytes=0)
 
+
+    def test_grant_path_cannot_escape_source_locator(self):
+        with self.assertRaisesRegex(SourceEvidenceAcquisitionError, "within the approved D03 source locator"):
+            build(grant=make_grant(path_prefix="/admin"))
+
+    def test_unknown_policy_outcome_fails_closed(self):
+        with self.assertRaisesRegex(SourceEvidenceAcquisitionError, "not affirmative"):
+            build(grant=make_grant(robots_verification=PolicyVerification.UNKNOWN))
+
     def test_plan_identity_is_deterministic_and_target_bound(self):
         first = build()
         second = build()

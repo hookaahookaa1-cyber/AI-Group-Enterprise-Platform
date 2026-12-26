@@ -147,6 +147,24 @@ class CountryIntelligenceDiscoveryTests(unittest.TestCase):
                 intent(scope=other), profiles=(profile(),), sources=(source(),), now=NOW,
             )
 
+    def test_catalogue_language_cells_are_scoped_to_each_country_official_languages(self):
+        roles = (
+            CountryRole("PL", "Poland", "origin", (("pl", "Polska"), ("en", "Poland"))),
+            CountryRole("EG", "Egypt", "destination", (("ar", "مصر"), ("en", "Egypt"))),
+        )
+        plan = build_country_intelligence_discovery_plan(
+            intent(
+                roles=roles, languages=("en", "pl", "ar"),
+            ),
+            profiles=(profile(languages=("en", "pl", "ar")),),
+            sources=(source(),), now=NOW,
+        )
+        cells = {(item.country_code, item.language) for item in plan.coverage}
+        self.assertEqual(cells, {
+            ("PL", "en"), ("PL", "pl"), ("EG", "en"), ("EG", "ar"),
+        })
+        self.assertEqual(len(plan.targets), 4)
+
     def test_reports_missing_language_or_category_as_uncovered(self):
         plan = build_country_intelligence_discovery_plan(
             intent(

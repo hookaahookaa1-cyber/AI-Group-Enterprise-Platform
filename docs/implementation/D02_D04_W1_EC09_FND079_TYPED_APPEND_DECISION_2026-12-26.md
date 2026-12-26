@@ -7,7 +7,7 @@
 
 ## 1. Decision scope
 
-This is one delegated D02/D04 decision-surrogate disposition for the exact PostgreSQL model-usage source outbox (FND-079). It is not a human departmental signature, independent AD-040 assurance, production acceptance or a blanket decision for other EC-09 producers.
+This is one delegated D02/D04 decision-surrogate disposition for the exact PostgreSQL model-usage source outbox (FND-079). It is not a human departmental signature, independent AD-040 assurance, production acceptance or a blanket decision for other EC-09 producers. The typed Foundation-only relay scope is deliberately restricted to the two D05 FOUNDATION_ONLY outcomes; the other two D05 WITNESS_REQUIRED outcomes remain pending and are not acknowledged by this relay.
 
 D05 already approves only the four exact model-usage actions:
 - tia.model_usage.reservation_created
@@ -32,7 +32,7 @@ No wildcard action family, provider usage, provider reconciliation, paid provide
 
 ### 2.2 Typed Foundation envelope
 
-Use the existing FoundationAuditEnvelopeV1 and FoundationAuditAppendPort against the authoritative audit_events store:
+Use the existing FoundationAuditEnvelopeV1 and FoundationAuditAppendPort against the authoritative audit_events store **only for reservation_created and released_before_invocation**. D05-W1-EC09-001 explicitly classifies invocation_counted and invocation_outcome_uncertain as WITNESS_REQUIRED. This Foundation-only relay must reject those two event types before actor resolution, append or source ACK; they remain PENDING and are exposed through a separate read-only witness-required inventory until an exact EC-10 witness path is composed and accepted:
 - source_system = tia.model_usage;
 - source_event_id = exact outbox_id;
 - producer_event_name = one of the four exact D05-approved tia.model_usage.* actions;
@@ -52,6 +52,8 @@ The canonical reason projection is deterministic compact UTF-8 JSON with sorted 
 No parallel Foundation table, second audit ledger, new event action, or additional payload field is introduced.
 
 ### 2.3 Transaction owner and append result
+
+This append/ACK protocol applies only to the two FOUNDATION_ONLY event types. It is not a substitute for the EC-10 witness/commit/history proof required for invocation_counted and invocation_outcome_uncertain.
 
 The model-usage source state/event/outbox remain atomically committed by the existing caller-owned TIA transaction. Foundation delivery is a separate post-commit transaction owned by the Foundation typed adapter. Do not pass a source UoW reference into Foundation or claim cross-store atomicity.
 
@@ -114,7 +116,8 @@ Source and Foundation connections may be separate connections in the same dispos
 ## 6. Implementation authorization and remaining gates
 
 Authorized:
-- migrate FND-079 PostgreSQL relay from legacy filtered AuditEvent list/append to the existing typed FoundationAuditAppendPort;
+- migrate the FND-079 PostgreSQL relay's two FOUNDATION_ONLY outcomes (reservation_created and released_before_invocation) from legacy filtered AuditEvent list/append to the existing typed FoundationAuditAppendPort;
+- keep invocation_counted and invocation_outcome_uncertain PENDING and outside ordinary Foundation-only relay scheduling until an exact EC-10 witness adapter and commit/history proof are accepted;
 - preserve the source outbox schema and D01 terminal QUARANTINED behavior unless an additive, separately tested source migration is demonstrably required;
 - add exact typed-envelope construction, typed receipt validation, exact primary read-back and source ACK recovery tests;
 - run consolidated PostgreSQL, TIA Agent Runtime, Enterprise Batch, D05 census, DB2-L census and Project Activity checks on the exact PR head.
@@ -128,4 +131,4 @@ Not authorized or not established:
 
 ## 7. Outcome
 
-The FND-079 source-specific D02 typed append/identity/read-back/restart contract and D04 typed-envelope placement are accepted with bounds for non-production implementation. Global D02, W1/#521, DB2-L/#1358, TIA Production/#455 and all production activation gates remain separate.
+The FND-079 source-specific D02 typed append/identity/read-back/restart contract and D04 typed-envelope placement are accepted with bounds for the two D05 FOUNDATION_ONLY outcomes only. The two D05 WITNESS_REQUIRED outcomes remain unacknowledged and require EC-10 witness proof. Global D02, W1/#521, DB2-L/#1358, TIA Production/#455 and all production activation gates remain separate.

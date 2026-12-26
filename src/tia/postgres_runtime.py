@@ -77,6 +77,7 @@ def build_postgres_tia_composition(
     country_desk_search_runtime=None,
     country_desk_search_provider_id: str | None = None,
     country_desk_search_provider_version: str | None = None,
+    research_desk_service=None,
 ) -> PostgreSQLTIAComposition:
     """Build all TIA business services and HTTP routes over one exact connection.
 
@@ -244,6 +245,7 @@ def build_postgres_tia_composition(
         country_desk_search_runtime=country_desk_search_runtime,
         country_desk_search_provider_id=country_desk_search_provider_id,
         country_desk_search_provider_version=country_desk_search_provider_version,
+        research_desk_service=research_desk_service,
     )
     api_app = create_app(
         health_registry=health_registry,

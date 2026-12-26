@@ -153,6 +153,8 @@ class TiaSourceEvidenceAcquisitionTests(unittest.TestCase):
             build(max_response_bytes=0)
         with self.assertRaisesRegex(SourceEvidenceAcquisitionError, "max_response_bytes"):
             build(max_response_bytes=2_000_001)
+        with self.assertRaisesRegex(SourceEvidenceAcquisitionError, "HTTPS URL"):
+            build(lead=make_lead("https://registry.example/companies/" + "x" * 2050))
 
 
     def test_grant_path_cannot_escape_source_locator(self):

@@ -44,6 +44,15 @@ class PostgreSQLModelUsageAuditOutboxRelay:
         "invocation_outcome_uncertain": "tia.model_usage.invocation_outcome_uncertain",
     }
 
+    _FOUNDATION_ONLY_EVENT_TYPES = frozenset({
+        "reservation_created",
+        "released_before_invocation",
+    })
+    _WITNESS_REQUIRED_EVENT_TYPES = frozenset({
+        "invocation_counted",
+        "invocation_outcome_uncertain",
+    })
+
     _OUTCOMES = {
         "reservation_created": "RESERVED",
         "released_before_invocation": "RELEASED",
@@ -93,7 +102,25 @@ class PostgreSQLModelUsageAuditOutboxRelay:
             with self.connection.cursor() as cur:
                 cur.execute(
                     f"SELECT {self._COLUMNS} FROM tia_model_usage_audit_outbox "
-                    "WHERE delivery_state='PENDING' ORDER BY event_time,outbox_id LIMIT %s",
+                    "WHERE delivery_state='PENDING' AND event_type IN "
+                    "('reservation_created','released_before_invocation') "
+                    "ORDER BY event_time,outbox_id LIMIT %s",
+                    (limit,),
+                )
+                rows = cur.fetchall()
+        return tuple(self._record(row) for row in rows)
+
+    def witness_required(self, *, limit: int = 100) -> tuple[ModelUsageOutboxRecord, ...]:
+        """Read-only inventory of pending EC-10 WITNESS_REQUIRED outcomes."""
+        if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= 1000:
+            raise ValueError("limit must be between 1 and 1000")
+        with self.connection.transaction():
+            with self.connection.cursor() as cur:
+                cur.execute(
+                    f"SELECT {self._COLUMNS} FROM tia_model_usage_audit_outbox "
+                    "WHERE delivery_state='PENDING' AND event_type IN "
+                    "('invocation_counted','invocation_outcome_uncertain') "
+                    "ORDER BY event_time,outbox_id LIMIT %s",
                     (limit,),
                 )
                 rows = cur.fetchall()
@@ -137,6 +164,10 @@ class PostgreSQLModelUsageAuditOutboxRelay:
     def _envelope(
         cls, item: ModelUsageOutboxRecord, *, actor_id: str,
     ) -> FoundationAuditEnvelopeV1:
+        if item.event_type not in cls._FOUNDATION_ONLY_EVENT_TYPES:
+            raise ModelUsageAuditRelayError(
+                "model-usage event requires EC-10 witness and is not eligible for Foundation-only relay"
+            )
         action = cls._ACTIONS.get(item.event_type)
         expected_outcome = cls._OUTCOMES.get(item.event_type)
         if action is None or expected_outcome is None:
@@ -270,16 +301,18 @@ class PostgreSQLModelUsageAuditOutboxRelay:
                         COUNT(*) FILTER (WHERE delivery_state='PENDING'),
                         COUNT(*) FILTER (WHERE delivery_state='DELIVERED'),
                         MIN(event_time) FILTER (WHERE delivery_state='PENDING'),
-                        COUNT(*) FILTER (WHERE delivery_state='QUARANTINED')
+                        COUNT(*) FILTER (WHERE delivery_state='QUARANTINED'),
+                        COUNT(*) FILTER (WHERE delivery_state='PENDING' AND event_type IN ('invocation_counted','invocation_outcome_uncertain'))
                     FROM tia_model_usage_audit_outbox"""
                 )
-                pending, delivered, oldest, quarantined = cur.fetchone()
+                pending, delivered, oldest, quarantined, witness_required = cur.fetchone()
         oldest_utc = oldest.astimezone(timezone.utc) if oldest is not None else None
         age_seconds = max(0.0, (observed - oldest_utc).total_seconds()) if oldest_utc else None
         return ModelUsageOutboxSnapshot(
             pending_count=int(pending or 0), delivered_count=int(delivered or 0),
             oldest_pending_at=oldest, oldest_pending_age_seconds=age_seconds,
             quarantined_count=int(quarantined or 0),
+            witness_required_count=int(witness_required or 0),
         )
 
     def _freeze_actor(self, item: ModelUsageOutboxRecord) -> str:
@@ -385,6 +418,12 @@ class PostgreSQLModelUsageAuditOutboxRelay:
         if row[20] != "PENDING":
             raise ModelUsageAuditRelayError("model-usage audit outbox state is unsupported")
 
+        if item.event_type in self._WITNESS_REQUIRED_EVENT_TYPES:
+            raise ModelUsageAuditRelayError(
+                "model-usage event requires EC-10 witness; Foundation-only relay cannot append or ACK it"
+            )
+        if item.event_type not in self._FOUNDATION_ONLY_EVENT_TYPES:
+            raise ModelUsageAuditRelayError("unsupported model-usage audit event type")
         action = self._ACTIONS.get(item.event_type)
         expected_outcome = self._OUTCOMES.get(item.event_type)
         if action is None or expected_outcome is None or item.lifecycle_status != expected_outcome:

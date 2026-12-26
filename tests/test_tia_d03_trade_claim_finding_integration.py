@@ -123,8 +123,13 @@ class TIAClaimD03IntegrationTests(unittest.TestCase):
                 scope=fixture.scope,
                 correlation_id="tia-d03-claim-unverified-001",
             )
-        with self.assertRaises(Exception):
-            fixture.repo.get("finding", "FND-TIA-REJECTED")
+        self.assertNotIn(
+            "FND-TIA-REJECTED",
+            {
+                item.finding_id
+                for item in fixture.repo.list_for_scope("finding", fixture.scope)
+            },
+        )
 
 
 if __name__ == "__main__":

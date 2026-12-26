@@ -14050,3 +14050,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:6070337113:61a4ed08f936ed4dff797f49ac5cdfbc052fba7e -->
+
+## 2026-12-26T21:49:08.114Z — Push to refs/heads/tia/exploratory-query-contract-20261226: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `1f68c8809ab2` fix(tia): bind exploratory provenance into plan identity
+
+<!-- activity-event:push:1f68c8809ab23b294090458c2bd0420ae5ccff48 -->

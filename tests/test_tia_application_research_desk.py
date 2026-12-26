@@ -7,6 +7,7 @@ from types import SimpleNamespace
 
 from tia.application import TIAApplication
 from tia.discovery.research_desk import TIAResearchDeskInputs, TIAResearchDeskService
+from tia.discovery.query_planner import LocalizedQueryTerms
 from tests.test_tia_research_desk_orchestrator import request
 
 
@@ -35,7 +36,7 @@ class InputsProvider:
             country_market_evidence=(),
             exploratory_signals=(),
             localized_terms=(
-                __import__("tia.discovery.query_planner", fromlist=["LocalizedQueryTerms"]).LocalizedQueryTerms(
+                LocalizedQueryTerms(
                     language="en", product_terms=("fresh apples",),
                     supplier_terms=("producer",),
                     source_category_terms=(("business_registry", ("business registry",)),),

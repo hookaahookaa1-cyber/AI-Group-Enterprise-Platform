@@ -8562,3 +8562,14 @@
 - `0a2141086e69` Import D03 authorized capture delegation in tests
 
 <!-- activity-event:push:0a2141086e69960e9eb5197dae99ead47a1ecc6d -->
+
+## 2026-12-26T18:04:25.363Z — PR #2196 synchronize: TIA: map validated source fetches into canonical D03 evidence records
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 28cb72c9a5ea1efb9b3b17012f26c02365855c5d
+- Base: feat/tia-source-fetch-integrity-validation-2026-12-26
+- Merged: false
+- Merge commit: 42d1598a6fbaae25316b5e45f3e48df7b6dde330
+
+<!-- activity-event:pull_request:synchronize:6067610324:28cb72c9a5ea1efb9b3b17012f26c02365855c5d -->

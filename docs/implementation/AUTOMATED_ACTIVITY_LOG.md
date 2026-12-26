@@ -12244,3 +12244,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:52005961752:1:success -->
+
+## 2026-12-26T20:44:36.877Z — Push to refs/heads/tia/structured-country-market-claim-projection: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `61478e026715` test: align country evidence cases with D03 read DTO lifecycle
+
+<!-- activity-event:push:61478e02671569ab2bbe6930df0bf611db9dc024 -->

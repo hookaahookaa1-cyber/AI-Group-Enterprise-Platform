@@ -7247,3 +7247,14 @@
 - `942438d4e472` Bind discovery digest to scope and stable source ordering
 
 <!-- activity-event:push:942438d4e472faf6fe0e003877046295dadf04fc -->
+
+## 2026-12-26T17:42:45.159Z — PR #2189 opened: TIA: plan adaptive country discovery from governed D03 catalogue coverage
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 99a6c82cf760366ac7f472bbce0e92226055dacc
+- Base: feat/tia-country-evidence-projection-2026-12-26
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6067376111:99a6c82cf760366ac7f472bbce0e92226055dacc -->

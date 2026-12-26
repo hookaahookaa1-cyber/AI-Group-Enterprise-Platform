@@ -18,7 +18,7 @@ from tia.research_integration.d03_adapter import (
 from tia.research_integration.contracts import (
     ResearchReadOutcome, D03EvidenceStatus, ResearchSourceMetadata,
     ResearchProjectReference, ResearchEvidenceReference, ResearchCoverageAssertionReference,
-    ResearchFindingReference,
+    ResearchFindingReference, ResearchSourceReference,
 )
 from tia.research_integration.source_retrieval_contracts import ApprovedSourceRetrievalMetadata
 
@@ -50,6 +50,15 @@ class FakeD03ApplicationService:
             reviewed_by="reviewer-1",
             reviewed_at="2026-12-10T10:00:00Z",
 owner_approval_ref="approval-1",
+        )
+        return self._page((source,))
+
+    def read_research_source(self, context, source_id, **kwargs):
+        self.calls.append(("source-reference", context, source_id, kwargs))
+        source = SimpleNamespace(
+            source_id=source_id, version=3, status=ResearchStatus.REVIEWED,
+            scope=self.scope, source_type=SimpleNamespace(value="company_primary"),
+            trust_tier=ResearchTrustTier.TIER_2,
         )
         return self._page((source,))
 
@@ -136,6 +145,7 @@ owner_approval_ref="approval-1",
             content_hash="a" * 64, source_version="registry-v1", publisher="Registry",
             title="Company record", published_at="2026-12-01",
             retrieved_at="2026-12-11T10:00:00Z",
+            verified_by=None, verified_at=None,
         )
         return self._page((evidence,))
 
@@ -189,6 +199,20 @@ class D03ResearchAdapterTests(unittest.TestCase):
         self.assertEqual(page.items[0].coverage, {})
         self.assertEqual(page.items[0].status, "approved")
         self.assertEqual(self.service.calls[-1][2]["purpose"], "TIA source selection")
+
+    def test_reviewed_source_reference_read_does_not_imply_retrieval_permission(self):
+        page = self.adapter.read_research_source(
+            self.context, scope=self.scope, source_id="SRC-1",
+            purpose="TIA supplier-confirmed claim provenance",
+            correlation_id="corr-source-ref-1",
+        )
+        self.assertEqual(page.outcome, ResearchReadOutcome.COMPLETE)
+        source = page.items[0]
+        self.assertIsInstance(source, ResearchSourceReference)
+        self.assertEqual(source.status, "reviewed")
+        self.assertEqual(source.source_type, "company_primary")
+        self.assertEqual(source.trust_tier, "tier_2_reliable_secondary")
+        self.assertEqual(self.service.calls[-1][0], "source-reference")
 
     def test_exact_approved_source_read_preserves_retrieval_policy_without_authorizing_fetch(self):
         page = self.adapter.read_approved_source(

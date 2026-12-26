@@ -6581,3 +6581,14 @@
 - `48d08c739dde` fix(tia): use localized country names in query text
 
 <!-- activity-event:push:48d08c739dde58f76302c4f8c7efe3123c31c1d5 -->
+
+## 2026-12-26T16:22:08.361Z — PR #2184 opened: TIA: deterministic country-desk research query planner
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 48d08c739dde58f76302c4f8c7efe3123c31c1d5
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6066355799:48d08c739dde58f76302c4f8c7efe3123c31c1d5 -->

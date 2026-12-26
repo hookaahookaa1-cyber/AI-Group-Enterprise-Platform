@@ -3906,3 +3906,11 @@
 - `825abc7ef82d` feat(tia): define immutable Intake mapping-set contracts and digests
 
 <!-- activity-event:push:825abc7ef82d4805f9e3105971a3a1283fc78f70 -->
+
+## 2026-12-26T01:04:07.696Z — Push to refs/heads/feat/tia-intake-mapping-immutable-authorized-writer-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `54254b117a35` feat(tia): bind trusted task plans to delivered mapping-set revisions
+
+<!-- activity-event:push:54254b117a3535d770e1bea32f6f1bf7c68ddb04 -->

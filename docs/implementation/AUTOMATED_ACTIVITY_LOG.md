@@ -9261,3 +9261,16 @@
 - Merge commit: 3e4a7ccb8ca17c8565fcb80a4b7bd7ddcfd14f8c
 
 <!-- activity-event:pull_request:closed:6067428210:6488a1e4641b464014525e3cbeae9a26eb84accb -->
+
+## 2026-12-26T18:44:32.778Z — Push to refs/heads/feat/tia-group-search-request-adapter-2026-12-26: 6 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `8b7d98ec6f73` Add TIA lead-only projection for Group search results
+- `fa8efc5c4342` Test lead-only Group search response projection
+- `641cfe311b41` Use explicit Group search failure contract in tests
+- `3be784bc60b0` Export TIA lead-only search result projection
+- `cee31dbb9906` Bind TIA lead identity to exact observed search content
+- `550f77e19a06` Merge pull request #2191 from hookaahookaa1-cyber/feat/tia-country-desk-search-lead-projection-2026-12-26
+
+<!-- activity-event:push:550f77e19a06fe875508184253b0987c6f9bca39 -->

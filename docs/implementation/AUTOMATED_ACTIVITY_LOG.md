@@ -4018,3 +4018,11 @@
 - `df0bce74face` feat(tia): require DELIVERED immutable mapping sets for Intake task hosting
 
 <!-- activity-event:push:df0bce74facef4eac6645c9c52bf1191bb06753a -->
+
+## 2026-12-26T01:11:52.603Z — Push to refs/heads/feat/tia-intake-mapping-immutable-authorized-writer-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `5f6c31db2937` fix(tia): validate D03 source policy scope across complete packet
+
+<!-- activity-event:push:5f6c31db29371fae6ff59af6efee242fc05557b7 -->

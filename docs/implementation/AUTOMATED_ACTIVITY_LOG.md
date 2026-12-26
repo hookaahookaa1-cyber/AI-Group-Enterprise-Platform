@@ -14031,3 +14031,11 @@
 - `ec63547e8ad2` test(tia): cover exploratory query planning
 
 <!-- activity-event:push:ec63547e8ad2305ac2f5a26b914cb46066416156 -->
+
+## 2026-12-26T21:48:47.503Z — Push to refs/heads/tia/exploratory-query-contract-20261226: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `61a4ed08f936` test(tia): keep exploratory tests in module runner
+
+<!-- activity-event:push:61a4ed08f936ed4dff797f49ac5cdfbc052fba7e -->

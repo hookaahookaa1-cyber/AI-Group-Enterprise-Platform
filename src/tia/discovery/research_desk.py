@@ -28,7 +28,8 @@ from tia.discovery.country_intelligence import (
     build_country_intelligence_query_handoff,
 )
 from tia.discovery.query_planner import (
-    CountryDeskResearchIntent, LocalizedQueryTerms, DEFAULT_SOURCE_CATEGORIES,
+    CountryDeskResearchIntent, LocalizedQueryTerms, CountryLanguageSelection,
+    DEFAULT_SOURCE_CATEGORIES,
 )
 from tia.requests.models import TradeRequest, TradeRequestStatus
 

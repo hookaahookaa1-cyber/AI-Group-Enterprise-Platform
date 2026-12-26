@@ -75,7 +75,7 @@ def _receipt(scope):
     )
 
 
-def _application(*, permission_allowed=True, signal_version=3, configure_reader=True):
+def _application(*, permission_allowed=True, signal_version=3, configure_reader=True, configure_actor_kind_resolver=True):
     scope = Scope("GROUP-1", "COMPANY-1", "BUSINESS-1")
     connection = _Connection()
     signal = SimpleNamespace(
@@ -192,7 +192,7 @@ def _application(*, permission_allowed=True, signal_version=3, configure_reader=
         intake_signals=IntakeSignals(),
         intake_payload_mappings=mapping_repository,
         intake_provenance_reader=ProvenanceReader() if configure_reader else None,
-        intake_mapping_actor_kind_resolver=ActorKindResolver(),
+        intake_mapping_actor_kind_resolver=ActorKindResolver() if configure_actor_kind_resolver else None,
     )
     return app, mapping_repository, signal, request, scope
 
@@ -267,6 +267,26 @@ def test_mapping_writer_fails_closed_on_missing_permission_or_source_policy_read
                 ),
             ),
             idempotency_key="intake-mapping-write-3",
+        )
+
+    app, _repository, signal, request, _scope = _application(configure_actor_kind_resolver=False)
+    with pytest.raises(TIAAuthorizationError, match="actor-kind resolver"):
+        app.create_intake_payload_mapping_set_as(
+            _context(),
+            signal_id=signal.signal_id,
+            request_id=request.request_id,
+            expected_signal_version=signal.version,
+            expected_request_version=request.version,
+            task_payload={"product": "premium apples"},
+            field_mappings=(
+                IntakePayloadFieldMappingProposal(
+                    payload_path="/product",
+                    hypothesis_id="HYP-1",
+                    tia_evidence_ids=("TIA-EV-1",),
+                    d03_evidence_ids=("D03-EV-1",),
+                ),
+            ),
+            idempotency_key="intake-mapping-write-8",
         )
 
 

@@ -7147,3 +7147,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:51983193639:1:success -->
+
+## 2026-12-26T17:34:10.632Z — PR #2188 synchronize: TIA: project governed D03 evidence into adaptive country intelligence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 6adc1e74d8af25a3c1884ed29b1a4c3b04908359
+- Base: feat/tia-adaptive-country-research-map-2026-12-26
+- Merged: false
+- Merge commit: cfcf05682189890d308906a0883e3f8541a9ee14
+
+<!-- activity-event:pull_request:synchronize:6067254444:6adc1e74d8af25a3c1884ed29b1a4c3b04908359 -->

@@ -7128,3 +7128,11 @@
 - `6e1028629105` test(tia): connect country map to query planning
 
 <!-- activity-event:push:6e102862910533a97e212072677c373b14241f2a -->
+
+## 2026-12-26T17:34:01.096Z — Push to refs/heads/feat/tia-country-evidence-projection-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `6adc1e74d8af` feat(tia): export country desk role projection
+
+<!-- activity-event:push:6adc1e74d8af25a3c1884ed29b1a4c3b04908359 -->

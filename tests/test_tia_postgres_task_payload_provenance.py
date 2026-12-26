@@ -497,15 +497,53 @@ class PostgreSQLTaskPayloadProvenancePlanStoreTests(unittest.TestCase):
             def check_scope_access_as(self, trusted_context, *, permission, scope):
                 self.checks.append((trusted_context, permission, scope))
 
-        # Persist actual Intake records and use the production PostgreSQL reader.
+        # Persist exact signal/request parents, then seed a DELIVERED immutable mapping revision.
+        trade_request = TradeRequest(
+            request_id="REQ-PG-HOST-1",
+            scope=scope,
+            title="Fish oil import request",
+            buyer_mode=BuyerMode.BUYER_FIRST,
+            product=ProductRequirements("fish oil"),
+            target_countries=("EG",),
+            status=TradeRequestStatus.IN_DISCOVERY,
+            created_by="EMP-INTAKE-1",
+            created_at=self.now.isoformat(),
+            updated_at=self.now.isoformat(),
+        )
+        self.trade_request_repository.create(trade_request)
         self.intake_repository.create(signal)
-        self.mapping_repository.save_for_request(
+        receipt = make_source_policy_receipt(
+            source, scope, self.now, suffix="pg-host",
+        )
+        mapping_outcome = self.mapping_repository.create_revision(
             signal_id=signal.signal_id,
             request_id="REQ-PG-HOST-1",
-            business_id=scope.business_id,
-            mappings=mappings,
-            created_at=self.now.isoformat(),
+            scope=scope,
+            parent_signal_version=signal.version,
+            parent_request_version=trade_request.version,
+            payload_sha256=canonical_payload_digest({
+                "product": signal.title, "country": "EG",
+            }),
+            field_mappings=mappings,
+            source_policy_receipts=(receipt,),
+            classification_policy_id=TIA_INTAKE_MAPPING_CLASSIFICATION_POLICY_ID,
+            classification_policy_version=TIA_INTAKE_MAPPING_CLASSIFICATION_POLICY_VERSION,
+            created_by="EMP-INTAKE-1",
+            principal_id="PRINCIPAL-PG-HOST",
+            actor_kind="employee",
+            idempotency_key_digest="c" * 64,
+            created_at=self.now,
         )
+        with self.connection.cursor() as cur:
+            cur.execute(
+                """UPDATE tia_intake_payload_mapping_audit_outbox
+                      SET delivery_state='DELIVERED',
+                          foundation_event_id=source_event_id,
+                          delivered_at=%s
+                    WHERE outbox_id=%s""",
+                (self.now, mapping_outcome.mapping_set_id),
+            )
+        self.connection.commit()
         intake_reader = PostgreSQLAuthenticatedIntakeSignalReader(
             repository=self.intake_repository,
             mapping_reader=self.mapping_repository,

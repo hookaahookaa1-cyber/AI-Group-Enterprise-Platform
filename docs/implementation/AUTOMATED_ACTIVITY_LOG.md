@@ -12010,3 +12010,11 @@
 - `030ab85e1d08` test: migrate country evidence projection to D03 read DTOs
 
 <!-- activity-event:push:030ab85e1d083146dc9ad35bc0f7db0da1d8eab1 -->
+
+## 2026-12-26T20:40:18.098Z — Push to refs/heads/tia-structured-country-market-claim-contract: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f238a8ac1931` test: assert exact evidence identity in country claim projection
+
+<!-- activity-event:push:f238a8ac19311c404955afae22cca37459623303 -->

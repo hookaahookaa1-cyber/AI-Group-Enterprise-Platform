@@ -6495,3 +6495,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:51974184622:1:success -->
+
+## 2026-12-26T16:20:20.672Z — Push to refs/heads/review/tia-production-2027-integration-readiness: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `6bf333facd58` docs(tia): refresh intake CI and research execution priorities
+
+<!-- activity-event:push:6bf333facd587b92a88041df0597bde3c5729c85 -->

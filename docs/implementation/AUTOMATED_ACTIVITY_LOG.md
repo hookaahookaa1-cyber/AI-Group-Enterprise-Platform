@@ -3040,3 +3040,11 @@
 - `a94593dcda99` refactor(tia): mark legacy model usage audit relay as compatibility-only
 
 <!-- activity-event:push:a94593dcda991dd802ec0f454b700c1e4fc5fc74 -->
+
+## 2026-12-26T00:36:55.603Z — Push to refs/heads/feat/tia-model-usage-typed-foundation-audit-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `c3f8247f6b72` docs(tia): document EC-10 witness-required pending model events
+
+<!-- activity-event:push:c3f8247f6b72c532b2ad8b7e60bd5362a4055603 -->

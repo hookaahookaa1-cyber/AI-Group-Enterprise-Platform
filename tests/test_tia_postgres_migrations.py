@@ -39,20 +39,18 @@ class TIABusinessPostgresMigrationTests(unittest.TestCase):
         self.assertEqual(len(first), len(TIA_BUSINESS_POSTGRES_MIGRATION_PLAN))
         self.assertTrue(all(
             item.current_version == (
-                4 if component == "tia.business-security"
+                5 if component == "tia.business-security"
                 else 3 if component == "tia.d03-receipt-bindings"
                 else 2 if component == "tia.intake-payload-mappings"
-                else 5 if component == "tia.business-security"
                 else 1
             )
             for (component, _), item in zip(TIA_BUSINESS_POSTGRES_MIGRATION_PLAN, first)
         ))
         self.assertTrue(all(
             item.applied_versions == (
-                (1, 2, 3, 4) if component == "tia.business-security"
+                (1, 2, 3, 4, 5) if component == "tia.business-security"
                 else (1, 2, 3) if component == "tia.d03-receipt-bindings"
                 else (1, 2) if component == "tia.intake-payload-mappings"
-                else (1, 2, 3, 4, 5) if component == "tia.business-security"
                 else (1,)
             )
             for (component, _), item in zip(TIA_BUSINESS_POSTGRES_MIGRATION_PLAN, first)

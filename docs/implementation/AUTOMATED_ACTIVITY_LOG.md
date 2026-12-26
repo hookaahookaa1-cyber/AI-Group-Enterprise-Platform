@@ -14461,3 +14461,14 @@
 - `d52a1a6294bd` fix(api): keep Research Desk serializer backward compatible
 
 <!-- activity-event:push:d52a1a6294bd068a7ab5093434e8bd85f83b5093 -->
+
+## 2026-12-26T22:26:27.821Z — PR #2230 synchronize: feat(tia): compose exploratory plans into Research Desk
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: d52a1a6294bd068a7ab5093434e8bd85f83b5093
+- Base: main
+- Merged: false
+- Merge commit: 6872708745d095553b32ce3564d5504a5c4dafca
+
+<!-- activity-event:pull_request:synchronize:6070770678:d52a1a6294bd068a7ab5093434e8bd85f83b5093 -->

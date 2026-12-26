@@ -2864,3 +2864,11 @@
 - `d292ae4a2a25` test(tia): cover typed FND-079 audit append and read-back
 
 <!-- activity-event:push:d292ae4a2a25a3264dd9d3575d9142d2a1910bcb -->
+
+## 2026-12-26T00:33:34.792Z — Push to refs/heads/feat/tia-model-usage-typed-foundation-audit-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `1a95add48129` refactor(tia): retain legacy model-usage relay as compatibility reference
+
+<!-- activity-event:push:1a95add48129e69bd3f13dfe39afeefdab74068b -->

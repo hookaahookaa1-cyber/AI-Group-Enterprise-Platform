@@ -10247,3 +10247,11 @@
 - `ce4ecd11c40e` feat(tia): preserve query execution states in search projection
 
 <!-- activity-event:push:ce4ecd11c40e72ace12b860ddb714ea9520b1344 -->
+
+## 2026-12-26T19:48:14.852Z — Push to refs/heads/group/search-query-execution-outcomes: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `4ffaef248395` fix(tia): report actual query execution coverage
+
+<!-- activity-event:push:4ffaef2483953d0b794afeff299399cde6ed2a88 -->

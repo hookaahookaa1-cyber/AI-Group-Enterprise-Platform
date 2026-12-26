@@ -110,6 +110,27 @@ class TIAApplicationCountryDeskSearchTests(unittest.TestCase):
         self.assertEqual(audit_events[0][1], "tia.discovery.run")
         self.assertEqual(audit_events[0][2], "country_desk_search")
 
+    def test_postgres_composition_injects_only_explicit_governed_provider_binding(self):
+        from tia.postgres_runtime import build_postgres_tia_composition
+
+        class Connection:
+            def cursor(self):
+                return None
+
+        connection = Connection()
+        foundation = SimpleNamespace(repository=SimpleNamespace(connection=connection))
+        runtime, _, _, _ = make_runtime()
+        composition = build_postgres_tia_composition(
+            connection,
+            foundation_application=foundation,
+            country_desk_search_runtime=runtime,
+            country_desk_search_provider_id="fixture-search",
+            country_desk_search_provider_version="1.0",
+        )
+        self.assertIs(composition.tia_application.country_desk_search_runtime, runtime)
+        self.assertEqual(composition.tia_application.country_desk_search_provider_id, "fixture-search")
+        self.assertEqual(composition.tia_application.country_desk_search_provider_version, "1.0")
+
     def test_application_fails_closed_when_governed_runtime_is_not_configured(self):
         app, _, _ = self.build_application()
         with self.assertRaises(TIAResearchIntegrationError):

@@ -7825,3 +7825,11 @@
 - `7c59b1ab81be` Match D03 SHA-256 evidence hash representation
 
 <!-- activity-event:push:7c59b1ab81be6ed66b340e051c7331f1319a2eb0 -->
+
+## 2026-12-26T17:56:48.821Z — Push to refs/heads/feat/tia-d03-evidence-capture-record-adapter-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `7aa4a7f79c9d` Add canonical D03 evidence capture record mapper
+
+<!-- activity-event:push:7aa4a7f79c9dcdcdc69dbb5092db0839a12a55ce -->

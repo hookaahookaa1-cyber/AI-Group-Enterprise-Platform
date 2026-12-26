@@ -9121,3 +9121,14 @@
 - `4da3717a73af` test(tia): exercise D03 source and project lifecycle before capture
 
 <!-- activity-event:push:4da3717a73af1cbc00ac63e09c9fc3f8225add59 -->
+
+## 2026-12-26T18:32:46.179Z — PR #2196 synchronize: TIA: map validated source fetches into canonical D03 evidence records
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 4da3717a73af1cbc00ac63e09c9fc3f8225add59
+- Base: feat/tia-source-fetch-integrity-validation-2026-12-26
+- Merged: false
+- Merge commit: ba16ea75b393ebcf0fc55bfea93b3c858de5f19c
+
+<!-- activity-event:pull_request:synchronize:6067610324:4da3717a73af1cbc00ac63e09c9fc3f8225add59 -->

@@ -13205,3 +13205,11 @@
 - `2d8082e60d40` fix: import country-language selection into Research Desk
 
 <!-- activity-event:push:2d8082e60d40cbb6f0ba4462357a49ece37fed7b -->
+
+## 2026-12-26T21:05:39.812Z — Push to refs/heads/tia-governed-country-product-reference-data: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ffceeb8cb3a5` feat: export reference-only Research Desk input provider
+
+<!-- activity-event:push:ffceeb8cb3a529d6141f4aa54fa8005567bfa76e -->

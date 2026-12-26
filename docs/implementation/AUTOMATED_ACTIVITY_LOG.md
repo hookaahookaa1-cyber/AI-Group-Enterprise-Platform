@@ -6825,3 +6825,11 @@
 - Merge commit: df17f1bc6323f59d3244b221cdafb01dfcc8f395
 
 <!-- activity-event:pull_request:synchronize:6067103149:e52be0926f1fa0e1fd1df8115b643bf9de29a2f6 -->
+
+## 2026-12-26T17:26:10.554Z — Push to refs/heads/review/tia-production-2027-integration-readiness: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `5883c59842d6` docs(tia): define D03 policy evidence trust boundary
+
+<!-- activity-event:push:5883c59842d6922a2edf9e344c0fdde93a6fcce4 -->

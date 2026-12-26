@@ -9658,3 +9658,11 @@
 - `7237f2394cf5` feat(tia): integrate test_tia_country_intelligence_discovery.py
 
 <!-- activity-event:push:7237f2394cf537d33bb5d22686cb7ce51e5a9e9c -->
+
+## 2026-12-26T18:48:50.789Z — Push to refs/heads/feat/tia-adaptive-country-intelligence-mainline-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `9e10f3f50a15` feat(tia): export adaptive country intelligence composition
+
+<!-- activity-event:push:9e10f3f50a15d931ad8f5576086fde415a046b3b -->

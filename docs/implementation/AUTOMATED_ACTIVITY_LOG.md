@@ -6741,3 +6741,11 @@
 - `6eb8597445c0` docs(tia): clarify existing D03 source catalogue and verifier gap
 
 <!-- activity-event:push:6eb8597445c0d605fb09de4007ea953fa817f6c2 -->
+
+## 2026-12-26T17:20:39.651Z — Push to refs/heads/feat/d03-research-source-catalogue-projection-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b6d98a900887` feat(research): add D03 source catalogue metadata projection
+
+<!-- activity-event:push:b6d98a900887680e050a4840e8efc10dcd400dcc -->

@@ -12796,3 +12796,11 @@
 - `87942b664ce1` test: retain valid D03 country claims beside malformed findings
 
 <!-- activity-event:push:87942b664ce1cff52da909775fd1c1381ed16f3a -->
+
+## 2026-12-26T20:54:49.550Z — Push to refs/heads/tia/structured-country-market-claim-projection: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `858584c473a2` fix: classify D03 country evidence collection integrity failures
+
+<!-- activity-event:push:858584c473a250248fe590f797e4ee9c0fe18f53 -->

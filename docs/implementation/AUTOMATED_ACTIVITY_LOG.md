@@ -9056,3 +9056,14 @@
 - `1445c7b71c57` ci(tia): include trade claim D03 integration tests
 
 <!-- activity-event:push:1445c7b71c578f682c09cec4dbad4ed17ff2e142 -->
+
+## 2026-12-26T18:28:31.579Z — PR #2197 synchronize: TIA: prepare trade claims as canonical D03 research findings
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 1445c7b71c578f682c09cec4dbad4ed17ff2e142
+- Base: feat/tia-d03-evidence-capture-record-adapter-v2-2026-12-26
+- Merged: false
+- Merge commit: fdadd0df42b7c1a647f2e4a5b243034814f00567
+
+<!-- activity-event:pull_request:synchronize:6067732057:1445c7b71c578f682c09cec4dbad4ed17ff2e142 -->

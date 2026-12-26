@@ -5871,3 +5871,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:51878685165:1:success -->
+
+## 2026-12-26T01:40:28.902Z — Push to refs/heads/feat/tia-intake-mapping-immutable-authorized-writer-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `cd7c3aacba17` fix(tia): import canonical TradeRequest migration registry
+
+<!-- activity-event:push:cd7c3aacba17ced414d46aff11e28a091da50626 -->

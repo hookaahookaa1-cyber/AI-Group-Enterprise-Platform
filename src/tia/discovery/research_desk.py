@@ -7,7 +7,7 @@ D03 source/evidence/finding records before entering the adaptive map.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Protocol
 
 from group_operating_systems.research.source_catalogue import ResearchSourceCatalogueProfile
@@ -31,6 +31,11 @@ from tia.discovery.query_planner import (
     CountryDeskResearchIntent, LocalizedQueryTerms, DEFAULT_SOURCE_CATEGORIES,
 )
 from tia.requests.models import TradeRequest, TradeRequestStatus
+from tia.discovery.exploratory_query_planner import (
+    ExploratoryCountryDeskPlan, ExploratoryLocalizedTerms,
+    build_exploratory_country_desk_plan, exploratory_intent_from_trade_request,
+)
+from tia.discovery.reference_errors import TIAResearchReferenceResolutionError
 
 
 @dataclass(frozen=True, slots=True)
@@ -79,8 +84,8 @@ class TIAResearchDeskPlan:
 
     request_id: str
     request_version: int
-    product_key: str
-    adaptive_country_map: AdaptiveCountryResearchMap
+    product_key: str | None
+    adaptive_country_map: AdaptiveCountryResearchMap | None
     discovery_plan: CountryIntelligenceDiscoveryPlan | None
     query_handoff: CountryIntelligenceQueryHandoff | None
     disposition: str
@@ -89,6 +94,7 @@ class TIAResearchDeskPlan:
     input_issues: tuple[TIAResearchDeskInputIssue, ...] = ()
     reference_snapshot_id: str | None = None
     reference_snapshot_version: int | None = None
+    exploratory_plan: ExploratoryCountryDeskPlan | None = None
 
     @property
     def query_count(self) -> int:
@@ -353,13 +359,41 @@ class TIAResearchDeskService:
     ) -> TIAResearchDeskPlan:
         if not isinstance(request, TradeRequest):
             raise TypeError("request must be a canonical TIA TradeRequest")
-        inputs = self._inputs_provider.load(
-            request, now=now, trusted_context=trusted_context,
-            correlation_id=correlation_id,
-        )
+        try:
+            inputs = self._inputs_provider.load(
+                request, now=now, trusted_context=trusted_context,
+                correlation_id=correlation_id,
+            )
+        except TIAResearchReferenceResolutionError as exc:
+            exploratory = build_exploratory_country_desk_plan(
+                exploratory_intent_from_trade_request(request),
+            )
+            issue = TIAResearchDeskInputIssue(
+                code="TIA_REFERENCE_RESOLUTION_UNAVAILABLE",
+                detail=(
+                    "Canonical reference enrichment is unavailable; the original TradeRequest "
+                    "is retained in an exploratory-only plan. " + str(exc)
+                ),
+            )
+            return TIAResearchDeskPlan(
+                request_id=request.request_id,
+                request_version=request.version,
+                product_key=None,
+                adaptive_country_map=None,
+                discovery_plan=None,
+                query_handoff=None,
+                disposition="EXPLORATORY_ONLY",
+                disposition_reason=(
+                    "Raw request wording was preserved, but canonical product/country/language "
+                    "identity is unresolved. No external search handoff is created."
+                ),
+                specification_terms=exploratory_intent_from_trade_request(request).specification_terms,
+                input_issues=(issue,),
+                exploratory_plan=exploratory,
+            )
         if not isinstance(inputs, TIAResearchDeskInputs):
             raise TypeError("trusted inputs provider must return TIAResearchDeskInputs")
-        return build_tia_research_desk_plan(
+        plan = build_tia_research_desk_plan(
             request,
             product_key=inputs.product_key,
             now=now,
@@ -376,3 +410,23 @@ class TIAResearchDeskService:
             reference_snapshot_id=inputs.reference_snapshot_id,
             reference_snapshot_version=inputs.reference_snapshot_version,
         )
+        exploratory_terms = tuple(
+            ExploratoryLocalizedTerms(
+                language=item.language,
+                product_terms=item.product_terms,
+                supplier_terms=item.supplier_terms,
+                source_category_terms=item.source_category_terms,
+                evidence_state="UNKNOWN",
+                producer="TIA_REFERENCE_SNAPSHOT",
+                source_refs=(inputs.reference_snapshot_id,) if inputs.reference_snapshot_id else (),
+            )
+            for item in inputs.localized_terms
+        )
+        exploratory = build_exploratory_country_desk_plan(
+            exploratory_intent_from_trade_request(
+                request,
+                localized_terms=exploratory_terms,
+                source_categories=inputs.source_categories,
+            ),
+        )
+        return replace(plan, exploratory_plan=exploratory)

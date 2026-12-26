@@ -12726,3 +12726,11 @@
 - `e341dff4457b` test: preserve explicit discovery when D03 country evidence is denied
 
 <!-- activity-event:push:e341dff4457b945c6c9076c9af148b3466cacf28 -->
+
+## 2026-12-26T20:53:39.087Z — Push to refs/heads/tia/structured-country-market-claim-projection: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f385e6c80b55` test: verify D03 country evidence reader pins paginated findings
+
+<!-- activity-event:push:f385e6c80b55fdfad0c7e0f224ba78c5199ec605 -->

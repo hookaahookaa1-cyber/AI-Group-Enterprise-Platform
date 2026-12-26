@@ -8294,3 +8294,11 @@
 - Merge commit: 080b3f92f42d712f0ee5fa62d93c068bd76499aa
 
 <!-- activity-event:pull_request:synchronize:6067547369:5995c2ef969784933c59bdfc8a5900b1bab86d81 -->
+
+## 2026-12-26T18:00:04.334Z — Push to refs/heads/feat/tia-d03-evidence-capture-record-adapter-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `cda303bc93fd` Enforce D03 HTTP profile maximum URL length
+
+<!-- activity-event:push:cda303bc93fd9310cd78a767eea9cec55b27dbab -->

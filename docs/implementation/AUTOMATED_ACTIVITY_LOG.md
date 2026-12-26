@@ -12583,3 +12583,11 @@
 - `bc0793ba9d9e` test: bind country evidence test claims to exact D03 finding payloads
 
 <!-- activity-event:push:bc0793ba9d9e143170e50d2943e599c589a3f08a -->
+
+## 2026-12-26T20:51:47.877Z — Push to refs/heads/tia-d03-backed-research-desk-inputs: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `0d8e153a1aad` fix: repair adaptive country workflow test list
+
+<!-- activity-event:push:0d8e153a1aada8000867cde11bce4b8b514044da -->

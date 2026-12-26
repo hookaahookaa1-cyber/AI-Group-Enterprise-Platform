@@ -27,6 +27,10 @@ from tia.research_integration.ports import D03ResearchReadPort
 from tia.requests.models import TradeRequest
 
 
+class TIAResearchReferenceResolutionError(ValueError):
+    """The exact product identity or approved reference snapshot is unavailable."""
+
+
 @dataclass(frozen=True, slots=True)
 class TIAResearchDeskReferenceData:
     """Governed country/product/language reference data, separate from D03 evidence."""

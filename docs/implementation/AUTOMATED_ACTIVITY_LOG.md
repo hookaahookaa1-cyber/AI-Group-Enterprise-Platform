@@ -9360,3 +9360,14 @@
 - Merge commit: 32ce3a79e2a75fbb00599c1fad1c3ec5b0d61ee7
 
 <!-- activity-event:pull_request:closed:6067525409:8fae8b4018b4550af4d98084eb746c9054c62701 -->
+
+## 2026-12-26T18:44:35.942Z — PR #2192 closed: TIA: propose evidence-backed entity links without automatic merges
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 99bb9891b5b6e550ac2f687de5a0d2de5f2da9a8
+- Base: feat/tia-country-desk-search-lead-projection-2026-12-26
+- Merged: true
+- Merge commit: 29f87119b53ea9cb2afcce8ba7da09d198702817
+
+<!-- activity-event:pull_request:closed:6067498240:99bb9891b5b6e550ac2f687de5a0d2de5f2da9a8 -->

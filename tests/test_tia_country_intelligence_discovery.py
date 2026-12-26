@@ -47,12 +47,12 @@ def profile(*, source_id="s1", source_version=2, jurisdictions=("pl", "eg"),
     )
 
 
-def intent(*, roles=None, categories=("official_export_portal",), languages=("en",)):
+def intent(*, roles=None, categories=("official_export_portal",), languages=("en",), scope=SCOPE, max_targets=500):
     return CountryIntelligenceDiscoveryIntent(
         request_id="REQ-1", request_version=1, product_key="fresh-apples",
-        scope=SCOPE, commodity_categories=("fresh-fruit",),
+        scope=scope, commodity_categories=("fresh-fruit",),
         source_categories=categories, languages=languages,
-        selected_country_roles=roles or (CountryRole("PL", "Poland", "production"),),
+        selected_country_roles=roles or (CountryRole("PL", "Poland", "production"),),\n        max_source_targets=max_targets,
     )
 
 

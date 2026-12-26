@@ -159,6 +159,11 @@ def _application(*, permission_allowed=True, signal_version=3, configure_reader=
                 predecessor_mapping_set_id=None,
             )
 
+    class ActorKindResolver:
+        def resolve_actor_kind(self, context):
+            assert context.principal.employee_id == "EMPLOYEE-1"
+            return "employee"
+
     class ProvenanceReader:
         def load_provenance_packet(self, context, received_signal, request_id):
             assert received_signal is signal and request_id == "REQUEST-1"
@@ -187,6 +192,7 @@ def _application(*, permission_allowed=True, signal_version=3, configure_reader=
         intake_signals=IntakeSignals(),
         intake_payload_mappings=mapping_repository,
         intake_provenance_reader=ProvenanceReader() if configure_reader else None,
+        intake_mapping_actor_kind_resolver=ActorKindResolver(),
     )
     return app, mapping_repository, signal, request, scope
 

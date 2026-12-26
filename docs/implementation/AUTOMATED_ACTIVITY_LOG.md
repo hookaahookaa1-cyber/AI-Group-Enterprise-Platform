@@ -7036,3 +7036,14 @@
 - `6968c109fde1` feat(tia): export D03 country evidence projection
 
 <!-- activity-event:push:6968c109fde1164c4e3b301954c08e63e387e906 -->
+
+## 2026-12-26T17:33:00.770Z — PR #2188 opened: TIA: project governed D03 evidence into adaptive country intelligence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 6968c109fde1164c4e3b301954c08e63e387e906
+- Base: feat/tia-adaptive-country-research-map-2026-12-26
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6067254444:6968c109fde1164c4e3b301954c08e63e387e906 -->

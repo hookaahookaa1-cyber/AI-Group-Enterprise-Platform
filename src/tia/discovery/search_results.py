@@ -52,6 +52,10 @@ class CountryDeskSearchResult:
     completed_at: str
     leads: tuple[CountryDeskSearchLead, ...]
     failures: tuple[CountryDeskSearchFailure, ...]
+    attempted_query_ids: tuple[str, ...]
+    completed_query_ids: tuple[str, ...]
+    incomplete_query_ids: tuple[str, ...]
+    not_started_query_ids: tuple[str, ...]
     usage_units: int
     partial: bool
 
@@ -116,6 +120,13 @@ def project_country_desk_search_response(
         completed_at=response.completed_at,
         leads=tuple(leads),
         failures=failures,
+        attempted_query_ids=response.attempted_query_ids,
+        completed_query_ids=response.completed_query_ids,
+        incomplete_query_ids=response.incomplete_query_ids,
+        not_started_query_ids=tuple(
+            query.query_id for query in request.queries
+            if query.query_id not in set(response.attempted_query_ids)
+        ),
         usage_units=response.usage_units,
         partial=response.partial,
     )

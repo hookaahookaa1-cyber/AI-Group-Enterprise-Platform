@@ -67,6 +67,8 @@ def test_response_must_bind_exact_request_and_obey_per_query_and_total_limits():
         plan_digest=request.plan_digest,
         completed_at="2026-12-26T12:01:00Z",
         results=(_lead("pl-registry", 1), _lead("pl-registry", 2), _lead("en-export", 1)),
+        attempted_query_ids=("pl-registry", "en-export"),
+        completed_query_ids=("pl-registry", "en-export"),
     )
     validate_search_response(request, response)
     too_many = SearchResponse(
@@ -74,6 +76,8 @@ def test_response_must_bind_exact_request_and_obey_per_query_and_total_limits():
         request_id=request.request_id, request_version=request.request_version,
         plan_digest=request.plan_digest, completed_at="2026-12-26T12:01:00Z",
         results=tuple(_lead("pl-registry", rank) for rank in range(1, 5)),
+        attempted_query_ids=("pl-registry",),
+        completed_query_ids=("pl-registry",),
     )
     with pytest.raises(ValueError, match="per-query"):
         validate_search_response(request, too_many)
@@ -85,6 +89,7 @@ def test_response_rejects_foreign_request_and_unplanned_query():
         provider_id="test-provider", provider_version="1",
         request_id="other", request_version=2, plan_digest="sha256:plan",
         completed_at="2026-12-26T12:01:00Z", results=(_lead("unknown"),),
+        attempted_query_ids=("unknown",), completed_query_ids=("unknown",),
     )
     with pytest.raises(ValueError, match="does not bind"):
         validate_search_response(request, response)
@@ -97,6 +102,67 @@ def test_partial_response_requires_failures_and_failures_bind_planned_queries():
         provider_id="test-provider", provider_version="1",
         request_id=request.request_id, request_version=request.request_version,
         plan_digest=request.plan_digest, completed_at="2026-12-26T12:01:00Z",
-        results=(_lead("en-export"),), failures=(failure,), partial=True,
+        results=(_lead("en-export"),), failures=(failure,),
+        attempted_query_ids=("pl-registry", "en-export"),
+        completed_query_ids=("en-export",), partial=True,
     )
     validate_search_response(request, response)
+
+
+
+def test_response_distinguishes_not_started_and_incomplete_queries():
+    request = _request()
+    response = SearchResponse(
+        provider_id="test-provider", provider_version="1",
+        request_id=request.request_id, request_version=request.request_version,
+        plan_digest=request.plan_digest, completed_at="2026-12-26T12:01:00Z",
+        results=(_lead("pl-registry"),),
+        attempted_query_ids=("pl-registry",),
+        completed_query_ids=("pl-registry",),
+        partial=True,
+    )
+    validate_search_response(request, response)
+
+
+def test_response_rejects_status_overlap_and_results_for_unattempted_query():
+    request = _request()
+    overlap = SearchResponse(
+        provider_id="test-provider", provider_version="1",
+        request_id=request.request_id, request_version=request.request_version,
+        plan_digest=request.plan_digest, completed_at="2026-12-26T12:01:00Z",
+        results=(_lead("pl-registry"),),
+        attempted_query_ids=("pl-registry",),
+        completed_query_ids=("pl-registry",),
+        incomplete_query_ids=("pl-registry",),
+        partial=True,
+    )
+    with pytest.raises(ValueError, match="exactly one terminal"):
+        validate_search_response(request, overlap)
+
+    unattempted_result = SearchResponse(
+        provider_id="test-provider", provider_version="1",
+        request_id=request.request_id, request_version=request.request_version,
+        plan_digest=request.plan_digest, completed_at="2026-12-26T12:01:00Z",
+        results=(_lead("en-export"),),
+        attempted_query_ids=("pl-registry",),
+        completed_query_ids=("pl-registry",),
+        partial=True,
+    )
+    with pytest.raises(ValueError, match="not attempted"):
+        validate_search_response(request, unattempted_result)
+
+
+def test_response_rejects_incomplete_or_failed_status_without_partial_flag():
+    request = _request()
+    response = SearchResponse(
+        provider_id="test-provider", provider_version="1",
+        request_id=request.request_id, request_version=request.request_version,
+        plan_digest=request.plan_digest, completed_at="2026-12-26T12:01:00Z",
+        results=(_lead("pl-registry"),),
+        attempted_query_ids=("pl-registry", "en-export"),
+        completed_query_ids=("pl-registry",),
+        incomplete_query_ids=("en-export",),
+        partial=False,
+    )
+    with pytest.raises(ValueError, match="must be marked partial"):
+        validate_search_response(request, response)

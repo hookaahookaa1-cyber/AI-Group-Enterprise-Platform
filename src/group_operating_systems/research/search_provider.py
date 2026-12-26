@@ -134,6 +134,9 @@ class SearchResponse:
     completed_at: str
     results: tuple[SearchLead, ...]
     failures: tuple[SearchProviderFailure, ...] = ()
+    attempted_query_ids: tuple[str, ...] = ()
+    completed_query_ids: tuple[str, ...] = ()
+    incomplete_query_ids: tuple[str, ...] = ()
     usage_units: int = 0
     partial: bool = False
 
@@ -147,14 +150,18 @@ class SearchResponse:
             raise ValueError("results must be an immutable tuple of SearchLead")
         if not isinstance(self.failures, tuple) or any(not isinstance(x, SearchProviderFailure) for x in self.failures):
             raise ValueError("failures must be an immutable tuple of SearchProviderFailure")
+        for field in ("attempted_query_ids", "completed_query_ids", "incomplete_query_ids"):
+            values = getattr(self, field)
+            if not isinstance(values, tuple):
+                raise ValueError(f"{field} must be an immutable tuple")
+            for query_id in values:
+                _text(query_id, f"{field} entry")
+            if len(values) != len(set(values)):
+                raise ValueError(f"{field} entries must be unique")
         if isinstance(self.usage_units, bool) or not isinstance(self.usage_units, int) or self.usage_units < 0:
             raise ValueError("usage_units must be a non-negative integer")
         if not isinstance(self.partial, bool):
             raise ValueError("partial must be boolean")
-        if bool(self.failures) and not self.partial:
-            raise ValueError("responses with query failures must be marked partial")
-        if not self.results and not self.failures:
-            raise ValueError("empty response must explain query failures")
 
 
 class SearchProviderAdapter(Protocol):
@@ -198,5 +205,27 @@ def validate_search_response(request: SearchRequest, response: SearchResponse) -
         raise ValueError("search response contains duplicate ranks for a query")
     if len(response.results) > request.total_result_limit:
         raise ValueError("search response exceeds the total result bound")
-    if any(failure.query_id not in by_id for failure in response.failures):
-        raise ValueError("search failure references an unplanned query")
+    attempted = set(response.attempted_query_ids)
+    completed = set(response.completed_query_ids)
+    incomplete = set(response.incomplete_query_ids)
+    failed_ids = [failure.query_id for failure in response.failures]
+    failed = set(failed_ids)
+    if len(failed_ids) != len(failed):
+        raise ValueError("search response contains duplicate query failures")
+    for label, values in (
+        ("attempted", attempted), ("completed", completed),
+        ("incomplete", incomplete), ("failed", failed),
+    ):
+        if not values.issubset(by_id):
+            raise ValueError(f"search {label} status references an unplanned query")
+    if not completed.issubset(attempted) or not incomplete.issubset(attempted) or not failed.issubset(attempted):
+        raise ValueError("completed, incomplete and failed queries must have been attempted")
+    if completed & incomplete or completed & failed or incomplete & failed:
+        raise ValueError("each attempted query must have exactly one terminal execution status")
+    if attempted != completed | incomplete | failed:
+        raise ValueError("every attempted query must be completed, incomplete or failed")
+    if any(lead.query_id not in attempted for lead in response.results):
+        raise ValueError("search response contains results for a query that was not attempted")
+    not_started = set(by_id) - attempted
+    if not response.partial and (failed or incomplete or not_started):
+        raise ValueError("responses with failed, incomplete or not-started queries must be marked partial")

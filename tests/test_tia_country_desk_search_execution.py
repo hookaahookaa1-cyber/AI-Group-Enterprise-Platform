@@ -36,6 +36,8 @@ class FakeSearchProvider:
                 query_id=second.query_id, category="provider_timeout",
                 retryable=True,
             ),),
+            attempted_query_ids=(first.query_id, second.query_id),
+            completed_query_ids=(first.query_id,),
             partial=True,
         )
 
@@ -76,7 +78,12 @@ class CountryDeskSearchExecutionTests(unittest.TestCase):
         self.assertEqual(result.coverage.attempted_query_count, 2)
         self.assertEqual(result.coverage.successful_query_count, 1)
         self.assertEqual(result.coverage.failed_query_count, 1)
+        self.assertEqual(result.coverage.incomplete_query_count, 0)
+        self.assertEqual(result.coverage.not_started_query_count, 0)
         self.assertEqual(result.coverage.completed_without_results_count, 0)
+        self.assertEqual(result.coverage.attempted_query_ids, tuple(
+            query.query_id for query in handoff().query_plan.queries
+        ))
         self.assertEqual(result.coverage.lead_count, 1)
         self.assertTrue(result.coverage.partial)
         self.assertEqual(result.search_result.leads[0].evidence_status, "LEAD_ONLY")
@@ -97,6 +104,9 @@ class CountryDeskSearchExecutionTests(unittest.TestCase):
                     completed_at=response.completed_at,
                     results=response.results,
                     failures=response.failures,
+                    attempted_query_ids=response.attempted_query_ids,
+                    completed_query_ids=response.completed_query_ids,
+                    incomplete_query_ids=response.incomplete_query_ids,
                     partial=True,
                 )
 
@@ -114,3 +124,60 @@ class CountryDeskSearchExecutionTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+    def test_does_not_count_unattempted_query_as_successful_empty(self):
+        class StoppedEarlyProvider(FakeSearchProvider):
+            def search(self, request):
+                first = request.queries[0]
+                return SearchResponse(
+                    provider_id=self.provider_id,
+                    provider_version=self.provider_version,
+                    request_id=request.request_id,
+                    request_version=request.request_version,
+                    plan_digest=request.plan_digest,
+                    completed_at="2026-12-26T13:00:00Z",
+                    results=(SearchLead(
+                        query_id=first.query_id, rank=1,
+                        url="https://example.pl/apples",
+                        title="Apple producer directory",
+                        snippet="Public directory listing; not a confirmed supplier.",
+                        observed_at="2026-12-26T12:59:00Z",
+                    ),),
+                    attempted_query_ids=(first.query_id,),
+                    completed_query_ids=(first.query_id,),
+                    partial=True,
+                )
+
+        result = execute_country_desk_search(handoff(), provider=StoppedEarlyProvider())
+        self.assertEqual(result.coverage.planned_query_count, 2)
+        self.assertEqual(result.coverage.attempted_query_count, 1)
+        self.assertEqual(result.coverage.successful_query_count, 1)
+        self.assertEqual(result.coverage.failed_query_count, 0)
+        self.assertEqual(result.coverage.not_started_query_count, 1)
+        self.assertEqual(result.coverage.completed_without_results_count, 0)
+        self.assertEqual(len(result.coverage.not_started_query_ids), 1)
+
+    def test_counts_completed_empty_and_interrupted_queries_separately(self):
+        class InterruptedProvider(FakeSearchProvider):
+            def search(self, request):
+                first, second = request.queries
+                return SearchResponse(
+                    provider_id=self.provider_id,
+                    provider_version=self.provider_version,
+                    request_id=request.request_id,
+                    request_version=request.request_version,
+                    plan_digest=request.plan_digest,
+                    completed_at="2026-12-26T13:00:00Z",
+                    results=(),
+                    attempted_query_ids=(first.query_id, second.query_id),
+                    completed_query_ids=(first.query_id,),
+                    incomplete_query_ids=(second.query_id,),
+                    partial=True,
+                )
+
+        result = execute_country_desk_search(handoff(), provider=InterruptedProvider())
+        self.assertEqual(result.coverage.successful_query_count, 1)
+        self.assertEqual(result.coverage.completed_without_results_count, 1)
+        self.assertEqual(result.coverage.incomplete_query_count, 1)
+        self.assertEqual(result.coverage.failed_query_count, 0)

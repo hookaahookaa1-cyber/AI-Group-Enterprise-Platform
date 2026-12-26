@@ -8,6 +8,8 @@ structured ResearchFinding by an authorized reviewer.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from decimal import Decimal
+import json
 from datetime import datetime, timezone
 
 from tia.research_integration.contracts import (
@@ -74,6 +76,151 @@ class CountryMarketEvidenceClaim:
         expires = _utc(self.expires_at, "expires_at")
         if expires <= observed:
             raise ValueError("expires_at must be later than observed_at")
+
+
+@dataclass(frozen=True, slots=True)
+class CountryMarketRoleClaimDraft:
+    """TIA-owned structured country claim payload before D03 assigns a finding ID."""
+
+    product_key: str
+    country_code: str
+    country_name: str
+    role: str
+    evidence_state: str
+    evidence_id: str
+    evidence_version: int
+    source_id: str
+    source_version: int
+    observed_at: str
+    expires_at: str
+    rationale: str
+
+    def __post_init__(self) -> None:
+        CountryMarketEvidenceClaim(
+            product_key=self.product_key,
+            country_code=self.country_code,
+            country_name=self.country_name,
+            role=self.role,
+            evidence_state=self.evidence_state,
+            evidence_id=self.evidence_id,
+            evidence_version=self.evidence_version,
+            source_id=self.source_id,
+            source_version=self.source_version,
+            finding_id="pending-d03-finding",
+            finding_version=1,
+            observed_at=self.observed_at,
+            expires_at=self.expires_at,
+            rationale=self.rationale,
+        )
+
+
+_COUNTRY_CLAIM_SCHEMA = "tia.country_market_role_claim.v1"
+_COUNTRY_CLAIM_PAYLOAD_KEYS = {
+    "schema", "product_key", "country_code", "country_name", "role",
+    "evidence_state", "evidence_id", "evidence_version", "source_id",
+    "source_version", "observed_at", "expires_at", "rationale",
+}
+
+
+def serialize_country_market_role_claim(payload: CountryMarketRoleClaimDraft) -> str:
+    if not isinstance(payload, CountryMarketRoleClaimDraft):
+        raise TypeError("payload must be a CountryMarketRoleClaimDraft")
+    value = {
+        "schema": _COUNTRY_CLAIM_SCHEMA,
+        "product_key": payload.product_key,
+        "country_code": payload.country_code,
+        "country_name": payload.country_name,
+        "role": payload.role,
+        "evidence_state": payload.evidence_state,
+        "evidence_id": payload.evidence_id,
+        "evidence_version": payload.evidence_version,
+        "source_id": payload.source_id,
+        "source_version": payload.source_version,
+        "observed_at": payload.observed_at,
+        "expires_at": payload.expires_at,
+        "rationale": payload.rationale,
+    }
+    return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+
+
+def _reject_duplicate_json_keys(pairs):
+    value = {}
+    for key, item in pairs:
+        if key in value:
+            raise ValueError("country-market finding claim contains duplicate JSON keys")
+        value[key] = item
+    return value
+
+
+def _reject_json_constant(value):
+    raise ValueError(f"unsupported JSON constant: {value}")
+
+
+def parse_country_market_role_finding(
+    finding: ResearchFindingReference,
+) -> CountryMarketEvidenceClaim:
+    """Parse only the versioned TIA claim schema from an exact D03-reviewed finding."""
+    if not isinstance(finding, ResearchFindingReference):
+        raise TypeError("finding must be a ResearchFindingReference from the D03 read adapter")
+    if finding.status != "reviewed" or finding.claim_type != COUNTRY_MARKET_ROLE_CLAIM_TYPE:
+        raise ValueError("finding is not a reviewed TIA country-market role claim")
+    if len(finding.claim) > 16_384:
+        raise ValueError("country-market finding claim exceeds the bounded payload size")
+    try:
+        payload = json.loads(
+            finding.claim,
+            object_pairs_hook=_reject_duplicate_json_keys,
+            parse_constant=_reject_json_constant,
+        )
+    except (TypeError, json.JSONDecodeError) as exc:
+        raise ValueError("country-market finding claim is not valid canonical JSON") from exc
+    if not isinstance(payload, dict) or set(payload) != _COUNTRY_CLAIM_PAYLOAD_KEYS:
+        raise ValueError("country-market finding claim does not match the exact v1 schema")
+    if payload.get("schema") != _COUNTRY_CLAIM_SCHEMA:
+        raise ValueError("unsupported country-market finding claim schema")
+    payload.pop("schema")
+    draft = CountryMarketRoleClaimDraft(**payload)
+    if draft.evidence_id not in finding.evidence_refs:
+        raise ValueError("country-market finding does not cite the exact claim evidence")
+    return CountryMarketEvidenceClaim(
+        product_key=draft.product_key,
+        country_code=draft.country_code,
+        country_name=draft.country_name,
+        role=draft.role,
+        evidence_state=draft.evidence_state,
+        evidence_id=draft.evidence_id,
+        evidence_version=draft.evidence_version,
+        source_id=draft.source_id,
+        source_version=draft.source_version,
+        finding_id=finding.finding_id,
+        finding_version=finding.version,
+        observed_at=draft.observed_at,
+        expires_at=draft.expires_at,
+        rationale=draft.rationale,
+    )
+
+
+def build_d03_country_market_role_finding_draft(
+    payload: CountryMarketRoleClaimDraft,
+    *,
+    confidence: Decimal,
+    confidence_rationale: str,
+    limitations: str,
+    prepared_by: str,
+    created_at: str,
+):
+    """Build a generic D03 finding draft carrying TIA's versioned structured claim."""
+    from tia.discovery.d03_trade_claim_finding import TradeClaimDraft
+    return TradeClaimDraft(
+        claim=serialize_country_market_role_claim(payload),
+        claim_type=COUNTRY_MARKET_ROLE_CLAIM_TYPE,
+        evidence_refs=(payload.evidence_id,),
+        confidence=confidence,
+        confidence_rationale=confidence_rationale,
+        limitations=limitations,
+        prepared_by=prepared_by,
+        created_at=created_at,
+    )
 
 
 def project_country_market_claim(

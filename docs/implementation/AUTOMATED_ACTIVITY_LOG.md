@@ -9298,3 +9298,14 @@
 - `432297292535` Merge pull request #2185 from hookaahookaa1-cyber/feat/group-research-search-provider-contract-2026-12-26
 
 <!-- activity-event:push:43229729253526385dfa1aae359319eeb8bc45b9 -->
+
+## 2026-12-26T18:44:31.426Z — Push to refs/heads/feat/group-research-search-provider-contract-2026-12-26: 4 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `e3aa59ea1912` Add TIA to Group Research search request adapter
+- `69c160e55f71` Test TIA to Group search request mapping
+- `6488a1e4641b` Export TIA Group search request adapter
+- `3e4a7ccb8ca1` Merge pull request #2190 from hookaahookaa1-cyber/feat/tia-group-search-request-adapter-2026-12-26
+
+<!-- activity-event:push:3e4a7ccb8ca17c8565fcb80a4b7bd7ddcfd14f8c -->

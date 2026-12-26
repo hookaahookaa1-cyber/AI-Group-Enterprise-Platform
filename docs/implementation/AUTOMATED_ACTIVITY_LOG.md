@@ -7952,3 +7952,14 @@
 - `5f960c029a5e` Restrict fetch MIME types to D03 HTTP profile v1
 
 <!-- activity-event:push:5f960c029a5e305b0a384ef06f5dda1bbdc9dc34 -->
+
+## 2026-12-26T17:58:18.116Z — PR #2194 synchronize: TIA: validate bounded source fetch integrity before D03 capture
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 5f960c029a5e305b0a384ef06f5dda1bbdc9dc34
+- Base: feat/tia-source-evidence-acquisition-plan-2026-12-26
+- Merged: false
+- Merge commit: c6d272dfaca695dc253d3ed61caeecb86676c8f0
+
+<!-- activity-event:pull_request:synchronize:6067547369:5f960c029a5e305b0a384ef06f5dda1bbdc9dc34 -->

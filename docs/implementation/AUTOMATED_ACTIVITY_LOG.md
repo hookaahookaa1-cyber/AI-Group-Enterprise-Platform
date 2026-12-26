@@ -13245,3 +13245,11 @@
 - `9ab49f0285d3` test: cover PostgreSQL Research Desk composition
 
 <!-- activity-event:push:9ab49f0285d3b52c3de9c73f3301223c94c52d66 -->
+
+## 2026-12-26T21:07:30.205Z — Push to refs/heads/tia-governed-country-product-reference-data: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `692c96e74f40` fix: scope localized query packs to each country's official languages
+
+<!-- activity-event:push:692c96e74f4025a5d0d5e8c615f1ba24f2f53e09 -->

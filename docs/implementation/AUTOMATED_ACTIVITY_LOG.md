@@ -7515,3 +7515,11 @@
 - `641cfe311b41` Use explicit Group search failure contract in tests
 
 <!-- activity-event:push:641cfe311b41e5baadf6cd9e2fc1507bdfa5c4e5 -->
+
+## 2026-12-26T17:47:26.613Z — Push to refs/heads/feat/tia-country-desk-search-lead-projection-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `3be784bc60b0` Export TIA lead-only search result projection
+
+<!-- activity-event:push:3be784bc60b0ead111e481ac2523fbff244592c5 -->

@@ -13462,3 +13462,11 @@
 - `bf573ef850a5` docs(tia): design D03 source catalogue profile lifecycle
 
 <!-- activity-event:push:bf573ef850a5c2e7ce5b915afce1975a2cdfcd93 -->
+
+## 2026-12-26T21:27:08.341Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `565d767ece4d` docs(tia): record Research Desk runtime composition
+
+<!-- activity-event:push:565d767ece4d429c93187b9bcc5e4a2b22bd23c6 -->

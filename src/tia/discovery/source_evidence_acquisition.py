@@ -57,7 +57,7 @@ class SourceEvidenceAcquisitionError(ValueError):
 
 
 def _valid_https_url(value: str) -> bool:
-    if not isinstance(value, str) or not value or value != value.strip():
+    if not isinstance(value, str) or not value or value != value.strip() or len(value) > 2048:
         return False
     try:
         parsed = urlsplit(value)

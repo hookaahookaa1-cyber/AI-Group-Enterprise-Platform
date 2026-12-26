@@ -12225,3 +12225,11 @@
 - `58c2bec5a7b3` refactor: use D03 TIA reference DTOs in Research Desk bundles
 
 <!-- activity-event:push:58c2bec5a7b38ab38ce403b574a4709793ff5613 -->
+
+## 2026-12-26T20:44:16.259Z — Push to refs/heads/tia/structured-country-market-claim-projection: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `0ec700f35cdf` test: project country evidence from TIA D03 read DTOs
+
+<!-- activity-event:push:0ec700f35cdf390bf4d7e10d91a5c4a836153b81 -->

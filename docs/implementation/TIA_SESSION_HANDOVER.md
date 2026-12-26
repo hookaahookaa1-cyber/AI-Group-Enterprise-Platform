@@ -1,3 +1,14 @@
+## 2026-12-26 — PR #2210 merged: TIA application governed Country Desk orchestration
+
+- PR #2210 merged to `main` by squash as `92f391ea73ec5f85a3d78c41c313f4adb196c291`, from exact tested head `bfcf97aa68d677abc5dd08881a9084370af8f1e8`.
+- `TIAApplication` now accepts an optional Group-owned `GovernedResearchSearchRuntime` plus exact deployment-configured provider ID/version. Partial configuration is rejected; absent runtime fails closed.
+- Added authorized async `run_country_desk_search_as`: requires `tia.discovery.run`, a TradeRequest in `IN_DISCOVERY`, and a Country Desk handoff bound to the exact current request ID/version. Provider identity is not caller-selected. Idempotency and correlation inputs are bounded.
+- External provider invocation runs outside the TIA/Foundation DB transaction. The application reads and authorizes in a short UoW, invokes the governed Group runtime, then writes the TIA action audit in a separate UoW. Group remains responsible for Business-scoped usage reservation, provider receipt verification, settlement and provider usage audit.
+- PostgreSQL TIA composition can inject the exact runtime/provider binding only when explicitly configured; no runtime/provider is configured by default.
+- Exact-head CI SUCCESS: D03 Research contract tests (including 5 Group runtime tests, 8 Country Desk composition tests and 4 application/PostgreSQL composition tests), Operational Acceptance, Enterprise Batch, PostgreSQL Conformance, both Census checks and both append-event checks.
+- No HTTP endpoint was added. The next step is a TIA-owned research-desk orchestrator that derives the adaptive country map and localized query handoff from the current TradeRequest and evidence-backed country signals, then calls this authorized application method. Do not accept caller-fabricated internal handoffs as a public API payload.
+- No provider activation, credentials, live search, paid usage, target-site retrieval, evidence persistence, model transfer, supplier communication or deployment occurred.
+
 ## 2026-12-26 — PR #2208 merged: TIA Country Desk governed search composition
 
 - PR #2208 merged to `main` by squash as `9082413cf6079f8cc31bdf351bef30095cb10a08`, from exact tested head `c86a6abd41bc9fc5455ec28123cc2ae9e8d7cc16`.

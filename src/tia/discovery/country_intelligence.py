@@ -6,13 +6,13 @@ country/product role, qualify a supplier, or authorize source retrieval.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import Protocol, runtime_checkable
 from datetime import datetime, timezone
 import hashlib
 import json
 
 from group_foundation.models import Scope
 from group_operating_systems.research.models import ResearchSource, ResearchStatus
-from group_operating_systems.research.source_catalogue import ResearchSourceCatalogueProfile
 from tia.discovery.query_planner import (
     CountryDeskQueryPlan, CountryDeskResearchIntent, CountryRole,
     LocalizedQueryTerms, build_country_desk_query_plan,
@@ -20,6 +20,29 @@ from tia.discovery.query_planner import (
 
 
 DISCOVERY_PLAN_VERSION = "tia-country-intelligence-discovery-v1"
+
+
+@runtime_checkable
+class ResearchSourceCatalogueProfilePortPort(Protocol):
+    """D03-owned reviewed catalogue metadata consumed through a typed port."""
+
+    source_id: str
+    source_version: int
+    scope: Scope
+    canonical_domain: str
+    jurisdictions: tuple[str, ...]
+    languages: tuple[str, ...]
+    commodity_categories: tuple[str, ...]
+    source_categories: tuple[str, ...]
+    profile_version: int
+    review_due_at: str
+
+    def validate_source_binding(self, source: ResearchSource) -> None: ...
+
+    def matches(
+        self, *, jurisdiction: str, language: str,
+        commodity_category: str, source_category: str,
+    ) -> bool: ...
 
 
 def _text(value: str, field: str) -> str:
@@ -135,7 +158,7 @@ class CountryIntelligenceDiscoveryPlan:
 def build_country_intelligence_discovery_plan(
     intent: CountryIntelligenceDiscoveryIntent,
     *,
-    profiles: tuple[ResearchSourceCatalogueProfile, ...],
+    profiles: tuple[ResearchSourceCatalogueProfilePort, ...],
     sources: tuple[ResearchSource, ...],
     now: str,
 ) -> CountryIntelligenceDiscoveryPlan:
@@ -153,8 +176,8 @@ def build_country_intelligence_discovery_plan(
         raise ValueError("profiles must be a tuple bounded to 2000 entries")
     if not isinstance(sources, tuple) or len(sources) > 2000:
         raise ValueError("sources must be a tuple bounded to 2000 entries")
-    if any(not isinstance(item, ResearchSourceCatalogueProfile) for item in profiles):
-        raise ValueError("profiles must contain ResearchSourceCatalogueProfile entries")
+    if any(not isinstance(item, ResearchSourceCatalogueProfilePort) for item in profiles):
+        raise ValueError("profiles must contain ResearchSourceCatalogueProfilePort entries")
     if any(not isinstance(item, ResearchSource) for item in sources):
         raise ValueError("sources must contain ResearchSource entries")
     current = _utc(now, "now")
@@ -165,7 +188,7 @@ def build_country_intelligence_discovery_plan(
     if len(profile_keys) != len(set(profile_keys)):
         raise ValueError("catalogue profile versions must be unique")
 
-    eligible: list[ResearchSourceCatalogueProfile] = []
+    eligible: list[ResearchSourceCatalogueProfilePort] = []
     for profile in profiles:
         source = source_by_id.get(profile.source_id)
         if source is None:

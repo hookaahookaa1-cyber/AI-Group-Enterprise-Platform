@@ -336,13 +336,13 @@ POSTGRES_INTAKE_PAYLOAD_MAPPING_MIGRATIONS = (
                 FOR EACH ROW EXECUTE FUNCTION tia_intake_mapping_outbox_guard()""",
         ),
         verification_queries=(
-            """SELECT COUNT(*) = 20 FROM information_schema.columns
+            """SELECT COUNT(*) = 21 FROM information_schema.columns
                 WHERE table_schema=current_schema()
                   AND table_name='tia_intake_payload_mapping_sets'""",
             """SELECT COUNT(*) = 6 FROM information_schema.columns
                 WHERE table_schema=current_schema()
                   AND table_name='tia_intake_payload_mapping_set_fields'""",
-            """SELECT COUNT(*) = 12 FROM information_schema.columns
+            """SELECT COUNT(*) = 11 FROM information_schema.columns
                 WHERE table_schema=current_schema()
                   AND table_name='tia_intake_payload_mapping_audit_outbox'""",
             """SELECT COUNT(*) = 1 FROM pg_trigger

@@ -12842,3 +12842,11 @@
 - `9c4c68eb079c` test: assert unresolved exact D03 claim join failures
 
 <!-- activity-event:push:9c4c68eb079cc7de74e324677c740b2aaa13d4cd -->
+
+## 2026-12-26T20:55:36.806Z — Push to refs/heads/tia/structured-country-market-claim-projection: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a011b0d33136` fix: import exact Foundation scope type for D03 evidence reader
+
+<!-- activity-event:push:a011b0d33136d4409249b2ec6910543996ce594d -->

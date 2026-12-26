@@ -15093,3 +15093,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:52019482946:1:success -->
+
+## 2026-12-26T22:42:23.743Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `135f85d352bc` feat(group): govern exploratory search requests with provenance
+
+<!-- activity-event:push:135f85d352bc5a957986d042c21344ec6315b15f -->

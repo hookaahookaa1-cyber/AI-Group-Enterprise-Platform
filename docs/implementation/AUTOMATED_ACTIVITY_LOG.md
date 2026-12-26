@@ -10290,3 +10290,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:6068923006:21fe664ca426c75ee8c5484a8943793f8bc69029 -->
+
+## 2026-12-26T19:48:50.552Z — Push to refs/heads/group/search-query-execution-outcomes: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `bfa5946ee284` test(research): assert incomplete outcomes require partial flag
+
+<!-- activity-event:push:bfa5946ee284a2a7aa4f17f72f207da0fcea5b7d -->

@@ -8923,3 +8923,14 @@
 - `b987b86925bb` Fix discovery package export syntax for D03 claim adapter
 
 <!-- activity-event:push:b987b86925bb5793baf44b6fd5519349d64e0d0d -->
+
+## 2026-12-26T18:15:46.866Z — PR #2197 synchronize: TIA: prepare trade claims as canonical D03 research findings
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: b987b86925bb5793baf44b6fd5519349d64e0d0d
+- Base: feat/tia-d03-evidence-capture-record-adapter-v2-2026-12-26
+- Merged: false
+- Merge commit: f221ec75f8327be55ebbf75faa3a5ffb3bb38529
+
+<!-- activity-event:pull_request:synchronize:6067732057:b987b86925bb5793baf44b6fd5519349d64e0d0d -->

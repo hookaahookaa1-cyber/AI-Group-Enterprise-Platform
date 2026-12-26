@@ -2305,3 +2305,14 @@
 - `cb7e574af33d` docs(tia): separate mapping permission and audit event
 
 <!-- activity-event:push:cb7e574af33de7376261734a19cbd41636384349 -->
+
+## 2026-12-26T00:05:21.654Z — PR #2174 closed: TIA: distinguish mapping-write permission from its audit producer event
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 9ff358e53a30bf0390845bcb79736f9b8d83c3c8
+- Base: main
+- Merged: true
+- Merge commit: cb7e574af33de7376261734a19cbd41636384349
+
+<!-- activity-event:pull_request:closed:6055764635:9ff358e53a30bf0390845bcb79736f9b8d83c3c8 -->

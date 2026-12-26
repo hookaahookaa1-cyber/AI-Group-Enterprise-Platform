@@ -14948,3 +14948,11 @@
 - `8b2dd8a88b17` feat(tia): preserve exploratory producer and evidence refs on leads
 
 <!-- activity-event:push:8b2dd8a88b1758bbd74cdccc8c4ede13ce268367 -->
+
+## 2026-12-26T22:39:38.801Z — Push to refs/heads/group/exploratory-search-contract-20261227: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b78c1b1333b9` feat(api): expose query provenance on exploratory search leads
+
+<!-- activity-event:push:b78c1b1333b9e70ec7ea0065d161c00238efa876 -->

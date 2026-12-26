@@ -129,7 +129,7 @@ def make_verified_mapping_set(task, signal, mappings, source, now):
         metadata,
         mapping_set_digest=intake_payload_mapping_set_digest(
             metadata=metadata,
-            field_mappings=mappings,
+            mapping_set=mapping_set,
             source_policy_receipts=(receipt,),
         ),
     )
@@ -351,6 +351,8 @@ class PostgreSQLTaskPayloadProvenancePlanStoreTests(unittest.TestCase):
                 classification=DataClassification.BUSINESS_CONFIDENTIAL,
             ),
         )
+        mapping_set = make_verified_mapping_set(task, signal, mappings, source, self.now)
+
         class Resolver:
             def resolve(self, received_task):
                 return received_task.data_classification

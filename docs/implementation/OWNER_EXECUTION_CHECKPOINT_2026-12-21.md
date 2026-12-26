@@ -1,3 +1,13 @@
+## 2026-12-26 — PR #2208 merged: TIA Country Desk governed search composition
+
+- PR #2208 merged to `main` by squash as `9082413cf6079f8cc31bdf351bef30095cb10a08`, from exact tested head `c86a6abd41bc9fc5455ec28123cc2ae9e8d7cc16`.
+- TIA `execute_country_desk_search_governed` now builds the exact Group SearchRequest and invokes `GovernedResearchSearchRuntime` with exact provider ID/version, Business, actor, task, correlation and idempotency context. It returns the projected lead-only search result, complete query coverage, verified usage receipt, reservation ID and settlement status.
+- The old synchronous direct adapter entrypoint remains explicitly documented as deterministic fixture/compatibility-only and non-metered. Its Group registry selection path now enforces exact provider ID/version, `web_search` capability and public classification; no implicit provider version.
+- Repaired a previously inconsistent Country Desk registry-selection seam and added direct-registry plus governed-runtime composition tests. The governed integration regression proves partial query success/failure survives composition, the lead remains `LEAD_ONLY`, and the usage receipt/reservation settles.
+- Wired the Country Desk tests into both D03 Research Integration and Discovery Provider CI. Exact-head checks SUCCESS: Country Desk direct-registry/governed integration tests (8 tests), Discovery and Website Provider Contracts, D03 Research Integration Contracts (including Group runtime tests), Adaptive Country Intelligence, Trade Discovery Evidence Chain, PostgreSQL Conformance, Enterprise Batch, both Census checks and both append-event checks.
+- No provider was activated; no credentials, live search, paid usage, target-site retrieval, evidence persistence, model transfer, supplier communication or deployment occurred.
+- Next: wire the governed Country Desk entrypoint into the authenticated TIA discovery application/workflow so actual request execution uses the Group runtime by default; resolve provider usage policy and audit factories from approved Business-scoped configuration, preserve the public-only search provider boundary, and keep D03 target-site retrieval, model transfer and AD-058 supplier communication separate. Do not switch the application to the unmetered synchronous compatibility path.
+
 ## 2026-12-26 — PR #2207 merged: governed Group Research search runtime
 
 - PR #2207 merged to `main` by squash as `ae19d2b20e5d87f33f42468aa33dc5b5d647935c`, from exact tested head `43e363fbfccedd8b47fdd2f516c61aa5640c1cd9`.

@@ -14655,3 +14655,11 @@
 - `df53de0d0f23` test(tia): verify exploratory Group search request mapping
 
 <!-- activity-event:push:df53de0d0f233ddb362c4e7569dae416016e3356 -->
+
+## 2026-12-26T22:32:18.484Z — Push to refs/heads/group/exploratory-search-contract-20261227: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `509d3fb64e65` feat(tia): preserve exploratory query provenance on search leads
+
+<!-- activity-event:push:509d3fb64e6539e9985bfd1d1eba96376963418f -->

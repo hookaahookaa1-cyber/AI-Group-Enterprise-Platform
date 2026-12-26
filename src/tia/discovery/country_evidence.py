@@ -10,15 +10,9 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import datetime, timezone
 
-from group_operating_systems.research.models import (
-    ResearchEvidence,
-    ResearchEvidenceStatus,
-    ResearchFinding,
-    ResearchFindingStatus,
-    ResearchSource,
-    ResearchSourceType,
-    ResearchStatus,
-    ResearchTrustTier,
+from tia.research_integration.contracts import (
+    D03EvidenceStatus, ResearchEvidenceReference, ResearchFindingReference,
+    ResearchSourceMetadata,
 )
 from tia.discovery.country_map import CountryMarketSignal, COUNTRY_RESEARCH_ROLES
 
@@ -97,8 +91,12 @@ def project_country_market_claim(
     """
     if not isinstance(claim, CountryMarketEvidenceClaim):
         raise TypeError("claim must be a CountryMarketEvidenceClaim")
-    if not isinstance(source, ResearchSource) or not isinstance(evidence, ResearchEvidence) or not isinstance(finding, ResearchFinding):
-        raise TypeError("source, evidence and finding must be canonical D03 research records")
+    if (
+        not isinstance(source, ResearchSourceMetadata)
+        or not isinstance(evidence, ResearchEvidenceReference)
+        or not isinstance(finding, ResearchFindingReference)
+    ):
+        raise TypeError("source, evidence and finding must be typed TIA references from the D03 read adapter")
 
     now_dt = _utc(now, "now")
     observed_dt = _utc(claim.observed_at, "observed_at")
@@ -106,16 +104,16 @@ def project_country_market_claim(
     if not observed_dt <= now_dt < expires_dt:
         raise ValueError("country-market evidence is not current")
 
-    if source.source_id != claim.source_id or source.version != claim.source_version:
+    if source.source_id != claim.source_id or source.source_version != claim.source_version:
         raise ValueError("country claim does not bind the exact current source version")
-    if source.status not in {ResearchStatus.REVIEWED, ResearchStatus.APPROVED}:
+    if source.status != "approved":
         raise ValueError("country claim source has not passed source review")
-    if source.trust_tier == ResearchTrustTier.TIER_4:
+    if source.trust_tier == "tier_4":
         raise ValueError("community/lead-only sources cannot verify a country-market role")
 
     if evidence.evidence_id != claim.evidence_id or evidence.version != claim.evidence_version:
         raise ValueError("country claim does not bind the exact evidence version")
-    if evidence.source_id != source.source_id or evidence.status != ResearchEvidenceStatus.VERIFIED:
+    if evidence.source_id != source.source_id or evidence.status != D03EvidenceStatus.VERIFIED:
         raise ValueError("country claim evidence is not verified against the bound source")
     if evidence.source_version != str(source.version):
         raise ValueError("evidence record does not bind the exact source record version")
@@ -130,20 +128,20 @@ def project_country_market_claim(
 
     if finding.finding_id != claim.finding_id or finding.version != claim.finding_version:
         raise ValueError("country claim does not bind the exact reviewed finding version")
-    if finding.status != ResearchFindingStatus.REVIEWED or finding.claim_type != COUNTRY_MARKET_ROLE_CLAIM_TYPE:
+    if finding.status != "reviewed" or finding.claim_type != COUNTRY_MARKET_ROLE_CLAIM_TYPE:
         raise ValueError("country-market claim must be a reviewed structured D03 finding")
 
     if claim.evidence_state == "SOURCE_VERIFIED":
-        if source.source_type not in {ResearchSourceType.OFFICIAL_REGISTRY, ResearchSourceType.REGULATOR}:
+        if source.source_type not in {"official_registry", "regulator"}:
             raise ValueError("SOURCE_VERIFIED country claims require an official registry or regulator source")
-        if source.trust_tier != ResearchTrustTier.TIER_1:
+        if source.trust_tier != "tier_1":
             raise ValueError("SOURCE_VERIFIED country claims require tier-1 source trust")
-        if source.status != ResearchStatus.APPROVED:
+        if source.status != "approved":
             raise ValueError("SOURCE_VERIFIED country claims require Owner-approved source status")
     elif claim.evidence_state == "SUPPLIER_CONFIRMED":
-        if source.source_type != ResearchSourceType.COMPANY_PRIMARY:
+        if source.source_type != "company_primary":
             raise ValueError("SUPPLIER_CONFIRMED country claims require a company-primary source")
-        if source.trust_tier not in {ResearchTrustTier.TIER_1, ResearchTrustTier.TIER_2}:
+        if source.trust_tier not in {"tier_1", "tier_2"}:
             raise ValueError("supplier-confirmed claims require tier-1 or tier-2 source trust")
 
     return CountryMarketSignal(
@@ -155,7 +153,7 @@ def project_country_market_claim(
         rationale=claim.rationale,
         evidence_ref=claim.evidence_id,
         source_id=source.source_id,
-        source_version=source.version,
+        source_version=source.source_version,
         observed_at=claim.observed_at,
         expires_at=claim.expires_at,
     )

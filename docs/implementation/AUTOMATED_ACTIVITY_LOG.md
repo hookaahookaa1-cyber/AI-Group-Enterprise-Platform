@@ -7712,3 +7712,11 @@
 - `96e3251c9634` Test D03-bound TIA source evidence acquisition planning
 
 <!-- activity-event:push:96e3251c9634abd426469f47a2e9b5a567028ee9 -->
+
+## 2026-12-26T17:53:57.888Z — Push to refs/heads/feat/tia-source-evidence-acquisition-plan-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `3c847667555d` Revalidate grant path containment against exact D03 source locator
+
+<!-- activity-event:push:3c847667555d28e67c55b726997e4af1a456ddb5 -->

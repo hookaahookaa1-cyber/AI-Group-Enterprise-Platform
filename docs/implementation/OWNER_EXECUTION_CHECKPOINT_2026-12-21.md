@@ -2739,3 +2739,15 @@ Proceed with #2170 Intake Mapping implementation under the merged D05/D02/D01/D0
 - Owner stated there are currently no customers or customer data. Use public information and synthetic/internal test records; secrets, credentials and confidential internal content remain protected.
 - This changes the development posture; it does not waive source-specific D03 grants, source terms, classification/transfer authorization, W0/W1/W2/W7, DB2-L/#1358, TIA Production/#455, or any protected production/paid/external-side-effect gate.
 - Next review uses the 2026-12-25 cross-repository conflict/MVP audit as the nearest baseline and refreshes it against current main, #417/#510/#455/#521/#1358/#1529/#1053/#2170/#2181 and the D03 source-retrieval contracts. Do not claim live search/browser provider activation or full PostgreSQL Agent Runtime acceptance.
+
+
+## 2026-12-26 — TIA discovery and adaptive country intelligence integration checkpoint
+
+- Mainline integrations completed:
+  - PR #2198 → `76cd8f0ba757c99067df60ef5e5221458a63c309`: Group search contract → TIA lead projection → entity resolution → bounded acquisition plan → fetch-integrity validation → D03 evidence capture → TIA claim/D03 finding adapter.
+  - PR #2186 → `356b06806455b0e8596cc3229f42b4bb74b1f9ad`: descriptive D03 source-catalogue metadata projection.
+  - PR #2199 → `8663696b2046aa6e9fab470acb5737b206f54319`: adaptive country map, D03 country evidence projection, country/source discovery, sparse localized query handoff and explicit coverage gaps.
+- Verified evidence: PR #2198 integrated discovery/evidence batch 125 tests (109 pass, 16 PostgreSQL-only skipped in the targeted batch); its full acceptance PostgreSQL conformance and other required observed checks passed. PR #2186 source-catalogue projection: 11 tests passed. PR #2199 adaptive country intelligence: 56 tests passed; full acceptance, PostgreSQL conformance, enterprise batch, provider contracts, census and ledger checks passed.
+- State boundaries remain enforced: search leads are LEAD_ONLY; captured D03 evidence is CAPTURED, not VERIFIED; source catalogue metadata matching is not retrieval authorization; country-market claims require reviewed D03 findings; entity links remain proposals requiring review.
+- Not accepted/activated: production D03 policy verifier and reviewer authority, real source grants/policy decisions and retention, live search provider credentials/activation, live authorized retrieval, model-processing authorization, supplier outreach, current stock/offer facts, production deployment or cutover.
+- Next execution focus: close the real D03 source-policy authority and source-grant/retention prerequisites, then run one non-production product-led country desk end-to-end with an authorized live search adapter, authorized bounded fetch, D03 evidence verification and PostgreSQL read-back. Add the real API/UI/worker and Playwright live profile after the backend path is proven. No paid or external side-effect action without Owner approval.

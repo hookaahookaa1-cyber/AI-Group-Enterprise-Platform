@@ -123,16 +123,19 @@ class TIAResearchDeskOrchestratorTests(unittest.TestCase):
         class InputsProvider:
             def __init__(self):
                 self.calls = []
-            def load(self, supplied_request, *, now):
-                self.calls.append((supplied_request, now))
+            def load(self, supplied_request, *, now, trusted_context, correlation_id):
+                self.calls.append((supplied_request, now, trusted_context, correlation_id))
                 return inputs
 
         provider = InputsProvider()
         service = TIAResearchDeskService(provider)
         current_request = request()
-        plan = service.plan(current_request, now=NOW)
+        context = object()
+        plan = service.plan(current_request, now=NOW, trusted_context=context, correlation_id="corr-desk-1")
         self.assertIs(provider.calls[0][0], current_request)
         self.assertEqual(provider.calls[0][1], NOW)
+        self.assertIs(provider.calls[0][2], context)
+        self.assertEqual(provider.calls[0][3], "corr-desk-1")
         self.assertEqual(plan.disposition, "READY")
         self.assertEqual(plan.query_count, 4)
         self.assertEqual(plan.source_target_count, 0)

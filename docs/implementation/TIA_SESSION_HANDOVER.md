@@ -374,3 +374,12 @@ Proceed with #2170 Intake Mapping implementation under the merged D05/D02/D01/D0
 - This changes the engineering posture but does not authorize paid services, billing, supplier outreach or other external side effects, production writes/migrations/deployment/cutover/activation, or changes to protected hosted resources. Public retrieval remains bounded/read-only with SSRF, redirect, private-network, response-size, timeout, rate and source-policy controls.
 - W0/W1, DB2-L, D03, TIA Production and other applicable acceptance/security/authorization gates remain in force; no gate is declared accepted. No production readiness or activation is claimed by this documentation decision.
 - Consolidate work into meaningful end-to-end increments; continue current implementation in parallel and use real runtime evidence to drive fixes. PR created for review; merge and CI status are not yet claimed.
+
+
+## 2026-12-26 — PR #2182 merged: TIA Production 2027 operating decision
+
+- PR #2182 merged to `main` as `7d9462e37f0d8015f60407e69bdf8ee90bbeec82` after Project Activity Ledger and Final Enterprise Batch Acceptance checks succeeded on exact head `63a1974365d4d4471e6b60436d51fe09a0a14fc2`.
+- Canonical decision: `docs/implementation/DEC-TIA-PROD-2027-001_TIA_PRODUCTION_2027_OPERATIONAL_PRODUCT_FROM_DAY_ONE.md`. TIA is to be built as the actual operational, production-intended product from day one, using real runtime paths, authorized free-tier services and bounded public read-only sources; provider-neutral adapters, dynamic configuration and data portability are mandatory.
+- Owner stated there are currently no customers or customer data. Use public information and synthetic/internal test records; secrets, credentials and confidential internal content remain protected.
+- This changes the development posture; it does not waive source-specific D03 grants, source terms, classification/transfer authorization, W0/W1/W2/W7, DB2-L/#1358, TIA Production/#455, or any protected production/paid/external-side-effect gate.
+- Next review uses the 2026-12-25 cross-repository conflict/MVP audit as the nearest baseline and refreshes it against current main, #417/#510/#455/#521/#1358/#1529/#1053/#2170/#2181 and the D03 source-retrieval contracts. Do not claim live search/browser provider activation or full PostgreSQL Agent Runtime acceptance.

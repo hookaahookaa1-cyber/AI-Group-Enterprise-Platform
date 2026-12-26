@@ -12718,3 +12718,11 @@
 - `18ce26566286` test(tia): align Country Desk fixtures with request creation lifecycle
 
 <!-- activity-event:push:18ce2656628619928dc4221105604a504a83b928 -->
+
+## 2026-12-26T20:53:21.932Z — Push to refs/heads/tia/structured-country-market-claim-projection: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `e341dff4457b` test: preserve explicit discovery when D03 country evidence is denied
+
+<!-- activity-event:push:e341dff4457b945c6c9076c9af148b3466cacf28 -->

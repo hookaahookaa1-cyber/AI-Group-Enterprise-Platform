@@ -14749,3 +14749,14 @@
 - `543e2adf393a` fix(group): validate trusted search classification resolver
 
 <!-- activity-event:push:543e2adf393a74fc91fca575d588fbb78aed1e65 -->
+
+## 2026-12-26T22:34:31.357Z — PR #2232 synchronize: feat(group): govern exploratory search requests with provenance
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 543e2adf393a74fc91fca575d588fbb78aed1e65
+- Base: main
+- Merged: false
+- Merge commit: bd4a73e0c577918336aae27c3fd58d87aad62d85
+
+<!-- activity-event:pull_request:synchronize:6070873689:543e2adf393a74fc91fca575d588fbb78aed1e65 -->

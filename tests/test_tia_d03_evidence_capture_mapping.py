@@ -159,7 +159,6 @@ class D03EvidenceCaptureMappingTests(unittest.TestCase):
                     title="Company record", published_at="2026-12-20",
                     document_ref="foundation-evidence://business/123",
                     prepared_by="employee-1", correlation_id="corr-stale",
-                    now="2026-12-26T12:30:00Z",
                 )
 
     def test_missing_identity_metadata_is_rejected(self):

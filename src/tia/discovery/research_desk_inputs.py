@@ -363,6 +363,8 @@ class D03BackedTIAResearchDeskInputsProvider:
             catalogue_profiles=(),
             catalogue_sources=(),
             input_issues=tuple(issues),
+            reference_snapshot_id=reference.reference_snapshot_id,
+            reference_snapshot_version=reference.reference_snapshot_version,
         )
 
 

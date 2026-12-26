@@ -8600,3 +8600,11 @@
 - `f7b386c60b97` Export D03 capture delegation
 
 <!-- activity-event:push:f7b386c60b976768db9fe3dfe549b3ad55293b76 -->
+
+## 2026-12-26T18:04:39.307Z — Push to refs/heads/feat/tia-d03-evidence-capture-record-adapter-v2-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `28cb72c9a5ea` Export D03 authorized capture delegation adapter
+
+<!-- activity-event:push:28cb72c9a5ea1efb9b3b17012f26c02365855c5d -->

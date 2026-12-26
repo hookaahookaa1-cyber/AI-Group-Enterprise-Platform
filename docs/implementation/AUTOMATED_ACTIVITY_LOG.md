@@ -7849,3 +7849,14 @@
 - `91f993a3acf2` Export D03 evidence capture mapping contract
 
 <!-- activity-event:push:91f993a3acf263f18f9f2457529b01e7d1f0ede6 -->
+
+## 2026-12-26T17:57:05.651Z — PR #2195 opened: TIA: map validated source fetches into canonical D03 evidence records
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 91f993a3acf263f18f9f2457529b01e7d1f0ede6
+- Base: feat/tia-source-fetch-integrity-validation-2026-12-26
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6067559492:91f993a3acf263f18f9f2457529b01e7d1f0ede6 -->

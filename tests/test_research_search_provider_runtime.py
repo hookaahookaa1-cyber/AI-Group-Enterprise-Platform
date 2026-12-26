@@ -177,8 +177,7 @@ def test_runtime_reserves_invokes_verifies_and_settles_exact_business_scope():
     assert guard.reserve_calls == 1 and guard.settle_calls == 1
 
 
-@pytest.mark.asyncio
-async def test_missing_governed_adapter_method_fails_before_reservation():
+def test_missing_governed_adapter_method_fails_before_reservation():
     class LegacyAdapter:
         provider_id = "fixture-search"
         provider_version = "1.0"
@@ -186,7 +185,7 @@ async def test_missing_governed_adapter_method_fails_before_reservation():
             raise AssertionError("must not call legacy method")
     runtime, _, _, guard = make_runtime(adapter=LegacyAdapter())
     with pytest.raises(ResearchSearchInvocationError, match="search_with_usage"):
-        await runtime.execute(
+        asyncio.run(runtime.execute(
             request(), provider_id="fixture-search", provider_version="1.0",
             business_id="business-1", actor_id="actor-1", task_id="task-1",
             correlation_id="corr-1", idempotency_key="attempt-1",
@@ -194,14 +193,13 @@ async def test_missing_governed_adapter_method_fails_before_reservation():
     assert guard.reserve_calls == 0
 
 
-@pytest.mark.asyncio
-async def test_unverifiable_usage_evidence_never_settles_or_assumes_zero_cost():
+def test_unverifiable_usage_evidence_never_settles_or_assumes_zero_cost():
     class RejectingVerifier:
         def verify(self, evidence, **identity):
             raise ValueError("signature not verified")
     runtime, adapter, _, guard = make_runtime(verifier=RejectingVerifier())
     with pytest.raises(ProviderAccountingFailed):
-        await runtime.execute(
+        asyncio.run(runtime.execute(
             request(), provider_id="fixture-search", provider_version="1.0",
             business_id="business-1", actor_id="actor-1", task_id="task-1",
             correlation_id="corr-1", idempotency_key="attempt-1",
@@ -212,11 +210,10 @@ async def test_unverifiable_usage_evidence_never_settles_or_assumes_zero_cost():
     assert reservation.status == UsageReservationStatus.RESERVED
 
 
-@pytest.mark.asyncio
-async def test_invalid_search_response_is_accounted_before_result_rejection():
+def test_invalid_search_response_is_accounted_before_result_rejection():
     runtime, adapter, _, guard = make_runtime(adapter=FakeAdapter(invalid=True))
     with pytest.raises(ResearchSearchInvocationError, match="usage was settled"):
-        await runtime.execute(
+        asyncio.run(runtime.execute(
             request(), provider_id="fixture-search", provider_version="1.0",
             business_id="business-1", actor_id="actor-1", task_id="task-1",
             correlation_id="corr-1", idempotency_key="attempt-1",
@@ -226,11 +223,10 @@ async def test_invalid_search_response_is_accounted_before_result_rejection():
     assert next(iter(guard.reservations.values())).status == UsageReservationStatus.SETTLED
 
 
-@pytest.mark.asyncio
-async def test_registry_rejection_occurs_before_reservation_or_provider_call():
+def test_registry_rejection_occurs_before_reservation_or_provider_call():
     runtime, adapter, _, guard = make_runtime()
     with pytest.raises(Exception, match="not registered"):
-        await runtime.execute(
+        asyncio.run(runtime.execute(
             request(), provider_id="unknown-provider", provider_version="1.0",
             business_id="business-1", actor_id="actor-1", task_id="task-1",
             correlation_id="corr-1", idempotency_key="attempt-1",

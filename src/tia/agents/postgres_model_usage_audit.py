@@ -253,16 +253,16 @@ class LegacyPostgreSQLModelUsageAuditOutboxRelay:
         if row is None:
             raise ModelUsageAuditRelayError("model-usage outbox record does not exist")
         item = self._record(row[:20])
-        if item.event_type in self._WITNESS_REQUIRED_EVENT_TYPES:
-            raise ModelUsageAuditRelayError("model-usage event requires EC-10 witness; legacy Foundation-only relay cannot append or ACK it")
-        if item.event_type not in self._FOUNDATION_ONLY_EVENT_TYPES:
-            raise ModelUsageAuditRelayError("unsupported model-usage audit event type")
         if row[20] == "DELIVERED":
             return False
         if row[20] == "QUARANTINED":
             raise ModelUsageAuditRelayError("model-usage audit outbox record is quarantined")
         if row[20] != "PENDING":
             raise ModelUsageAuditRelayError("model-usage audit outbox state is unsupported")
+        if item.event_type in self._WITNESS_REQUIRED_EVENT_TYPES:
+            raise ModelUsageAuditRelayError("model-usage event requires EC-10 witness; legacy Foundation-only relay cannot append or ACK it")
+        if item.event_type not in self._FOUNDATION_ONLY_EVENT_TYPES:
+            raise ModelUsageAuditRelayError("unsupported model-usage audit event type")
         action = self._ACTIONS.get(item.event_type)
         expected_outcome = self._OUTCOMES.get(item.event_type)
         if action is None or expected_outcome is None:

@@ -9285,3 +9285,16 @@
 - Merge commit: 550f77e19a06fe875508184253b0987c6f9bca39
 
 <!-- activity-event:pull_request:closed:6067439791:cee31dbb9906804f2225a78dfe41febe43a373f7 -->
+
+## 2026-12-26T18:44:35.834Z — Push to refs/heads/feat/tia-country-desk-query-planner-2026-12-26: 6 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `85089c83eb98` feat(research): add provider-neutral bounded search contracts
+- `a676574a37da` test(research): cover bounded provider search contract
+- `ca53e7fd2df3` feat(research): enforce exact search response bounds
+- `c9be15b3da0b` feat(research): export provider-neutral search contracts
+- `da756f838625` fix(research): reject duplicate provider result ranks
+- `432297292535` Merge pull request #2185 from hookaahookaa1-cyber/feat/group-research-search-provider-contract-2026-12-26
+
+<!-- activity-event:push:43229729253526385dfa1aae359319eeb8bc45b9 -->

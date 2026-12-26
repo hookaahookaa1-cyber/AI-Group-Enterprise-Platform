@@ -19,7 +19,7 @@ def candidate():
         source_url="https://registry.example/companies/123",
         retrieved_at="2026-12-26T12:00:00+00:00",
         content_type="text/html", content_length=11,
-        content_hash="a" * 64, extraction_method="bounded_http_html_v1",
+        content_hash="sha256:" + "a" * 64, extraction_method="bounded_http_html_v1",
         redirect_count=0,
     )
 
@@ -51,6 +51,45 @@ class D03EvidenceCaptureMappingTests(unittest.TestCase):
         record = build()
         self.assertEqual(record.document_ref, "object://d03/evidence/1")
         # Storage existence/integrity remains a D03 capture-service responsibility.
+
+
+    def test_capture_adapter_calls_only_canonical_d03_service(self):
+        class CaptureService:
+            def __init__(self):
+                self.calls = []
+
+            def capture_evidence(self, context, record, *, correlation_id):
+                self.calls.append((context, record, correlation_id))
+                return record
+
+        service = CaptureService()
+        context = object()
+        result = capture_d03_research_evidence_candidate(
+            service, context, candidate(),
+            evidence_id="evidence-2", publisher="Official registry",
+            title="Company record", published_at="2026-12-20",
+            document_ref="foundation-evidence://business/123",
+            prepared_by="employee-1", correlation_id="corr-1",
+        )
+        self.assertEqual(result.status, ResearchEvidenceStatus.CAPTURED)
+        self.assertEqual(len(service.calls), 1)
+        self.assertIs(service.calls[0][0], context)
+        self.assertEqual(service.calls[0][1].content_hash, "a" * 64)
+        self.assertEqual(service.calls[0][2], "corr-1")
+
+    def test_d03_capture_denial_is_not_swallowed(self):
+        class DenyingService:
+            def capture_evidence(self, context, record, *, correlation_id):
+                raise PermissionError("D03 permission denied")
+
+        with self.assertRaisesRegex(PermissionError, "permission denied"):
+            capture_d03_research_evidence_candidate(
+                DenyingService(), object(), candidate(),
+                evidence_id="evidence-3", publisher="Official registry",
+                title="Company record", published_at="2026-12-20",
+                document_ref="foundation-evidence://business/123",
+                prepared_by="employee-1", correlation_id="corr-2",
+            )
 
     def test_missing_identity_metadata_is_rejected(self):
         for field in ("evidence_id", "publisher", "title", "document_ref", "prepared_by"):

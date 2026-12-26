@@ -7599,3 +7599,14 @@
 - `76dd3438732a` Test TIA catalogue profile port without cross-branch concrete import
 
 <!-- activity-event:push:76dd3438732ae8c1fda0a9bede7b73ed3adb3ed2 -->
+
+## 2026-12-26T17:49:11.303Z — PR #2189 edited: TIA: plan adaptive country discovery from governed D03 catalogue coverage
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 76dd3438732ae8c1fda0a9bede7b73ed3adb3ed2
+- Base: feat/tia-country-evidence-projection-2026-12-26
+- Merged: false
+- Merge commit: c748a8211266f160bab694f943339d27238341e4
+
+<!-- activity-event:pull_request:edited:6067376111:76dd3438732ae8c1fda0a9bede7b73ed3adb3ed2 -->

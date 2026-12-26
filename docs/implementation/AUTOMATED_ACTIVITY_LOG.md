@@ -3715,3 +3715,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:51872867636:1:success -->
+
+## 2026-12-26T00:47:25.762Z — Push to refs/heads/feat/tia-model-usage-typed-foundation-audit-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b1879b99e175` test(tia): update subprocess recovery to legacy reference relay
+
+<!-- activity-event:push:b1879b99e17586c0c14baac63b3961d14b2906e4 -->

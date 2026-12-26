@@ -16,7 +16,8 @@ from tia.research_integration.contracts import (
 )
 from group_operating_systems.research.source_catalogue import ResearchSourceCatalogueProfile
 from tia.discovery.country_evidence import (
-    CountryMarketEvidenceClaim, project_country_market_claim,
+    COUNTRY_MARKET_ROLE_CLAIM_TYPE, CountryMarketEvidenceClaim,
+    parse_country_market_role_finding, project_country_market_claim,
 )
 from tia.discovery.country_map import (
     AdaptiveCountryMapIntent, AdaptiveCountryResearchMap,
@@ -52,6 +53,57 @@ class CountryMarketEvidenceBundle:
             raise TypeError("evidence must be a TIA D03 ResearchEvidenceReference")
         if not isinstance(self.finding, ResearchFindingReference):
             raise TypeError("finding must be a TIA D03 ResearchFindingReference")
+
+
+def country_market_evidence_bundles_from_d03(
+    findings: tuple[ResearchFindingReference, ...],
+    *,
+    sources: tuple[ResearchSourceMetadata, ...],
+    evidence: tuple[ResearchEvidenceReference, ...],
+) -> tuple[CountryMarketEvidenceBundle, ...]:
+    """Join exact reviewed TIA claim payloads to D03 source/evidence references.
+
+    The caller must supply complete authorized pages from one active project.
+    This function never reads repositories or retrieves target websites.
+    """
+    if not all(isinstance(items, tuple) for items in (findings, sources, evidence)):
+        raise ValueError("D03 finding, source and evidence collections must be immutable tuples")
+    source_index = {}
+    for source in sources:
+        if not isinstance(source, ResearchSourceMetadata):
+            raise TypeError("sources must contain TIA D03 source metadata references")
+        key = (source.source_id, source.source_version)
+        if key in source_index:
+            raise ValueError("D03 source collection contains duplicate exact source versions")
+        source_index[key] = source
+    evidence_index = {}
+    for item in evidence:
+        if not isinstance(item, ResearchEvidenceReference):
+            raise TypeError("evidence must contain TIA D03 evidence references")
+        key = (item.evidence_id, item.version)
+        if key in evidence_index:
+            raise ValueError("D03 evidence collection contains duplicate exact evidence versions")
+        evidence_index[key] = item
+
+    bundles = []
+    seen_findings = set()
+    for finding in findings:
+        if not isinstance(finding, ResearchFindingReference):
+            raise TypeError("findings must contain TIA D03 finding references")
+        if finding.claim_type != COUNTRY_MARKET_ROLE_CLAIM_TYPE:
+            continue
+        if finding.finding_id in seen_findings:
+            raise ValueError("D03 findings collection contains duplicate finding IDs")
+        seen_findings.add(finding.finding_id)
+        claim = parse_country_market_role_finding(finding)
+        source = source_index.get((claim.source_id, claim.source_version))
+        item = evidence_index.get((claim.evidence_id, claim.evidence_version))
+        if source is None or item is None:
+            raise ValueError("reviewed country claim references a missing exact D03 source/evidence version")
+        bundles.append(CountryMarketEvidenceBundle(
+            claim=claim, source=source, evidence=item, finding=finding,
+        ))
+    return tuple(bundles)
 
 
 @dataclass(frozen=True, slots=True)

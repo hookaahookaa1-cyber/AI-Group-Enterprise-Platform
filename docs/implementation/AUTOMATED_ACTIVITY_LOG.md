@@ -8608,3 +8608,14 @@
 - `28cb72c9a5ea` Export D03 authorized capture delegation adapter
 
 <!-- activity-event:push:28cb72c9a5ea1efb9b3b17012f26c02365855c5d -->
+
+## 2026-12-26T18:04:39.405Z — PR #2196 synchronize: TIA: map validated source fetches into canonical D03 evidence records
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 8a5da05efdb9bd2a82ebf37e21649a2fabf8a65b
+- Base: feat/tia-source-fetch-integrity-validation-2026-12-26
+- Merged: false
+- Merge commit: fc9ddd9a0ab9dd90380bcb60ff8698d4b172620f
+
+<!-- activity-event:pull_request:synchronize:6067610324:8a5da05efdb9bd2a82ebf37e21649a2fabf8a65b -->

@@ -1,0 +1,116 @@
+"""Tests for end-to-end composition of TIA country desk search execution."""
+import unittest
+
+from group_operating_systems.research.search_provider import (
+    SearchLead, SearchProviderFailure, SearchResponse,
+)
+from tia.discovery.country_intelligence import CountryIntelligenceQueryHandoff
+from tia.discovery.query_planner import (
+    CountryDeskResearchIntent, CountryRole, LocalizedQueryTerms,
+    build_country_desk_query_plan,
+)
+from tia.discovery.country_desk_execution import execute_country_desk_search
+
+
+class FakeSearchProvider:
+    provider_id = "fixture-search"
+    provider_version = "2.1"
+
+    def search(self, request):
+        first, second = request.queries
+        return SearchResponse(
+            provider_id=self.provider_id,
+            provider_version=self.provider_version,
+            request_id=request.request_id,
+            request_version=request.request_version,
+            plan_digest=request.plan_digest,
+            completed_at="2026-12-26T13:00:00Z",
+            results=(SearchLead(
+                query_id=first.query_id, rank=1,
+                url="https://example.pl/apples",
+                title="Apple producer directory",
+                snippet="Public directory listing; not a confirmed supplier.",
+                observed_at="2026-12-26T12:59:00Z",
+            ),),
+            failures=(SearchProviderFailure(
+                query_id=second.query_id, category="provider_timeout",
+                retryable=True,
+            ),),
+            partial=True,
+        )
+
+
+def handoff():
+    intent = CountryDeskResearchIntent(
+        request_id="REQ-EXEC-1", request_version=4,
+        product_name="fresh apples",
+        country_roles=(CountryRole("PL", "Poland", "production"),),
+        localized_terms=(LocalizedQueryTerms(
+            language="en",
+            product_terms=("fresh apples",),
+            supplier_terms=("producer", "exporter"),
+            source_category_terms=(
+                ("business_registry", ("business registry",)),
+                ("producer_packer_exporter", ("apple producer exporter",)),
+            ),
+        ),),
+        source_categories=("business_registry", "producer_packer_exporter"),
+        max_queries=5,
+    )
+    plan = build_country_desk_query_plan(intent)
+    return CountryIntelligenceQueryHandoff(
+        discovery_plan_digest="discovery-plan-digest",
+        query_plan=plan,
+        source_target_count=0,
+        unique_query_cell_count=2,
+        catalogue_covered_query_cell_count=0,
+    )
+
+
+class CountryDeskSearchExecutionTests(unittest.TestCase):
+    def test_executes_without_catalogue_targets_and_preserves_partial_success(self):
+        result = execute_country_desk_search(
+            handoff(), provider=FakeSearchProvider(),
+        )
+        self.assertEqual(result.coverage.planned_query_count, 2)
+        self.assertEqual(result.coverage.attempted_query_count, 2)
+        self.assertEqual(result.coverage.successful_query_count, 1)
+        self.assertEqual(result.coverage.failed_query_count, 1)
+        self.assertEqual(result.coverage.completed_without_results_count, 0)
+        self.assertEqual(result.coverage.lead_count, 1)
+        self.assertTrue(result.coverage.partial)
+        self.assertEqual(result.search_result.leads[0].evidence_status, "LEAD_ONLY")
+        self.assertEqual(result.search_result.failures[0].category, "provider_timeout")
+
+    def test_rejects_provider_identity_mismatch(self):
+        class MismatchedProvider(FakeSearchProvider):
+            provider_id = "expected-adapter"
+
+            def search(self, request):
+                response = super().search(request)
+                return SearchResponse(
+                    provider_id="different-provider",
+                    provider_version=response.provider_version,
+                    request_id=response.request_id,
+                    request_version=response.request_version,
+                    plan_digest=response.plan_digest,
+                    completed_at=response.completed_at,
+                    results=response.results,
+                    failures=response.failures,
+                    partial=True,
+                )
+
+        with self.assertRaisesRegex(ValueError, "provider identity"):
+            execute_country_desk_search(handoff(), provider=MismatchedProvider())
+
+    def test_provider_exception_is_not_fabricated_as_query_outcome(self):
+        class UnavailableProvider(FakeSearchProvider):
+            def search(self, request):
+                raise RuntimeError("provider unavailable")
+
+        with self.assertRaisesRegex(RuntimeError, "provider unavailable"):
+            execute_country_desk_search(handoff(), provider=UnavailableProvider())
+
+
+if __name__ == "__main__":
+    unittest.main()

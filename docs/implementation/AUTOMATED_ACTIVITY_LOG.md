@@ -13588,3 +13588,14 @@
 - `6bf95ebcbeec` test(tia): assert reference approval and unresolved input provenance
 
 <!-- activity-event:push:6bf95ebcbeece28bb815261a569145fb8b2a2d89 -->
+
+## 2026-12-26T21:30:37.671Z — PR #2221 synchronize: Add versioned exact-match TIA Research Desk reference provider
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 6bf95ebcbeece28bb815261a569145fb8b2a2d89
+- Base: main
+- Merged: false
+- Merge commit: d06bc3dd5209f0aeaff4626f8a6d19e5e0552c20
+
+<!-- activity-event:pull_request:synchronize:6070118378:6bf95ebcbeece28bb815261a569145fb8b2a2d89 -->

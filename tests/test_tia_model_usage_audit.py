@@ -144,7 +144,14 @@ class ModelUsageAuditOutboxTests(unittest.TestCase):
             events = repository.list_audit_events(
                 resource_type="tia_model_usage", resource_id=item.reservation_id,
             )
-            self.assertEqual(events, [])
+            self.assertEqual(
+                [event.action for event in events],
+                ["tia.model_usage.reservation_created"],
+            )
+            self.assertNotIn(
+                f"tia.model_usage.{item.event_type}",
+                [event.action for event in events],
+            )
 
     def test_snapshot_requires_timezone_aware_observation_time(self):
         relay = SQLiteModelUsageAuditOutboxRelay(

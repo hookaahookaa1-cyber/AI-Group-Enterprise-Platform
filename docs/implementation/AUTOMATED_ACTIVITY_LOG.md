@@ -11151,3 +11151,11 @@
 - `c8f7d6fe95e1` ci: run evidence-led TIA research desk planner tests
 
 <!-- activity-event:push:c8f7d6fe95e1471eade67740a8c6f677d94bc229 -->
+
+## 2026-12-26T20:24:02.087Z — Push to refs/heads/tia/evidence-led-research-desk-orchestrator: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `10ab5a22b30e` ci: include research desk orchestrator in adaptive country suite
+
+<!-- activity-event:push:10ab5a22b30e08211edf752155c988f92a6d26d1 -->

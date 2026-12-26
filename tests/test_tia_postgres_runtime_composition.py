@@ -86,11 +86,11 @@ class FakeFoundationAuditRepository:
     def __init__(self, connection):
         self.connection = connection
 
-    def append_audit_once(self, event):
-        raise AssertionError("audit delivery occurs only when explicitly run")
+    def append(self, envelope, *, transaction_ref=None):
+        raise AssertionError("typed audit delivery occurs only when explicitly run")
 
-    def lookup_audit_event(self, expected):
-        raise AssertionError("audit delivery occurs only when explicitly run")
+    def read_exact(self, expected):
+        raise AssertionError("typed audit read-back occurs only when explicitly run")
 
 
 class FakeFoundationAuthorization:
@@ -604,9 +604,9 @@ class PostgreSQLRuntimeCompositionTests(unittest.TestCase):
     def test_failed_optional_relay_validation_does_not_mutate_injected_store(self):
         connection, store, ledger, guard, profiles, workforce, executor = build_dependencies()
         repository = FakeFoundationAuditRepository(FakeConnection())
-        repository.lookup_audit_event = None
+        repository.read_exact = None
 
-        with self.assertRaisesRegex(ValueError, "exact event-ID lookup"):
+        with self.assertRaisesRegex(ValueError, "exact primary read-back"):
             build_postgres_tia_agent_runtime(
                 connection,
                 store=store,

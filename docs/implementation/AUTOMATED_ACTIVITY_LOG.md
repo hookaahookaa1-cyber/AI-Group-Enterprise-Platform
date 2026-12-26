@@ -8261,3 +8261,14 @@
 - Merge commit: 4d8a7691cd6e3033c481b5a68edd7057d0d8a4f8
 
 <!-- activity-event:pull_request:synchronize:6067547369:2488662d5c847c0853b713185fa788429d2196b5 -->
+
+## 2026-12-26T18:00:02.996Z — PR #2193 synchronize: TIA: plan source evidence acquisition under exact D03 grants
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: a8e17af57841ad3db7598c63621eff782a9b88d9
+- Base: feat/tia-evidence-backed-entity-resolution-2026-12-26
+- Merged: false
+- Merge commit: 46b9f9919e1255fe3b228ffd6b34ac6cc3a116ef
+
+<!-- activity-event:pull_request:synchronize:6067525409:a8e17af57841ad3db7598c63621eff782a9b88d9 -->

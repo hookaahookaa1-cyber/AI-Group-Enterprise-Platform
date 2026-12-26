@@ -46,6 +46,15 @@ def localized_terms():
                 ("producer_packer_exporter", ("eksporter owoców",)),
             ),
         ),
+        LocalizedQueryTerms(
+            language="ar",
+            product_terms=("تفاح",),
+            supplier_terms=("منتج", "مُصدّر"),
+            source_category_terms=(
+                ("business_registry", ("السجل التجاري",)),
+                ("producer_packer_exporter", ("منتج", "مُصدّر")),
+            ),
+        ),
     )
 
 
@@ -74,7 +83,7 @@ class TIAResearchDeskOrchestratorTests(unittest.TestCase):
             source_categories=("business_registry", "producer_packer_exporter"),
             localized_country_names=(
                 CountryLocalizedName("PL", "pl", "Polska"),
-                CountryLocalizedName("EG", "pl", "Egipt"),
+                CountryLocalizedName("EG", "ar", "مصر"),
             ),
             catalogue_profiles=(),
             catalogue_sources=(),

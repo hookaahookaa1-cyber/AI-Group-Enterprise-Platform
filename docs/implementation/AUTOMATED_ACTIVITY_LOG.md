@@ -15182,3 +15182,14 @@
 - `4ebdf79492b4` docs(tia): record Group exploratory search integration
 
 <!-- activity-event:push:4ebdf79492b41077d16fef2ef8498569c78ed347 -->
+
+## 2026-12-26T22:44:14.437Z — PR #2233 closed: docs(tia): record Group exploratory search integration
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: c4d0617f5d4072c46e73c03c2c2698f69871703a
+- Base: main
+- Merged: true
+- Merge commit: 4ebdf79492b41077d16fef2ef8498569c78ed347
+
+<!-- activity-event:pull_request:closed:6070986840:c4d0617f5d4072c46e73c03c2c2698f69871703a -->

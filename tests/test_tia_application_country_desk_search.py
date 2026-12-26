@@ -1,0 +1,143 @@
+"""Authorized TIA application composition for governed Country Desk search."""
+import asyncio
+import unittest
+from contextlib import contextmanager
+from types import SimpleNamespace
+
+from group_operating_systems.research.search_provider_runtime import SearchProviderInvocation
+from tests.test_research_search_provider_runtime import FakeAdapter, make_runtime
+from tests.test_tia_country_desk_search_execution import handoff
+from tia.application import TIAApplication, TIAResearchIntegrationError
+from tia.requests.models import TradeRequestStatus
+
+
+class TransactionProbeRepository:
+    def __init__(self):
+        self.active = False
+        self.transactions = 0
+
+    @contextmanager
+    def transaction(self):
+        if self.active:
+            raise AssertionError("nested transaction not expected")
+        self.active = True
+        self.transactions += 1
+        try:
+            yield
+        finally:
+            self.active = False
+
+
+class TransactionAwareCountryDeskAdapter(FakeAdapter):
+    def __init__(self, repository):
+        super().__init__()
+        self.repository = repository
+
+    def search_with_usage(self, request, *, attempt_id):
+        if self.repository.active:
+            raise AssertionError("external provider call must not run inside the TIA/Foundation DB transaction")
+        self.calls += 1
+        query = request.queries[0]
+        from group_operating_systems.research.search_provider import SearchLead, SearchResponse
+        response = SearchResponse(
+            provider_id=self.provider_id,
+            provider_version=self.provider_version,
+            request_id=request.request_id,
+            request_version=request.request_version,
+            plan_digest=request.plan_digest,
+            completed_at="2026-12-26T13:00:00Z",
+            results=(SearchLead(
+                query_id=query.query_id, rank=1,
+                url="https://example.pl/apples", title="Apple producer",
+                snippet="Public lead only.", observed_at="2026-12-26T12:59:00Z",
+            ),),
+            attempted_query_ids=(query.query_id,),
+            completed_query_ids=(query.query_id,),
+            partial=True,
+        )
+        return SearchProviderInvocation(response=response, usage_evidence={"opaque": "proof"})
+
+
+class TIAApplicationCountryDeskSearchTests(unittest.TestCase):
+    def build_application(self, *, runtime=None, provider_id=None, provider_version=None):
+        repository = TransactionProbeRepository()
+        request = SimpleNamespace(
+            request_id="REQ-EXEC-1", version=4,
+            status=TradeRequestStatus.IN_DISCOVERY,
+        )
+        trade_requests = SimpleNamespace(
+            get_for_business=lambda request_id, business_id: request,
+        )
+        foundation = SimpleNamespace(repository=repository)
+        app = TIAApplication(
+            foundation,
+            trade_requests=trade_requests,
+            counterparties=object(), evidence=object(), discovery=object(),
+            verification=object(), website_inspection=object(),
+            country_desk_search_runtime=runtime,
+            country_desk_search_provider_id=provider_id,
+            country_desk_search_provider_version=provider_version,
+        )
+        app._authorize_business = lambda context, permission, business_id: "EMP-OWNER"
+        audit_events = []
+        app._audit = lambda *args: audit_events.append(args)
+        return app, repository, audit_events
+
+    def test_application_uses_governed_runtime_and_keeps_external_call_outside_database_uow(self):
+        repository = TransactionProbeRepository()
+        adapter = TransactionAwareCountryDeskAdapter(repository)
+        runtime, _, _, guard = make_runtime(adapter=adapter)
+        app, repository, audit_events = self.build_application(
+            runtime=runtime,
+            provider_id=adapter.provider_id,
+            provider_version=adapter.provider_version,
+        )
+        # The application owns the exact repository used by the provider probe.
+        adapter.repository = repository
+        result = asyncio.run(app.run_country_desk_search_as(
+            SimpleNamespace(), request_id="REQ-EXEC-1", business_id="business-1",
+            handoff=handoff(), idempotency_key="search-key-1",
+            correlation_id="corr-1",
+        ))
+        self.assertEqual(adapter.calls, 1)
+        self.assertEqual(result.coverage.planned_query_count, 2)
+        self.assertEqual(result.coverage.partial, True)
+        self.assertEqual(result.usage_status, "SETTLED")
+        self.assertEqual(guard.reserve_calls, 1)
+        self.assertEqual(guard.settle_calls, 1)
+        self.assertEqual(repository.transactions, 2)
+        self.assertFalse(repository.active)
+        self.assertEqual(audit_events[0][1], "tia.discovery.run")
+        self.assertEqual(audit_events[0][2], "country_desk_search")
+
+    def test_application_fails_closed_when_governed_runtime_is_not_configured(self):
+        app, _, _ = self.build_application()
+        with self.assertRaises(TIAResearchIntegrationError):
+            asyncio.run(app.run_country_desk_search_as(
+                SimpleNamespace(), request_id="REQ-EXEC-1", business_id="business-1",
+                handoff=handoff(), idempotency_key="search-key-1",
+                correlation_id="corr-1",
+            ))
+
+    def test_application_rejects_stale_handoff_before_provider_reservation(self):
+        runtime, adapter, _, guard = make_runtime()
+        app, _, _ = self.build_application(
+            runtime=runtime,
+            provider_id=adapter.provider_id,
+            provider_version=adapter.provider_version,
+        )
+        stale = handoff()
+        from dataclasses import replace
+        stale = replace(stale, query_plan=replace(stale.query_plan, request_version=3))
+        with self.assertRaisesRegex(ValueError, "exact current trade request version"):
+            asyncio.run(app.run_country_desk_search_as(
+                SimpleNamespace(), request_id="REQ-EXEC-1", business_id="business-1",
+                handoff=stale, idempotency_key="search-key-1",
+                correlation_id="corr-1",
+            ))
+        self.assertEqual(adapter.calls, 0)
+        self.assertEqual(guard.reserve_calls, 0)
+
+
+if __name__ == "__main__":
+    unittest.main()

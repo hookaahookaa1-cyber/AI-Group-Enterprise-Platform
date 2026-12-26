@@ -7323,3 +7323,14 @@
 - `e3f6fce7ef5f` Align query planner roles with adaptive country map taxonomy
 
 <!-- activity-event:push:e3f6fce7ef5fbabb6229a2cfe370c2745e18f0d4 -->
+
+## 2026-12-26T17:44:47.828Z — PR #2189 synchronize: TIA: plan adaptive country discovery from governed D03 catalogue coverage
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: e3f6fce7ef5fbabb6229a2cfe370c2745e18f0d4
+- Base: feat/tia-country-evidence-projection-2026-12-26
+- Merged: false
+- Merge commit: ee7e9a29a656b8190650707cbcee6f6e7f3db278
+
+<!-- activity-event:pull_request:synchronize:6067376111:e3f6fce7ef5fbabb6229a2cfe370c2745e18f0d4 -->

@@ -3097,3 +3097,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:51871882789:1:cancelled -->
+
+## 2026-12-26T00:37:51.440Z — Push to refs/heads/feat/tia-model-usage-typed-foundation-audit-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `993047e59bbf` docs(tia): refresh session handover for delegated decisions and typed relay
+
+<!-- activity-event:push:993047e59bbf7df9bf46954a95c3d7c864937425 -->

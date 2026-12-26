@@ -9,7 +9,6 @@ from dataclasses import dataclass
 import hashlib
 import json
 import re
-from typing import Iterable
 
 
 PLAN_VERSION = "tia-country-desk-query-plan-v1"
@@ -39,6 +38,7 @@ class CountryRole:
     country_code: str
     country_name: str
     role: str
+    localized_names: tuple[tuple[str, str], ...] = ()
 
     def __post_init__(self) -> None:
         if not isinstance(self.country_code, str) or not re.fullmatch(r"[A-Z]{2}", self.country_code):
@@ -46,6 +46,16 @@ class CountryRole:
         _required_text(self.country_name, "country_name")
         if self.role not in _ALLOWED_COUNTRY_ROLES:
             raise ValueError("unsupported country role")
+        languages = [language for language, _ in self.localized_names]
+        if len(languages) != len(set(languages)):
+            raise ValueError("localized country-name languages must be unique")
+        for language, name in self.localized_names:
+            if not isinstance(language, str) or not _CODE.fullmatch(language):
+                raise ValueError("localized country-name language must be a normalized language tag")
+            _required_text(name, "localized country name")
+
+    def name_for(self, language: str) -> str:
+        return dict(self.localized_names).get(language, self.country_name)
 
 
 @dataclass(frozen=True, slots=True)
@@ -172,6 +182,7 @@ def build_country_desk_query_plan(
                     "language": language_terms.language,
                     "country_code": country.country_code,
                     "country_role": country.role,
+                    "country_name": country.name_for(language_terms.language),
                     "source_category": category,
                     "query_text": query_text,
                 }
@@ -181,7 +192,7 @@ def build_country_desk_query_plan(
                     query_id=query_id,
                     language=language_terms.language,
                     country_code=country.country_code,
-                    country_name=country.country_name,
+                    country_name=country.name_for(language_terms.language),
                     country_role=country.role,
                     source_category=category,
                     product_terms=(intent.product_name, *language_terms.product_terms),

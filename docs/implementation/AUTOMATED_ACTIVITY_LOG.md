@@ -3032,3 +3032,11 @@
 - `d2c505ec9554` refactor(tia): keep legacy model-usage relay out of public exports
 
 <!-- activity-event:push:d2c505ec9554eb03c9f6e2dc1d380eaa95facaf3 -->
+
+## 2026-12-26T00:36:55.854Z — Push to refs/heads/feat/tia-model-usage-typed-foundation-audit-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a94593dcda99` refactor(tia): mark legacy model usage audit relay as compatibility-only
+
+<!-- activity-event:push:a94593dcda991dd802ec0f454b700c1e4fc5fc74 -->

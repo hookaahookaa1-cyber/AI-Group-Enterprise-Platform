@@ -13173,3 +13173,11 @@
 - `f5af736fc0d9` test: cover missing language packs and product spec fingerprint
 
 <!-- activity-event:push:f5af736fc0d934d54691af9e68bab39221a5cd6c -->
+
+## 2026-12-26T21:05:16.324Z — Push to refs/heads/tia/country-language-scoped-query-planning: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `38c9a15969e4` fix: allow uncovered country-language pairs without blocking other countries
+
+<!-- activity-event:push:38c9a15969e4212aa148a165ba93ecf9ffdc9314 -->

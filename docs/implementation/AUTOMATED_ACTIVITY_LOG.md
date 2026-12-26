@@ -8212,3 +8212,11 @@
 - `6d038d545b8e` Constrain redirects to exact requested resource subtree
 
 <!-- activity-event:push:6d038d545b8e9e67cb89d4dfcbc690634155b698 -->
+
+## 2026-12-26T17:59:49.073Z — Push to refs/heads/feat/tia-source-fetch-integrity-validation-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `2488662d5c84` Reject same-origin redirects to sibling resource paths
+
+<!-- activity-event:push:2488662d5c847c0853b713185fa788429d2196b5 -->

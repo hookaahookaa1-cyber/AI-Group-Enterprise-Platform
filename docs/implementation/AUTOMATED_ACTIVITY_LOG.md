@@ -7101,3 +7101,11 @@
 - Merge commit: 64757026dcf40742d65ac8e7f2374f5aafbfc46d
 
 <!-- activity-event:pull_request:synchronize:6067254444:f1a4cbf8f12dccb6310fc909963b82fea1c55844 -->
+
+## 2026-12-26T17:33:50.159Z — Push to refs/heads/feat/tia-country-evidence-projection-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `e435b28fc529` feat(tia): connect adaptive country map to query planner
+
+<!-- activity-event:push:e435b28fc529467372ce666b942169a449dd42b6 -->

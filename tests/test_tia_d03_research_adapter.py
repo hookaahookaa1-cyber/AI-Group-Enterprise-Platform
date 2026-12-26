@@ -110,6 +110,22 @@ owner_approval_ref="approval-1",
         )
         return self._page((project,))
 
+    def list_project_findings(self, context, **kwargs):
+        self.calls.append(("findings", context, kwargs))
+        finding = SimpleNamespace(
+            finding_id="FND-1", project_id="PROJ-1", scope=self.scope,
+            claim='{"product_key":"fresh-apples","country_code":"PL","role":"production"}',
+            claim_type="country_market_role", evidence_refs=("EVD-1",),
+            confidence=__import__("decimal").Decimal("0.9"),
+            confidence_rationale="Direct registry evidence",
+            limitations="Period-specific", prepared_by="researcher",
+            created_at="2026-12-10T10:00:00Z",
+            status=SimpleNamespace(value="reviewed"),
+            reviewed_by="reviewer-1", reviewed_at="2026-12-11T10:00:00Z",
+            version=2,
+        )
+        return self._page((finding,))
+
     def list_project_evidence(self, context, **kwargs):
         self.calls.append(("evidence", context, kwargs))
         evidence = SimpleNamespace(
@@ -141,6 +157,21 @@ class D03ResearchAdapterTests(unittest.TestCase):
         self.assertEqual(page.items[0].coverage, {})
         self.assertEqual(page.items[0].status, "approved")
         self.assertEqual(self.service.calls[-1][2]["purpose"], "TIA source selection")
+
+    def test_reviewed_findings_are_mapped_as_exact_project_references(self):
+        page = self.adapter.list_project_findings(
+            self.context, scope=self.scope, project_id="PROJ-1",
+            purpose="TIA country market claim projection",
+            correlation_id="corr-finding-1", page_size=25,
+        )
+        self.assertEqual(page.outcome, ResearchReadOutcome.COMPLETE)
+        finding = page.items[0]
+        self.assertEqual(finding.finding_id, "FND-1")
+        self.assertEqual(finding.project_id, "PROJ-1")
+        self.assertEqual(finding.status, "reviewed")
+        self.assertEqual(finding.evidence_refs, ("EVD-1",))
+        self.assertEqual(finding.version, 2)
+        self.assertEqual(self.service.calls[-1][0], "findings")
 
     def test_exact_approved_source_read_preserves_retrieval_policy_without_authorizing_fetch(self):
         page = self.adapter.read_approved_source(

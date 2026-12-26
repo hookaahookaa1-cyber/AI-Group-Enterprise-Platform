@@ -9140,3 +9140,14 @@
 - `e4d24c34b6c2` ci(tia): add source fetch integrity acceptance batch
 
 <!-- activity-event:push:e4d24c34b6c2988c0dca2ce361970d3a384a9a5d -->
+
+## 2026-12-26T18:33:07.517Z — PR #2194 synchronize: TIA: validate bounded source fetch integrity before D03 capture
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: e4d24c34b6c2988c0dca2ce361970d3a384a9a5d
+- Base: feat/tia-source-evidence-acquisition-plan-2026-12-26
+- Merged: false
+- Merge commit: 67149945d47e16b146cc2c5ad801521475686195
+
+<!-- activity-event:pull_request:synchronize:6067547369:e4d24c34b6c2988c0dca2ce361970d3a384a9a5d -->

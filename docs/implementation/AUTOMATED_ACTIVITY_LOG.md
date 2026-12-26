@@ -14623,3 +14623,11 @@
 - `edbf4c52aaae` test(group): require trusted public search classification
 
 <!-- activity-event:push:edbf4c52aaae2254bcd577561fcffc7cd517ba70 -->
+
+## 2026-12-26T22:31:28.804Z — Push to refs/heads/group/exploratory-search-contract-20261227: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `fbb6b2f6e3c7` test(group): cover unresolved exploratory search metadata
+
+<!-- activity-event:push:fbb6b2f6e3c72cbd079a4c22174c9d611ff6d008 -->

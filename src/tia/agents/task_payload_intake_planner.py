@@ -165,6 +165,10 @@ class VerifiedIntakePayloadMappingSet:
         receipt_refs = tuple(sorted(item.verification_ref for item in self.source_policy_receipts))
         if receipt_refs != tuple(sorted(self.metadata.source_policy_receipt_refs)):
             raise ValueError("source-policy receipts do not match the immutable mapping-set references")
+        if source_policy_receipts_digest(self.source_policy_receipts) != self.metadata.source_policy_receipts_digest:
+            raise ValueError("source-policy receipt digest does not match immutable receipt content")
+        if any(item.classification is not DataClassification.BUSINESS_CONFIDENTIAL for item in self.field_mappings):
+            raise ValueError("WP-3 Intake mapping fields must remain BUSINESS_CONFIDENTIAL")
         if intake_payload_mapping_set_digest(
             metadata=self.metadata,
             field_mappings=self.field_mappings,
@@ -232,7 +236,7 @@ def build_intake_task_payload_provenance_plan(
     task: AgentTaskEnvelope,
     signal: TIAIntakeSignal,
     provenance_packet: IntakeSignalProvenancePacket,
-    field_mappings: tuple[IntakeTaskPayloadFieldMapping, ...],
+    mapping_set: VerifiedIntakePayloadMappingSet,
     approved_sources: tuple[ResearchSourceMetadata, ...],
     issued_at: datetime | None = None,
     maximum_lifetime: timedelta = timedelta(minutes=5),
@@ -262,10 +266,25 @@ def build_intake_task_payload_provenance_plan(
         or not policy.primary_worker_id.strip()
     ):
         raise IntakeTaskPayloadPlanError("task requires an explicit worker-bound execution policy")
-    if not isinstance(field_mappings, tuple) or not field_mappings or any(
-        not isinstance(item, IntakeTaskPayloadFieldMapping) for item in field_mappings
+    if not isinstance(mapping_set, VerifiedIntakePayloadMappingSet):
+        raise IntakeTaskPayloadPlanError("an exact DELIVERED immutable Intake mapping set is required")
+    metadata = mapping_set.metadata
+    field_mappings = mapping_set.field_mappings
+    if (
+        metadata.signal_id != signal.signal_id
+        or metadata.request_id != task.request_id
+        or metadata.scope != signal.scope
+        or metadata.scope != task.scope
+        or metadata.parent_signal_version != signal.version
+        or metadata.payload_sha256 != canonical_payload_digest(task.input_payload)
+        or metadata.classification_policy_id != "DEC-TIA-WP2-WP3-CLASSIFICATION-001"
+        or metadata.classification_policy_version != "1"
     ):
-        raise IntakeTaskPayloadPlanError("typed trusted per-field Intake mappings are required")
+        raise IntakeTaskPayloadPlanError("mapping set is stale or does not bind the exact task, request, signal, scope and policy")
+    if any(item.classification is not DataClassification.BUSINESS_CONFIDENTIAL for item in field_mappings):
+        raise IntakeTaskPayloadPlanError("WP-3 Intake mapping fields must remain BUSINESS_CONFIDENTIAL")
+    if source_policy_receipts_digest(mapping_set.source_policy_receipts) != metadata.source_policy_receipts_digest:
+        raise IntakeTaskPayloadPlanError("D03 source-policy receipt digest does not match the immutable mapping set")
     if not isinstance(approved_sources, tuple) or any(
         not isinstance(item, ResearchSourceMetadata) for item in approved_sources
     ):
@@ -291,6 +310,15 @@ def build_intake_task_payload_provenance_plan(
     sources = {item.source_id: item for item in approved_sources}
     if len(sources) != len(approved_sources):
         raise IntakeTaskPayloadPlanError("D03 approved source metadata contains duplicate source IDs")
+    receipt_by_source = {item.source_id: item for item in mapping_set.source_policy_receipts}
+    if len(receipt_by_source) != len(mapping_set.source_policy_receipts) or set(receipt_by_source) != set(sources):
+        raise IntakeTaskPayloadPlanError("trusted D03 source-policy receipts must exactly cover approved evidence sources")
+    for source_id, source in sources.items():
+        receipt = receipt_by_source[source_id]
+        if not receipt.matches(
+            source=source, purpose="tia.intake.payload_mapping.write", now=now,
+        ):
+            raise IntakeTaskPayloadPlanError("D03 source-policy receipt is stale or not bound to the exact approved source")
 
     field_plans: list[TaskPayloadFieldPlan] = []
     identity_material: list[dict[str, object]] = []
@@ -385,13 +413,23 @@ def build_intake_task_payload_provenance_plan(
         "signal_id": signal.signal_id,
         "signal_version": signal.version,
         "project_id": provenance_packet.project_id,
+        "mapping_set": {
+            "mapping_set_id": metadata.mapping_set_id,
+            "mapping_set_version": metadata.mapping_set_version,
+            "mapping_set_digest": metadata.mapping_set_digest,
+            "parent_signal_version": metadata.parent_signal_version,
+            "parent_request_version": metadata.parent_request_version,
+            "classification_policy_id": metadata.classification_policy_id,
+            "classification_policy_version": metadata.classification_policy_version,
+            "source_policy_receipts_digest": metadata.source_policy_receipts_digest,
+        },
         "fields": identity_material,
     }
     canonical = json.dumps(plan_material, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
     plan_ref = "tia-intake-plan:" + sha256(canonical.encode("utf-8")).hexdigest()
     return TaskPayloadProvenancePlan(
         plan_ref=plan_ref,
-        planner_id="tia-trusted-intake-plan-builder-v1",
+        planner_id="tia-trusted-intake-plan-builder-v2",
         task_id=task.task_id,
         request_id=task.request_id,
         role_id=task.role_id,
@@ -401,4 +439,12 @@ def build_intake_task_payload_provenance_plan(
         issued_at=now,
         expires_at=now + maximum_lifetime,
         field_plans=tuple(field_plans),
+        mapping_set_id=metadata.mapping_set_id,
+        mapping_set_version=metadata.mapping_set_version,
+        mapping_set_digest=metadata.mapping_set_digest,
+        parent_signal_version=metadata.parent_signal_version,
+        parent_request_version=metadata.parent_request_version,
+        classification_policy_id=metadata.classification_policy_id,
+        classification_policy_version=metadata.classification_policy_version,
+        source_policy_receipts_digest=metadata.source_policy_receipts_digest,
     )

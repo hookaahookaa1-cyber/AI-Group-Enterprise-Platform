@@ -21,7 +21,7 @@ from .model_usage_audit import (
 
 
 class LegacyPostgreSQLModelUsageAuditOutboxRelay:
-    """Deliver PostgreSQL usage outbox records with append-or-confirm semantics."""
+    """Legacy list/append reference retained for compatibility tests; not runtime-wired."""
 
     _COLUMNS = (
         "outbox_id,reservation_id,event_type,event_time,group_id,company_id,business_id,"

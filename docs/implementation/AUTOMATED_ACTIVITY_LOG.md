@@ -10823,3 +10823,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:tia/country-desk-governed-search-integration:91f100e9aade175fcd1ef2c495181665718cce9e -->
+
+## 2026-12-26T20:13:25.094Z — Push to refs/heads/tia/country-desk-governed-search-integration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `5a8616d5fe1a` feat: route Country Desk through governed Group search
+
+<!-- activity-event:push:5a8616d5fe1a24ae48618124db18a5f869b22bde -->

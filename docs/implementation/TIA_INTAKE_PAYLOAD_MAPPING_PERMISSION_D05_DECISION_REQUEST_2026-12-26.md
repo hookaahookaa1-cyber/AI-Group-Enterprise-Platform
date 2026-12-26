@@ -1,7 +1,7 @@
 # D05 Decision Request — TIA Intake Payload-Mapping Write Authority
 
 **Date:** 2026-12-26  
-**Status:** PREPARED FOR D05 REVIEW — NO D05 DISPOSITION RECORDED  
+**Status:** DISPOSITIONED — exact permission and EC-08 action approved with conditions by delegated decision-surrogate record 2026-12-26  
 **Owner direction:** Prepare a dedicated mapping-write permission design, separate from `tia.intake.task.enqueue`; contract review precedes activation or grant.  
 **Related:** Issue #2170; merged PR #2171; `TIA_INTAKE_PAYLOAD_MAPPING_WRITE_AUTHORITY_CONTRACT_2026-12-26.md`.
 
@@ -108,3 +108,8 @@ The current D05 source decisions were rechecked against the exact TIA action lis
 Rationale: the permission expresses the narrowly granted capability to create a new mapping-set revision; the audit action records the completed business event. Keeping these identifiers distinct avoids treating a permission decision (EC-02) as proof that a mapping-set creation actually occurred (candidate EC-08 producer event). The audit action must be emitted only by the canonical authenticated application service after the write's terminal outcome is known; denied authorization remains a Foundation EC-02 outcome, not a successful TIA business event.
 
 **D05 decision requested:** confirm, amend or reject the proposed audit action/resource and determine whether it belongs to EC-08 or another exact event class. Until that decision is recorded, the proposed producer action remains UNKNOWN / NOT_PROVABLE and must not be emitted as an approved production audit event. This recommendation does not alter the permission contract or authorize any code, schema, catalogue, grant or runtime change.
+
+
+## 9. Final delegated disposition — 2026-12-26
+
+The exact permission capability tia.intake.payload_mapping.write and exact successful business event tia.intake.payload_mapping.create (resource tia_intake_payload_mapping_set) are approved with conditions under the delegated D05 decision-surrogate authority recorded in docs/implementation/TIA_INTAKE_MAPPING_DELEGATED_AUTHORITY_DECISIONS_2026-12-26.md. The event is added to EC-08 as an exact action only. EC-04 catalogue lifecycle, EC-02 authorization/role mapping/grant, and any Owner-only activation remain separate. No catalogue registration, activation, grant, production write, provider transfer, task execution, external communication or production activation is performed or authorized by this amendment.

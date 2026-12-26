@@ -1,7 +1,7 @@
 # TIA Intake Payload-Mapping — D02 / D01 Audit Delivery Decision Packet
 
 **Date:** 2026-12-26  
-**Status:** DECISION REQUEST / DESIGN ONLY — NO D02, D01, FOUNDATION OR ARCHITECTURE-SECURITY ACCEPTANCE CLAIMED  
+**Status:** DISPOSITIONED WITH CONDITIONS FOR NON-PRODUCTION IMPLEMENTATION — see delegated decision record dated 2026-12-26  
 **Related:** Issue #2170; PRs #2171–#2175; `TIA_INTAKE_PAYLOAD_MAPPING_WRITE_AUTHORITY_CONTRACT_2026-12-26.md`; `TIA_INTAKE_MAPPING_WRITER_CANONICAL_APPLICATION_BOUNDARY_CROSSWALK_2026-12-26.md`  
 **Baseline:** `main` at `017bcebb5b168b2940e1c9e4e34b8d0c891bd034`
 
@@ -142,3 +142,8 @@ Even after design decisions:
 - **Not approved or performed:** permission catalogue registration/activation/grant, application code, outbox schema/relay, audit producer, migration, persistent write, provider invocation, external transfer, deployment or production activation.
 - **Issue #2170:** remains OPEN/BLOCKED pending governance and independent production gates.
 - **Runtime posture:** PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`; D03 research remains manual-only.
+
+
+## 8. Delegated D02/D01/D04 and technical disposition — 2026-12-26
+
+The producer-specific D02 identity/projection/append/read-back/transaction decisions, D01 caller-visible state and operational ownership, and D04 minimization disposition are recorded in docs/implementation/TIA_INTAKE_MAPPING_DELEGATED_AUTHORITY_DECISIONS_2026-12-26.md. The accepted implementation shape is a source-owned TIA mapping+audit-intent transaction followed by post-commit Foundation typed append and exact primary read-back; it does not claim cross-store atomicity or reuse the ToolBroker-specific adapter. PENDING/DELIVERED/UNKNOWN/QUARANTINED remain separate delivery states, and only DELIVERED mappings may be consumed as verified provenance. D04 accepts the minimized metadata objective but selects no new retention period, numeric bounds, deletion or export rule. Foundation/Architecture-Security acceptance is an internal delegated technical disposition, not independent AD-040 assurance or production durability acceptance. Non-production implementation is authorized; production writes, migration application, cutover, credentials, provider use, external transfer, paid use and deployment remain gated.

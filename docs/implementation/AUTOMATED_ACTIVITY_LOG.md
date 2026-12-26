@@ -7277,3 +7277,14 @@
 - `d57f93bb2f03` Fix test syntax and exercise strict scope and target-budget rejection
 
 <!-- activity-event:push:d57f93bb2f03f2c11594a1d1d6ac3d46522745f8 -->
+
+## 2026-12-26T17:43:03.798Z — PR #2189 synchronize: TIA: plan adaptive country discovery from governed D03 catalogue coverage
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: d57f93bb2f03f2c11594a1d1d6ac3d46522745f8
+- Base: feat/tia-country-evidence-projection-2026-12-26
+- Merged: false
+- Merge commit: 7f55291a41258485f516a2b9ff28e4d8115ed90f
+
+<!-- activity-event:pull_request:synchronize:6067376111:d57f93bb2f03f2c11594a1d1d6ac3d46522745f8 -->

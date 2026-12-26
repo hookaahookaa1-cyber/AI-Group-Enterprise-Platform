@@ -6573,3 +6573,11 @@
 - `0a8a54cae123` test(tia): assert language-specific country names
 
 <!-- activity-event:push:0a8a54cae123f777c7051423a420712ba1b9de47 -->
+
+## 2026-12-26T16:22:00.200Z — Push to refs/heads/feat/tia-country-desk-query-planner-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `48d08c739dde` fix(tia): use localized country names in query text
+
+<!-- activity-event:push:48d08c739dde58f76302c4f8c7efe3123c31c1d5 -->

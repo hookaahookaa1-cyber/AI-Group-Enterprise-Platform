@@ -7047,3 +7047,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:6067254444:6968c109fde1164c4e3b301954c08e63e387e906 -->
+
+## 2026-12-26T17:33:03.276Z — Push to refs/heads/feat/tia-country-evidence-projection-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `94b63a7eeadd` test(tia): enforce D03 country evidence bindings
+
+<!-- activity-event:push:94b63a7eeadda97a1a3cb71321059ee89bccddf1 -->

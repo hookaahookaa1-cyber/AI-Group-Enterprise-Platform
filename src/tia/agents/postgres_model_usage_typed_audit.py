@@ -6,7 +6,6 @@ read-back prove the same source-namespaced immutable event.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
 from datetime import datetime, timezone
 import json
 from typing import Any
@@ -22,22 +21,12 @@ from group_foundation.models import Scope
 from .model_usage_audit import (
     ModelUsageActorResolver, ModelUsageAuditIdentityError, ModelUsageAuditRelayError,
     ModelUsageOutboxRecord, ModelUsageOutboxSnapshot, ModelUsageRelayBatchResult,
+    ModelUsageWitnessRequiredItem,
 )
 
 
 TIA_MODEL_USAGE_AUDIT_SOURCE_SYSTEM = "tia.model_usage"
 TIA_MODEL_USAGE_AUDIT_D05_DECISION = "D05-W1-EC09-001"
-
-
-@dataclass(frozen=True, slots=True)
-class ModelUsageWitnessRequiredItem:
-    """Payload-free pointer for an EC-10 witness-required source event."""
-
-    outbox_id: str
-    reservation_id: str
-    event_type: str
-    business_id: str
-    event_time: datetime
 
 
 class PostgreSQLModelUsageAuditOutboxRelay:

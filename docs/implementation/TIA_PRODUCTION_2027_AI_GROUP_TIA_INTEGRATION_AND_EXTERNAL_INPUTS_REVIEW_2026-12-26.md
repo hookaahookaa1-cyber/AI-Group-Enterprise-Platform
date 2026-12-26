@@ -419,3 +419,67 @@ Positive tests must use a real-shaped but isolated authoritative review-record f
 5. Separately complete source-specific D03 retrieval grants and model-processing authorization where applicable.
 
 Until these steps are accepted, no production `SourcePolicyVerifier` exists, no public source is authorized for automated retrieval by this work, and no captured page content may be transferred to an external model. This section changes no permission, source status, grant, credential, runtime, database, deployment or production gate.
+
+
+## 8D. Adaptive product-led global country research architecture (2026-12-26)
+
+### Architectural decision
+
+Poland/Egypt is one acceptance fixture only. Neither country, nor any fixed country pair/list, is a TIA product default. The research map is generated per trade request from the product, its required specifications, the trade roles and the available evidence.
+
+The system is **product-led and evidence-driven**, not country-led and not a static global country checklist.
+
+### Country roles are distinct
+
+The research model must keep these roles separate rather than collapsing every country into "origin":
+- production / growing / extraction country;
+- processing / manufacturing / transformation country;
+- export / supplier-market country;
+- buyer-market / destination country;
+- transit country;
+- logistics / consolidation hub.
+
+A country may hold multiple roles for one product and transaction. Country role is not proof of legal origin, exporter eligibility, route feasibility or supplier capability. Those are separate claims with their own evidence.
+
+### Adaptive country-map lifecycle
+
+1. **Parse the trade request.** Normalize the product identity and specification without conflating commercial grade with cultivar, material type, processing form or certification.
+2. **Preserve explicit constraints.** User-specified origin, destination, excluded countries, preferred markets and mandatory conditions are hard constraints or explicit seeds, not facts to silently override.
+3. **Generate candidate country signals.** Use product-specific evidence sources such as official production statistics, agricultural/mining/industrial authorities, customs/trade statistics, export registries, recognized associations and validated market intelligence. A source result is a signal with provenance, not an automatic country qualification.
+4. **Classify role and evidence state.** Preserve USER_PROVIDED, SOURCE_VERIFIED, SUPPLIER_CONFIRMED, AI_INFERRED and UNKNOWN distinctly. AI_INFERRED can suggest an exploratory search branch but cannot establish production, export capability or eligibility.
+5. **Select a bounded research frontier.** Rank candidates using explicit, inspectable evidence dimensions (relevance to the requested product/role, authority and source quality, freshness, corroboration and coverage). Do not hide the decision in an opaque score. Apply per-role and total query budgets; record why candidates were included, deferred or excluded.
+6. **Build each country desk.** Resolve local languages and terminology, local authoritative source classes, registry identifiers, source coverage and policy evidence. Preserve original-language material alongside any translation.
+7. **Expand or stop adaptively.** Expand to additional countries when coverage is weak, evidence conflicts, the current frontier has insufficient comparable suppliers/offers, or an explicit user constraint requires it. Stop only against a stated coverage/quality threshold or budget and disclose what remains unsearched.
+8. **Feed the trade planner.** Convert selected country-role candidates into country-desk query intents. Search leads remain leads; D03 source grants govern page retrieval and model-processing permission remains separate.
+9. **Evaluate the transaction.** Compare suppliers and offers on normalized product/specification, availability, commercial terms, route feasibility, risk and evidence freshness. Do not infer country suitability or "best deal" from country selection alone.
+
+### Required output and explainability
+
+Every research map must preserve:
+- product/request ID and version, map version and digest;
+- country code/name, one or more distinct trade roles, and whether the country was explicit or evidence-discovered;
+- evidence state, exact evidence/source references, source version, observation time and expiry/freshness;
+- inclusion/exclusion/defer reason and any contradictory evidence;
+- language/source-category plan and bounded query budget;
+- selected, exploratory, deferred and unsearched country counts by role.
+
+The UI must distinguish "countries considered" from "countries researched", and both from "countries with verified suppliers" and "countries with comparable current offers". Never claim global coverage because a finite candidate list was generated.
+
+### Ownership and boundaries
+
+- TIA owns product interpretation, trade-role semantics, country-frontier selection policy, request-specific orchestration and commercial comparison.
+- AI Group / D03 owns generic research-provider adapters, source governance, evidence identity/storage, source grants and shared research infrastructure.
+- Country-specific source terms and country/language metadata belong in governed source-catalogue projections linked to exact D03 source versions; do not create a second source master.
+- No country list, source, provider, model, route, supplier, price or regulatory conclusion is hard-coded as globally authoritative.
+- User constraints and Owner-reserved approvals remain binding. Adaptive discovery does not authorize external contact, paid providers, model transfer, production activation or supplier outreach.
+
+### Acceptance scenarios
+
+The same code path must support unrelated product families without changing the country-selection algorithm:
+- fresh agricultural produce;
+- minerals and metals;
+- industrial chemicals/materials (subject to applicable safety and policy controls);
+- textiles and manufactured goods;
+- machinery and components.
+
+Acceptance must prove that different product evidence yields different country maps; multiple roles for one country are retained; explicit constraints survive; AI-inferred candidates remain exploratory; stale/contradictory evidence is surfaced; budgets are enforced without silent truncation; and no map claims exhaustive coverage. Poland-to-Egypt apples remains one fixture, not a production default.

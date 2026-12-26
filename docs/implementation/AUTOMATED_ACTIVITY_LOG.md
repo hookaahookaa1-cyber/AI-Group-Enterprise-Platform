@@ -12136,3 +12136,14 @@
 - `64d40c79d675` refactor: keep evidence verification metadata optional in generic DTO
 
 <!-- activity-event:push:64d40c79d675f02e07cd764410fec05f4f46a959 -->
+
+## 2026-12-26T20:42:31.060Z — PR #2217 synchronize: Define structured country-market claims over authorized D03 references
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 64d40c79d675f02e07cd764410fec05f4f46a959
+- Base: main
+- Merged: false
+- Merge commit: 3aebf8f3a2546ecc4bf3fe4559ac39d758da357b
+
+<!-- activity-event:pull_request:synchronize:6069549701:64d40c79d675f02e07cd764410fec05f4f46a959 -->

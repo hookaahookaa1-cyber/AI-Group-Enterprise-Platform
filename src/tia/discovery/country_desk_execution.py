@@ -61,9 +61,9 @@ def execute_country_desk_search(
         total_result_limit=total_result_limit,
     )
     response = provider.search(request)
-    if response.provider_id != provider.provider_id or response.provider_version != provider.provider_version:
-        raise ValueError("search response provider identity does not match the invoked adapter")
     projected = project_country_desk_search_response(request, response)
+    if projected.provider_id != provider.provider_id or projected.provider_version != provider.provider_version:
+        raise ValueError("search response provider identity does not match the invoked adapter")
 
     failed_query_ids = {failure.query_id for failure in projected.failures}
     result_query_ids = {lead.query_id for lead in projected.leads}

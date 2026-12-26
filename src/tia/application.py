@@ -687,7 +687,7 @@ class TIAApplication:
 
     def plan_country_desk_search_as(
         self, context: TrustedRequestContext, *,
-        request_id: str, business_id: str, now: str,
+        request_id: str, business_id: str, now: str, correlation_id: str,
     ) -> TIAResearchDeskPlan:
         """Build an authenticated, exact-request Research Desk plan from trusted ports."""
         if self.research_desk_service is None:
@@ -699,7 +699,9 @@ class TIAApplication:
             )
         if request.status != TradeRequestStatus.IN_DISCOVERY:
             raise ValueError("Research Desk planning requires a request in IN_DISCOVERY status")
-        plan = self.research_desk_service.plan(request, now=now)
+        plan = self.research_desk_service.plan(
+            request, trusted_context=context, now=now, correlation_id=correlation_id,
+        )
         if plan.request_id != request.request_id or plan.request_version != request.version:
             raise ValueError("Research Desk plan does not bind the exact current TradeRequest version")
         with self.foundation.repository.transaction():
@@ -717,6 +719,7 @@ class TIAApplication:
         """Plan and, only when a selected frontier exists, run governed search."""
         plan = self.plan_country_desk_search_as(
             context, request_id=request_id, business_id=business_id, now=now,
+            correlation_id=correlation_id,
         )
         if plan.query_handoff is None:
             return TIAResearchDeskRunOutcome(plan=plan, execution=None)

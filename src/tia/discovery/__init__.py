@@ -8,8 +8,9 @@ from .country_evidence import (
     project_country_market_claim,
 )
 from .country_map import (
-    AdaptiveCountryMapIntent, AdaptiveCountryResearchMap, CountryMarketSignal,
+    AdaptiveCountryMapIntent, AdaptiveCountryResearchMap, CountryLocalizedName, CountryMarketSignal,
     CountryResearchCandidate, ExplicitCountryConstraint, build_adaptive_country_research_map,
+    build_country_desk_roles,
 )
 from .query_planner import (
     CountryDeskQuery, CountryDeskQueryPlan, CountryDeskResearchIntent,
@@ -49,7 +50,8 @@ __all__ = [
     "CountryDeskQuery", "CountryDeskQueryPlan", "CountryDeskResearchIntent",
     "CountryRole", "LocalizedQueryTerms", "build_country_desk_query_plan",
     "COUNTRY_MARKET_ROLE_CLAIM_TYPE", "CountryMarketEvidenceClaim", "project_country_market_claim",
-    "AdaptiveCountryMapIntent", "AdaptiveCountryResearchMap", "CountryMarketSignal",
+    "AdaptiveCountryMapIntent", "AdaptiveCountryResearchMap", "CountryLocalizedName", "CountryMarketSignal",
+    "build_country_desk_roles",
     "CountryResearchCandidate", "ExplicitCountryConstraint", "build_adaptive_country_research_map",
     "ProviderContract", "ProviderKind", "ProviderRegistration",
     "ProviderRegistryError", "TIAProviderRegistry",

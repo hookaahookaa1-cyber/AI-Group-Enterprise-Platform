@@ -240,7 +240,12 @@ def build_adaptive_country_research_map(
         states = tuple(sorted(item["states"], key=lambda state: (_SELECTION_PRIORITY[state], state)))
         if key in selected_keys:
             disposition = "selected"
-            reason = "explicit user constraint" if item["explicit"] else "current source-verified or supplier-confirmed product/role evidence"
+            if item["explicit"]:
+                reason = "explicit user constraint"
+            elif "USER_PROVIDED" in states:
+                reason = "user-provided country/role input"
+            else:
+                reason = "current source-verified or supplier-confirmed product/role evidence"
         elif any(state in {"SOURCE_VERIFIED", "SUPPLIER_CONFIRMED"} for state in states):
             disposition = "deferred"
             reason = "eligible evidence-backed candidate deferred by the declared research budget"

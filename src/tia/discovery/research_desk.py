@@ -267,9 +267,14 @@ class D03CountryMarketEvidenceReader:
             ),
             scope=request.scope, collection="approved sources",
         )
-        joined = join_country_market_evidence_from_d03(
-            findings, sources=sources, evidence=evidence,
-        )
+        try:
+            joined = join_country_market_evidence_from_d03(
+                findings, sources=sources, evidence=evidence,
+            )
+        except (TypeError, ValueError) as exc:
+            raise D03CountryMarketEvidenceReadError(
+                "D03 country evidence collection failed exact identity/integrity validation"
+            ) from exc
         if _allow_partial:
             return joined
         if joined.unresolved_finding_ids:

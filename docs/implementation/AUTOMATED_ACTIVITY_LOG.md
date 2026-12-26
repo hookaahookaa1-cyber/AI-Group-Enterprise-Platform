@@ -8310,3 +8310,14 @@
 - `a8e17af57841` Enforce D03 HTTP profile maximum URL length
 
 <!-- activity-event:push:a8e17af57841ad3db7598c63621eff782a9b88d9 -->
+
+## 2026-12-26T18:00:04.096Z — PR #2195 synchronize: TIA: map validated source fetches into canonical D03 evidence records
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 5d3290c37263a72671ceba3bbcd71fc0e8b377fc
+- Base: feat/tia-source-fetch-integrity-validation-2026-12-26
+- Merged: false
+- Merge commit: 12d9d73134c3857eb89f29037fdbca0e9d594f44
+
+<!-- activity-event:pull_request:synchronize:6067559492:5d3290c37263a72671ceba3bbcd71fc0e8b377fc -->

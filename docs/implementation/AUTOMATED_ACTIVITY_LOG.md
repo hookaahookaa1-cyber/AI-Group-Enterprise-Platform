@@ -7790,3 +7790,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:6067547369:fab57203cfceb0f0b8b01697c617c65f220ffd00 -->
+
+## 2026-12-26T17:56:20.107Z — Push to refs/heads/feat/tia-source-fetch-integrity-validation-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `416c9793d99e` Carry exact Foundation scope into D03 evidence capture candidate
+
+<!-- activity-event:push:416c9793d99eca53938cc9421d8d7a1be493ded5 -->

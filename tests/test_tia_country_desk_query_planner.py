@@ -16,8 +16,8 @@ def polish_apples_intent():
         request_version=3,
         product_name="fresh apples",
         country_roles=(
-            CountryRole("PL", "Polska", "origin"),
-            CountryRole("EG", "Egypt", "destination"),
+            CountryRole("PL", "Poland", "origin", (("pl", "Polska"), ("en", "Poland"))),
+            CountryRole("EG", "Egypt", "destination", (("pl", "Egipt"), ("en", "Egypt"))),
         ),
         localized_terms=(
             LocalizedQueryTerms(
@@ -68,6 +68,11 @@ class CountryDeskQueryPlannerTests(unittest.TestCase):
         )
         polish = next(q for q in plan.queries if q.language == "pl" and q.country_code == "PL")
         self.assertIn("jabłka świeże", polish.query_text)
+        self.assertIn("Polska", polish.query_text)
+        english = next(q for q in plan.queries if q.language == "en" and q.country_code == "PL")
+        self.assertIn("Poland", english.query_text)
+        polish_egypt = next(q for q in plan.queries if q.language == "pl" and q.country_code == "EG")
+        self.assertIn("Egipt", polish_egypt.query_text)
         self.assertIn("rejestr przedsiębiorców", next(
             q for q in plan.queries if q.source_category == "business_registry" and q.language == "pl"
         ).query_text)

@@ -4549,3 +4549,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:51876750295:1:cancelled -->
+
+## 2026-12-26T01:21:39.623Z — Push to refs/heads/feat/tia-intake-mapping-immutable-authorized-writer-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `c6deb5bbbabe` fix(tia): import TradeRequest PostgreSQL migration registry correctly
+
+<!-- activity-event:push:c6deb5bbbabee518a33f367262befc1ae49bc81c -->

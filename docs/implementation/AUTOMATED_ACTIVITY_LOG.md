@@ -6971,3 +6971,14 @@
 - `0d4a0c243d65` fix(tia): explain user-provided country selection
 
 <!-- activity-event:push:0d4a0c243d6534b1808cc0312443fe79fc19d5e2 -->
+
+## 2026-12-26T17:29:54.100Z — PR #2187 opened: TIA: adaptive product-led country research map
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 721512b9d3282a865a9fba44276d010fc01022c5
+- Base: feat/tia-country-desk-query-planner-2026-12-26
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6067214228:721512b9d3282a865a9fba44276d010fc01022c5 -->

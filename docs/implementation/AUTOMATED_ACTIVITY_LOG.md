@@ -5198,3 +5198,11 @@
 - Merge commit: 4f22d4d3a4d3566b3681e76416c0f15d96d8b429
 
 <!-- activity-event:pull_request:synchronize:6056549316:40a4f7cdbb6c93c48937fa68e6708e793c041ad7 -->
+
+## 2026-12-26T01:29:40.849Z — Push to refs/heads/feat/tia-intake-mapping-immutable-authorized-writer-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `bd3de2d47c44` fix(tia): preserve D03 policy evidence references as complete TIA tuples
+
+<!-- activity-event:push:bd3de2d47c4452ba09711bc264f5aa49821cc075 -->

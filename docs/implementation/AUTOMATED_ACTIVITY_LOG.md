@@ -13085,3 +13085,11 @@
 - `5be202d0ca1d` fix: normalize product alias languages and include canonical product name
 
 <!-- activity-event:push:5be202d0ca1dede4d95ceeb8304545894049c1b2 -->
+
+## 2026-12-26T21:02:39.100Z — Push to refs/heads/tia-governed-country-product-reference-data: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ed9ec0152460` feat: validate product reference bundle and common country aliases
+
+<!-- activity-event:push:ed9ec01524602a1f21f959837fba395874d9a595 -->

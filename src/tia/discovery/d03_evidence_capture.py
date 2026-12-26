@@ -1,14 +1,12 @@
 """Map validated fetch metadata into the canonical D03 evidence record.
 
 The returned ResearchEvidence is CAPTURED only. The caller must submit it
-through the authorized D03 ResearchIntelligenceApplicationService.capture_evidence
 path, which independently verifies provenance and object-storage integrity.
 """
 from __future__ import annotations
 
 from datetime import date, datetime
 
-from group_operating_systems.research.service import ResearchIntelligenceApplicationService, ResearchServiceError\nfrom group_foundation.trusted_identity import TrustedRequestContext\nfrom group_operating_systems.research.models import (
     ResearchEvidence, ResearchEvidenceStatus,
 )
 from tia.discovery.source_fetch_validation import EvidenceCaptureCandidate

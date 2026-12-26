@@ -137,7 +137,7 @@ class CountryDeskQueryPlannerTests(unittest.TestCase):
 
     def test_rejects_duplicate_languages_and_country_roles(self):
         intent = polish_apples_intent()
-        with self.assertRaisesRegex(ValueError, "languages"):
+        with self.assertRaisesRegex(ValueError, "language"):
             CountryDeskResearchIntent(
                 request_id="REQ-1", request_version=1, product_name="apples",
                 country_roles=intent.country_roles,

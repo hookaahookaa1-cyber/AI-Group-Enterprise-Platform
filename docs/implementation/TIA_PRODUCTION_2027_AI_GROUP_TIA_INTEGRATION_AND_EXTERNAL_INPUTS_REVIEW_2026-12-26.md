@@ -561,3 +561,33 @@ The sparse query handoff builds one-cell country-desk research intents so the up
 7. Real API/UI/worker integration and a separate live Playwright profile with non-production scope, cleanup and retention evidence.
 
 No paid service, credential creation, supplier outreach, external communication, model transfer, production migration/deployment/cutover/activation or policy approval is authorized by these implementation increments.
+
+
+## 8H. PostgreSQL Research Desk composition and versioned reference data — 26 December 2026
+
+- PR #2220 merged as `72b1feac74040a9b69be25a048be064a624ffd41`. The PostgreSQL runtime can compose the D03-backed Research Desk from an injected trusted reference-data provider, TIA-owned request/project links and the authorized D03 read port. Composition performs no D03 read or network call.
+- PR #2221 merged as `c5b762658f23c0bbef0ce971f62733cbb8dd94d6`. Added an exact-match snapshot-backed provider requiring an injected approved, versioned, non-expired local reference snapshot. Product/country resolution is exact after Unicode/whitespace normalization; there is no fuzzy match, guessed country code, automatic translation or network access. Typed request fields map only to their defined roles; generic `target_countries` remains ambiguous and visible. Snapshot identity and reference issues are carried into the plan.
+- This is a provider implementation, not a production reference dataset. No country/product/language corpus is bundled. The snapshot's approval metadata is deployment-supplied attestation, not cryptographic authority verification. An Owner-approved snapshot with traceable source and terms metadata remains a deployment prerequisite.
+- The D03 source-catalogue profile projection remains non-persistent. Approved source-coverage assertions are not interchangeable with profiles and cannot be promoted into language/category/source-owner metadata. The next D03 increment requires a separate profile lifecycle, exact evidence binding, real review/expiry, and a typed read contract. This lifecycle remains separate from retrieval grants and model-processing authorization.
+
+## 8I. Authenticated Research Desk planning API — 26 December 2026
+
+- PR #2222 merged as `fa9f3770e4afdb46582a790121fd9796b8bc8f90`. Added authenticated `POST /api/v1/tia/requests/{request_id}/research-desk/plan`. Caller supplies only request ID and Business scope; country maps, query handoffs, claims and provider IDs remain server-derived. Response exposes adaptive country map, D03 catalogue coverage, localized query handoff, reference snapshot identity and reason-coded issues.
+- Planning uses `tia.discovery.run`, exact current TradeRequest version/status, trusted server time, correlation and audit. It performs no search I/O. Unconfigured service returns 503.
+
+## 8J. Explicit governed Research Desk execution API — 26 December 2026
+
+- PR #2223 merged as `bc9ed61d6a2c1738edb8dc42550c53ecccacbbb6`. Added authenticated `POST /api/v1/tia/requests/{request_id}/research-desk/run`, requiring CSRF/session, exact Business scope and idempotency key. The endpoint accepts no caller-supplied query handoff or provider identity and delegates to TIAApplication plus Group's governed Research runtime.
+- The response preserves lead-only results, provider/query provenance, failures, partial coverage and usage status. It does not promote search leads to suppliers or persist evidence. No-frontier plans return no execution; unconfigured runtime fails closed.
+- Exact-head acceptance evidence for #2222: Enterprise Batch 1,082 passed/16 skipped; Operational Acceptance 373 passed/14 skipped. For #2223: Enterprise Batch 1,082 passed/16 skipped; Operational Acceptance 374 passed/14 skipped; all census and append-event checks succeeded.
+- These API surfaces do not activate any provider. No credentials, paid services, live external search, target-site retrieval, model transfer, supplier communication or production deployment occurred.
+
+## 8K. Remaining production-critical work
+
+1. Build and Owner-approve a versioned reference snapshot from authoritative, traceable country, language, commodity/product and localized source-category sources; retain exact source/license/version provenance and review expiry.
+2. Implement the D03-owned source-catalogue profile lifecycle and authorized read DTO, without converting coverage assertions into profiles or treating profiles as source retrieval grants.
+3. Configure a Group Research search provider only after its exact provider contract, terms/retention, data classification, credentials, activation and usage/audit controls are approved.
+4. Exercise the full authenticated request → Research Desk plan → explicit governed search → lead projection path using deterministic provider fixtures. Live validation remains separately gated.
+5. Keep target-site retrieval, external model processing, and supplier communications as separate operations with their own permissions and evidence gates.
+
+The current mainline now has planning and explicit execution HTTP surfaces, but it is not yet a live production Research Desk: the reference snapshot and live Group provider remain unconfigured, D03 catalogue profiles remain empty, and no live search has been executed.

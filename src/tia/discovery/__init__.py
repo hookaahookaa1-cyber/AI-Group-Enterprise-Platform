@@ -24,7 +24,7 @@ from .d03_trade_claim_finding import (
 )
 from .models import CandidateSeed, DiscoveryCandidate, DiscoveryCandidateStatus
 from .ports import DiscoveryAdapter
-from .search_results import (
+from .country_desk_execution import (\n    CountryDeskSearchCoverage, CountryDeskSearchExecution, execute_country_desk_search,\n)\nfrom .search_results import (
     CountryDeskSearchFailure, CountryDeskSearchLead, CountryDeskSearchResult,
     project_country_desk_search_response,
 )
@@ -95,7 +95,7 @@ __all__ = [
     "CountryDeskQuery", "CountryDeskQueryPlan", "CountryDeskResearchIntent",
     "CountryRole", "LocalizedQueryTerms", "build_country_desk_query_plan",
     "build_group_search_request",
-    "CountryDeskSearchFailure", "CountryDeskSearchLead", "CountryDeskSearchResult",
+    "CountryDeskSearchFailure", "CountryDeskSearchLead", "CountryDeskSearchResult",\n    "CountryDeskSearchCoverage", "CountryDeskSearchExecution", "execute_country_desk_search",
     "project_country_desk_search_response",
     "ProviderContract", "ProviderKind", "ProviderRegistration",
     "ProviderRegistryError", "TIAProviderRegistry",

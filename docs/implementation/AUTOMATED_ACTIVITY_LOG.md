@@ -8820,3 +8820,14 @@
 - `ecbf3c5089ad` Remove caller-controlled clock from grant revalidation tests
 
 <!-- activity-event:push:ecbf3c5089ad5f8a95dd2108bfef52f66f3e95cb -->
+
+## 2026-12-26T18:07:10.734Z — PR #2196 edited: TIA: map validated source fetches into canonical D03 evidence records
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: ecbf3c5089ad5f8a95dd2108bfef52f66f3e95cb
+- Base: feat/tia-source-fetch-integrity-validation-2026-12-26
+- Merged: false
+- Merge commit: 75585a1360d683acc22664caf5ced4973545d5f9
+
+<!-- activity-event:pull_request:edited:6067610324:ecbf3c5089ad5f8a95dd2108bfef52f66f3e95cb -->

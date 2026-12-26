@@ -2976,3 +2976,11 @@
 - `465a1c1e0e1e` feat(tia): restrict FND-079 typed relay to Foundation-only outcomes
 
 <!-- activity-event:push:465a1c1e0e1e2aebda27ebbca2913c5638dd4261 -->
+
+## 2026-12-26T00:35:58.596Z — Push to refs/heads/feat/tia-model-usage-typed-foundation-audit-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `3057493905d3` feat(tia): expose EC-10 witness-required model usage backlog
+
+<!-- activity-event:push:3057493905d3b214c5a7d570b2d614899ad80e33 -->

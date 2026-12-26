@@ -149,9 +149,8 @@ class CountryEvidenceProjectionTests(unittest.TestCase):
             self.project(data)
 
     def test_rejects_unreviewed_finding(self):
-        data = records(finding_status=ResearchFindingStatus.DRAFT)
-        with self.assertRaisesRegex(ValueError, "reviewed structured"):
-            self.project(data)
+        with self.assertRaisesRegex(ValueError, "REVIEWED"):
+            records(finding_status=ResearchFindingStatus.DRAFT)
 
     def test_rejects_wrong_evidence_reference(self):
         data = records(evidence_refs=("another-evidence",))
@@ -196,9 +195,8 @@ class CountryEvidenceProjectionTests(unittest.TestCase):
             self.project(records(), now="2027-02-01T00:00:00Z")
 
     def test_source_verified_requires_owner_approved_official_tier_one_source(self):
-        data = records(source_status=ResearchStatus.REVIEWED)
-        with self.assertRaisesRegex(ValueError, "Owner-approved"):
-            self.project(data)
+        with self.assertRaisesRegex(ValueError, "APPROVED"):
+            records(source_status=ResearchStatus.REVIEWED)
         data = records(source_type=ResearchSourceType.COMPANY_PRIMARY)
         with self.assertRaisesRegex(ValueError, "official registry or regulator"):
             self.project(data)
@@ -210,7 +208,7 @@ class CountryEvidenceProjectionTests(unittest.TestCase):
         source, evidence, finding, claim = records(
             source_type=ResearchSourceType.COMPANY_PRIMARY,
             trust_tier=ResearchTrustTier.TIER_2,
-            source_status=ResearchStatus.REVIEWED,
+            source_status=ResearchStatus.APPROVED,
         )
         from dataclasses import replace
         claim = replace(claim, evidence_state="SUPPLIER_CONFIRMED")

@@ -1,13 +1,13 @@
 """Tests for D03 catalogue-driven TIA country intelligence planning."""
 import unittest
+from dataclasses import dataclass
 
 from group_foundation.models import Scope
 from group_operating_systems.research.models import (
     ResearchSource, ResearchSourceType, ResearchTrustTier, ResearchStatus,
 )
-from group_operating_systems.research.source_catalogue import ResearchSourceCatalogueProfile
 from tia.discovery.country_intelligence import (
-    CountryIntelligenceDiscoveryIntent,
+    CountryIntelligenceDiscoveryIntent, ResearchSourceCatalogueProfilePort,
     build_country_intelligence_discovery_plan,
     build_country_intelligence_query_handoff,
 )
@@ -32,21 +32,48 @@ def source(*, source_id="s1", version=2, status=ResearchStatus.REVIEWED, scope=S
     )
 
 
+@dataclass(frozen=True)
+class CatalogueProfileFixture:
+    source_id: str
+    source_version: int
+    scope: Scope
+    canonical_domain: str
+    jurisdictions: tuple[str, ...]
+    languages: tuple[str, ...]
+    commodity_categories: tuple[str, ...]
+    source_categories: tuple[str, ...]
+    profile_version: int
+    review_due_at: str
+
+    def validate_source_binding(self, source_record):
+        if (
+            source_record.source_id != self.source_id
+            or source_record.version != self.source_version
+            or source_record.scope != self.scope
+            or source_record.source_locator != f"https://{self.canonical_domain}"
+        ):
+            raise ValueError("catalogue profile does not bind the exact current D03 source version, scope and domain")
+
+    def matches(self, *, jurisdiction, language, commodity_category, source_category):
+        return (
+            jurisdiction in self.jurisdictions
+            and language in self.languages
+            and commodity_category in self.commodity_categories
+            and source_category in self.source_categories
+        )
+
+
 def profile(*, source_id="s1", source_version=2, jurisdictions=("pl", "eg"),
             languages=("en", "pl"), commodities=("fresh-fruit",),
             categories=("official_export_portal",), due="2027-01-26T00:00:00Z",
             version=1):
-    return ResearchSourceCatalogueProfile(
+    return CatalogueProfileFixture(
         source_id=source_id, source_version=source_version, scope=SCOPE,
         canonical_domain=f"{source_id}.example",
         jurisdictions=jurisdictions, languages=languages,
         commodity_categories=commodities, source_categories=categories,
-        source_owner="registry-owner", coverage_tags=("production", "export"),
-        metadata_evidence_refs=(f"metadata-{source_id}",), profile_version=version,
-        reviewed_by="reviewer", reviewed_at="2026-12-20T00:00:00Z",
-        review_due_at=due,
+        profile_version=version, review_due_at=due,
     )
-
 
 def intent(*, roles=None, categories=("official_export_portal",), languages=("en",), scope=SCOPE, max_targets=500):
     return CountryIntelligenceDiscoveryIntent(

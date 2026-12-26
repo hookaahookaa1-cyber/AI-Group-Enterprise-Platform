@@ -24,6 +24,8 @@ on:
       - "tests/test_tia_product_d03_provenance_composition.py"
       - "tests/test_tia_capability_d03_evidence_linkage.py"
       - "tests/test_tia_intake_d03_evidence_linkage.py"
+      - "src/tia/discovery/d03_trade_claim_finding.py"
+      - "tests/test_tia_d03_trade_claim_finding_integration.py"
       - ".github/workflows/tia-d03-research-integration.yml"
   push:
     branches: [feat/tia-d03-research-integration-contracts, feat/tia-capability-d03-evidence-provenance, "tia/**"]
@@ -57,4 +59,4 @@ jobs:
       - name: Run D03 research, benchmark and innovation domain tests
         env:
           PYTHONPATH: src:tests
-        run: python -m unittest -v tests.test_d03_retrieval_grant_lifecycle tests.test_research_experimentation_domain tests.test_research_innovation_validation_domain tests.test_research_prototype_domain tests.test_research_benchmarking_domain tests.test_research_innovation_intake_domain tests.test_d03_retrieval_policy tests.test_research_authorized_reads tests.test_research_intelligence_workflows tests.test_research_jurisdiction_context tests.test_tia_d03_research_integration_contracts tests.test_tia_d03_research_adapter tests.test_tia_research_application_integration tests.test_tia_research_coverage_evidence_reader tests.test_tia_layered_research_plan tests.test_tia_discovery_evidence_linkage tests.test_tia_product_d03_provenance_composition tests.test_tia_capability_d03_evidence_linkage tests.test_tia_intake_d03_evidence_linkage
+        run: python -m unittest -v tests.test_d03_retrieval_grant_lifecycle tests.test_research_experimentation_domain tests.test_research_innovation_validation_domain tests.test_research_prototype_domain tests.test_research_benchmarking_domain tests.test_research_innovation_intake_domain tests.test_d03_retrieval_policy tests.test_research_authorized_reads tests.test_research_intelligence_workflows tests.test_research_jurisdiction_context tests.test_tia_d03_research_integration_contracts tests.test_tia_d03_research_adapter tests.test_tia_research_application_integration tests.test_tia_research_coverage_evidence_reader tests.test_tia_layered_research_plan tests.test_tia_discovery_evidence_linkage tests.test_tia_product_d03_provenance_composition tests.test_tia_capability_d03_evidence_linkage tests.test_tia_intake_d03_evidence_linkage tests.test_tia_d03_trade_claim_finding tests.test_tia_d03_trade_claim_finding_integration

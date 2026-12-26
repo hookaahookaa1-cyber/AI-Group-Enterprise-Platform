@@ -12,6 +12,7 @@ from group_foundation.trusted_identity import TrustedRequestContext
 from ai_group_platform.schema_migrations import SchemaMigration
 
 from .model_routing import DataClassification
+from ..research_integration.contracts import D03SourcePolicyVerificationReceipt
 from .task_payload_intake_planner import (
     IntakePayloadMappingSetMetadata,
     IntakeTaskPayloadFieldMapping,
@@ -85,61 +86,429 @@ class PostgreSQLIntakePayloadMappingRepository:
         if len(set(paths)) != len(paths):
             raise ValueError("payload paths must be unique within a request")
 
-    def save_for_request(
-        self, *, signal_id: str, request_id: str, business_id: str,
-        mappings: tuple[IntakeTaskPayloadFieldMapping, ...],
-        created_at: str,
-    ) -> tuple[IntakeTaskPayloadFieldMapping, ...]:
-        """Insert an immutable mapping set; identical retries are idempotent."""
-        self._validate(signal_id, request_id, business_id, mappings)
-        try:
-            timestamp = datetime.fromisoformat(created_at.replace("Z", "+00:00"))
-        except (AttributeError, TypeError, ValueError) as exc:
-            raise ValueError("created_at must be an ISO-8601 timestamp") from exc
-        if timestamp.tzinfo is None or timestamp.utcoffset() is None:
-            raise ValueError("created_at must include an explicit UTC offset")
+    @staticmethod
+    def _canonical_json(value: object) -> str:
+        return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False)
 
+    @staticmethod
+    def _digest(value: str) -> str:
+        return hashlib.sha256(value.encode("utf-8")).hexdigest()
+
+    @staticmethod
+    def _decode_json(value: object) -> object:
+        return json.loads(value) if isinstance(value, str) else value
+
+    @staticmethod
+    def _parse_datetime(value: object) -> datetime:
+        parsed = value if isinstance(value, datetime) else datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+        if parsed.tzinfo is None or parsed.utcoffset() is None:
+            raise IntakePayloadMappingError("persisted timestamps must be timezone-aware")
+        return parsed.astimezone(timezone.utc)
+
+    @staticmethod
+    def _mapping_set_id(
+        *, signal_id: str, request_id: str, scope: Scope, created_by: str,
+        principal_id: str, idempotency_key_digest: str,
+    ) -> str:
+        identity = {
+            "source_system": "tia.intake.payload_mapping",
+            "signal_id": signal_id,
+            "request_id": request_id,
+            "scope": {
+                "group_id": scope.group_id,
+                "company_id": scope.company_id,
+                "business_id": scope.business_id,
+            },
+            "created_by": created_by,
+            "principal_id": principal_id,
+            "idempotency_key_digest": idempotency_key_digest,
+        }
+        canonical = PostgreSQLIntakePayloadMappingRepository._canonical_json(identity)
+        return "IMSET-" + PostgreSQLIntakePayloadMappingRepository._digest(canonical)
+
+    @staticmethod
+    def _metadata_from_row(
+        row: dict[str, object], *, audit_delivery_state: str,
+    ) -> IntakePayloadMappingSetMetadata:
+        return IntakePayloadMappingSetMetadata(
+            mapping_set_id=row["mapping_set_id"],
+            mapping_set_version=row["mapping_set_version"],
+            signal_id=row["signal_id"],
+            request_id=row["request_id"],
+            scope=Scope(
+                group_id=row["group_id"],
+                company_id=row.get("company_id"),
+                business_id=row["business_id"],
+            ),
+            parent_signal_version=row["parent_signal_version"],
+            parent_request_version=row["parent_request_version"],
+            payload_sha256=row["payload_sha256"],
+            mapping_set_digest=row["mapping_set_digest"],
+            classification_policy_id=row["classification_policy_id"],
+            classification_policy_version=row["classification_policy_version"],
+            source_policy_receipt_refs=tuple(sorted(
+                item["verification_ref"]
+                for item in PostgreSQLIntakePayloadMappingRepository._decode_receipts(
+                    row["source_policy_receipts_json"]
+                )
+            )),
+            source_policy_receipts_digest=row["source_policy_receipts_digest"],
+            audit_delivery_state=audit_delivery_state,
+            created_by=row["created_by"],
+            principal_id=row["principal_id"],
+            created_at=PostgreSQLIntakePayloadMappingRepository._parse_datetime(row["created_at"]),
+            idempotency_key_digest=row["idempotency_key_digest"],
+            predecessor_mapping_set_id=row.get("predecessor_mapping_set_id"),
+        )
+
+    @staticmethod
+    def _decode_receipts(raw: object) -> tuple[D03SourcePolicyVerificationReceipt, ...]:
+        decoded = PostgreSQLIntakePayloadMappingRepository._decode_json(raw)
+        if not isinstance(decoded, list) or not decoded:
+            raise IntakePayloadMappingError("persisted D03 source-policy receipts are missing or malformed")
+        try:
+            receipts = tuple(D03SourcePolicyVerificationReceipt.from_dict(item) for item in decoded)
+        except (KeyError, TypeError, ValueError) as exc:
+            raise IntakePayloadMappingError("persisted D03 source-policy receipt is malformed") from exc
+        if len({item.verification_ref for item in receipts}) != len(receipts):
+            raise IntakePayloadMappingError("persisted D03 source-policy receipt references are duplicated")
+        return tuple(sorted(receipts, key=lambda item: item.verification_ref))
+
+    @staticmethod
+    def _decode_fields(rows) -> tuple[IntakeTaskPayloadFieldMapping, ...]:
+        def decode_ids(raw: object) -> tuple[str, ...]:
+            decoded = PostgreSQLIntakePayloadMappingRepository._decode_json(raw)
+            if (
+                not isinstance(decoded, list) or not decoded
+                or any(not isinstance(item, str) or not item.strip() for item in decoded)
+                or len(set(decoded)) != len(decoded)
+            ):
+                raise IntakePayloadMappingError("persisted evidence references must be non-empty unique JSON arrays")
+            return tuple(decoded)
+
+        try:
+            fields = tuple(
+                IntakeTaskPayloadFieldMapping(
+                    payload_path=row[0],
+                    hypothesis_id=row[1],
+                    tia_evidence_ids=decode_ids(row[2]),
+                    d03_evidence_ids=decode_ids(row[3]),
+                    classification=DataClassification(row[4]),
+                )
+                for row in rows
+            )
+        except (TypeError, ValueError, KeyError) as exc:
+            raise IntakePayloadMappingError("persisted Intake mapping-set field is malformed") from exc
+        if not fields or len({item.payload_path for item in fields}) != len(fields):
+            raise IntakePayloadMappingError("persisted Intake mapping-set fields are empty or duplicated")
+        if any(item.classification is not DataClassification.BUSINESS_CONFIDENTIAL for item in fields):
+            raise IntakePayloadMappingError("WP-3 Intake mapping-set fields must remain BUSINESS_CONFIDENTIAL")
+        return tuple(sorted(fields, key=lambda item: item.payload_path))
+
+    def create_revision(
+        self,
+        *,
+        signal_id: str,
+        request_id: str,
+        scope: Scope,
+        parent_signal_version: int,
+        parent_request_version: int,
+        payload_sha256: str,
+        field_mappings: tuple[IntakeTaskPayloadFieldMapping, ...],
+        source_policy_receipts: tuple[D03SourcePolicyVerificationReceipt, ...],
+        classification_policy_id: str,
+        classification_policy_version: str,
+        created_by: str,
+        principal_id: str,
+        actor_kind: str,
+        idempotency_key_digest: str,
+        created_at: datetime,
+    ) -> IntakePayloadMappingSetWriteOutcome:
+        """Insert one immutable mapping revision and its audit intent in the caller's TIA transaction."""
+        if not isinstance(scope, Scope):
+            raise TypeError("exact Foundation scope is required")
+        for name, value in (
+            ("signal_id", signal_id), ("request_id", request_id),
+            ("created_by", created_by), ("principal_id", principal_id),
+            ("classification_policy_id", classification_policy_id),
+            ("classification_policy_version", classification_policy_version),
+        ):
+            if not isinstance(value, str) or not value.strip():
+                raise ValueError(f"{name} is required")
+        for name, value in (
+            ("parent_signal_version", parent_signal_version),
+            ("parent_request_version", parent_request_version),
+        ):
+            if isinstance(value, bool) or not isinstance(value, int) or value < 1:
+                raise ValueError(f"{name} must be a positive integer")
+        for name, value in (("payload_sha256", payload_sha256), ("idempotency_key_digest", idempotency_key_digest)):
+            if not isinstance(value, str) or len(value) != 64 or any(char not in "0123456789abcdef" for char in value):
+                raise ValueError(f"{name} must be a lowercase SHA-256 digest")
+        if not isinstance(created_at, datetime) or created_at.tzinfo is None or created_at.utcoffset() is None:
+            raise ValueError("created_at must be timezone-aware")
+        created_at = created_at.astimezone(timezone.utc)
+        if actor_kind not in {"employee", "virtual_agent_employee"}:
+            raise ValueError("actor_kind must come from the authenticated Foundation principal")
+        if classification_policy_id != "DEC-TIA-WP2-WP3-CLASSIFICATION-001" or classification_policy_version != "1":
+            raise IntakePayloadMappingError("unapproved Intake classification policy reference")
+        if not isinstance(field_mappings, tuple) or not field_mappings or any(
+            not isinstance(item, IntakeTaskPayloadFieldMapping) for item in field_mappings
+        ):
+            raise TypeError("typed Intake field mappings are required")
+        if len({item.payload_path for item in field_mappings}) != len(field_mappings):
+            raise IntakePayloadMappingError("payload paths must be unique within one mapping-set revision")
+        if any(item.classification is not DataClassification.BUSINESS_CONFIDENTIAL for item in field_mappings):
+            raise IntakePayloadMappingError("caller-supplied classification downgrades are not accepted")
+        if not isinstance(source_policy_receipts, tuple) or not source_policy_receipts or any(
+            not isinstance(item, D03SourcePolicyVerificationReceipt) for item in source_policy_receipts
+        ):
+            raise TypeError("trusted D03 source-policy receipts are required")
+        if len({item.verification_ref for item in source_policy_receipts}) != len(source_policy_receipts):
+            raise IntakePayloadMappingError("D03 source-policy receipt references must be unique")
+        for receipt in source_policy_receipts:
+            if (
+                receipt.scope != scope
+                or receipt.purpose != "tia.intake.payload_mapping.write"
+                or any(status != "verified" for status in (
+                    receipt.terms_verification, receipt.license_verification,
+                    receipt.access_verification, receipt.robots_verification,
+                ))
+                or receipt._parse_time(receipt.expires_at) <= created_at
+            ):
+                raise IntakePayloadMappingError("D03 source-policy receipt is not valid for exact internal Intake mapping use")
+        field_mappings = tuple(sorted(field_mappings, key=lambda item: item.payload_path))
+        source_policy_receipts = tuple(sorted(source_policy_receipts, key=lambda item: item.verification_ref))
+        receipt_digest = source_policy_receipts_digest(source_policy_receipts)
+        mapping_set_id = self._mapping_set_id(
+            signal_id=signal_id, request_id=request_id, scope=scope,
+            created_by=created_by, principal_id=principal_id,
+            idempotency_key_digest=idempotency_key_digest,
+        )
+        identity_lock = self._digest(self._canonical_json({
+            "business_id": scope.business_id,
+            "created_by": created_by,
+            "idempotency_key_digest": idempotency_key_digest,
+        }))
         with self._connection.cursor() as cur:
+            cur.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s, 0))", (identity_lock,))
             cur.execute(
-                "SELECT business_id FROM tia_intake_signals WHERE signal_id = %s",
+                """SELECT to_jsonb(ms), ob.delivery_state
+                     FROM tia_intake_payload_mapping_sets AS ms
+                     JOIN tia_intake_payload_mapping_audit_outbox AS ob
+                       ON ob.mapping_set_id = ms.mapping_set_id
+                    WHERE ms.business_id=%s AND ms.created_by=%s AND ms.idempotency_key_digest=%s""",
+                (scope.business_id, created_by, idempotency_key_digest),
+            )
+            existing = cur.fetchone()
+            if existing is not None:
+                existing_row = self._decode_json(existing[0])
+                existing_state = existing[1]
+                existing_metadata = self._metadata_from_row(existing_row, audit_delivery_state=existing_state)
+                expected_metadata = IntakePayloadMappingSetMetadata(
+                    mapping_set_id=existing_metadata.mapping_set_id,
+                    mapping_set_version=existing_metadata.mapping_set_version,
+                    signal_id=signal_id,
+                    request_id=request_id,
+                    scope=scope,
+                    parent_signal_version=parent_signal_version,
+                    parent_request_version=parent_request_version,
+                    payload_sha256=payload_sha256,
+                    mapping_set_digest="0" * 64,
+                    classification_policy_id=classification_policy_id,
+                    classification_policy_version=classification_policy_version,
+                    source_policy_receipt_refs=tuple(item.verification_ref for item in source_policy_receipts),
+                    source_policy_receipts_digest=receipt_digest,
+                    audit_delivery_state=existing_state,
+                    created_by=created_by,
+                    principal_id=principal_id,
+                    created_at=existing_metadata.created_at,
+                    idempotency_key_digest=idempotency_key_digest,
+                    predecessor_mapping_set_id=existing_metadata.predecessor_mapping_set_id,
+                )
+                expected_digest = intake_payload_mapping_set_digest(
+                    metadata=expected_metadata,
+                    field_mappings=field_mappings,
+                    source_policy_receipts=source_policy_receipts,
+                )
+                if (
+                    existing_metadata.mapping_set_id != mapping_set_id
+                    or existing_metadata.mapping_set_digest != expected_digest
+                    or existing_metadata.payload_sha256 != payload_sha256
+                    or existing_metadata.principal_id != principal_id
+                ):
+                    raise IntakePayloadMappingError("idempotency key was reused for different immutable mapping content")
+                return IntakePayloadMappingSetWriteOutcome(
+                    mapping_set_id=existing_metadata.mapping_set_id,
+                    mapping_set_version=existing_metadata.mapping_set_version,
+                    mapping_set_digest=existing_metadata.mapping_set_digest,
+                    payload_sha256=existing_metadata.payload_sha256,
+                    audit_delivery_state=existing_state,
+                    idempotent_replay=True,
+                    predecessor_mapping_set_id=existing_metadata.predecessor_mapping_set_id,
+                )
+
+            cur.execute(
+                """SELECT group_id, company_id, business_id, version
+                     FROM tia_intake_signals WHERE signal_id=%s FOR UPDATE""",
                 (signal_id,),
             )
-            parent = cur.fetchone()
-            if parent is None or parent[0] != business_id:
-                raise IntakePayloadMappingError("mapping parent signal is missing or outside the exact Business")
+            signal_row = cur.fetchone()
+            cur.execute(
+                """SELECT group_id, company_id, business_id, version
+                     FROM tia_trade_requests WHERE request_id=%s FOR UPDATE""",
+                (request_id,),
+            )
+            request_row = cur.fetchone()
+            expected_scope = (scope.group_id, scope.company_id, scope.business_id)
+            if (
+                signal_row is None or request_row is None
+                or tuple(signal_row[:3]) != expected_scope
+                or tuple(request_row[:3]) != expected_scope
+                or signal_row[3] != parent_signal_version
+                or request_row[3] != parent_request_version
+            ):
+                raise IntakePayloadMappingError("mapping write parent scope or version changed before commit")
 
-            for item in mappings:
-                values = (
-                    signal_id, request_id, item.payload_path, item.hypothesis_id,
-                    json.dumps(item.tia_evidence_ids, separators=(",", ":")),
-                    json.dumps(item.d03_evidence_ids, separators=(",", ":")),
-                    item.classification.value, business_id, created_at,
-                )
+            cur.execute(
+                """SELECT mapping_set_id, mapping_set_version
+                     FROM tia_intake_payload_mapping_sets
+                    WHERE signal_id=%s AND request_id=%s
+                    ORDER BY mapping_set_version DESC LIMIT 1""",
+                (signal_id, request_id),
+            )
+            latest = cur.fetchone()
+            mapping_set_version = 1 if latest is None else latest[1] + 1
+            predecessor = None if latest is None else latest[0]
+            metadata = IntakePayloadMappingSetMetadata(
+                mapping_set_id=mapping_set_id,
+                mapping_set_version=mapping_set_version,
+                signal_id=signal_id,
+                request_id=request_id,
+                scope=scope,
+                parent_signal_version=parent_signal_version,
+                parent_request_version=parent_request_version,
+                payload_sha256=payload_sha256,
+                mapping_set_digest="0" * 64,
+                classification_policy_id=classification_policy_id,
+                classification_policy_version=classification_policy_version,
+                source_policy_receipt_refs=tuple(item.verification_ref for item in source_policy_receipts),
+                source_policy_receipts_digest=receipt_digest,
+                audit_delivery_state="PENDING",
+                created_by=created_by,
+                principal_id=principal_id,
+                created_at=created_at,
+                idempotency_key_digest=idempotency_key_digest,
+                predecessor_mapping_set_id=predecessor,
+            )
+            mapping_digest = intake_payload_mapping_set_digest(
+                metadata=metadata,
+                field_mappings=field_mappings,
+                source_policy_receipts=source_policy_receipts,
+            )
+            metadata = IntakePayloadMappingSetMetadata(
+                **{
+                    **metadata.__dict__,
+                    "mapping_set_digest": mapping_digest,
+                }
+            )
+            receipts_json = self._canonical_json([item.to_dict() for item in source_policy_receipts])
+            evidence_refs = sorted({
+                *(f"tia:{value}" for item in field_mappings for value in item.tia_evidence_ids),
+                *(f"d03:{value}" for item in field_mappings for value in item.d03_evidence_ids),
+            })
+            evidence_digest = self._digest(self._canonical_json(evidence_refs))
+            event_projection = {
+                "schema": "tia.intake.payload_mapping.audit.v1",
+                "action": "tia.intake.payload_mapping.create",
+                "resource_type": "tia_intake_payload_mapping_set",
+                "resource_id": mapping_set_id,
+                "actor_kind": actor_kind,
+                "actor_employee_id": created_by,
+                "actor_principal_id": principal_id,
+                "scope": {
+                    "group_id": scope.group_id,
+                    "company_id": scope.company_id,
+                    "business_id": scope.business_id,
+                },
+                "signal_id": signal_id,
+                "request_id": request_id,
+                "parent_signal_version": parent_signal_version,
+                "parent_request_version": parent_request_version,
+                "mapping_set_id": mapping_set_id,
+                "mapping_set_version": mapping_set_version,
+                "predecessor_mapping_set_id": predecessor,
+                "payload_sha256": payload_sha256,
+                "mapping_set_digest": mapping_digest,
+                "field_count": len(field_mappings),
+                "evidence_reference_count": len(evidence_refs),
+                "evidence_reference_digest": evidence_digest,
+                "source_policy_receipt_refs": [item.verification_ref for item in source_policy_receipts],
+                "source_policy_receipts_digest": receipt_digest,
+                "classification": DataClassification.BUSINESS_CONFIDENTIAL.value,
+                "classification_policy_id": classification_policy_id,
+                "classification_policy_version": classification_policy_version,
+                "idempotency_key_digest": idempotency_key_digest,
+                "occurred_at": created_at.isoformat(),
+                "outcome": "CREATED",
+            }
+            event_json = self._canonical_json(event_projection)
+            event_digest = self._digest(event_json)
+            cur.execute(
+                """INSERT INTO tia_intake_payload_mapping_sets (
+                    mapping_set_id, signal_id, request_id, group_id, company_id, business_id,
+                    mapping_set_version, predecessor_mapping_set_id, parent_signal_version,
+                    parent_request_version, payload_sha256, mapping_set_digest,
+                    classification_policy_id, classification_policy_version,
+                    source_policy_receipts_json, source_policy_receipts_digest,
+                    created_by, principal_id, created_at, idempotency_key_digest, field_count
+                ) VALUES (
+                    %s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s::jsonb,%s,%s,%s,%s,%s,%s
+                )""",
+                (
+                    mapping_set_id, signal_id, request_id, scope.group_id, scope.company_id,
+                    scope.business_id, mapping_set_version, predecessor, parent_signal_version,
+                    parent_request_version, payload_sha256, mapping_digest, classification_policy_id,
+                    classification_policy_version, receipts_json, receipt_digest, created_by,
+                    principal_id, created_at, idempotency_key_digest, len(field_mappings),
+                ),
+            )
+            for item in field_mappings:
                 cur.execute(
-                    """INSERT INTO tia_intake_payload_field_mappings
-                       (signal_id, request_id, payload_path, hypothesis_id,
-                        tia_evidence_ids_json, d03_evidence_ids_json, classification,
-                        business_id, created_at)
-                       VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
-                       ON CONFLICT (signal_id, request_id, payload_path) DO NOTHING
-                       RETURNING payload_path""",
-                    values,
+                    """INSERT INTO tia_intake_payload_mapping_set_fields (
+                        mapping_set_id, payload_path, hypothesis_id, tia_evidence_ids_json,
+                        d03_evidence_ids_json, classification
+                    ) VALUES (%s,%s,%s,%s::jsonb,%s::jsonb,%s)""",
+                    (
+                        mapping_set_id, item.payload_path, item.hypothesis_id,
+                        self._canonical_json(list(item.tia_evidence_ids)),
+                        self._canonical_json(list(item.d03_evidence_ids)),
+                        item.classification.value,
+                    ),
                 )
-                if cur.fetchone() is not None:
-                    continue
-                cur.execute(
-                    """SELECT hypothesis_id, tia_evidence_ids_json, d03_evidence_ids_json,
-                              classification, business_id
-                         FROM tia_intake_payload_field_mappings
-                        WHERE signal_id=%s AND request_id=%s AND payload_path=%s""",
-                    (signal_id, request_id, item.payload_path),
-                )
-                existing = cur.fetchone()
-                expected = (item.hypothesis_id, values[4], values[5],
-                            item.classification.value, business_id)
-                if existing != expected:
-                    raise IntakePayloadMappingError("immutable payload mapping identity conflicts with stored content")
-        return mappings
+            cur.execute(
+                """INSERT INTO tia_intake_payload_mapping_audit_outbox (
+                    outbox_id, mapping_set_id, source_system, source_event_id, event_json,
+                    event_digest, delivery_state, created_at
+                ) VALUES (%s,%s,%s,%s,%s::jsonb,%s,'PENDING',%s)""",
+                (
+                    mapping_set_id, mapping_set_id, "tia.intake.payload_mapping",
+                    mapping_set_id, event_json, event_digest, created_at,
+                ),
+            )
+        return IntakePayloadMappingSetWriteOutcome(
+            mapping_set_id=mapping_set_id,
+            mapping_set_version=mapping_set_version,
+            mapping_set_digest=mapping_digest,
+            payload_sha256=payload_sha256,
+            audit_delivery_state="PENDING",
+            idempotent_replay=False,
+            predecessor_mapping_set_id=predecessor,
+        )
+
+    def save_for_request(self, **kwargs):
+        raise IntakePayloadMappingError(
+            "unauthenticated legacy mapping writes are disabled; use TIAApplication.create_intake_payload_mapping_set_as"
+        )
 
     def load_payload_field_mappings(
         self, context: TrustedRequestContext, signal_id: str, request_id: str,

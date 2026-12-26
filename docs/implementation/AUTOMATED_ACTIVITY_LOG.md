@@ -2369,3 +2369,14 @@
 - `85ffbf568786` docs(tia): refine mapping audit delivery contract
 
 <!-- activity-event:push:85ffbf56878684ec45a9ab6111aef8c45f67c91a -->
+
+## 2026-12-26T00:06:14.389Z — PR #2175 opened: TIA: reconcile Intake mapping writer with typed Foundation audit and outbox
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 85ffbf56878684ec45a9ab6111aef8c45f67c91a
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6055777247:85ffbf56878684ec45a9ab6111aef8c45f67c91a -->

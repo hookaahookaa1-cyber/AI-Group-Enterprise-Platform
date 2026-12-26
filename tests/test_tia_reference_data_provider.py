@@ -92,6 +92,7 @@ def snapshot(**overrides):
         products=(product,),
         source_refs=("official-country-register:v2026", "owner-product-lexicon:v2"),
         approved_by="EMP-OWNER",
+        approval_ref="owner-approval:TIA-REF-2026-12",
         approved_at="2026-12-20T00:00:00Z",
         review_due_at="2027-01-20T00:00:00Z",
     )
@@ -138,8 +139,10 @@ class SnapshotTIAResearchDeskReferenceDataProviderTests(unittest.TestCase):
             request(origin_countries=("Polska???",)), now=NOW,
         )
         self.assertFalse(any(item.role == "origin" for item in data.explicit_constraints))
-        self.assertTrue(any(issue.code == "TIA_COUNTRY_REFERENCE_UNRESOLVED"
-                            for issue in data.input_issues))
+        unresolved = [issue for issue in data.input_issues
+                      if issue.code == "TIA_COUNTRY_REFERENCE_UNRESOLVED"]
+        self.assertEqual(len(unresolved), 1)
+        self.assertIn("Polska???", unresolved[0].detail)
 
     def test_missing_country_language_terms_are_visible_without_suppressing_other_languages(self):
         data = SnapshotTIAResearchDeskReferenceDataProvider(snapshot()).load(

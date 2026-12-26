@@ -620,3 +620,11 @@ Proceed with #2170 Intake Mapping implementation under the merged D05/D02/D01/D0
 - Confirmed Gemini adapter and registration helper exist, but registration is not composed by default. Readiness is deployment-supplied and requires exact project/model/quota and Business-scoped secret grant. No live Gemini request or active credential is evidenced. Default TIA prompts remain BUSINESS_CONFIDENTIAL and are not eligible for Gemini Free. No captured content may be transferred without the separate model-processing authorizer.
 - Decision direction: keep exact reference resolution strict, but make reference enrichment optional for exploratory discovery. Preserve raw request terms, add a distinct provenance-bearing exploratory query contract, and reuse Group Agent/Model Gateway only when classification and transfer authorization permit. No provider activation, credentials, model transfer, source retrieval, paid use, supplier contact or deployment.
 - Next code sequence: (A) non-blocking raw-request/reference composition, (B) exploratory query DTO/planner and reason-coded coverage, then (C) shared Group Dynamic Knowledge Acquisition task contract with deterministic conformance fixtures before any live model composition.
+
+## 2026-12-26 — PR #2224 merged: Dynamic Knowledge Acquisition direction
+
+- PR #2224 merged by squash as `789d301b597f3eea3d84b873695c6fab10949d64`, from exact tested head `5513b73fff2759655d27adfbcd8cd8832c04d4e3`.
+- Added `docs/architecture/TIA_DYNAMIC_KNOWLEDGE_ACQUISITION_AND_NON_BLOCKING_REFERENCE_DATA_2026-12-26.md`, recording optional reference enrichment, preservation of raw request terms, a separate exploratory query contract, provenance-bearing AI proposals, and non-blocking partial discovery.
+- Updated the TIA production integration review, session handover and Owner execution checkpoint with the verified current gaps and Gemini readiness boundary.
+- Exact-head checks SUCCESS: Final Enterprise Batch Acceptance, Project Activity Ledger (push and PR runs), and both append-event checks. Documentation-only; no runtime or production capability changed.
+- Next: implement non-blocking raw-request/reference composition and the separate bounded exploratory query planner (Increment A+B). Keep exact canonical resolution strict; do not assume Gemini is live or eligible for current business-confidential prompts.

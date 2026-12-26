@@ -214,7 +214,7 @@ class ExploratoryCountryDeskQueryPlannerTests(unittest.TestCase):
         self.assertEqual(query.language, "pl")
         self.assertIn("pompy przemysłowe", query.query_text)
         self.assertIn("rejestr przedsiębiorców", query.query_text)
-        self.assertNotIn("COUNTRY_IDENTITY_UNRESOLVED", query.reason_codes)
+        self.assertIn("COUNTRY_IDENTITY_UNRESOLVED", query.reason_codes)
 
     def test_ai_inferred_terms_and_country_never_become_verified(self):
         intent = ExploratoryCountryDeskIntent(

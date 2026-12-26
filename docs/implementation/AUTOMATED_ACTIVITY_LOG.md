@@ -8158,3 +8158,11 @@
 - Merge commit: 0c4e83541df2c4e31821fa3a5131745b113e123a
 
 <!-- activity-event:pull_request:synchronize:6067559492:0a81bc19fa748094581ad6732477b8df179a1cd8 -->
+
+## 2026-12-26T17:59:31.662Z — Push to refs/heads/feat/tia-source-fetch-integrity-validation-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `9835f4fa55ad` Constrain redirects to exact requested resource subtree
+
+<!-- activity-event:push:9835f4fa55ad43d307167a13d4546723f89f22e3 -->

@@ -41,6 +41,8 @@ class TIABusinessPostgresMigrationTests(unittest.TestCase):
             item.current_version == (
                 4 if component == "tia.business-security"
                 else 3 if component == "tia.d03-receipt-bindings"
+                else 2 if component == "tia.intake-payload-mappings"
+                else 5 if component == "tia.business-security"
                 else 1
             )
             for (component, _), item in zip(TIA_BUSINESS_POSTGRES_MIGRATION_PLAN, first)
@@ -49,6 +51,8 @@ class TIABusinessPostgresMigrationTests(unittest.TestCase):
             item.applied_versions == (
                 (1, 2, 3, 4) if component == "tia.business-security"
                 else (1, 2, 3) if component == "tia.d03-receipt-bindings"
+                else (1, 2) if component == "tia.intake-payload-mappings"
+                else (1, 2, 3, 4, 5) if component == "tia.business-security"
                 else (1,)
             )
             for (component, _), item in zip(TIA_BUSINESS_POSTGRES_MIGRATION_PLAN, first)
@@ -91,6 +95,9 @@ class TIABusinessPostgresMigrationTests(unittest.TestCase):
                         "tia_intake_signals",
                         "tia_intake_signal_transitions",
                         "tia_intake_payload_field_mappings",
+                        "tia_intake_payload_mapping_sets",
+                        "tia_intake_payload_mapping_set_fields",
+                        "tia_intake_payload_mapping_audit_outbox",
                         "tia_offer_fact_evidence_links",
                         "tia_analysis_input_evidence_links",
                         "tia_d03_receipt_bindings",
@@ -98,7 +105,7 @@ class TIABusinessPostgresMigrationTests(unittest.TestCase):
                     ],
                 ),
             )
-            self.assertEqual(cur.fetchone()[0], 20)
+            self.assertEqual(cur.fetchone()[0], 23)
             cur.execute(
                 """
                 SELECT to_regclass(%s), to_regclass(%s)
@@ -112,7 +119,12 @@ class TIABusinessPostgresMigrationTests(unittest.TestCase):
 
 
     def test_rls_default_denies_non_owner_role_without_policy(self):
-        """Characterize default-deny on every TIA business table without adding policies."""
+        """Characterize default-deny on the business tables with safe insert probes.
+
+        The new immutable mapping-revision tables are covered by the ordered-plan
+        RLS catalog assertion above; their FK/append-only guards require a
+        dedicated valid-parent fixture before adding them to this probe loop.
+        """
         from psycopg import sql
 
         business_tables = (

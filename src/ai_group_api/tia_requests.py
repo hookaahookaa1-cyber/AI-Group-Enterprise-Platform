@@ -154,6 +154,135 @@ def _request_payload(record: TradeRequest) -> dict[str, object]:
     }
 
 
+def _research_desk_plan_payload(plan) -> dict[str, object]:
+    """Project the trusted Research Desk plan into a JSON-safe API response."""
+    country_map = plan.adaptive_country_map
+    discovery = plan.discovery_plan
+    handoff = plan.query_handoff
+    return {
+        "request_id": plan.request_id,
+        "request_version": plan.request_version,
+        "product_key": plan.product_key,
+        "reference_snapshot": {
+            "snapshot_id": plan.reference_snapshot_id,
+            "version": plan.reference_snapshot_version,
+        } if plan.reference_snapshot_id is not None else None,
+        "disposition": plan.disposition,
+        "disposition_reason": plan.disposition_reason,
+        "query_count": plan.query_count,
+        "source_target_count": plan.source_target_count,
+        "coverage_denominator": plan.coverage_denominator,
+        "uncovered_cells": plan.uncovered_cells,
+        "specification_terms": list(plan.specification_terms),
+        "input_issues": [
+            {
+                "code": issue.code,
+                "detail": issue.detail,
+                "project_id": issue.project_id,
+                "finding_id": issue.finding_id,
+            }
+            for issue in plan.input_issues
+        ],
+        "adaptive_country_map": {
+            "map_version": country_map.map_version,
+            "selected_count": country_map.selected_count,
+            "exploratory_count": country_map.exploratory_count,
+            "deferred_count": country_map.deferred_count,
+            "content_digest": country_map.content_digest,
+            "candidates": [
+                {
+                    "country_code": item.country_code,
+                    "country_name": item.country_name,
+                    "role": item.role,
+                    "evidence_states": list(item.evidence_states),
+                    "evidence_refs": list(item.evidence_refs),
+                    "source_bindings": [
+                        {"source_id": source_id, "source_version": source_version}
+                        for source_id, source_version in item.source_bindings
+                    ],
+                    "observed_times": list(item.observed_times),
+                    "expiry_times": list(item.expiry_times),
+                    "explicit_constraint": item.explicit_constraint,
+                    "disposition": item.disposition,
+                    "disposition_reason": item.disposition_reason,
+                }
+                for item in country_map.candidates
+            ],
+        },
+        "discovery_plan": None if discovery is None else {
+            "plan_version": discovery.plan_version,
+            "content_digest": discovery.content_digest,
+            "coverage_denominator": discovery.coverage_denominator,
+            "covered_cells": discovery.covered_cells,
+            "uncovered_cells": discovery.uncovered_cells,
+            "targets": [
+                {
+                    "country_code": item.country_code,
+                    "country_name": item.country_name,
+                    "country_role": item.country_role,
+                    "language": item.language,
+                    "commodity_category": item.commodity_category,
+                    "source_category": item.source_category,
+                    "source_id": item.source_id,
+                    "source_version": item.source_version,
+                    "profile_version": item.profile_version,
+                    "canonical_domain": item.canonical_domain,
+                }
+                for item in discovery.targets
+            ],
+            "coverage": [
+                {
+                    "country_code": item.country_code,
+                    "country_role": item.country_role,
+                    "language": item.language,
+                    "commodity_category": item.commodity_category,
+                    "source_category": item.source_category,
+                    "disposition": item.disposition,
+                    "matched_target_count": item.matched_target_count,
+                }
+                for item in discovery.coverage
+            ],
+            "unmapped_country_leads": [
+                {
+                    "country_code": item.country_code,
+                    "source_category": item.source_category,
+                    "languages": list(item.languages),
+                    "commodity_categories": list(item.commodity_categories),
+                    "source_ids": list(item.source_ids),
+                    "disposition": item.disposition,
+                }
+                for item in discovery.unmapped_country_leads
+            ],
+        },
+        "query_handoff": None if handoff is None else {
+            "discovery_plan_digest": handoff.discovery_plan_digest,
+            "source_target_count": handoff.source_target_count,
+            "unique_query_cell_count": handoff.unique_query_cell_count,
+            "catalogue_covered_query_cell_count": handoff.catalogue_covered_query_cell_count,
+            "query_plan": {
+                "plan_version": handoff.query_plan.plan_version,
+                "content_digest": handoff.query_plan.content_digest,
+                "queries": [
+                    {
+                        "query_id": item.query_id,
+                        "language": item.language,
+                        "country_code": item.country_code,
+                        "country_name": item.country_name,
+                        "country_role": item.country_role,
+                        "source_category": item.source_category,
+                        "product_terms": list(item.product_terms),
+                        "specification_terms": list(item.specification_terms),
+                        "supplier_terms": list(item.supplier_terms),
+                        "source_terms": list(item.source_terms),
+                        "query_text": item.query_text,
+                    }
+                    for item in handoff.query_plan.queries
+                ],
+            },
+        },
+    }
+
+
 def register_tia_request_routes(app, tia_application) -> None:
     if tia_application is None:
         raise ValueError("A Foundation-authorized TIA application is required")
@@ -312,6 +441,32 @@ def register_tia_request_routes(app, tia_application) -> None:
     app.add_api_route(
         "/api/v1/tia/requests/{request_id}/product-requirements",
         get_product_requirements, methods=["GET"], tags=["tia-requests"],
+    )
+
+    async def plan_research_desk(
+        request_id: str,
+        request: Request,
+        business_id: str = Query(min_length=1, max_length=128),
+        context=Depends(require_csrf),
+    ):
+        """Plan a request-bound adaptive Country Desk; this endpoint performs no search I/O."""
+        try:
+            correlation_id = getattr(request.state, "correlation_id", None)
+            if not isinstance(correlation_id, str) or not correlation_id:
+                correlation_id = "tia-research-desk:" + uuid4().hex
+            plan = tia_application.plan_country_desk_search_as(
+                context,
+                request_id=request_id,
+                business_id=business_id,
+                correlation_id=correlation_id,
+            )
+            return _research_desk_plan_payload(plan)
+        except Exception as exc:
+            translate_error(exc)
+
+    app.add_api_route(
+        "/api/v1/tia/requests/{request_id}/research-desk/plan",
+        plan_research_desk, methods=["POST"], tags=["tia-research"],
     )
 
     async def get_research_coverage(

@@ -7315,3 +7315,11 @@
 - Merge commit: f726eec1d7ed7392fb395f294e7871ac3f1186c7
 
 <!-- activity-event:pull_request:synchronize:6067376111:2880c01947872c4742784c6d50714f6f83674dfa -->
+
+## 2026-12-26T17:44:47.457Z — Push to refs/heads/feat/tia-country-intelligence-catalogue-discovery-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `e3f6fce7ef5f` Align query planner roles with adaptive country map taxonomy
+
+<!-- activity-event:push:e3f6fce7ef5fbabb6229a2cfe370c2745e18f0d4 -->

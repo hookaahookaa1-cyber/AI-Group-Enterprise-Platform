@@ -12637,3 +12637,11 @@
 - `0f53a6a8e9e8` fix: validate active project and unique exact evidence/source records
 
 <!-- activity-event:push:0f53a6a8e9e89863f5614d5c0130185a11997598 -->
+
+## 2026-12-26T20:52:23.083Z — Push to refs/heads/tia/structured-country-market-claim-projection: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `02c3eca5553c` feat: expose non-blocking country evidence read status in plans
+
+<!-- activity-event:push:02c3eca5553cfd8824eaf36abc83cb3190726a94 -->

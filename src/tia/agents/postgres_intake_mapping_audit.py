@@ -10,7 +10,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 import hashlib
 import json
-from typing import Any
+from typing import Any, Protocol
 
 from group_foundation.audit_contract import (
     AppendDisposition,
@@ -75,7 +75,7 @@ class IntakeMappingD05EventDisposition:
                 raise ValueError(f"{name} is required")
 
 
-class IntakeMappingD05DispositionReader:
+class IntakeMappingD05DispositionReader(Protocol):
     """Trusted Foundation D05 registry port; no concrete reader is enabled in this package."""
 
     def resolve_producer_event_disposition(

@@ -10739,3 +10739,14 @@
 - `43e363fbfcce` fix: scope Research search attempt identities
 
 <!-- activity-event:push:43e363fbfccedd8b47fdd2f516c61aa5640c1cd9 -->
+
+## 2026-12-26T20:10:51.891Z — PR #2207 synchronize: Add governed Group Research search invocation runtime
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 43e363fbfccedd8b47fdd2f516c61aa5640c1cd9
+- Base: main
+- Merged: false
+- Merge commit: a732f0fc4280fad4deaf5024de594da5b3a7762c
+
+<!-- activity-event:pull_request:synchronize:6069159714:43e363fbfccedd8b47fdd2f516c61aa5640c1cd9 -->

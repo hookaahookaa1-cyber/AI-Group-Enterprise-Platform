@@ -2663,3 +2663,22 @@ Consumer-side D03 receipt-binding and synthetic transfer-authorization conforman
 1. Re-check live D05 decision records and issue #2170 for exact permission, EC-04 lifecycle and producer-event disposition.
 2. Obtain D02/D01/D04 and Foundation/Architecture-Security decisions against the merged packet; preserve PENDING/UNKNOWN semantics and do not imply delivery from source commit.
 3. Keep code/schema/outbox/relay blocked until authority and Owner implementation scope are explicit; then batch the authenticated writer, immutable mapping revisions, source intent/outbox, Foundation relay/read-back and verified task-host consumption with one consolidated acceptance run.
+
+
+## 2026-12-26 — PR #2177 merged: handover/checkpoint post-merge reconciliation
+
+- PR #2177 merged to `main` as `85c912bd460210dd66a4f0f4545627955ac348b1` from exact head `369d68b7a3a04734e9e20cdda87869752adf0da1`.
+- Exact-head validation: Final Enterprise Batch Acceptance `51869056372` SUCCESS; Project Activity Ledger `51869056391` SUCCESS; append-event `51869056391` SUCCESS (an earlier append-event run `51869048821` also SUCCESS).
+- Main now contains the PR #2176 and #2177 documentation updates. This entry records the #2177 merge itself; no application behavior or production authority changed.
+- Rechecked D05 records: EC-08's approved TIA action list does not include `tia.intake.payload_mapping.create`; the candidate producer remains UNKNOWN / NOT_PROVABLE. The separately approved `tia.request.requirements.update` action is exact and does not extend to payload mapping.
+- `tia.intake.payload_mapping.write` remains a proposed permission only. It is not in the catalogue by verified evidence, not activated, not role-mapped and not granted. EC-04 permission-catalogue lifecycle and EC-02 authorization/grants remain separate; existing `tia.intake.task.enqueue` does not cover mapping writes.
+- Issue #2170 remains OPEN/BLOCKED pending D05, Intake-specific D02/D01, D04 and Foundation/Architecture-Security dispositions. No writer, source outbox, relay, producer or mapping persistent-write path is authorized or implemented.
+- W0 ACTIVE/NOT CLOSED; W1/#521 OPEN/BLOCKING W2; DB2-L/#1358 and TIA Production/#455 OPEN/GATED; PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`.
+
+### Updated next actions
+
+1. Secure formal D05 disposition for the exact permission action/resource and business producer action/resource/event class, including Owner-reserved status and lifecycle boundaries.
+2. Secure D02 producer identity/projection/append/read-back/transaction/recovery decisions and D01 operational/caller-visible state decisions for Intake.
+3. Secure D04 metadata minimization/retention/lifecycle and Foundation/Architecture-Security trust-boundary acceptance.
+4. Only after those decisions and explicit Owner implementation scope, implement and test the integrated authenticated mapping writer, immutable revision, source intent/outbox, Foundation relay/read-back and verified task-host consumption in one consolidated batch.
+5. Continue W1/#521, DB2-L/#1358, TIA Production/#455 and D03 authority closure independently. No production activation, provider use, external transfer or deployment is implied.

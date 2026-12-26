@@ -1,0 +1,235 @@
+"""Governed Group Research search invocation.
+
+This runtime deliberately requires an adapter that returns raw usage evidence
+and an injected provider-specific verifier. A normalized receipt alone is not
+proof of provider origin. No provider is activated by constructing this runtime.
+"""
+from __future__ import annotations
+
+import asyncio
+from dataclasses import dataclass
+from datetime import datetime, timezone
+from decimal import Decimal
+from typing import Callable, Mapping, Protocol
+
+from ai_group_platform.provider_execution import (
+    GovernedProviderExecutor,
+    ProviderExecutionReceipt,
+    ProviderUsageReceipt,
+)
+from .search_provider import (
+    SearchRequest,
+    SearchResponse,
+    validate_search_response,
+)
+from .search_provider_registry import ResearchSearchProviderRegistry
+
+
+class ResearchSearchInvocationError(RuntimeError):
+    """A search provider cannot be safely invoked or its result cannot be accepted."""
+
+
+@dataclass(frozen=True, slots=True)
+class SearchUsageProfile:
+    """Exact Business-scoped reservation profile; values must come from policy."""
+
+    policy_id: str
+    service_id: str
+    reserved_units: int
+    reserved_cost: Decimal
+    currency: str
+
+    def __post_init__(self) -> None:
+        if not self.policy_id.strip() or not self.service_id.strip():
+            raise ValueError("usage policy and service IDs are required")
+        if isinstance(self.reserved_units, bool) or not isinstance(self.reserved_units, int) or self.reserved_units < 1:
+            raise ValueError("reserved_units must be a positive integer")
+        cost = self.reserved_cost if isinstance(self.reserved_cost, Decimal) else Decimal(str(self.reserved_cost))
+        if not cost.is_finite() or cost < 0:
+            raise ValueError("reserved_cost must be finite and non-negative")
+        if len(self.currency) != 3 or self.currency.upper() != self.currency:
+            raise ValueError("currency must be a three-letter uppercase code")
+        object.__setattr__(self, "reserved_cost", cost)
+
+
+@dataclass(frozen=True, slots=True)
+class SearchProviderInvocation:
+    """Adapter return value: normalized search output plus opaque raw usage evidence."""
+
+    response: SearchResponse
+    usage_evidence: object
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.response, SearchResponse):
+            raise TypeError("search invocation must include a SearchResponse")
+        if self.usage_evidence is None:
+            raise ValueError("raw provider usage evidence is required")
+
+
+class SearchProviderWithUsageAdapter(Protocol):
+    provider_id: str
+    provider_version: str
+
+    def search_with_usage(
+        self, request: SearchRequest, *, attempt_id: str
+    ) -> SearchProviderInvocation: ...
+
+
+class SearchUsageEvidenceVerifier(Protocol):
+    def verify(
+        self, evidence: object, *, provider_id: str, provider_version: str,
+        service_id: str, attempt_id: str, request_id: str, plan_digest: str,
+    ) -> ProviderUsageReceipt: ...
+
+
+@dataclass(frozen=True, slots=True)
+class SearchInvocationAudit:
+    """Exact audit-event factories supplied by the owning integration."""
+
+    usage_event: Callable
+    reservation_event: Callable
+    settlement_event: Callable
+    pre_invocation_release_event: Callable
+
+    def __post_init__(self) -> None:
+        for name in ("usage_event", "reservation_event", "settlement_event", "pre_invocation_release_event"):
+            if not callable(getattr(self, name)):
+                raise TypeError(f"{name} audit factory must be callable")
+
+
+class GovernedResearchSearchRuntime:
+    """Resolve, reserve, invoke, verify, settle and validate one exact search request."""
+
+    def __init__(
+        self, *, registry: ResearchSearchProviderRegistry,
+        executor: GovernedProviderExecutor,
+        usage_profile: SearchUsageProfile,
+        receipt_verifier: SearchUsageEvidenceVerifier,
+        audit: SearchInvocationAudit,
+        required_capabilities: frozenset[str] = frozenset({"web_search"}),
+    ) -> None:
+        if not isinstance(registry, ResearchSearchProviderRegistry):
+            raise TypeError("Group Research search registry is required")
+        if not isinstance(executor, GovernedProviderExecutor):
+            raise TypeError("GovernedProviderExecutor is required")
+        if not callable(getattr(receipt_verifier, "verify", None)):
+            raise TypeError("provider-specific usage evidence verifier is required")
+        if not isinstance(audit, SearchInvocationAudit):
+            raise TypeError("explicit audit event factories are required")
+        if not isinstance(required_capabilities, frozenset) or not required_capabilities:
+            raise ValueError("required capabilities must be a non-empty immutable set")
+        self._registry = registry
+        self._executor = executor
+        self._usage_profile = usage_profile
+        self._receipt_verifier = receipt_verifier
+        self._audit = audit
+        self._required_capabilities = required_capabilities
+
+    async def execute(
+        self, request: SearchRequest, *, provider_id: str, provider_version: str,
+        business_id: str, actor_id: str, task_id: str, correlation_id: str,
+        idempotency_key: str, occurred_at: datetime | None = None,
+    ) -> ProviderExecutionReceipt[SearchProviderInvocation]:
+        if not isinstance(request, SearchRequest):
+            raise TypeError("SearchRequest is required")
+        for name, value in (
+            ("business_id", business_id), ("actor_id", actor_id),
+            ("task_id", task_id), ("correlation_id", correlation_id),
+            ("idempotency_key", idempotency_key),
+        ):
+            if not isinstance(value, str) or not value.strip():
+                raise ValueError(f"{name} is required")
+        adapter = self._registry.resolve(
+            provider_id=provider_id,
+            provider_version=provider_version,
+            required_capabilities=self._required_capabilities,
+            data_classification="public",
+        )
+        if not callable(getattr(adapter, "search_with_usage", None)):
+            raise ResearchSearchInvocationError(
+                "provider adapter lacks governed search_with_usage(request, attempt_id)"
+            )
+        profile = self._usage_profile
+        reservation_id = f"research-search:{provider_id}:{business_id}:{idempotency_key}"
+
+        async def invoke(attempt_id: str) -> SearchProviderInvocation:
+            result = await asyncio.to_thread(
+                adapter.search_with_usage, request, attempt_id=attempt_id,
+            )
+            if not isinstance(result, SearchProviderInvocation):
+                raise ResearchSearchInvocationError(
+                    "provider must return SearchProviderInvocation with raw usage evidence"
+                )
+            return result
+
+        def verify_receipt(result: SearchProviderInvocation) -> ProviderUsageReceipt:
+            receipt = self._receipt_verifier.verify(
+                result.usage_evidence,
+                provider_id=provider_id,
+                provider_version=provider_version,
+                service_id=profile.service_id,
+                attempt_id=idempotency_key,
+                request_id=request.request_id,
+                plan_digest=request.plan_digest,
+            )
+            if not isinstance(receipt, ProviderUsageReceipt):
+                raise ResearchSearchInvocationError("usage verifier did not return ProviderUsageReceipt")
+            if (
+                receipt.provider_id != provider_id
+                or receipt.service_id != profile.service_id
+                or receipt.attempt_id != idempotency_key
+                or receipt.currency != profile.currency
+            ):
+                raise ResearchSearchInvocationError("verified usage receipt does not match exact invocation")
+            return receipt
+
+        execution = await self._executor.execute_async(
+            policy_id=profile.policy_id,
+            business_id=business_id,
+            provider_id=provider_id,
+            service_id=profile.service_id,
+            idempotency_key=idempotency_key,
+            units=profile.reserved_units,
+            reserved_cost=profile.reserved_cost,
+            currency=profile.currency,
+            occurred_at=occurred_at or datetime.now(timezone.utc),
+            reservation_id=reservation_id,
+            operation=lambda: invoke(idempotency_key),
+            usage_receipt=verify_receipt,
+            usage_event=lambda outcome, reservation, receipt=None: self._audit.usage_event(
+                outcome=outcome, reservation=reservation, receipt=receipt,
+                business_id=business_id, actor_id=actor_id, task_id=task_id,
+                correlation_id=correlation_id, provider_id=provider_id,
+                provider_version=provider_version, service_id=profile.service_id,
+            ),
+            reservation_audit_event=lambda rid: self._audit.reservation_event(
+                reservation_id=rid, business_id=business_id, actor_id=actor_id,
+                task_id=task_id, correlation_id=correlation_id,
+                provider_id=provider_id, provider_version=provider_version,
+                service_id=profile.service_id, request_id=request.request_id,
+                plan_digest=request.plan_digest, idempotency_key=idempotency_key,
+            ),
+            settlement_audit_event=lambda reservation, receipt: self._audit.settlement_event(
+                reservation=reservation, receipt=receipt, business_id=business_id,
+                actor_id=actor_id, task_id=task_id, correlation_id=correlation_id,
+                provider_id=provider_id, provider_version=provider_version,
+                service_id=profile.service_id, request_id=request.request_id,
+                plan_digest=request.plan_digest,
+            ),
+            pre_invocation_release_audit_event=lambda reservation: self._audit.pre_invocation_release_event(
+                reservation=reservation, business_id=business_id, actor_id=actor_id,
+                task_id=task_id, correlation_id=correlation_id,
+                provider_id=provider_id, provider_version=provider_version,
+                service_id=profile.service_id, request_id=request.request_id,
+                plan_digest=request.plan_digest,
+            ),
+        )
+        # Validation is deliberately after accounting: malformed provider output
+        # must not turn an already-consumed provider call into unmetered usage.
+        try:
+            validate_search_response(request, execution.result.response)
+        except (TypeError, ValueError) as exc:
+            raise ResearchSearchInvocationError(
+                "provider response violated the exact planned query/coverage contract; usage was settled"
+            ) from exc
+        return execution

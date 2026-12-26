@@ -73,6 +73,19 @@ class BabelCountryReferenceRegistry:
                 alias = getattr(country, field, None)
                 if isinstance(alias, str) and alias.strip():
                     aliases.setdefault(_country_key(alias), set()).add(code)
+        common_aliases = {
+            "usa": "US",
+            "united states of america": "US",
+            "uk": "GB",
+            "uae": "AE",
+            "united arab emirates": "AE",
+            "south korea": "KR",
+            "north korea": "KP",
+            "russia": "RU",
+        }
+        for alias, code in common_aliases.items():
+            if code in self._countries:
+                aliases.setdefault(_country_key(alias), set()).add(code)
         self._aliases = aliases
         self._territory_languages = get_global("territory_languages") or {}
 
@@ -265,6 +278,18 @@ class ProductReferenceBundle:
     identity: ProductServiceIdentity | None = None
     aliases: tuple[ProductServiceAlias, ...] = ()
     classifications: tuple[ProductServiceClassification, ...] = ()
+
+    def __post_init__(self) -> None:
+        if self.identity is not None and not isinstance(self.identity, ProductServiceIdentity):
+            raise TypeError("identity must be a ProductServiceIdentity")
+        if not isinstance(self.aliases, tuple) or any(
+            not isinstance(item, ProductServiceAlias) for item in self.aliases
+        ):
+            raise TypeError("aliases must be a tuple of ProductServiceAlias records")
+        if not isinstance(self.classifications, tuple) or any(
+            not isinstance(item, ProductServiceClassification) for item in self.classifications
+        ):
+            raise TypeError("classifications must be a tuple of ProductServiceClassification records")
 
 
 class TIAProductReferenceProvider(Protocol):

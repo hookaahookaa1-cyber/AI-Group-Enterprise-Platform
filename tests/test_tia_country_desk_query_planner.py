@@ -160,10 +160,6 @@ class CountryDeskQueryPlannerTests(unittest.TestCase):
             )
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 from tia.discovery.exploratory_query_planner import (
     ExploratoryCountryDeskIntent,
     ExploratoryCountryHint,
@@ -283,3 +279,6 @@ class ExploratoryCountryDeskQueryPlannerTests(unittest.TestCase):
                 max_queries=3,
             ))
 
+
+if __name__ == "__main__":
+    unittest.main()

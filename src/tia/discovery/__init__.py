@@ -3,7 +3,7 @@
 from .ingestion import DiscoveryIngestionError, DiscoveryIngestionService, DiscoveryRunResult
 from .models import CandidateSeed, DiscoveryCandidate, DiscoveryCandidateStatus
 from .ports import DiscoveryAdapter
-from .country_evidence import (
+from .country_intelligence import (\n    CountryIntelligenceDiscoveryIntent, CountryIntelligenceDiscoveryPlan,\n    CountrySourceCoverageCell, CountrySourceDiscoveryTarget, UnmappedCountrySourceLead,\n    build_country_intelligence_discovery_plan,\n)\nfrom .country_evidence import (
     COUNTRY_MARKET_ROLE_CLAIM_TYPE, CountryMarketEvidenceClaim,
     project_country_market_claim,
 )
@@ -49,7 +49,7 @@ __all__ = [
     "discovery_candidate_tool_spec",
     "CountryDeskQuery", "CountryDeskQueryPlan", "CountryDeskResearchIntent",
     "CountryRole", "LocalizedQueryTerms", "build_country_desk_query_plan",
-    "COUNTRY_MARKET_ROLE_CLAIM_TYPE", "CountryMarketEvidenceClaim", "project_country_market_claim",
+    "COUNTRY_MARKET_ROLE_CLAIM_TYPE", "CountryMarketEvidenceClaim", "project_country_market_claim",\n    "CountryIntelligenceDiscoveryIntent", "CountryIntelligenceDiscoveryPlan",\n    "CountrySourceCoverageCell", "CountrySourceDiscoveryTarget", "UnmappedCountrySourceLead",\n    "build_country_intelligence_discovery_plan",
     "AdaptiveCountryMapIntent", "AdaptiveCountryResearchMap", "CountryLocalizedName", "CountryMarketSignal",
     "build_country_desk_roles",
     "CountryResearchCandidate", "ExplicitCountryConstraint", "build_adaptive_country_research_map",

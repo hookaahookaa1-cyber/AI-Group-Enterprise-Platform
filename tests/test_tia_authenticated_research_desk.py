@@ -200,7 +200,7 @@ class TIAAuthenticatedResearchDeskTests(unittest.TestCase):
         self.assertIsNotNone(outcome.execution)
         self.assertGreater(outcome.plan.query_count, 0)
         self.assertEqual(outcome.execution.coverage.planned_query_count, outcome.plan.query_count)
-        self.assertEqual(outcome.execution.coverage.completed_query_count, outcome.plan.query_count)
+        self.assertEqual(outcome.execution.coverage.successful_query_count, outcome.plan.query_count)
         self.assertEqual(outcome.execution.coverage.lead_count, 1)
         self.assertEqual(outcome.execution.search_result.leads[0].evidence_status, "LEAD_ONLY")
         self.assertEqual(outcome.execution.usage_status, "SETTLED")

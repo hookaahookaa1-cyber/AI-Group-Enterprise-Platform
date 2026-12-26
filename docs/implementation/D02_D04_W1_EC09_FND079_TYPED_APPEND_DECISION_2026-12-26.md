@@ -35,7 +35,7 @@ No wildcard action family, provider usage, provider reconciliation, paid provide
 Use the existing FoundationAuditEnvelopeV1 and FoundationAuditAppendPort against the authoritative audit_events store **only for reservation_created and released_before_invocation**. D05-W1-EC09-001 explicitly classifies invocation_counted and invocation_outcome_uncertain as WITNESS_REQUIRED. This Foundation-only relay must reject those two event types before actor resolution, append or source ACK; they remain PENDING and are exposed through a separate read-only witness-required inventory until an exact EC-10 witness path is composed and accepted:
 - source_system = tia.model_usage;
 - source_event_id = exact outbox_id;
-- producer_event_name = one of the four exact D05-approved tia.model_usage.* actions;
+- producer_event_name = one of the two D05 FOUNDATION_ONLY actions supported by this relay: tia.model_usage.reservation_created or tia.model_usage.released_before_invocation;
 - actor_ref = the frozen Foundation employee identity;
 - actor_kind = worker_employee when worker_id is present and exact worker/task_attempt binding is verified; otherwise virtual_agent_employee for the role-only Foundation principal;
 - scope_ref = canonical compact JSON containing the exact group_id, company_id and business_id;

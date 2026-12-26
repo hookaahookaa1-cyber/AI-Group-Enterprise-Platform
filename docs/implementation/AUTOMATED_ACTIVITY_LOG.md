@@ -3129,3 +3129,11 @@
 - `445314fbd4c8` test(tia): assert exact worker actor kind
 
 <!-- activity-event:push:445314fbd4c801be3d5c3cd8b44de724041b506d -->
+
+## 2026-12-26T00:38:15.567Z — Push to refs/heads/feat/tia-model-usage-typed-foundation-audit-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `1f1875abedda` docs(d02): distinguish worker and virtual-agent actor kinds
+
+<!-- activity-event:push:1f1875abeddae62ddde3ce813356922b492d3c80 -->

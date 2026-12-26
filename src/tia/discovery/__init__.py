@@ -130,11 +130,15 @@ from .research_desk_inputs import (
     TIAResearchDeskReferenceData,
     TIAResearchDeskReferenceDataProvider,
     D03BackedTIAResearchDeskInputsProvider,
+    ReferenceOnlyTIAResearchDeskInputsProvider,
+    build_tia_research_desk_inputs_provider,
 )
 __all__ += [
     "TIAResearchDeskReferenceData",
     "TIAResearchDeskReferenceDataProvider",
     "D03BackedTIAResearchDeskInputsProvider",
+    "ReferenceOnlyTIAResearchDeskInputsProvider",
+    "build_tia_research_desk_inputs_provider",
 ]
 from .research_desk_reference_data import (
     BabelCountryReferenceRegistry,

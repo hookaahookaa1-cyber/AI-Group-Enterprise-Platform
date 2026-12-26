@@ -1,7 +1,8 @@
 """PostgreSQL relay for the transactional TIA model-usage audit outbox.
 
 Foundation append/confirmation is deliberately outside the source transaction.
-The source ACK is written only after an immutable Foundation event is confirmed.
+The source ACK is written only after a typed Foundation receipt and exact primary
+read-back prove the same source-namespaced immutable event.
 """
 from __future__ import annotations
 
@@ -9,19 +10,26 @@ from datetime import datetime, timezone
 import json
 from typing import Any
 
-from group_foundation.models import Scope
-from group_foundation.repository import (
-    AuditAppendStatus, AuditEvent, AuditEventLookupStatus,
-    audit_event_content_sha256,
+from group_foundation.audit_contract import (
+    AppendDisposition,
+    ExactEventDisposition,
+    FoundationAuditAppendPort,
+    FoundationAuditAppendReceipt,
+    FoundationAuditEnvelopeV1,
 )
+from group_foundation.models import Scope
 from .model_usage_audit import (
     ModelUsageActorResolver, ModelUsageAuditIdentityError, ModelUsageAuditRelayError,
     ModelUsageOutboxRecord, ModelUsageOutboxSnapshot, ModelUsageRelayBatchResult,
 )
 
 
+TIA_MODEL_USAGE_AUDIT_SOURCE_SYSTEM = "tia.model_usage"
+TIA_MODEL_USAGE_AUDIT_D05_DECISION = "D05-W1-EC09-001"
+
+
 class PostgreSQLModelUsageAuditOutboxRelay:
-    """Deliver PostgreSQL usage outbox records with append-or-confirm semantics."""
+    """Deliver PostgreSQL usage outbox records through Foundation's typed audit port."""
 
     _COLUMNS = (
         "outbox_id,reservation_id,event_type,event_time,group_id,company_id,business_id,"
@@ -43,30 +51,28 @@ class PostgreSQLModelUsageAuditOutboxRelay:
         "invocation_outcome_uncertain": "OUTCOME_UNCERTAIN",
     }
 
-    _LOOKUP_RESULT_CODES = {
-        "EXACT_MATCH", "PRIMARY_UNIQUE_INDEX_NOT_FOUND", "UNIQUE_INDEX_NOT_FOUND",
-        "REFERENCE_NOT_FOUND_COMPLETE", "CALLER_TRANSACTION_ACTIVE",
-        "READ_REPLICA_NOT_AUTHORITATIVE", "LOOKUP_UNAVAILABLE",
-        "EVENT_ID_CONTENT_CONFLICT", "INVALID_LOOKUP_REQUEST",
-    }
-    _APPEND_RESULT_CODES = {
-        "COMMITTED_INSERTED", "ALREADY_COMMITTED", "PREWRITE_VALIDATION_REJECTED",
-        "CALLER_TRANSACTION_ACTIVE", "EVENT_ID_CONTENT_CONFLICT",
-        "COMMIT_OUTCOME_UNKNOWN", "LOOKUP_UNAVAILABLE",
-        "NOT_AUTHORITATIVE_PRIMARY", "ACK_LOSS_CONFIRMED",
-    }
-
-    def __init__(self, connection: Any, repository: Any, actor_resolver: ModelUsageActorResolver) -> None:
-        if not callable(getattr(connection, "cursor", None)) or not callable(getattr(connection, "transaction", None)):
+    def __init__(
+        self,
+        connection: Any,
+        foundation_append_port: FoundationAuditAppendPort,
+        actor_resolver: ModelUsageActorResolver,
+    ) -> None:
+        if not callable(getattr(connection, "cursor", None)) or not callable(
+            getattr(connection, "transaction", None)
+        ):
             raise TypeError("a caller-managed psycopg connection is required")
-        if repository is None or not callable(getattr(repository, "append_audit_once", None)):
-            raise ValueError("Foundation repository must support typed transaction-owned audit append")
-        if not callable(getattr(repository, "lookup_audit_event", None)):
-            raise ValueError("Foundation repository must support exact event-ID lookup")
-        if actor_resolver is None or not callable(getattr(actor_resolver, "resolve_actor_id", None)):
+        if foundation_append_port is None or not callable(
+            getattr(foundation_append_port, "append", None)
+        ):
+            raise ValueError("FoundationAuditAppendPort typed append is required")
+        if not callable(getattr(foundation_append_port, "read_exact", None)):
+            raise ValueError("FoundationAuditAppendPort exact primary read-back is required")
+        if actor_resolver is None or not callable(
+            getattr(actor_resolver, "resolve_actor_id", None)
+        ):
             raise ValueError("a trusted workload actor resolver is required")
         self.connection = connection
-        self.repository = repository
+        self.foundation_append_port = foundation_append_port
         self.actor_resolver = actor_resolver
 
     @staticmethod
@@ -94,16 +100,21 @@ class PostgreSQLModelUsageAuditOutboxRelay:
         return tuple(self._record(row) for row in rows)
 
     @staticmethod
-    def _scope_key(item: ModelUsageOutboxRecord) -> str:
-        return f"business:{item.business_id}"
+    def _scope_ref(item: ModelUsageOutboxRecord) -> str:
+        return json.dumps(
+            {
+                "group_id": item.group_id,
+                "company_id": item.company_id,
+                "business_id": item.business_id,
+            },
+            ensure_ascii=False,
+            sort_keys=True,
+            separators=(",", ":"),
+        )
 
     @staticmethod
     def _reason(item: ModelUsageOutboxRecord) -> str:
-        """Return the bounded, deterministic FND-079 reason representation.
-
-        The allowlist is intentionally reference-only: no prompts, model outputs,
-        token counts, costs, provider payload, exception text or details_json.
-        """
+        """Return the bounded, deterministic D04-approved model-usage projection."""
         reason = {
             "schema": "tia.model_usage.audit.v1",
             "provider_id": item.provider_id,
@@ -122,15 +133,82 @@ class PostgreSQLModelUsageAuditOutboxRelay:
             reason["failure_code"] = item.failure_code
         return json.dumps(reason, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
 
-    @staticmethod
-    def _same_event(existing: AuditEvent, expected: AuditEvent) -> bool:
-        return all(getattr(existing, key) == getattr(expected, key) for key in (
-            "event_id", "actor_id", "action", "resource_type", "resource_id",
-            "scope_key", "outcome", "reason", "occurred_at", "correlation_id",
-        ))
+    @classmethod
+    def _envelope(
+        cls, item: ModelUsageOutboxRecord, *, actor_id: str,
+    ) -> FoundationAuditEnvelopeV1:
+        action = cls._ACTIONS.get(item.event_type)
+        expected_outcome = cls._OUTCOMES.get(item.event_type)
+        if action is None or expected_outcome is None:
+            raise ModelUsageAuditRelayError("unsupported model-usage audit event type")
+        if item.lifecycle_status != expected_outcome:
+            raise ModelUsageAuditRelayError(
+                "model-usage audit action/outcome pair is not approved"
+            )
+        if not isinstance(item.event_time, datetime) or item.event_time.tzinfo is None:
+            raise ModelUsageAuditRelayError("model-usage event time must be timezone-aware")
+        if not isinstance(actor_id, str) or not actor_id.strip():
+            raise ModelUsageAuditIdentityError("frozen Foundation actor identity is required")
+        scope = Scope(
+            group_id=item.group_id,
+            company_id=item.company_id,
+            business_id=item.business_id,
+        )
+        if not all((scope.group_id, scope.company_id, scope.business_id)):
+            raise ModelUsageAuditIdentityError(
+                "exact Group/Company/Business scope is required"
+            )
+        occurred_at = (
+            item.event_time.astimezone(timezone.utc)
+            .isoformat(timespec="microseconds")
+            .replace("+00:00", "Z")
+        )
+        return FoundationAuditEnvelopeV1(
+            source_system=TIA_MODEL_USAGE_AUDIT_SOURCE_SYSTEM,
+            source_event_id=item.outbox_id,
+            producer_event_name=action,
+            actor_ref=actor_id,
+            actor_kind="virtual_agent_employee",
+            scope_ref=cls._scope_ref(item),
+            resource_type="tia_model_usage",
+            resource_id=item.reservation_id,
+            outcome=item.lifecycle_status,
+            occurred_at=occurred_at,
+            correlation_id=item.correlation_id,
+            provenance_refs=(
+                "model_usage_reason_json:" + cls._reason(item),
+                "decision:" + TIA_MODEL_USAGE_AUDIT_D05_DECISION,
+            ),
+        )
 
-    def _confirm_existing(self, expected: AuditEvent):
-        return self.repository.lookup_audit_event(expected)
+    def _read_exact(self, expected: FoundationAuditEnvelopeV1) -> str | None:
+        try:
+            result = self.foundation_append_port.read_exact(expected)
+        except Exception:
+            return None
+        if (
+            result is None
+            or getattr(result, "identity", None) != expected.identity
+            or not isinstance(
+                getattr(result, "disposition", None), ExactEventDisposition,
+            )
+        ):
+            return None
+        stored = getattr(result, "stored_envelope", None)
+        if result.disposition is ExactEventDisposition.FOUND_MATCH:
+            if (
+                not isinstance(stored, FoundationAuditEnvelopeV1)
+                or stored.identity != expected.identity
+                or stored.canonical_immutable_content()
+                != expected.canonical_immutable_content()
+            ):
+                return "CONFLICT"
+            return "MATCH"
+        if result.disposition is ExactEventDisposition.FOUND_CONFLICT:
+            return "CONFLICT"
+        if result.disposition is ExactEventDisposition.NOT_FOUND_COMPLETE:
+            return "ABSENT"
+        return None
 
     def _quarantine(self, outbox_id: str, hold_code: str) -> None:
         allowed = {
@@ -155,8 +233,14 @@ class PostgreSQLModelUsageAuditOutboxRelay:
                         (outbox_id,),
                     )
                     current = cur.fetchone()
-                    if current is None or current[0] != "QUARANTINED" or current[1] != hold_code:
-                        raise ModelUsageAuditRelayError("model-usage quarantine compare-and-set failed")
+                    if (
+                        current is None
+                        or current[0] != "QUARANTINED"
+                        or current[1] != hold_code
+                    ):
+                        raise ModelUsageAuditRelayError(
+                            "model-usage quarantine compare-and-set failed"
+                        )
 
     def quarantined(self, *, limit: int = 100) -> tuple[tuple[str, str, str, str, datetime], ...]:
         if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= 1000:
@@ -201,20 +285,32 @@ class PostgreSQLModelUsageAuditOutboxRelay:
     def _freeze_actor(self, item: ModelUsageOutboxRecord) -> str:
         if item.foundation_actor_id:
             return item.foundation_actor_id
-        scope = Scope(group_id=item.group_id, company_id=item.company_id, business_id=item.business_id)
+        scope = Scope(
+            group_id=item.group_id,
+            company_id=item.company_id,
+            business_id=item.business_id,
+        )
         if item.worker_id is not None:
-            resolve_worker = getattr(self.actor_resolver, "resolve_actor_id_for_worker", None)
+            resolve_worker = getattr(
+                self.actor_resolver, "resolve_actor_id_for_worker", None,
+            )
             if not callable(resolve_worker) or not item.task_attempt_id:
                 raise ModelUsageAuditIdentityError(
                     "worker-bound model usage requires an exact worker actor resolver and task attempt ID"
                 )
             candidate = resolve_worker(
-                worker_id=item.worker_id, actor_role_id=item.actor_role_id, scope=scope,
+                worker_id=item.worker_id,
+                actor_role_id=item.actor_role_id,
+                scope=scope,
             )
         else:
-            candidate = self.actor_resolver.resolve_actor_id(actor_role_id=item.actor_role_id, scope=scope)
+            candidate = self.actor_resolver.resolve_actor_id(
+                actor_role_id=item.actor_role_id, scope=scope,
+            )
         if not isinstance(candidate, str) or not candidate.strip():
-            raise ModelUsageAuditIdentityError("trusted actor resolver returned no authenticated actor ID")
+            raise ModelUsageAuditIdentityError(
+                "trusted actor resolver returned no authenticated actor ID"
+            )
         # Freeze principal in its own committed source transaction before the external append.
         with self.connection.transaction():
             with self.connection.cursor() as cur:
@@ -225,7 +321,9 @@ class PostgreSQLModelUsageAuditOutboxRelay:
                 )
                 row = cur.fetchone()
                 if row is None:
-                    raise ModelUsageAuditRelayError("model-usage outbox record does not exist")
+                    raise ModelUsageAuditRelayError(
+                        "model-usage outbox record does not exist"
+                    )
                 if row[0] is None:
                     cur.execute(
                         "UPDATE tia_model_usage_audit_outbox SET foundation_actor_id=%s "
@@ -237,11 +335,43 @@ class PostgreSQLModelUsageAuditOutboxRelay:
                     actor_id = row[0]
         return actor_id
 
+    def _acknowledge(self, item: ModelUsageOutboxRecord) -> bool:
+        with self.connection.transaction():
+            with self.connection.cursor() as cur:
+                cur.execute(
+                    """UPDATE tia_model_usage_audit_outbox
+                       SET delivery_state='DELIVERED',delivered_at=%s,foundation_event_id=%s
+                       WHERE outbox_id=%s AND delivery_state='PENDING'""",
+                    (datetime.now(timezone.utc), item.outbox_id, item.outbox_id),
+                )
+                changed = cur.rowcount
+                if changed != 1:
+                    cur.execute(
+                        "SELECT delivery_state,foundation_event_id FROM tia_model_usage_audit_outbox "
+                        "WHERE outbox_id=%s",
+                        (item.outbox_id,),
+                    )
+                    current = cur.fetchone()
+                    if (
+                        current is None
+                        or current[0] != "DELIVERED"
+                        or current[1] != item.outbox_id
+                    ):
+                        raise ModelUsageAuditRelayError(
+                            "outbox acknowledgement compare-and-set failed"
+                        )
+        return changed == 1
+
+    def _hold(self, outbox_id: str, code: str, message: str):
+        self._quarantine(outbox_id, code)
+        raise ModelUsageAuditRelayError(message)
+
     def relay_one(self, outbox_id: str) -> bool:
         with self.connection.transaction():
             with self.connection.cursor() as cur:
                 cur.execute(
-                    f"SELECT {self._COLUMNS},delivery_state,hold_code FROM tia_model_usage_audit_outbox WHERE outbox_id=%s",
+                    f"SELECT {self._COLUMNS},delivery_state,hold_code "
+                    "FROM tia_model_usage_audit_outbox WHERE outbox_id=%s",
                     (outbox_id,),
                 )
                 row = cur.fetchone()
@@ -254,88 +384,100 @@ class PostgreSQLModelUsageAuditOutboxRelay:
             raise ModelUsageAuditRelayError("model-usage audit outbox record is quarantined")
         if row[20] != "PENDING":
             raise ModelUsageAuditRelayError("model-usage audit outbox state is unsupported")
+
         action = self._ACTIONS.get(item.event_type)
         expected_outcome = self._OUTCOMES.get(item.event_type)
-        if action is None or expected_outcome is None:
-            raise ModelUsageAuditRelayError("unsupported model-usage audit event type")
-        if item.lifecycle_status != expected_outcome:
-            raise ModelUsageAuditRelayError("model-usage audit action/outcome pair is not approved")
+        if action is None or expected_outcome is None or item.lifecycle_status != expected_outcome:
+            raise ModelUsageAuditRelayError(
+                "model-usage audit action/outcome pair is not approved"
+            )
+
         actor_id = self._freeze_actor(item)
-        expected = AuditEvent(
-            event_id=item.outbox_id, actor_id=actor_id,
-            action=action,
-            resource_type="tia_model_usage", resource_id=item.reservation_id,
-            scope_key=self._scope_key(item), outcome=item.lifecycle_status,
-            reason=self._reason(item), occurred_at=item.event_time.isoformat(),
-            correlation_id=item.correlation_id,
-        )
-        lookup = self._confirm_existing(expected)
-        if lookup.result_code not in self._LOOKUP_RESULT_CODES:
-            self._quarantine(outbox_id, "FOUNDATION_READBACK_INCOMPLETE")
-            raise ModelUsageAuditRelayError("Foundation lookup returned an unapproved result code")
-        if lookup.event_id != expected.event_id:
-            self._quarantine(outbox_id, "FOUNDATION_EVENT_CONFLICT")
-            raise ModelUsageAuditRelayError("Foundation lookup receipt does not bind the expected event ID")
-        if lookup.status is AuditEventLookupStatus.FOUND_CONFLICT:
-            self._quarantine(outbox_id, "FOUNDATION_EVENT_CONFLICT")
-            raise ModelUsageAuditRelayError("Foundation event ID exists with different immutable content")
-        if lookup.status is AuditEventLookupStatus.UNKNOWN_INCOMPLETE:
-            self._quarantine(outbox_id, "FOUNDATION_READBACK_INCOMPLETE")
-            raise ModelUsageAuditRelayError("Foundation exact-event lookup is incomplete")
-        if lookup.status is AuditEventLookupStatus.FOUND_EXACT:
-            if lookup.event is None or not self._same_event(lookup.event, expected):
-                self._quarantine(outbox_id, "FOUNDATION_EVENT_CONFLICT")
-                raise ModelUsageAuditRelayError("Foundation exact lookup did not return the expected immutable event")
-        elif lookup.status is AuditEventLookupStatus.NOT_FOUND_COMPLETE:
-            if lookup.event is not None:
-                self._quarantine(outbox_id, "FOUNDATION_EVENT_CONFLICT")
-                raise ModelUsageAuditRelayError("Foundation absence lookup unexpectedly returned an event")
-            receipt = self.repository.append_audit_once(expected)
-            expected_fingerprint = audit_event_content_sha256(expected)
-            if (
-                receipt.schema != "tia.foundation.audit-append.v1"
-                or receipt.result_code not in self._APPEND_RESULT_CODES
-                or receipt.event_id != expected.event_id
-                or receipt.content_sha256 != expected_fingerprint
-            ):
-                self._quarantine(outbox_id, "FOUNDATION_EVENT_CONFLICT")
-                raise ModelUsageAuditRelayError("Foundation append receipt does not bind the expected event")
-            if receipt.status is AuditAppendStatus.CONFLICT:
-                self._quarantine(outbox_id, "FOUNDATION_EVENT_CONFLICT")
-                raise ModelUsageAuditRelayError("Foundation append reported an immutable event conflict")
-            if receipt.status is AuditAppendStatus.REJECTED:
-                self._quarantine(outbox_id, "FOUNDATION_APPEND_REJECTED")
-                raise ModelUsageAuditRelayError("Foundation append was rejected before mutation")
-            if receipt.status is AuditAppendStatus.UNKNOWN:
-                self._quarantine(outbox_id, "FOUNDATION_OUTCOME_UNKNOWN")
-                raise ModelUsageAuditRelayError("Foundation append outcome is unknown")
-            if receipt.status is not AuditAppendStatus.COMMITTED:
-                self._quarantine(outbox_id, "FOUNDATION_OUTCOME_UNKNOWN")
-                raise ModelUsageAuditRelayError("Foundation append returned an unsupported result")
-        else:
-            self._quarantine(outbox_id, "FOUNDATION_READBACK_INCOMPLETE")
-            raise ModelUsageAuditRelayError("Foundation exact-event lookup returned an unsupported result")
-        # ACK after append-or-confirm. A lost COMMIT acknowledgement is retried by
-        # confirming the deterministic Foundation event before another source ACK.
-        with self.connection.transaction():
-            with self.connection.cursor() as cur:
-                cur.execute(
-                    """UPDATE tia_model_usage_audit_outbox
-                    SET delivery_state='DELIVERED',delivered_at=%s,foundation_event_id=%s
-                    WHERE outbox_id=%s AND delivery_state='PENDING'""",
-                    (datetime.now(timezone.utc), item.outbox_id, item.outbox_id),
+        expected = self._envelope(item, actor_id=actor_id)
+        lookup = self._read_exact(expected)
+        if lookup == "MATCH":
+            return self._acknowledge(item)
+        if lookup == "CONFLICT":
+            self._hold(
+                outbox_id, "FOUNDATION_EVENT_CONFLICT",
+                "Foundation source identity exists with different immutable content",
+            )
+        if lookup is None:
+            self._hold(
+                outbox_id, "FOUNDATION_READBACK_INCOMPLETE",
+                "Foundation exact primary read-back is incomplete",
+            )
+        if lookup != "ABSENT":
+            self._hold(
+                outbox_id, "FOUNDATION_READBACK_INCOMPLETE",
+                "Foundation exact primary read-back returned an unsupported disposition",
+            )
+
+        # Complete exact absence is the only permission to append. No source
+        # transaction is held open across this Foundation-owned transaction.
+        try:
+            receipt = self.foundation_append_port.append(expected)
+        except Exception:
+            after_error = self._read_exact(expected)
+            if after_error == "MATCH":
+                return self._acknowledge(item)
+            if after_error == "CONFLICT":
+                self._hold(
+                    outbox_id, "FOUNDATION_EVENT_CONFLICT",
+                    "Foundation append outcome resolved to an immutable event conflict",
                 )
-                changed = cur.rowcount
-                if changed != 1:
-                    cur.execute(
-                        "SELECT delivery_state,foundation_event_id FROM tia_model_usage_audit_outbox "
-                        "WHERE outbox_id=%s",
-                        (item.outbox_id,),
-                    )
-                    current = cur.fetchone()
-                    if current is None or current[0] != "DELIVERED" or current[1] != item.outbox_id:
-                        raise ModelUsageAuditRelayError("outbox acknowledgement compare-and-set failed")
-        return changed == 1
+            self._hold(
+                outbox_id, "FOUNDATION_OUTCOME_UNKNOWN",
+                "Foundation append outcome is unknown; source event is held",
+            )
+
+        if (
+            not isinstance(receipt, FoundationAuditAppendReceipt)
+            or receipt.identity != expected.identity
+            or receipt.immutable_content != expected.canonical_immutable_content()
+        ):
+            self._hold(
+                outbox_id, "FOUNDATION_OUTCOME_UNKNOWN",
+                "Foundation typed append receipt does not bind the exact immutable envelope",
+            )
+        if receipt.disposition is AppendDisposition.CONFLICT:
+            self._hold(
+                outbox_id, "FOUNDATION_EVENT_CONFLICT",
+                "Foundation typed append reported an immutable event conflict",
+            )
+        if receipt.disposition is AppendDisposition.REJECTED:
+            self._hold(
+                outbox_id, "FOUNDATION_APPEND_REJECTED",
+                "Foundation typed append rejected the exact model-usage event",
+            )
+        if receipt.disposition is not AppendDisposition.COMMITTED:
+            after_unknown = self._read_exact(expected)
+            if after_unknown == "MATCH":
+                return self._acknowledge(item)
+            if after_unknown == "CONFLICT":
+                self._hold(
+                    outbox_id, "FOUNDATION_EVENT_CONFLICT",
+                    "Foundation event identity conflicts after an ambiguous append",
+                )
+            self._hold(
+                outbox_id, "FOUNDATION_OUTCOME_UNKNOWN",
+                "Foundation append outcome remains unknown; source event is held",
+            )
+
+        # A typed COMMITTED receipt is necessary but not sufficient: source ACK
+        # requires a separate exact primary read-back of every immutable field.
+        after_commit = self._read_exact(expected)
+        if after_commit == "MATCH":
+            return self._acknowledge(item)
+        if after_commit == "CONFLICT":
+            self._hold(
+                outbox_id, "FOUNDATION_EVENT_CONFLICT",
+                "Foundation read-back found conflicting immutable content after append",
+            )
+        self._hold(
+            outbox_id, "FOUNDATION_READBACK_INCOMPLETE",
+            "Foundation committed receipt was not followed by exact primary confirmation",
+        )
 
     def relay_batch(self, *, limit: int = 100) -> ModelUsageRelayBatchResult:
         batch = self.pending(limit=limit)

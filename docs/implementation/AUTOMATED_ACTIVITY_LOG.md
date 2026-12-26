@@ -5179,3 +5179,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:51877482686:1:failure -->
+
+## 2026-12-26T01:28:59.922Z — Push to refs/heads/feat/tia-intake-mapping-immutable-authorized-writer-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `40a4f7cdbb6c` fix(tia): preserve all D03 source-policy evidence references in receipts
+
+<!-- activity-event:push:40a4f7cdbb6c93c48937fa68e6708e793c041ad7 -->

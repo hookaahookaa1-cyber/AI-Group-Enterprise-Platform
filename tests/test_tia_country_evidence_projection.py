@@ -111,6 +111,24 @@ class CountryEvidenceProjectionTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "exact current source version"):
             project_country_market_claim(claim, source=source, evidence=evidence, finding=finding, now=NOW)
 
+    def test_rejects_evidence_record_bound_to_another_source_version(self):
+        from dataclasses import replace
+        source, evidence, finding, claim = records()
+        evidence = replace(evidence, source_version="2")
+        with self.assertRaisesRegex(ValueError, "exact source record version"):
+            project_country_market_claim(
+                claim, source=source, evidence=evidence, finding=finding, now=NOW,
+            )
+
+    def test_rejects_future_evidence_verification_timestamp(self):
+        from dataclasses import replace
+        source, evidence, finding, claim = records()
+        evidence = replace(evidence, verified_at="2027-01-01T00:00:00Z")
+        with self.assertRaisesRegex(ValueError, "missing or in the future"):
+            project_country_market_claim(
+                claim, source=source, evidence=evidence, finding=finding, now=NOW,
+            )
+
     def test_rejects_scope_mismatch(self):
         from dataclasses import replace
         source, evidence, finding, claim = records()

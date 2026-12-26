@@ -1,0 +1,83 @@
+# TIA Research Search — Governed Provider Invocation Crosswalk
+
+**Date:** 2026-12-26  
+**Status:** Current-main source crosswalk and implementation boundary; not a production approval.
+
+## 1. Purpose
+
+PR #2205 added the Group-owned Research search-provider registry and connected the TIA Country Desk execution seam to exact provider ID/version resolution. The next step is not another registry. It is to connect this selection seam to the platform's existing provider invocation, usage accounting, uncertainty and audit controls without making TIA a second owner of Group provider infrastructure.
+
+This document records the source-grounded integration path and the conditions that must be preserved before implementation is considered complete.
+
+## 2. Current Group Research search path
+
+Current main contains:
+
+- `src/group_operating_systems/research/search_provider.py`: provider-neutral `SearchRequest`, `SearchResponse`, `SearchLead`, failure and query-state contracts. Search output is explicitly lead-only. `SearchResponse.usage_units` exists, but it does not provide actual cost, currency, provider receipt identity or authenticated metering evidence.
+- `src/group_operating_systems/research/search_provider_registry.py`: immutable provider/version registrations, capability and accepted-classification checks, and enabled/ready/healthy/conformance resolution. Registration is metadata, not activation.
+- `src/tia/discovery/country_desk_execution.py`: composes Country Intelligence handoff → Group SearchRequest → provider adapter → TIA lead projection, preserving planned/attempted/completed/failed/incomplete/not-started coverage. It can resolve a provider through the Group registry, but invocation is still a direct `.search()` call.
+- The Country Desk docstring explicitly states that registry resolution does not replace provider usage accounting and audit.
+
+## 3. Existing reusable provider usage execution
+
+Current main also contains a provider-neutral usage-control foundation:
+
+- `src/ai_group_platform/provider_execution.py`: `GovernedProviderExecutor`, `ProviderUsageGuard`, pre-invocation reservation, typed `ProviderUsageReceipt`, post-invocation settlement, ambiguous-outcome reservation retention, pre-invocation release and asynchronous cancellation handling.
+- `src/ai_group_platform/usage.py`: Business-scoped policy, quota/spend reservations, idempotency, settlement bounds and a transactional provider-usage audit outbox in the SQLite reference guard.
+- `src/tia/provider_tool_adapters.py`: an existing TIA integration pattern using `ProviderUsageBinding`, `ProviderAdapterResponse`, `GovernedProviderExecutor.execute_async`, transactional reservation/settlement audit metadata, and reconciliation-case creation when invocation/accounting outcomes are ambiguous.
+- D05 EC-09 decision `W1_D05_EC09_PROVIDER_MODEL_USAGE_ACCOUNTING_DECISION.md` enumerates exact permitted actions including `tia.provider_usage.reservation_recorded`, `tia.provider_usage.settled`, and `tia.provider_usage.released_before_invocation`. It does not approve wildcard provider action families or paid usage.
+- `docs/architecture/PROVIDER_USAGE_RECEIPT_EVIDENCE_CONTRACT.md` requires provider-specific authenticity/provenance verification and exact binding to provider, service, Business, policy, reservation, attempt, request/receipt identity, units, cost, currency and evidence digests.
+
+These are reusable contracts and patterns, not proof of a production-ready Search invocation runtime.
+
+## 4. Gaps that must not be papered over
+
+1. **No trusted Search metering contract:** `SearchResponse.usage_units` is not enough to settle usage. It has no actual cost, currency, provider request ID, receipt ID or evidence-authenticity result.
+2. **No invented zero-cost assumption:** absence of a price or receipt does not mean zero cost. The runtime must not settle with zero cost unless the exact provider/service profile establishes that fact through an approved, verifiable source.
+3. **Typed receipt is not authenticated evidence:** `ProviderUsageReceipt` is a normalized object. The provider usage evidence contract explicitly says a typed adapter object, local digest or HTTPS response alone is not proof of provider origin.
+4. **Ambiguous invocation is not a failed/no-cost invocation:** timeout, cancellation, connection reset or lost response must retain the reservation and enter reconciliation; no blind retry with a new idempotency key.
+5. **Audit action scope is exact:** only the D05-enumerated provider-usage actions may be emitted. Do not invent a Group wildcard or reuse the model-usage event stream. Preserve source outbox identity and exact Foundation append/read-back semantics.
+6. **Existing TIA adapter code is not the Group registry:** do not copy the TIA-local `TIAProviderRegistry` or make Group depend on TIA. The Group Research runtime must own generic provider selection/invocation; TIA supplies trade-specific scope, policy and request context.
+7. **Provider-level controls are separate from target-source policy:** provider terms, quotas, retention and accepted data classifications govern the search provider call. D03 target-domain policy governs a later protected target-site retrieval/capture operation. Unknown target policy must not suppress the discovered lead or unrelated query cells.
+8. **Model transfer and supplier contact remain separate:** search-provider permission does not authorize external model processing or supplier communications.
+
+## 5. Recommended implementation shape
+
+Implement one Group-owned Research search invocation runtime, rather than a second registry or TIA-local provider executor.
+
+The runtime should:
+
+1. Resolve the exact `(provider_id, provider_version)` registration and required capability/classification from `ResearchSearchProviderRegistry`.
+2. Require an exact provider/service usage policy and Business scope before invocation; no implicit policy defaults.
+3. Reserve quota before entering the adapter, using the existing `GovernedProviderExecutor` and a production-appropriate `ProviderUsageGuard` port implementation.
+4. Require a provider-specific usage-evidence verifier/profile bound to the exact provider, adapter version and service. The adapter's raw/opaque receipt evidence must be verified before it becomes a normalized `ProviderUsageReceipt`.
+5. Settle only from the verified receipt. If evidence is missing, invalid, late or ambiguous, preserve the reservation and create a reconciliation-required outcome.
+6. Bind audit metadata to immutable Business scope, actor/task/correlation, provider/service, reservation, idempotency key, request/receipt evidence digest, units, cost, currency and outcome. Use only exact D05-approved actions and the established source-outbox → Foundation append → exact read-back → ACK path.
+7. Return the validated `SearchResponse` unchanged to the TIA projection layer, preserving attempted/completed/incomplete/failed/not-started query states and all successful leads.
+8. Keep registry resolution, usage authorization, provider evidence verification, target-site D03 retrieval, model-processing authorization and AD-058 supplier communication as distinct gates.
+
+A first implementation may expose injectable ports and deterministic synthetic conformance tests, but it must label those as reference/test composition. It must not claim production provider authenticity, hosted durable accounting, provider activation or live invocation until the concrete provider profile, verifier, usage guard, audit relay and operational evidence exist.
+
+## 6. Acceptance tests for the next code increment
+
+- No matching registration/version, capability, classification, readiness, health or conformance → no reservation and no provider call.
+- Missing/inactive/out-of-window Business policy or exhausted quota → no provider call.
+- Reservation and immutable reservation audit intent exist before provider entry.
+- Provider response is validated against exact request/version/plan digest and query-state invariants.
+- Provider identity/version/service/attempt/currency mismatch in usage evidence → no settlement; reservation remains held for reconciliation.
+- Missing/invalid/unverifiable usage evidence → never infer zero units or zero cost; preserve the lead response only if the provider result itself is safely available, while marking accounting unresolved.
+- Verified receipt settles exact units/cost/currency once; overrun enters the existing reconciliation path, not silent clipping.
+- Timeout/cancellation/lost acknowledgement → reservation retained; no automatic replay.
+- Pre-invocation audit failure releases only through the exact release-before-invocation path.
+- Duplicate receipt, receipt replay across reservations/Businesses, conflicting amount/currency/units/digest and concurrent settlement are rejected.
+- Provider usage audit events map only to exact D05-approved EC-09 actions and ACK only after exact Foundation read-back.
+- Target-source D03 unknown/denied status does not erase leads or suppress unrelated country/role/language query cells.
+- External model transfer and supplier communication remain separately denied absent their own authority.
+
+## 7. Current status and non-authorization
+
+PR #2205 is merged. Its exact-head provider contracts, Enterprise Batch, Evidence Capture Integration, Contract Tests, Census, Trade Discovery Evidence Chain, Adaptive Country Intelligence and PostgreSQL Conformance checks succeeded. The post-merge append-event check and merge-commit Census/append-event checks subsequently completed successfully.
+
+No Search provider is activated by #2205. No provider credentials, production usage policy, provider-specific trust profile/verifier, live external search call, target-page retrieval, evidence persistence, external model transfer, supplier communication, paid usage, deployment or production cutover was authorized or performed.
+
+The next engineering increment is the Group-owned governed Research invocation runtime described above, with the TIA Country Desk consuming it through an adapter seam. Production activation and all reserved external/financial actions remain Owner-gated.

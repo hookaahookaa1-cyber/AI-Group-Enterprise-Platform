@@ -108,7 +108,7 @@ class TIAApplicationResearchDeskTests(unittest.TestCase):
             business_id=current_request.scope.business_id,
             idempotency_key="desk-run-1", correlation_id="corr-app-desk-3",
         ))
-        self.assertEqual(outcome.disposition, "NO_SELECTED_COUNTRY_ROLES")
+        self.assertEqual(outcome.plan.disposition, "NO_SELECTED_COUNTRY_ROLES")
         self.assertIsNone(outcome.execution)
         self.assertEqual(len(provider.calls), 1)
         self.assertEqual(audit[0][2], "country_desk_research_plan")

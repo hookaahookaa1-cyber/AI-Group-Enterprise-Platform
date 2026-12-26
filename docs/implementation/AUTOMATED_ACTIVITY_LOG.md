@@ -12407,3 +12407,11 @@
 - `072df753042f` test: pass trusted D03 context through Research Desk service
 
 <!-- activity-event:push:072df753042f41027674fef9d1f107f65bae9316 -->
+
+## 2026-12-26T20:48:26.488Z — Push to refs/heads/tia-d03-backed-research-desk-inputs: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `dad0ad033c9b` feat: export D03-backed Research Desk inputs provider
+
+<!-- activity-event:push:dad0ad033c9bdb0ae7c4b8fdf56c9de78733ed44 -->

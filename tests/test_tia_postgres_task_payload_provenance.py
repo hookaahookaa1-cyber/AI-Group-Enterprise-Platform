@@ -24,18 +24,37 @@ from tia.agents.postgres_intake_payload_mapping import (
     PostgreSQLIntakePayloadMappingRepository,
     POSTGRES_INTAKE_PAYLOAD_MAPPING_MIGRATIONS,
 )
+from tia.requests.models import (
+    BuyerMode, ProductRequirements, TradeRequest, TradeRequestStatus,
+)
+from tia.requests.postgres_repository import (
+    PostgreSQLTradeRequestRepository,
+    TRADE_REQUEST_POSTGRES_MIGRATIONS,
+)
 from tia.intake.postgres_repository import (
     PostgreSQLIntakeSignalRepository,
     POSTGRES_INTAKE_SIGNAL_MIGRATIONS,
 )
 from tia.agents.model_routing import DataClassification
 from tia.agents.recovery import AgentEffectClass, AgentExecutionPolicy
-from tia.agents.task_payload_intake_planner import IntakeTaskPayloadFieldMapping
+from tia.agents.task_payload_intake_planner import (
+    IntakePayloadMappingSetMetadata,
+    IntakeTaskPayloadFieldMapping,
+    VerifiedIntakePayloadMappingSet,
+    TIA_INTAKE_MAPPING_CLASSIFICATION_POLICY_ID,
+    TIA_INTAKE_MAPPING_CLASSIFICATION_POLICY_VERSION,
+    TIA_INTAKE_MAPPING_POLICY_PURPOSE,
+    intake_payload_mapping_set_digest,
+    source_policy_receipts_digest,
+)
 from tia.intake.models import (
     HypothesisKind, IntakeOriginKind, IntakeSignalKind, IntakeSignalStatus,
     SignalHypothesis, TIAIntakeSignal,
 )
-from tia.research_integration.contracts import D03EvidenceStatus, ResearchEvidenceReference, ResearchSourceMetadata
+from tia.research_integration.contracts import (
+    D03EvidenceStatus, D03SourcePolicyVerificationReceipt,
+    ResearchEvidenceReference, ResearchSourceMetadata,
+)
 from tia.research_integration.intake_evidence import IntakeSignalProvenancePacket, IntakeSourceEvidenceLink
 from tia.agents.postgres_task_store import PostgreSQLAgentTaskStore
 from tia.agents.postgres_task_provenance import (
@@ -53,6 +72,72 @@ from tia.agents.task_payload_provenance_attestor import (
 )
 
 DSN = os.environ.get("TIA_POSTGRES_DSN")
+
+
+def make_source_policy_receipt(source, scope, now, *, suffix="1"):
+    return D03SourcePolicyVerificationReceipt(
+        verification_ref=f"POLICY-{source.source_id}-{suffix}",
+        verifier_id="test-source-policy-verifier",
+        source_id=source.source_id,
+        source_version=source.source_version,
+        scope=scope,
+        source_locator="https://registry.example/source/1",
+        permitted_use=source.permitted_use,
+        retrieval_mode="manual",
+        purpose=TIA_INTAKE_MAPPING_POLICY_PURPOSE,
+        terms_ref="terms-v1",
+        license_ref="license-v1",
+        access_policy_ref="access-v1",
+        robots_policy_ref="robots-v1",
+        terms_verification="verified",
+        license_verification="verified",
+        access_verification="verified",
+        robots_verification="verified",
+        terms_evidence_ref="terms-evidence-1",
+        license_evidence_ref="license-evidence-1",
+        access_evidence_ref="access-evidence-1",
+        robots_evidence_ref="robots-evidence-1",
+        verified_at=(now - timedelta(minutes=1)).isoformat(),
+        expires_at=(now + timedelta(hours=1)).isoformat(),
+    )
+
+
+def make_verified_mapping_set(task, signal, mappings, source, now):
+    receipt = make_source_policy_receipt(source, task.scope, now)
+    metadata = IntakePayloadMappingSetMetadata(
+        mapping_set_id=f"IMSET-{signal.signal_id}-{task.request_id}",
+        mapping_set_version=1,
+        signal_id=signal.signal_id,
+        request_id=task.request_id,
+        scope=task.scope,
+        parent_signal_version=signal.version,
+        parent_request_version=1,
+        payload_sha256=canonical_payload_digest(task.input_payload),
+        mapping_set_digest="0" * 64,
+        classification_policy_id=TIA_INTAKE_MAPPING_CLASSIFICATION_POLICY_ID,
+        classification_policy_version=TIA_INTAKE_MAPPING_CLASSIFICATION_POLICY_VERSION,
+        source_policy_receipt_refs=(receipt.verification_ref,),
+        source_policy_receipts_digest=source_policy_receipts_digest((receipt,)),
+        audit_delivery_state="DELIVERED",
+        created_by=signal.captured_by,
+        principal_id="PRINCIPAL-PG-TEST",
+        created_at=now,
+        idempotency_key_digest="b" * 64,
+        predecessor_mapping_set_id=None,
+    )
+    metadata = replace(
+        metadata,
+        mapping_set_digest=intake_payload_mapping_set_digest(
+            metadata=metadata,
+            field_mappings=mappings,
+            source_policy_receipts=(receipt,),
+        ),
+    )
+    return VerifiedIntakePayloadMappingSet(
+        metadata=metadata,
+        field_mappings=mappings,
+        source_policy_receipts=(receipt,),
+    )
 
 
 @unittest.skipUnless(DSN and psycopg, "requires psycopg and disposable TIA_POSTGRES_DSN")

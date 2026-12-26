@@ -9224,3 +9224,18 @@
 - Merge commit: e377142a788cd5d9f54322c63d8aa0e1338b1402
 
 <!-- activity-event:pull_request:synchronize:6067732057:fa44ac48a1c7fb96feb65b7164a02a428d59a441 -->
+
+## 2026-12-26T18:44:18.024Z — Push to refs/heads/main: 8 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b41d79e013ed` feat(tia): add deterministic country desk query planner
+- `2a0884adec5b` test(tia): cover country desk query planning
+- `8862e72f61f5` feat(tia): export country desk query planner
+- `1d6152d4bf3a` feat(tia): preserve localized country names in queries
+- `0a8a54cae123` test(tia): assert language-specific country names
+- `48d08c739dde` fix(tia): use localized country names in query text
+- `6cd75c856fb7` test(tia): match localized language validation
+- `5349c4792c46` Merge pull request #2184 from hookaahookaa1-cyber/feat/tia-country-desk-query-planner-2026-12-26
+
+<!-- activity-event:push:5349c4792c460e5ae6829f43a2947feb04dbbba0 -->

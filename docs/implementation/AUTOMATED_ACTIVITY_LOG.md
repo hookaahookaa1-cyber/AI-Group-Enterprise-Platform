@@ -13149,3 +13149,11 @@
 - `cd5a14405677` feat: scope localized country-desk queries to each country
 
 <!-- activity-event:push:cd5a144056771571bc38c48801af36bf01c6c050 -->
+
+## 2026-12-26T21:04:45.801Z — Push to refs/heads/tia-governed-country-product-reference-data: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `0960276bf000` fix: refuse ambiguous common country aliases
+
+<!-- activity-event:push:0960276bf000d3f0f6b99642f02ffa52ba0126b6 -->

@@ -5380,3 +5380,11 @@
 - Merge commit: cd6de2afb78db22c056909c6f7194a8a38b627fe
 
 <!-- activity-event:pull_request:synchronize:6056549316:78a254c5686a5b6b570c0965304ce8d6dd1993ca -->
+
+## 2026-12-26T01:31:52.555Z — Push to refs/heads/feat/tia-intake-mapping-immutable-authorized-writer-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f852d3fb94cc` fix(tia): require exact D03 project-link repository for mapping reader composition
+
+<!-- activity-event:push:f852d3fb94cc5eb72265c4b603c0c77c69712780 -->

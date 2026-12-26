@@ -4740,3 +4740,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:51877021481:1:cancelled -->
+
+## 2026-12-26T01:23:49.157Z — Push to refs/heads/feat/tia-intake-mapping-immutable-authorized-writer-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `5a2eeeabbe14` fix(tia): verify exact scope, parent versions and classification in mapping audit projection
+
+<!-- activity-event:push:5a2eeeabbe14a1b46c4090afa0304bb81aac22df -->

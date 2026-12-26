@@ -483,3 +483,17 @@ The same code path must support unrelated product families without changing the 
 - machinery and components.
 
 Acceptance must prove that different product evidence yields different country maps; multiple roles for one country are retained; explicit constraints survive; AI-inferred candidates remain exploratory; stale/contradictory evidence is surfaced; budgets are enforced without silent truncation; and no map claims exhaustive coverage. Poland-to-Egypt apples remains one fixture, not a production default.
+
+
+## 8E. Adaptive country-map implementation seam (2026-12-26)
+
+PR #2187 adds the first pure executable country-frontier composition after PR #2184's query planner:
+- It accepts product-keyed country/role signals and explicit user constraints; it does not hard-code Poland, Egypt or any other country.
+- It distinguishes production, processing, export market, supplier market, buyer market, destination, transit and logistics hub roles.
+- It preserves USER_PROVIDED, SOURCE_VERIFIED, SUPPLIER_CONFIRMED, AI_INFERRED and UNKNOWN states with exact source/evidence bindings where applicable.
+- Explicit constraints and evidence-backed signals can enter a bounded selected frontier; AI_INFERRED remains exploratory; UNKNOWN remains deferred; over-budget candidates remain visible as deferred rather than silently disappearing.
+- It creates a deterministic request-bound map digest and an explainable disposition for every candidate.
+
+PR #2187 is intentionally stacked on #2184 and remains open. At this review point only the Project Activity Ledger workflow has run on its head and succeeded; no functional test suite has yet been observed for #2187. Do not claim its tests passed. The pure mapper trusts the upstream evidence-state classification and does not verify D03 source policy, discover countries from the internet, infer legal origin, qualify suppliers, establish route feasibility or claim exhaustive coverage.
+
+The next required increment is the evidence-producing country-signal pipeline: product-specific official trade/production/processing/export evidence, source freshness and conflict handling, plus a governed reasoned expansion/stop policy. It must be composed through Group/D03 research and exact source grants; no second source master, provider activation, model transfer, supplier outreach or production activation is implied.

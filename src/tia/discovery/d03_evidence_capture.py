@@ -90,7 +90,7 @@ def build_d03_research_evidence_capture_record(
 
 def capture_d03_research_evidence_candidate(
     service,
-    context: TrustedRequestContext,
+    context,
     candidate: EvidenceCaptureCandidate,
     *,
     evidence_id: str,
@@ -110,8 +110,6 @@ def capture_d03_research_evidence_candidate(
     """
     if not callable(getattr(service, "capture_evidence", None)):
         raise TypeError("canonical D03 capture_evidence service port is required")
-    if not isinstance(context, TrustedRequestContext):
-        raise TypeError("authenticated TrustedRequestContext is required")
     if not isinstance(correlation_id, str) or not correlation_id.strip():
         raise D03EvidenceCaptureMappingError("correlation_id is required")
     record = build_d03_research_evidence_capture_record(

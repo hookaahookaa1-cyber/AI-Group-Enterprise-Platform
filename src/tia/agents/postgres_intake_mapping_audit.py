@@ -179,7 +179,6 @@ class PostgreSQLIntakePayloadMappingAuditRelay:
                 rows = cur.fetchall()
         return tuple(self._record(row) for row in rows)
 
-    @classmethod
     def _approved_policy_class_ref(self) -> str:
         if self.d05_disposition_reader is None:
             raise IntakeMappingAuditRelayError(

@@ -12193,3 +12193,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:52005881690:1:cancelled -->
+
+## 2026-12-26T20:43:23.945Z — Push to refs/heads/tia/structured-country-market-claim-projection: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `fe95f4b7eaeb` feat: expose D03 source and evidence verification provenance
+
+<!-- activity-event:push:fe95f4b7eaeb7af0317832eb78e34a5460dbe59a -->

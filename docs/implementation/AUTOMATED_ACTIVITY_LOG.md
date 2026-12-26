@@ -11898,3 +11898,11 @@
 - `0c676a79850c` feat: expose reviewed source metadata through authorized D03 read
 
 <!-- activity-event:push:0c676a79850cde28bd34938dae324c3ab4193f28 -->
+
+## 2026-12-26T20:38:35.001Z — Push to refs/heads/group/research-reviewed-findings-read-contract: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ec56ba4ae0d4` ci: run D03 reviewed finding read contracts explicitly
+
+<!-- activity-event:push:ec56ba4ae0d40505a95b19709ecf91b8d66166fa -->

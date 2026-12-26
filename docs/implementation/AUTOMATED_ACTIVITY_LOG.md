@@ -11143,3 +11143,11 @@
 - `45f6466673f3` test: remove unused research desk fixture import
 
 <!-- activity-event:push:45f6466673f39e1c3f44608a1aa9381ee2a7019a -->
+
+## 2026-12-26T20:23:44.835Z — Push to refs/heads/tia/evidence-led-research-desk-orchestrator: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `c8f7d6fe95e1` ci: run evidence-led TIA research desk planner tests
+
+<!-- activity-event:push:c8f7d6fe95e1471eade67740a8c6f677d94bc229 -->

@@ -13293,3 +13293,11 @@
 - `9fade302cd7e` test: bind catalogue language coverage to country locale
 
 <!-- activity-event:push:9fade302cd7e2257a21d6cabc333a87a126640b4 -->
+
+## 2026-12-26T21:09:14.790Z — Push to refs/heads/tia-governed-country-product-reference-data: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b2233bd2e224` fix: reject ambiguous Research Desk reference provider composition
+
+<!-- activity-event:push:b2233bd2e22419b1a839dc03e6506b859e2c0293 -->

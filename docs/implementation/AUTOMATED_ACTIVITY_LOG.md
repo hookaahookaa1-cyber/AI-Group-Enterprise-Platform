@@ -13341,3 +13341,11 @@
 - `d511d315435b` feat: expand curated local trade vocabulary coverage
 
 <!-- activity-event:push:d511d315435bee82019b34f2f21f51e1b0bf6bfd -->
+
+## 2026-12-26T21:11:04.835Z — Push to refs/heads/tia-governed-country-product-reference-data: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `23b0d8a65ca4` test: use unsupported Bengali vocabulary for coverage gap
+
+<!-- activity-event:push:23b0d8a65ca47f2e12a85fdfcb83728ac3d858c1 -->

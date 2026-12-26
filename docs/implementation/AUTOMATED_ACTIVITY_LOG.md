@@ -2920,3 +2920,11 @@
 - `9e44041f18d3` test(tia): assert typed FND-079 conflict quarantine
 
 <!-- activity-event:push:9e44041f18d3f4b078873130e50410bf38a361ec -->
+
+## 2026-12-26T00:34:48.547Z — Push to refs/heads/feat/tia-model-usage-typed-foundation-audit-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `814ac9feabf9` docs(tia): mark legacy FND-079 relay as non-runtime reference
+
+<!-- activity-event:push:814ac9feabf9076c29a73d1d44928a48bfa45e79 -->

@@ -207,7 +207,10 @@ def build_country_intelligence_discovery_plan(
     targets: list[CountrySourceDiscoveryTarget] = []
     cells: list[CountrySourceCoverageCell] = []
     for country in intent.selected_country_roles:
+        available_languages = {language for language, _ in country.localized_names}
         for language in intent.languages:
+            if language != "en" and language not in available_languages:
+                continue
             for commodity in intent.commodity_categories:
                 for category in intent.source_categories:
                     matches = [

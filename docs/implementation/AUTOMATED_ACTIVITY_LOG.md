@@ -12788,3 +12788,11 @@
 - `a3dc3341b601` fix: validate partial D03 evidence read status
 
 <!-- activity-event:push:a3dc3341b6012605801ba33e278bfc55a616468a -->
+
+## 2026-12-26T20:54:47.224Z — Push to refs/heads/tia/structured-country-market-claim-projection: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `87942b664ce1` test: retain valid D03 country claims beside malformed findings
+
+<!-- activity-event:push:87942b664ce1cff52da909775fd1c1381ed16f3a -->

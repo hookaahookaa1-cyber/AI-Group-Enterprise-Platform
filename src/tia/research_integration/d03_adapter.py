@@ -14,6 +14,7 @@ from .contracts import (
     ResearchCoverageAssertionReference,
     ResearchEvidenceReference,
     ResearchProjectReference,
+    ResearchFindingReference,
     ResearchReadOutcome,
     ResearchReadPage,
     ResearchSourceMetadata,
@@ -29,7 +30,7 @@ class D03ResearchApplicationServiceAdapter:
     def __init__(self, application_service) -> None:
         required = (
             "list_approved_sources", "read_active_project", "list_project_evidence",
-            "read_source_retrieval_grant",
+            "list_project_findings", "read_source_retrieval_grant",
         )
         if any(not callable(getattr(application_service, name, None)) for name in required):
             raise TypeError("D03 ResearchIntelligenceApplicationService read surface is required")
@@ -88,6 +89,11 @@ class D03ResearchApplicationServiceAdapter:
             permitted_use=source.permitted_use,
             coverage={},
             metadata_version=f"research-source-v{source.version}",
+            source_type=source.source_type.value,
+            source_locator=source.source_locator,
+            reviewed_by=source.reviewed_by,
+            reviewed_at=source.reviewed_at,
+            owner_approval_ref=source.owner_approval_ref,
         )
 
     @staticmethod
@@ -166,7 +172,46 @@ class D03ResearchApplicationServiceAdapter:
             title=evidence.title,
             published_at=evidence.published_at,
             retrieved_at=evidence.retrieved_at,
+            verified_by=evidence.verified_by,
+            verified_at=evidence.verified_at,
         )
+
+    @staticmethod
+    def _finding(finding) -> ResearchFindingReference:
+        if finding.status.value != "reviewed":
+            raise D03ResearchAdapterError("Only D03 REVIEWED findings can cross the TIA read boundary")
+        return ResearchFindingReference(
+            finding_id=finding.finding_id,
+            project_id=finding.project_id,
+            scope=finding.scope,
+            claim=finding.claim,
+            claim_type=finding.claim_type,
+            evidence_refs=finding.evidence_refs,
+            confidence=finding.confidence,
+            confidence_rationale=finding.confidence_rationale,
+            limitations=finding.limitations,
+            prepared_by=finding.prepared_by,
+            created_at=finding.created_at,
+            status=finding.status.value,
+            reviewed_by=finding.reviewed_by,
+            reviewed_at=finding.reviewed_at,
+            version=finding.version,
+        )
+
+    def list_project_findings(
+        self, trusted_context, *, scope, purpose, correlation_id, project_id,
+        cursor=None, page_size=100,
+    ) -> ResearchReadPage:
+        page = self._service.list_project_findings(
+            trusted_context, project_id=project_id, scope=scope, purpose=purpose,
+            correlation_id=correlation_id, cursor=cursor, page_size=page_size,
+        )
+        mapped = self._map_page(page, scope=scope, mapper=self._finding)
+        if any(item.project_id != project_id for item in mapped.items):
+            raise D03ResearchAdapterError(
+                "D03 finding does not belong to the requested project"
+            )
+        return mapped
 
     def list_approved_sources(
         self, trusted_context, *, scope, purpose, correlation_id, cursor=None, page_size=100,

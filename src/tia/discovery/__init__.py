@@ -51,7 +51,8 @@ from .country_evidence import (
 )
 from .research_desk import (
     CountryMarketEvidenceBundle, TIAResearchDeskPlan, build_tia_research_desk_plan,
-    country_market_evidence_bundles_from_d03,
+    country_market_evidence_bundles_from_d03, D03CountryMarketEvidenceReader,
+    D03CountryMarketEvidenceReadError,
     TIAResearchDeskInputs, TIAResearchDeskInputsProvider, TIAResearchDeskService,
 )
 from .country_intelligence import (
@@ -121,6 +122,7 @@ __all__ = [
     "parse_country_market_role_finding", "serialize_country_market_role_claim",
     "CountryMarketEvidenceBundle", "TIAResearchDeskPlan", "build_tia_research_desk_plan",
     "country_market_evidence_bundles_from_d03",
+    "D03CountryMarketEvidenceReader", "D03CountryMarketEvidenceReadError",
     "TIAResearchDeskInputs", "TIAResearchDeskInputsProvider", "TIAResearchDeskService",
     "CountryIntelligenceDiscoveryIntent", "CountryIntelligenceDiscoveryPlan",
     "CountrySourceCoverageCell", "CountrySourceDiscoveryTarget", "UnmappedCountrySourceLead",

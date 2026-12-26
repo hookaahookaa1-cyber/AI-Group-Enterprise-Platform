@@ -6757,3 +6757,11 @@
 - `3788d55bfacd` test(research): cover D03 source catalogue projection
 
 <!-- activity-event:push:3788d55bfacdc1c48ab0ffd1b010f5c6bf8c5800 -->
+
+## 2026-12-26T17:20:56.775Z — Push to refs/heads/feat/d03-research-source-catalogue-projection-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `e6be196b1e94` feat(research): export source catalogue projection
+
+<!-- activity-event:push:e6be196b1e945d15eaf52b4beca73ee7bd64e6a1 -->

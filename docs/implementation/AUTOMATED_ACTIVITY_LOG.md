@@ -14899,3 +14899,14 @@
 - `72bc9ac182cc` feat(group): retain query producer confidence and source references
 
 <!-- activity-event:push:72bc9ac182cc9191c7963549a8029a3915603cb2 -->
+
+## 2026-12-26T22:39:16.720Z — PR #2232 synchronize: feat(group): govern exploratory search requests with provenance
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 72bc9ac182cc9191c7963549a8029a3915603cb2
+- Base: main
+- Merged: false
+- Merge commit: 83bc8ac864f15e4e29b0208ef7045448514ed26b
+
+<!-- activity-event:pull_request:synchronize:6070873689:72bc9ac182cc9191c7963549a8029a3915603cb2 -->

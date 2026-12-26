@@ -12479,3 +12479,11 @@
 - `0b9a8c3a15a4` ci: cover D03-backed TIA Research Desk inputs
 
 <!-- activity-event:push:0b9a8c3a15a4e7c0021e8a5ce4e3f5ea16e73152 -->
+
+## 2026-12-26T20:49:35.791Z — Push to refs/heads/tia-d03-backed-research-desk-inputs: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `16be45d8e7e1` ci: include D03-backed desk provider in adaptive batch
+
+<!-- activity-event:push:16be45d8e7e1e4b69897326aba3f3e2d58fef15c -->

@@ -9877,3 +9877,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:6068313871:e180bd1f2ea61bb59adba9dea9ba77fc3f1c9b43 -->
+
+## 2026-12-26T18:58:22.670Z — Push to refs/heads/feat/d03-source-policy-decision-record-contract: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `489dc6e5ead7` test(d03): include policy decision record tests in integration batch
+
+<!-- activity-event:push:489dc6e5ead752dcadcb2641ad7bd58c39d6122b -->

@@ -2687,3 +2687,11 @@
 - `09a11872cc10` docs(tia): decide delegated Intake mapping authority and delivery contracts
 
 <!-- activity-event:push:09a11872cc10ad68694ead079ab980853c4affa1 -->
+
+## 2026-12-26T00:25:55.259Z — Push to refs/heads/tia-intake-mapping-authority-dispositions-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `208c69b4322e` docs(governance): register delegated Intake mapping decisions
+
+<!-- activity-event:push:208c69b4322ebb9642cc8795d9958ace67cf8650 -->

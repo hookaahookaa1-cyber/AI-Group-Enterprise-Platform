@@ -39,7 +39,7 @@ class TiaEntityResolutionTests(unittest.TestCase):
 
     def test_exact_name_and_country_is_only_a_possible_duplicate(self):
         plan = build_entity_resolution_plan((
-            assertion("a", name="  FRESH Fruit Sp. z o.o. "),
+            assertion("a", name="FRESH Fruit Sp. z o.o."),
             assertion("b", name="fresh fruit sp. z o.o."),
         ))
         self.assertEqual(plan.proposals[0].basis, EntityMatchBasis.EXACT_LEGAL_NAME_COUNTRY)

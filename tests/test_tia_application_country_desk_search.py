@@ -191,7 +191,7 @@ class TIAApplicationCountryDeskSearchTests(unittest.TestCase):
             catalogue_sources=(),
         )
         service = TIAResearchDeskService(
-            SimpleNamespace(load=lambda request, *, now: inputs)
+            SimpleNamespace(load=lambda request, *, trusted_context, now, correlation_id: inputs)
         )
         trade_request = research_request()
         adapter = AllQueryAdapter(TransactionProbeRepository())
@@ -237,7 +237,7 @@ class TIAApplicationCountryDeskSearchTests(unittest.TestCase):
             localized_country_names=(), catalogue_profiles=(), catalogue_sources=(),
         )
         service = TIAResearchDeskService(SimpleNamespace(
-            load=lambda request, *, now: inputs,
+            load=lambda request, *, trusted_context, now, correlation_id: inputs,
         ))
         runtime, adapter, _, guard = make_runtime()
         trade_request = research_request()

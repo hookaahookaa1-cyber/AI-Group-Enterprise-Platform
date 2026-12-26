@@ -13683,3 +13683,11 @@
 - `4ab56bfba091` feat(api): serialize trusted TIA Research Desk plans
 
 <!-- activity-event:push:4ab56bfba0910cf1168aa9a61a0faa3661e8bfc8 -->
+
+## 2026-12-26T21:33:59.660Z — Push to refs/heads/tia/authenticated-research-desk-plan-api: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b12c833579f6` feat(api): expose authenticated TIA Research Desk planning
+
+<!-- activity-event:push:b12c833579f698929330e51d1534963dd871cece -->

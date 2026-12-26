@@ -6,6 +6,7 @@ from group_operating_systems.research.models import ResearchEvidenceStatus
 from tia.discovery.source_fetch_validation import EvidenceCaptureCandidate
 from tia.discovery.d03_evidence_capture import (
     D03EvidenceCaptureMappingError, build_d03_research_evidence_capture_record,
+    capture_d03_research_evidence_candidate,
 )
 
 

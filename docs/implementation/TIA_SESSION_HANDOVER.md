@@ -1,3 +1,12 @@
+## 2026-12-26 — PR #2174 merged: separate mapping permission and producer event
+
+- PR #2174 merged to `main` as `cb7e574af33de7376261734a19cbd41636384349`; documentation-only amendment to `docs/implementation/TIA_INTAKE_PAYLOAD_MAPPING_PERMISSION_D05_DECISION_REQUEST_2026-12-26.md`.
+- Reconciled exact current D05 action lists: D05-W1-EC08-001 and D05-W1-FND062-001 enumerate bounded TIA actions only; unlisted actions remain UNKNOWN / NOT_PROVABLE.
+- Clarified that `tia.intake.payload_mapping.write` is the proposed permission capability, not an approved audit producer action. Recommended separate candidate business event `tia.intake.payload_mapping.create`, resource `tia_intake_payload_mapping_set`, for explicit D05 confirmation/amendment/rejection.
+- Authorization denial remains a Foundation EC-02 outcome; a TIA business producer event is only emitted after the canonical application's terminal write outcome, and only after exact D05 disposition.
+- Exact-head Project Activity Ledger run `51868309325` succeeded. No code tests or Enterprise Batch Acceptance are claimed; documentation-only.
+- Issue #2170 remains OPEN/BLOCKED. No permission catalogue registration, activation, role mapping, grant, audit producer, code/schema/API, persistent write, provider transfer or production activation occurred. W0/W1, DB2-L, D03 and TIA Production gates unchanged.
+
 ## 2026-12-26 — PR #2173 merged: canonical Intake mapping-writer boundary
 
 - PR #2173 merged to `main` as `8d6e95c810c25efe07092c3173c9f5e3ea48c3fa`; documentation-only source crosswalk: `docs/implementation/TIA_INTAKE_MAPPING_WRITER_CANONICAL_APPLICATION_BOUNDARY_CROSSWALK_2026-12-26.md`.

@@ -466,7 +466,8 @@ class BabelTIAResearchDeskReferenceDataProvider(TIAResearchDeskReferenceDataProv
 
         localized_country_names: list[CountryLocalizedName] = []
         for country in country_by_code.values():
-            for language in ("en", *sorted(local_languages)):
+            country_languages = self._countries.languages_for_country(country.country_code)
+            for language in ("en", *sorted(item for item in country_languages if item != "en")):
                 localized_name = self._countries.localized_country_name(country.country_code, language)
                 if localized_name is None:
                     if language != "en":

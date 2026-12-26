@@ -9178,3 +9178,11 @@
 - `3a42495900a5` test(tia): align search adapter fixture with canonical country role
 
 <!-- activity-event:push:3a42495900a5fcb7c62ca138e05ba6c68774fa64 -->
+
+## 2026-12-26T18:43:00.815Z — Push to refs/heads/feat/tia-d03-evidence-backed-claim-adapter-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `905b75a43fdd` fix(tia): normalize www host for domain corroboration
+
+<!-- activity-event:push:905b75a43fddca11c9c7d95a44a5ddabe05089f0 -->

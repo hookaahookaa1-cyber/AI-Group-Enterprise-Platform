@@ -17,7 +17,7 @@ def polish_apples_intent():
         product_name="fresh apples",
         country_roles=(
             CountryRole("PL", "Poland", "origin", (("pl", "Polska"), ("en", "Poland"))),
-            CountryRole("EG", "Egypt", "destination", (("pl", "Egipt"), ("en", "Egypt"))),
+            CountryRole("EG", "Egypt", "destination", (("ar", "مصر"), ("en", "Egypt"))),
         ),
         localized_terms=(
             LocalizedQueryTerms(
@@ -30,6 +30,18 @@ def polish_apples_intent():
                     ("agriculture_authority", ("inspekcja jakości handlowej",)),
                     ("chamber_or_association", ("izba gospodarcza", "stowarzyszenie sadowników")),
                     ("producer_packer_exporter", ("sortownia owoców", "pakowalnia jabłek")),
+                ),
+            ),
+            LocalizedQueryTerms(
+                language="ar",
+                product_terms=("تفاح طازج",),
+                supplier_terms=("مُصدّر", "منتج", "محطة تعبئة"),
+                source_category_terms=(
+                    ("official_export_portal", ("بوابة التصدير الرسمية",)),
+                    ("business_registry", ("السجل التجاري",)),
+                    ("agriculture_authority", ("وزارة الزراعة",)),
+                    ("chamber_or_association", ("غرفة التجارة",)),
+                    ("producer_packer_exporter", ("منتج", "محطة تعبئة", "مُصدّر")),
                 ),
             ),
             LocalizedQueryTerms(
@@ -56,7 +68,7 @@ class CountryDeskQueryPlannerTests(unittest.TestCase):
         self.assertEqual(plan.request_id, "REQ-PL-APPLES-EG-001")
         self.assertEqual(plan.request_version, 3)
         self.assertEqual(len(plan.queries), 20)
-        self.assertEqual({q.language for q in plan.queries}, {"pl", "en"})
+        self.assertEqual({q.language for q in plan.queries}, {"pl", "ar", "en"})
         self.assertEqual({q.country_code for q in plan.queries}, {"PL", "EG"})
         self.assertEqual({q.country_role for q in plan.queries}, {"origin", "destination"})
         self.assertEqual(
@@ -71,8 +83,10 @@ class CountryDeskQueryPlannerTests(unittest.TestCase):
         self.assertIn("Polska", polish.query_text)
         english = next(q for q in plan.queries if q.language == "en" and q.country_code == "PL")
         self.assertIn("Poland", english.query_text)
-        polish_egypt = next(q for q in plan.queries if q.language == "pl" and q.country_code == "EG")
-        self.assertIn("Egipt", polish_egypt.query_text)
+        arabic_egypt = next(q for q in plan.queries if q.language == "ar" and q.country_code == "EG")
+        self.assertIn("مصر", arabic_egypt.query_text)
+        self.assertIn("تفاح طازج", arabic_egypt.query_text)
+        self.assertFalse(any(q.language == "pl" and q.country_code == "EG" for q in plan.queries))
         self.assertIn("rejestr przedsiębiorców", next(
             q for q in plan.queries if q.source_category == "business_registry" and q.language == "pl"
         ).query_text)
@@ -117,9 +131,9 @@ class CountryDeskQueryPlannerTests(unittest.TestCase):
             source_categories=("business_registry", "official_export_portal"),
         )
         plan = build_country_desk_query_plan(reduced)
-        self.assertEqual(len(plan.queries), 2)
+        self.assertEqual(len(plan.queries), 1)
         self.assertTrue(all(q.source_category == "business_registry" for q in plan.queries))
-        self.assertTrue(all(q.language == "pl" for q in plan.queries))
+        self.assertTrue(all(q.language == "pl" and q.country_code == "PL" for q in plan.queries))
 
     def test_rejects_query_explosion_instead_of_silently_truncating(self):
         intent = polish_apples_intent()

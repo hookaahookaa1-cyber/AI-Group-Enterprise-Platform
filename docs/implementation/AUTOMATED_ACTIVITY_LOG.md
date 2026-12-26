@@ -11374,3 +11374,11 @@
 - `35ac8819f2d0` ci: test authenticated adaptive TIA research desk
 
 <!-- activity-event:push:35ac8819f2d085953ead82f312be1ebd02bfbb7e -->
+
+## 2026-12-26T20:28:53.027Z — Push to refs/heads/tia/authenticated-research-desk-planning: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `2887ee558426` ci: include authenticated research desk tests in adaptive batch
+
+<!-- activity-event:push:2887ee5584264efaf4fe257f3a489c72344a02c9 -->

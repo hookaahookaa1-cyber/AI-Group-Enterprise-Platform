@@ -12780,3 +12780,11 @@
 - `c8514be134fc` feat: expose partial D03 country evidence joins without losing valid claims
 
 <!-- activity-event:push:c8514be134fc52765deff55a0b637d9035e49665 -->
+
+## 2026-12-26T20:54:30.041Z — Push to refs/heads/tia/structured-country-market-claim-projection: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a3dc3341b601` fix: validate partial D03 evidence read status
+
+<!-- activity-event:push:a3dc3341b6012605801ba33e278bfc55a616468a -->

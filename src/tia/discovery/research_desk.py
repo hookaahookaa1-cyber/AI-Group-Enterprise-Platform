@@ -87,6 +87,8 @@ class TIAResearchDeskPlan:
     disposition_reason: str
     specification_terms: tuple[str, ...]
     input_issues: tuple[TIAResearchDeskInputIssue, ...] = ()
+    reference_snapshot_id: str | None = None
+    reference_snapshot_version: int | None = None
 
     @property
     def query_count(self) -> int:
@@ -138,6 +140,8 @@ def build_tia_research_desk_plan(
     catalogue_profiles: tuple[ResearchSourceCatalogueProfile, ...] = (),
     catalogue_sources: tuple[ResearchSource, ...] = (),
     input_issues: tuple[TIAResearchDeskInputIssue, ...] = (),
+    reference_snapshot_id: str | None = None,
+    reference_snapshot_version: int | None = None,
     max_candidates_per_role: int = 8,
     max_total_selected: int = 30,
     max_queries: int = 100,
@@ -192,6 +196,15 @@ def build_tia_research_desk_plan(
         raise ValueError("source categories are required")
     if any(not isinstance(item, TIAResearchDeskInputIssue) for item in input_issues):
         raise ValueError("input_issues must contain TIAResearchDeskInputIssue entries")
+    if (reference_snapshot_id is None) != (reference_snapshot_version is None):
+        raise ValueError("reference snapshot ID and version must be supplied together")
+    if reference_snapshot_id is not None:
+        if not isinstance(reference_snapshot_id, str) or not reference_snapshot_id.strip():
+            raise ValueError("reference_snapshot_id must be non-empty text")
+        if (isinstance(reference_snapshot_version, bool)
+                or not isinstance(reference_snapshot_version, int)
+                or reference_snapshot_version < 1):
+            raise ValueError("reference_snapshot_version must be a positive integer")
     if any(not isinstance(item, ResearchSourceCatalogueProfile) for item in catalogue_profiles):
         raise ValueError("catalogue_profiles must contain D03 ResearchSourceCatalogueProfile entries")
     if any(not isinstance(item, ResearchSource) for item in catalogue_sources):
@@ -243,6 +256,8 @@ def build_tia_research_desk_plan(
             ),
             specification_terms=specification_terms,
             input_issues=input_issues,
+            reference_snapshot_id=reference_snapshot_id,
+            reference_snapshot_version=reference_snapshot_version,
         )
 
     research_intent = CountryDeskResearchIntent(
@@ -289,6 +304,8 @@ def build_tia_research_desk_plan(
         ),
         specification_terms=specification_terms,
         input_issues=input_issues,
+        reference_snapshot_id=reference_snapshot_id,
+        reference_snapshot_version=reference_snapshot_version,
     )
 
 
@@ -307,6 +324,8 @@ class TIAResearchDeskInputs:
     catalogue_profiles: tuple[ResearchSourceCatalogueProfile, ...]
     catalogue_sources: tuple[ResearchSource, ...]
     input_issues: tuple[TIAResearchDeskInputIssue, ...] = ()
+    reference_snapshot_id: str | None = None
+    reference_snapshot_version: int | None = None
 
 
 class TIAResearchDeskInputsProvider(Protocol):
@@ -354,4 +373,6 @@ class TIAResearchDeskService:
             catalogue_profiles=inputs.catalogue_profiles,
             catalogue_sources=inputs.catalogue_sources,
             input_issues=inputs.input_issues,
+            reference_snapshot_id=inputs.reference_snapshot_id,
+            reference_snapshot_version=inputs.reference_snapshot_version,
         )

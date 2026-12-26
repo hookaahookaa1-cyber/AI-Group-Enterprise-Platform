@@ -38,16 +38,30 @@ class TIAResearchDeskReferenceData:
     commodity_categories: tuple[str, ...]
     source_categories: tuple[str, ...]
     localized_country_names: tuple[CountryLocalizedName, ...]
+    input_issues: tuple[TIAResearchDeskInputIssue, ...] = ()
+    reference_snapshot_id: str | None = None
+    reference_snapshot_version: int | None = None
 
     def __post_init__(self) -> None:
         if not isinstance(self.product_key, str) or not self.product_key.strip():
             raise ValueError("trusted reference data must provide an exact product key")
         for name in (
             "explicit_constraints", "exploratory_signals", "localized_terms",
-            "commodity_categories", "source_categories", "localized_country_names",
+            "commodity_categories", "source_categories", "localized_country_names", "input_issues",
         ):
             if not isinstance(getattr(self, name), tuple):
                 raise ValueError(f"{name} must be an immutable tuple")
+        if any(not isinstance(item, TIAResearchDeskInputIssue) for item in self.input_issues):
+            raise ValueError("input_issues must contain TIAResearchDeskInputIssue entries")
+        if (self.reference_snapshot_id is None) != (self.reference_snapshot_version is None):
+            raise ValueError("reference snapshot ID and version must be supplied together")
+        if self.reference_snapshot_id is not None:
+            if not isinstance(self.reference_snapshot_id, str) or not self.reference_snapshot_id.strip():
+                raise ValueError("reference_snapshot_id must be non-empty text")
+            if (isinstance(self.reference_snapshot_version, bool)
+                    or not isinstance(self.reference_snapshot_version, int)
+                    or self.reference_snapshot_version < 1):
+                raise ValueError("reference_snapshot_version must be a positive integer")
 
 
 class TIAResearchDeskReferenceDataProvider(Protocol):
@@ -147,7 +161,7 @@ class D03BackedTIAResearchDeskInputsProvider:
         links = self._project_links.list_for_request(
             request_id=request.request_id, scope=request.scope,
         )
-        issues: list[TIAResearchDeskInputIssue] = []
+        issues: list[TIAResearchDeskInputIssue] = list(reference.input_issues)
         bundles: list[CountryMarketEvidenceBundle] = []
         source_cache: dict[str, ResearchSourceReference | None] = {}
 
@@ -349,6 +363,8 @@ class D03BackedTIAResearchDeskInputsProvider:
             catalogue_profiles=(),
             catalogue_sources=(),
             input_issues=tuple(issues),
+            reference_snapshot_id=reference.reference_snapshot_id,
+            reference_snapshot_version=reference.reference_snapshot_version,
         )
 
 

@@ -38,6 +38,7 @@ from .transfer_attestation import (
     TransferAttestationStatus,
 )
 from .service import ResearchIntelligenceApplicationService,ResearchServiceError
+from .source_catalogue import ResearchSourceCatalogueProfile
 from .search_provider import (
     SearchQuery, SearchRequest, SearchLead, SearchProviderFailure, SearchResponse,
     SearchProviderAdapter, validate_search_response,
@@ -54,6 +55,7 @@ __all__=[
     "SourcePolicyVerificationReceipt", "SourcePolicyVerifier",
     "SourceRetrievalAuthorizationGrant", "evaluate_source_retrieval_authorization",
     "ResearchIntelligenceApplicationService","ResearchServiceError",
+    "ResearchSourceCatalogueProfile",
     "SearchQuery", "SearchRequest", "SearchLead", "SearchProviderFailure",
     "SearchResponse", "SearchProviderAdapter", "validate_search_response",
     "ModelProcessingTransferAttestation", "ModelProcessingTransferAttestationVerifier",

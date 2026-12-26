@@ -11598,3 +11598,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:6069456006:8d9b5f9e3ab2e54213877363ae2aab20d6b8e954 -->
+
+## 2026-12-26T20:34:06.579Z — Push to refs/heads/d03-authorized-reviewed-finding-read: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `436f58469fca` fix: preserve finding snapshot cap before reviewed filtering
+
+<!-- activity-event:push:436f58469fca41550bc0178bf875e306a8a2bda4 -->

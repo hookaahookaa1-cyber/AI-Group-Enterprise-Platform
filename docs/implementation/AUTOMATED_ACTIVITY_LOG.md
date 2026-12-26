@@ -12109,3 +12109,11 @@
 - `6c1f46d795be` feat: map D03 reviewed findings into TIA reference DTOs
 
 <!-- activity-event:push:6c1f46d795be24ca1363ce1a575e8c0d51ec6589 -->
+
+## 2026-12-26T20:41:44.525Z — Push to refs/heads/tia/research-reviewed-findings-read-contract-v2: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `3582253d1084` feat: export D03 reviewed finding reference DTO
+
+<!-- activity-event:push:3582253d1084335fa0c454441c885b96f79b11fb -->

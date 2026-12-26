@@ -2278,3 +2278,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:docs/tia-mapping-event-producer-disposition-2026-12-26:873a41d574d81a9a68859afb7dfc4afd8a5da9c0 -->
+
+## 2026-12-26T00:05:02.176Z — Push to refs/heads/docs/tia-mapping-event-producer-disposition-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `9ff358e53a30` docs(tia): distinguish mapping permission from producer audit action
+
+<!-- activity-event:push:9ff358e53a30bf0390845bcb79736f9b8d83c3c8 -->

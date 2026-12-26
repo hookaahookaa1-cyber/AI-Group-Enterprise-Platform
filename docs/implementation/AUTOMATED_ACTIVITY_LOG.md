@@ -4489,3 +4489,11 @@
 - Merge commit: 592bcd6ee80360eb1ec0f044a16be3df92d3d3bb
 
 <!-- activity-event:pull_request:synchronize:6056549316:08dde9e016acfce2c0bee5331bd29f42e31fc6bb -->
+
+## 2026-12-26T01:20:52.786Z — Push to refs/heads/feat/tia-intake-mapping-immutable-authorized-writer-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `4fec264e9f66` test(tia): bind synthetic provenance plans to mapping-set metadata
+
+<!-- activity-event:push:4fec264e9f66762bdce60603f2e292ac0fa2bfdb -->

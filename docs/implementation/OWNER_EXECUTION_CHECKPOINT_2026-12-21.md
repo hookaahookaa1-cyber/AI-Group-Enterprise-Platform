@@ -2682,3 +2682,26 @@ Consumer-side D03 receipt-binding and synthetic transfer-authorization conforman
 3. Secure D04 metadata minimization/retention/lifecycle and Foundation/Architecture-Security trust-boundary acceptance.
 4. Only after those decisions and explicit Owner implementation scope, implement and test the integrated authenticated mapping writer, immutable revision, source intent/outbox, Foundation relay/read-back and verified task-host consumption in one consolidated batch.
 5. Continue W1/#521, DB2-L/#1358, TIA Production/#455 and D03 authority closure independently. No production activation, provider use, external transfer or deployment is implied.
+
+
+## 2026-12-26 delegated execution update — current authority and code status
+
+### Intake Mapping authority disposition
+
+- PR #2179 merged to main as 27b0ca64613244eb02e7897a662e5a6b8f59b6b7. Exact-head Project Activity Ledger run 51870671041 and Final Enterprise Batch Acceptance run 51870671072 succeeded; append-event checks 51870669033 and 51870671041 succeeded.
+- The canonical delegated decision is docs/implementation/TIA_INTAKE_MAPPING_DELEGATED_AUTHORITY_DECISIONS_2026-12-26.md. D05 approves only the exact Business-scoped tia.intake.payload_mapping.write capability and tia.intake.payload_mapping.create EC-08 action/resource. D02 approves the source-owned mapping+audit-intent transaction followed by post-commit typed Foundation append and exact primary read-back. D01 defines PENDING/DELIVERED/UNKNOWN/QUARANTINED semantics and DELIVERED-only verified consumption. D04 accepts the minimized projection without inventing retention or numeric bounds.
+- These decisions close the internal design-disposition blockers for #2170. Issue #2170 remains OPEN for implementation evidence: authenticated TIAApplication writer, trusted classification derivation from D03 evidence/policy (never caller-supplied labels), immutable mapping revisions + source outbox, dedicated Foundation relay/read-back and DELIVERED-only task-host consumption.
+- No permission catalogue registration, activation, role mapping or grant was performed. No production migration application, persistent production write, deployment, external transfer or provider invocation occurred.
+
+### FND-079 / Model Usage typed Foundation relay
+
+- PR #2180 is OPEN. It introduces a typed FoundationAuditEnvelopeV1 / FoundationAuditAppendPort relay for FND-079, using the stable source identity (tia.model_usage, outbox_id), frozen Foundation actor, exact Group/Company/Business scope, D04-minimized reason projection, typed append receipt, exact primary read-back and source ACK only after FOUND_MATCH.
+- The relay is deliberately limited to D05 FOUNDATION_ONLY actions reservation_created and released_before_invocation. D05 WITNESS_REQUIRED actions invocation_counted and invocation_outcome_uncertain remain PENDING, are exposed through a read-only witness_required inventory, and cannot be appended or ACKed by the Foundation-only relay. No EC-10 witness coverage is claimed.
+- The relay is opt-in in the PostgreSQL Agent Runtime composition. No hidden scheduler or worker is started. The legacy filtered-list adapter is compatibility-test-only and is not runtime-wired.
+- The FND-079 D02/D04 decision is docs/implementation/D02_D04_W1_EC09_FND079_TYPED_APPEND_DECISION_2026-12-26.md. It is bounded to the two FOUNDATION_ONLY outcomes and does not close global D02 or W1.
+
+### Gates and next execution
+
+- W0 remains ACTIVE / NOT CLOSED; W1/#521 remains OPEN / BLOCKING W2; DB2-L/#1358 and TIA Production/#455 remain OPEN/GATED. D03 concrete production SourcePolicyVerifier and ModelProcessingSourceAuthorizer remain absent. PostgreSQL Agent Runtime remains NON_ACTIVATABLE.
+- Next implementation package: complete #2170's non-production writer/outbox/relay/verified-consumption path under the merged authority decisions, with disposable PostgreSQL conformance tests. In parallel, close the missing EC-10 witness path for the two WITNESS_REQUIRED model-usage outcomes only after exact witness/history proof is available. Continue #521, #1358, #455 and D03 production-authority work independently.
+- Never infer production readiness from merged non-production code or successful CI. No paid usage, external communication, external transfer, live provider call, deployment or production activation is authorized by these updates.

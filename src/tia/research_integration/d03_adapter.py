@@ -7,10 +7,14 @@ into TIA reference DTOs without copying source/evidence masters.
 from __future__ import annotations
 
 from group_foundation.models import Scope
-from group_operating_systems.research.retrieval_policy import SourceRetrievalAuthorizationGrant
+from group_operating_systems.research.retrieval_policy import (
+    SourcePolicyVerificationReceipt,
+    SourceRetrievalAuthorizationGrant,
+)
 
 from .contracts import (
     D03EvidenceStatus,
+    D03SourcePolicyVerificationReceipt,
     ResearchCoverageAssertionReference,
     ResearchEvidenceReference,
     ResearchProjectReference,
@@ -236,6 +240,60 @@ class D03ResearchApplicationServiceAdapter:
             )
         return mapped
 
+
+    def verify_source_policy_for_use(
+        self, trusted_context, *, scope, source_id, expected_source_version,
+        purpose, correlation_id,
+    ) -> D03SourcePolicyVerificationReceipt:
+        """Expose only D03's trusted source-policy result through the application boundary."""
+        if (
+            isinstance(expected_source_version, bool)
+            or not isinstance(expected_source_version, int)
+            or expected_source_version < 1
+        ):
+            raise ValueError("expected_source_version must be a positive integer")
+        verifier = getattr(self._service, "verify_source_policy_for_use", None)
+        if not callable(verifier):
+            raise D03ResearchAdapterError("D03 SourcePolicyVerifier application operation is not configured")
+        receipt = verifier(
+            trusted_context, source_id,
+            expected_source_version=expected_source_version,
+            scope=scope, purpose=purpose, correlation_id=correlation_id,
+        )
+        if not isinstance(receipt, SourcePolicyVerificationReceipt):
+            raise D03ResearchAdapterError("D03 source policy verifier returned an invalid receipt")
+        if (
+            receipt.source_id != source_id
+            or receipt.source_version != expected_source_version
+            or receipt.scope != scope
+            or receipt.purpose != purpose
+        ):
+            raise D03ResearchAdapterError("D03 source policy receipt does not bind the exact requested source use")
+        return D03SourcePolicyVerificationReceipt(
+            verification_ref=receipt.verification_ref,
+            verifier_id=receipt.verifier_id,
+            source_id=receipt.source_id,
+            source_version=receipt.source_version,
+            scope=receipt.scope,
+            source_locator=receipt.source_locator,
+            permitted_use=receipt.permitted_use,
+            retrieval_mode=receipt.retrieval_mode,
+            purpose=receipt.purpose,
+            terms_ref=receipt.terms_ref,
+            license_ref=receipt.license_ref,
+            access_policy_ref=receipt.access_policy_ref,
+            robots_policy_ref=receipt.robots_policy_ref,
+            terms_verification=receipt.terms_verification.value,
+            license_verification=receipt.license_verification.value,
+            access_verification=receipt.access_verification.value,
+            robots_verification=receipt.robots_verification.value,
+            terms_evidence_ref=receipt.terms_evidence_ref,
+            license_evidence_ref=receipt.license_evidence_ref,
+            access_evidence_ref=receipt.access_evidence_ref,
+            robots_evidence_ref=receipt.robots_evidence_ref,
+            verified_at=receipt.verified_at,
+            expires_at=receipt.expires_at,
+        )
 
     def read_source_retrieval_grant(
         self, trusted_context, *, grant_id, source_id, source_version,

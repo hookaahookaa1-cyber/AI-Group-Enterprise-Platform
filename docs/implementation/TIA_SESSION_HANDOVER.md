@@ -1,3 +1,13 @@
+## 2026-12-26 — PR #2173 merged: canonical Intake mapping-writer boundary
+
+- PR #2173 merged to `main` as `8d6e95c810c25efe07092c3173c9f5e3ea48c3fa`; documentation-only source crosswalk: `docs/implementation/TIA_INTAKE_MAPPING_WRITER_CANONICAL_APPLICATION_BOUNDARY_CROSSWALK_2026-12-26.md`.
+- Current-main source review identifies existing `TIAApplication` in `src/tia/application.py` as the canonical authenticated TIA facade. Extend it for narrowly scoped Intake operations; do not create a parallel TIA application service.
+- Intake signal and payload-mapping PostgreSQL repositories currently sit outside the facade. No production mapping writer was identified; `save_for_request` accepts caller-supplied classifications and does not authenticate the writer.
+- Existing `TIAApplication._audit` is legacy UUID-based audit and lacks typed append acknowledgement/read-back/correlation receipt. Do not claim same-UoW atomicity by reusing it. W1/D02 transaction-reference and typed-audit acceptance remain prerequisites.
+- Proposed mapping permission `tia.intake.payload_mapping.write` remains unregistered, inactive and ungranted. D05 must disposition exact EC-02 authorization action, EC-04 catalogue lifecycle and EC-08 mapping-set producer event. EC-03 Owner approval remains separate.
+- PR #2173 Project Activity Ledger passed on exact head `ea7f304951e189a813fa25200e5e2f15c3edb2d3`; no full Enterprise Batch Acceptance or code tests are claimed. Documentation-only merge; no code/schema/migration/API/permission/producer/persistent write changed.
+- Issue #2170 remains OPEN/BLOCKED pending D05 and independent W1/#521, DB2-L/#1358, D03 source-policy/transfer-authority and TIA Production/#455 prerequisites. Runtime remains `NON_ACTIVATABLE`.
+
 ## 2026-12-26 — PR #2172 merged: D05 mapping permission decision request
 
 - PR #2172 merged to `main` as `e9747e959946759897c88eefb13b53d7479f6fee`; documentation-only decision request: `docs/implementation/TIA_INTAKE_PAYLOAD_MAPPING_PERMISSION_D05_DECISION_REQUEST_2026-12-26.md`.

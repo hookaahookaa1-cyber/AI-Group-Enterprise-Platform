@@ -7418,3 +7418,14 @@
 - `d03bfa04604b` Test sparse country discovery query handoff and missing translations
 
 <!-- activity-event:push:d03bfa04604b5b8ffa5ee28bfdf46164d619738a -->
+
+## 2026-12-26T17:45:36.875Z — PR #2189 synchronize: TIA: plan adaptive country discovery from governed D03 catalogue coverage
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: d03bfa04604b5b8ffa5ee28bfdf46164d619738a
+- Base: feat/tia-country-evidence-projection-2026-12-26
+- Merged: false
+- Merge commit: a8ec923301f2d0493907e1be490c44bf813cdea8
+
+<!-- activity-event:pull_request:synchronize:6067376111:d03bfa04604b5b8ffa5ee28bfdf46164d619738a -->

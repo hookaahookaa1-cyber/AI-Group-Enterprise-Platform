@@ -78,3 +78,8 @@ No producer migration, production witness/anchor activation, provider selection,
 ### FND-079 typed relay boundary amendment — 2026-12-26
 
 The runtime-composed typed relay is in src/tia/agents/postgres_model_usage_typed_audit.py. It handles only reservation_created and released_before_invocation, which D05-W1-EC09-001 classifies FOUNDATION_ONLY. The exact D05 WITNESS_REQUIRED outcomes invocation_counted and invocation_outcome_uncertain remain PENDING, are exposed through a read-only witness-required inventory and are not acknowledged by this Foundation-only relay. A future EC-10 witness adapter/commit-history proof is a separate requirement. The legacy filtered-list relay in postgres_model_usage_audit.py is retained only as a compatibility reference for existing tests and is not runtime-wired.
+
+
+### SQLite reference relay enforcement — 2026-12-26
+
+`SQLiteModelUsageAuditOutboxRelay` in `src/tia/agents/model_usage_audit.py` now applies the same D05 action boundary: its ordinary pending batch includes only reservation_created/released_before_invocation; invocation_counted/invocation_outcome_uncertain remain PENDING and are exposed through a minimal read-only witness_required inventory. Direct relay attempts for WITNESS_REQUIRED actions fail before actor resolution or Foundation append. This SQLite adapter remains a reference/local runtime path using the legacy Foundation list/append interface; it is not a substitute for the typed PostgreSQL FND-079 adapter or an EC-10 witness implementation.

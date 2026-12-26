@@ -3526,3 +3526,11 @@
 - Merge commit: b66c5ebd4428bc5c82e385c9c2fb35720aab4870
 
 <!-- activity-event:pull_request:synchronize:6056130261:7a5f639cbb8f5882fc2cf6f63259e8b73a1fb691 -->
+
+## 2026-12-26T00:44:05.759Z — Push to refs/heads/feat/tia-model-usage-typed-foundation-audit-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `3f6e2fa7f19b` docs(d05): clarify model usage witness enforcement across adapters
+
+<!-- activity-event:push:3f6e2fa7f19b5d0022e97442150e4d164c32e899 -->

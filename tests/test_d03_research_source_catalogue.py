@@ -44,6 +44,7 @@ def _profile(**overrides):
         coverage_tags=("company-identity", "exporter-registration"),
         metadata_evidence_refs=("metadata-evidence:registry-profile-v1",),
         profile_version=1,
+        reviewed_by="EMP-REVIEWER",
         reviewed_at="2026-12-26T10:00:00Z",
         review_due_at="2027-01-26T10:00:00Z",
     )

@@ -7472,3 +7472,14 @@
 - `6488a1e4641b` Export TIA Group search request adapter
 
 <!-- activity-event:push:6488a1e4641b464014525e3cbeae9a26eb84accb -->
+
+## 2026-12-26T17:46:42.217Z — PR #2190 opened: TIA: adapt country desk plans to Group Research search contract
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 6488a1e4641b464014525e3cbeae9a26eb84accb
+- Base: feat/group-research-search-provider-contract-2026-12-26
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6067428210:6488a1e4641b464014525e3cbeae9a26eb84accb -->

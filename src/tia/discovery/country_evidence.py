@@ -8,6 +8,7 @@ structured ResearchFinding by an authorized reviewer.
 from __future__ import annotations
 
 from dataclasses import dataclass
+import json
 from datetime import datetime, timezone
 
 from tia.research_integration.contracts import (
@@ -76,6 +77,72 @@ class CountryMarketEvidenceClaim:
         expires = _utc(self.expires_at, "expires_at")
         if expires <= observed:
             raise ValueError("expires_at must be later than observed_at")
+
+
+def _reject_duplicate_claim_keys(pairs):
+    payload = {}
+    for key, value in pairs:
+        if key in payload:
+            raise ValueError("country-market claim payload contains duplicate keys")
+        payload[key] = value
+    return payload
+
+
+def parse_country_market_claim_payload(
+    finding: ResearchFindingReference,
+    *,
+    source: ResearchSourceReference,
+    evidence: ResearchEvidenceReference,
+) -> CountryMarketEvidenceClaim:
+    """Parse the versioned structured payload in one reviewed D03 finding.
+
+    Exact source/evidence/finding IDs and versions are derived from authorized
+    D03 read DTOs, never trusted from caller-provided JSON.
+    """
+    if not isinstance(finding, ResearchFindingReference):
+        raise TypeError("finding must be a TIA D03 ResearchFindingReference")
+    if not isinstance(source, ResearchSourceReference):
+        raise TypeError("source must be a TIA D03 ResearchSourceReference")
+    if not isinstance(evidence, ResearchEvidenceReference):
+        raise TypeError("evidence must be a TIA D03 ResearchEvidenceReference")
+    if finding.status != "reviewed" or finding.claim_type != COUNTRY_MARKET_ROLE_CLAIM_TYPE:
+        raise ValueError("country-market payload requires a reviewed country_market_role finding")
+    if evidence.evidence_id not in finding.evidence_refs:
+        raise ValueError("country-market finding does not cite the selected evidence")
+    if evidence.source_id != source.source_id:
+        raise ValueError("country-market evidence does not bind the selected source")
+    if evidence.source_version != str(source.source_version):
+        raise ValueError("country-market evidence does not bind the exact source version")
+    try:
+        payload = json.loads(finding.claim, object_pairs_hook=_reject_duplicate_claim_keys)
+    except (TypeError, ValueError, json.JSONDecodeError) as exc:
+        raise ValueError("country-market finding claim must be valid versioned JSON") from exc
+    expected_fields = {
+        "schema", "product_key", "country_code", "country_name", "role",
+        "evidence_state", "evidence_id", "observed_at", "expires_at", "rationale",
+    }
+    if not isinstance(payload, dict) or set(payload) != expected_fields:
+        raise ValueError("country-market claim payload fields do not match tia.country-market-role.v1")
+    if payload["schema"] != "tia.country-market-role.v1":
+        raise ValueError("unsupported country-market claim payload schema")
+    if payload["evidence_id"] != evidence.evidence_id:
+        raise ValueError("country-market payload evidence ID does not match the exact D03 evidence")
+    return CountryMarketEvidenceClaim(
+        product_key=payload["product_key"],
+        country_code=payload["country_code"],
+        country_name=payload["country_name"],
+        role=payload["role"],
+        evidence_state=payload["evidence_state"],
+        evidence_id=evidence.evidence_id,
+        evidence_version=evidence.version,
+        source_id=source.source_id,
+        source_version=source.source_version,
+        finding_id=finding.finding_id,
+        finding_version=finding.version,
+        observed_at=payload["observed_at"],
+        expires_at=payload["expires_at"],
+        rationale=payload["rationale"],
+    )
 
 
 def project_country_market_claim(

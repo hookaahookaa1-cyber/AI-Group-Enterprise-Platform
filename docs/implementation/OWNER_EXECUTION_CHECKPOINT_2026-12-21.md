@@ -1,3 +1,12 @@
+## 2026-12-26 — PR #2206 merged: governed Research Search invocation crosswalk
+
+- PR #2206 merged to `main` by squash as `86e0668e78de32a9ac9a63e0a2bb50a90232be7a`, from exact tested head `718665c638257cc0341248e2d7017d3d961e5b84`.
+- Added `docs/implementation/TIA_RESEARCH_SEARCH_GOVERNED_INVOCATION_CROSSWALK_2026-12-26.md`, documenting the current Group Research registry/Country Desk boundary and the existing `GovernedProviderExecutor`, Business-scoped usage guard, TIA provider usage audit/reconciliation pattern, exact D05 EC-09 action scope, and required provider-specific usage-evidence verification.
+- Exact-head checks completed SUCCESS: Enterprise Batch Tests and both append-event checks. No runtime/provider/policy/credential/external-call/paid-usage/deployment change was made.
+- Critical design constraint: current `SearchResponse.usage_units` is insufficient for financial settlement; no zero-cost assumption, invented cost, or unverified typed receipt may be accepted. Ambiguous invocation retains reservation and enters reconciliation. Search provider usage, target-site D03 retrieval, model transfer and supplier communication remain separate gates.
+- Next engineering task: implement a Group-owned Research Search invocation runtime that resolves exact registry identity, applies Business-scoped provider usage policy, reserves before invocation, verifies provider-specific receipt evidence before settlement, preserves query-level partial outcomes, and uses only exact approved D05 usage audit actions. Reuse existing governed execution contracts where their semantics fit; do not duplicate a TIA-local registry or confuse GroupToolBroker with an external provider broker.
+- Production provider activation, credentials, live external search, paid usage, model transfer, supplier communication, deployment and cutover remain Owner-gated.
+
 ## 2026-12-26 — PR #2205 merged: Group Research search-provider registry
 
 - PR #2205 merged to `main` by squash as `f8fecc68b8cb8fa44803f069d24b10ae5cd0c245`, from exact PR head `134d7aebf14b1363f6d5c7f9f9d42d4baf4afb1c`.

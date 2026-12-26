@@ -1,0 +1,78 @@
+"""Tests for mapping fetch candidates into D03 CAPTURED evidence records."""
+import unittest
+
+from group_foundation.models import Scope
+from group_operating_systems.research.models import ResearchEvidenceStatus
+from tia.discovery.source_fetch_validation import EvidenceCaptureCandidate
+from tia.discovery.d03_evidence_capture import (
+    D03EvidenceCaptureMappingError, build_d03_research_evidence_capture_record,
+)
+
+
+def candidate():
+    return EvidenceCaptureCandidate(
+        plan_id="plan-1", lead_id="lead-1", request_id="request-1",
+        project_id="project-1", project_version=2, source_id="source-1",
+        source_version=3,
+        scope=Scope("group-1", company_id="company-1", business_id="business-1"),
+        grant_id="grant-1", policy_verification_ref="policy-1",
+        source_url="https://registry.example/companies/123",
+        retrieved_at="2026-12-26T12:00:00+00:00",
+        content_type="text/html", content_length=11,
+        content_hash="a" * 64, extraction_method="bounded_http_html_v1",
+        redirect_count=0,
+    )
+
+
+def build(**changes):
+    values = dict(
+        candidate=candidate(), evidence_id="evidence-1",
+        publisher="Official registry", title="Company record",
+        published_at="2026-12-20",
+        document_ref="object://d03/evidence/1", prepared_by="employee-1",
+    )
+    values.update(changes)
+    return build_d03_research_evidence_capture_record(**values)
+
+
+class D03EvidenceCaptureMappingTests(unittest.TestCase):
+    def test_maps_exact_candidate_to_captured_d03_record(self):
+        record = build()
+        self.assertEqual(record.evidence_id, "evidence-1")
+        self.assertEqual(record.project_id, "project-1")
+        self.assertEqual(record.source_id, "source-1")
+        self.assertEqual(record.source_version, "3")
+        self.assertEqual(record.scope, candidate().scope)
+        self.assertEqual(record.content_hash, "a" * 64)
+        self.assertEqual(record.status, ResearchEvidenceStatus.CAPTURED)
+        self.assertIsNone(record.verified_by)
+
+    def test_requires_storage_reference_but_does_not_claim_storage_verified(self):
+        record = build()
+        self.assertEqual(record.document_ref, "object://d03/evidence/1")
+        # Storage existence/integrity remains a D03 capture-service responsibility.
+
+    def test_missing_identity_metadata_is_rejected(self):
+        for field in ("evidence_id", "publisher", "title", "document_ref", "prepared_by"):
+            with self.subTest(field=field), self.assertRaises(D03EvidenceCaptureMappingError):
+                build(**{field: " "})
+
+    def test_published_at_must_be_date_or_timezone_aware_timestamp(self):
+        with self.assertRaisesRegex(D03EvidenceCaptureMappingError, "published_at"):
+            build(published_at="2026-12-20T12:00:00")
+
+    def test_invalid_hash_and_missing_policy_provenance_are_rejected(self):
+        from dataclasses import replace
+        with self.assertRaisesRegex(D03EvidenceCaptureMappingError, "hexadecimal"):
+            build(candidate=replace(candidate(), content_hash="z" * 64))
+        with self.assertRaisesRegex(D03EvidenceCaptureMappingError, "policy and grant"):
+            build(candidate=replace(candidate(), policy_verification_ref=""))
+
+    def test_verified_or_persisted_candidate_cannot_be_remapped(self):
+        from dataclasses import replace
+        with self.assertRaisesRegex(D03EvidenceCaptureMappingError, "unpersisted"):
+            build(candidate=replace(candidate(), evidence_verified=True))
+
+
+if __name__ == "__main__":
+    unittest.main()

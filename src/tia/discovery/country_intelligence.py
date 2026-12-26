@@ -23,7 +23,7 @@ DISCOVERY_PLAN_VERSION = "tia-country-intelligence-discovery-v1"
 
 
 @runtime_checkable
-class ResearchSourceCatalogueProfilePortPort(Protocol):
+class ResearchSourceCatalogueProfilePort(Protocol):
     """D03-owned reviewed catalogue metadata consumed through a typed port."""
 
     source_id: str

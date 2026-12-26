@@ -1,7 +1,7 @@
-"""PostgreSQL relay for the transactional TIA model-usage audit outbox.
+"""Legacy PostgreSQL list/append model-usage audit relay retained for tests only.
 
-Foundation append/confirmation is deliberately outside the source transaction.
-The source ACK is written only after an immutable Foundation event is confirmed.
+Runtime composition uses postgres_model_usage_typed_audit.py. This adapter is
+not a production path because filtered legacy reads do not prove exact completeness.
 """
 from __future__ import annotations
 

@@ -130,7 +130,7 @@ class TIAEvidenceCaptureD03IntegrationTests(unittest.TestCase):
             terms_ref=source.terms_ref, license_ref=source.license_ref,
             access_policy_ref=source.access_policy_ref,
             robots_policy_ref=source.robots_policy_ref,
-            approval_ref="APR-GRANT-GRANT-TIA-CAPTURE",
+            approval_ref="APR-OWNER-GRANT-TIA-CAPTURE",
             approved_by="EMP-REVIEWER",
             approved_at="2026-11-28T09:30:00Z",
             effective_at="2026-11-28T09:30:00Z",

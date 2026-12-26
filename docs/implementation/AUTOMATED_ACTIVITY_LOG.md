@@ -11906,3 +11906,11 @@
 - `ec56ba4ae0d4` ci: run D03 reviewed finding read contracts explicitly
 
 <!-- activity-event:push:ec56ba4ae0d40505a95b19709ecf91b8d66166fa -->
+
+## 2026-12-26T20:38:40.507Z — Push to refs/heads/tia-structured-country-market-claim-contract: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `71198bbad203` fix: require verification metadata on verified evidence references
+
+<!-- activity-event:push:71198bbad20337c668fa715cadb8ffdd833b9037 -->

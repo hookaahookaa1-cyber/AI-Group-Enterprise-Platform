@@ -8527,3 +8527,11 @@
 - Merge commit: 0a96440f6c5fc65f7600be3e8ab5cd09c1b3350b
 
 <!-- activity-event:pull_request:synchronize:6067610324:93cd20e6d28bb9e7e631b09f59026fad15353fbd -->
+
+## 2026-12-26T18:04:14.338Z — Push to refs/heads/feat/tia-d03-evidence-capture-record-adapter-v2-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `73f9d4bcdae0` Remove malformed unused service imports from D03 capture adapter
+
+<!-- activity-event:push:73f9d4bcdae0a59270d304dab94b33de915e9d10 -->

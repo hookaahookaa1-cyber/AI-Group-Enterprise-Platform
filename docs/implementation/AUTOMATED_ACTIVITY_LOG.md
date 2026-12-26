@@ -10541,3 +10541,14 @@
 - `86e0668e78de` docs: map governed TIA research search invocation (#2206)
 
 <!-- activity-event:push:86e0668e78de32a9ac9a63e0a2bb50a90232be7a -->
+
+## 2026-12-26T20:07:07.721Z — PR #2206 closed: Document governed TIA Research search invocation boundary
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 718665c638257cc0341248e2d7017d3d961e5b84
+- Base: main
+- Merged: true
+- Merge commit: 86e0668e78de32a9ac9a63e0a2bb50a90232be7a
+
+<!-- activity-event:pull_request:closed:6069131435:718665c638257cc0341248e2d7017d3d961e5b84 -->

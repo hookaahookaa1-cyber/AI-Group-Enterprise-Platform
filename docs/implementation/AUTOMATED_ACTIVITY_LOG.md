@@ -12383,3 +12383,11 @@
 - `d86d8e4d90cb` feat: export strict country claim evidence selector
 
 <!-- activity-event:push:d86d8e4d90cbfc8ea18b35f80972f23ccbecc169 -->
+
+## 2026-12-26T20:47:44.112Z — Push to refs/heads/tia/structured-country-market-claim-projection: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `53c375411029` test: provide source type in D03 adapter fixture
+
+<!-- activity-event:push:53c37541102963885fb02b95f0e6d8f381f4752f -->

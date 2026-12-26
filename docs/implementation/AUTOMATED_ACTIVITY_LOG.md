@@ -7074,3 +7074,11 @@
 - `e862746d01fb` docs(tia): record D03 country evidence projection boundary
 
 <!-- activity-event:push:e862746d01fb3e0125d463e5830b02b4c9287b3c -->
+
+## 2026-12-26T17:33:27.171Z — Push to refs/heads/feat/tia-country-evidence-projection-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ac4c91084311` fix(tia): bind evidence to exact D03 source version
+
+<!-- activity-event:push:ac4c91084311597104d6278d0296c342a0d0ef73 -->

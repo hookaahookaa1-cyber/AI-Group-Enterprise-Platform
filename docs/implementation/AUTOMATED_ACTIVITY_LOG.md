@@ -14730,3 +14730,14 @@
 - `6e66d71dc1f5` fix(group): require resolved fields for canonical search queries
 
 <!-- activity-event:push:6e66d71dc1f51ffbfaf77e00bbac452bbc6292fb -->
+
+## 2026-12-26T22:34:20.565Z — PR #2232 synchronize: feat(group): govern exploratory search requests with provenance
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 6e66d71dc1f51ffbfaf77e00bbac452bbc6292fb
+- Base: main
+- Merged: false
+- Merge commit: fc2d188303c8c12d5ac8fb8500ceb7a945db827b
+
+<!-- activity-event:pull_request:synchronize:6070873689:6e66d71dc1f51ffbfaf77e00bbac452bbc6292fb -->

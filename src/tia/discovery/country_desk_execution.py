@@ -48,7 +48,11 @@ def execute_country_desk_search(
     """
     if not isinstance(handoff, CountryIntelligenceQueryHandoff):
         raise TypeError("handoff must be a CountryIntelligenceQueryHandoff")
-    if not isinstance(provider, SearchProviderAdapter):
+    if (
+        not callable(getattr(provider, "search", None))
+        or not isinstance(getattr(provider, "provider_id", None), str)
+        or not isinstance(getattr(provider, "provider_version", None), str)
+    ):
         raise TypeError("provider must implement the Group SearchProviderAdapter contract")
 
     request = build_group_search_request(

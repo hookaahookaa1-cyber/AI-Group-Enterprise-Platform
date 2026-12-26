@@ -76,6 +76,11 @@ class PostgreSQLModelUsageAuditOutboxRelay:
             raise ValueError("FoundationAuditAppendPort typed append is required")
         if not callable(getattr(foundation_append_port, "read_exact", None)):
             raise ValueError("FoundationAuditAppendPort exact primary read-back is required")
+        foundation_connection = getattr(foundation_append_port, "connection", None)
+        if foundation_connection is None:
+            raise ValueError("Foundation audit port must expose its authoritative PostgreSQL connection")
+        if foundation_connection is connection:
+            raise ValueError("Foundation audit port must use a separate authoritative connection")
         if actor_resolver is None or not callable(
             getattr(actor_resolver, "resolve_actor_id", None)
         ):

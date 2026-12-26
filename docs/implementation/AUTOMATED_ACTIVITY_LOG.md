@@ -11882,3 +11882,11 @@
 - `5ece7a49fe3b` fix: tolerate absent verification metadata on captured evidence
 
 <!-- activity-event:push:5ece7a49fe3b224d222db36aea273d14a5613e1d -->
+
+## 2026-12-26T20:38:22.917Z — Push to refs/heads/tia-structured-country-market-claim-contract: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `c3a4f9d62713` feat: add D03 source and verified evidence reference fields
+
+<!-- activity-event:push:c3a4f9d6271352318aa20180752a0d825259b6f9 -->

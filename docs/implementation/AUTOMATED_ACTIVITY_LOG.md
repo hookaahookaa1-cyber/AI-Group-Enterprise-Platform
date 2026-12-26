@@ -10382,3 +10382,11 @@
 - `f3f8d889ead9` feat(research): export Group search provider registry
 
 <!-- activity-event:push:f3f8d889ead9c6fa85d8785a1c61bf38c43c28f9 -->
+
+## 2026-12-26T19:59:12.974Z — Push to refs/heads/group/research-search-provider-registry: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `2ec0e317cee4` feat(research): add Group-owned search provider registry
+
+<!-- activity-event:push:2ec0e317cee442b7c4ef6121cc672973e358a305 -->

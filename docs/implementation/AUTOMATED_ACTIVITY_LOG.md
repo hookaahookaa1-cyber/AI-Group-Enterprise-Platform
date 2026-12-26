@@ -9471,3 +9471,14 @@
 - `da303a7a40a3` Merge pull request #2194 from hookaahookaa1-cyber/feat/tia-source-fetch-integrity-validation-2026-12-26
 
 <!-- activity-event:push:da303a7a40a3f2e9fae274837233e215fa568ed6 -->
+
+## 2026-12-26T18:45:31.821Z — PR #2198 opened: feat(tia): integrate country-desk discovery and D03 evidence chain
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 41138f1414faef5b32894c7e67e43f96e9cd2ffe
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6068163979:41138f1414faef5b32894c7e67e43f96e9cd2ffe -->

@@ -11978,3 +11978,11 @@
 - `99a6a752d31e` feat: export D03 source reference DTO
 
 <!-- activity-event:push:99a6a752d31e856eaba48cc43f861553e92e18a6 -->
+
+## 2026-12-26T20:39:40.445Z — Push to refs/heads/tia/research-reviewed-findings-read-contract: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `e3014c8ee88e` fix: include finding identity in research read snapshots
+
+<!-- activity-event:push:e3014c8ee88e2a5766008bafb96c7099024f770e -->

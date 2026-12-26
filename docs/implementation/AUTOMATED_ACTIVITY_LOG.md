@@ -9102,3 +9102,14 @@
 - `864b7c8758f2` test(tia): align grant approval reference with D03 owner gate
 
 <!-- activity-event:push:864b7c8758f2c1e9c8bf99d10e75e98141538fe3 -->
+
+## 2026-12-26T18:32:03.559Z — PR #2196 synchronize: TIA: map validated source fetches into canonical D03 evidence records
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 864b7c8758f2c1e9c8bf99d10e75e98141538fe3
+- Base: feat/tia-source-fetch-integrity-validation-2026-12-26
+- Merged: false
+- Merge commit: 9e384e0948d04c4b6bb2b1b08c58d602596bad11
+
+<!-- activity-event:pull_request:synchronize:6067610324:864b7c8758f2c1e9c8bf99d10e75e98141538fe3 -->

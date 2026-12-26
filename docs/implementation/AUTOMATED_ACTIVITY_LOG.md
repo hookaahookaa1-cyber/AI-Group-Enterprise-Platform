@@ -12915,3 +12915,11 @@
 - `9ee52af26599` fix: isolate malformed D03 read responses as partial input issues
 
 <!-- activity-event:push:9ee52af265991a680cb357a5529d63b16d744194 -->
+
+## 2026-12-26T20:56:33.607Z — Push to refs/heads/tia/structured-country-market-claim-projection: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `dc8c8ddabc86` docs: define structured TIA country claims over D03 findings
+
+<!-- activity-event:push:dc8c8ddabc86ea62513ee5adc0c15dc54ce24f78 -->

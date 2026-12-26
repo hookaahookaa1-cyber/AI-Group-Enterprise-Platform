@@ -7,6 +7,7 @@ on:
       - "tests/test_tia_adaptive_country_map.py"
       - "tests/test_tia_country_evidence_projection.py"
       - "tests/test_tia_country_map_query_projection.py"
+      - "tests/test_tia_research_desk_orchestrator.py"
       - "tests/test_tia_country_intelligence_discovery.py"
       - "tests/test_tia_country_desk_query_planner.py"
       - "tests/test_d03_research_source_catalogue.py"
@@ -36,5 +37,6 @@ jobs:
             tests/test_tia_adaptive_country_map.py \
             tests/test_tia_country_evidence_projection.py \
             tests/test_tia_country_map_query_projection.py \
+            tests/test_tia_research_desk_orchestrator.py \
             tests/test_tia_country_intelligence_discovery.py \
             tests/test_d03_research_source_catalogue.py

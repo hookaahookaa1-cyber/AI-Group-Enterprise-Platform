@@ -380,7 +380,7 @@ class TIAApplication:
         if not callable(resolve_actor_kind):
             raise TIAAuthorizationError("trusted Foundation actor-kind resolver is required for Intake mapping audit")
         actor_kind = resolve_actor_kind(context)
-        if actor_kind not in {"employee", "virtual_agent_employee"}:
+        if not isinstance(actor_kind, str) or actor_kind not in {"employee", "virtual_agent_employee"}:
             raise TIAAuthorizationError("Foundation actor kind is missing or outside the approved actor taxonomy")
 
         signal = self.intake_signals.get_for_business(signal_id, business_id=scope.business_id)

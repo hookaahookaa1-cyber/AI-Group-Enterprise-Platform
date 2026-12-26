@@ -380,7 +380,7 @@ class BabelTIAResearchDeskReferenceDataProvider(TIAResearchDeskReferenceDataProv
                 detail="No persisted canonical ProductServiceIdentity is available; this plan uses an exact request-specification fingerprint only.",
             ))
         else:
-            product_key = identity.product_service_id
+            product_key = f"{identity.product_service_id}@v{identity.version}"
 
         aliases_by_language: dict[str, list[str]] = {}
         if identity is not None:

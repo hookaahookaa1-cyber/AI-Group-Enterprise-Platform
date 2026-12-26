@@ -6264,3 +6264,11 @@
 - `f6918428f254` docs: register TIA Production 2027 decision
 
 <!-- activity-event:push:f6918428f25412926e423a75a6042fcb97875881 -->
+
+## 2026-12-26T16:01:07.796Z — Push to refs/heads/docs/tia-production-2027-operating-decision: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `8658f28f35a9` docs: record TIA Production 2027 handover
+
+<!-- activity-event:push:8658f28f35a9fc7a9758badca9506ea5c351936a -->

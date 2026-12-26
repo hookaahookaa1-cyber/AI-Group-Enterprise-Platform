@@ -8584,3 +8584,11 @@
 - Merge commit: fcb413399fac8dd455cfbdf34d059723ad01e1ce
 
 <!-- activity-event:pull_request:synchronize:6067610324:73f9d4bcdae0a59270d304dab94b33de915e9d10 -->
+
+## 2026-12-26T18:04:35.539Z — Push to refs/heads/feat/tia-d03-evidence-capture-record-adapter-v2-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `e43984bcbbcf` Remove malformed stale D03 imports
+
+<!-- activity-event:push:e43984bcbbcf417ca77926d56b8d42adc8c4aad6 -->

@@ -11970,3 +11970,11 @@
 - `398d18dcc510` feat: parse versioned D03 country-market claim payloads
 
 <!-- activity-event:push:398d18dcc510558bf4666a3843992664f027bc38 -->
+
+## 2026-12-26T20:39:33.648Z — Push to refs/heads/tia-structured-country-market-claim-contract: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `99a6a752d31e` feat: export D03 source reference DTO
+
+<!-- activity-event:push:99a6a752d31e856eaba48cc43f861553e92e18a6 -->

@@ -8831,3 +8831,11 @@
 - Merge commit: 75585a1360d683acc22664caf5ced4973545d5f9
 
 <!-- activity-event:pull_request:edited:6067610324:ecbf3c5089ad5f8a95dd2108bfef52f66f3e95cb -->
+
+## 2026-12-26T18:08:00.994Z — Push to refs/heads/feat/tia-d03-evidence-capture-record-adapter-v2-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a501bdf35b72` Assert exact D03 grant read binding and policy receipt freshness
+
+<!-- activity-event:push:a501bdf35b729e976402c7d05c77e5f87d406cc8 -->

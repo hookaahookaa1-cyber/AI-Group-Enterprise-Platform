@@ -9194,3 +9194,14 @@
 - `85c382ef29c8` build(test): include pytest in test extra
 
 <!-- activity-event:push:85c382ef29c8ef7a596a96f73230e533a8127d1a -->
+
+## 2026-12-26T18:43:06.269Z — PR #2197 synchronize: TIA: prepare trade claims as canonical D03 research findings
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 85c382ef29c8ef7a596a96f73230e533a8127d1a
+- Base: feat/tia-d03-evidence-capture-record-adapter-v2-2026-12-26
+- Merged: false
+- Merge commit: af24c065ad8a13f11434fa38844180da6d246ec3
+
+<!-- activity-event:pull_request:synchronize:6067732057:85c382ef29c8ef7a596a96f73230e533a8127d1a -->

@@ -9018,3 +9018,14 @@
 - `555696fb3db7` test(tia): reject self-review and unqualified D03 reviewer
 
 <!-- activity-event:push:555696fb3db749ad82fadefdfbfc803c3bd0e66c -->
+
+## 2026-12-26T18:27:20.310Z — PR #2197 synchronize: TIA: prepare trade claims as canonical D03 research findings
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 555696fb3db749ad82fadefdfbfc803c3bd0e66c
+- Base: feat/tia-d03-evidence-capture-record-adapter-v2-2026-12-26
+- Merged: false
+- Merge commit: de2464d76bbb73515b7f93f0b04d3d8852115e5b
+
+<!-- activity-event:pull_request:synchronize:6067732057:555696fb3db749ad82fadefdfbfc803c3bd0e66c -->

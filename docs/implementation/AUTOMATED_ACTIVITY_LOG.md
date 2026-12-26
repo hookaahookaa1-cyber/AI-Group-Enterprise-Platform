@@ -8741,3 +8741,14 @@
 - `f59b53e1b0e9` Read authoritative retrieval grant through D03 before evidence capture
 
 <!-- activity-event:push:f59b53e1b0e9643d8fe50c5f41624cb4e7e0f2b1 -->
+
+## 2026-12-26T18:06:35.634Z — PR #2196 synchronize: TIA: map validated source fetches into canonical D03 evidence records
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: f59b53e1b0e9643d8fe50c5f41624cb4e7e0f2b1
+- Base: feat/tia-source-fetch-integrity-validation-2026-12-26
+- Merged: false
+- Merge commit: fad74c1bcfd387781f832ab441b83931b4abf641
+
+<!-- activity-event:pull_request:synchronize:6067610324:f59b53e1b0e9643d8fe50c5f41624cb4e7e0f2b1 -->

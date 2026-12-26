@@ -143,3 +143,12 @@ PR #2217 merged as `0e39da977bdb7df3343b41b2fe5a92ad51b39968`. Reviewed D03 `cou
 D03 exact-source reads now expose REVIEWED or APPROVED source identity/lifecycle data without granting retrieval. TIA's D03 adapter maps it to immutable `ResearchSourceReference`; evidence DTOs carry verification timestamps. Country-market projection and evidence bundles consume TIA DTOs rather than canonical D03 models. SOURCE_VERIFIED and SUPPLIER_CONFIRMED source-tier/type rules remain distinct and exact evidence/finding/version/scope/project linkage is enforced.
 
 Exact-head D03/domain batch passed 269 tests; Country Desk 8; TIA application 6; country evidence/planning 35; plus adaptive-country, discovery provider, trade evidence chain, evidence capture, PostgreSQL, Enterprise Batch, Census and append-event checks. Next is the concrete trusted `TIAResearchDeskInputsProvider`, backed only by exact TIA request/project links, authorized D03 reads and governed country/language/product reference data.
+
+
+## 13. D03-backed Research Desk input provider — PR #2218
+
+PR #2218 merged as `610c2fc0547f7100b62b0aa3b252405808c81d97`. The concrete `D03BackedTIAResearchDeskInputsProvider` resolves exact TIA request/project links and reads exact active D03 project versions, reviewed findings, project evidence and reviewed/approved source references only through the authorized D03 read port. It validates request/project identity and versions, scope, evidence/source/finding linkage, product key, expiry, evidence/finding status and source type/trust tier before a country claim can enter the adaptive map.
+
+Partial successes are retained across projects and pages; stale links, denied/incomplete reads, missing evidence/source and rejected claim projections become reason-coded plan `input_issues`. D03 pagination snapshot consistency is preserved. The TIA application passes trusted context/correlation to the D03 reader and supplies server-owned UTC time. No direct D03 repository access is introduced.
+
+A separate `TIAResearchDeskReferenceDataProvider` port remains unimplemented: it must supply product identity, canonical country resolution, country languages, approved localized lexicons and commodity taxonomy. Catalogue profiles/source population is also still separate. Exact-head checks passed: D03 269, Country Desk 8, TIA application 6, Research Desk application 3, country evidence/planning 42, adaptive-country 73, plus discovery provider, PostgreSQL, Enterprise Batch, Operational Acceptance, Trade Discovery Evidence Chain, Census and append-event checks.

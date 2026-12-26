@@ -1,5 +1,7 @@
-"""Versioned, explicitly approved local reference snapshots for the TIA Research Desk.
+"""Versioned local reference snapshots for the TIA Research Desk.
 
+The approved status and approval reference are deployment-supplied attestations;
+this module does not cryptographically verify the authority behind them.
 The provider performs exact alias resolution only. It does not invent country
 codes, translate product names, infer ambiguous target-country roles, or access
 the network. A deployment must inject a current approved snapshot.
@@ -125,11 +127,12 @@ class TIAResearchReferenceSnapshot:
     products: tuple[TIAProductResearchReference, ...]
     source_refs: tuple[str, ...]
     approved_by: str
+    approval_ref: str
     approved_at: str
     review_due_at: str
 
     def __post_init__(self) -> None:
-        for name in ("snapshot_id", "status", "approved_by"):
+        for name in ("snapshot_id", "status", "approved_by", "approval_ref"):
             _text(getattr(self, name), name)
         if isinstance(self.version, bool) or not isinstance(self.version, int) or self.version < 1:
             raise ValueError("snapshot version must be a positive integer")
@@ -222,7 +225,8 @@ class SnapshotTIAResearchDeskReferenceDataProvider(TIAResearchDeskReferenceDataP
             if country is None:
                 issues.append(TIAResearchDeskInputIssue(
                     code="TIA_COUNTRY_REFERENCE_UNRESOLVED",
-                    detail=f"{field_name} value could not be resolved by exact approved country code/name matching.",
+                    detail=(f"{field_name} value {value!r} could not be resolved by exact approved "
+                            "country code/name matching; no country identity was inferred."),
                 ))
                 return
             constraints.append(ExplicitCountryConstraint(
@@ -242,27 +246,30 @@ class SnapshotTIAResearchDeskReferenceDataProvider(TIAResearchDeskReferenceDataP
             add_country(request.destination_country, "destination", "destination_country")
         for value in request.transit_countries:
             add_country(value, "transit", "transit_countries")
-        for value in request.target_countries:
+        if request.target_countries:
             issues.append(TIAResearchDeskInputIssue(
                 code="TIA_TARGET_COUNTRY_ROLE_AMBIGUOUS",
                 detail=(
-                    "TradeRequest.target_countries has no single declared trade role; "
-                    "the value remains visible as unresolved input and is not assigned a country role."
+                    f"TradeRequest.target_countries values {request.target_countries!r} have no single "
+                    "declared trade role; they remain visible as unresolved input and are not assigned roles."
                 ),
             ))
 
         selected_languages = {item.language for item in product.localized_terms}
-        for constraint in constraints:
-            country = self._countries[_normalized_alias(constraint.country_code)]
-            missing = set(country.official_languages) - selected_languages
-            for language in sorted(missing):
-                issues.append(TIAResearchDeskInputIssue(
-                    code="TIA_COUNTRY_LANGUAGE_TERMS_MISSING",
-                    detail=(
-                        f"No approved product/source-category term pack exists for language {language} "
-                        f"required by country {country.country_code}; other available languages remain usable."
-                    ),
-                ))
+        missing_language_cells = {
+            (constraint.country_code, language)
+            for constraint in constraints
+            for language in set(self._countries[_normalized_alias(constraint.country_code)].official_languages)
+            - selected_languages
+        }
+        for country_code, language in sorted(missing_language_cells):
+            issues.append(TIAResearchDeskInputIssue(
+                code="TIA_COUNTRY_LANGUAGE_TERMS_MISSING",
+                detail=(
+                    f"No approved product/source-category term pack exists for language {language} "
+                    f"required by country {country_code}; other available languages remain usable."
+                ),
+            ))
 
         source_categories = tuple(sorted({
             category

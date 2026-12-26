@@ -37,7 +37,7 @@ Use the existing FoundationAuditEnvelopeV1 and FoundationAuditAppendPort against
 - source_event_id = exact outbox_id;
 - producer_event_name = one of the four exact D05-approved tia.model_usage.* actions;
 - actor_ref = the frozen Foundation employee identity;
-- actor_kind = virtual_agent_employee;
+- actor_kind = worker_employee when worker_id is present and exact worker/task_attempt binding is verified; otherwise virtual_agent_employee for the role-only Foundation principal;
 - scope_ref = canonical compact JSON containing the exact group_id, company_id and business_id;
 - resource_type = tia_model_usage;
 - resource_id = exact reservation_id;

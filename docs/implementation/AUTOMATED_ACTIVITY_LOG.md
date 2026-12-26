@@ -6912,3 +6912,11 @@
 - Merge commit: 9a592e6e8f3291bc8fc13a1233932db5ad2a0e70
 
 <!-- activity-event:pull_request:synchronize:6066154213:d2dcae7b6bd814a2908606967a0f21b77d3002e8 -->
+
+## 2026-12-26T17:29:07.496Z — Push to refs/heads/feat/tia-adaptive-country-research-map-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f3097041dff4` feat(tia): support distinct adaptive country research roles
+
+<!-- activity-event:push:f3097041dff46ff40632ebe311b78ce839958ab0 -->

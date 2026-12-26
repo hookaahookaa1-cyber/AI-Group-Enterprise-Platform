@@ -8535,3 +8535,11 @@
 - `73f9d4bcdae0` Remove malformed unused service imports from D03 capture adapter
 
 <!-- activity-event:push:73f9d4bcdae0a59270d304dab94b33de915e9d10 -->
+
+## 2026-12-26T18:04:17.220Z — Push to refs/heads/feat/tia-d03-evidence-capture-record-adapter-v2-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ee5aa66273fd` Delegate trusted-context verification to canonical D03 application service
+
+<!-- activity-event:push:ee5aa66273fd3190416259a29b5f8f56fa46f093 -->

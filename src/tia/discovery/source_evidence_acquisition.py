@@ -9,6 +9,8 @@ from dataclasses import dataclass
 from enum import StrEnum
 from urllib.parse import urlsplit
 
+from group_foundation.models import Scope
+
 from group_operating_systems.research.models import (
     ResearchProject, ResearchSource, ResearchStatus,
 )
@@ -38,7 +40,7 @@ class SourceEvidenceAcquisitionPlan:
     source_version: int
     grant_id: str
     policy_verification_ref: str
-    scope: object
+    scope: Scope
     target_url: str
     purpose: str
     max_response_bytes: int
@@ -69,6 +71,29 @@ def _valid_https_url(value: str) -> bool:
     except ValueError:
         return False
 
+
+def _grant_is_within_source_locator(source: ResearchSource, grant: SourceRetrievalAuthorizationGrant) -> bool:
+    """Repeat D03's source-locator containment check at the TIA boundary."""
+    try:
+        locator = urlsplit(source.source_locator)
+        origin = urlsplit(grant.origin)
+        locator_host = locator.hostname.encode("idna").decode("ascii").lower()
+        grant_host = origin.hostname.encode("idna").decode("ascii").lower()
+        locator_origin = (locator.scheme, locator_host, locator.port or 443)
+        grant_origin = (origin.scheme, grant_host, origin.port or 443)
+    except (AttributeError, UnicodeError, ValueError):
+        return False
+    if (
+        locator.scheme != "https" or locator.username is not None
+        or locator.password is not None or locator.query or locator.fragment
+        or locator_origin != grant_origin
+    ):
+        return False
+    source_prefix = locator.path.rstrip("/") or "/"
+    grant_prefix = grant.path_prefix.rstrip("/") or "/"
+    return source_prefix == "/" or (
+        grant_prefix == source_prefix or grant_prefix.startswith(source_prefix + "/")
+    )
 
 def build_source_evidence_acquisition_plan(
     *,
@@ -115,6 +140,8 @@ def build_source_evidence_acquisition_plan(
         raise SourceEvidenceAcquisitionError("Source, project and grant must share the exact Foundation scope")
     if grant.source_id != source.source_id or grant.source_version != source.version:
         raise SourceEvidenceAcquisitionError("Grant must bind the exact approved source ID and version")
+    if not _grant_is_within_source_locator(source, grant):
+        raise SourceEvidenceAcquisitionError("Grant origin and path must remain within the approved D03 source locator")
     if (
         grant.permitted_use != source.permitted_use
         or grant.terms_ref != source.terms_ref

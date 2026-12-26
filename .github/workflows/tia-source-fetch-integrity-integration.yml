@@ -1,0 +1,41 @@
+name: TIA Source Fetch Integrity Integration Tests
+
+on:
+  pull_request:
+    paths:
+      - "src/tia/discovery/source_evidence_acquisition.py"
+      - "src/tia/discovery/source_fetch_validation.py"
+      - "tests/test_tia_source_evidence_acquisition_plan.py"
+      - "tests/test_tia_source_fetch_integrity_validation.py"
+      - "tests/test_d03_retrieval_grant_lifecycle.py"
+      - ".github/workflows/tia-source-fetch-integrity-integration.yml"
+  push:
+    branches:
+      - "feat/tia-source-fetch-integrity-validation-2026-12-26"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  source-fetch-integrity:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install project and test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[test]"
+      - name: Run TIA acquisition, fetch integrity and D03 grant lifecycle tests
+        env:
+          PYTHONPATH: src:tests
+        run: |
+          python -m unittest -v \
+            tests.test_tia_source_evidence_acquisition_plan \
+            tests.test_tia_source_fetch_integrity_validation \
+            tests.test_d03_retrieval_grant_lifecycle

@@ -9170,3 +9170,11 @@
 - Merge commit: 043fa958f6952c5c25a6dc52ef724ec17ff934cf
 
 <!-- activity-event:pull_request:synchronize:6067732057:90a88f71896b4346f0c6e5033d0ea5bb83690097 -->
+
+## 2026-12-26T18:43:00.319Z — Push to refs/heads/feat/tia-d03-evidence-backed-claim-adapter-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `3a42495900a5` test(tia): align search adapter fixture with canonical country role
+
+<!-- activity-event:push:3a42495900a5fcb7c62ca138e05ba6c68774fa64 -->

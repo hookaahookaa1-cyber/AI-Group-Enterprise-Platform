@@ -9586,3 +9586,11 @@
 - `356b06806455` Merge pull request #2186 from hookaahookaa1-cyber/feat/d03-research-source-catalogue-projection-2026-12-26
 
 <!-- activity-event:push:356b06806455b0e8596cc3229f42b4bb74b1f9ad -->
+
+## 2026-12-26T18:48:24.955Z — Push to refs/heads/feat/tia-adaptive-country-intelligence-mainline-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `1fb58818ea15` feat(tia): extend country role taxonomy for adaptive research
+
+<!-- activity-event:push:1fb58818ea15d6c1560f6b4e473fb758736d2616 -->

@@ -136,3 +136,23 @@ __all__ += [
     "TIAResearchDeskReferenceDataProvider",
     "D03BackedTIAResearchDeskInputsProvider",
 ]
+from .research_desk_reference_data import (
+    BabelCountryReferenceRegistry,
+    BabelTIAResearchDeskReferenceDataProvider,
+    CountryReference,
+    CuratedTradeVocabularyRegistry,
+    LocalizedTradeVocabulary,
+    ProductReferenceBundle,
+    RequestScopedProductReferenceProvider,
+    TIAProductReferenceProvider,
+)
+__all__ += [
+    "BabelCountryReferenceRegistry",
+    "BabelTIAResearchDeskReferenceDataProvider",
+    "CountryReference",
+    "CuratedTradeVocabularyRegistry",
+    "LocalizedTradeVocabulary",
+    "ProductReferenceBundle",
+    "RequestScopedProductReferenceProvider",
+    "TIAProductReferenceProvider",
+]

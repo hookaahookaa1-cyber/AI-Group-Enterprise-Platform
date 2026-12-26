@@ -14267,3 +14267,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:52014154780:1:success -->
+
+## 2026-12-26T21:55:16.530Z — PR #2228 closed: feat(tia): bridge raw TradeRequest into exploratory research
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: b116ba4205b122ef0e41b9d73c747db6a25fa8f4
+- Base: main
+- Merged: true
+- Merge commit: c0f8caf133648245e3ae4a0b264e491cf9a60666
+
+<!-- activity-event:pull_request:closed:6070392477:b116ba4205b122ef0e41b9d73c747db6a25fa8f4 -->

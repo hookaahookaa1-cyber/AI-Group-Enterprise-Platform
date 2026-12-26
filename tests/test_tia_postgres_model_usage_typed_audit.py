@@ -49,6 +49,7 @@ class AppendThenRaisePort:
 
     def __init__(self, delegate):
         self.delegate = delegate
+        self.connection = delegate.connection
         self.raise_once = True
 
     def append(self, envelope, *, transaction_ref=None):
@@ -65,6 +66,7 @@ class AppendThenRaisePort:
 class UnknownReadPort:
     def __init__(self, delegate):
         self.delegate = delegate
+        self.connection = delegate.connection
         self.append_calls = 0
 
     def append(self, envelope, *, transaction_ref=None):

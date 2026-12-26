@@ -5612,3 +5612,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:51878124562:1:failure -->
+
+## 2026-12-26T01:34:38.991Z — Push to refs/heads/feat/tia-intake-mapping-immutable-authorized-writer-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `9886f21b362b` fix(tia): make TIA D03 policy receipt preserve full evidence-reference tuples
+
+<!-- activity-event:push:9886f21b362ba65addfe5effbd546a7fb98f34e6 -->

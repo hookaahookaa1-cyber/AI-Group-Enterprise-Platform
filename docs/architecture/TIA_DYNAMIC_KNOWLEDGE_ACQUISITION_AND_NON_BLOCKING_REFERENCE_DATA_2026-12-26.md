@@ -200,3 +200,9 @@ This decision does not:
 ## 11. Current disposition
 
 The current implementation remains safe but incomplete as an adaptive discovery desk. The next code increment should start with **Increment A + B**, using the existing raw TradeRequest fields and strict snapshot path as optional enrichment. Gemini live activation is not a prerequisite for this work and must not be assumed.
+
+## 12. Implementation status — PR #2226
+
+PR #2226 merged as `dccc10eca17166006d7ad26eac3d746fb4f0289c`. The new pure exploratory planner supports raw country text, optional non-authoritative country/role hints, optional language packs, generic source-category fallback, provenance states, producer/confidence/source references, reason codes, deterministic IDs/digests and bounded query budgets. The strict canonical planner is unchanged.
+
+The planner is not yet composed into the authenticated Research Desk or Group-governed search runtime. The next work is to preserve unresolved TradeRequest product/country text when exact snapshot enrichment is absent, then bridge exploratory plans to Group Search without treating hints as canonical identity or evidence. Exact-head discovery/provider, adaptive-country, PostgreSQL, trade-discovery, enterprise, census, ledger and append-event checks passed. No live provider/model/source/production action occurred.

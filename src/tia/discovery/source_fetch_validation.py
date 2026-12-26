@@ -144,7 +144,7 @@ def validate_source_fetch_observation(
         ):
             raise SourceFetchValidationError("declared content length does not match received bytes")
     if not isinstance(observation.content_type, str) or not re.fullmatch(
-        r"(?:text/html|application/xhtml\\+xml)(?:\\s*;\\s*charset=[A-Za-z0-9._-]+)?"
+        r"(?:text/html|application/xhtml\+xml)(?:\s*;\s*charset=[A-Za-z0-9._-]+)?",
         observation.content_type.strip().lower(),
     ):
         raise SourceFetchValidationError("content type is not in the bounded evidence capture allowlist")

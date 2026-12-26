@@ -139,13 +139,17 @@ class D03SourcePolicyVerificationReceipt:
             raise ValueError("source_version must be a positive integer")
         if not isinstance(self.scope, Scope):
             raise ValueError("exact Foundation scope is required")
-        for name in ("terms_evidence_ref", "license_evidence_ref", "access_evidence_ref", "robots_evidence_ref"):
-            value = getattr(self, name)
-            if value is not None and (not isinstance(value, str) or not value.strip()):
-                raise ValueError(f"{name} must be a non-empty reference when supplied")
-            status_name = name.replace("_evidence_ref", "_verification")
-            if getattr(self, status_name) == "verified" and value is None:
-                raise ValueError(f"{name} is required for a verified policy result")
+        for name in (
+            "terms_evidence_refs", "license_evidence_refs",
+            "access_evidence_refs", "robots_evidence_refs",
+        ):
+            refs = getattr(self, name)
+            if (
+                not isinstance(refs, tuple) or not refs
+                or any(not isinstance(item, str) or not item.strip() for item in refs)
+                or len(set(refs)) != len(refs)
+            ):
+                raise ValueError(f"{name} must be a non-empty unique tuple of evidence references")
         verified = self._parse_time(self.verified_at)
         expires = self._parse_time(self.expires_at)
         if expires <= verified:
@@ -177,8 +181,8 @@ class D03SourcePolicyVerificationReceipt:
         )):
             return False
         if not all((
-            self.terms_evidence_ref, self.license_evidence_ref,
-            self.access_evidence_ref, self.robots_evidence_ref,
+            self.terms_evidence_refs, self.license_evidence_refs,
+            self.access_evidence_refs, self.robots_evidence_refs,
         )):
             return False
         if not isinstance(now, datetime) or now.tzinfo is None or now.utcoffset() is None:

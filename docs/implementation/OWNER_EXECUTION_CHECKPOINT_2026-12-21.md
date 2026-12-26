@@ -2646,3 +2646,20 @@ Consumer-side D03 receipt-binding and synthetic transfer-authorization conforman
 
 - Permission search found only `tia.intake.task.enqueue` for the TIA Intake path. Its contract covers enqueueing a task with immutable D03 provenance and explicitly excludes model processing, evidence transfer, provider invocation and task execution; it does not expressly define payload-mapping creation.
 - No dedicated payload-mapping write permission was found. Do not infer that enqueue permission covers the prior mapping write. If no existing approved permission/action explicitly applies, pause for Owner/D05/Foundation decision before defining or activating a new permission. No grant is authorized.
+
+
+## 2026-12-26 — PR #2176 merged: Intake mapping D02/D01 audit-delivery decision packet
+
+- PR #2176 merged to `main`: `090d9f4043acee9501ac61e59e4409d0151cfd7c`.
+- Added `docs/implementation/TIA_INTAKE_MAPPING_D02_D01_AUDIT_DELIVERY_DECISION_PACKET_2026-12-26.md`, a documentation-only request for Intake-specific D02 producer identity/projection/append/read-back/transaction decisions and D01 UNKNOWN/quarantine/reconciliation/caller-visible status decisions.
+- Candidate boundary: immutable mapping-set revision + immutable source-audit intent in one caller-owned TIA transaction, then post-commit delivery through existing Foundation typed append and exact primary read-back. No cross-store atomicity is claimed; no direct same-UoW append is assumed because the current transaction-reference formats differ.
+- ToolBroker's fixed `tia.tool.invoke` adapter is explicitly not reused; no parallel Foundation audit store is proposed.
+- Exact-head checks: Final Enterprise Batch Acceptance run `51868849212` SUCCESS; Project Activity Ledger run `51868849220` SUCCESS; append-event run `51868839416` SUCCESS. Documentation-only validation; no code test suite or production gate acceptance is implied.
+- No application code, schema, migration, permission catalogue change, grant, outbox, relay, producer, persistent write, provider invocation, external transfer, deployment or production activation.
+- Issue #2170 remains OPEN/BLOCKED. D05 permission/event disposition, Intake-specific D02, D01, D04 and Foundation/Architecture-Security decisions remain explicit prerequisites. D03 production source-policy verifier and model-processing transfer authorizer remain separate prerequisites. PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`; W0 ACTIVE/NOT CLOSED; W1/#521 OPEN/BLOCKING W2; DB2-L/#1358 and TIA Production/#455 OPEN/GATED.
+
+### Next execution
+
+1. Re-check live D05 decision records and issue #2170 for exact permission, EC-04 lifecycle and producer-event disposition.
+2. Obtain D02/D01/D04 and Foundation/Architecture-Security decisions against the merged packet; preserve PENDING/UNKNOWN semantics and do not imply delivery from source commit.
+3. Keep code/schema/outbox/relay blocked until authority and Owner implementation scope are explicit; then batch the authenticated writer, immutable mapping revisions, source intent/outbox, Foundation relay/read-back and verified task-host consumption with one consolidated acceptance run.

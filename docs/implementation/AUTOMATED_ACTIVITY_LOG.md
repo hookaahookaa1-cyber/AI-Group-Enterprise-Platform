@@ -6050,3 +6050,11 @@
 - Merge commit: cb6eea416cab37ef689f823ed4fc0a4b633992c0
 
 <!-- activity-event:pull_request:synchronize:6056549316:5336312e48886485f9692796f877d38dd0423018 -->
+
+## 2026-12-26T01:47:38.461Z — Push to refs/heads/feat/tia-intake-mapping-immutable-authorized-writer-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `5336312e4888` feat(tia): enable RLS on immutable Intake mapping revision and audit tables
+
+<!-- activity-event:push:5336312e48886485f9692796f877d38dd0423018 -->

@@ -6814,3 +6814,14 @@
 - `e52be0926f1f` test(research): assert catalogue reviewer identity
 
 <!-- activity-event:push:e52be0926f1fa0e1fd1df8115b643bf9de29a2f6 -->
+
+## 2026-12-26T17:21:43.282Z — PR #2186 synchronize: D03: add source catalogue metadata projection
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: e52be0926f1fa0e1fd1df8115b643bf9de29a2f6
+- Base: feat/group-research-search-provider-contract-2026-12-26
+- Merged: false
+- Merge commit: df17f1bc6323f59d3244b221cdafb01dfcc8f395
+
+<!-- activity-event:pull_request:synchronize:6067103149:e52be0926f1fa0e1fd1df8115b643bf9de29a2f6 -->

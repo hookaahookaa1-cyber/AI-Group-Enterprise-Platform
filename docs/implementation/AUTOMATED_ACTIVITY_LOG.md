@@ -2679,3 +2679,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:tia-intake-mapping-authority-dispositions-2026-12-26:e95d02c9c22e40247728ca14d49aa3b70fdc3e13 -->
+
+## 2026-12-26T00:25:53.160Z — Push to refs/heads/tia-intake-mapping-authority-dispositions-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `09a11872cc10` docs(tia): decide delegated Intake mapping authority and delivery contracts
+
+<!-- activity-event:push:09a11872cc10ad68694ead079ab980853c4affa1 -->

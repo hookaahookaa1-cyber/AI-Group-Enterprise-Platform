@@ -12343,3 +12343,11 @@
 - `eb5f9efbd49a` test: cover structured TIA country claims in D03 findings
 
 <!-- activity-event:push:eb5f9efbd49ab56fce30f489cfe985e808ee483d -->
+
+## 2026-12-26T20:46:34.994Z — Push to refs/heads/tia-d03-backed-research-desk-inputs: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `1a080aa592ea` feat: carry trusted D03 read context and partial input issues
+
+<!-- activity-event:push:1a080aa592eaf47479df9f497862f52b3c557e0c -->

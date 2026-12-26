@@ -10630,3 +10630,11 @@
 - Merge commit: e2cb357b513581a0015a84ec7a8588fec1ebd9be
 
 <!-- activity-event:pull_request:synchronize:6069159714:cce1a2068be7ecbd8e2e07e51e7236ecea2e6955 -->
+
+## 2026-12-26T20:09:11.138Z — Push to refs/heads/group/research-search-governed-invocation-runtime: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `35dc0fb6b580` ci: run async governed Research search tests with pytest
+
+<!-- activity-event:push:35dc0fb6b58024e49f1f26011cb4ae77c2e8f5f7 -->

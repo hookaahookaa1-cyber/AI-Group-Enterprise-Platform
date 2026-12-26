@@ -422,3 +422,14 @@ Proceed with #2170 Intake Mapping implementation under the merged D05/D02/D01/D0
 - PR #2200 merged to `main` as `faefe02ef35941efbdf65e38d4365628854c2a14` after Final Enterprise Batch Acceptance and Project Activity Ledger checks succeeded.
 - The canonical review `docs/implementation/TIA_PRODUCTION_2027_AI_GROUP_TIA_INTEGRATION_AND_EXTERNAL_INPUTS_REVIEW_2026-12-26.md` now records sections 8A–8G, the accepted #2186/#2198/#2199 implementation seams, exact test evidence, trust boundaries and remaining prerequisites for live operation.
 - The former stacked PRs #2187–#2189 were closed as superseded by consolidated mainline PR #2199. No source-policy approvals, grants, provider activations or production permissions were created by closing them.
+
+
+## 2026-12-26 — PR #2202 merged: progressive discovery independent of D03 catalogue coverage
+
+- PR #2202 merged to `main` as `3bdc603c22b63fccb5af7bd41f1be52d2b70e166` (squash), from exact PR head `a72161659f8132af3b71f0f5d462fbf47638199d`.
+- The Country Intelligence query handoff no longer requires eligible D03 catalogue targets before creating search-provider queries. It plans across the request's explicitly declared country/role/language/source-category frontier and rejects cells outside that frontier.
+- D03 catalogue coverage is reported separately through `catalogue_covered_query_cell_count`; zero catalogue sources no longer means zero discoverability. Missing localized category terms remain explicit; the implementation does not fabricate translations.
+- Regression coverage proves that an uncovered discovery plan with zero eligible catalogue targets still produces the declared search query and reports zero catalogue-covered cells.
+- Exact-head checks all succeeded: TIA Discovery Provider Contracts (#51996685381), Adaptive Country Intelligence (#51996685219), Trade Discovery Evidence Chain (#51996685264), Enterprise Batch Tests (#51996685236), PostgreSQL Conformance (#51996685279), Census (#51996685374 and #51996685211), and append-event / activity-ledger checks (#51996685252 and #51996667279).
+- Scope remains query planning only: no target-site retrieval, source grant, D03 policy approval, model transfer, supplier communication, provider activation or production deployment was authorized or performed.
+- Next: inspect and integrate the live orchestration path so provider partial successes/failures and source-level enrichment remain independent; add run-level coverage accounting and end-to-end regression tests. Do not gate search-result lead visibility on target-site retrieval policy.

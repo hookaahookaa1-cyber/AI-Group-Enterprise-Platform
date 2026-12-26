@@ -4173,3 +4173,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:51876249643:1:cancelled -->
+
+## 2026-12-26T01:16:40.142Z — Push to refs/heads/feat/tia-intake-mapping-immutable-authorized-writer-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `6bbe025d837f` test(tia): include mapping-set lineage in stored provenance plan fixtures
+
+<!-- activity-event:push:6bbe025d837fc49474211214d2399985c7891955 -->

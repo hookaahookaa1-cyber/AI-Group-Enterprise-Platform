@@ -166,6 +166,11 @@ def make_verified_mapping_set(task, signal, mappings, source, now):
         idempotency_key_digest="b" * 64,
         predecessor_mapping_set_id=None,
     )
+    mapping_set = VerifiedIntakePayloadMappingSet(
+        metadata=metadata,
+        field_mappings=mappings,
+        source_policy_receipts=(receipt,),
+    )
     metadata = replace(
         metadata,
         mapping_set_digest=intake_payload_mapping_set_digest(
@@ -174,11 +179,7 @@ def make_verified_mapping_set(task, signal, mappings, source, now):
             source_policy_receipts=(receipt,),
         ),
     )
-    return VerifiedIntakePayloadMappingSet(
-        metadata=metadata,
-        field_mappings=mappings,
-        source_policy_receipts=(receipt,),
-    )
+    return replace(mapping_set, metadata=metadata)
 
 
 @unittest.skipUnless(DSN and psycopg, "requires psycopg and disposable TIA_POSTGRES_DSN")

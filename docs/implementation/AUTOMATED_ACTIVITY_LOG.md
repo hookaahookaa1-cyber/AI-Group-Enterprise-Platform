@@ -7464,3 +7464,11 @@
 - `69c160e55f71` Test TIA to Group search request mapping
 
 <!-- activity-event:push:69c160e55f714bd6330bf5d4d994a22dac2c5a13 -->
+
+## 2026-12-26T17:46:34.673Z — Push to refs/heads/feat/tia-group-search-request-adapter-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `6488a1e4641b` Export TIA Group search request adapter
+
+<!-- activity-event:push:6488a1e4641b464014525e3cbeae9a26eb84accb -->

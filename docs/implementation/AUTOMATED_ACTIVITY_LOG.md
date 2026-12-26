@@ -11874,3 +11874,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:tia-structured-country-market-claim-contract:6342bd012ef9a4ab459b5a3a77afb2f09691b253 -->
+
+## 2026-12-26T20:38:16.381Z — Push to refs/heads/group/research-reviewed-findings-read-contract: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `5ece7a49fe3b` fix: tolerate absent verification metadata on captured evidence
+
+<!-- activity-event:push:5ece7a49fe3b224d222db36aea273d14a5613e1d -->

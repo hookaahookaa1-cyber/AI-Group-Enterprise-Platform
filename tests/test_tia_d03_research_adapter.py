@@ -1,5 +1,6 @@
 """Tests for the TIA adapter over D03's authorized Application Service."""
 import unittest
+from decimal import Decimal
 from types import SimpleNamespace
 
 from group_foundation.models import Scope
@@ -116,7 +117,7 @@ owner_approval_ref="approval-1",
             finding_id="FND-1", project_id="PROJ-1", scope=self.scope,
             claim='{"product_key":"fresh-apples","country_code":"PL","role":"production"}',
             claim_type="country_market_role", evidence_refs=("EVD-1",),
-            confidence=__import__("decimal").Decimal("0.9"),
+            confidence=Decimal("0.9"),
             confidence_rationale="Direct registry evidence",
             limitations="Period-specific", prepared_by="researcher",
             created_at="2026-12-10T10:00:00Z",

@@ -6,6 +6,7 @@ fetch result pages, persist evidence, contact suppliers, or imply qualification.
 from __future__ import annotations
 
 from dataclasses import dataclass
+import math
 from datetime import datetime, timezone
 from typing import Protocol
 from urllib.parse import urlsplit
@@ -57,6 +58,12 @@ class SearchQuery:
     language_evidence_state: str = "UNKNOWN"
     query_disposition: str = "CANONICAL"
     reason_codes: tuple[str, ...] = ()
+    country_producer: str | None = None
+    language_producer: str | None = None
+    country_confidence: float | None = None
+    language_confidence: float | None = None
+    country_source_refs: tuple[str, ...] = ()
+    language_source_refs: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
         for field in ("query_id", "query_text", "source_category"):
@@ -100,6 +107,27 @@ class SearchQuery:
             _text(reason, "reason_code", maximum=128)
         if len(self.reason_codes) != len(set(self.reason_codes)):
             raise ValueError("reason_codes must be unique")
+        for field in ("country_producer", "language_producer"):
+            producer = getattr(self, field)
+            if producer is not None:
+                _text(producer, field, maximum=128)
+        for field in ("country_confidence", "language_confidence"):
+            confidence = getattr(self, field)
+            if confidence is not None and (
+                isinstance(confidence, bool)
+                or not isinstance(confidence, (int, float))
+                or not math.isfinite(confidence)
+                or not 0.0 <= confidence <= 1.0
+            ):
+                raise ValueError(f"{field} must be between 0 and 1")
+        for field in ("country_source_refs", "language_source_refs"):
+            refs = getattr(self, field)
+            if not isinstance(refs, tuple) or len(refs) > 12:
+                raise ValueError(f"{field} must be an immutable tuple of at most 12 references")
+            for ref in refs:
+                _text(ref, field, maximum=512)
+            if len(refs) != len(set(refs)):
+                raise ValueError(f"{field} must not contain duplicates")
         if isinstance(self.max_results, bool) or not isinstance(self.max_results, int) or not 1 <= self.max_results <= 50:
             raise ValueError("max_results must be between 1 and 50")
 

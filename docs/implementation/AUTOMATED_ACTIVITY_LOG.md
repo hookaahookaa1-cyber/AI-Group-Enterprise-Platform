@@ -12155,3 +12155,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:tia/structured-country-market-claim-projection:6342bd012ef9a4ab459b5a3a77afb2f09691b253 -->
+
+## 2026-12-26T20:43:10.183Z — Push to refs/heads/tia-structured-country-market-claim-contract: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `0e3c2c5a9bc3` fix: preserve duplicate-key rejection reason in country claim parser
+
+<!-- activity-event:push:0e3c2c5a9bc34e358f51d03914fc453dc1b1ce02 -->

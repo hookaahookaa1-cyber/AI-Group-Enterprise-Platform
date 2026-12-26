@@ -10807,3 +10807,11 @@
 - `91f100e9aade` docs: update governed search crosswalk after runtime merge
 
 <!-- activity-event:push:91f100e9aade175fcd1ef2c495181665718cce9e -->
+
+## 2026-12-26T20:12:50.750Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ca1f21b54221` docs: record governed Research search runtime merge
+
+<!-- activity-event:push:ca1f21b54221762afc867407a285c7386b141240 -->

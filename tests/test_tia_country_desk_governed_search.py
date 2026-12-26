@@ -2,7 +2,6 @@
 import asyncio
 import unittest
 
-from ai_group_platform.provider_execution import ProviderUsageReceipt
 from group_operating_systems.research.search_provider import (
     SearchLead, SearchProviderFailure, SearchResponse,
 )
@@ -65,7 +64,7 @@ class CountryDeskGovernedSearchTests(unittest.TestCase):
         self.assertEqual(result.coverage.lead_count, 1)
         self.assertEqual(result.search_result.leads[0].evidence_status, "LEAD_ONLY")
         self.assertEqual(result.usage_status, "SETTLED")
-        self.assertEqual(result.usage_receipt.actual_cost.as_tuple().digits, (2,))
+        self.assertEqual(str(result.usage_receipt.actual_cost), "0.02")
         self.assertEqual(guard.reserve_calls, 1)
         self.assertEqual(guard.settle_calls, 1)
         self.assertEqual(verifier.calls[0][1]["request_id"], result.search_result.request_id)

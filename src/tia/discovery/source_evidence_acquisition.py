@@ -103,7 +103,7 @@ def build_source_evidence_acquisition_plan(
     grant: SourceRetrievalAuthorizationGrant,
     purpose: str,
     now: str,
-    max_response_bytes: int = 5 * 1024 * 1024,
+    max_response_bytes: int = 2_000_000,
 ) -> SourceEvidenceAcquisitionPlan:
     """Bind one lead URL to an exact approved D03 source, project and live grant.
 
@@ -120,8 +120,8 @@ def build_source_evidence_acquisition_plan(
         raise TypeError("exact D03 SourceRetrievalAuthorizationGrant is required")
     if not isinstance(purpose, str) or not purpose.strip() or purpose != purpose.strip():
         raise SourceEvidenceAcquisitionError("A non-empty exact retrieval purpose is required")
-    if isinstance(max_response_bytes, bool) or not isinstance(max_response_bytes, int) or not 1024 <= max_response_bytes <= 10 * 1024 * 1024:
-        raise SourceEvidenceAcquisitionError("max_response_bytes must be between 1 KiB and 10 MiB")
+    if isinstance(max_response_bytes, bool) or not isinstance(max_response_bytes, int) or not 1024 <= max_response_bytes <= 2_000_000:
+        raise SourceEvidenceAcquisitionError("max_response_bytes must be between 1 KiB and 2,000,000 bytes")
     if lead.evidence_status != "LEAD_ONLY":
         raise SourceEvidenceAcquisitionError("Only an explicitly LEAD_ONLY search result can enter acquisition planning")
     if not _valid_https_url(lead.url):

@@ -8467,3 +8467,14 @@
 - `eb09c0c6d709` Normalize SHA-256 and delegate capture to canonical D03 service
 
 <!-- activity-event:push:eb09c0c6d7090e250d88d528e8141a96a16ec42e -->
+
+## 2026-12-26T18:03:44.996Z — PR #2196 synchronize: TIA: map validated source fetches into canonical D03 evidence records
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: db6af8e68d6fdccb5b2a0cbf8e71f72d2ac92862
+- Base: feat/tia-source-fetch-integrity-validation-2026-12-26
+- Merged: false
+- Merge commit: ee8da495e40164945f1342dc83b5abffb81a5690
+
+<!-- activity-event:pull_request:synchronize:6067610324:db6af8e68d6fdccb5b2a0cbf8e71f72d2ac92862 -->

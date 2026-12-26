@@ -549,24 +549,24 @@ class PostgreSQLTaskPayloadProvenancePlanStoreTests(unittest.TestCase):
 
         class D03Reader:
             def load_provenance_packet(self, trusted_context, loaded_signal, request_id):
-                if loaded_signal != signal or request_id != "REQ-PG-HOST-1":
+                if trusted_context is not context or loaded_signal != signal or request_id != "REQ-PG-HOST-1":
                     raise AssertionError("D03 provenance read must be exact")
                 return packet
 
             def load_current_approved_sources(self, trusted_context, loaded_packet):
-                if loaded_packet is not packet:
+                if trusted_context is not context or loaded_packet is not packet:
                     raise AssertionError("approved source read must be exact")
                 return (source,)
 
             def verify_source_policy_for_use(self, trusted_context, loaded_packet, approved_sources, *, purpose, now):
-                if loaded_packet is not packet or approved_sources != (source,):
+                if trusted_context is not context or loaded_packet is not packet or approved_sources != (source,):
                     raise AssertionError("source policy verification must be exact")
                 if purpose != TIA_INTAKE_MAPPING_POLICY_PURPOSE:
                     raise AssertionError("unexpected source policy purpose")
                 return (receipt,)
 
             def verify_evidence_readback(self, trusted_context, loaded_packet, approved_sources):
-                if loaded_packet is not packet or approved_sources != (source,):
+                if trusted_context is not context or loaded_packet is not packet or approved_sources != (source,):
                     raise AssertionError("evidence read-back must be exact")
                 return True
 

@@ -136,3 +136,14 @@ __all__ += [
     "TIAResearchDeskReferenceDataProvider",
     "D03BackedTIAResearchDeskInputsProvider",
 ]
+
+from .reference_data import (
+    SnapshotTIAResearchDeskReferenceDataProvider,
+    TIAProductResearchReference, TIAReferenceCountry,
+    TIAResearchReferenceResolutionError, TIAResearchReferenceSnapshot,
+)
+__all__ += [
+    "SnapshotTIAResearchDeskReferenceDataProvider",
+    "TIAProductResearchReference", "TIAReferenceCountry",
+    "TIAResearchReferenceResolutionError", "TIAResearchReferenceSnapshot",
+]

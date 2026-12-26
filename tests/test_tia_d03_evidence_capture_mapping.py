@@ -3,6 +3,9 @@ import unittest
 
 from group_foundation.models import Scope
 from group_operating_systems.research.models import ResearchEvidenceStatus
+from group_operating_systems.research.retrieval_policy import (
+    PolicyVerification, SourceRetrievalAuthorizationGrant,
+)
 from tia.discovery.source_fetch_validation import EvidenceCaptureCandidate
 from tia.discovery.d03_evidence_capture import (
     D03EvidenceCaptureMappingError, build_d03_research_evidence_capture_record,
@@ -23,6 +26,29 @@ def candidate():
         content_hash="sha256:" + "a" * 64, extraction_method="bounded_http_html_v1",
         redirect_count=0,
     )
+
+
+
+def grant(**changes):
+    values = dict(
+        grant_id="grant-1", source_id="source-1", source_version=3,
+        scope=candidate().scope, origin="https://registry.example",
+        path_prefix="/companies/123", purpose="public supplier research",
+        permitted_use="public supplier research",
+        terms_verification=PolicyVerification.VERIFIED,
+        license_verification=PolicyVerification.VERIFIED,
+        access_verification=PolicyVerification.VERIFIED,
+        robots_verification=PolicyVerification.VERIFIED,
+        terms_ref="terms-1", license_ref="license-1",
+        access_policy_ref="access-1", robots_policy_ref="robots-1",
+        approval_ref="owner-approval-1", approved_by="owner",
+        approved_at="2026-12-01T00:00:00Z",
+        effective_at="2026-12-01T00:00:00Z",
+        expires_at="2027-01-01T00:00:00Z",
+        policy_verification_ref="policy-1",
+    )
+    values.update(changes)
+    return SourceRetrievalAuthorizationGrant(**values)
 
 
 def build(**changes):
@@ -70,7 +96,8 @@ class D03EvidenceCaptureMappingTests(unittest.TestCase):
             evidence_id="evidence-2", publisher="Official registry",
             title="Company record", published_at="2026-12-20",
             document_ref="foundation-evidence://business/123",
-            prepared_by="employee-1", correlation_id="corr-1",
+            prepared_by="employee-1", correlation_id="corr-1", grant=grant(),
+            now="2026-12-26T12:30:00Z",
         )
         self.assertEqual(result.status, ResearchEvidenceStatus.CAPTURED)
         self.assertEqual(len(service.calls), 1)
@@ -89,8 +116,29 @@ class D03EvidenceCaptureMappingTests(unittest.TestCase):
                 evidence_id="evidence-3", publisher="Official registry",
                 title="Company record", published_at="2026-12-20",
                 document_ref="foundation-evidence://business/123",
-                prepared_by="employee-1", correlation_id="corr-2",
+                prepared_by="employee-1", correlation_id="corr-2", grant=grant(),
+                now="2026-12-26T12:30:00Z",
             )
+
+
+    def test_capture_rejects_expired_or_revoked_d03_grants(self):
+        class CaptureService:
+            def capture_evidence(self, context, record, *, correlation_id):
+                return record
+
+        for stale_grant in (
+            grant(expires_at="2026-12-26T12:00:00Z"),
+            grant(revoked=True),
+        ):
+            with self.subTest(grant=stale_grant), self.assertRaises(D03EvidenceCaptureMappingError):
+                capture_d03_research_evidence_candidate(
+                    CaptureService(), object(), candidate(),
+                    evidence_id="evidence-stale", publisher="Official registry",
+                    title="Company record", published_at="2026-12-20",
+                    document_ref="foundation-evidence://business/123",
+                    prepared_by="employee-1", correlation_id="corr-stale",
+                    grant=stale_grant, now="2026-12-26T12:30:00Z",
+                )
 
     def test_missing_identity_metadata_is_rejected(self):
         for field in ("evidence_id", "publisher", "title", "document_ref", "prepared_by"):

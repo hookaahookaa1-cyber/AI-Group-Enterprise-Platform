@@ -7661,3 +7661,11 @@
 - `6fd22aea46ce` Test evidence-backed non-destructive TIA entity resolution
 
 <!-- activity-event:push:6fd22aea46ce365380fdb8763659360473fb0570 -->
+
+## 2026-12-26T17:52:03.882Z — Push to refs/heads/feat/tia-evidence-backed-entity-resolution-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `99bb9891b5b6` Export TIA evidence-backed entity resolution contracts
+
+<!-- activity-event:push:99bb9891b5b6e550ac2f687de5a0d2de5f2da9a8 -->

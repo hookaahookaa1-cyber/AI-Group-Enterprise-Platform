@@ -8684,3 +8684,11 @@
 - Merge commit: a7f22bac267719ed22764d51357ee7cf5658ba46
 
 <!-- activity-event:pull_request:synchronize:6067610324:66747e4e26ea631bb458dc189cc2417fe05ffae1 -->
+
+## 2026-12-26T18:05:29.089Z — Push to refs/heads/feat/tia-d03-evidence-capture-record-adapter-v2-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f9c0f11ee8f0` Revalidate exact live D03 retrieval grant at evidence capture
+
+<!-- activity-event:push:f9c0f11ee8f0a6e1a5bf7e0c0a87ab70f529f1f8 -->

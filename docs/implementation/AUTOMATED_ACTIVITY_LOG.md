@@ -8421,3 +8421,11 @@
 - `f19939c90e19` Add canonical D03 evidence capture mapping adapter
 
 <!-- activity-event:push:f19939c90e195352c4b90a02fdd762dbe4a40462 -->
+
+## 2026-12-26T18:01:07.633Z — Push to refs/heads/feat/tia-d03-evidence-capture-record-adapter-v2-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `cb20098f61b5` Export canonical D03 evidence capture mapping
+
+<!-- activity-event:push:cb20098f61b54bf3b113264b32714ce00ddec61f -->

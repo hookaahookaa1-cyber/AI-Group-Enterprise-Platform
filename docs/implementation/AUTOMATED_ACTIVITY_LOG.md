@@ -9250,3 +9250,14 @@
 - Merge commit: 43229729253526385dfa1aae359319eeb8bc45b9
 
 <!-- activity-event:pull_request:closed:6066800149:da756f8386256009abda51bb70390c1c70e43cdd -->
+
+## 2026-12-26T18:44:31.105Z — PR #2190 closed: TIA: adapt country desk plans to Group Research search contract
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 6488a1e4641b464014525e3cbeae9a26eb84accb
+- Base: feat/group-research-search-provider-contract-2026-12-26
+- Merged: true
+- Merge commit: 3e4a7ccb8ca17c8565fcb80a4b7bd7ddcfd14f8c
+
+<!-- activity-event:pull_request:closed:6067428210:6488a1e4641b464014525e3cbeae9a26eb84accb -->

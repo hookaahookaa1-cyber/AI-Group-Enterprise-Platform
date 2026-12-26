@@ -10871,3 +10871,14 @@
 - `c86a6abd41bc` ci: normalize Country Desk test command
 
 <!-- activity-event:push:c86a6abd41bc9fc5455ec28123cc2ae9e8d7cc16 -->
+
+## 2026-12-26T20:14:42.654Z — PR #2208 opened: Route TIA Country Desk through governed Group search runtime
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: c86a6abd41bc9fc5455ec28123cc2ae9e8d7cc16
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6069233756:c86a6abd41bc9fc5455ec28123cc2ae9e8d7cc16 -->

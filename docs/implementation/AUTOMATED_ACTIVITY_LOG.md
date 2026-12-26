@@ -13317,3 +13317,11 @@
 - `574e2972556f` fix: bind product key to exact ProductServiceIdentity version
 
 <!-- activity-event:push:574e2972556f2342642cc1f6878cf1eba2f310cd -->
+
+## 2026-12-26T21:09:59.680Z — Push to refs/heads/tia-governed-country-product-reference-data: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `cd078295e783` test: assert exact product identity version in product key
+
+<!-- activity-event:push:cd078295e78333d183f90d4a79d9f4be2538647e -->

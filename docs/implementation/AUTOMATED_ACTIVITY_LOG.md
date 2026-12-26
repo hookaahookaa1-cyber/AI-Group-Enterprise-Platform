@@ -10374,3 +10374,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:group/research-search-provider-registry:6994dfd4289a4a8e491cdba568a3f83ef6a34625 -->
+
+## 2026-12-26T19:59:01.000Z — Push to refs/heads/group/research-search-provider-registry: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f3f8d889ead9` feat(research): export Group search provider registry
+
+<!-- activity-event:push:f3f8d889ead9c6fa85d8785a1c61bf38c43c28f9 -->

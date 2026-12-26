@@ -351,8 +351,8 @@ class PostgreSQLIntakePayloadMappingAuditRelay:
             raise IntakeMappingAuditRelayError("UNKNOWN must be reconciled before another Foundation append")
         if item.delivery_state != "PENDING":
             raise IntakeMappingAuditRelayError("unsupported Intake mapping audit delivery state")
+        policy_class_ref = self._approved_policy_class_ref()
         try:
-            policy_class_ref = self._approved_policy_class_ref()
             expected = self._envelope(item, policy_class_ref=policy_class_ref)
         except Exception:
             self._quarantine(item, "INVALID_SOURCE_AUDIT_PROJECTION")

@@ -12128,3 +12128,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:52005760491:1:success -->
+
+## 2026-12-26T20:42:27.193Z — Push to refs/heads/tia-structured-country-market-claim-contract: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `64d40c79d675` refactor: keep evidence verification metadata optional in generic DTO
+
+<!-- activity-event:push:64d40c79d675f02e07cd764410fec05f4f46a959 -->

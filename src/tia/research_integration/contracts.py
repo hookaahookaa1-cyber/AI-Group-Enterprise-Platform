@@ -275,6 +275,11 @@ class ResearchEvidenceReference:
             object.__setattr__(self, "status", D03EvidenceStatus(self.status))
         if not isinstance(self.scope, Scope):
             raise ValueError("exact Foundation scope is required")
+        if self.status == D03EvidenceStatus.VERIFIED:
+            if not isinstance(self.verified_by, str) or not self.verified_by.strip():
+                raise ValueError("verified evidence reference requires verified_by")
+            if not isinstance(self.verified_at, str) or not self.verified_at.strip():
+                raise ValueError("verified evidence reference requires verified_at")
 
 
 @dataclass(frozen=True, slots=True)

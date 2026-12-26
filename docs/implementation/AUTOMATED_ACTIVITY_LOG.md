@@ -10406,3 +10406,11 @@
 - `bb5429ede7d1` test(tia): exercise query outcomes and Group registry path
 
 <!-- activity-event:push:bb5429ede7d127c7b840be83ba4f0d092eb3f824 -->
+
+## 2026-12-26T19:59:34.239Z — Push to refs/heads/group/research-search-provider-registry: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `e52374fcd699` test(research): cover Group search provider readiness registry
+
+<!-- activity-event:push:e52374fcd6998b06d95352736219eb15b29bcbb6 -->

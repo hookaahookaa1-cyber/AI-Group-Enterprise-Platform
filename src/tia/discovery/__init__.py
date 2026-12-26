@@ -6,7 +6,8 @@ from .ports import DiscoveryAdapter
 from .country_intelligence import (
     CountryIntelligenceDiscoveryIntent, CountryIntelligenceDiscoveryPlan,
     CountrySourceCoverageCell, CountrySourceDiscoveryTarget, UnmappedCountrySourceLead,
-    build_country_intelligence_discovery_plan,
+    CountryIntelligenceQueryHandoff, build_country_intelligence_discovery_plan,
+    build_country_intelligence_query_handoff,
 )
 from .country_evidence import (
     COUNTRY_MARKET_ROLE_CLAIM_TYPE, CountryMarketEvidenceClaim,
@@ -57,7 +58,8 @@ __all__ = [
     "COUNTRY_MARKET_ROLE_CLAIM_TYPE", "CountryMarketEvidenceClaim", "project_country_market_claim",
     "CountryIntelligenceDiscoveryIntent", "CountryIntelligenceDiscoveryPlan",
     "CountrySourceCoverageCell", "CountrySourceDiscoveryTarget", "UnmappedCountrySourceLead",
-    "build_country_intelligence_discovery_plan",
+    "CountryIntelligenceQueryHandoff", "build_country_intelligence_discovery_plan",
+    "build_country_intelligence_query_handoff",
     "AdaptiveCountryMapIntent", "AdaptiveCountryResearchMap", "CountryLocalizedName", "CountryMarketSignal",
     "build_country_desk_roles",
     "CountryResearchCandidate", "ExplicitCountryConstraint", "build_adaptive_country_research_map",

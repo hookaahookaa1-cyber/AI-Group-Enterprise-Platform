@@ -8961,3 +8961,14 @@
 - `ccb411ad4557` test(tia): assert rejected claims leave no D03 finding
 
 <!-- activity-event:push:ccb411ad4557b5216b4dbbd1ea662938a0468665 -->
+
+## 2026-12-26T18:25:35.061Z — PR #2197 synchronize: TIA: prepare trade claims as canonical D03 research findings
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: ccb411ad4557b5216b4dbbd1ea662938a0468665
+- Base: feat/tia-d03-evidence-capture-record-adapter-v2-2026-12-26
+- Merged: false
+- Merge commit: 214c3bb269708bc8340ce3d10097e78fdeca73b0
+
+<!-- activity-event:pull_request:synchronize:6067732057:ccb411ad4557b5216b4dbbd1ea662938a0468665 -->

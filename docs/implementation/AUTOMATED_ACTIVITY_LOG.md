@@ -10398,3 +10398,11 @@
 - `35f28ae322c9` feat(tia): resolve search through Group registry
 
 <!-- activity-event:push:35f28ae322c99375c01ce7233ee81434c64264eb -->
+
+## 2026-12-26T19:59:28.798Z — Push to refs/heads/group/research-search-provider-registry: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `bb5429ede7d1` test(tia): exercise query outcomes and Group registry path
+
+<!-- activity-event:push:bb5429ede7d127c7b840be83ba4f0d092eb3f824 -->

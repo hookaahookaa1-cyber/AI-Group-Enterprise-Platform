@@ -304,3 +304,45 @@ def test_mapping_writer_rejects_stale_signal_and_unlinked_d03_evidence():
             ),
             idempotency_key="intake-mapping-write-5",
         )
+
+    app, _repository, signal, request, _scope = _application()
+    request.status = TradeRequestStatus.CLOSED
+    with pytest.raises(TIAAuthorizationError, match="closed or on-hold"):
+        app.create_intake_payload_mapping_set_as(
+            _context(),
+            signal_id=signal.signal_id,
+            request_id=request.request_id,
+            expected_signal_version=signal.version,
+            expected_request_version=request.version,
+            task_payload={"product": "premium apples"},
+            field_mappings=(
+                IntakePayloadFieldMappingProposal(
+                    payload_path="/product",
+                    hypothesis_id="HYP-1",
+                    tia_evidence_ids=("TIA-EV-1",),
+                    d03_evidence_ids=("D03-EV-1",),
+                ),
+            ),
+            idempotency_key="intake-mapping-write-6",
+        )
+
+    app, _repository, signal, request, _scope = _application()
+    signal.status = IntakeSignalStatus.PARKED
+    with pytest.raises(TIAAuthorizationError, match="parked, rejected or closed"):
+        app.create_intake_payload_mapping_set_as(
+            _context(),
+            signal_id=signal.signal_id,
+            request_id=request.request_id,
+            expected_signal_version=signal.version,
+            expected_request_version=request.version,
+            task_payload={"product": "premium apples"},
+            field_mappings=(
+                IntakePayloadFieldMappingProposal(
+                    payload_path="/product",
+                    hypothesis_id="HYP-1",
+                    tia_evidence_ids=("TIA-EV-1",),
+                    d03_evidence_ids=("D03-EV-1",),
+                ),
+            ),
+            idempotency_key="intake-mapping-write-7",
+        )

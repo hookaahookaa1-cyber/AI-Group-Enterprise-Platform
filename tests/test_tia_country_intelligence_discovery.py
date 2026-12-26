@@ -149,7 +149,11 @@ class CountryIntelligenceDiscoveryTests(unittest.TestCase):
 
     def test_reports_missing_language_or_category_as_uncovered(self):
         plan = build_country_intelligence_discovery_plan(
-            intent(languages=("de",)), profiles=(profile(),), sources=(source(),), now=NOW,
+            intent(
+                roles=(CountryRole("DE", "Germany", "production", (("de", "Deutschland"),)),),
+                languages=("de",),
+            ),
+            profiles=(profile(),), sources=(source(),), now=NOW,
         )
         self.assertEqual(plan.targets, ())
         self.assertEqual(plan.coverage[0].disposition, "no_eligible_catalogue_source")

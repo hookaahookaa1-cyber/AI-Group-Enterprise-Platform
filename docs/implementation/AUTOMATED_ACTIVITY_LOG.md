@@ -14599,3 +14599,11 @@
 - `d0eb7f15747b` feat(group): support provenance-aware exploratory search queries
 
 <!-- activity-event:push:d0eb7f15747be4dc851c603d6cce72aaf3b81df4 -->
+
+## 2026-12-26T22:30:51.640Z — Push to refs/heads/group/exploratory-search-contract-20261227: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `6cf8d1dbfa4b` feat(group): require trusted public classification for search
+
+<!-- activity-event:push:6cf8d1dbfa4ba844af49c2806b41b78d7bd2c5e9 -->

@@ -1,5 +1,6 @@
 """D03-to-TIA country-market evidence projection tests."""
 import unittest
+from dataclasses import replace
 from decimal import Decimal
 
 from group_foundation.models import Scope
@@ -13,7 +14,10 @@ from tia.research_integration.contracts import (
     ResearchSourceMetadata,
 )
 from tia.discovery.country_evidence import (
-    CountryMarketEvidenceClaim, project_country_market_claim,
+    COUNTRY_MARKET_ROLE_CLAIM_TYPE, CountryMarketEvidenceClaim,
+    CountryMarketRoleClaimDraft, build_d03_country_market_role_finding_draft,
+    parse_country_market_role_finding, project_country_market_claim,
+    serialize_country_market_role_claim,
 )
 
 
@@ -133,6 +137,76 @@ class CountryEvidenceProjectionTests(unittest.TestCase):
         return project_country_market_claim(
             claim, source=source, evidence=evidence, finding=finding, now=now,
         )
+
+    def test_structured_country_claim_round_trips_through_d03_finding_draft(self):
+        source, evidence, finding, _ = records()
+        payload = CountryMarketRoleClaimDraft(
+            product_key="fresh-apples", country_code="PL", country_name="Poland",
+            role="production", evidence_state="SOURCE_VERIFIED",
+            evidence_id=evidence.evidence_id, evidence_version=evidence.version,
+            source_id=source.source_id, source_version=source.source_version,
+            observed_at=NOW, expires_at="2027-01-12T00:00:00Z",
+            rationale="Official registry identifies apple production in Poland",
+        )
+        serialized = serialize_country_market_role_claim(payload)
+        draft = build_d03_country_market_role_finding_draft(
+            payload,
+            confidence=Decimal("0.91"),
+            confidence_rationale="Exact current official registry evidence",
+            limitations="Does not establish current supplier stock or offer",
+            prepared_by="EMP-RESEARCH",
+            created_at=NOW,
+        )
+        self.assertEqual(draft.claim, serialized)
+        self.assertEqual(draft.claim_type, COUNTRY_MARKET_ROLE_CLAIM_TYPE)
+        self.assertEqual(draft.evidence_refs, (evidence.evidence_id,))
+        reviewed = replace(
+            finding, claim=draft.claim, claim_type=draft.claim_type,
+            evidence_refs=draft.evidence_refs,
+        )
+        parsed = parse_country_market_role_finding(reviewed)
+        self.assertEqual(parsed.product_key, payload.product_key)
+        self.assertEqual(parsed.country_code, payload.country_code)
+        self.assertEqual(parsed.source_version, source.source_version)
+        self.assertEqual(parsed.finding_id, finding.finding_id)
+        self.assertEqual(parsed.finding_version, finding.version)
+        signal = project_country_market_claim(
+            parsed, source=source, evidence=evidence, finding=reviewed, now=NOW,
+        )
+        self.assertEqual(signal.evidence_state, "SOURCE_VERIFIED")
+
+    def test_structured_country_claim_parser_rejects_duplicate_or_noncanonical_json(self):
+        _, evidence, finding, _ = records()
+        payload = CountryMarketRoleClaimDraft(
+            product_key="fresh-apples", country_code="PL", country_name="Poland",
+            role="production", evidence_state="SOURCE_VERIFIED",
+            evidence_id=evidence.evidence_id, evidence_version=evidence.version,
+            source_id="source-1", source_version=3,
+            observed_at=NOW, expires_at="2027-01-12T00:00:00Z",
+            rationale="Official registry evidence",
+        )
+        serialized = serialize_country_market_role_claim(payload)
+        duplicate = serialized.replace('"schema":', '"schema":"tia.country_market_role_claim.v1","schema":', 1)
+        with self.assertRaisesRegex(ValueError, "duplicate JSON keys"):
+            parse_country_market_role_finding(replace(finding, claim=duplicate))
+        with self.assertRaisesRegex(ValueError, "canonical form"):
+            parse_country_market_role_finding(replace(finding, claim=serialized.replace(",", ", ", 1)))
+
+    def test_structured_country_claim_parser_requires_exact_finding_type_and_evidence_link(self):
+        _, evidence, finding, _ = records()
+        payload = CountryMarketRoleClaimDraft(
+            product_key="fresh-apples", country_code="PL", country_name="Poland",
+            role="production", evidence_state="SOURCE_VERIFIED",
+            evidence_id=evidence.evidence_id, evidence_version=evidence.version,
+            source_id="source-1", source_version=3,
+            observed_at=NOW, expires_at="2027-01-12T00:00:00Z",
+            rationale="Official registry evidence",
+        )
+        serialized = serialize_country_market_role_claim(payload)
+        with self.assertRaisesRegex(ValueError, "not a reviewed TIA"):
+            parse_country_market_role_finding(replace(finding, claim_type="other"))
+        with self.assertRaisesRegex(ValueError, "does not cite the exact claim evidence"):
+            parse_country_market_role_finding(replace(finding, claim=serialized, evidence_refs=("other-evidence",)))
 
     def test_projects_exact_current_official_evidence_to_source_verified_signal(self):
         signal = self.project(records())

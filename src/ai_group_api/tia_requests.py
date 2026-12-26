@@ -159,6 +159,7 @@ def _research_desk_plan_payload(plan) -> dict[str, object]:
     country_map = plan.adaptive_country_map
     discovery = plan.discovery_plan
     handoff = plan.query_handoff
+    exploratory_plan = getattr(plan, "exploratory_plan", None)
     return {
         "request_id": plan.request_id,
         "request_version": plan.request_version,
@@ -183,7 +184,7 @@ def _research_desk_plan_payload(plan) -> dict[str, object]:
             }
             for issue in plan.input_issues
         ],
-        "adaptive_country_map": {
+        "adaptive_country_map": None if country_map is None else {
             "map_version": country_map.map_version,
             "selected_count": country_map.selected_count,
             "exploratory_count": country_map.exploratory_count,
@@ -279,6 +280,38 @@ def _research_desk_plan_payload(plan) -> dict[str, object]:
                     for item in handoff.query_plan.queries
                 ],
             },
+        },
+        "exploratory_plan": None if exploratory_plan is None else {
+            "plan_version": exploratory_plan.plan_version,
+            "content_digest": plan.exploratory_plan.content_digest,
+            "uncovered_reasons": list(plan.exploratory_plan.uncovered_reasons),
+            "query_count": len(plan.exploratory_plan.queries),
+            "queries": [
+                {
+                    "query_id": item.query_id,
+                    "language": item.language,
+                    "country_text": item.country_text,
+                    "country_code_hint": item.country_code_hint,
+                    "country_role_hint": item.country_role_hint,
+                    "source_category": item.source_category,
+                    "product_terms": list(item.product_terms),
+                    "specification_terms": list(item.specification_terms),
+                    "supplier_terms": list(item.supplier_terms),
+                    "source_terms": list(item.source_terms),
+                    "query_text": item.query_text,
+                    "country_evidence_state": item.country_evidence_state,
+                    "terms_evidence_state": item.terms_evidence_state,
+                    "country_producer": item.country_producer,
+                    "terms_producer": item.terms_producer,
+                    "country_confidence": item.country_confidence,
+                    "terms_confidence": item.terms_confidence,
+                    "country_source_refs": list(item.country_source_refs),
+                    "terms_source_refs": list(item.terms_source_refs),
+                    "disposition": item.exploratory_disposition,
+                    "reason_codes": list(item.reason_codes),
+                }
+                for item in plan.exploratory_plan.queries
+            ],
         },
     }
 

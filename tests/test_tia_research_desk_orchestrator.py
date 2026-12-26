@@ -10,6 +10,7 @@ from tia.discovery.research_desk import (
     CountryMarketEvidenceBundle, build_tia_research_desk_plan,
     TIAResearchDeskInputIssue, TIAResearchDeskInputs, TIAResearchDeskService,
 )
+from tia.discovery.reference_errors import TIAResearchReferenceResolutionError
 from tia.requests.models import (
     BuyerMode, ProductRequirements, TradeRequest, TradeRequestStatus,
 )
@@ -139,6 +140,52 @@ class TIAResearchDeskOrchestratorTests(unittest.TestCase):
         self.assertEqual(plan.disposition, "READY")
         self.assertEqual(plan.query_count, 4)
         self.assertEqual(plan.source_target_count, 0)
+
+    def test_service_attaches_exploratory_plan_without_weakening_canonical_plan(self):
+        source, evidence, finding, claim = records()
+        inputs = TIAResearchDeskInputs(
+            product_key="fresh-apples",
+            explicit_constraints=(ExplicitCountryConstraint("EG", "Egypt", "destination", "User specified"),),
+            country_market_evidence=(CountryMarketEvidenceBundle(claim, source, evidence, finding),),
+            exploratory_signals=(), localized_terms=localized_terms(),
+            commodity_categories=("fresh_fruit",),
+            source_categories=("business_registry", "producer_packer_exporter"),
+            localized_country_names=(CountryLocalizedName("EG", "pl", "Egipt"),),
+            catalogue_profiles=(), catalogue_sources=(),
+        )
+        class InputsProvider:
+            def load(self, supplied_request, *, now, trusted_context, correlation_id):
+                return inputs
+        plan = TIAResearchDeskService(InputsProvider()).plan(
+            request(), now=NOW, trusted_context=object(), correlation_id="corr-exploratory-1",
+        )
+        self.assertEqual(plan.disposition, "READY")
+        self.assertEqual(plan.query_count, 4)
+        self.assertIsNotNone(plan.exploratory_plan)
+        self.assertGreater(len(plan.exploratory_plan.queries), 0)
+        self.assertTrue(all(item.country_evidence_state == "USER_PROVIDED" for item in plan.exploratory_plan.queries))
+        self.assertTrue(all(item.terms_evidence_state == "UNKNOWN" for item in plan.exploratory_plan.queries))
+        self.assertTrue(any(item.country_text == "Egypt" and item.country_role_hint is None for item in plan.exploratory_plan.queries))
+
+    def test_unresolved_product_reference_returns_exploratory_only_plan(self):
+        class InputsProvider:
+            def load(self, supplied_request, *, now, trusted_context, correlation_id):
+                raise TIAResearchReferenceResolutionError("product name has no exact alias in the approved snapshot")
+        plan = TIAResearchDeskService(InputsProvider()).plan(
+            request(), now=NOW, trusted_context=object(), correlation_id="corr-exploratory-fallback",
+        )
+        self.assertEqual(plan.disposition, "EXPLORATORY_ONLY")
+        self.assertIsNone(plan.product_key)
+        self.assertIsNone(plan.adaptive_country_map)
+        self.assertIsNone(plan.query_handoff)
+        self.assertIsNone(plan.discovery_plan)
+        self.assertEqual(plan.query_count, 0)
+        self.assertIsNotNone(plan.exploratory_plan)
+        self.assertGreater(len(plan.exploratory_plan.queries), 0)
+        self.assertTrue(all(item.language is None for item in plan.exploratory_plan.queries))
+        self.assertTrue(all("LANGUAGE_UNRESOLVED" in item.reason_codes for item in plan.exploratory_plan.queries))
+        self.assertTrue(any(item.country_text == "Egypt" and "ROLE_AMBIGUOUS" in item.reason_codes for item in plan.exploratory_plan.queries))
+        self.assertEqual(plan.input_issues[0].code, "TIA_REFERENCE_RESOLUTION_UNAVAILABLE")
 
     def test_partial_d03_input_issues_are_preserved_on_the_final_plan(self):
         issue = TIAResearchDeskInputIssue(

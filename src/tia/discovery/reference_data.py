@@ -16,6 +16,7 @@ import unicodedata
 from tia.discovery.country_map import CountryLocalizedName, ExplicitCountryConstraint
 from tia.discovery.query_planner import LocalizedQueryTerms
 from tia.discovery.research_desk import TIAResearchDeskInputIssue
+from tia.discovery.reference_errors import TIAResearchReferenceResolutionError
 from tia.discovery.research_desk_inputs import (
     TIAResearchDeskReferenceData, TIAResearchDeskReferenceDataProvider,
 )
@@ -24,10 +25,6 @@ from tia.requests.models import TradeRequest
 
 _LANGUAGE_TAG = re.compile(r"^[a-z]{2,3}(?:-[A-Z]{2})?$")
 _COUNTRY_CODE = re.compile(r"^[A-Z]{2}$")
-
-
-class TIAResearchReferenceResolutionError(ValueError):
-    """The exact product identity or approved reference snapshot is unavailable."""
 
 
 def _text(value: object, field: str, *, maximum: int = 256) -> str:

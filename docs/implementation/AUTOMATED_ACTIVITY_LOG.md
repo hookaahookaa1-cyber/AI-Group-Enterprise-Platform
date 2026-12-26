@@ -8459,3 +8459,11 @@
 - `db6af8e68d6f` Use narrow D03 capture service port for testable composition
 
 <!-- activity-event:push:db6af8e68d6fdccb5b2a0cbf8e71f72d2ac92862 -->
+
+## 2026-12-26T18:03:42.549Z — Push to refs/heads/feat/tia-d03-evidence-capture-record-adapter-v2-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `eb09c0c6d709` Normalize SHA-256 and delegate capture to canonical D03 service
+
+<!-- activity-event:push:eb09c0c6d7090e250d88d528e8141a96a16ec42e -->

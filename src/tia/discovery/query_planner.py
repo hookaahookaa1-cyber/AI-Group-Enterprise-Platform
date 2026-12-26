@@ -163,6 +163,11 @@ def build_country_desk_query_plan(
     for language_terms in intent.localized_terms:
         source_terms_by_category = dict(language_terms.source_category_terms)
         for country in intent.country_roles:
+            if (
+                language_terms.language != "en"
+                and language_terms.language not in {language for language, _ in country.localized_names}
+            ):
+                continue
             for category in intent.source_categories:
                 source_terms = source_terms_by_category.get(category)
                 if not source_terms:

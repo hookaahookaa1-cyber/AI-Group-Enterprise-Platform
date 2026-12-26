@@ -12694,3 +12694,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:52006960356:1:cancelled -->
+
+## 2026-12-26T20:52:42.783Z — Push to refs/heads/tia/structured-country-market-claim-projection: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a740a3c1c947` test: keep explicit country discovery running when D03 reads fail
+
+<!-- activity-event:push:a740a3c1c94725b93048a490c45321e1c28a97b3 -->

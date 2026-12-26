@@ -7534,3 +7534,14 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:6067439791:3be784bc60b0ead111e481ac2523fbff244592c5 -->
+
+## 2026-12-26T17:48:14.003Z — PR #2191 synchronize: TIA: preserve Group search output as country-desk leads
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: cee31dbb9906804f2225a78dfe41febe43a373f7
+- Base: feat/tia-group-search-request-adapter-2026-12-26
+- Merged: false
+- Merge commit: 430bf14b235ac2121c5e9518a6677bf821a58d34
+
+<!-- activity-event:pull_request:synchronize:6067439791:cee31dbb9906804f2225a78dfe41febe43a373f7 -->

@@ -6733,3 +6733,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:feat/d03-research-source-catalogue-projection-2026-12-26:da756f8386256009abda51bb70390c1c70e43cdd -->
+
+## 2026-12-26T17:20:32.665Z — Push to refs/heads/review/tia-production-2027-integration-readiness: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `6eb8597445c0` docs(tia): clarify existing D03 source catalogue and verifier gap
+
+<!-- activity-event:push:6eb8597445c0d605fb09de4007ea953fa817f6c2 -->

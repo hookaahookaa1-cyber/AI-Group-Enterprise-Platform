@@ -2,6 +2,7 @@
 import unittest
 from dataclasses import replace
 
+from tia.discovery.research_desk_inputs import build_tia_research_desk_inputs_provider
 from tia.discovery.research_desk_reference_data import (
     BabelCountryReferenceRegistry, BabelTIAResearchDeskReferenceDataProvider,
     ProductReferenceBundle,
@@ -71,6 +72,26 @@ class GovernedCountryProductReferenceDataTests(unittest.TestCase):
         roles = {(item.country_code, item.role) for item in reference.explicit_constraints}
         self.assertEqual(roles, {("PL", "origin"), ("EG", "destination")})
         self.assertIn("COUNTRY_REFERENCE_UNRESOLVED", {i.code for i in reference.input_issues})
+
+    def test_reference_only_composition_keeps_explicit_search_inputs_and_reports_missing_d03(self):
+        reference_data = BabelTIAResearchDeskReferenceDataProvider()
+        inputs_provider = build_tia_research_desk_inputs_provider(
+            reference_data=reference_data,
+            project_links=None,
+            d03_reader=None,
+        )
+        supplied_request = replace(
+            request(), origin_countries=("Poland",), destination_country="Egypt",
+        )
+        inputs = inputs_provider.load(
+            supplied_request, now=NOW, trusted_context=object(),
+            correlation_id="corr-reference-only-1",
+        )
+        self.assertEqual({(item.country_code, item.role) for item in inputs.explicit_constraints}, {
+            ("PL", "origin"), ("EG", "destination"),
+        })
+        self.assertEqual(inputs.country_market_evidence, ())
+        self.assertIn("D03_RESEARCH_READ_NOT_COMPOSED", {i.code for i in inputs.input_issues})
 
     def test_unsupported_local_trade_vocabulary_is_reported_without_suppressing_english(self):
         supplied_request = replace(request(), origin_countries=("India",))

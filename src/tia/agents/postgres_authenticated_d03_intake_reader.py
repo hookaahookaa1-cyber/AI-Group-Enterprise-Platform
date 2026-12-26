@@ -20,7 +20,11 @@ from .d03_evidence_readback import (
 )
 from ..research_integration.d03_adapter import D03ResearchApplicationServiceAdapter
 from .task_payload_provenance import UNPAID_EXTERNAL_MODEL_DESTINATION
-from ..research_integration.contracts import ResearchReadOutcome, ResearchReadPage
+from ..research_integration.contracts import (
+    D03SourcePolicyVerificationReceipt,
+    ResearchReadOutcome,
+    ResearchReadPage,
+)
 from ..research_integration.intake_evidence import (
     IntakeSignalProvenancePacket,
     link_intake_signal_to_d03_evidence,
@@ -50,10 +54,13 @@ class PostgreSQLAuthenticatedD03TaskProvenanceReader:
             (d03_research, "read_active_project"),
             (d03_research, "list_project_evidence"),
             (d03_research, "list_approved_sources"),
-            (evidence_readback, "read_and_verify_evidence_objects"),
         )
         if any(not callable(getattr(owner, method, None)) for owner, method in required):
             raise TypeError("authenticated PostgreSQL Intake and D03 reader dependencies are required")
+        if evidence_readback is not None and not callable(
+            getattr(evidence_readback, "read_and_verify_evidence_objects", None)
+        ):
+            raise TypeError("D03 evidence byte-readback adapter is invalid")
         connections = tuple(
             getattr(owner, "connection", None)
             for owner in (trade_requests, project_links, tia_evidence)
@@ -238,6 +245,56 @@ class PostgreSQLAuthenticatedD03TaskProvenanceReader:
             raise AuthenticatedD03IntakeReaderError("D03 source is not currently approved in the exact scope")
         return tuple(sorted(selected, key=lambda item: item.source_id))
 
+    def verify_source_policy_for_use(
+        self, context: TrustedRequestContext, packet: IntakeSignalProvenancePacket,
+        approved_sources, *, purpose: str, now,
+    ) -> tuple[D03SourcePolicyVerificationReceipt, ...]:
+        """Verify exact D03 source rights for internal Intake mapping; no provider transfer."""
+        self._require_context(context)
+        if not isinstance(packet, IntakeSignalProvenancePacket) or not packet.assembled:
+            raise AuthenticatedD03IntakeReaderError("Complete exact D03 provenance packet is required")
+        evidence_sources = {
+            item.source_id
+            for link in packet.source_links
+            for item in link.d03_evidence
+        }
+        if not evidence_sources:
+            raise AuthenticatedD03IntakeReaderError("D03 evidence packet contains no source references")
+        if not isinstance(approved_sources, tuple):
+            raise AuthenticatedD03IntakeReaderError("Exact approved-source snapshot is required")
+        source_by_id = {item.source_id: item for item in approved_sources}
+        if (
+            len(source_by_id) != len(approved_sources)
+            or set(source_by_id) != evidence_sources
+            or any(item.scope != packet.source_links[0].d03_evidence[0].scope or item.status != "approved"
+                   for item in approved_sources)
+        ):
+            raise AuthenticatedD03IntakeReaderError("Approved-source snapshot does not exactly cover packet evidence")
+        if not callable(getattr(self._d03, "verify_source_policy_for_use", None)):
+            raise AuthenticatedD03IntakeReaderError("D03 SourcePolicyVerifier application operation is not configured")
+        receipts = []
+        for source_id in sorted(evidence_sources):
+            source = source_by_id[source_id]
+            receipt = self._d03.verify_source_policy_for_use(
+                context,
+                scope=source.scope,
+                source_id=source.source_id,
+                expected_source_version=source.source_version,
+                purpose=purpose,
+                correlation_id=self._correlation(
+                    packet.signal_id, packet.project_id, f"source-policy:{source_id}",
+                ),
+            )
+            if (
+                not isinstance(receipt, D03SourcePolicyVerificationReceipt)
+                or not receipt.matches(source=source, purpose=purpose, now=now)
+            ):
+                raise AuthenticatedD03IntakeReaderError(
+                    "D03 source-policy receipt is incomplete, stale or not bound to the exact approved source"
+                )
+            receipts.append(receipt)
+        return tuple(receipts)
+
     def read_evidence_readback_receipts(
         self, context: TrustedRequestContext, packet: IntakeSignalProvenancePacket,
         approved_sources,
@@ -249,6 +306,8 @@ class PostgreSQLAuthenticatedD03TaskProvenanceReader:
         A boolean alone is insufficient for downstream provenance traceability.
         """
         self._require_context(context)
+        if self._readback is None:
+            raise AuthenticatedD03IntakeReaderError("D03 model-processing byte-readback adapter is not configured")
         if not isinstance(packet, IntakeSignalProvenancePacket) or not packet.assembled:
             raise AuthenticatedD03IntakeReaderError("Complete exact D03 provenance packet is required")
         evidence = {
@@ -332,6 +391,36 @@ class PostgreSQLAuthenticatedD03TaskProvenanceReader:
             context, packet, approved_sources,
         ))
 
+
+
+def build_postgres_authenticated_d03_intake_mapping_reader(
+    *,
+    trade_requests,
+    project_links,
+    tia_evidence,
+    research_application_service,
+):
+    """Build the source-policy-only D03 reader; no model-transfer or byte-read authority."""
+    required_methods = (
+        (getattr(research_application_service, "context_verifier", None), "verify"),
+        (getattr(research_application_service, "authorizer", None), "require_scope"),
+        (getattr(research_application_service, "source_policy_verifier", None), "verify_source_policy"),
+        (research_application_service, "read_active_project"),
+        (research_application_service, "list_project_evidence"),
+        (research_application_service, "list_approved_sources"),
+        (research_application_service, "read_approved_source"),
+        (research_application_service, "verify_source_policy_for_use"),
+    )
+    if any(not callable(getattr(owner, method, None)) for owner, method in required_methods):
+        raise ValueError("D03 trusted context, scoped authorization, source-policy verifier and exact read APIs are required")
+    d03_reader = D03ResearchApplicationServiceAdapter(research_application_service)
+    return PostgreSQLAuthenticatedD03TaskProvenanceReader(
+        trade_requests=trade_requests,
+        project_links=project_links,
+        tia_evidence=tia_evidence,
+        d03_research=d03_reader,
+        evidence_readback=None,
+    )
 
 
 def build_postgres_authenticated_d03_task_provenance_reader(

@@ -73,3 +73,8 @@ WITNESS_REQUIRED is a policy requirement, not evidence that a witness/anchor is 
 The 79-row producer mapping is now the bounded D05 source-row inventory for the scanned `src/` tree. It does **not** close D05 implementation coverage, D02, D01, D04, Architecture/Security cross-class coverage, W0 or W1. AD-040 external reviewer appointment is not an internal gate under DEC-GROUP-003. W0 remains ACTIVE / NOT CLOSED; W1/#521 remains OPEN / BLOCKING W2; W2–W7 remain NOT ACCEPTED.
 
 No producer migration, production witness/anchor activation, provider selection, paid use, spending, credentials, external outreach, dispatch, schema/API/permission expansion, deployment or phase transition is authorized or claimed.
+
+
+### FND-079 typed relay boundary amendment — 2026-12-26
+
+The runtime-composed typed relay is in src/tia/agents/postgres_model_usage_typed_audit.py. It handles only reservation_created and released_before_invocation, which D05-W1-EC09-001 classifies FOUNDATION_ONLY. The exact D05 WITNESS_REQUIRED outcomes invocation_counted and invocation_outcome_uncertain remain PENDING, are exposed through a read-only witness-required inventory and are not acknowledged by this Foundation-only relay. A future EC-10 witness adapter/commit-history proof is a separate requirement. The legacy filtered-list relay in postgres_model_usage_audit.py is retained only as a compatibility reference for existing tests and is not runtime-wired.

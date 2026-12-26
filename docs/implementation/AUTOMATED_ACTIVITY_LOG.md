@@ -7269,3 +7269,11 @@
 - Merge commit: 06f4661488bea79a525c1a3f0337da15d9407d58
 
 <!-- activity-event:pull_request:synchronize:6067376111:942438d4e472faf6fe0e003877046295dadf04fc -->
+
+## 2026-12-26T17:43:01.766Z — Push to refs/heads/feat/tia-country-intelligence-catalogue-discovery-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `d57f93bb2f03` Fix test syntax and exercise strict scope and target-budget rejection
+
+<!-- activity-event:push:d57f93bb2f03f2c11594a1d1d6ac3d46522745f8 -->

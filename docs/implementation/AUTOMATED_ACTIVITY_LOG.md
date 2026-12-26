@@ -12303,3 +12303,11 @@
 - `e8c98e87eac6` feat: serialize and parse structured TIA country-market D03 claims
 
 <!-- activity-event:push:e8c98e87eac6418c51e537011b1fba5e604767cc -->
+
+## 2026-12-26T20:45:26.551Z — Push to refs/heads/tia/structured-country-market-claim-projection: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ac199b0285c3` feat: join reviewed D03 country claims to exact source evidence
+
+<!-- activity-event:push:ac199b0285c3d4a67477e28076d7a8779415308f -->

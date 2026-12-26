@@ -8,6 +8,7 @@ from tia.discovery.country_map import (
 from tia.discovery.query_planner import LocalizedQueryTerms
 from tia.discovery.research_desk import (
     CountryMarketEvidenceBundle, build_tia_research_desk_plan,
+    TIAResearchDeskInputs, TIAResearchDeskService,
 )
 from tia.requests.models import (
     BuyerMode, ProductRequirements, TradeRequest, TradeRequestStatus,
@@ -94,6 +95,47 @@ class TIAResearchDeskOrchestratorTests(unittest.TestCase):
         self.assertIn("grade or intended use: Premium export grade", plan.specification_terms)
         self.assertIn("No bruising", plan.specification_terms)
         self.assertTrue(all(query.language == "pl" for query in plan.query_handoff.query_plan.queries))
+
+    def test_tia_research_desk_service_uses_trusted_inputs_provider(self):
+        source, evidence, finding, claim = records()
+        inputs = TIAResearchDeskInputs(
+            product_key="fresh-apples",
+            explicit_constraints=(
+                ExplicitCountryConstraint(
+                    "EG", "Egypt", "destination", "User specified destination",
+                ),
+            ),
+            country_market_evidence=(
+                CountryMarketEvidenceBundle(claim, source, evidence, finding),
+            ),
+            exploratory_signals=(),
+            localized_terms=localized_terms(),
+            commodity_categories=("fresh_fruit",),
+            source_categories=("business_registry", "producer_packer_exporter"),
+            localized_country_names=(
+                CountryLocalizedName("PL", "pl", "Polska"),
+                CountryLocalizedName("EG", "pl", "Egipt"),
+            ),
+            catalogue_profiles=(),
+            catalogue_sources=(),
+        )
+
+        class InputsProvider:
+            def __init__(self):
+                self.calls = []
+            def load(self, supplied_request, *, now):
+                self.calls.append((supplied_request, now))
+                return inputs
+
+        provider = InputsProvider()
+        service = TIAResearchDeskService(provider)
+        current_request = request()
+        plan = service.plan(current_request, now=NOW)
+        self.assertIs(provider.calls[0][0], current_request)
+        self.assertEqual(provider.calls[0][1], NOW)
+        self.assertEqual(plan.disposition, "READY")
+        self.assertEqual(plan.query_count, 4)
+        self.assertEqual(plan.source_target_count, 0)
 
     def test_ai_inferred_hypotheses_never_create_a_search_frontier_alone(self):
         hypothesis = CountryMarketSignal(

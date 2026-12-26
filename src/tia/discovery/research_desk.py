@@ -8,6 +8,7 @@ D03 source/evidence/finding records before entering the adaptive map.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import Protocol
 
 from group_operating_systems.research.models import (
     ResearchEvidence, ResearchFinding, ResearchSource,
@@ -262,3 +263,57 @@ def build_tia_research_desk_plan(
         ),
         specification_terms=specification_terms,
     )
+
+
+@dataclass(frozen=True, slots=True)
+class TIAResearchDeskInputs:
+    """Trusted adapter output used to build one exact request-bound desk plan."""
+
+    product_key: str
+    explicit_constraints: tuple[ExplicitCountryConstraint, ...]
+    country_market_evidence: tuple[CountryMarketEvidenceBundle, ...]
+    exploratory_signals: tuple[CountryMarketSignal, ...]
+    localized_terms: tuple[LocalizedQueryTerms, ...]
+    commodity_categories: tuple[str, ...]
+    source_categories: tuple[str, ...]
+    localized_country_names: tuple[CountryLocalizedName, ...]
+    catalogue_profiles: tuple[ResearchSourceCatalogueProfile, ...]
+    catalogue_sources: tuple[ResearchSource, ...]
+
+
+class TIAResearchDeskInputsProvider(Protocol):
+    """Trusted composite port for country identity, D03 evidence, taxonomy, localization and catalogue reads."""
+
+    def load(self, request: TradeRequest, *, now: str) -> TIAResearchDeskInputs:
+        """Return exact-scope canonical inputs; never retrieve target websites."""
+        ...
+
+
+class TIAResearchDeskService:
+    """TIA-owned orchestration over trusted input ports and deterministic planners."""
+
+    def __init__(self, inputs_provider: TIAResearchDeskInputsProvider) -> None:
+        if not callable(getattr(inputs_provider, "load", None)):
+            raise TypeError("a trusted TIA Research Desk inputs provider is required")
+        self._inputs_provider = inputs_provider
+
+    def plan(self, request: TradeRequest, *, now: str) -> TIAResearchDeskPlan:
+        if not isinstance(request, TradeRequest):
+            raise TypeError("request must be a canonical TIA TradeRequest")
+        inputs = self._inputs_provider.load(request, now=now)
+        if not isinstance(inputs, TIAResearchDeskInputs):
+            raise TypeError("trusted inputs provider must return TIAResearchDeskInputs")
+        return build_tia_research_desk_plan(
+            request,
+            product_key=inputs.product_key,
+            now=now,
+            explicit_constraints=inputs.explicit_constraints,
+            country_market_evidence=inputs.country_market_evidence,
+            exploratory_signals=inputs.exploratory_signals,
+            localized_terms=inputs.localized_terms,
+            commodity_categories=inputs.commodity_categories,
+            source_categories=inputs.source_categories,
+            localized_country_names=inputs.localized_country_names,
+            catalogue_profiles=inputs.catalogue_profiles,
+            catalogue_sources=inputs.catalogue_sources,
+        )

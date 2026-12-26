@@ -5,8 +5,13 @@ from contextlib import contextmanager
 from types import SimpleNamespace
 
 from group_operating_systems.research.search_provider_runtime import SearchProviderInvocation
+from group_operating_systems.research.search_provider import SearchLead, SearchResponse
 from tests.test_research_search_provider_runtime import FakeAdapter, make_runtime
 from tests.test_tia_country_desk_search_execution import handoff
+from tests.test_tia_research_desk_orchestrator import request as research_request, localized_terms
+from tests.test_tia_country_evidence_projection import NOW, records
+from tia.discovery.country_map import CountryLocalizedName, CountryMarketSignal, ExplicitCountryConstraint
+from tia.discovery.research_desk import CountryMarketEvidenceBundle, TIAResearchDeskInputs, TIAResearchDeskService
 from tia.application import TIAApplication, TIAResearchIntegrationError
 from tia.requests.models import TradeRequestStatus
 
@@ -59,9 +64,12 @@ class TransactionAwareCountryDeskAdapter(FakeAdapter):
 
 
 class TIAApplicationCountryDeskSearchTests(unittest.TestCase):
-    def build_application(self, *, runtime=None, provider_id=None, provider_version=None):
+    def build_application(
+        self, *, runtime=None, provider_id=None, provider_version=None,
+        research_desk_service=None, trade_request=None,
+    ):
         repository = TransactionProbeRepository()
-        request = SimpleNamespace(
+        request = trade_request or SimpleNamespace(
             request_id="REQ-EXEC-1", version=4,
             status=TradeRequestStatus.IN_DISCOVERY,
         )
@@ -77,6 +85,7 @@ class TIAApplicationCountryDeskSearchTests(unittest.TestCase):
             country_desk_search_runtime=runtime,
             country_desk_search_provider_id=provider_id,
             country_desk_search_provider_version=provider_version,
+            research_desk_service=research_desk_service,
         )
         app._authorize_business = lambda context, permission, business_id: "EMP-OWNER"
         audit_events = []
@@ -120,16 +129,132 @@ class TIAApplicationCountryDeskSearchTests(unittest.TestCase):
         connection = Connection()
         foundation = SimpleNamespace(repository=SimpleNamespace(connection=connection))
         runtime, _, _, _ = make_runtime()
+        service = TIAResearchDeskService(SimpleNamespace(load=lambda request, *, now: None))
         composition = build_postgres_tia_composition(
             connection,
             foundation_application=foundation,
             country_desk_search_runtime=runtime,
             country_desk_search_provider_id="fixture-search",
             country_desk_search_provider_version="1.0",
+            research_desk_service=service,
         )
         self.assertIs(composition.tia_application.country_desk_search_runtime, runtime)
         self.assertEqual(composition.tia_application.country_desk_search_provider_id, "fixture-search")
         self.assertEqual(composition.tia_application.country_desk_search_provider_version, "1.0")
+        self.assertIs(composition.tia_application.research_desk_service, service)
+
+    def test_run_research_desk_builds_plan_then_executes_governed_search(self):
+        class AllQueryAdapter(TransactionAwareCountryDeskAdapter):
+            def search_with_usage(self, request, *, attempt_id):
+                if self.repository.active:
+                    raise AssertionError("external search must run outside database UoW")
+                self.calls += 1
+                results = tuple(SearchLead(
+                    query_id=query.query_id, rank=1,
+                    url=f"https://example.pl/{index}",
+                    title="Polish apple producer",
+                    snippet="Public search lead only.",
+                    observed_at="2026-12-26T12:59:00Z",
+                ) for index, query in enumerate(request.queries))
+                response = SearchResponse(
+                    provider_id=self.provider_id,
+                    provider_version=self.provider_version,
+                    request_id=request.request_id,
+                    request_version=request.request_version,
+                    plan_digest=request.plan_digest,
+                    completed_at="2026-12-26T13:00:00Z",
+                    results=results,
+                    attempted_query_ids=tuple(query.query_id for query in request.queries),
+                    completed_query_ids=tuple(query.query_id for query in request.queries),
+                    partial=False,
+                )
+                return SearchProviderInvocation(response=response, usage_evidence={"opaque": "proof"})
+
+        source, evidence, finding, claim = records()
+        inputs = TIAResearchDeskInputs(
+            product_key="fresh-apples",
+            explicit_constraints=(ExplicitCountryConstraint(
+                "EG", "Egypt", "destination", "User specified destination",
+            ),),
+            country_market_evidence=(CountryMarketEvidenceBundle(
+                claim, source, evidence, finding,
+            ),),
+            exploratory_signals=(),
+            localized_terms=localized_terms(),
+            commodity_categories=("fresh_fruit",),
+            source_categories=("business_registry", "producer_packer_exporter"),
+            localized_country_names=(
+                CountryLocalizedName("PL", "pl", "Polska"),
+                CountryLocalizedName("EG", "pl", "Egipt"),
+            ),
+            catalogue_profiles=(),
+            catalogue_sources=(),
+        )
+        service = TIAResearchDeskService(
+            SimpleNamespace(load=lambda request, *, now: inputs)
+        )
+        trade_request = research_request()
+        adapter = AllQueryAdapter(TransactionProbeRepository())
+        runtime, _, _, guard = make_runtime(adapter=adapter)
+        app, repository, audit_events = self.build_application(
+            runtime=runtime,
+            provider_id=adapter.provider_id,
+            provider_version=adapter.provider_version,
+            research_desk_service=service,
+            trade_request=trade_request,
+        )
+        adapter.repository = repository
+        outcome = asyncio.run(app.run_research_desk_as(
+            SimpleNamespace(), request_id=trade_request.request_id,
+            business_id=trade_request.scope.business_id, now=NOW,
+            idempotency_key="research-desk-key-1", correlation_id="corr-1",
+        ))
+        self.assertEqual(outcome.plan.disposition, "READY")
+        self.assertEqual(outcome.plan.query_count, 4)
+        self.assertEqual(outcome.plan.source_target_count, 0)
+        self.assertIsNotNone(outcome.execution)
+        self.assertEqual(outcome.execution.coverage.attempted_query_count, 4)
+        self.assertEqual(outcome.execution.usage_status, "SETTLED")
+        self.assertEqual(adapter.calls, 1)
+        self.assertEqual(guard.reserve_calls, 1)
+        self.assertEqual(guard.settle_calls, 1)
+        self.assertEqual(repository.transactions, 4)
+        self.assertFalse(repository.active)
+        self.assertEqual(audit_events[0][2], "country_desk_research_plan")
+        self.assertEqual(audit_events[1][2], "country_desk_search")
+
+    def test_ai_inferred_only_plan_returns_without_search_or_usage_reservation(self):
+        hypothesis = CountryMarketSignal(
+            product_key="fresh-apples", country_code="IT", country_name="Italy",
+            role="production", evidence_state="AI_INFERRED",
+            rationale="Unverified hypothesis",
+        )
+        inputs = TIAResearchDeskInputs(
+            product_key="fresh-apples", explicit_constraints=(),
+            country_market_evidence=(), exploratory_signals=(hypothesis,),
+            localized_terms=localized_terms(), commodity_categories=("fresh_fruit",),
+            source_categories=("business_registry", "producer_packer_exporter"),
+            localized_country_names=(), catalogue_profiles=(), catalogue_sources=(),
+        )
+        service = TIAResearchDeskService(SimpleNamespace(
+            load=lambda request, *, now: inputs,
+        ))
+        runtime, adapter, _, guard = make_runtime()
+        trade_request = research_request()
+        app, _, _ = self.build_application(
+            runtime=runtime, provider_id=adapter.provider_id,
+            provider_version=adapter.provider_version,
+            research_desk_service=service, trade_request=trade_request,
+        )
+        outcome = asyncio.run(app.run_research_desk_as(
+            SimpleNamespace(), request_id=trade_request.request_id,
+            business_id=trade_request.scope.business_id, now=NOW,
+            idempotency_key="research-desk-key-2", correlation_id="corr-2",
+        ))
+        self.assertEqual(outcome.plan.disposition, "NO_SELECTED_COUNTRY_ROLES")
+        self.assertIsNone(outcome.execution)
+        self.assertEqual(adapter.calls, 0)
+        self.assertEqual(guard.reserve_calls, 0)
 
     def test_application_fails_closed_when_governed_runtime_is_not_configured(self):
         app, _, _ = self.build_application()

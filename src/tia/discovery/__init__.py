@@ -49,6 +49,7 @@ from .country_evidence import (
 )
 from .research_desk import (
     CountryMarketEvidenceBundle, TIAResearchDeskPlan, build_tia_research_desk_plan,
+    TIAResearchDeskInputs, TIAResearchDeskInputsProvider, TIAResearchDeskService,
 )
 from .country_intelligence import (
     CountryIntelligenceDiscoveryIntent, CountryIntelligenceDiscoveryPlan,
@@ -114,6 +115,7 @@ __all__ = [
     "build_adaptive_country_research_map", "build_country_desk_roles",
     "COUNTRY_MARKET_ROLE_CLAIM_TYPE", "CountryMarketEvidenceClaim", "project_country_market_claim",
     "CountryMarketEvidenceBundle", "TIAResearchDeskPlan", "build_tia_research_desk_plan",
+    "TIAResearchDeskInputs", "TIAResearchDeskInputsProvider", "TIAResearchDeskService",
     "CountryIntelligenceDiscoveryIntent", "CountryIntelligenceDiscoveryPlan",
     "CountrySourceCoverageCell", "CountrySourceDiscoveryTarget", "UnmappedCountrySourceLead",
     "CountryIntelligenceQueryHandoff", "build_country_intelligence_discovery_plan",

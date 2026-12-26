@@ -189,6 +189,10 @@ class D03ResearchAdapterTests(unittest.TestCase):
         self.assertEqual(page.items[0].source_id, "SRC-1")
         self.assertEqual(page.items[0].coverage, {})
         self.assertEqual(page.items[0].status, "approved")
+        self.assertEqual(page.items[0].source_type, "official_registry")
+        self.assertEqual(page.items[0].source_locator, "https://registry.example/public")
+        self.assertEqual(page.items[0].reviewed_by, "reviewer-1")
+        self.assertEqual(page.items[0].owner_approval_ref, "approval-1")
         self.assertEqual(self.service.calls[-1][2]["purpose"], "TIA source selection")
 
     def test_exact_approved_source_read_preserves_retrieval_policy_without_authorizing_fetch(self):

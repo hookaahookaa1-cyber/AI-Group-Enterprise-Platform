@@ -11068,3 +11068,14 @@
 - `92f391ea73ec` Wire governed Country Desk search into TIA application composition (#2210)
 
 <!-- activity-event:push:92f391ea73ec5f85a3d78c41c313f4adb196c291 -->
+
+## 2026-12-26T20:21:06.421Z — PR #2210 closed: Wire governed Country Desk search into TIA application composition
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: bfcf97aa68d677abc5dd08881a9084370af8f1e8
+- Base: main
+- Merged: true
+- Merge commit: 92f391ea73ec5f85a3d78c41c313f4adb196c291
+
+<!-- activity-event:pull_request:closed:6069290665:bfcf97aa68d677abc5dd08881a9084370af8f1e8 -->

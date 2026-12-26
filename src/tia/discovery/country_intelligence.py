@@ -13,7 +13,7 @@ import json
 from group_foundation.models import Scope
 from group_operating_systems.research.models import ResearchSource, ResearchStatus
 from group_operating_systems.research.source_catalogue import ResearchSourceCatalogueProfile
-from tia.discovery.query_planner import CountryRole
+from tia.discovery.query_planner import (\n    CountryDeskQueryPlan, CountryDeskResearchIntent, CountryRole,\n    LocalizedQueryTerms, build_country_desk_query_plan,\n)
 
 
 DISCOVERY_PLAN_VERSION = "tia-country-intelligence-discovery-v1"
@@ -289,4 +289,92 @@ def build_country_intelligence_discovery_plan(
         covered_cells=covered,
         uncovered_cells=len(cells) - covered,
         content_digest=f"{DISCOVERY_PLAN_VERSION}:sha256:{digest}",
+    )
+
+
+@dataclass(frozen=True, slots=True)
+class CountryIntelligenceQueryHandoff:
+    """Sparse, discovery-constrained handoff into the provider-neutral query planner."""
+
+    discovery_plan_digest: str
+    query_plan: CountryDeskQueryPlan
+    source_target_count: int
+    unique_query_cell_count: int
+
+
+def build_country_intelligence_query_handoff(
+    discovery_plan: CountryIntelligenceDiscoveryPlan,
+    *,
+    research_intent: CountryDeskResearchIntent,
+) -> CountryIntelligenceQueryHandoff:
+    """Build queries only for exact country/role/language/category cells with sources.
+
+    The upstream query planner accepts a cartesian intent. This adapter
+    deliberately composes one-cell intents and merges them, preserving sparse
+    catalogue coverage without generating queries for uncovered combinations.
+    """
+    if not isinstance(discovery_plan, CountryIntelligenceDiscoveryPlan):
+        raise TypeError("discovery_plan must be a CountryIntelligenceDiscoveryPlan")
+    if not isinstance(research_intent, CountryDeskResearchIntent):
+        raise TypeError("research_intent must be a CountryDeskResearchIntent")
+    if (
+        discovery_plan.request_id != research_intent.request_id
+        or discovery_plan.request_version != research_intent.request_version
+    ):
+        raise ValueError("country discovery and query intent request bindings do not match")
+
+    roles = {(item.country_code, item.role): item for item in research_intent.country_roles}
+    languages = {item.language: item for item in research_intent.localized_terms}
+    cells = sorted({
+        (target.country_code, target.country_role, target.language, target.source_category)
+        for target in discovery_plan.targets
+    })
+    if not cells:
+        raise ValueError("country discovery has no eligible source targets for query planning")
+    if len(cells) > research_intent.max_queries:
+        raise ValueError("discovery-constrained query cells exceed max_queries; no silent truncation")
+
+    queries = []
+    for country_code, role_name, language, category in cells:
+        role = roles.get((country_code, role_name))
+        localized = languages.get(language)
+        if role is None:
+            raise ValueError("discovery target has no matching selected CountryRole in query intent")
+        if localized is None:
+            raise ValueError("discovery target has no matching localized query terms")
+        if category not in dict(localized.source_category_terms):
+            raise ValueError("discovery target has no localized source-category terms; refusing implicit translation")
+        one_cell_intent = CountryDeskResearchIntent(
+            request_id=research_intent.request_id,
+            request_version=research_intent.request_version,
+            product_name=research_intent.product_name,
+            country_roles=(role,),
+            localized_terms=(localized,),
+            specification_terms=research_intent.specification_terms,
+            source_categories=(category,),
+            max_queries=1,
+        )
+        one_cell_plan = build_country_desk_query_plan(one_cell_intent)
+        queries.extend(one_cell_plan.queries)
+
+    canonical = {
+        "discovery_plan_digest": discovery_plan.content_digest,
+        "request_id": research_intent.request_id,
+        "request_version": research_intent.request_version,
+        "query_ids": [query.query_id for query in queries],
+    }
+    encoded = json.dumps(canonical, sort_keys=True, separators=(",", ":"))
+    digest = hashlib.sha256(encoded.encode("utf-8")).hexdigest()
+    query_plan = CountryDeskQueryPlan(
+        plan_version="tia-country-intelligence-query-handoff-v1",
+        request_id=research_intent.request_id,
+        request_version=research_intent.request_version,
+        queries=tuple(queries),
+        content_digest=f"tia-country-intelligence-query-handoff-v1:sha256:{digest}",
+    )
+    return CountryIntelligenceQueryHandoff(
+        discovery_plan_digest=discovery_plan.content_digest,
+        query_plan=query_plan,
+        source_target_count=len(discovery_plan.targets),
+        unique_query_cell_count=len(cells),
     )

@@ -8896,3 +8896,11 @@
 - Merge commit: 67149945d47e16b146cc2c5ad801521475686195
 
 <!-- activity-event:pull_request:edited:6067547369:a5f427185a36261400bad6cdb27ef30fe39437b0 -->
+
+## 2026-12-26T18:13:12.926Z — Push to refs/heads/feat/tia-d03-evidence-backed-claim-adapter-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `d29ee283d658` Export canonical D03 trade claim adapter
+
+<!-- activity-event:push:d29ee283d658f078460f7213390bcb2d5b780c95 -->

@@ -9433,3 +9433,14 @@
 - `41138f1414fa` Merge pull request #2197 from hookaahookaa1-cyber/feat/tia-d03-evidence-backed-claim-adapter-2026-12-26
 
 <!-- activity-event:push:41138f1414faef5b32894c7e67e43f96e9cd2ffe -->
+
+## 2026-12-26T18:44:48.736Z — PR #2196 closed: TIA: map validated source fetches into canonical D03 evidence records
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 4da3717a73af1cbc00ac63e09c9fc3f8225add59
+- Base: feat/tia-source-fetch-integrity-validation-2026-12-26
+- Merged: true
+- Merge commit: 355ac5690b79555f5edbe7ef06228c55f5c83a4e
+
+<!-- activity-event:pull_request:closed:6067610324:4da3717a73af1cbc00ac63e09c9fc3f8225add59 -->

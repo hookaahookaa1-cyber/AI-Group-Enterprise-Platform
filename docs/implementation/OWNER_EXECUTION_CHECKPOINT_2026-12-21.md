@@ -1,3 +1,14 @@
+## 2026-12-26 — PR #2173 merged: canonical Intake mapping-writer boundary
+
+- Merge: PR #2173, `8d6e95c810c25efe07092c3173c9f5e3ea48c3fa`; validated PR head `ea7f304951e189a813fa25200e5e2f15c3edb2d3`.
+- Added source-grounded crosswalk `docs/implementation/TIA_INTAKE_MAPPING_WRITER_CANONICAL_APPLICATION_BOUNDARY_CROSSWALK_2026-12-26.md`.
+- Canonical application seam: extend existing `TIAApplication`; do not create a parallel Intake application service. Existing Intake signal/mapping repositories are currently not injected into that facade; no production mapping writer was found.
+- `PostgreSQLIntakePayloadMappingRepository.save_for_request` accepts caller-provided classifications without trusted context, permission or trusted policy/evidence receipt. Existing authenticated host enqueue authority does not authenticate the mapping writer.
+- Existing `TIAApplication._audit` is legacy UUID-based and does not provide typed append acknowledgement/read-back/correlation. W1/D02 transaction and audit contract remains open; do not claim atomic acceptance by reusing the legacy helper.
+- PR exact-head Project Activity Ledger succeeded. No Enterprise Batch Acceptance or tests are claimed; PR was documentation-only.
+- D05 disposition of proposed `tia.intake.payload_mapping.write` and EC-02/EC-04/EC-08 mapping remains pending. No catalogue registration, activation, role mapping or grant occurred.
+- Issue #2170 remains OPEN/BLOCKED. W0 ACTIVE/NOT CLOSED; W1/#521 OPEN/BLOCKING W2; DB2-L/#1358 and TIA Production/#455 OPEN/GATED; concrete D03 SourcePolicyVerifier and ModelProcessingSourceAuthorizer remain absent; PostgreSQL Agent Runtime `NON_ACTIVATABLE`.
+
 ## 2026-12-26 — PR #2172 merged: D05 mapping permission decision request
 
 - PR #2172 merged: `e9747e959946759897c88eefb13b53d7479f6fee`; decision-request document `docs/implementation/TIA_INTAKE_PAYLOAD_MAPPING_PERMISSION_D05_DECISION_REQUEST_2026-12-26.md`.

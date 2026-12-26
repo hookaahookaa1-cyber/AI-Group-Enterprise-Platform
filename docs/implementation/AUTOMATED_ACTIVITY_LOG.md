@@ -12559,3 +12559,11 @@
 - `2d8c53153a50` fix: bind country projection to exact structured D03 finding claim
 
 <!-- activity-event:push:2d8c53153a50d334aa6a3d664d732fd18e46d467 -->
+
+## 2026-12-26T20:51:11.890Z — Push to refs/heads/tia/structured-country-market-claim-projection: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `956729905887` fix: bind country evidence bundles to D03 claim payloads
+
+<!-- activity-event:push:956729905887b772136e7d8d2de9c947a538b195 -->

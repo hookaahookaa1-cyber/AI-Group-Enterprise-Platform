@@ -7177,3 +7177,14 @@
 - `9533c74f02f6` docs(tia): record adaptive map query planner handoff
 
 <!-- activity-event:push:9533c74f02f6b33cd55997e3ffb7cbcf1e375cbb -->
+
+## 2026-12-26T17:34:45.218Z — PR #2188 edited: TIA: project governed D03 evidence into adaptive country intelligence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 6adc1e74d8af25a3c1884ed29b1a4c3b04908359
+- Base: feat/tia-adaptive-country-research-map-2026-12-26
+- Merged: false
+- Merge commit: 11414111bbc2c5edf66ddae3da45efbb99c85ce8
+
+<!-- activity-event:pull_request:edited:6067254444:6adc1e74d8af25a3c1884ed29b1a4c3b04908359 -->

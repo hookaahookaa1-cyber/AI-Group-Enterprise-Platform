@@ -86,6 +86,8 @@ from tia.research_integration.planner import TIAResearchCoveragePlanBuilder
 from tia.research_integration.link_repository_port import ResearchProjectLinkRepository
 from tia.research_integration.ports import D03ResearchReadPort
 from tia.agents.model_routing import DataClassification
+from tia.intake.models import IntakeSignalStatus
+from tia.requests.models import TradeRequestStatus
 from tia.agents.postgres_intake_payload_mapping import IntakePayloadMappingSetWriteOutcome
 from tia.agents.task_payload_classification import canonical_payload_digest, payload_leaf_paths
 from tia.agents.task_payload_intake_planner import (
@@ -378,6 +380,14 @@ class TIAApplication:
             raise TIAAuthorizationError("Intake signal and TradeRequest must share the exact Foundation scope")
         if signal.version != expected_signal_version or request.version != expected_request_version:
             raise TIAAuthorizationError("Intake mapping request references a stale signal or TradeRequest version")
+        if request.status in {TradeRequestStatus.CLOSED, TradeRequestStatus.ON_HOLD}:
+            raise TIAAuthorizationError("closed or on-hold TradeRequests cannot accept new Intake mapping revisions")
+        if signal.status in {
+            IntakeSignalStatus.PARKED,
+            IntakeSignalStatus.REJECTED,
+            IntakeSignalStatus.CLOSED_NO_ACTION,
+        }:
+            raise TIAAuthorizationError("parked, rejected or closed Intake signals cannot accept new mapping revisions")
 
         packet = self.intake_provenance_reader.load_provenance_packet(
             context, signal, request_id,

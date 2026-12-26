@@ -10611,3 +10611,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:6069159714:195669b7e8d5aa8cefbe06e5df66ffc51d6db4db -->
+
+## 2026-12-26T20:09:05.167Z — Push to refs/heads/group/research-search-governed-invocation-runtime: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `cce1a2068be7` ci: run governed Research search runtime tests
+
+<!-- activity-event:push:cce1a2068be7ecbd8e2e07e51e7236ecea2e6955 -->

@@ -8025,3 +8025,14 @@
 - `2625188da8bc` Align TIA acquisition and fetch bounds with D03 HTTP profile v1
 
 <!-- activity-event:push:2625188da8bc6dcbb483dc215802a5dd9f76460a -->
+
+## 2026-12-26T17:58:49.396Z — PR #2195 synchronize: TIA: map validated source fetches into canonical D03 evidence records
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: be6a06904b80f95e5e96a7759030e6f542146495
+- Base: feat/tia-source-fetch-integrity-validation-2026-12-26
+- Merged: false
+- Merge commit: 00c9077f0e3bbadff619cbc2534c8cbab050ef5b
+
+<!-- activity-event:pull_request:synchronize:6067559492:be6a06904b80f95e5e96a7759030e6f542146495 -->

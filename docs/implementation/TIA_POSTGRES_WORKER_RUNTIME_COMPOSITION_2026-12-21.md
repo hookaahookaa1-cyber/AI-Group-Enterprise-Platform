@@ -30,7 +30,7 @@ The factory does not create connections, run migrations, commit caller transacti
 - No ToolBroker, tool registry, adapters, secret gateway, or ToolAuditSink.
 - No Foundation typed ToolBroker audit adapter or parallel audit table.
 - No live provider account, credentials, paid tier, external transfer, external correspondence or side-effecting action.
-- Model-usage outbox delivery is opt-in. When a separate Foundation audit repository is injected on a distinct authoritative connection, the existing FND-079 `PostgreSQLModelUsageAuditOutboxRelay` is composed. Without that repository, the outbox remains durable/pending. The relay's append-or-confirm/quarantine semantics are separately tested in `tests/test_tia_postgres_model_usage_audit.py`.
+- Model-usage outbox delivery is opt-in. When a separate Foundation typed audit store is injected on a distinct authoritative connection, the typed FND-079 `PostgreSQLModelUsageAuditOutboxRelay` from `postgres_model_usage_typed_audit.py` is composed. Without that port, the outbox remains durable/pending. Typed append receipt, exact primary read-back, frozen actor, source ACK recovery and D01 quarantine behavior are covered in `tests/test_tia_postgres_model_usage_typed_audit.py`. No hidden relay worker or scheduler is started.
 - No worker loop, deployment, activation or production release.
 
 EC-08 cross-domain acceptance remains a hard gate for the ToolBroker path. This worker-only composition does not resolve D01 UNKNOWN operations, D04 field/provenance policy, D05 actor/effect/witness conditions, or Foundation/Architecture-Security acceptance.

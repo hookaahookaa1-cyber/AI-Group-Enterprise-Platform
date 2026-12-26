@@ -134,3 +134,12 @@ PR #2214 merged as `14bb1085dd9b8ff3b8ec3a60afea0fd227afe505`. D03 now offers an
 TIA's D03 port/adapter maps reviewed findings into an immutable `ResearchFindingReference`, retaining exact finding identity/version, claim type/text, evidence refs, confidence and reviewer metadata. Exact-head D03/domain batch passed 267 tests, plus 8 Country Desk, 6 application, 32 country-map/planning tests, PostgreSQL conformance, Enterprise Batch, Trade Discovery Evidence Chain, D03 Evidence Capture, Census and append-event checks.
 
 This does not make arbitrary finding text a trusted country-market claim. Next is a versioned structured claim payload contract and exact linkage to D03 source/evidence/finding records, then a concrete trusted TIA Research Desk input provider. Source retrieval, model transfer and supplier communications remain independently gated.
+
+
+## 12. Versioned country-market claim payload and DTO boundary — PR #2217
+
+PR #2217 merged as `0e39da977bdb7df3343b41b2fe5a92ad51b39968`. Reviewed D03 `country_market_role` findings now have a strict `tia.country-market-role.v1` JSON payload parser. Duplicate keys, schema drift, extra/missing fields and unsupported versions fail closed. Source/evidence/finding IDs and versions are derived from exact authorized D03 read DTOs, never trusted from the claim payload.
+
+D03 exact-source reads now expose REVIEWED or APPROVED source identity/lifecycle data without granting retrieval. TIA's D03 adapter maps it to immutable `ResearchSourceReference`; evidence DTOs carry verification timestamps. Country-market projection and evidence bundles consume TIA DTOs rather than canonical D03 models. SOURCE_VERIFIED and SUPPLIER_CONFIRMED source-tier/type rules remain distinct and exact evidence/finding/version/scope/project linkage is enforced.
+
+Exact-head D03/domain batch passed 269 tests; Country Desk 8; TIA application 6; country evidence/planning 35; plus adaptive-country, discovery provider, trade evidence chain, evidence capture, PostgreSQL, Enterprise Batch, Census and append-event checks. Next is the concrete trusted `TIAResearchDeskInputsProvider`, backed only by exact TIA request/project links, authorized D03 reads and governed country/language/product reference data.

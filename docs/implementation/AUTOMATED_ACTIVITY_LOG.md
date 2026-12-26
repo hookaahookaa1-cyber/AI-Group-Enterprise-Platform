@@ -3962,3 +3962,11 @@
 - `8370bfae0df8` fix(tia): construct slotted mapping-set metadata with dataclass replacement
 
 <!-- activity-event:push:8370bfae0df826ff12f93f7451987491986e48f3 -->
+
+## 2026-12-26T01:07:44.919Z — Push to refs/heads/feat/tia-intake-mapping-immutable-authorized-writer-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a02c8e6a0837` feat(tia): expose DELIVERED-only verified mapping-set reads
+
+<!-- activity-event:push:a02c8e6a0837cdb29104e6dce770c3e5c0925723 -->

@@ -13542,3 +13542,11 @@
 - `b8709134ec49` test(tia): verify snapshot provenance through research desk
 
 <!-- activity-event:push:b8709134ec49dfb0253828d42700650a4528a065 -->
+
+## 2026-12-26T21:29:53.345Z — Push to refs/heads/tia/versioned-reference-data-provider: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `412fb9811d87` test(tia): supply explicit country roles in snapshot test
+
+<!-- activity-event:push:412fb9811d87806bd930949d17fbf49ed7e55455 -->

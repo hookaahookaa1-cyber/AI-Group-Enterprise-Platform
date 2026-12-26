@@ -7231,3 +7231,11 @@
 - `66d076fb49a2` Correct country discovery boundary and budget tests
 
 <!-- activity-event:push:66d076fb49a2bc026ad47b1b6fce4556c40307fd -->
+
+## 2026-12-26T17:42:24.128Z — Push to refs/heads/feat/tia-country-intelligence-catalogue-discovery-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `99a6c82cf760` Export country intelligence discovery contracts
+
+<!-- activity-event:push:99a6c82cf760366ac7f472bbce0e92226055dacc -->

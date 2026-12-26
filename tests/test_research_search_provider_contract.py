@@ -159,10 +159,10 @@ def test_response_rejects_incomplete_or_failed_status_without_partial_flag():
         request_id=request.request_id, request_version=request.request_version,
         plan_digest=request.plan_digest, completed_at="2026-12-26T12:01:00Z",
         results=(_lead("pl-registry"),),
-        attempted_query_ids=("pl-registry",),
+        attempted_query_ids=("pl-registry", "en-export"),
         completed_query_ids=("pl-registry",),
         incomplete_query_ids=("en-export",),
         partial=False,
     )
-    with pytest.raises(ValueError, match="must have been attempted"):
+    with pytest.raises(ValueError, match="must be marked partial"):
         validate_search_response(request, response)

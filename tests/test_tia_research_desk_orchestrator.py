@@ -8,7 +8,11 @@ from tia.discovery.country_map import (
 from tia.discovery.query_planner import LocalizedQueryTerms
 from tia.discovery.research_desk import (
     CountryMarketEvidenceBundle, build_tia_research_desk_plan,
+    country_market_evidence_bundles_from_d03,
     TIAResearchDeskInputs, TIAResearchDeskService,
+)
+from tia.discovery.country_evidence import (
+    CountryMarketRoleClaimDraft, serialize_country_market_role_claim,
 )
 from tia.requests.models import (
     BuyerMode, ProductRequirements, TradeRequest, TradeRequestStatus,
@@ -136,6 +140,48 @@ class TIAResearchDeskOrchestratorTests(unittest.TestCase):
         self.assertEqual(plan.disposition, "READY")
         self.assertEqual(plan.query_count, 4)
         self.assertEqual(plan.source_target_count, 0)
+
+    def test_d03_reviewed_findings_join_only_exact_source_and_evidence_versions(self):
+        source, evidence, finding, _ = records()
+        payload = CountryMarketRoleClaimDraft(
+            product_key="fresh-apples", country_code="PL", country_name="Poland",
+            role="production", evidence_state="SOURCE_VERIFIED",
+            evidence_id=evidence.evidence_id, evidence_version=evidence.version,
+            source_id=source.source_id, source_version=source.source_version,
+            observed_at=NOW, expires_at="2027-01-12T00:00:00Z",
+            rationale="Reviewed official registry claim",
+        )
+        structured_finding = replace(
+            finding, claim=serialize_country_market_role_claim(payload),
+        )
+        bundles = country_market_evidence_bundles_from_d03(
+            (structured_finding,), sources=(source,), evidence=(evidence,),
+        )
+        self.assertEqual(len(bundles), 1)
+        self.assertEqual(bundles[0].claim.product_key, "fresh-apples")
+        self.assertEqual(bundles[0].finding.finding_id, finding.finding_id)
+
+    def test_d03_reviewed_findings_fail_closed_when_exact_source_or_evidence_is_missing(self):
+        source, evidence, finding, _ = records()
+        payload = CountryMarketRoleClaimDraft(
+            product_key="fresh-apples", country_code="PL", country_name="Poland",
+            role="production", evidence_state="SOURCE_VERIFIED",
+            evidence_id=evidence.evidence_id, evidence_version=evidence.version,
+            source_id=source.source_id, source_version=source.source_version,
+            observed_at=NOW, expires_at="2027-01-12T00:00:00Z",
+            rationale="Reviewed official registry claim",
+        )
+        structured_finding = replace(
+            finding, claim=serialize_country_market_role_claim(payload),
+        )
+        with self.assertRaisesRegex(ValueError, "missing exact D03"):
+            country_market_evidence_bundles_from_d03(
+                (structured_finding,), sources=(), evidence=(evidence,),
+            )
+        with self.assertRaisesRegex(ValueError, "missing exact D03"):
+            country_market_evidence_bundles_from_d03(
+                (structured_finding,), sources=(source,), evidence=(),
+            )
 
     def test_ai_inferred_hypotheses_never_create_a_search_frontier_alone(self):
         hypothesis = CountryMarketSignal(

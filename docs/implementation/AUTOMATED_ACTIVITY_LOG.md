@@ -9321,3 +9321,20 @@
 - `29f87119b53e` Merge pull request #2192 from hookaahookaa1-cyber/feat/tia-evidence-backed-entity-resolution-2026-12-26
 
 <!-- activity-event:push:29f87119b53ea9cb2afcce8ba7da09d198702817 -->
+
+## 2026-12-26T18:44:41.442Z — Push to refs/heads/feat/tia-evidence-backed-entity-resolution-2026-12-26: 10 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `e004861000b0` Add D03-bound TIA source evidence acquisition planning
+- `96e3251c9634` Test D03-bound TIA source evidence acquisition planning
+- `3c847667555d` Revalidate grant path containment against exact D03 source locator
+- `8472058be1c2` Export TIA D03-bound source evidence acquisition planner
+- `9310c3d11f4f` Cover source-locator escape and unknown-policy denial
+- `bbbba2d9eaab` Align acquisition byte limit with D03 HTTP profile v1
+- `8f3140cad7f9` Test D03 profile maximum acquisition response size
+- `a8e17af57841` Enforce D03 HTTP profile maximum URL length
+- `8fae8b4018b4` Test D03 HTTP profile URL length ceiling
+- `32ce3a79e2a7` Merge pull request #2193 from hookaahookaa1-cyber/feat/tia-source-evidence-acquisition-plan-2026-12-26
+
+<!-- activity-event:push:32ce3a79e2a75fbb00599c1fad1c3ec5b0d61ee7 -->

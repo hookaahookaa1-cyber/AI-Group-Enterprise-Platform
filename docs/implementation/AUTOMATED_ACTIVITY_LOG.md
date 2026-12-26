@@ -9779,3 +9779,14 @@
 - `3006739af9e2` docs(tia): record integrated country intelligence and remaining production gaps
 
 <!-- activity-event:push:3006739af9e2c058170f7dfa6798db471aa282c8 -->
+
+## 2026-12-26T18:51:34.327Z — PR #2200 opened: docs(tia): update production integration review after discovery merges
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 3006739af9e2c058170f7dfa6798db471aa282c8
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6068240088:3006739af9e2c058170f7dfa6798db471aa282c8 -->

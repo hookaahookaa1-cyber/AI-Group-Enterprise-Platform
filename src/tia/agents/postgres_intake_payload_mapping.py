@@ -505,10 +505,10 @@ class PostgreSQLIntakePayloadMappingRepository:
             "unauthenticated legacy mapping writes are disabled; use TIAApplication.create_intake_payload_mapping_set_as"
         )
 
-    def load_payload_field_mappings(
+    def load_verified_payload_mapping_set(
         self, context: TrustedRequestContext, signal_id: str, request_id: str,
-    ) -> tuple[IntakeTaskPayloadFieldMapping, ...]:
-        """Read mappings only through the exact persisted parent Business."""
+    ) -> VerifiedIntakePayloadMappingSet:
+        """Load only the latest DELIVERED revision, bound to current parent versions."""
         if not isinstance(context, TrustedRequestContext):
             raise TypeError("Foundation TrustedRequestContext is required")
         for name, value in (("signal_id", signal_id), ("request_id", request_id)):
@@ -516,42 +516,97 @@ class PostgreSQLIntakePayloadMappingRepository:
                 raise ValueError(f"{name} is required")
         with self._connection.cursor() as cur:
             cur.execute(
-                """SELECT m.payload_path, m.hypothesis_id, m.tia_evidence_ids_json,
-                          m.d03_evidence_ids_json, m.classification
-                     FROM tia_intake_payload_field_mappings AS m
+                """SELECT to_jsonb(ms), to_jsonb(ob),
+                          s.group_id, s.company_id, s.business_id, s.version,
+                          r.group_id, r.company_id, r.business_id, r.version
+                     FROM tia_intake_payload_mapping_sets AS ms
+                     JOIN tia_intake_payload_mapping_audit_outbox AS ob
+                       ON ob.mapping_set_id = ms.mapping_set_id
                      JOIN tia_intake_signals AS s
-                       ON s.signal_id = m.signal_id AND s.business_id = m.business_id
-                    WHERE m.signal_id = %s AND m.request_id = %s
-                    ORDER BY m.payload_path""",
+                       ON s.signal_id = ms.signal_id AND s.business_id = ms.business_id
+                     JOIN tia_trade_requests AS r
+                       ON r.request_id = ms.request_id AND r.business_id = ms.business_id
+                    WHERE ms.signal_id=%s AND ms.request_id=%s
+                    ORDER BY ms.mapping_set_version DESC LIMIT 1""",
                 (signal_id, request_id),
             )
-            rows = cur.fetchall()
-        from .model_routing import DataClassification
-
-        def decode_reference_ids(raw: object) -> tuple[str, ...]:
-            decoded = json.loads(raw) if isinstance(raw, str) else raw
-            if (
-                not isinstance(decoded, list)
-                or not decoded
-                or any(not isinstance(item, str) or not item.strip() for item in decoded)
-                or len(set(decoded)) != len(decoded)
-            ):
-                raise ValueError("persisted evidence references must be a non-empty unique JSON string array")
-            return tuple(decoded)
-
-        try:
-            return tuple(
-                IntakeTaskPayloadFieldMapping(
-                    payload_path=row[0],
-                    hypothesis_id=row[1],
-                    tia_evidence_ids=decode_reference_ids(row[2]),
-                    d03_evidence_ids=decode_reference_ids(row[3]),
-                    classification=DataClassification(row[4]),
-                )
-                for row in rows
+            row = cur.fetchone()
+            if row is None:
+                raise IntakePayloadMappingNotReady("no immutable Intake mapping-set revision exists for this request")
+            mapping_row = self._decode_json(row[0])
+            outbox_row = self._decode_json(row[1])
+            current_signal_scope = tuple(row[2:5])
+            current_request_scope = tuple(row[6:9])
+            current_signal_version = row[5]
+            current_request_version = row[9]
+            cur.execute(
+                """SELECT payload_path, hypothesis_id, tia_evidence_ids_json,
+                          d03_evidence_ids_json, classification
+                     FROM tia_intake_payload_mapping_set_fields
+                    WHERE mapping_set_id=%s ORDER BY payload_path""",
+                (mapping_row["mapping_set_id"],),
             )
-        except (TypeError, ValueError, KeyError) as exc:
-            raise IntakePayloadMappingError("persisted payload mapping record is malformed") from exc
+            field_rows = cur.fetchall()
+
+        state = outbox_row["delivery_state"]
+        if state != "DELIVERED":
+            raise IntakePayloadMappingNotReady(
+                f"latest Intake mapping-set revision is {state}; task-host consumption requires DELIVERED"
+            )
+        if (
+            tuple(current_signal_scope) != (
+                mapping_row["group_id"], mapping_row.get("company_id"), mapping_row["business_id"],
+            )
+            or tuple(current_request_scope) != (
+                mapping_row["group_id"], mapping_row.get("company_id"), mapping_row["business_id"],
+            )
+            or current_signal_version != mapping_row["parent_signal_version"]
+            or current_request_version != mapping_row["parent_request_version"]
+        ):
+            raise IntakePayloadMappingNotReady("latest Intake mapping set is stale against its signal or request parent")
+        if (
+            outbox_row["outbox_id"] != mapping_row["mapping_set_id"]
+            or outbox_row["mapping_set_id"] != mapping_row["mapping_set_id"]
+            or outbox_row["source_system"] != "tia.intake.payload_mapping"
+            or outbox_row["source_event_id"] != mapping_row["mapping_set_id"]
+            or outbox_row["foundation_event_id"] != outbox_row["source_event_id"]
+            or outbox_row["delivered_at"] is None
+        ):
+            raise IntakePayloadMappingError("delivered Foundation audit identity does not match the immutable mapping set")
+
+        event_projection = self._decode_json(outbox_row["event_json"])
+        event_json = self._canonical_json(event_projection)
+        if self._digest(event_json) != outbox_row["event_digest"]:
+            raise IntakePayloadMappingError("immutable Intake audit projection digest is invalid")
+        if (
+            event_projection.get("schema") != "tia.intake.payload_mapping.audit.v1"
+            or event_projection.get("action") != "tia.intake.payload_mapping.create"
+            or event_projection.get("resource_type") != "tia_intake_payload_mapping_set"
+            or event_projection.get("resource_id") != mapping_row["mapping_set_id"]
+            or event_projection.get("mapping_set_digest") != mapping_row["mapping_set_digest"]
+            or event_projection.get("actor_employee_id") != mapping_row["created_by"]
+            or event_projection.get("source_policy_receipts_digest") != mapping_row["source_policy_receipts_digest"]
+        ):
+            raise IntakePayloadMappingError("Foundation audit projection does not bind the exact mapping-set revision")
+
+        receipts = self._decode_receipts(mapping_row["source_policy_receipts_json"])
+        fields = self._decode_fields(field_rows)
+        if len(fields) != mapping_row["field_count"]:
+            raise IntakePayloadMappingError("persisted mapping-set field count does not match its immutable parent")
+        metadata = self._metadata_from_row(mapping_row, audit_delivery_state=state)
+        return VerifiedIntakePayloadMappingSet(
+            metadata=metadata,
+            field_mappings=fields,
+            source_policy_receipts=receipts,
+        )
+
+    def load_payload_field_mappings(
+        self, context: TrustedRequestContext, signal_id: str, request_id: str,
+    ) -> tuple[IntakeTaskPayloadFieldMapping, ...]:
+        """Compatibility projection; only the latest verified DELIVERED revision is visible."""
+        return self.load_verified_payload_mapping_set(
+            context, signal_id, request_id,
+        ).field_mappings
 
 
 POSTGRES_INTAKE_PAYLOAD_MAPPING_MIGRATIONS = (

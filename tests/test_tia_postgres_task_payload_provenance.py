@@ -559,6 +559,9 @@ class PostgreSQLTaskPayloadProvenancePlanStoreTests(unittest.TestCase):
             )
 
         class D03Reader:
+            def __init__(self, now):
+                self.now = now
+
             def load_provenance_packet(self, trusted_context, loaded_signal, request_id):
                 if not same_trusted_context(trusted_context) or loaded_signal != signal or request_id != "REQ-PG-HOST-1":
                     raise AssertionError("D03 provenance read must be exact")
@@ -609,7 +612,7 @@ class PostgreSQLTaskPayloadProvenancePlanStoreTests(unittest.TestCase):
             website_inspection=object(),
             intake_signals=self.intake_repository,
             intake_payload_mappings=self.mapping_repository,
-            intake_provenance_reader=D03Reader(),
+            intake_provenance_reader=D03Reader(self.now),
             intake_mapping_actor_kind_resolver=ActorKindResolver(),
         )
         mapping_outcome = mapping_application.create_intake_payload_mapping_set_as(
@@ -695,7 +698,7 @@ class PostgreSQLTaskPayloadProvenancePlanStoreTests(unittest.TestCase):
             scope_reader=intake_reader,
             scope_permission="tia.intake.task.enqueue",
             intake_reader=intake_reader,
-            d03_reader=D03Reader(),
+            d03_reader=D03Reader(self.now),
             task_factory=task_factory,
             task_composition=composition,
             runtime=type("RuntimeBinding", (), {"task_provenance_composition": composition})(),

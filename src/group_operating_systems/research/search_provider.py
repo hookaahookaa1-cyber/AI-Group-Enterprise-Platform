@@ -183,13 +183,13 @@ def validate_search_response(request: SearchRequest, response: SearchResponse) -
         raise ValueError("search response does not bind the exact request version and plan digest")
     by_id = {query.query_id: query for query in request.queries}
     counts: dict[str, int] = {}
-    ranks: dict[str, set[int]] = {}
+    ranks: dict[str, list[int]] = {}
     for lead in response.results:
         query = by_id.get(lead.query_id)
         if query is None:
             raise ValueError("search response contains an unplanned query")
         counts[lead.query_id] = counts.get(lead.query_id, 0) + 1
-        ranks.setdefault(lead.query_id, set()).add(lead.rank)
+        ranks.setdefault(lead.query_id, []).append(lead.rank)
         if lead.rank > query.max_results:
             raise ValueError("search response exceeds a per-query result bound")
     if any(count > by_id[query_id].max_results for query_id, count in counts.items()):

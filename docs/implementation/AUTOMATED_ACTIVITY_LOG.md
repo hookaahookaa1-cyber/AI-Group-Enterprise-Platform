@@ -6549,3 +6549,11 @@
 - `2a0884adec5b` test(tia): cover country desk query planning
 
 <!-- activity-event:push:2a0884adec5b6e48052b4fcdb5d271f825175c18 -->
+
+## 2026-12-26T16:21:33.288Z — Push to refs/heads/feat/tia-country-desk-query-planner-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `8862e72f61f5` feat(tia): export country desk query planner
+
+<!-- activity-event:push:8862e72f61f56112d1754242ad8af087b189e9e5 -->

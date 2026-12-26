@@ -11571,3 +11571,11 @@
 - `5ec86f9ff1fe` test: cover TIA adapter for reviewed D03 findings
 
 <!-- activity-event:push:5ec86f9ff1fea2a9f2be7e83ba223b9c39ebfa53 -->
+
+## 2026-12-26T20:33:23.079Z — Push to refs/heads/d03-authorized-reviewed-finding-read: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `8d9b5f9e3ab2` feat: export reviewed D03 finding reference DTO
+
+<!-- activity-event:push:8d9b5f9e3ab2e54213877363ae2aab20d6b8e954 -->

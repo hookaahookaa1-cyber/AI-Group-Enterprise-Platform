@@ -11625,3 +11625,14 @@
 - `93822a85d028` test: preserve incomplete outcome at D03 finding read cap
 
 <!-- activity-event:push:93822a85d02831fccf651cd7c3620121e3eaa584 -->
+
+## 2026-12-26T20:34:14.800Z — PR #2214 synchronize: Expose reviewed D03 research findings through the authorized TIA read port
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 93822a85d02831fccf651cd7c3620121e3eaa584
+- Base: main
+- Merged: false
+- Merge commit: fd457766dbee4e511aa19bccbccd437d68eb2565
+
+<!-- activity-event:pull_request:synchronize:6069456006:93822a85d02831fccf651cd7c3620121e3eaa584 -->

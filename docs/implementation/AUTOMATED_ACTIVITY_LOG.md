@@ -12527,3 +12527,11 @@
 - `ad98c17fdc9a` test: preserve D03 partial read issues in Research Desk plan
 
 <!-- activity-event:push:ad98c17fdc9a789831164a33e25071e6dce54970 -->
+
+## 2026-12-26T20:50:17.006Z — Push to refs/heads/tia/structured-country-market-claim-projection: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `bd5fec359467` test: bind Research Desk input provider to request context
+
+<!-- activity-event:push:bd5fec359467b336a673adbdfaeb9cbd0a7f1a14 -->

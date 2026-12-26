@@ -13181,3 +13181,11 @@
 - `38c9a15969e4` fix: allow uncovered country-language pairs without blocking other countries
 
 <!-- activity-event:push:38c9a15969e4212aa148a165ba93ecf9ffdc9314 -->
+
+## 2026-12-26T21:05:26.801Z — Push to refs/heads/tia/country-language-scoped-query-planning: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ebf049fd4695` feat: propagate country-language pairs into research desk plans
+
+<!-- activity-event:push:ebf049fd4695ba0004ed471c3506987ab82b16a0 -->

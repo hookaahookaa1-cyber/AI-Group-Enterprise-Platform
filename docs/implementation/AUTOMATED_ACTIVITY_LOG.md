@@ -10909,3 +10909,14 @@
 - `afd3d8abdfd5` docs: record Country Desk governed search integration
 
 <!-- activity-event:push:afd3d8abdfd5ea8212fa35689445567cf0055f5d -->
+
+## 2026-12-26T20:16:30.410Z — PR #2208 closed: Route TIA Country Desk through governed Group search runtime
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: c86a6abd41bc9fc5455ec28123cc2ae9e8d7cc16
+- Base: main
+- Merged: true
+- Merge commit: 9082413cf6079f8cc31bdf351bef30095cb10a08
+
+<!-- activity-event:pull_request:closed:6069233756:c86a6abd41bc9fc5455ec28123cc2ae9e8d7cc16 -->

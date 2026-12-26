@@ -2,17 +2,56 @@
 from __future__ import annotations
 
 import json
-from datetime import datetime
+import hashlib
+from dataclasses import dataclass
+from datetime import datetime, timezone
 from typing import Any
 
+from group_foundation.models import Scope
 from group_foundation.trusted_identity import TrustedRequestContext
 from ai_group_platform.schema_migrations import SchemaMigration
 
-from .task_payload_intake_planner import IntakeTaskPayloadFieldMapping
+from .model_routing import DataClassification
+from .task_payload_intake_planner import (
+    IntakePayloadMappingSetMetadata,
+    IntakeTaskPayloadFieldMapping,
+    VerifiedIntakePayloadMappingSet,
+    intake_payload_mapping_set_digest,
+    source_policy_receipts_digest,
+)
 
 
 class IntakePayloadMappingError(RuntimeError):
     """Persisted Intake payload mappings are missing, conflicting or malformed."""
+
+
+class IntakePayloadMappingNotReady(IntakePayloadMappingError):
+    """The latest immutable mapping set is not safe for task-host consumption."""
+
+
+@dataclass(frozen=True, slots=True)
+class IntakePayloadMappingSetWriteOutcome:
+    mapping_set_id: str
+    mapping_set_version: int
+    mapping_set_digest: str
+    payload_sha256: str
+    audit_delivery_state: str
+    idempotent_replay: bool
+    predecessor_mapping_set_id: str | None
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.mapping_set_id, str) or not self.mapping_set_id.strip():
+            raise ValueError("mapping_set_id is required")
+        if isinstance(self.mapping_set_version, bool) or not isinstance(self.mapping_set_version, int) or self.mapping_set_version < 1:
+            raise ValueError("mapping_set_version must be positive")
+        for name in ("mapping_set_digest", "payload_sha256"):
+            value = getattr(self, name)
+            if not isinstance(value, str) or len(value) != 64 or any(char not in "0123456789abcdef" for char in value):
+                raise ValueError(f"{name} must be a lowercase SHA-256 digest")
+        if self.audit_delivery_state not in {"PENDING", "DELIVERED", "UNKNOWN", "QUARANTINED"}:
+            raise ValueError("unsupported audit delivery state")
+        if not isinstance(self.idempotent_replay, bool):
+            raise ValueError("idempotent_replay must be boolean")
 
 
 class PostgreSQLIntakePayloadMappingRepository:
@@ -190,6 +229,128 @@ POSTGRES_INTAKE_PAYLOAD_MAPPING_MIGRATIONS = (
                 AND indexname='tia_intake_payload_mappings_business_request_idx'""",
             """SELECT COUNT(*) = 1 FROM pg_trigger
                 WHERE tgname='tia_intake_payload_mappings_no_update' AND NOT tgisinternal""",
+        ),
+    ),
+    SchemaMigration(
+        version=2,
+        name="create_tia_intake_payload_mapping_sets_and_audit_outbox",
+        statements=(
+            """CREATE TABLE tia_intake_payload_mapping_sets (
+                mapping_set_id TEXT PRIMARY KEY,
+                signal_id TEXT NOT NULL REFERENCES tia_intake_signals(signal_id),
+                request_id TEXT NOT NULL REFERENCES tia_trade_requests(request_id),
+                group_id TEXT NOT NULL,
+                company_id TEXT,
+                business_id TEXT NOT NULL,
+                mapping_set_version INTEGER NOT NULL CHECK (mapping_set_version > 0),
+                predecessor_mapping_set_id TEXT,
+                parent_signal_version INTEGER NOT NULL CHECK (parent_signal_version > 0),
+                parent_request_version INTEGER NOT NULL CHECK (parent_request_version > 0),
+                payload_sha256 TEXT NOT NULL CHECK (length(payload_sha256) = 64),
+                mapping_set_digest TEXT NOT NULL CHECK (length(mapping_set_digest) = 64),
+                classification_policy_id TEXT NOT NULL,
+                classification_policy_version TEXT NOT NULL,
+                source_policy_receipts_json JSONB NOT NULL,
+                source_policy_receipts_digest TEXT NOT NULL CHECK (length(source_policy_receipts_digest) = 64),
+                created_by TEXT NOT NULL,
+                principal_id TEXT NOT NULL,
+                created_at TIMESTAMPTZ NOT NULL,
+                idempotency_key_digest TEXT NOT NULL CHECK (length(idempotency_key_digest) = 64),
+                field_count INTEGER NOT NULL CHECK (field_count > 0),
+                UNIQUE (signal_id, request_id, mapping_set_version),
+                UNIQUE (business_id, created_by, idempotency_key_digest)
+            )""",
+            """CREATE INDEX tia_intake_mapping_sets_latest_idx
+                ON tia_intake_payload_mapping_sets (signal_id, request_id, mapping_set_version DESC)""",
+            """CREATE TABLE tia_intake_payload_mapping_set_fields (
+                mapping_set_id TEXT NOT NULL REFERENCES tia_intake_payload_mapping_sets(mapping_set_id),
+                payload_path TEXT NOT NULL,
+                hypothesis_id TEXT NOT NULL,
+                tia_evidence_ids_json JSONB NOT NULL,
+                d03_evidence_ids_json JSONB NOT NULL,
+                classification TEXT NOT NULL CHECK (classification = 'business_confidential'),
+                PRIMARY KEY (mapping_set_id, payload_path)
+            )""",
+            """CREATE TABLE tia_intake_payload_mapping_audit_outbox (
+                outbox_id TEXT PRIMARY KEY,
+                mapping_set_id TEXT NOT NULL UNIQUE REFERENCES tia_intake_payload_mapping_sets(mapping_set_id),
+                source_system TEXT NOT NULL,
+                source_event_id TEXT NOT NULL,
+                event_json JSONB NOT NULL,
+                event_digest TEXT NOT NULL CHECK (length(event_digest) = 64),
+                delivery_state TEXT NOT NULL CHECK (delivery_state IN ('PENDING','DELIVERED','UNKNOWN','QUARANTINED')),
+                hold_code TEXT,
+                foundation_event_id TEXT,
+                created_at TIMESTAMPTZ NOT NULL,
+                delivered_at TIMESTAMPTZ,
+                UNIQUE (source_system, source_event_id),
+                CHECK (
+                    (delivery_state = 'PENDING' AND hold_code IS NULL AND foundation_event_id IS NULL AND delivered_at IS NULL)
+                    OR (delivery_state = 'DELIVERED' AND hold_code IS NULL AND foundation_event_id = source_event_id AND delivered_at IS NOT NULL)
+                    OR (delivery_state IN ('UNKNOWN','QUARANTINED') AND hold_code IS NOT NULL AND foundation_event_id IS NULL AND delivered_at IS NULL)
+                )
+            )""",
+            """CREATE INDEX tia_intake_mapping_outbox_delivery_idx
+                ON tia_intake_payload_mapping_audit_outbox (delivery_state, created_at, outbox_id)""",
+            """CREATE FUNCTION tia_intake_mapping_set_immutable_guard()
+                RETURNS trigger LANGUAGE plpgsql AS $$
+                BEGIN
+                    RAISE EXCEPTION 'TIA_INTAKE_MAPPING_SET_IMMUTABLE';
+                END;
+                $$""",
+            """CREATE TRIGGER tia_intake_mapping_sets_no_update
+                BEFORE UPDATE OR DELETE ON tia_intake_payload_mapping_sets
+                FOR EACH ROW EXECUTE FUNCTION tia_intake_mapping_set_immutable_guard()""",
+            """CREATE TRIGGER tia_intake_mapping_set_fields_no_update
+                BEFORE UPDATE OR DELETE ON tia_intake_payload_mapping_set_fields
+                FOR EACH ROW EXECUTE FUNCTION tia_intake_mapping_set_immutable_guard()""",
+            """CREATE FUNCTION tia_intake_mapping_outbox_guard()
+                RETURNS trigger LANGUAGE plpgsql AS $$
+                BEGIN
+                    IF ROW(
+                        NEW.outbox_id, NEW.mapping_set_id, NEW.source_system, NEW.source_event_id,
+                        NEW.event_json, NEW.event_digest, NEW.created_at
+                    ) IS DISTINCT FROM ROW(
+                        OLD.outbox_id, OLD.mapping_set_id, OLD.source_system, OLD.source_event_id,
+                        OLD.event_json, OLD.event_digest, OLD.created_at
+                    ) THEN
+                        RAISE EXCEPTION 'TIA_INTAKE_MAPPING_AUDIT_INTENT_IMMUTABLE';
+                    END IF;
+                    IF OLD.delivery_state IN ('DELIVERED','QUARANTINED')
+                       AND NEW.delivery_state IS DISTINCT FROM OLD.delivery_state THEN
+                        RAISE EXCEPTION 'TIA_INTAKE_MAPPING_AUDIT_STATE_TERMINAL';
+                    END IF;
+                    IF OLD.delivery_state = 'PENDING'
+                       AND NEW.delivery_state NOT IN ('PENDING','DELIVERED','UNKNOWN','QUARANTINED') THEN
+                        RAISE EXCEPTION 'TIA_INTAKE_MAPPING_AUDIT_TRANSITION_INVALID';
+                    END IF;
+                    IF OLD.delivery_state = 'UNKNOWN'
+                       AND NEW.delivery_state NOT IN ('UNKNOWN','PENDING','DELIVERED','QUARANTINED') THEN
+                        RAISE EXCEPTION 'TIA_INTAKE_MAPPING_AUDIT_RECONCILIATION_INVALID';
+                    END IF;
+                    RETURN NEW;
+                END;
+                $$""",
+            """CREATE TRIGGER tia_intake_mapping_outbox_state_guard
+                BEFORE UPDATE ON tia_intake_payload_mapping_audit_outbox
+                FOR EACH ROW EXECUTE FUNCTION tia_intake_mapping_outbox_guard()""",
+        ),
+        verification_queries=(
+            """SELECT COUNT(*) = 20 FROM information_schema.columns
+                WHERE table_schema=current_schema()
+                  AND table_name='tia_intake_payload_mapping_sets'""",
+            """SELECT COUNT(*) = 6 FROM information_schema.columns
+                WHERE table_schema=current_schema()
+                  AND table_name='tia_intake_payload_mapping_set_fields'""",
+            """SELECT COUNT(*) = 12 FROM information_schema.columns
+                WHERE table_schema=current_schema()
+                  AND table_name='tia_intake_payload_mapping_audit_outbox'""",
+            """SELECT COUNT(*) = 1 FROM pg_trigger
+                WHERE tgname='tia_intake_mapping_sets_no_update' AND NOT tgisinternal""",
+            """SELECT COUNT(*) = 1 FROM pg_trigger
+                WHERE tgname='tia_intake_mapping_set_fields_no_update' AND NOT tgisinternal""",
+            """SELECT COUNT(*) = 1 FROM pg_trigger
+                WHERE tgname='tia_intake_mapping_outbox_state_guard' AND NOT tgisinternal""",
         ),
     ),
 )

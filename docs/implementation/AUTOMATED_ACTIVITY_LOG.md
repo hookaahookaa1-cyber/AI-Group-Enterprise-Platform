@@ -7499,3 +7499,11 @@
 - `fa8efc5c4342` Test lead-only Group search response projection
 
 <!-- activity-event:push:fa8efc5c43420eaf47ce6ffcd317a6f746b807f4 -->
+
+## 2026-12-26T17:47:20.645Z — Push to refs/heads/feat/tia-country-desk-search-lead-projection-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `8b7d98ec6f73` Add TIA lead-only projection for Group search results
+
+<!-- activity-event:push:8b7d98ec6f73952eeb6d37961bdefa2a47980c26 -->

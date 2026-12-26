@@ -9531,3 +9531,11 @@
 - `76cd8f0ba757` Merge pull request #2198 from hookaahookaa1-cyber/feat/tia-d03-evidence-capture-record-adapter-v2-2026-12-26
 
 <!-- activity-event:push:76cd8f0ba757c99067df60ef5e5221458a63c309 -->
+
+## 2026-12-26T18:47:16.066Z — Push to refs/heads/feat/d03-research-source-catalogue-projection-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `573633606300` test(d03): add functional source catalogue projection workflow
+
+<!-- activity-event:push:5736336063008b941188428536d2a5e0449a5a45 -->

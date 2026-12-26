@@ -7798,3 +7798,14 @@
 - `416c9793d99e` Carry exact Foundation scope into D03 evidence capture candidate
 
 <!-- activity-event:push:416c9793d99eca53938cc9421d8d7a1be493ded5 -->
+
+## 2026-12-26T17:56:24.782Z — PR #2194 synchronize: TIA: validate bounded source fetch integrity before D03 capture
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 416c9793d99eca53938cc9421d8d7a1be493ded5
+- Base: feat/tia-source-evidence-acquisition-plan-2026-12-26
+- Merged: false
+- Merge commit: 4c8b8109b488719d1234353504d91604f92c9709
+
+<!-- activity-event:pull_request:synchronize:6067547369:416c9793d99eca53938cc9421d8d7a1be493ded5 -->

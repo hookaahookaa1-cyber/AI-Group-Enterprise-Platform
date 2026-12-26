@@ -10638,3 +10638,14 @@
 - `35dc0fb6b580` ci: run async governed Research search tests with pytest
 
 <!-- activity-event:push:35dc0fb6b58024e49f1f26011cb4ae77c2e8f5f7 -->
+
+## 2026-12-26T20:09:13.578Z — PR #2207 synchronize: Add governed Group Research search invocation runtime
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 35dc0fb6b58024e49f1f26011cb4ae77c2e8f5f7
+- Base: main
+- Merged: false
+- Merge commit: e6466641b06c98cbf666e32b54dcb3fbbb0de7ee
+
+<!-- activity-event:pull_request:synchronize:6069159714:35dc0fb6b58024e49f1f26011cb4ae77c2e8f5f7 -->

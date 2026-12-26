@@ -12026,3 +12026,11 @@
 - `2713dc8bb1b2` test: cover exact D03 reviewed source read
 
 <!-- activity-event:push:2713dc8bb1b22717feec1715bff21f1f68f04538 -->
+
+## 2026-12-26T20:40:44.963Z — Push to refs/heads/tia-structured-country-market-claim-contract: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `8b859f75f9ec` docs: clarify Research Desk evidence DTO boundary
+
+<!-- activity-event:push:8b859f75f9ec82a0b1bf0436d0740e5aea068ee4 -->

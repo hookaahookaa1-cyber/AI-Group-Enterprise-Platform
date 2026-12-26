@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from datetime import datetime, timezone
 from enum import StrEnum
 from types import MappingProxyType
 from typing import Any, Mapping
@@ -93,6 +94,158 @@ class ResearchSourceMetadata:
         object.__setattr__(self, "coverage", _freeze_metadata_value(self.coverage))
         if self.status != "approved":
             raise ValueError("TIA may consume only D03 APPROVED source metadata")
+
+
+@dataclass(frozen=True, slots=True)
+class D03SourcePolicyVerificationReceipt:
+    """Immutable TIA-side projection of a trusted D03 source-policy verification receipt."""
+
+    verification_ref: str
+    verifier_id: str
+    source_id: str
+    source_version: int
+    scope: Scope
+    source_locator: str
+    permitted_use: str
+    retrieval_mode: str
+    purpose: str
+    terms_ref: str
+    license_ref: str
+    access_policy_ref: str
+    robots_policy_ref: str
+    terms_verification: str
+    license_verification: str
+    access_verification: str
+    robots_verification: str
+    terms_evidence_ref: str | None
+    license_evidence_ref: str | None
+    access_evidence_ref: str | None
+    robots_evidence_ref: str | None
+    verified_at: str
+    expires_at: str
+
+    def __post_init__(self) -> None:
+        for name in (
+            "verification_ref", "verifier_id", "source_id", "source_locator",
+            "permitted_use", "retrieval_mode", "purpose", "terms_ref",
+            "license_ref", "access_policy_ref", "robots_policy_ref",
+            "terms_verification", "license_verification", "access_verification",
+            "robots_verification", "verified_at", "expires_at",
+        ):
+            value = getattr(self, name)
+            if not isinstance(value, str) or not value.strip():
+                raise ValueError(f"{name} is required")
+        if isinstance(self.source_version, bool) or not isinstance(self.source_version, int) or self.source_version < 1:
+            raise ValueError("source_version must be a positive integer")
+        if not isinstance(self.scope, Scope):
+            raise ValueError("exact Foundation scope is required")
+        for name in ("terms_evidence_ref", "license_evidence_ref", "access_evidence_ref", "robots_evidence_ref"):
+            value = getattr(self, name)
+            if value is not None and (not isinstance(value, str) or not value.strip()):
+                raise ValueError(f"{name} must be a non-empty reference when supplied")
+            status_name = name.replace("_evidence_ref", "_verification")
+            if getattr(self, status_name) == "verified" and value is None:
+                raise ValueError(f"{name} is required for a verified policy result")
+        verified = self._parse_time(self.verified_at)
+        expires = self._parse_time(self.expires_at)
+        if expires <= verified:
+            raise ValueError("policy receipt expiry must follow verification time")
+
+    @staticmethod
+    def _parse_time(value: str) -> datetime:
+        parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+        if parsed.tzinfo is None or parsed.utcoffset() is None:
+            raise ValueError("policy receipt timestamps must be timezone-aware")
+        return parsed.astimezone(timezone.utc)
+
+    def matches(
+        self, *, source: ResearchSourceMetadata, purpose: str, now: datetime,
+    ) -> bool:
+        if not isinstance(source, ResearchSourceMetadata):
+            return False
+        if (
+            self.source_id != source.source_id
+            or self.source_version != source.source_version
+            or self.scope != source.scope
+            or self.permitted_use != source.permitted_use
+            or self.purpose != purpose
+        ):
+            return False
+        if any(status != "verified" for status in (
+            self.terms_verification, self.license_verification,
+            self.access_verification, self.robots_verification,
+        )):
+            return False
+        if not all((
+            self.terms_evidence_ref, self.license_evidence_ref,
+            self.access_evidence_ref, self.robots_evidence_ref,
+        )):
+            return False
+        if not isinstance(now, datetime) or now.tzinfo is None or now.utcoffset() is None:
+            return False
+        current = now.astimezone(timezone.utc)
+        return self._parse_time(self.verified_at) <= current < self._parse_time(self.expires_at)
+
+    def to_dict(self) -> dict[str, object]:
+        return {
+            "verification_ref": self.verification_ref,
+            "verifier_id": self.verifier_id,
+            "source_id": self.source_id,
+            "source_version": self.source_version,
+            "scope": {
+                "group_id": self.scope.group_id,
+                "company_id": self.scope.company_id,
+                "business_id": self.scope.business_id,
+            },
+            "source_locator": self.source_locator,
+            "permitted_use": self.permitted_use,
+            "retrieval_mode": self.retrieval_mode,
+            "purpose": self.purpose,
+            "terms_ref": self.terms_ref,
+            "license_ref": self.license_ref,
+            "access_policy_ref": self.access_policy_ref,
+            "robots_policy_ref": self.robots_policy_ref,
+            "terms_verification": self.terms_verification,
+            "license_verification": self.license_verification,
+            "access_verification": self.access_verification,
+            "robots_verification": self.robots_verification,
+            "terms_evidence_ref": self.terms_evidence_ref,
+            "license_evidence_ref": self.license_evidence_ref,
+            "access_evidence_ref": self.access_evidence_ref,
+            "robots_evidence_ref": self.robots_evidence_ref,
+            "verified_at": self.verified_at,
+            "expires_at": self.expires_at,
+        }
+
+    @classmethod
+    def from_dict(cls, value: Mapping[str, Any]) -> "D03SourcePolicyVerificationReceipt":
+        if not isinstance(value, Mapping) or not isinstance(value.get("scope"), Mapping):
+            raise ValueError("source policy receipt record is invalid")
+        return cls(
+            verification_ref=value["verification_ref"],
+            verifier_id=value["verifier_id"],
+            source_id=value["source_id"],
+            source_version=value["source_version"],
+            scope=Scope(**value["scope"]),
+            source_locator=value["source_locator"],
+            permitted_use=value["permitted_use"],
+            retrieval_mode=value["retrieval_mode"],
+            purpose=value["purpose"],
+            terms_ref=value["terms_ref"],
+            license_ref=value["license_ref"],
+            access_policy_ref=value["access_policy_ref"],
+            robots_policy_ref=value["robots_policy_ref"],
+            terms_verification=value["terms_verification"],
+            license_verification=value["license_verification"],
+            access_verification=value["access_verification"],
+            robots_verification=value["robots_verification"],
+            terms_evidence_ref=value.get("terms_evidence_ref"),
+            license_evidence_ref=value.get("license_evidence_ref"),
+            access_evidence_ref=value.get("access_evidence_ref"),
+            robots_evidence_ref=value.get("robots_evidence_ref"),
+            verified_at=value["verified_at"],
+            expires_at=value["expires_at"],
+        )
 
 
 @dataclass(frozen=True, slots=True)

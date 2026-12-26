@@ -182,6 +182,13 @@ class PostgreSQLIntakePayloadMappingAuditRelay:
             or event.get("resource_id") != item.mapping_set_id
             or event.get("outcome") != "CREATED"
             or event.get("actor_kind") != "employee"
+            or event.get("classification") != "business_confidential"
+            or event.get("classification_policy_id") != "DEC-TIA-WP2-WP3-CLASSIFICATION-001"
+            or event.get("classification_policy_version") != "1"
+            or not isinstance(event.get("mapping_set_digest"), str)
+            or len(event.get("mapping_set_digest")) != 64
+            or not isinstance(event.get("source_policy_receipts_digest"), str)
+            or len(event.get("source_policy_receipts_digest")) != 64
         ):
             raise IntakeMappingAuditRelayError("source audit projection identity/action/resource is not approved")
         scope = event.get("scope")

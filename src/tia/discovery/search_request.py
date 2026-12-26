@@ -93,6 +93,12 @@ def build_group_exploratory_search_request(
             language_evidence_state=item.terms_evidence_state,
             query_disposition=item.exploratory_disposition,
             reason_codes=item.reason_codes,
+            country_producer=item.country_producer,
+            language_producer=item.terms_producer,
+            country_confidence=item.country_confidence,
+            language_confidence=item.terms_confidence,
+            country_source_refs=item.country_source_refs,
+            language_source_refs=item.terms_source_refs,
         )
         for item in plan.queries
     )

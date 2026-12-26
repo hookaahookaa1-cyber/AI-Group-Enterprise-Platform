@@ -185,26 +185,30 @@ The first search-provider call should send only minimized public query metadata.
 | #455 / TIA Production | OPEN / GATED | Workload identity, durable audit, provider receipt trust, recovery and production operational acceptance |
 | #417 | OPEN | Model adapter routing/usage governance not fully accepted |
 | #1529 / DB3 | OPEN | Supabase/Neon restore/replication/fencing/RPO/RTO not accepted |
-| #2170 / #2181 | #2170 OPEN; #2181 OPEN with two PostgreSQL conformance fixture failures | Intake mapping writer has a good fail-closed design but exact-head conformance must pass; do not weaken D03 receipt validation |
+| #2170 / #2181 | #2170 OPEN; #2181 OPEN; latest exact head `cc0e3c2fae920d3412af3a1fefd8c6fa536ce2ea` passed all 8 observed PR workflows, including PostgreSQL Persistence Conformance and Final Enterprise Batch; no PR review is recorded | CI blocker is cleared. Keep the PR unmerged pending review/protection acceptance; permission and D05 producer disposition remain unregistered/unapproved, so no activation is implied |
 | #1053 | OPEN; original issue body is stale | Product/capability/intake domain types exist, but persistence/API/integration and AD-023 ownership remain unresolved |
 | D03 source-policy authority | Concrete production verifier absent | No live source retrieval until verifier + exact source pilot grant |
 | D03 model-transfer authority | Concrete production authorizer absent | No external model processing of captured source content |
 
 ### #2181 exact-head finding
 
-The last verified run for head `91686d0d0e535b2154d89f881885d7603db09413` had 798 passed and 2 failed:
-1. A fixture constructs the immutable mapping set before calculating the canonical digest.
-2. The D03 receipt fixture does not match the exact source/purpose `tia.intake.payload_mapping.write`.
+The two PostgreSQL conformance failures recorded earlier in this review were fixture defects and have been corrected without weakening production validation:
+1. The immutable mapping-set fixture now calculates/uses its canonical digest in the correct construction order.
+2. The D03 reader fixture now receives the same frozen clock used by the host, so source-policy receipt timestamps are evaluated against one deterministic clock.
 
-These are fixture/contract-binding issues. Preserve the production digest and receipt checks; correct fixture construction and exact receipt values, then rerun PostgreSQL conformance and Final Enterprise Batch together. The PR must remain unmerged until all required exact-head checks pass.
+The latest exact head is `cc0e3c2fae920d3412af3a1fefd8c6fa536ce2ea`. The observed PR workflows all completed successfully: TIA Agent Runtime, D03 Research Integration Contracts, Project Activity Ledger, DB2-L AST Census, W1 D05 AST Audit Producer Census, TIA Operational Acceptance, TIA PostgreSQL Persistence Conformance, and Final Enterprise Batch Acceptance.
+
+**Disposition:** the CI blocker is cleared, but PR #2181 remains open because no review is recorded. Its dedicated permission is still not registered/granted and the proposed producer action still requires authoritative D05 disposition. A green CI run is not permission activation, D05 approval, production activation or deployment. Preserve the fail-closed behavior.
+
 
 ## 8. Recommended execution order — integrated increments
 
 ### Increment A — close the immediate trusted data path prerequisites
-1. Correct #2181's two fixtures without weakening immutable digest or D03 receipt validation; run PostgreSQL conformance and Final Enterprise Batch on one exact head.
-2. Implement the concrete D03 SourcePolicyVerifier against authoritative current source/policy/evidence records; ensure UNKNOWN, stale, missing and conflicting policies deny.
-3. Select a very small official/public-source pilot set with exact origin/path, purpose, policy evidence, request/byte/rate budgets, expiry and stop conditions. Record the exact source-specific grant.
+1. **Completed technically:** #2181's PostgreSQL fixture defects are corrected and all 8 observed exact-head PR workflows pass. Keep the PR open pending review/protection acceptance; do not register or grant its proposed permission or producer action as part of this test result.
+2. Implement the concrete D03 SourcePolicyVerifier against authoritative current source/policy/evidence records; ensure UNKNOWN, stale, missing and conflicting policies deny. This is the first genuine runtime authority blocker for source inspection.
+3. Define the source-catalogue record contract and a tiny official/public-source pilot proposal: canonical origin/path, jurisdiction, language, source class/owner, permitted purposes, terms/access/robots evidence, policy version, expiry/revocation, retrieval budgets and stop conditions. The pilot remains inactive until exact grants are approved.
 4. Keep ModelProcessingSourceAuthorizer separate; do not conflate permission to retrieve a page with permission to send its content to a model.
+5. Build the provider-neutral Group/D03 SearchProviderAdapter contract and TIA versioned country/commodity query planner as pure, deterministic components before connecting any live provider. The first acceptance fixture is Polish apples for Egypt and must preserve Polish + English queries, source category, country role, language, provider provenance and lead-only status.
 
 ### Increment B — implement real search adapters and research orchestration
 1. Define a Group/D03-owned versioned SearchProviderAdapter contract and provider registry with capability/readiness/health, result limits, cancellation/deadline, rate/credit usage, provenance and conformance.

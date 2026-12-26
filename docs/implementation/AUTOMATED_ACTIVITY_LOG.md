@@ -13213,3 +13213,11 @@
 - `ffceeb8cb3a5` feat: export reference-only Research Desk input provider
 
 <!-- activity-event:push:ffceeb8cb3a529d6141f4aa54fa8005567bfa76e -->
+
+## 2026-12-26T21:05:48.022Z — Push to refs/heads/tia-governed-country-product-reference-data: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a8fc9615d2af` feat: compose Research Desk with governed country/product references
+
+<!-- activity-event:push:a8fc9615d2af1fb2c8eee2ee704148a6b35937cd -->

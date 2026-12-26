@@ -12217,3 +12217,11 @@
 - `b1e666be5878` fix: validate country evidence DTO provenance and trust tiers
 
 <!-- activity-event:push:b1e666be587845f904300f0caea66f08a146d949 -->
+
+## 2026-12-26T20:44:03.521Z — Push to refs/heads/tia/structured-country-market-claim-projection: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `58c2bec5a7b3` refactor: use D03 TIA reference DTOs in Research Desk bundles
+
+<!-- activity-event:push:58c2bec5a7b38ab38ce403b574a4709793ff5613 -->

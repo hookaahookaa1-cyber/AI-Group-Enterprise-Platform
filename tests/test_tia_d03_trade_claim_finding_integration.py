@@ -62,10 +62,12 @@ class TIAClaimD03IntegrationTests(unittest.TestCase):
         self.assertEqual(persisted.status, ResearchFindingStatus.DRAFT)
         self.assertEqual(persisted.evidence_refs, ("EVD-001",))
         self.assertIsNone(persisted.reviewed_by)
-        self.assertTrue(any(
-            event.get("finding_id") == "FND-TIA-001"
-            for event in fixture.audit.events
-        ))
+        create_event = next(
+            event for event in fixture.audit.events
+            if event.get("record_id") == "FND-TIA-001"
+            and event.get("action") == "finding.created"
+        )
+        self.assertEqual(create_event["correlation_id"], "tia-d03-claim-integration-001")
 
         reviewed = fixture.service.review_finding(
             _actor("EMP-REVIEWER", "p-reviewer"),
@@ -74,6 +76,12 @@ class TIAClaimD03IntegrationTests(unittest.TestCase):
         )
         self.assertEqual(reviewed.status, ResearchFindingStatus.REVIEWED)
         self.assertEqual(reviewed.reviewed_by, "EMP-REVIEWER")
+        review_event = next(
+            event for event in fixture.audit.events
+            if event.get("record_id") == "FND-TIA-001"
+            and event.get("action") == "finding.reviewed"
+        )
+        self.assertEqual(review_event["correlation_id"], "tia-d03-claim-review-001")
 
     def test_real_d03_service_rejects_tia_claim_with_unverified_evidence(self):
         fixture = self.fixture

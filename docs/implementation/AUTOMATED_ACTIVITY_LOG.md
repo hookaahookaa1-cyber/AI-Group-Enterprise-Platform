@@ -13109,3 +13109,11 @@
 - `0ade4827dc17` test: cover governed country and product reference data
 
 <!-- activity-event:push:0ade4827dc1762dae82a467c7c1f1f5dd20a444c -->
+
+## 2026-12-26T21:03:34.457Z — Git ref create: branch tia/country-language-scoped-query-planning
+
+- Actor: hookaahookaa1-cyber
+- Event: create
+- Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
+
+<!-- activity-event:create:branch:tia/country-language-scoped-query-planning:8fa72f5f9efb4964fdbfb1019e62026a1486ec0f -->

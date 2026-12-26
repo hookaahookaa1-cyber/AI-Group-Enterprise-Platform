@@ -175,7 +175,7 @@ def make_verified_mapping_set(task, signal, mappings, source, now):
         metadata,
         mapping_set_digest=intake_payload_mapping_set_digest(
             metadata=metadata,
-            mapping_set=mapping_set,
+            field_mappings=mappings,
             source_policy_receipts=(receipt,),
         ),
     )
@@ -528,12 +528,12 @@ class PostgreSQLTaskPayloadProvenancePlanStoreTests(unittest.TestCase):
             def bind(self, authenticated_request):
                 if (
                     not isinstance(authenticated_request, AuthenticatedRequest)
-                    or authenticated_request.trusted_context.principal != context.principal
-                    or authenticated_request.trusted_context.session_id != context.session_id
+                    or authenticated_request.context.principal != context.principal
+                    or authenticated_request.context.session_id != context.session_id
                     or authenticated_request.correlation_id != request.correlation_id
                 ):
                     raise AssertionError("unexpected authenticated request")
-                yield authenticated_request.trusted_context
+                yield authenticated_request.context
 
         class FoundationAuthorization:
             def __init__(self):

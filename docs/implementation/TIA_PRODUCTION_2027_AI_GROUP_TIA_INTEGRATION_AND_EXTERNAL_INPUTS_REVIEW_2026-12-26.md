@@ -360,3 +360,62 @@ The production `SourcePolicyVerifier` implementation is still absent. Current te
 - PR #2184: TIA-owned deterministic country-desk query planner (Polish/English and source-category-aware plan); CI passed on the recorded head.
 - PR #2185: Group Research provider-neutral bounded search contract; CI census/ledger checks passed on the recorded head. It does not implement or activate a search provider.
 - These increments define the planning/execution seam only. They do not close the D03 policy-verifier gap or authorize external retrieval/model transfer.
+
+
+## 8C. Policy-evidence trust boundary — implementation findings (2026-12-26)
+
+A focused inspection of the current D03 implementation confirms that the missing production verifier cannot safely be replaced by the existing Foundation evidence-byte reader.
+
+### What the existing reader proves
+
+`FoundationBusinessEvidenceObjectReader`:
+- Requires an exact Group/Company/Business scope and checks that the Foundation Business record matches it.
+- Resolves an exact Foundation evidence reference and requires `INTEGRITY_VERIFIED` metadata for the same Business resource.
+- Reads the scoped stored bytes and independently checks byte length and SHA-256 against immutable Foundation metadata.
+- Returns bytes or an integrity result; it does not decide what the document means, who has authority to interpret it, whether the publisher is authoritative for the policy, or whether the policy permits the requested purpose.
+
+This is a valuable integrity primitive, but it is not a terms/license/access/robots policy verifier. A valid hash proves that the bytes match the registered evidence object; it does not prove legal permission.
+
+### What the D03 verifier boundary currently proves
+
+- `SourcePolicyVerifier` is currently a protocol port. The D03 service calls the injected implementation and validates that the returned immutable receipt matches the exact current source ID/version, scope, locator, permitted-use basis, retrieval mode, purpose, all four policy references, four VERIFIED outcomes, four evidence references and the receipt validity window.
+- The service correctly rejects absent, boolean, stale, incomplete and mismatched results.
+- The trust root is the injected verifier implementation. The receipt's `verifier_id` and `verification_ref` are descriptive identifiers; the current receipt contract does not itself authenticate a verifier signature or independently establish that its evidence references were reviewed by an authorized policy decision-maker.
+- Existing lifecycle tests use synthetic verifier doubles. They prove fail-closed service behavior, not the correctness of real policy interpretations.
+- The current D03 research reference implementation remains SQLite-backed; the presence of a separate PostgreSQL repository adapter is not evidence that the production D03 authority and its policy-review records are deployed or composed on PostgreSQL.
+
+### Required authority before a concrete verifier can be trusted
+
+Do not implement a verifier that turns readable documents, HTTP status, robots text, metadata, an LLM summary or a hash match directly into `VERIFIED`. The next safe implementation boundary is a separately governed, immutable policy-review decision record (or an explicitly approved equivalent existing Foundation authority) with:
+
+1. Exact D03 source ID/version, Foundation scope, canonical locator, permitted-use basis, retrieval mode and intended purpose.
+2. Four independent policy dimensions: terms, license, access policy and robots policy. Each dimension records its exact evidence reference, immutable content hash/version, publisher/authority identity, observation time, outcome (`VERIFIED`, `REJECTED` or `UNKNOWN`), reviewer identity and rationale/reference.
+3. Authenticated reviewer identity and an independently verifiable qualification/authority decision for the policy-review type and exact scope. A source's ordinary `reviewed_by` field or Owner approval of source registration must not silently stand in for this policy-specific decision.
+4. A bounded validity window and explicit invalidation/re-review when evidence changes, expires, becomes inaccessible, conflicts, or the source locator/policy reference/purpose changes.
+5. An auditable decision reference that the injected verifier can resolve from the authoritative record store. If no trusted decision record or reviewer authority is configured, the verifier returns UNKNOWN or fails closed.
+
+This is a governance/evidence decision boundary, not an automated legal-opinion engine. Automation may validate binding, integrity, completeness, freshness and explicit outcomes; it must not invent the human policy conclusion.
+
+### Required adversarial acceptance
+
+Before composition into D03, tests must prove rejection/UNKNOWN for at least:
+- Any missing one of the four policy dimensions or missing evidence reference.
+- Evidence whose current bytes/hash/version differ from the reviewed snapshot.
+- Wrong source version, scope, locator, policy reference, permitted-use basis or purpose.
+- Unauthenticated or unqualified reviewer, wrong review type/scope, missing decision authority, or a decision record that cannot be read back.
+- Explicit terms/license/access/robots rejection, including robots denial.
+- Expired, revoked, superseded or otherwise stale review decisions.
+- Conflicting policy evidence or an inaccessible publisher/evidence source.
+- Redirects to another origin or outside the granted path; each redirect hop must be independently constrained by the retrieval grant, or redirects must be rejected.
+
+Positive tests must use a real-shaped but isolated authoritative review-record fixture and verify exact read-back. Synthetic receipt doubles remain unit-test fixtures only and must never enter production composition.
+
+### Implementation order and non-authorization
+
+1. Identify and approve the canonical authority and record lifecycle for policy-specific review decisions; reuse an existing Foundation authority only if its semantics and controls actually satisfy the requirements above.
+2. Define the immutable typed decision record and read-back port, including reviewer qualification, scope, evidence hashes/versions, purpose and expiry.
+3. Implement the D03 verifier as a composition of the trusted decision reader and Foundation integrity reader; it may emit VERIFIED only from an exact current approved review decision.
+4. Add the adversarial and positive conformance tests, then compose the verifier into D03 without activating any source.
+5. Separately complete source-specific D03 retrieval grants and model-processing authorization where applicable.
+
+Until these steps are accepted, no production `SourcePolicyVerifier` exists, no public source is authorized for automated retrieval by this work, and no captured page content may be transferred to an external model. This section changes no permission, source status, grant, credential, runtime, database, deployment or production gate.

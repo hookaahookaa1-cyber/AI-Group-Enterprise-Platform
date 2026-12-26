@@ -266,6 +266,86 @@ class CuratedTradeVocabularyRegistry:
                 "producer_packer_exporter": ("生产商", "包装商", "出口商"),
             },
         },
+        "ja": {
+            "supplier": ("生産者", "輸出業者", "製造業者", "包装業者", "協同組合"),
+            "categories": {
+                "official_export_portal": ("公式輸出ポータル",),
+                "business_registry": ("商業登記簿", "企業登記"),
+                "agriculture_authority": ("農業省", "農業当局"),
+                "chamber_or_association": ("商工会議所", "業界団体"),
+                "producer_packer_exporter": ("生産者", "包装業者", "輸出業者"),
+            },
+        },
+        "ko": {
+            "supplier": ("생산자", "수출업체", "제조업체", "포장업체", "협동조합"),
+            "categories": {
+                "official_export_portal": ("공식 수출 포털",),
+                "business_registry": ("사업자등록", "기업 등록"),
+                "agriculture_authority": ("농림축산식품부", "농업 당국"),
+                "chamber_or_association": ("상공회의소", "무역협회"),
+                "producer_packer_exporter": ("생산자", "포장업체", "수출업체"),
+            },
+        },
+        "nl": {
+            "supplier": ("producent", "exporteur", "fabrikant", "verpakker", "coöperatie"),
+            "categories": {
+                "official_export_portal": ("officieel exportportaal",),
+                "business_registry": ("handelsregister", "bedrijvenregister"),
+                "agriculture_authority": ("ministerie van landbouw", "landbouwautoriteit"),
+                "chamber_or_association": ("kamer van koophandel", "branchevereniging"),
+                "producer_packer_exporter": ("producent", "verpakker", "exporteur"),
+            },
+        },
+        "hi": {
+            "supplier": ("उत्पादक", "निर्यातक", "निर्माता", "पैकर", "सहकारी संस्था"),
+            "categories": {
+                "official_export_portal": ("आधिकारिक निर्यात पोर्टल",),
+                "business_registry": ("कंपनी रजिस्टर", "व्यवसाय पंजीकरण"),
+                "agriculture_authority": ("कृषि मंत्रालय", "कृषि प्राधिकरण"),
+                "chamber_or_association": ("वाणिज्य मंडल", "व्यापार संघ"),
+                "producer_packer_exporter": ("उत्पादक", "पैकर", "निर्यातक"),
+            },
+        },
+        "id": {
+            "supplier": ("produsen", "eksportir", "pabrikan", "pengemas", "koperasi"),
+            "categories": {
+                "official_export_portal": ("portal ekspor resmi",),
+                "business_registry": ("daftar perusahaan", "registrasi usaha"),
+                "agriculture_authority": ("kementerian pertanian", "otoritas pertanian"),
+                "chamber_or_association": ("kamar dagang", "asosiasi perdagangan"),
+                "producer_packer_exporter": ("produsen", "pengemas", "eksportir"),
+            },
+        },
+        "vi": {
+            "supplier": ("nhà sản xuất", "nhà xuất khẩu", "nhà chế biến", "cơ sở đóng gói", "hợp tác xã"),
+            "categories": {
+                "official_export_portal": ("cổng xuất khẩu chính thức",),
+                "business_registry": ("đăng ký doanh nghiệp", "sổ đăng ký kinh doanh"),
+                "agriculture_authority": ("bộ nông nghiệp", "cơ quan nông nghiệp"),
+                "chamber_or_association": ("phòng thương mại", "hiệp hội ngành hàng"),
+                "producer_packer_exporter": ("nhà sản xuất", "cơ sở đóng gói", "nhà xuất khẩu"),
+            },
+        },
+        "th": {
+            "supplier": ("ผู้ผลิต", "ผู้ส่งออก", "ผู้ผลิตสินค้า", "ผู้บรรจุ", "สหกรณ์"),
+            "categories": {
+                "official_export_portal": ("พอร์ทัลส่งออกอย่างเป็นทางการ",),
+                "business_registry": ("ทะเบียนธุรกิจ", "ทะเบียนบริษัท"),
+                "agriculture_authority": ("กระทรวงเกษตร", "หน่วยงานเกษตร"),
+                "chamber_or_association": ("หอการค้า", "สมาคมการค้า"),
+                "producer_packer_exporter": ("ผู้ผลิต", "ผู้บรรจุ", "ผู้ส่งออก"),
+            },
+        },
+        "uk": {
+            "supplier": ("виробник", "експортер", "пакувальник", "переробник", "кооператив"),
+            "categories": {
+                "official_export_portal": ("офіційний експортний портал",),
+                "business_registry": ("реєстр підприємств", "державний реєстр"),
+                "agriculture_authority": ("міністерство аграрної політики", "аграрний орган"),
+                "chamber_or_association": ("торгово-промислова палата", "галузева асоціація"),
+                "producer_packer_exporter": ("виробник", "пакувальник", "експортер"),
+            },
+        },
     }
 
     def get(self, language: str) -> LocalizedTradeVocabulary | None:

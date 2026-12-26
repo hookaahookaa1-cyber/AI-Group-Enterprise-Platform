@@ -13,7 +13,10 @@ import json
 from group_foundation.models import Scope
 from group_operating_systems.research.models import ResearchSource, ResearchStatus
 from group_operating_systems.research.source_catalogue import ResearchSourceCatalogueProfile
-from tia.discovery.query_planner import (\n    CountryDeskQueryPlan, CountryDeskResearchIntent, CountryRole,\n    LocalizedQueryTerms, build_country_desk_query_plan,\n)
+from tia.discovery.query_planner import (
+    CountryDeskQueryPlan, CountryDeskResearchIntent, CountryRole,
+    LocalizedQueryTerms, build_country_desk_query_plan,
+)
 
 
 DISCOVERY_PLAN_VERSION = "tia-country-intelligence-discovery-v1"

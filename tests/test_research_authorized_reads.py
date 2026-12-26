@@ -5,13 +5,15 @@ import hmac
 import json
 import sqlite3
 import unittest
+from decimal import Decimal
 from contextlib import nullcontext
 from dataclasses import replace
 
 from group_foundation.models import Scope
 from group_foundation.trusted_identity import TrustedPrincipal, TrustedRequestContext
 from group_operating_systems.research.models import (
-    ResearchSource, ResearchProject, ResearchEvidence, ResearchStatus,
+    ResearchSource, ResearchProject, ResearchEvidence, ResearchFinding, ResearchStatus,
+    ResearchFindingStatus,
     ResearchSourceType, ResearchTrustTier, ResearchEvidenceStatus,
     ResearchReadOutcome, ResearchCoverageAssertion, ResearchCoverageDimension,
     ResearchCoverageDisposition, ResearchCoverageFreshness,
@@ -163,6 +165,61 @@ class AuthorizedResearchReadTests(unittest.TestCase):
         )
         self.repo.save("project", active, expected_version=1)
         return active
+
+    def add_project_finding(self, finding_id, *, status=ResearchFindingStatus.DRAFT):
+        finding = ResearchFinding(
+            finding_id=finding_id,
+            project_id="PROJ-1",
+            scope=self.scope,
+            claim='{"schema":"tia.country-market-role.v1"}',
+            claim_type="country_market_role",
+            evidence_refs=("EVD-1",),
+            confidence=Decimal("0.90"),
+            confidence_rationale="Structured source-backed country role.",
+            limitations="Does not establish current supplier availability.",
+            prepared_by="EMP-ANALYST",
+            created_at="2026-12-03T00:00:00Z",
+            status=status,
+            reviewed_by="EMP-REVIEWER" if status == ResearchFindingStatus.REVIEWED else None,
+            reviewed_at="2026-12-04T00:00:00Z" if status == ResearchFindingStatus.REVIEWED else None,
+        )
+        self.repo.create("finding", finding)
+        return finding
+
+    def test_list_project_findings_exposes_only_reviewed_findings_from_active_project(self):
+        self.add_active_project()
+        reviewed = self.add_project_finding("FND-REVIEWED", status=ResearchFindingStatus.REVIEWED)
+        self.add_project_finding("FND-DRAFT")
+        self.add_project_finding("FND-REJECTED", status=ResearchFindingStatus.REJECTED)
+        page = self.service.list_project_findings(
+            actor(), project_id="PROJ-1", scope=self.scope,
+            purpose="TIA adaptive country-role planning",
+            correlation_id="corr-findings-1",
+        )
+        self.assertEqual(page.outcome, ResearchReadOutcome.COMPLETE)
+        self.assertEqual(tuple(item.finding_id for item in page.items), (reviewed.finding_id,))
+        self.assertEqual(self.audit.events[-1]["record_type"], "finding_read")
+        self.assertEqual(self.audit.events[-1]["purpose"], "TIA adaptive country-role planning")
+
+    def test_list_project_findings_is_denied_without_research_read_permission(self):
+        self.add_active_project()
+        self.add_project_finding("FND-REVIEWED", status=ResearchFindingStatus.REVIEWED)
+        page = self.service.list_project_findings(
+            actor("EMP-DENIED"), project_id="PROJ-1", scope=self.scope,
+            purpose="denied finding read", correlation_id="corr-findings-2",
+        )
+        self.assertEqual(page.outcome, ResearchReadOutcome.DENIED)
+        self.assertEqual(page.items, ())
+
+    def test_list_project_findings_requires_exact_active_project_scope(self):
+        self.add_active_project()
+        other = Scope("GRP-OTHER", company_id="COMP-OTHER", business_id="BUS-OTHER")
+        page = self.service.list_project_findings(
+            actor(), project_id="PROJ-1", scope=other,
+            purpose="wrong scope", correlation_id="corr-findings-3",
+        )
+        self.assertEqual(page.outcome, ResearchReadOutcome.NOT_FOUND)
+        self.assertEqual(page.items, ())
 
     def test_read_approved_source_is_exact_scope_and_audited_with_purpose(self):
         self.add_approved_source("SRC-1")

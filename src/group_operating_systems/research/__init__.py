@@ -30,6 +30,11 @@ from .retrieval_policy import (
     SourcePolicyVerificationReceipt, SourcePolicyVerifier,
     SourceRetrievalAuthorizationGrant, evaluate_source_retrieval_authorization,
 )
+from .source_policy_decisions import (
+    SourcePolicyDimension, SourcePolicyDecision, SourcePolicyDimensionDecision,
+    SourcePolicyDecisionRecord, SourcePolicyDecisionReader,
+    SourcePolicyDecisionAuthorityVerifier, D03SourcePolicyDecisionReceiptAdapter,
+)
 from .repository import SQLiteResearchRepository,ResearchRepository,ResearchRecordNotFound,ResearchRecordConflict
 from .postgres_repository import PostgreSQLResearchRepository, RESEARCH_POSTGRES_MIGRATIONS, apply_research_postgres_migrations, verify_research_postgres_migrations
 from .foundation_evidence_storage import FoundationBusinessEvidenceObjectReader, FoundationEvidenceReadBackError
@@ -54,6 +59,9 @@ __all__=[
     "SOURCE_RETRIEVAL_AUTHORIZATION_CONTRACT_VERSION",
     "SourcePolicyVerificationReceipt", "SourcePolicyVerifier",
     "SourceRetrievalAuthorizationGrant", "evaluate_source_retrieval_authorization",
+    "SourcePolicyDimension", "SourcePolicyDecision", "SourcePolicyDimensionDecision",
+    "SourcePolicyDecisionRecord", "SourcePolicyDecisionReader",
+    "SourcePolicyDecisionAuthorityVerifier", "D03SourcePolicyDecisionReceiptAdapter",
     "ResearchIntelligenceApplicationService","ResearchServiceError",
     "ResearchSourceCatalogueProfile",
     "SearchQuery", "SearchRequest", "SearchLead", "SearchProviderFailure",

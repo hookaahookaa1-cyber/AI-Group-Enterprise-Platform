@@ -3,6 +3,10 @@
 from .ingestion import DiscoveryIngestionError, DiscoveryIngestionService, DiscoveryRunResult
 from .models import CandidateSeed, DiscoveryCandidate, DiscoveryCandidateStatus
 from .ports import DiscoveryAdapter
+from .search_results import (
+    CountryDeskSearchFailure, CountryDeskSearchLead, CountryDeskSearchResult,
+    project_country_desk_search_response,
+)
 from .search_request import build_group_search_request
 from .query_planner import (
     CountryDeskQuery, CountryDeskQueryPlan, CountryDeskResearchIntent,
@@ -42,6 +46,8 @@ __all__ = [
     "CountryDeskQuery", "CountryDeskQueryPlan", "CountryDeskResearchIntent",
     "CountryRole", "LocalizedQueryTerms", "build_country_desk_query_plan",
     "build_group_search_request",
+    "CountryDeskSearchFailure", "CountryDeskSearchLead", "CountryDeskSearchResult",
+    "project_country_desk_search_response",
     "ProviderContract", "ProviderKind", "ProviderRegistration",
     "ProviderRegistryError", "TIAProviderRegistry",
 ]

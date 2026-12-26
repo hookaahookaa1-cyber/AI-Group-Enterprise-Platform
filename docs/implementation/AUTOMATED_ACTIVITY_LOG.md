@@ -9707,3 +9707,21 @@
 - Merge commit: 8663696b2046aa6e9fab470acb5737b206f54319
 
 <!-- activity-event:pull_request:closed:6068209631:366664620eb67bf4580570a1dd4008063f00ee3a -->
+
+## 2026-12-26T18:50:40.199Z — Push to refs/heads/main: 11 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `1fb58818ea15` feat(tia): extend country role taxonomy for adaptive research
+- `d9e5e40e4978` feat(tia): integrate country_map.py
+- `c31aba0b14bc` feat(tia): integrate country_evidence.py
+- `c2e5f0b676f1` feat(tia): integrate country_intelligence.py
+- `7f24c9af946b` feat(tia): integrate test_tia_adaptive_country_map.py
+- `f99f280255fd` feat(tia): integrate test_tia_country_evidence_projection.py
+- `77f7fa7c1ab7` feat(tia): integrate test_tia_country_map_query_projection.py
+- `7237f2394cf5` feat(tia): integrate test_tia_country_intelligence_discovery.py
+- `9e10f3f50a15` feat(tia): export adaptive country intelligence composition
+- `366664620eb6` test(tia): add integrated adaptive country intelligence batch
+- `8663696b2046` Merge pull request #2199 from hookaahookaa1-cyber/feat/tia-adaptive-country-intelligence-mainline-2026-12-26
+
+<!-- activity-event:push:8663696b2046aa6e9fab470acb5737b206f54319 -->

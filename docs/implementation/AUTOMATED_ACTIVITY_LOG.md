@@ -13580,3 +13580,11 @@
 - Merge commit: 22b8e626b2e90f0e400f7b009a59ec97a0db5a72
 
 <!-- activity-event:pull_request:synchronize:6070118378:266ad3c145ded7d9fa8b84f0fc51f76828483195 -->
+
+## 2026-12-26T21:30:35.353Z — Push to refs/heads/tia/versioned-reference-data-provider: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `6bf95ebcbeec` test(tia): assert reference approval and unresolved input provenance
+
+<!-- activity-event:push:6bf95ebcbeece28bb815261a569145fb8b2a2d89 -->

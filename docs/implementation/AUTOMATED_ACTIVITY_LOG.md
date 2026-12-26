@@ -8885,3 +8885,14 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:6067732057:171d1f6fa1a4f4c1fabf5810001b43ee3edd7ab0 -->
+
+## 2026-12-26T18:11:03.335Z — PR #2194 edited: TIA: validate bounded source fetch integrity before D03 capture
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: a5f427185a36261400bad6cdb27ef30fe39437b0
+- Base: feat/tia-source-evidence-acquisition-plan-2026-12-26
+- Merged: false
+- Merge commit: 67149945d47e16b146cc2c5ad801521475686195
+
+<!-- activity-event:pull_request:edited:6067547369:a5f427185a36261400bad6cdb27ef30fe39437b0 -->

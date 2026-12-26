@@ -2989,3 +2989,11 @@ Proceed with #2170 Intake Mapping implementation under the merged D05/D02/D01/D0
 - A first test run exposed an incorrect test expectation: raw user country text without canonical resolution must remain `COUNTRY_IDENTITY_UNRESOLVED`. The assertion was corrected and the complete exact-head matrix passed on the final SHA.
 - This is a planning seam only; it is not yet composed into authenticated Research Desk execution or Group Search. No model invocation, source retrieval, provider activation, credentials, external transfer, paid use, supplier contact or deployment occurred.
 - Next: compose raw request/reference enrichment as optional input, then adapt exploratory query plans into the existing Group-governed search contract while preserving per-cell provenance and coverage.
+
+## 2026-12-26 — PR #2228 merged: raw TradeRequest exploratory bridge
+
+- PR #2228 merged by squash as `c0f8caf133648245e3ae4a0b264e491cf9a60666`, from exact tested head `b116ba4205b122ef0e41b9d73c747db6a25fa8f4`.
+- Added `exploratory_intent_from_trade_request`: original product text and request specification are retained without requiring a reference snapshot; typed origin/supplier/buyer/destination/transit fields retain their declared roles; generic `target_countries` remains role-ambiguous and is not silently assigned.
+- Exact-head checks SUCCESS: TIA Discovery and Website Provider Tests, PostgreSQL Conformance, Adaptive Country Intelligence, Trade Discovery Evidence Chain, Final Enterprise Batch, both Census checks, Project Activity Ledger and both append-event checks.
+- This remains a pure planning helper and is not yet wired into the authenticated Research Desk plan/run API. No live provider, model invocation, target retrieval, model transfer, credentials, paid usage, supplier communication or deployment occurred.
+- Next: compose exact reference enrichment as optional input and route unresolved requests through this exploratory path; then adapt the exploratory plan to the Group-governed search request while preserving provenance and query-level coverage.

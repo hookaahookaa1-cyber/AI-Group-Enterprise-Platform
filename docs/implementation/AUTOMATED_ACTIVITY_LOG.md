@@ -10279,3 +10279,14 @@
 - `21fe664ca426` test(tia): distinguish incomplete and not-started queries
 
 <!-- activity-event:push:21fe664ca426c75ee8c5484a8943793f8bc69029 -->
+
+## 2026-12-26T19:48:29.873Z — PR #2204 opened: Record explicit per-query search execution outcomes
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 21fe664ca426c75ee8c5484a8943793f8bc69029
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6068923006:21fe664ca426c75ee8c5484a8943793f8bc69029 -->

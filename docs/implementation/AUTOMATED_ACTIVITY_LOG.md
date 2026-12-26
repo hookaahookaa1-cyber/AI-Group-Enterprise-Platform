@@ -12511,3 +12511,11 @@
 - `9aeb190584e1` test: simplify Research Desk application test term pack
 
 <!-- activity-event:push:9aeb190584e17822dc85b55f37cac8311d3e02df -->
+
+## 2026-12-26T20:50:13.814Z — Push to refs/heads/tia-d03-backed-research-desk-inputs: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `3a15db0cc2cc` docs: clarify TIA D03 read DTO requirement in Research Desk planner
+
+<!-- activity-event:push:3a15db0cc2cc9510cf067d4fd7408bd07231d8c2 -->

@@ -3764,3 +3764,11 @@
 - Merge commit: 1fafebbbcd3ecc1eb19a042475c3a2507bc5de97
 
 <!-- activity-event:pull_request:synchronize:6056130261:800136a10b1a991fdc907f4a5c2ee1529bd2079d -->
+
+## 2026-12-26T00:47:44.168Z — Push to refs/heads/feat/tia-model-usage-typed-foundation-audit-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `17830184691c` test(tia): preserve witness-required usage after typed relay recovery
+
+<!-- activity-event:push:17830184691cf59a23debf8729c035df6877f0bb -->

@@ -8619,3 +8619,11 @@
 - Merge commit: fc9ddd9a0ab9dd90380bcb60ff8698d4b172620f
 
 <!-- activity-event:pull_request:synchronize:6067610324:8a5da05efdb9bd2a82ebf37e21649a2fabf8a65b -->
+
+## 2026-12-26T18:04:46.374Z — Push to refs/heads/feat/tia-d03-evidence-capture-record-adapter-v2-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `8a5da05efdb9` Import capture delegation in D03 tests
+
+<!-- activity-event:push:8a5da05efdb9bd2a82ebf37e21649a2fabf8a65b -->

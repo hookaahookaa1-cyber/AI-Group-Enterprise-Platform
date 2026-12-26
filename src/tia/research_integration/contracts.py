@@ -1,6 +1,7 @@
-from decimal import Decimal
 """Immutable consumer-side contracts for TIA ↔ D03 research references."""
 from __future__ import annotations
+
+from decimal import Decimal
 
 from dataclasses import dataclass
 from enum import StrEnum

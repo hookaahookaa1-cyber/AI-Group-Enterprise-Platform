@@ -13221,3 +13221,11 @@
 - `a8fc9615d2af` feat: compose Research Desk with governed country/product references
 
 <!-- activity-event:push:a8fc9615d2af1fb2c8eee2ee704148a6b35937cd -->
+
+## 2026-12-26T21:06:13.122Z — Push to refs/heads/tia-governed-country-product-reference-data: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `535e1f46945f` test: cover reference-only Research Desk composition fallback
+
+<!-- activity-event:push:535e1f46945f76f89baccd2b28059e48982d8b99 -->

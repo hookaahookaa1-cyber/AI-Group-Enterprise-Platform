@@ -109,7 +109,7 @@ __all__ = [
     "build_group_search_request", "build_group_exploratory_search_request",
     "CountryDeskSearchFailure", "CountryDeskSearchLead", "CountryDeskSearchResult",
     "CountryDeskSearchCoverage", "CountryDeskSearchExecution", "execute_country_desk_search",
-    "execute_country_desk_search_governed",
+    "execute_country_desk_search_governed", "execute_group_search_request_governed",
     "project_country_desk_search_response",
     "ProviderContract", "ProviderKind", "ProviderRegistration",
     "ProviderRegistryError", "TIAProviderRegistry",

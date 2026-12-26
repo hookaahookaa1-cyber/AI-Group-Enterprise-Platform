@@ -3016,3 +3016,11 @@
 - `c6a174d59a55` docs(d02): record FND-079 EC-10 witness boundary
 
 <!-- activity-event:push:c6a174d59a559c263a97b5ff63f56e56d1567150 -->
+
+## 2026-12-26T00:36:32.404Z — Push to refs/heads/feat/tia-model-usage-typed-foundation-audit-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `730d7f04ce7f` test(tia): preserve EC-10 witness-required model usage rows
+
+<!-- activity-event:push:730d7f04ce7f9d8e1ef26c3a35f5da2f68c6fdf1 -->

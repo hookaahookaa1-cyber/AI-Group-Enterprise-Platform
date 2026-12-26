@@ -45,8 +45,10 @@ from tia.intake.postgres_repository import (
     POSTGRES_INTAKE_SIGNAL_MIGRATIONS,
 )
 from tia.agents.model_routing import DataClassification
+from tia.application import TIAApplication
 from tia.agents.recovery import AgentEffectClass, AgentExecutionPolicy
 from tia.agents.task_payload_intake_planner import (
+    IntakePayloadFieldMappingProposal,
     IntakePayloadMappingSetMetadata,
     IntakeTaskPayloadFieldMapping,
     VerifiedIntakePayloadMappingSet,
@@ -501,20 +503,18 @@ class PostgreSQLTaskPayloadProvenancePlanStoreTests(unittest.TestCase):
             coverage={},
             metadata_version="v1",
         )
-        mappings = (
-            IntakeTaskPayloadFieldMapping(
+        mapping_proposals = (
+            IntakePayloadFieldMappingProposal(
                 payload_path="/product",
                 hypothesis_id="HYP-PG-HOST-1",
                 tia_evidence_ids=("TIA-EVD-PG-HOST-1",),
                 d03_evidence_ids=("D03-EVD-PG-HOST-1",),
-                classification=DataClassification.BUSINESS_CONFIDENTIAL,
             ),
-            IntakeTaskPayloadFieldMapping(
+            IntakePayloadFieldMappingProposal(
                 payload_path="/country",
                 hypothesis_id="HYP-PG-HOST-1",
                 tia_evidence_ids=("TIA-EVD-PG-HOST-1",),
                 d03_evidence_ids=("D03-EVD-PG-HOST-1",),
-                classification=DataClassification.BUSINESS_CONFIDENTIAL,
             ),
         )
 
@@ -536,7 +536,41 @@ class PostgreSQLTaskPayloadProvenancePlanStoreTests(unittest.TestCase):
             def check_scope_access_as(self, trusted_context, *, permission, scope):
                 self.checks.append((trusted_context, permission, scope))
 
-        # Persist exact signal/request parents, then seed a DELIVERED immutable mapping revision.
+            def check_scope_access_for_protected_operation_as(self, trusted_context, *, permission, scope):
+                if permission != "tia.intake.payload_mapping.write" or scope != signal.scope:
+                    raise PermissionError("mapping write scope denied")
+                return trusted_context.principal.employee_id
+
+        class ActorKindResolver:
+            def resolve_actor_kind(self, trusted_context):
+                return "employee"
+
+        receipt = make_source_policy_receipt(source, scope, self.now, suffix="pg-host")
+
+        class D03Reader:
+            def load_provenance_packet(self, trusted_context, loaded_signal, request_id):
+                if loaded_signal != signal or request_id != "REQ-PG-HOST-1":
+                    raise AssertionError("D03 provenance read must be exact")
+                return packet
+
+            def load_current_approved_sources(self, trusted_context, loaded_packet):
+                if loaded_packet is not packet:
+                    raise AssertionError("approved source read must be exact")
+                return (source,)
+
+            def verify_source_policy_for_use(self, trusted_context, loaded_packet, approved_sources, *, purpose, now):
+                if loaded_packet is not packet or approved_sources != (source,):
+                    raise AssertionError("source policy verification must be exact")
+                if purpose != TIA_INTAKE_MAPPING_POLICY_PURPOSE:
+                    raise AssertionError("unexpected source policy purpose")
+                return (receipt,)
+
+            def verify_evidence_readback(self, trusted_context, loaded_packet, approved_sources):
+                if loaded_packet is not packet or approved_sources != (source,):
+                    raise AssertionError("evidence read-back must be exact")
+                return True
+
+        # Persist exact signal/request parents, then create the mapping through the canonical TIA facade.
         trade_request = TradeRequest(
             request_id="REQ-PG-HOST-1",
             scope=scope,
@@ -551,29 +585,29 @@ class PostgreSQLTaskPayloadProvenancePlanStoreTests(unittest.TestCase):
         )
         self.trade_request_repository.create(trade_request)
         self.intake_repository.create(signal)
-        receipt = make_source_policy_receipt(
-            source, scope, self.now, suffix="pg-host",
+        mapping_application = TIAApplication(
+            FoundationAuthorization(),
+            trade_requests=self.trade_request_repository,
+            counterparties=object(),
+            evidence=object(),
+            discovery=object(),
+            verification=object(),
+            website_inspection=object(),
+            intake_signals=self.intake_repository,
+            intake_payload_mappings=self.mapping_repository,
+            intake_provenance_reader=D03Reader(),
+            intake_mapping_actor_kind_resolver=ActorKindResolver(),
         )
-        mapping_outcome = self.mapping_repository.create_revision(
+        mapping_outcome = mapping_application.create_intake_payload_mapping_set_as(
+            context,
             signal_id=signal.signal_id,
             request_id="REQ-PG-HOST-1",
-            scope=scope,
-            parent_signal_version=signal.version,
-            parent_request_version=trade_request.version,
-            payload_sha256=canonical_payload_digest({
-                "product": signal.title, "country": "EG",
-            }),
-            field_mappings=mappings,
-            source_policy_receipts=(receipt,),
-            classification_policy_id=TIA_INTAKE_MAPPING_CLASSIFICATION_POLICY_ID,
-            classification_policy_version=TIA_INTAKE_MAPPING_CLASSIFICATION_POLICY_VERSION,
-            created_by="EMP-INTAKE-1",
-            principal_id="PRINCIPAL-PG-HOST",
-            actor_kind="employee",
-            idempotency_key_digest="c" * 64,
-            created_at=self.now,
+            expected_signal_version=signal.version,
+            expected_request_version=trade_request.version,
+            task_payload={"product": signal.title, "country": "EG"},
+            field_mappings=mapping_proposals,
+            idempotency_key="pg-host-mapping-1",
         )
-        self.connection.commit()
         foundation_port = _FakeFoundationAuditPort()
         blocked_relay = PostgreSQLIntakePayloadMappingAuditRelay(
             self.connection, foundation_port,
@@ -607,22 +641,6 @@ class PostgreSQLTaskPayloadProvenancePlanStoreTests(unittest.TestCase):
             repository=self.intake_repository,
             mapping_reader=self.mapping_repository,
         )
-
-        class D03Reader:
-            def load_provenance_packet(self, trusted_context, loaded_signal, request_id):
-                if trusted_context is not context or loaded_signal != signal or request_id != "REQ-PG-HOST-1":
-                    raise AssertionError("D03 provenance read must be exact")
-                return packet
-
-            def load_current_approved_sources(self, trusted_context, loaded_packet):
-                if trusted_context is not context or loaded_packet is not packet:
-                    raise AssertionError("approved source read must be exact")
-                return (source,)
-
-            def verify_evidence_readback(self, trusted_context, loaded_packet, approved_sources):
-                if trusted_context is not context or loaded_packet is not packet or approved_sources != (source,):
-                    raise AssertionError("evidence read-back must be exact")
-                return True
 
         class Resolver:
             def resolve(self, received_task):

@@ -12,6 +12,9 @@ import json
 import math
 import re
 
+from tia.discovery.query_planner import DEFAULT_SOURCE_CATEGORIES
+from tia.requests.models import TradeRequest
+
 
 EXPLORATORY_PLAN_VERSION = "tia-exploratory-country-desk-plan-v1"
 _ALLOWED_ROLES = {
@@ -329,3 +332,74 @@ def build_exploratory_country_desk_plan(
         uncovered_reasons=tuple(uncovered),
         content_digest=f"{EXPLORATORY_PLAN_VERSION}:sha256:{digest}",
     )
+
+def exploratory_intent_from_trade_request(
+    request: TradeRequest,
+    *,
+    localized_terms: tuple[ExploratoryLocalizedTerms, ...] = (),
+    source_categories: tuple[str, ...] = DEFAULT_SOURCE_CATEGORIES,
+    max_queries: int = 40,
+) -> ExploratoryCountryDeskIntent:
+    """Preserve the exact TradeRequest wording as exploratory inputs.
+
+    Typed country fields retain their declared trade roles. Generic
+    target_countries are kept as role-ambiguous hints and are never silently
+    mapped to origin or destination. No country code, translation or product
+    taxonomy is inferred here.
+    """
+    if not isinstance(request, TradeRequest):
+        raise TypeError("a canonical TradeRequest is required")
+    country_hints = []
+    seen = set()
+
+    def add(value: str | None, role: str | None) -> None:
+        if value is None:
+            return
+        key = (value, role)
+        if key in seen:
+            return
+        seen.add(key)
+        country_hints.append(ExploratoryCountryHint(
+            original_text=value,
+            role_hint=role,
+            evidence_state="USER_PROVIDED",
+            producer="TradeRequest",
+        ))
+
+    for value in request.origin_countries:
+        add(value, "origin")
+    for value in request.supplier_countries:
+        add(value, "supplier_market")
+    add(request.buyer_country, "buyer_market")
+    add(request.destination_country, "destination")
+    for value in request.transit_countries:
+        add(value, "transit")
+    for value in request.target_countries:
+        add(value, None)
+
+    product = request.product
+    specification_terms = []
+    if product.grade_or_intended_use:
+        specification_terms.append(f"grade or intended use: {product.grade_or_intended_use}")
+    for field, label in (
+        ("epa_dha_min_pct", "EPA/DHA minimum"),
+        ("ffa_max_pct", "FFA maximum"),
+        ("volatile_moisture_max_pct", "volatile moisture maximum"),
+        ("insoluble_impurities_max_pct", "insoluble impurities maximum"),
+    ):
+        value = getattr(product, field)
+        if value is not None:
+            specification_terms.append(f"{label}: {value}%")
+    specification_terms.extend(product.other_requirements)
+
+    return ExploratoryCountryDeskIntent(
+        request_id=request.request_id,
+        request_version=request.version,
+        product_text=product.product_name,
+        country_hints=tuple(country_hints),
+        source_categories=source_categories,
+        localized_terms=localized_terms,
+        specification_terms=tuple(specification_terms),
+        max_queries=max_queries,
+    )
+

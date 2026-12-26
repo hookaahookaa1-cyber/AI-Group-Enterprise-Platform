@@ -124,3 +124,51 @@ No tests are claimed by this document. The matrix is a future acceptance specifi
 - PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`.
 
 Related records: Issue #2170; PR #2171; PR #2172.
+
+
+## 8. Typed Foundation audit and source-outbox composition reconciliation
+
+A second bounded source review corrects an important implementation detail: the typed Foundation audit port and a TIA source-outbox relay pattern already exist. The legacy `TIAApplication._audit` helper is not the only audit primitive in the repository.
+
+### 8.1 Existing reusable Group/Foundation primitive
+
+- `FoundationAuditAppendPort` is defined in `src/group_foundation/audit_contract.py`.
+- `PostgreSQLFoundationAuditStore` in `src/group_foundation/postgres_audit_store.py` implements the typed append and exact read-back contract on the existing authoritative `audit_events` table; do not create a parallel Foundation audit table.
+- Caller-owned typed append returns a staged receipt where applicable; final outcome is resolved by the outer transaction owner. Exact read-back distinguishes match, conflict, complete absence and unknown.
+
+### 8.2 Existing TIA source-outbox pattern — reusable pattern, not drop-in code
+
+`PostgreSQLTIAToolAuditOutbox` and `PostgreSQLTIAFoundationAuditOutboxRelay` demonstrate a source-owned pattern:
+- persist immutable source intent in the same caller-owned transaction as the source business transition;
+- commit source state and its audit intent together;
+- deliver to Foundation through the typed append port after the source transaction, without holding a database transaction across Foundation I/O;
+- resolve via exact Foundation read-back and immutable content equality;
+- preserve `PENDING`, `DELIVERED` and `QUARANTINED` outcomes, stable semantic transition identity and safe UNKNOWN/retry behavior.
+
+This implementation is intentionally specific to TIA ToolBroker: source system `tia.tool_broker`, producer action `tia.tool.invoke`, its fixed outcome set, policy-class references and transition-ID derivation are validated in code. It must **not** be reused directly or broadened for Intake mapping events. Only the architectural pattern is a candidate for a separately specified Intake producer.
+
+### 8.3 Transaction-reference mismatch remains real for direct staged append
+
+`PostgresRepositoryUnitOfWorkFactory` currently creates `postgres-uow:<uuid>`, while `PostgreSQLFoundationAuditStore.current_transaction_ref()` derives a connection/XID-bound `pg-uow:<connection-id>:<xid>` reference. Both are source-grounded in current code. Exact connection identity alone does not bridge those transaction-reference contracts. A direct same-UoW typed append therefore cannot be assumed to work through the generic UoW reference.
+
+A source-outbox relay avoids holding the source transaction open across Foundation I/O, but it introduces an explicit eventual-delivery state and reconciliation contract. D02/W1 must accept the exact source intent identity, outbox lifecycle, relay/ack/read-back, lost-ack/UNKNOWN, quarantine, recovery and caller-visible semantics before the pattern is adopted for Intake.
+
+### 8.4 Candidate Intake composition after all gates
+
+Subject to D05 exact event disposition and D02/W1/DB2-L acceptance, the candidate design is:
+
+1. In one caller-owned TIA transaction, persist the immutable mapping-set revision and an immutable TIA Intake source-audit intent bound to the same actor, exact Business scope, parent signal/request versions, mapping revision, payload digest, evidence/policy references and stable semantic transition key.
+2. Commit both or neither. The mapping repository and source-outbox repository use the exact same connection; neither commits independently.
+3. Relay the intent to the existing Foundation typed append port using a separately bounded Intake producer adapter and exact approved envelope/action.
+4. Confirm delivery only through the typed append receipt plus exact Foundation read-back/content equality. Keep unavailable/lost-ack results PENDING/UNKNOWN; quarantine immutable conflicts or rejected/mismatched receipts. Never blind-retry on UNKNOWN.
+5. Expose mapping creation as persisted-with-audit-pending versus audit-confirmed only if D01/D02 approve that caller-visible distinction. Do not claim Foundation audit completion while the source intent remains pending.
+
+This is a candidate architecture, not an accepted implementation contract. It does not claim cross-store atomicity. No source outbox table, schema, migration, producer, relay, permission, code or persistent data was added by this crosswalk.
+
+## 9. Updated technical disposition
+
+- Canonical application owner remains existing `TIAApplication`; no parallel application service.
+- Typed Foundation audit port and TIA ToolBroker source-outbox/relay are existing reusable primitives/patterns; the ToolBroker implementation is not an Intake adapter.
+- Direct same-UoW typed append through the generic PostgreSQL UoW remains blocked by transaction-reference mismatch unless a separately accepted bridge is supplied.
+- A TIA Intake source outbox is the preferred candidate for D02 review if mapping state and audit intent cannot participate in one Foundation transaction; its delivery and caller-visible states require explicit acceptance.
+- D05 action/event disposition, W1/#521, DB2-L/#1358, D03 source-policy/transfer authorities and TIA Production/#455 remain separate blockers. PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`.

@@ -10414,3 +10414,11 @@
 - `e52374fcd699` test(research): cover Group search provider readiness registry
 
 <!-- activity-event:push:e52374fcd6998b06d95352736219eb15b29bcbb6 -->
+
+## 2026-12-26T19:59:46.308Z — Push to refs/heads/group/research-search-provider-registry: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `134d7aebf14b` docs(tia): clarify Group registry execution boundary
+
+<!-- activity-event:push:134d7aebf14b1363f6d5c7f9f9d42d4baf4afb1c -->

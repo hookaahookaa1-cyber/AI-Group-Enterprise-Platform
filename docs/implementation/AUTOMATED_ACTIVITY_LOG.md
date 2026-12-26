@@ -11682,3 +11682,14 @@
 - `28a17e5211c7` fix: create D03 findings through their initial lifecycle state
 
 <!-- activity-event:push:28a17e5211c77323e684f0cf9225333d71f8ff1c -->
+
+## 2026-12-26T20:34:50.924Z — PR #2214 synchronize: Expose reviewed D03 research findings through the authorized TIA read port
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 28a17e5211c77323e684f0cf9225333d71f8ff1c
+- Base: main
+- Merged: false
+- Merge commit: bb9815acbf8cba72c6b5ec9458cf47b2c7d9dba4
+
+<!-- activity-event:pull_request:synchronize:6069456006:28a17e5211c77323e684f0cf9225333d71f8ff1c -->

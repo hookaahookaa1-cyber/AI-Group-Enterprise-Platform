@@ -10592,3 +10592,11 @@
 - `574b67eb3ef2` test: cover governed Research search invocation
 
 <!-- activity-event:push:574b67eb3ef2928cf026eb3aad14bd119820de65 -->
+
+## 2026-12-26T20:08:25.405Z — Push to refs/heads/group/research-search-governed-invocation-runtime: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `195669b7e8d5` test: tidy governed search runtime fixtures
+
+<!-- activity-event:push:195669b7e8d5aa8cefbe06e5df66ffc51d6db4db -->

@@ -13077,3 +13077,11 @@
 - `b69b1157c4a4` feat: build governed country and product reference inputs
 
 <!-- activity-event:push:b69b1157c4a49a2b16bf0df55e32d6243964f081 -->
+
+## 2026-12-26T21:02:24.457Z — Push to refs/heads/tia-governed-country-product-reference-data: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `5be202d0ca1d` fix: normalize product alias languages and include canonical product name
+
+<!-- activity-event:push:5be202d0ca1dede4d95ceeb8304545894049c1b2 -->

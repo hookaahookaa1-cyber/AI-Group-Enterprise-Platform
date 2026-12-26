@@ -8839,3 +8839,14 @@
 - `a501bdf35b72` Assert exact D03 grant read binding and policy receipt freshness
 
 <!-- activity-event:push:a501bdf35b729e976402c7d05c77e5f87d406cc8 -->
+
+## 2026-12-26T18:08:04.457Z — PR #2196 synchronize: TIA: map validated source fetches into canonical D03 evidence records
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: a501bdf35b729e976402c7d05c77e5f87d406cc8
+- Base: feat/tia-source-fetch-integrity-validation-2026-12-26
+- Merged: false
+- Merge commit: 75585a1360d683acc22664caf5ced4973545d5f9
+
+<!-- activity-event:pull_request:synchronize:6067610324:a501bdf35b729e976402c7d05c77e5f87d406cc8 -->

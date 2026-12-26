@@ -6435,3 +6435,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:51973463170:1:success -->
+
+## 2026-12-26T16:16:49.286Z — Push to refs/heads/review/tia-production-2027-integration-readiness: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `e480ab5d7eb9` docs(tia): define country-desk research and best-deal operating model
+
+<!-- activity-event:push:e480ab5d7eb9fe39d13292da4393c42a70f74aac -->

@@ -10600,3 +10600,14 @@
 - `195669b7e8d5` test: tidy governed search runtime fixtures
 
 <!-- activity-event:push:195669b7e8d5aa8cefbe06e5df66ffc51d6db4db -->
+
+## 2026-12-26T20:08:38.504Z — PR #2207 opened: Add governed Group Research search invocation runtime
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 195669b7e8d5aa8cefbe06e5df66ffc51d6db4db
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6069159714:195669b7e8d5aa8cefbe06e5df66ffc51d6db4db -->

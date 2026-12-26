@@ -9572,3 +9572,17 @@
 - Merge commit: 356b06806455b0e8596cc3229f42b4bb74b1f9ad
 
 <!-- activity-event:pull_request:closed:6067103149:5736336063008b941188428536d2a5e0449a5a45 -->
+
+## 2026-12-26T18:48:09.874Z — Push to refs/heads/main: 7 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b6d98a900887` feat(research): add D03 source catalogue metadata projection
+- `3788d55bfacd` test(research): cover D03 source catalogue projection
+- `e6be196b1e94` feat(research): export source catalogue projection
+- `992517b70f66` fix(research): bind catalogue profile review identity
+- `e52be0926f1f` test(research): assert catalogue reviewer identity
+- `573633606300` test(d03): add functional source catalogue projection workflow
+- `356b06806455` Merge pull request #2186 from hookaahookaa1-cyber/feat/d03-research-source-catalogue-projection-2026-12-26
+
+<!-- activity-event:push:356b06806455b0e8596cc3229f42b4bb74b1f9ad -->

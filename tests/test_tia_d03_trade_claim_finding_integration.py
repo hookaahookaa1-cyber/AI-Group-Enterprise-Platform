@@ -69,6 +69,19 @@ class TIAClaimD03IntegrationTests(unittest.TestCase):
         )
         self.assertEqual(create_event["correlation_id"], "tia-d03-claim-integration-001")
 
+        with self.assertRaises(ResearchServiceError):
+            fixture.service.review_finding(
+                _actor("EMP-RESEARCHER", "p-research"),
+                "FND-TIA-001",
+                correlation_id="tia-d03-self-review-denied-001",
+            )
+        with self.assertRaises(ResearchServiceError):
+            fixture.service.review_finding(
+                _actor("EMP-OTHER", "p-other"),
+                "FND-TIA-001",
+                correlation_id="tia-d03-unqualified-reviewer-denied-001",
+            )
+
         reviewed = fixture.service.review_finding(
             _actor("EMP-REVIEWER", "p-reviewer"),
             "FND-TIA-001",

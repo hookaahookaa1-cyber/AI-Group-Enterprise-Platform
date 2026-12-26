@@ -117,10 +117,10 @@ class D03SourcePolicyVerificationReceipt:
     license_verification: str
     access_verification: str
     robots_verification: str
-    terms_evidence_ref: str | None
-    license_evidence_ref: str | None
-    access_evidence_ref: str | None
-    robots_evidence_ref: str | None
+    terms_evidence_refs: tuple[str, ...]
+    license_evidence_refs: tuple[str, ...]
+    access_evidence_refs: tuple[str, ...]
+    robots_evidence_refs: tuple[str, ...]
     verified_at: str
     expires_at: str
 

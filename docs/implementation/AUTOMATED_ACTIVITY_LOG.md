@@ -7391,3 +7391,11 @@
 - Merge commit: 1956dce935dbde56eab44d60de231680ca903081
 
 <!-- activity-event:pull_request:synchronize:6067376111:221271ce90b4e94faddfb01f1a566ee60069a873 -->
+
+## 2026-12-26T17:45:22.814Z — Push to refs/heads/feat/tia-country-intelligence-catalogue-discovery-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `96dce8d05cd4` Export sparse country-intelligence query handoff
+
+<!-- activity-event:push:96dce8d05cd49896162c66057a92f507c3837f95 -->

@@ -584,6 +584,18 @@ class PostgreSQLIntakePayloadMappingRepository:
             or event_projection.get("resource_type") != "tia_intake_payload_mapping_set"
             or event_projection.get("resource_id") != mapping_row["mapping_set_id"]
             or event_projection.get("mapping_set_digest") != mapping_row["mapping_set_digest"]
+            or event_projection.get("signal_id") != mapping_row["signal_id"]
+            or event_projection.get("request_id") != mapping_row["request_id"]
+            or event_projection.get("parent_signal_version") != mapping_row["parent_signal_version"]
+            or event_projection.get("parent_request_version") != mapping_row["parent_request_version"]
+            or event_projection.get("scope") != {
+                "group_id": mapping_row["group_id"],
+                "company_id": mapping_row.get("company_id"),
+                "business_id": mapping_row["business_id"],
+            }
+            or event_projection.get("classification") != DataClassification.BUSINESS_CONFIDENTIAL.value
+            or event_projection.get("classification_policy_id") != mapping_row["classification_policy_id"]
+            or event_projection.get("classification_policy_version") != mapping_row["classification_policy_version"]
             or event_projection.get("actor_employee_id") != mapping_row["created_by"]
             or event_projection.get("source_policy_receipts_digest") != mapping_row["source_policy_receipts_digest"]
         ):

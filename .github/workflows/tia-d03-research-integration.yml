@@ -18,6 +18,7 @@ on:
       - "tests/test_tia_country_desk_search_execution.py"
       - "tests/test_tia_country_desk_governed_search.py"
       - "tests/test_tia_application_country_desk_search.py"
+      - "tests/test_tia_authenticated_research_desk.py"
       - "tests/test_tia_research_desk_orchestrator.py"
       - "tests/test_research_authorized_reads.py"
       - "tests/test_research_experimentation_domain.py"
@@ -83,6 +84,10 @@ jobs:
         env:
           PYTHONPATH: src:tests
         run: python -m unittest -v tests.test_tia_application_country_desk_search
+      - name: Run authenticated adaptive Research Desk planning and execution tests
+        env:
+          PYTHONPATH: src:tests
+        run: python -m unittest -v tests.test_tia_authenticated_research_desk
       - name: Run evidence-led TIA Research Desk planning tests
         env:
           PYTHONPATH: src:tests

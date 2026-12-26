@@ -45,10 +45,13 @@ from .country_map import (
 )
 from .country_evidence import (
     COUNTRY_MARKET_ROLE_CLAIM_TYPE, CountryMarketEvidenceClaim,
-    project_country_market_claim,
+    CountryMarketRoleClaimDraft, build_d03_country_market_role_finding_draft,
+    parse_country_market_role_finding, project_country_market_claim,
+    serialize_country_market_role_claim,
 )
 from .research_desk import (
     CountryMarketEvidenceBundle, TIAResearchDeskPlan, build_tia_research_desk_plan,
+    country_market_evidence_bundles_from_d03,
     TIAResearchDeskInputs, TIAResearchDeskInputsProvider, TIAResearchDeskService,
 )
 from .country_intelligence import (
@@ -114,7 +117,10 @@ __all__ = [
     "CountryMarketSignal", "CountryResearchCandidate", "ExplicitCountryConstraint",
     "build_adaptive_country_research_map", "build_country_desk_roles",
     "COUNTRY_MARKET_ROLE_CLAIM_TYPE", "CountryMarketEvidenceClaim", "project_country_market_claim",
+    "CountryMarketRoleClaimDraft", "build_d03_country_market_role_finding_draft",
+    "parse_country_market_role_finding", "serialize_country_market_role_claim",
     "CountryMarketEvidenceBundle", "TIAResearchDeskPlan", "build_tia_research_desk_plan",
+    "country_market_evidence_bundles_from_d03",
     "TIAResearchDeskInputs", "TIAResearchDeskInputsProvider", "TIAResearchDeskService",
     "CountryIntelligenceDiscoveryIntent", "CountryIntelligenceDiscoveryPlan",
     "CountrySourceCoverageCell", "CountrySourceDiscoveryTarget", "UnmappedCountrySourceLead",

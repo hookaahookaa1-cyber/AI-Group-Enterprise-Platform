@@ -14679,3 +14679,11 @@
 - `66ab592832f8` feat(tia): execute typed Group search requests through governance
 
 <!-- activity-event:push:66ab592832f800d18ce07733d67cac28a9c99ad7 -->
+
+## 2026-12-26T22:32:45.526Z — Push to refs/heads/group/exploratory-search-contract-20261227: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `0e366136d631` feat(tia): export governed generic Group search execution
+
+<!-- activity-event:push:0e366136d631e4aa1eb2b271b681cd2e2d27d100 -->

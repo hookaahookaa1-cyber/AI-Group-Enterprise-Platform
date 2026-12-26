@@ -28,7 +28,10 @@ from tia.agents.postgres_intake_payload_mapping import (
     PostgreSQLIntakePayloadMappingRepository,
     POSTGRES_INTAKE_PAYLOAD_MAPPING_MIGRATIONS,
 )
-from tia.agents.postgres_intake_mapping_audit import PostgreSQLIntakePayloadMappingAuditRelay
+from tia.agents.postgres_intake_mapping_audit import (
+    IntakeMappingD05EventDisposition,
+    PostgreSQLIntakePayloadMappingAuditRelay,
+)
 from tia.requests.models import (
     BuyerMode, ProductRequirements, TradeRequest, TradeRequestStatus,
 )
@@ -571,9 +574,19 @@ class PostgreSQLTaskPayloadProvenancePlanStoreTests(unittest.TestCase):
         )
         self.connection.commit()
         foundation_port = _FakeFoundationAuditPort()
+        class TestD05DispositionReader:
+            def resolve_producer_event_disposition(self, producer_event_name, resource_type):
+                return IntakeMappingD05EventDisposition(
+                    decision_ref="TEST-D05-EC08-INTAKE-MAPPING",
+                    producer_event_name=producer_event_name,
+                    resource_type=resource_type,
+                    event_class="EC-08",
+                    status="APPROVED",
+                )
+
         mapping_audit_relay = PostgreSQLIntakePayloadMappingAuditRelay(
             self.connection, foundation_port,
-            policy_class_ref="TEST-D05-EC08-INTAKE-MAPPING",
+            d05_disposition_reader=TestD05DispositionReader(),
         )
         self.assertTrue(mapping_audit_relay.relay_one(mapping_outcome.mapping_set_id))
         intake_reader = PostgreSQLAuthenticatedIntakeSignalReader(

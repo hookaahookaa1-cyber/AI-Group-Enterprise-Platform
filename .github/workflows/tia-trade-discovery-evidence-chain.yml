@@ -1,0 +1,57 @@
+name: TIA Trade Discovery Evidence Chain Acceptance
+
+on:
+  pull_request:
+    paths:
+      - "src/tia/discovery/**"
+      - "src/group_operating_systems/research/**"
+      - "tests/test_research_search_provider_contract.py"
+      - "tests/test_tia_country_desk_query_planner.py"
+      - "tests/test_tia_country_desk_search_result_projection.py"
+      - "tests/test_tia_d03_evidence_capture_*.py"
+      - "tests/test_tia_d03_trade_claim_finding*.py"
+      - "tests/test_tia_evidence_backed_entity_resolution.py"
+      - "tests/test_tia_group_search_request_adapter.py"
+      - "tests/test_tia_source_evidence_acquisition_plan.py"
+      - "tests/test_tia_source_fetch_integrity_validation.py"
+      - "tests/test_research_intelligence_workflows.py"
+      - ".github/workflows/tia-trade-discovery-evidence-chain.yml"
+  push:
+    branches:
+      - "feat/tia-d03-evidence-backed-claim-adapter-2026-12-26"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  trade-discovery-evidence-chain:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install project and test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[test]"
+      - name: Run integrated discovery-to-evidence acceptance batch
+        env:
+          PYTHONPATH: src:tests
+        run: |
+          python -m unittest -v \
+            tests.test_tia_country_desk_query_planner \
+            tests.test_research_search_provider_contract \
+            tests.test_tia_group_search_request_adapter \
+            tests.test_tia_country_desk_search_result_projection \
+            tests.test_tia_evidence_backed_entity_resolution \
+            tests.test_tia_source_evidence_acquisition_plan \
+            tests.test_tia_source_fetch_integrity_validation \
+            tests.test_tia_d03_evidence_capture_mapping \
+            tests.test_tia_d03_evidence_capture_integration \
+            tests.test_tia_d03_trade_claim_finding \
+            tests.test_tia_d03_trade_claim_finding_integration \
+            tests.test_research_intelligence_workflows

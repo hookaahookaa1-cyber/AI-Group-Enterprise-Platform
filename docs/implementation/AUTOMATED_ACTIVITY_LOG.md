@@ -12351,3 +12351,11 @@
 - `1a080aa592ea` feat: carry trusted D03 read context and partial input issues
 
 <!-- activity-event:push:1a080aa592eaf47479df9f497862f52b3c557e0c -->
+
+## 2026-12-26T20:46:36.748Z — Push to refs/heads/tia/structured-country-market-claim-projection: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `51ce285fa385` test: cover D03 reviewed claim source/evidence joins
+
+<!-- activity-event:push:51ce285fa38582354da842f1171c354468668773 -->

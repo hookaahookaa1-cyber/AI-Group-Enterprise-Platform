@@ -222,7 +222,7 @@ class AuthorizedResearchReadTests(unittest.TestCase):
             repository=self.repo,
             audit_sink=self.audit,
             transaction_context=nullcontext,
-            permission_refs={"research.read": "permission:research.read"},
+            permission_refs=self.service.permission_refs,
             clock=lambda: "2026-12-11T10:00:00Z",
             read_cursor_signer=TestCursorSigner(),
         )
@@ -287,7 +287,7 @@ class AuthorizedResearchReadTests(unittest.TestCase):
             repository=self.repo,
             audit_sink=self.audit,
             transaction_context=nullcontext,
-            permission_refs={"research.read": "permission:research.read"},
+            permission_refs=self.service.permission_refs,
             clock=lambda: "2026-12-11T10:00:00Z",
             read_cursor_signer=TestCursorSigner(),
         )

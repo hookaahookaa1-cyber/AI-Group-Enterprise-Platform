@@ -1,7 +1,7 @@
-"""PostgreSQL relay for the transactional TIA model-usage audit outbox.
+"""Legacy PostgreSQL list/append model-usage audit relay retained for tests only.
 
-Foundation append/confirmation is deliberately outside the source transaction.
-The source ACK is written only after an immutable Foundation event is confirmed.
+Runtime composition uses postgres_model_usage_typed_audit.py. This adapter is
+not a production path because filtered legacy reads do not prove exact completeness.
 """
 from __future__ import annotations
 
@@ -20,8 +20,11 @@ from .model_usage_audit import (
 )
 
 
-class PostgreSQLModelUsageAuditOutboxRelay:
-    """Deliver PostgreSQL usage outbox records with append-or-confirm semantics."""
+class LegacyPostgreSQLModelUsageAuditOutboxRelay:
+    """Legacy list/append reference retained for compatibility tests; not runtime-wired."""
+
+    _FOUNDATION_ONLY_EVENT_TYPES = frozenset({"reservation_created", "released_before_invocation"})
+    _WITNESS_REQUIRED_EVENT_TYPES = frozenset({"invocation_counted", "invocation_outcome_uncertain"})
 
     _COLUMNS = (
         "outbox_id,reservation_id,event_type,event_time,group_id,company_id,business_id,"
@@ -87,7 +90,9 @@ class PostgreSQLModelUsageAuditOutboxRelay:
             with self.connection.cursor() as cur:
                 cur.execute(
                     f"SELECT {self._COLUMNS} FROM tia_model_usage_audit_outbox "
-                    "WHERE delivery_state='PENDING' ORDER BY event_time,outbox_id LIMIT %s",
+                    "WHERE delivery_state='PENDING' AND event_type IN "
+                    "('reservation_created','released_before_invocation') "
+                    "ORDER BY event_time,outbox_id LIMIT %s",
                     (limit,),
                 )
                 rows = cur.fetchall()
@@ -254,6 +259,10 @@ class PostgreSQLModelUsageAuditOutboxRelay:
             raise ModelUsageAuditRelayError("model-usage audit outbox record is quarantined")
         if row[20] != "PENDING":
             raise ModelUsageAuditRelayError("model-usage audit outbox state is unsupported")
+        if item.event_type in self._WITNESS_REQUIRED_EVENT_TYPES:
+            raise ModelUsageAuditRelayError("model-usage event requires EC-10 witness; legacy Foundation-only relay cannot append or ACK it")
+        if item.event_type not in self._FOUNDATION_ONLY_EVENT_TYPES:
+            raise ModelUsageAuditRelayError("unsupported model-usage audit event type")
         action = self._ACTIONS.get(item.event_type)
         expected_outcome = self._OUTCOMES.get(item.event_type)
         if action is None or expected_outcome is None:

@@ -87,6 +87,72 @@ class ModelUsageAuditOutboxTests(unittest.TestCase):
         self.assertIsNone(healthy.oldest_pending_at)
         self.assertIsNone(healthy.oldest_pending_age_seconds)
 
+    def test_witness_required_outcomes_are_visible_but_not_relayed(self):
+        self.reserve()
+        self.guard.reserve(
+            policy_id="POLICY-A", group_id="GROUP-A", company_id="COMPANY-A",
+            business_id="BUSINESS-A", provider_id="local-runtime", model_id="model-small",
+            target_tier="local", task_id="TASK-COUNTED", correlation_id="corr-counted",
+            idempotency_key="attempt-counted", reservation_id="reservation-counted",
+            occurred_at=self.now, actor_role_id="researcher",
+            target_id="target-local", contract_version="contract-v1",
+        )
+        self.guard.count_invocation("reservation-counted", business_id="BUSINESS-A")
+        self.guard.reserve(
+            policy_id="POLICY-A", group_id="GROUP-A", company_id="COMPANY-A",
+            business_id="BUSINESS-A", provider_id="local-runtime", model_id="model-small",
+            target_tier="local", task_id="TASK-UNCERTAIN", correlation_id="corr-uncertain",
+            idempotency_key="attempt-uncertain", reservation_id="reservation-uncertain",
+            occurred_at=self.now, actor_role_id="researcher",
+            target_id="target-local", contract_version="contract-v1",
+        )
+        self.guard.mark_outcome_uncertain(
+            "reservation-uncertain", business_id="BUSINESS-A",
+            failure_code="PROVIDER_TIMEOUT",
+        )
+
+        repository = InMemoryRegistryRepository()
+        relay = SQLiteModelUsageAuditOutboxRelay(self.db, repository, ActorResolver())
+        eligible = relay.pending()
+        witness = relay.witness_required()
+        self.assertEqual(len(eligible), 3)
+        self.assertEqual({item.event_type for item in eligible}, {"reservation_created"})
+        self.assertEqual(len(witness), 2)
+        self.assertEqual(
+            {item.event_type for item in witness},
+            {"invocation_counted", "invocation_outcome_uncertain"},
+        )
+
+        batch = relay.relay_batch(limit=10)
+        self.assertEqual(batch.attempted_count, 3)
+        self.assertEqual(batch.delivered_count, 3)
+        self.assertEqual(batch.pending_count, 2)
+        snapshot = relay.snapshot()
+        self.assertEqual(snapshot.pending_count, 2)
+        self.assertEqual(snapshot.witness_required_count, 2)
+
+        counted = next(item for item in witness if item.event_type == "invocation_counted")
+        with self.assertRaisesRegex(ModelUsageAuditRelayError, "EC-10 witness"):
+            relay.relay_one(counted.outbox_id)
+        for item in witness:
+            state = self.db.execute(
+                "SELECT delivery_state,foundation_event_id FROM tia_model_usage_audit_outbox WHERE outbox_id=?",
+                (item.outbox_id,),
+            ).fetchone()
+            self.assertEqual(state["delivery_state"], "PENDING")
+            self.assertIsNone(state["foundation_event_id"])
+            events = repository.list_audit_events(
+                resource_type="tia_model_usage", resource_id=item.reservation_id,
+            )
+            self.assertEqual(
+                [event.action for event in events],
+                ["tia.model_usage.reservation_created"],
+            )
+            self.assertNotIn(
+                f"tia.model_usage.{item.event_type}",
+                [event.action for event in events],
+            )
+
     def test_snapshot_requires_timezone_aware_observation_time(self):
         relay = SQLiteModelUsageAuditOutboxRelay(
             self.db, InMemoryRegistryRepository(), ActorResolver(),

@@ -623,3 +623,7 @@ Thus 38 injected `require_scope` authorizer calls and six injected `AccessContro
 For proven Foundation-bound `require_scope` / `AccessController.require` calls, the event action is the exact permission ID passed by the caller and validated against an active `PermissionDefinition` in `permission_catalog`. Service-local map keys are not the event action. The permission catalogue lifecycle is governed separately under EC-04.
 
 The current runtime permission-catalogue contents were not inspected. Static source scanning can identify caller keys and constants but cannot assert current active catalogue values. For injected authorizer Protocols without proven Foundation binding, Foundation catalogue validation must not be assumed.
+
+## 2026-12-26 model-usage action boundary update
+
+Both the SQLite reference relay and the opt-in PostgreSQL typed relay now refuse to deliver D05 WITNESS_REQUIRED model-usage outcomes through Foundation-only append. `invocation_counted` and `invocation_outcome_uncertain` remain pending and visible in a minimal witness-required inventory. This closes the action-class bypass risk only; it does not implement an EC-10 Foundation-event witness bridge, witnessed-history manifest, independent anchor provider, production recovery or AD-040 assurance. The SQLite relay remains list/append reference-only; the PostgreSQL relay's typed append/read-back contract is bounded to FOUNDATION_ONLY outcomes.

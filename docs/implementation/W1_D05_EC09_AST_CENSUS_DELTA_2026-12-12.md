@@ -53,7 +53,7 @@ This is the v2 builder used by the append-or-confirm path; the legacy builder re
 - **Actor:** frozen `actor_id` resolved from the exact workload role/scope or worker/task-attempt binding.
 - **Action/outcome:** exact runtime pairs only: `reservation_created` → `tia.model_usage.reservation_created` / `RESERVED`; `released_before_invocation` → `tia.model_usage.released_before_invocation` / `RELEASED`; `invocation_counted` → `tia.model_usage.invocation_counted` / `COUNTED`; `invocation_outcome_uncertain` → `tia.model_usage.invocation_outcome_uncertain` / `OUTCOME_UNCERTAIN`. Unmapped event types and mismatched lifecycle outcomes fail closed before actor resolution or Foundation append.
 - **Resource/scope/outcome:** `tia_model_usage`; reservation ID; exact `business:{item.business_id}`; source `item.lifecycle_status`.
-- **D05 disposition:** **WITNESS_REQUIRED** for `invocation_counted` and `invocation_outcome_uncertain`; **FOUNDATION_ONLY** for `reservation_created` and `released_before_invocation`; **UNKNOWN** for every other value.
+- **D05 disposition:** **WITNESS_REQUIRED** for `invocation_counted` and `invocation_outcome_uncertain`; **FOUNDATION_ONLY** for `reservation_created` and `released_before_invocation`; **UNKNOWN** for every other value. The typed Foundation-only relay handles only the two FOUNDATION_ONLY outcomes; the WITNESS_REQUIRED outcomes remain pending until an EC-10 witness path is implemented and accepted.
 - **Reason boundary:** explicit allowlist of provider/model/target/contract/task/reservation/idempotency/actor-role/worker/task-attempt/lifecycle/failure references. The source-specific reason representation is now covered by D04-W1-EC09-003 (canonical JSON and existing-field allowlist only). D02 source identity/preimage/typed acknowledgement/read-back/recovery, D01 UNKNOWN/conflict/quarantine, and Architecture/Security source review remain required. D05 mapping and D04 reason approval do not prove append/confirmation/acknowledgement behavior.
 
 ## 3. Conditions that remain open
@@ -73,3 +73,13 @@ WITNESS_REQUIRED is a policy requirement, not evidence that a witness/anchor is 
 The 79-row producer mapping is now the bounded D05 source-row inventory for the scanned `src/` tree. It does **not** close D05 implementation coverage, D02, D01, D04, Architecture/Security cross-class coverage, W0 or W1. AD-040 external reviewer appointment is not an internal gate under DEC-GROUP-003. W0 remains ACTIVE / NOT CLOSED; W1/#521 remains OPEN / BLOCKING W2; W2–W7 remain NOT ACCEPTED.
 
 No producer migration, production witness/anchor activation, provider selection, paid use, spending, credentials, external outreach, dispatch, schema/API/permission expansion, deployment or phase transition is authorized or claimed.
+
+
+### FND-079 typed relay boundary amendment — 2026-12-26
+
+The runtime-composed typed relay is in src/tia/agents/postgres_model_usage_typed_audit.py. It handles only reservation_created and released_before_invocation, which D05-W1-EC09-001 classifies FOUNDATION_ONLY. The exact D05 WITNESS_REQUIRED outcomes invocation_counted and invocation_outcome_uncertain remain PENDING, are exposed through a read-only witness-required inventory and are not acknowledged by this Foundation-only relay. A future EC-10 witness adapter/commit-history proof is a separate requirement. The legacy filtered-list relay in postgres_model_usage_audit.py is retained only as a compatibility reference for existing tests and is not runtime-wired.
+
+
+### SQLite reference relay enforcement — 2026-12-26
+
+`SQLiteModelUsageAuditOutboxRelay` in `src/tia/agents/model_usage_audit.py` now applies the same D05 action boundary: its ordinary pending batch includes only reservation_created/released_before_invocation; invocation_counted/invocation_outcome_uncertain remain PENDING and are exposed through a minimal read-only witness_required inventory. Direct relay attempts for WITNESS_REQUIRED actions fail before actor resolution or Foundation append. This SQLite adapter remains a reference/local runtime path using the legacy Foundation list/append interface; it is not a substitute for the typed PostgreSQL FND-079 adapter or an EC-10 witness implementation.

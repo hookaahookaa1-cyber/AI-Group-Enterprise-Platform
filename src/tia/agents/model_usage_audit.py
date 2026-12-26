@@ -62,6 +62,18 @@ class ModelUsageOutboxSnapshot:
     oldest_pending_at: datetime | None
     oldest_pending_age_seconds: float | None
     quarantined_count: int = 0
+    witness_required_count: int = 0
+
+
+@dataclass(frozen=True, slots=True)
+class ModelUsageWitnessRequiredItem:
+    """Payload-free pointer for an EC-10 witness-required source event."""
+
+    outbox_id: str
+    reservation_id: str
+    event_type: str
+    business_id: str
+    event_time: datetime
 
 
 @dataclass(frozen=True, slots=True)
@@ -77,7 +89,10 @@ class ModelUsageRelayBatchResult:
 
 
 class SQLiteModelUsageAuditOutboxRelay:
-    """Deliver pending usage events to Foundation with append-or-confirm semantics."""
+    """Deliver only D05 FOUNDATION_ONLY usage events through the SQLite reference adapter."""
+
+    _FOUNDATION_ONLY_EVENT_TYPES = frozenset({"reservation_created", "released_before_invocation"})
+    _WITNESS_REQUIRED_EVENT_TYPES = frozenset({"invocation_counted", "invocation_outcome_uncertain"})
 
     def __init__(
         self,
@@ -117,9 +132,34 @@ class SQLiteModelUsageAuditOutboxRelay:
             raise ValueError("limit must be between 1 and 1000")
         rows = self.connection.execute(
             """SELECT * FROM tia_model_usage_audit_outbox
-            WHERE delivery_state='PENDING' ORDER BY event_time,outbox_id LIMIT ?""", (limit,),
+            WHERE delivery_state='PENDING'
+              AND event_type IN ('reservation_created','released_before_invocation')
+            ORDER BY event_time,outbox_id LIMIT ?""", (limit,),
         ).fetchall()
         return tuple(self._record(row) for row in rows)
+
+    def witness_required(self, *, limit: int = 100) -> tuple[ModelUsageWitnessRequiredItem, ...]:
+        """Read-only, payload-free inventory of pending EC-10 WITNESS_REQUIRED outcomes."""
+        if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= 1000:
+            raise ValueError("limit must be between 1 and 1000")
+        rows = self.connection.execute(
+            """SELECT outbox_id,reservation_id,event_type,business_id,event_time
+            FROM tia_model_usage_audit_outbox
+            WHERE delivery_state='PENDING'
+              AND event_type IN ('invocation_counted','invocation_outcome_uncertain')
+            ORDER BY event_time,outbox_id LIMIT ?""",
+            (limit,),
+        ).fetchall()
+        return tuple(
+            ModelUsageWitnessRequiredItem(
+                outbox_id=row["outbox_id"],
+                reservation_id=row["reservation_id"],
+                event_type=row["event_type"],
+                business_id=row["business_id"],
+                event_time=datetime.fromisoformat(row["event_time"]),
+            )
+            for row in rows
+        )
 
     @staticmethod
     def _scope_key(item: ModelUsageOutboxRecord) -> str:
@@ -171,7 +211,10 @@ class SQLiteModelUsageAuditOutboxRelay:
             """SELECT
                 SUM(CASE WHEN delivery_state='PENDING' THEN 1 ELSE 0 END) AS pending_count,
                 SUM(CASE WHEN delivery_state='DELIVERED' THEN 1 ELSE 0 END) AS delivered_count,
-                MIN(CASE WHEN delivery_state='PENDING' THEN event_time END) AS oldest_pending_at
+                MIN(CASE WHEN delivery_state='PENDING' THEN event_time END) AS oldest_pending_at,
+                SUM(CASE WHEN delivery_state='PENDING'
+                    AND event_type IN ('invocation_counted','invocation_outcome_uncertain')
+                    THEN 1 ELSE 0 END) AS witness_required_count
             FROM tia_model_usage_audit_outbox"""
         ).fetchone()
         oldest = datetime.fromisoformat(row["oldest_pending_at"]) if row["oldest_pending_at"] else None
@@ -181,6 +224,7 @@ class SQLiteModelUsageAuditOutboxRelay:
             delivered_count=int(row["delivered_count"] or 0),
             oldest_pending_at=oldest,
             oldest_pending_age_seconds=age_seconds,
+            witness_required_count=int(row["witness_required_count"] or 0),
         )
 
     def relay_one(self, outbox_id: str) -> bool:
@@ -192,6 +236,12 @@ class SQLiteModelUsageAuditOutboxRelay:
         item = self._record(row)
         if row["delivery_state"] == "DELIVERED":
             return False
+        if item.event_type in self._WITNESS_REQUIRED_EVENT_TYPES:
+            raise ModelUsageAuditRelayError(
+                "model-usage event requires EC-10 witness; SQLite Foundation-only relay cannot append or ACK it"
+            )
+        if item.event_type not in self._FOUNDATION_ONLY_EVENT_TYPES:
+            raise ModelUsageAuditRelayError("unsupported model-usage audit event type")
         scope = Scope(group_id=item.group_id, company_id=item.company_id, business_id=item.business_id)
         actor_id = item.foundation_actor_id
         if actor_id is None:

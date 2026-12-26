@@ -21,7 +21,7 @@ from group_foundation.repository import AuditEvent, AuditEventLookupStatus, InMe
 from group_foundation.postgres_audit_store import PostgreSQLFoundationAuditStore
 from tia.agents.model_usage_governance import ModelUsagePolicy
 from tia.agents.postgres_model_usage_governance import PostgreSQLModelUsageGuard
-from tia.agents.postgres_model_usage_audit import PostgreSQLModelUsageAuditOutboxRelay
+from tia.agents.postgres_model_usage_audit import LegacyPostgreSQLModelUsageAuditOutboxRelay
 
 
 DSN = os.environ.get("TIA_POSTGRES_DSN")
@@ -239,7 +239,7 @@ class PostgreSQLModelUsageAuditRelayTests(unittest.TestCase):
             contract_version="v1",
         )
         self.repository = InMemoryRegistryRepository()
-        self.relay = PostgreSQLModelUsageAuditOutboxRelay(
+        self.relay = LegacyPostgreSQLModelUsageAuditOutboxRelay(
             self.connection, self.repository, ActorResolver(),
         )
 
@@ -251,7 +251,7 @@ class PostgreSQLModelUsageAuditRelayTests(unittest.TestCase):
             foundation_connection.execute(f'SET search_path TO "{schema}"')
             foundation_connection.commit()
             foundation_store = PostgreSQLFoundationAuditStore(foundation_connection)
-            relay = PostgreSQLModelUsageAuditOutboxRelay(
+            relay = LegacyPostgreSQLModelUsageAuditOutboxRelay(
                 self.connection, foundation_store, ActorResolver(),
             )
             item = relay.pending()[0]
@@ -305,7 +305,7 @@ class PostgreSQLModelUsageAuditRelayTests(unittest.TestCase):
 
     def test_append_then_transport_error_is_confirmed_without_duplicate(self):
         repository = AppendThenRaiseRepository()
-        relay = PostgreSQLModelUsageAuditOutboxRelay(self.connection, repository, ActorResolver())
+        relay = LegacyPostgreSQLModelUsageAuditOutboxRelay(self.connection, repository, ActorResolver())
         item = relay.pending()[0]
         self.assertTrue(relay.relay_one(item.outbox_id))
         self.assertEqual(len(repository.audit_events), 1)
@@ -314,7 +314,7 @@ class PostgreSQLModelUsageAuditRelayTests(unittest.TestCase):
         self.assertFalse(relay.relay_one(item.outbox_id))
 
     def test_foundation_unavailable_quarantines_source_and_stops_scheduler_retry(self):
-        relay = PostgreSQLModelUsageAuditOutboxRelay(self.connection, FailingRepository(), ActorResolver())
+        relay = LegacyPostgreSQLModelUsageAuditOutboxRelay(self.connection, FailingRepository(), ActorResolver())
         item = relay.pending()[0]
         from tia.agents.model_usage_audit import ModelUsageAuditRelayError
         with self.assertRaisesRegex(ModelUsageAuditRelayError, "outcome is unknown"):
@@ -336,7 +336,7 @@ class PostgreSQLModelUsageAuditRelayTests(unittest.TestCase):
             occurred_at=datetime.now(timezone.utc), actor_role_id="researcher",
             target_id="local-target", contract_version="v1",
         )
-        relay = PostgreSQLModelUsageAuditOutboxRelay(self.connection, FailingRepository(), ActorResolver())
+        relay = LegacyPostgreSQLModelUsageAuditOutboxRelay(self.connection, FailingRepository(), ActorResolver())
         first = relay.pending()[0]
         relay2 = relay
         from tia.agents.model_usage_audit import ModelUsageAuditRelayError
@@ -365,7 +365,7 @@ class PostgreSQLModelUsageAuditRelayTests(unittest.TestCase):
                     result_code="LOOKUP_UNAVAILABLE",
                 )
         repository = IncompleteLookupRepository()
-        relay = PostgreSQLModelUsageAuditOutboxRelay(self.connection, repository, ActorResolver())
+        relay = LegacyPostgreSQLModelUsageAuditOutboxRelay(self.connection, repository, ActorResolver())
         item = relay.pending()[0]
         from tia.agents.model_usage_audit import ModelUsageAuditRelayError
         with self.assertRaisesRegex(ModelUsageAuditRelayError, "lookup is incomplete"):
@@ -415,7 +415,7 @@ class PostgreSQLModelUsageAuditRelayTests(unittest.TestCase):
             foundation_connection.execute(f'SET search_path TO "{schema}"')
             foundation_connection.commit()
             foundation_store = PostgreSQLFoundationAuditStore(foundation_connection)
-            first_relay = PostgreSQLModelUsageAuditOutboxRelay(
+            first_relay = LegacyPostgreSQLModelUsageAuditOutboxRelay(
                 self.connection, foundation_store, ActorResolver(),
             )
             item = first_relay.pending()[0]
@@ -471,7 +471,7 @@ class PostgreSQLModelUsageAuditRelayTests(unittest.TestCase):
             recovery_foundation_store = PostgreSQLFoundationAuditStore(
                 recovery_foundation_connection,
             )
-            recovery_relay = PostgreSQLModelUsageAuditOutboxRelay(
+            recovery_relay = LegacyPostgreSQLModelUsageAuditOutboxRelay(
                 recovery_source_connection, recovery_foundation_store, ActorResolver(),
             )
             self.assertTrue(recovery_relay.relay_one(item.outbox_id))
@@ -553,7 +553,7 @@ class PostgreSQLModelUsageAuditRelayTests(unittest.TestCase):
             # The proxy ignores setup and read-only transaction commits. It
             # only drops the ReadyForQuery response to the COMMIT following
             # INSERT INTO audit_events.
-            relay = PostgreSQLModelUsageAuditOutboxRelay(
+            relay = LegacyPostgreSQLModelUsageAuditOutboxRelay(
                 self.connection, foundation_store, ActorResolver(),
             )
 
@@ -643,7 +643,7 @@ class PostgreSQLModelUsageAuditRelayTests(unittest.TestCase):
                 DSN, host="127.0.0.1", port=proxy.local_port, sslmode="disable",
             )
             source_connection = psycopg.connect(proxy_dsn)
-            relay = PostgreSQLModelUsageAuditOutboxRelay(
+            relay = LegacyPostgreSQLModelUsageAuditOutboxRelay(
                 source_connection, foundation_store, ActorResolver(),
             )
 
@@ -696,7 +696,7 @@ class PostgreSQLModelUsageAuditRelayTests(unittest.TestCase):
 
             # A fresh relay observes the committed DELIVERED state and does
             # not append again, even though the original caller lost its ACK.
-            recovery_relay = PostgreSQLModelUsageAuditOutboxRelay(
+            recovery_relay = LegacyPostgreSQLModelUsageAuditOutboxRelay(
                 verify_source_connection, verify_store, ActorResolver(),
             )
             self.assertFalse(recovery_relay.relay_one(item.outbox_id))
@@ -739,7 +739,7 @@ class PostgreSQLModelUsageAuditRelayTests(unittest.TestCase):
 import os
 import psycopg
 from group_foundation.postgres_audit_store import PostgreSQLFoundationAuditStore
-from tia.agents.postgres_model_usage_audit import PostgreSQLModelUsageAuditOutboxRelay
+from tia.agents.postgres_model_usage_audit import LegacyPostgreSQLModelUsageAuditOutboxRelay
 
 class ActorResolver:
     def resolve_actor_id(self, *, actor_role_id, scope):
@@ -757,7 +757,7 @@ foundation = psycopg.connect(os.environ["TIA_POSTGRES_DSN"])
 foundation.execute(f'SET search_path TO "{os.environ["TIA_TEST_FOUNDATION_SCHEMA"]}"')
 foundation.commit()
 store = PostgreSQLFoundationAuditStore(foundation)
-relay = PostgreSQLModelUsageAuditOutboxRelay(source, store, ActorResolver())
+relay = LegacyPostgreSQLModelUsageAuditOutboxRelay(source, store, ActorResolver())
 freeze_actor = relay._freeze_actor
 
 def freeze_then_terminate(item):
@@ -817,7 +817,7 @@ os._exit(75)
             recovery_foundation_connection.execute(f'SET search_path TO "{schema}"')
             recovery_foundation_connection.commit()
             recovery_store = PostgreSQLFoundationAuditStore(recovery_foundation_connection)
-            recovery_relay = PostgreSQLModelUsageAuditOutboxRelay(
+            recovery_relay = LegacyPostgreSQLModelUsageAuditOutboxRelay(
                 recovery_source_connection, recovery_store, MustNotResolveActor(),
             )
             self.assertTrue(recovery_relay.relay_one(item.outbox_id))
@@ -882,7 +882,7 @@ import os
 import psycopg
 from group_foundation.postgres_audit_store import PostgreSQLFoundationAuditStore
 from group_foundation.repository import AuditAppendStatus
-from tia.agents.postgres_model_usage_audit import PostgreSQLModelUsageAuditOutboxRelay
+from tia.agents.postgres_model_usage_audit import LegacyPostgreSQLModelUsageAuditOutboxRelay
 
 class ActorResolver:
     def resolve_actor_id(self, *, actor_role_id, scope):
@@ -900,7 +900,7 @@ foundation = psycopg.connect(os.environ["TIA_POSTGRES_DSN"])
 foundation.execute(f'SET search_path TO "{os.environ["TIA_TEST_FOUNDATION_SCHEMA"]}"')
 foundation.commit()
 store = PostgreSQLFoundationAuditStore(foundation)
-relay = PostgreSQLModelUsageAuditOutboxRelay(source, store, ActorResolver())
+relay = LegacyPostgreSQLModelUsageAuditOutboxRelay(source, store, ActorResolver())
 append_once = store.append_audit_once
 
 def commit_then_terminate(event):
@@ -945,7 +945,7 @@ os._exit(74)
             recovery_foundation_connection.execute(f'SET search_path TO "{schema}"')
             recovery_foundation_connection.commit()
             recovery_store = PostgreSQLFoundationAuditStore(recovery_foundation_connection)
-            recovery_relay = PostgreSQLModelUsageAuditOutboxRelay(
+            recovery_relay = LegacyPostgreSQLModelUsageAuditOutboxRelay(
                 recovery_source_connection, recovery_store, ActorResolver(),
             )
             self.assertTrue(recovery_relay.relay_one(item.outbox_id))
@@ -990,7 +990,7 @@ os._exit(74)
                     AuditEventLookupStatus.FOUND_CONFLICT, expected.event_id,
                     event=conflict, result_code="EVENT_ID_CONTENT_CONFLICT",
                 )
-        relay = PostgreSQLModelUsageAuditOutboxRelay(
+        relay = LegacyPostgreSQLModelUsageAuditOutboxRelay(
             self.connection, ConflictingRepository(), ActorResolver(),
         )
         from tia.agents.model_usage_audit import ModelUsageAuditRelayError

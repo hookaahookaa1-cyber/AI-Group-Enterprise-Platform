@@ -15,6 +15,8 @@ on:
       - "tests/test_tia_discovery.py"
       - "tests/test_tia_discovery_tool_adapter.py"
       - "tests/test_tia_website_intelligence.py"
+      - "tests/test_tia_country_desk_search_execution.py"
+      - "tests/test_tia_country_desk_governed_search.py"
       - ".github/workflows/tia-discovery-provider-tests.yml"
   workflow_dispatch:
 
@@ -48,4 +50,6 @@ jobs:
             tests.test_tia_pinned_website_http \
             tests.test_tia_discovery \
             tests.test_tia_discovery_tool_adapter \
-            tests.test_tia_website_intelligence
+            tests.test_tia_website_intelligence \\
+            tests.test_tia_country_desk_search_execution \\
+            tests.test_tia_country_desk_governed_search

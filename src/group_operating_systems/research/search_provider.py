@@ -78,6 +78,10 @@ class SearchQuery:
             raise ValueError("country_code must be an uppercase two-letter canonical code")
         if self.country_code is None and self.country_text is None:
             raise ValueError("an unresolved country requires its original country_text")
+        if self.query_disposition == "CANONICAL" and (
+            self.language is None or self.country_code is None or self.country_role is None
+        ):
+            raise ValueError("canonical search queries require resolved language, country code and role")
         if self.country_code_hint is not None and (
             not isinstance(self.country_code_hint, str)
             or len(self.country_code_hint) != 2

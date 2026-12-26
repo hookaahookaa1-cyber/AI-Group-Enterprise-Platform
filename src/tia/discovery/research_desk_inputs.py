@@ -81,7 +81,7 @@ def _read_all_pages(reader, *, scope) -> _ReadCollection:
         if page.scope != scope:
             raise D03ResearchAdapterError("D03 collection read escaped the exact Foundation scope")
         if page.outcome in {ResearchReadOutcome.DENIED, ResearchReadOutcome.NOT_FOUND}:
-            return _ReadCollection((), False, page.outcome)
+            return _ReadCollection(tuple(items), False, page.outcome)
         if fingerprint is None:
             fingerprint, snapshot, ordering = (
                 page.query_fingerprint, page.snapshot_ref, page.ordering,

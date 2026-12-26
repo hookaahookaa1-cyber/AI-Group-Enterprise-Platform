@@ -52,7 +52,8 @@ def intent(*, roles=None, categories=("official_export_portal",), languages=("en
         request_id="REQ-1", request_version=1, product_key="fresh-apples",
         scope=scope, commodity_categories=("fresh-fruit",),
         source_categories=categories, languages=languages,
-        selected_country_roles=roles or (CountryRole("PL", "Poland", "production"),),\n        max_source_targets=max_targets,
+        selected_country_roles=roles or (CountryRole("PL", "Poland", "production"),),
+        max_source_targets=max_targets,
     )
 
 
@@ -105,7 +106,7 @@ class CountryIntelligenceDiscoveryTests(unittest.TestCase):
         other = Scope(group_id="other")
         with self.assertRaisesRegex(ValueError, "outside the exact request Foundation scope"):
             build_country_intelligence_discovery_plan(
-                intent(), profiles=(profile(),), sources=(source(scope=other),), now=NOW,
+                intent(scope=other), profiles=(profile(),), sources=(source(),), now=NOW,
             )
 
     def test_reports_missing_language_or_category_as_uncovered(self):
@@ -121,7 +122,7 @@ class CountryIntelligenceDiscoveryTests(unittest.TestCase):
                 intent(roles=(
                     CountryRole("PL", "Poland", "production"),
                     CountryRole("PL", "Poland", "processing"),
-                )),
+                ), max_targets=1),
                 profiles=(profile(),), sources=(source(),), now=NOW,
                 # Both country roles match the same catalogue source.
             )

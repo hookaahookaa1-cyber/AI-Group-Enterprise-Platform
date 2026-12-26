@@ -84,12 +84,14 @@ class ResearchSourceCatalogueProfile:
     coverage_tags: tuple[str, ...]
     metadata_evidence_refs: tuple[str, ...]
     profile_version: int
+    reviewed_by: str
     reviewed_at: str
     review_due_at: str
 
     def __post_init__(self) -> None:
         _required_text(self.source_id, "source_id")
         _required_text(self.source_owner, "source_owner")
+        _required_text(self.reviewed_by, "reviewed_by")
         if not isinstance(self.scope, Scope):
             raise ValueError("exact Foundation scope is required")
         for field in ("source_version", "profile_version"):

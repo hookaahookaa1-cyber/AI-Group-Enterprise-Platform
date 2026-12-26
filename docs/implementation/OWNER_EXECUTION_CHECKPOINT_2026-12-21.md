@@ -2787,3 +2787,13 @@ Proceed with #2170 Intake Mapping implementation under the merged D05/D02/D01/D0
 - Exact-head CI passed: provider contracts, adaptive country intelligence, trade discovery evidence chain, enterprise batch, PostgreSQL conformance, census and append-event / activity-ledger checks. No human review/self-approval was recorded or represented as having occurred.
 - This does not authorize retrieval, source-specific D03 policy decisions/grants, external model processing, supplier communications, provider activation or production deployment.
 - Next execution focus: wire this planning behavior into the actual country-desk orchestration and preserve partial provider/query successes, source-level failures, lead visibility and explicit searched/unsearched coverage. Keep retrieval-policy enforcement scoped to the individual target-site retrieval/capture operation.
+
+
+## 2026-12-26 — PR #2203 merged: Country Desk search execution composition
+
+- PR #2203 merged to `main` as `d3c40c2e7a1090a7a3fa38a197d5b3603cd86883` (squash; exact tested head `5a42e1efb9ab60ed7b0ecaa6c34e64e1aaadb09a`).
+- The new `execute_country_desk_search` seam composes Country Intelligence query handoff → Group SearchRequest → injected Group SearchProviderAdapter → TIA lead-only projection.
+- Execution coverage retains planned/attempted/successful/failed/completed-empty/lead counts and partial completion. Query failures coexist with successful leads; provider-level exceptions propagate. Invoked provider identity is validated.
+- Exact-head checks all succeeded: Project Activity Ledger #51997536012; Adaptive Country Intelligence #51997536005; Discovery and Website Provider Tests #51997536002; Trade Discovery Evidence Chain #51997535985; DB2-L AST Census #51997536021; W1 D05 AST Audit Producer Census #51997536017; PostgreSQL Persistence Conformance #51997535999; Final Enterprise Batch Acceptance #51997536000.
+- No live provider registration/activation, target retrieval, evidence persistence/verification, model transfer, supplier outreach, paid usage or production deployment resulted from this merge.
+- Next engineering action: inspect Group's provider registry and runtime composition to identify the actual non-activated integration seam. Keep search-result lead discovery productive even when D03 target-source policy is unknown; apply policy only to the protected target retrieval/capture operation. Keep model-processing and supplier-contact authorization separate.

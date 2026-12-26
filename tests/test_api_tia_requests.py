@@ -2078,6 +2078,25 @@ class TIARequestApiTests(unittest.TestCase):
         self.assertEqual(response.status_code, 503)
         self.assertEqual(response.json()["detail"], "tia_research_integration_unavailable")
 
+    def test_research_desk_run_endpoint_requires_idempotency_and_fails_closed_when_unconfigured(self):
+        missing_key = self.client.post(
+            "/api/v1/tia/requests/REQ-NOT-IMPORTANT/research-desk/run",
+            params={"business_id": "BUS-TIA"},
+            headers=self.headers,
+        )
+        self.assertEqual(missing_key.status_code, 422)
+
+        unavailable = self.client.post(
+            "/api/v1/tia/requests/REQ-NOT-IMPORTANT/research-desk/run",
+            params={"business_id": "BUS-TIA"},
+            headers={**self.headers, "Idempotency-Key": "research-run-1"},
+        )
+        self.assertEqual(unavailable.status_code, 503)
+        self.assertEqual(
+            unavailable.json()["detail"],
+            "tia_research_integration_unavailable",
+        )
+
     def test_wrong_business_scope_is_denied(self):
         response = self.client.post(
             "/api/v1/tia/requests",

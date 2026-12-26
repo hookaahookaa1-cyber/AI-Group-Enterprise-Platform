@@ -12495,3 +12495,11 @@
 - `58d7c1fafac8` feat: bind Research Desk reads to authenticated execution context
 
 <!-- activity-event:push:58d7c1fafac87bfaa1282dac46fbd7ffbf9c7e74 -->
+
+## 2026-12-26T20:50:06.570Z — Push to refs/heads/tia/structured-country-market-claim-projection: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `9e6ff06327e8` feat: pass authenticated context into Research Desk input ports
+
+<!-- activity-event:push:9e6ff06327e847b8eafcd5a9c6506b3fd2ec55ad -->

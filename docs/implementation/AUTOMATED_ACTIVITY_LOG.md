@@ -13301,3 +13301,11 @@
 - `b2233bd2e224` fix: reject ambiguous Research Desk reference provider composition
 
 <!-- activity-event:push:b2233bd2e22419b1a839dc03e6506b859e2c0293 -->
+
+## 2026-12-26T21:09:37.927Z — Push to refs/heads/tia-governed-country-product-reference-data: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `d5e60a26553b` test: scope catalogue language cells to official country languages
+
+<!-- activity-event:push:d5e60a26553b40a79356c28d951b0727514cab43 -->

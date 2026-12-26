@@ -132,3 +132,8 @@ Not authorized or not established:
 ## 7. Outcome
 
 The FND-079 source-specific D02 typed append/identity/read-back/restart contract and D04 typed-envelope placement are accepted with bounds for the two D05 FOUNDATION_ONLY outcomes only. The two D05 WITNESS_REQUIRED outcomes remain unacknowledged and require EC-10 witness proof. Global D02, W1/#521, DB2-L/#1358, TIA Production/#455 and all production activation gates remain separate.
+
+
+## 7.1 SQLite reference path exclusion
+
+This FND-079 D02/D04 decision does not accept the SQLiteModelUsageAuditOutboxRelay as a typed Foundation producer or as proof of exact primary read-back. The SQLite relay remains a local/reference list/append adapter, now restricted by D05 to FOUNDATION_ONLY outcomes. It is not a production durability path, an EC-10 witness path, or evidence for global D02 closure.

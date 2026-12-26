@@ -109,6 +109,16 @@ class FakeAdapter:
         return SearchProviderInvocation(response=response, usage_evidence={"signed": "opaque-proof"})
 
 
+class FakeClassificationResolver:
+    def __init__(self, classification="public"):
+        self.classification = classification
+        self.calls = []
+
+    def resolve(self, request, **identity):
+        self.calls.append((request, identity))
+        return self.classification
+
+
 class FakeVerifier:
     def __init__(self):
         self.calls = []
@@ -125,7 +135,7 @@ class FakeVerifier:
         )
 
 
-def make_runtime(*, adapter=None, verifier=None, guard=None):
+def make_runtime(*, adapter=None, verifier=None, guard=None, classification_resolver=FakeClassificationResolver()):
     adapter = adapter or FakeAdapter()
     verifier = verifier or FakeVerifier()
     guard = guard or FakeUsageGuard()
@@ -148,6 +158,7 @@ def make_runtime(*, adapter=None, verifier=None, guard=None):
             reserved_units=2, reserved_cost=Decimal("0.10"), currency="USD",
         ),
         receipt_verifier=verifier, audit=audit,
+        classification_resolver=classification_resolver,
     )
     return runtime, adapter, verifier, guard
 
@@ -161,6 +172,32 @@ def request():
             source_category="company_registry", max_results=5,
         ),),
     )
+
+
+def test_runtime_requires_trusted_classification_before_provider_resolution_or_reservation():
+    runtime, adapter, _, guard = make_runtime(classification_resolver=None)
+    with pytest.raises(ResearchSearchInvocationError, match="classification resolver"):
+        asyncio.run(runtime.execute(
+            request(), provider_id="fixture-search", provider_version="1.0",
+            business_id="business-1", actor_id="actor-1", task_id="task-1",
+            correlation_id="corr-1", idempotency_key="attempt-classification-missing",
+        ))
+    assert adapter.calls == 0
+    assert guard.reserve_calls == 0
+
+
+def test_runtime_rejects_confidential_search_payload_before_provider_invocation():
+    resolver = FakeClassificationResolver("business_confidential")
+    runtime, adapter, _, guard = make_runtime(classification_resolver=resolver)
+    with pytest.raises(ResearchSearchInvocationError, match="PUBLIC-classified"):
+        asyncio.run(runtime.execute(
+            request(), provider_id="fixture-search", provider_version="1.0",
+            business_id="business-1", actor_id="actor-1", task_id="task-1",
+            correlation_id="corr-1", idempotency_key="attempt-classification-confidential",
+        ))
+    assert len(resolver.calls) == 1
+    assert adapter.calls == 0
+    assert guard.reserve_calls == 0
 
 
 def test_runtime_reserves_invokes_verifies_and_settles_exact_business_scope():

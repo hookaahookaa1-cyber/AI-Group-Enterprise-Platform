@@ -6386,3 +6386,11 @@
 - Merge commit: fbaceb2df37f6400879aada71832ec621b08b514
 
 <!-- activity-event:pull_request:synchronize:6056549316:59717ce7de06ae03ad43b8dad6dce8724bbbc3db -->
+
+## 2026-12-26T16:11:56.898Z — Push to refs/heads/feat/tia-intake-mapping-immutable-authorized-writer-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `59717ce7de06` test(tia): correct immutable mapping and source receipt fixtures
+
+<!-- activity-event:push:59717ce7de06ae03ad43b8dad6dce8724bbbc3db -->

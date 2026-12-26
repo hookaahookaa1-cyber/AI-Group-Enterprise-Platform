@@ -151,6 +151,13 @@ class D03BackedTIAResearchDeskInputsProvider:
         source_cache: dict[str, ResearchSourceReference | None] = {}
 
         for link in links:
+            if link.request_id != request.request_id:
+                issues.append(self._issue(
+                    "TIA_PROJECT_LINK_REQUEST_MISMATCH",
+                    "A project link does not belong to the exact TradeRequest.",
+                    project_id=link.project_id,
+                ))
+                continue
             if link.scope != request.scope:
                 issues.append(self._issue(
                     "TIA_PROJECT_LINK_SCOPE_MISMATCH",

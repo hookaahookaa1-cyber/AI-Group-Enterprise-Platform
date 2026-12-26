@@ -144,8 +144,7 @@ def records(*, source_type=ResearchSourceType.OFFICIAL_REGISTRY,
 
 
 class CountryEvidenceProjectionTests(unittest.TestCase):
-    def project(self, records_tuple, now=NOW):
-        source, evidence, finding, claim = records_tuple
+    def finding_for_claim(self, finding, claim):
         payload = CountryMarketRoleClaimDraft(
             product_key=claim.product_key, country_code=claim.country_code,
             country_name=claim.country_name, role=claim.role,
@@ -154,11 +153,15 @@ class CountryEvidenceProjectionTests(unittest.TestCase):
             source_version=claim.source_version, observed_at=claim.observed_at,
             expires_at=claim.expires_at, rationale=claim.rationale,
         )
-        finding = replace(
+        return replace(
             finding, claim=serialize_country_market_role_claim(payload),
             claim_type=COUNTRY_MARKET_ROLE_CLAIM_TYPE,
             evidence_refs=(claim.evidence_id,),
         )
+
+    def project(self, records_tuple, now=NOW):
+        source, evidence, finding, claim = records_tuple
+        finding = self.finding_for_claim(finding, claim)
         return project_country_market_claim(
             claim, source=source, evidence=evidence, finding=finding, now=now,
         )
@@ -278,6 +281,7 @@ class CountryEvidenceProjectionTests(unittest.TestCase):
         source, evidence, finding, claim = records()
         from dataclasses import replace
         claim = replace(claim, source_version=2)
+        finding = self.finding_for_claim(finding, claim)
         with self.assertRaisesRegex(ValueError, "exact current source version"):
             project_country_market_claim(claim, source=source, evidence=evidence, finding=finding, now=NOW)
 
@@ -329,12 +333,14 @@ class CountryEvidenceProjectionTests(unittest.TestCase):
         )
         from dataclasses import replace
         claim = replace(claim, evidence_state="SUPPLIER_CONFIRMED")
+        finding = self.finding_for_claim(finding, claim)
         signal = project_country_market_claim(
             claim, source=source, evidence=evidence, finding=finding, now=NOW,
         )
         self.assertEqual(signal.evidence_state, "SUPPLIER_CONFIRMED")
         source, evidence, finding, claim = records()
         claim = replace(claim, evidence_state="SUPPLIER_CONFIRMED")
+        finding = self.finding_for_claim(finding, claim)
         with self.assertRaisesRegex(ValueError, "company-primary"):
             project_country_market_claim(
                 claim, source=source, evidence=evidence, finding=finding, now=NOW,

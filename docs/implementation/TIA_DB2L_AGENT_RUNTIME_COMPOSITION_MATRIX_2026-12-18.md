@@ -204,3 +204,8 @@ The original 18 December matrix and the 19/21 December historical addenda remain
 - No live provider, real credential, paid usage, external data transfer/effect, worker scheduling, production deployment or production activation is authorized. Runtime remains `NON_ACTIVATABLE`.
 
 **Updated disposition:** PostgreSQL model-only Agent Runtime composition is IMPLEMENTED and TESTED. Full PostgreSQL Agent/Runtime acceptance, production worker factory/host integration, independent Foundation/TIA failure domains and production readiness remain NOT ACCEPTED / NOT ESTABLISHED.
+
+
+## 2026-12-26 model-usage event-class enforcement
+
+The SQLite reference `SQLiteModelUsageAuditOutboxRelay` now filters ordinary delivery to D05 FOUNDATION_ONLY reservation_created/released_before_invocation and exposes WITNESS_REQUIRED invocation_counted/invocation_outcome_uncertain as a payload-free pending inventory. The opt-in PostgreSQL typed relay applies the same action boundary and adds typed append/exact read-back for the two FOUNDATION_ONLY outcomes. Neither path implements EC-10 witness delivery for the WITNESS_REQUIRED outcomes; the SQLite path remains legacy reference-only and the PostgreSQL path remains opt-in/non-production.

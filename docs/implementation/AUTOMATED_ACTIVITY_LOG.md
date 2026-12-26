@@ -2960,3 +2960,11 @@
 - `10c2f1794efe` docs(d02): restrict FND-079 typed relay to Foundation-only outcomes
 
 <!-- activity-event:push:10c2f1794efe9b9308c8000a9941728c81d7aa4e -->
+
+## 2026-12-26T00:35:38.993Z — Push to refs/heads/feat/tia-model-usage-typed-foundation-audit-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `1c9c64b8e7e5` docs(d04): scope typed reason placement to Foundation-only outcomes
+
+<!-- activity-event:push:1c9c64b8e7e5c76841c037440ebb028335041d99 -->

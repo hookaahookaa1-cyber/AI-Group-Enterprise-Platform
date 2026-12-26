@@ -12567,3 +12567,11 @@
 - `956729905887` fix: bind country evidence bundles to D03 claim payloads
 
 <!-- activity-event:push:956729905887b772136e7d8d2de9c947a538b195 -->
+
+## 2026-12-26T20:51:25.553Z — Push to refs/heads/tia/structured-country-market-claim-projection: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `18dc2fe9c42d` test: bind D03 finding fixtures to structured country claim payloads
+
+<!-- activity-event:push:18dc2fe9c42d6c0a6e770b073a0f423c31c8b0f8 -->

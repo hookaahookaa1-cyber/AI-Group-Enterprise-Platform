@@ -9213,3 +9213,14 @@
 - `fa44ac48a1c7` test(tia): carry D03 evidence capture integration into claim chain
 
 <!-- activity-event:push:fa44ac48a1c7fb96feb65b7164a02a428d59a441 -->
+
+## 2026-12-26T18:43:12.787Z — PR #2197 synchronize: TIA: prepare trade claims as canonical D03 research findings
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: fa44ac48a1c7fb96feb65b7164a02a428d59a441
+- Base: feat/tia-d03-evidence-capture-record-adapter-v2-2026-12-26
+- Merged: false
+- Merge commit: e377142a788cd5d9f54322c63d8aa0e1338b1402
+
+<!-- activity-event:pull_request:synchronize:6067732057:fa44ac48a1c7fb96feb65b7164a02a428d59a441 -->

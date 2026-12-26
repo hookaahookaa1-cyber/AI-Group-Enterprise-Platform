@@ -253,21 +253,22 @@ class PostgreSQLAuthenticatedD03TaskProvenanceReader:
         self._require_context(context)
         if not isinstance(packet, IntakeSignalProvenancePacket) or not packet.assembled:
             raise AuthenticatedD03IntakeReaderError("Complete exact D03 provenance packet is required")
-        evidence_sources = {
-            item.source_id
-            for link in packet.source_links
-            for item in link.d03_evidence
-        }
-        if not evidence_sources:
+        packet_evidence = tuple(
+            item for link in packet.source_links for item in link.d03_evidence
+        )
+        evidence_sources = {item.source_id for item in packet_evidence}
+        if not packet_evidence or not evidence_sources:
             raise AuthenticatedD03IntakeReaderError("D03 evidence packet contains no source references")
+        packet_scope = packet_evidence[0].scope
+        if any(item.scope != packet_scope for item in packet_evidence):
+            raise AuthenticatedD03IntakeReaderError("D03 evidence packet mixes Foundation scopes")
         if not isinstance(approved_sources, tuple):
             raise AuthenticatedD03IntakeReaderError("Exact approved-source snapshot is required")
         source_by_id = {item.source_id: item for item in approved_sources}
         if (
             len(source_by_id) != len(approved_sources)
             or set(source_by_id) != evidence_sources
-            or any(item.scope != packet.source_links[0].d03_evidence[0].scope or item.status != "approved"
-                   for item in approved_sources)
+            or any(item.scope != packet_scope or item.status != "approved" for item in approved_sources)
         ):
             raise AuthenticatedD03IntakeReaderError("Approved-source snapshot does not exactly cover packet evidence")
         if not callable(getattr(self._d03, "verify_source_policy_for_use", None)):

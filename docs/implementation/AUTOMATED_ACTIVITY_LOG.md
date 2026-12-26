@@ -7090,3 +7090,14 @@
 - `f1a4cbf8f12d` test(tia): cover exact source version evidence binding
 
 <!-- activity-event:push:f1a4cbf8f12dccb6310fc909963b82fea1c55844 -->
+
+## 2026-12-26T17:33:34.564Z — PR #2188 synchronize: TIA: project governed D03 evidence into adaptive country intelligence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: f1a4cbf8f12dccb6310fc909963b82fea1c55844
+- Base: feat/tia-adaptive-country-research-map-2026-12-26
+- Merged: false
+- Merge commit: 64757026dcf40742d65ac8e7f2374f5aafbfc46d
+
+<!-- activity-event:pull_request:synchronize:6067254444:f1a4cbf8f12dccb6310fc909963b82fea1c55844 -->

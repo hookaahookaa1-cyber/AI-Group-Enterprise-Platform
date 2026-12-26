@@ -26,6 +26,9 @@ from tia.discovery.country_intelligence import CountryIntelligenceQueryHandoff
 from tia.discovery.country_desk_execution import (
     CountryDeskSearchExecution, execute_country_desk_search_governed,
 )
+from tia.discovery.research_desk import (
+    TIAResearchDeskPlan, TIAResearchDeskService,
+)
 from group_operating_systems.research.search_provider_runtime import GovernedResearchSearchRuntime
 from tia.discovery.models import DiscoveryCandidateStatus
 from tia.discovery.ports import DiscoveryAdapter
@@ -105,6 +108,12 @@ class TradeRequestCreationOutcome:
     request_id: str
     idempotent_replay: bool
     request: TradeRequest | None = None
+
+@dataclass(frozen=True, slots=True)
+class TIAResearchDeskRunOutcome:
+    plan: TIAResearchDeskPlan
+    execution: CountryDeskSearchExecution | None
+
 
 @dataclass(frozen=True, slots=True)
 class CommercialOperationalAssessmentOutcome:
@@ -231,6 +240,7 @@ class TIAApplication:
         country_desk_search_runtime: GovernedResearchSearchRuntime | None = None,
         country_desk_search_provider_id: str | None = None,
         country_desk_search_provider_version: str | None = None,
+        research_desk_service: TIAResearchDeskService | None = None,
     ) -> None:
         self.foundation = foundation
         self.trade_requests = trade_requests
@@ -271,6 +281,11 @@ class TIAApplication:
         self.country_desk_search_runtime = country_desk_search_runtime
         self.country_desk_search_provider_id = country_desk_search_provider_id
         self.country_desk_search_provider_version = country_desk_search_provider_version
+        if research_desk_service is not None and not isinstance(
+            research_desk_service, TIAResearchDeskService,
+        ):
+            raise TypeError("research_desk_service must be a TIAResearchDeskService")
+        self.research_desk_service = research_desk_service
 
     def _require_shared_uow(self, *repositories) -> None:
         """Reject split physical connections for a Foundation-audited TIA write."""
@@ -669,6 +684,55 @@ class TIAApplication:
             result = self.discovery.run(request, adapter)
             self._audit(actor, "tia.discovery.run", "trade_request", request.request_id, business_id)
         return result
+
+    def plan_country_desk_search_as(
+        self, context: TrustedRequestContext, *,
+        request_id: str, business_id: str, now: str,
+    ) -> TIAResearchDeskPlan:
+        """Build an authenticated, exact-request Research Desk plan from trusted ports."""
+        if self.research_desk_service is None:
+            raise TIAResearchIntegrationError("TIA Research Desk inputs are not configured")
+        actor = self._authorize_business(context, "tia.discovery.run", business_id)
+        with self.foundation.repository.transaction():
+            request = self.trade_requests.get_for_business(
+                request_id, business_id=business_id,
+            )
+        if request.status != TradeRequestStatus.IN_DISCOVERY:
+            raise ValueError("Research Desk planning requires a request in IN_DISCOVERY status")
+        plan = self.research_desk_service.plan(request, now=now)
+        if plan.request_id != request.request_id or plan.request_version != request.version:
+            raise ValueError("Research Desk plan does not bind the exact current TradeRequest version")
+        with self.foundation.repository.transaction():
+            self._audit(
+                actor, "tia.discovery.run", "country_desk_research_plan",
+                request_id, business_id,
+            )
+        return plan
+
+    async def run_research_desk_as(
+        self, context: TrustedRequestContext, *,
+        request_id: str, business_id: str, now: str,
+        idempotency_key: str, correlation_id: str,
+    ) -> TIAResearchDeskRunOutcome:
+        """Plan and, only when a selected frontier exists, run governed search."""
+        plan = self.plan_country_desk_search_as(
+            context, request_id=request_id, business_id=business_id, now=now,
+        )
+        if plan.query_handoff is None:
+            return TIAResearchDeskRunOutcome(plan=plan, execution=None)
+        if self.country_desk_search_runtime is None:
+            raise TIAResearchIntegrationError(
+                "Governed Country Desk search runtime is not configured"
+            )
+        execution = await self.run_country_desk_search_as(
+            context,
+            request_id=request_id,
+            business_id=business_id,
+            handoff=plan.query_handoff,
+            idempotency_key=idempotency_key,
+            correlation_id=correlation_id,
+        )
+        return TIAResearchDeskRunOutcome(plan=plan, execution=execution)
 
     async def run_country_desk_search_as(
         self, context: TrustedRequestContext, *,

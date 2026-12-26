@@ -8627,3 +8627,11 @@
 - `8a5da05efdb9` Import capture delegation in D03 tests
 
 <!-- activity-event:push:8a5da05efdb9bd2a82ebf37e21649a2fabf8a65b -->
+
+## 2026-12-26T18:04:53.924Z — Push to refs/heads/feat/tia-d03-evidence-capture-record-adapter-v2-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `9ef1c38f9e8e` Repair D03 evidence mapper and canonical capture delegation module
+
+<!-- activity-event:push:9ef1c38f9e8e3a067e7f06d262d251b80375c039 -->

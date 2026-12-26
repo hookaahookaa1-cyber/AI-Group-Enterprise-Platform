@@ -225,6 +225,12 @@ class D03SourcePolicyVerificationReceipt:
     def from_dict(cls, value: Mapping[str, Any]) -> "D03SourcePolicyVerificationReceipt":
         if not isinstance(value, Mapping) or not isinstance(value.get("scope"), Mapping):
             raise ValueError("source policy receipt record is invalid")
+        for name in (
+            "terms_evidence_refs", "license_evidence_refs",
+            "access_evidence_refs", "robots_evidence_refs",
+        ):
+            if not isinstance(value.get(name), (list, tuple)):
+                raise ValueError(f"{name} must be an array of evidence references")
         return cls(
             verification_ref=value["verification_ref"],
             verifier_id=value["verifier_id"],

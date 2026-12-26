@@ -12209,3 +12209,11 @@
 - `cc8254d03448` refactor: validate country evidence through D03 reference DTOs
 
 <!-- activity-event:push:cc8254d0344800f18098523e5c18ce3234444ce9 -->
+
+## 2026-12-26T20:43:55.944Z — Push to refs/heads/tia/structured-country-market-claim-projection: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b1e666be5878` fix: validate country evidence DTO provenance and trust tiers
+
+<!-- activity-event:push:b1e666be587845f904300f0caea66f08a146d949 -->

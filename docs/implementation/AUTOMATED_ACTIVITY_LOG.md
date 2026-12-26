@@ -14058,3 +14058,14 @@
 - `1f68c8809ab2` fix(tia): bind exploratory provenance into plan identity
 
 <!-- activity-event:push:1f68c8809ab23b294090458c2bd0420ae5ccff48 -->
+
+## 2026-12-26T21:49:12.296Z — PR #2226 synchronize: feat(tia): add provenance-aware exploratory query planner
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 1f68c8809ab23b294090458c2bd0420ae5ccff48
+- Base: main
+- Merged: false
+- Merge commit: f4c576384be177e2ef8ddc474e2b8268badec18a
+
+<!-- activity-event:pull_request:synchronize:6070337113:1f68c8809ab23b294090458c2bd0420ae5ccff48 -->

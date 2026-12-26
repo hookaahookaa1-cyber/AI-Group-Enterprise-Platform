@@ -9504,3 +9504,30 @@
 - Merge commit: 76cd8f0ba757c99067df60ef5e5221458a63c309
 
 <!-- activity-event:pull_request:closed:6068163979:41138f1414faef5b32894c7e67e43f96e9cd2ffe -->
+
+## 2026-12-26T18:47:03.796Z — Push to refs/heads/main: 20 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `d29ee283d658` Export canonical D03 trade claim adapter
+- `b987b86925bb` Fix discovery package export syntax for D03 claim adapter
+- `a7a32a06d1c8` test(tia): exercise trade claim adapter through real D03 service
+- `ccb411ad4557` test(tia): assert rejected claims leave no D03 finding
+- `b445bbd3d719` test(tia): assert canonical D03 audit identity and correlation
+- `0e5e0073008e` test(tia): reject D03 claim author identity mismatch
+- `555696fb3db7` test(tia): reject self-review and unqualified D03 reviewer
+- `1445c7b71c57` ci(tia): include trade claim D03 integration tests
+- `db9c162a0d6b` ci(tia): run trade claim adapter integration on stacked PRs
+- `0204d5f1e984` test(tia): exercise evidence capture through real D03 service
+- `b9530f188b7c` ci(tia): run D03 evidence capture integration batch
+- `864b7c8758f2` test(tia): align grant approval reference with D03 owner gate
+- `4da3717a73af` test(tia): exercise D03 source and project lifecycle before capture
+- `90a88f71896b` ci(tia): add integrated discovery to D03 evidence acceptance batch
+- `3a42495900a5` test(tia): align search adapter fixture with canonical country role
+- `905b75a43fdd` fix(tia): normalize www host for domain corroboration
+- `85c382ef29c8` build(test): include pytest in test extra
+- `fa44ac48a1c7` test(tia): carry D03 evidence capture integration into claim chain
+- `41138f1414fa` Merge pull request #2197 from hookaahookaa1-cyber/feat/tia-d03-evidence-backed-claim-adapter-2026-12-26
+- `76cd8f0ba757` Merge pull request #2198 from hookaahookaa1-cyber/feat/tia-d03-evidence-capture-record-adapter-v2-2026-12-26
+
+<!-- activity-event:push:76cd8f0ba757c99067df60ef5e5221458a63c309 -->

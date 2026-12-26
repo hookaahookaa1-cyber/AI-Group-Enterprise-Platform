@@ -12621,3 +12621,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:52006886821:1:cancelled -->
+
+## 2026-12-26T20:52:13.128Z — Push to refs/heads/tia/structured-country-market-claim-projection: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b28de9cdfa4c` feat: preserve non-blocking D03 country evidence read outcomes
+
+<!-- activity-event:push:b28de9cdfa4c97acbfe4d76f639bc0c38f68811b -->

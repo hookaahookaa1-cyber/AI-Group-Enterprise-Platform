@@ -3192,3 +3192,11 @@
 - Merge commit: 81ece3158f9b151d020df4977a4a5aeda72177e0
 
 <!-- activity-event:pull_request:synchronize:6056130261:28fbbdd21c84daf3a1b0a6f732aabd47de4facca -->
+
+## 2026-12-26T00:38:52.888Z — Push to refs/heads/feat/tia-model-usage-typed-foundation-audit-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `28fbbdd21c84` fix(tia): enforce EC-10 witness boundary in legacy relay reference
+
+<!-- activity-event:push:28fbbdd21c84daf3a1b0a6f732aabd47de4facca -->

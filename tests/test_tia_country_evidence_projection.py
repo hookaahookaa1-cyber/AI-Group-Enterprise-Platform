@@ -200,6 +200,24 @@ class CountryEvidenceProjectionTests(unittest.TestCase):
         )
         self.assertEqual(signal.evidence_state, "SOURCE_VERIFIED")
 
+    def test_country_projection_rejects_claim_wrapper_that_differs_from_reviewed_finding(self):
+        source, evidence, finding, claim = records()
+        other_payload = CountryMarketRoleClaimDraft(
+            product_key=claim.product_key, country_code="EG", country_name="Egypt",
+            role="destination", evidence_state=claim.evidence_state,
+            evidence_id=claim.evidence_id, evidence_version=claim.evidence_version,
+            source_id=claim.source_id, source_version=claim.source_version,
+            observed_at=claim.observed_at, expires_at=claim.expires_at,
+            rationale="Different claim from the same reviewed record",
+        )
+        tampered = replace(
+            finding, claim=serialize_country_market_role_claim(other_payload),
+        )
+        with self.assertRaisesRegex(ValueError, "does not match the exact structured"):
+            project_country_market_claim(
+                claim, source=source, evidence=evidence, finding=tampered, now=NOW,
+            )
+
     def test_structured_country_claim_parser_rejects_duplicate_or_noncanonical_json(self):
         _, evidence, finding, _ = records()
         payload = CountryMarketRoleClaimDraft(

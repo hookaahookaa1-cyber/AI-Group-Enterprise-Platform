@@ -21,9 +21,6 @@ from group_foundation.audit_contract import (
 )
 
 TIA_INTAKE_MAPPING_AUDIT_SOURCE_SYSTEM = "tia.intake.payload_mapping"
-TIA_INTAKE_MAPPING_AUDIT_D05_DECISION = "D05-W1-EC08-INTAKE-MAPPING-001"
-
-
 class IntakeMappingAuditRelayError(RuntimeError):
     """A source-owned Intake mapping audit intent could not be safely delivered."""
 
@@ -74,7 +71,13 @@ class PostgreSQLIntakePayloadMappingAuditRelay:
         "INVALID_SOURCE_AUDIT_PROJECTION",
     })
 
-    def __init__(self, connection: Any, foundation_append_port: FoundationAuditAppendPort) -> None:
+    def __init__(
+        self,
+        connection: Any,
+        foundation_append_port: FoundationAuditAppendPort,
+        *,
+        policy_class_ref: str | None = None,
+    ) -> None:
         if not callable(getattr(connection, "cursor", None)) or not callable(getattr(connection, "transaction", None)):
             raise TypeError("caller-managed PostgreSQL TIA connection is required")
         if foundation_append_port is None or not callable(getattr(foundation_append_port, "append", None)):
@@ -84,8 +87,13 @@ class PostgreSQLIntakePayloadMappingAuditRelay:
         foundation_connection = getattr(foundation_append_port, "connection", None)
         if foundation_connection is None or foundation_connection is connection:
             raise ValueError("Foundation audit must use a separate authoritative connection")
+        if policy_class_ref is not None and (
+            not isinstance(policy_class_ref, str) or not policy_class_ref.strip()
+        ):
+            raise ValueError("policy_class_ref must be a non-empty exact D05 decision reference")
         self.connection = connection
         self.foundation_append_port = foundation_append_port
+        self.policy_class_ref = policy_class_ref
 
     @staticmethod
     def _canonical(value: object) -> str:
@@ -153,7 +161,11 @@ class PostgreSQLIntakePayloadMappingAuditRelay:
         return tuple(self._record(row) for row in rows)
 
     @classmethod
-    def _envelope(cls, item: IntakeMappingAuditOutboxRecord) -> FoundationAuditEnvelopeV1:
+    def _envelope(self, item: IntakeMappingAuditOutboxRecord) -> FoundationAuditEnvelopeV1:
+        if self.policy_class_ref is None:
+            raise IntakeMappingAuditRelayError(
+                "exact D05 event-class disposition is not approved/configured; source intent remains PENDING"
+            )
         event = item.event_json
         if not isinstance(event, dict):
             raise IntakeMappingAuditRelayError("source-owned audit projection must be a JSON object")
@@ -205,10 +217,10 @@ class PostgreSQLIntakePayloadMappingAuditRelay:
             outcome="CREATED",
             occurred_at=occurred_at,
             correlation_id=correlation_id,
-            policy_class_ref=TIA_INTAKE_MAPPING_AUDIT_D05_DECISION,
+            policy_class_ref=self.policy_class_ref,
             provenance_refs=(
                 "intake_mapping_projection_json:" + canonical_event,
-                "decision:" + TIA_INTAKE_MAPPING_AUDIT_D05_DECISION,
+                "decision:" + self.policy_class_ref,
                 "foundation_principal_ref:" + principal_id,
             ),
         )
@@ -294,6 +306,10 @@ class PostgreSQLIntakePayloadMappingAuditRelay:
             raise IntakeMappingAuditRelayError("UNKNOWN must be reconciled before another Foundation append")
         if item.delivery_state != "PENDING":
             raise IntakeMappingAuditRelayError("unsupported Intake mapping audit delivery state")
+        if self.policy_class_ref is None:
+            raise IntakeMappingAuditRelayError(
+                "exact D05 event-class disposition is not approved/configured; source intent remains PENDING"
+            )
         try:
             expected = self._envelope(item)
         except Exception:
@@ -369,6 +385,10 @@ class PostgreSQLIntakePayloadMappingAuditRelay:
         item = self._load(outbox_id)
         if item.delivery_state != "UNKNOWN":
             return item.delivery_state
+        if self.policy_class_ref is None:
+            raise IntakeMappingAuditRelayError(
+                "exact D05 event-class disposition is required before UNKNOWN reconciliation"
+            )
         expected = self._envelope(item)
         result = self._lookup(expected)
         if result == "MATCH":

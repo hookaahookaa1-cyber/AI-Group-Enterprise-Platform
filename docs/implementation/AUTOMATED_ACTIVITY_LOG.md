@@ -8953,3 +8953,11 @@
 - Merge commit: 2cd62f50443ef49ee44fc183833c85e9729b9479
 
 <!-- activity-event:pull_request:synchronize:6067732057:a7a32a06d1c846fe94ee09c6d9873b5ffff711be -->
+
+## 2026-12-26T18:24:30.832Z — Push to refs/heads/feat/tia-d03-evidence-backed-claim-adapter-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ccb411ad4557` test(tia): assert rejected claims leave no D03 finding
+
+<!-- activity-event:push:ccb411ad4557b5216b4dbbd1ea662938a0468665 -->

@@ -11731,3 +11731,11 @@
 - Merge commit: 0db1101ee0190a6132a0515c894067133f825924
 
 <!-- activity-event:pull_request:synchronize:6069456006:ab9299023de10ab800971153f0d5a11629eec1dd -->
+
+## 2026-12-26T20:35:50.784Z — Push to refs/heads/group/research-reviewed-findings-read-contract: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `06c006585a32` feat: map D03 reviewed findings into TIA reference DTOs
+
+<!-- activity-event:push:06c006585a32ceaf2f01bcc872fd17a001ef704c -->

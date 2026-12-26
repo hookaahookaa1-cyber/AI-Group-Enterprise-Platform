@@ -159,6 +159,7 @@ def _research_desk_plan_payload(plan) -> dict[str, object]:
     country_map = plan.adaptive_country_map
     discovery = plan.discovery_plan
     handoff = plan.query_handoff
+    exploratory_plan = getattr(plan, "exploratory_plan", None)
     return {
         "request_id": plan.request_id,
         "request_version": plan.request_version,
@@ -280,8 +281,8 @@ def _research_desk_plan_payload(plan) -> dict[str, object]:
                 ],
             },
         },
-        "exploratory_plan": None if plan.exploratory_plan is None else {
-            "plan_version": plan.exploratory_plan.plan_version,
+        "exploratory_plan": None if exploratory_plan is None else {
+            "plan_version": exploratory_plan.plan_version,
             "content_digest": plan.exploratory_plan.content_digest,
             "uncovered_reasons": list(plan.exploratory_plan.uncovered_reasons),
             "query_count": len(plan.exploratory_plan.queries),

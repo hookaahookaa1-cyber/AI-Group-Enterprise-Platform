@@ -13189,3 +13189,11 @@
 - `ebf049fd4695` feat: propagate country-language pairs into research desk plans
 
 <!-- activity-event:push:ebf049fd4695ba0004ed471c3506987ab82b16a0 -->
+
+## 2026-12-26T21:05:32.506Z — Push to refs/heads/tia-governed-country-product-reference-data: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `e15e2dccb223` feat: add reference-only Research Desk composition fallback
+
+<!-- activity-event:push:e15e2dccb223c7513e9695128595b0e7690a86ef -->

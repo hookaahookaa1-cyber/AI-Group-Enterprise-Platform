@@ -9696,3 +9696,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:51992376751:1:success -->
+
+## 2026-12-26T18:50:31.100Z — PR #2199 closed: feat(tia): integrate adaptive country intelligence and source catalogue
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 366664620eb67bf4580570a1dd4008063f00ee3a
+- Base: main
+- Merged: true
+- Merge commit: 8663696b2046aa6e9fab470acb5737b206f54319
+
+<!-- activity-event:pull_request:closed:6068209631:366664620eb67bf4580570a1dd4008063f00ee3a -->

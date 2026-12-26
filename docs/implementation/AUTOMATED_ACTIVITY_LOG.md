@@ -14245,3 +14245,14 @@
 - `b116ba4205b1` test(tia): cover raw TradeRequest exploratory bridge
 
 <!-- activity-event:push:b116ba4205b122ef0e41b9d73c747db6a25fa8f4 -->
+
+## 2026-12-26T21:53:44.538Z — PR #2228 opened: feat(tia): bridge raw TradeRequest into exploratory research
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: b116ba4205b122ef0e41b9d73c747db6a25fa8f4
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6070392477:b116ba4205b122ef0e41b9d73c747db6a25fa8f4 -->

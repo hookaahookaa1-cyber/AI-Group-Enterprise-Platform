@@ -6765,3 +6765,14 @@
 - `e6be196b1e94` feat(research): export source catalogue projection
 
 <!-- activity-event:push:e6be196b1e945d15eaf52b4beca73ee7bd64e6a1 -->
+
+## 2026-12-26T17:21:02.959Z — PR #2186 opened: D03: add source catalogue metadata projection
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: e6be196b1e945d15eaf52b4beca73ee7bd64e6a1
+- Base: feat/group-research-search-provider-contract-2026-12-26
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6067103149:e6be196b1e945d15eaf52b4beca73ee7bd64e6a1 -->

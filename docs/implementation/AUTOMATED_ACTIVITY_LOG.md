@@ -14453,3 +14453,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:52017864427:1:failure -->
+
+## 2026-12-26T22:26:26.655Z — Push to refs/heads/tia/research-desk-exploratory-composition-20261227: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `d52a1a6294bd` fix(api): keep Research Desk serializer backward compatible
+
+<!-- activity-event:push:d52a1a6294bd068a7ab5093434e8bd85f83b5093 -->

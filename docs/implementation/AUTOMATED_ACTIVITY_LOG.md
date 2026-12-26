@@ -7736,3 +7736,14 @@
 - `9310c3d11f4f` Cover source-locator escape and unknown-policy denial
 
 <!-- activity-event:push:9310c3d11f4f93eb828afeda0cce7ab1128b26dc -->
+
+## 2026-12-26T17:54:20.278Z — PR #2193 opened: TIA: plan source evidence acquisition under exact D03 grants
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 9310c3d11f4f93eb828afeda0cce7ab1128b26dc
+- Base: feat/tia-evidence-backed-entity-resolution-2026-12-26
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6067525409:9310c3d11f4f93eb828afeda0cce7ab1128b26dc -->

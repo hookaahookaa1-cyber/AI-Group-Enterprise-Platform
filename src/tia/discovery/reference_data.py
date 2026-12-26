@@ -16,9 +16,9 @@ import unicodedata
 from tia.discovery.country_map import CountryLocalizedName, ExplicitCountryConstraint
 from tia.discovery.query_planner import LocalizedQueryTerms
 from tia.discovery.research_desk import TIAResearchDeskInputIssue
+from tia.discovery.reference_errors import TIAResearchReferenceResolutionError
 from tia.discovery.research_desk_inputs import (
     TIAResearchDeskReferenceData, TIAResearchDeskReferenceDataProvider,
-    TIAResearchReferenceResolutionError,
 )
 from tia.requests.models import TradeRequest
 

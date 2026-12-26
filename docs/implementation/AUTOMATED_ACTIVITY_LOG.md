@@ -14564,3 +14564,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:52018189751:1:success -->
+
+## 2026-12-26T22:29:55.205Z — PR #2231 closed: docs(tia): record exploratory Research Desk integration
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 78f03ad4ecbc2218dc470b7043f4c9e2f2787187
+- Base: main
+- Merged: true
+- Merge commit: 174b68970249147beca2d1650a51957c242038eb
+
+<!-- activity-event:pull_request:closed:6070807632:78f03ad4ecbc2218dc470b7043f4c9e2f2787187 -->

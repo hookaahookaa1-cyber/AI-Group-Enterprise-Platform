@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import json
 import hashlib
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime, timezone
 from typing import Any
 
@@ -405,12 +405,7 @@ class PostgreSQLIntakePayloadMappingRepository:
                 field_mappings=field_mappings,
                 source_policy_receipts=source_policy_receipts,
             )
-            metadata = IntakePayloadMappingSetMetadata(
-                **{
-                    **metadata.__dict__,
-                    "mapping_set_digest": mapping_digest,
-                }
-            )
+            metadata = replace(metadata, mapping_set_digest=mapping_digest)
             receipts_json = self._canonical_json([item.to_dict() for item in source_policy_receipts])
             evidence_refs = sorted({
                 *(f"tia:{value}" for item in field_mappings for value in item.tia_evidence_ids),

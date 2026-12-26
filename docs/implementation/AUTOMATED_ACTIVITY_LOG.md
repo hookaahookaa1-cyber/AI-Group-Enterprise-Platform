@@ -13277,3 +13277,11 @@
 - `be5e95d4a75d` fix: emit only each country's own official localized names
 
 <!-- activity-event:push:be5e95d4a75db477bb9c6b7805ac2486df295f8d -->
+
+## 2026-12-26T21:08:29.607Z — Push to refs/heads/tia-governed-country-product-reference-data: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `8e81062076b6` test: bind Polish search terms only to Poland
+
+<!-- activity-event:push:8e81062076b6e31f7dfc4b1e895e29967e6dda4a -->

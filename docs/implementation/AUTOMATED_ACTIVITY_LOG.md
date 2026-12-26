@@ -12163,3 +12163,14 @@
 - `0e3c2c5a9bc3` fix: preserve duplicate-key rejection reason in country claim parser
 
 <!-- activity-event:push:0e3c2c5a9bc34e358f51d03914fc453dc1b1ce02 -->
+
+## 2026-12-26T20:43:14.072Z — PR #2217 synchronize: Define structured country-market claims over authorized D03 references
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 0e3c2c5a9bc34e358f51d03914fc453dc1b1ce02
+- Base: main
+- Merged: false
+- Merge commit: f225bdc47ca2adb3e91445752280b7dbb70e3509
+
+<!-- activity-event:pull_request:synchronize:6069549701:0e3c2c5a9bc34e358f51d03914fc453dc1b1ce02 -->

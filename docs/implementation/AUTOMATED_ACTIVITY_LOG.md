@@ -13748,3 +13748,11 @@
 - `63d668e7062e` docs(tia): checkpoint Research Desk planning API
 
 <!-- activity-event:push:63d668e7062e2364039f786dfad6ccdda5de4490 -->
+
+## 2026-12-26T21:35:44.325Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `fa9f3770e4af` Expose authenticated TIA Research Desk planning API (#2222)
+
+<!-- activity-event:push:fa9f3770e4afdb46582a790121fd9796b8bc8f90 -->

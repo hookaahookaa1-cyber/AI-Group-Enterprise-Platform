@@ -2,7 +2,7 @@
 import unittest
 
 from group_operating_systems.research.search_provider import (
-    SearchLead, SearchQuery, SearchRequest, SearchResponse,
+    SearchLead, SearchProviderFailure, SearchQuery, SearchRequest, SearchResponse,
 )
 from tia.discovery.search_results import project_country_desk_search_response
 
@@ -71,7 +71,7 @@ class CountryDeskSearchResultTests(unittest.TestCase):
             request_id=req.request_id, request_version=req.request_version,
             plan_digest=req.plan_digest, completed_at="2026-12-26T12:10:00Z",
             results=(), failures=(
-                __import__("group_operating_systems.research.search_provider", fromlist=["SearchProviderFailure"]).SearchProviderFailure(
+                SearchProviderFailure(
                     query_id="query-1", category="rate_limited", retryable=True,
                 ),
             ),

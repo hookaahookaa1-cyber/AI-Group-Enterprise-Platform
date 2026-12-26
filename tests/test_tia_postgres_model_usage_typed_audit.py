@@ -175,7 +175,7 @@ class PostgreSQLModelUsageTypedAuditRelayTests(unittest.TestCase):
             item, actor_id=self.relay._freeze_actor(item),
         )
         self.foundation_store.append(replace(expected, actor_ref="different-actor"))
-        with self.assertRaisesRegex(RuntimeError, "conflict"):
+        with self.assertRaisesRegex(RuntimeError, "different immutable content"):
             self.relay.relay_one(item.outbox_id)
         state = self.source_connection.execute(
             "SELECT delivery_state,hold_code,foundation_event_id FROM tia_model_usage_audit_outbox WHERE outbox_id=%s",

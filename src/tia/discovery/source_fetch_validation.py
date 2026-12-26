@@ -91,13 +91,13 @@ def _same_allowed_path(url: str, requested_url: str) -> bool:
             or requested.scheme != "https"
         ):
             return False
-        # Keep redirects within the requested resource's directory. This is
-        # intentionally stricter than the broader D03 grant path.
-        parent = requested.path.rsplit("/", 1)[0] + "/"
+        # Keep redirects on or below the exact requested resource path.
+        # This is intentionally stricter than the broader D03 grant path.
+        prefix = requested.path.rstrip("/") or "/"
         path = candidate.path
         if "%" in path or "\\" in path or any(part in {".", ".."} for part in path.split("/")):
             return False
-        return path == requested.path or path.startswith(parent)
+        return path == prefix or path.startswith(prefix + "/")
     except (AttributeError, UnicodeError, ValueError):
         return False
 

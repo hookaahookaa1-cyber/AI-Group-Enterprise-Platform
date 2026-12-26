@@ -146,6 +146,19 @@ def records(*, source_type=ResearchSourceType.OFFICIAL_REGISTRY,
 class CountryEvidenceProjectionTests(unittest.TestCase):
     def project(self, records_tuple, now=NOW):
         source, evidence, finding, claim = records_tuple
+        payload = CountryMarketRoleClaimDraft(
+            product_key=claim.product_key, country_code=claim.country_code,
+            country_name=claim.country_name, role=claim.role,
+            evidence_state=claim.evidence_state, evidence_id=claim.evidence_id,
+            evidence_version=claim.evidence_version, source_id=claim.source_id,
+            source_version=claim.source_version, observed_at=claim.observed_at,
+            expires_at=claim.expires_at, rationale=claim.rationale,
+        )
+        finding = replace(
+            finding, claim=serialize_country_market_role_claim(payload),
+            claim_type=COUNTRY_MARKET_ROLE_CLAIM_TYPE,
+            evidence_refs=(claim.evidence_id,),
+        )
         return project_country_market_claim(
             claim, source=source, evidence=evidence, finding=finding, now=now,
         )

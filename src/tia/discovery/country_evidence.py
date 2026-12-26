@@ -79,11 +79,15 @@ class CountryMarketEvidenceClaim:
             raise ValueError("expires_at must be later than observed_at")
 
 
+class _DuplicateCountryClaimKeyError(ValueError):
+    pass
+
+
 def _reject_duplicate_claim_keys(pairs):
     payload = {}
     for key, value in pairs:
         if key in payload:
-            raise ValueError("country-market claim payload contains duplicate keys")
+            raise _DuplicateCountryClaimKeyError("country-market claim payload contains duplicate keys")
         payload[key] = value
     return payload
 
@@ -115,6 +119,8 @@ def parse_country_market_claim_payload(
         raise ValueError("country-market evidence does not bind the exact source version")
     try:
         payload = json.loads(finding.claim, object_pairs_hook=_reject_duplicate_claim_keys)
+    except _DuplicateCountryClaimKeyError:
+        raise
     except (TypeError, ValueError, json.JSONDecodeError) as exc:
         raise ValueError("country-market finding claim must be valid versioned JSON") from exc
     expected_fields = {

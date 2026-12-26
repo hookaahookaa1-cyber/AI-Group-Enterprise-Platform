@@ -37,6 +37,7 @@ class TIAResearchDeskReferenceData:
     commodity_categories: tuple[str, ...]
     source_categories: tuple[str, ...]
     localized_country_names: tuple[CountryLocalizedName, ...]
+    input_issues: tuple[TIAResearchDeskInputIssue, ...] = ()
 
     def __post_init__(self) -> None:
         if not isinstance(self.product_key, str) or not self.product_key.strip():
@@ -44,6 +45,7 @@ class TIAResearchDeskReferenceData:
         for name in (
             "explicit_constraints", "exploratory_signals", "localized_terms",
             "commodity_categories", "source_categories", "localized_country_names",
+            "input_issues",
         ):
             if not isinstance(getattr(self, name), tuple):
                 raise ValueError(f"{name} must be an immutable tuple")
@@ -146,7 +148,7 @@ class D03BackedTIAResearchDeskInputsProvider:
         links = self._project_links.list_for_request(
             request_id=request.request_id, scope=request.scope,
         )
-        issues: list[TIAResearchDeskInputIssue] = []
+        issues: list[TIAResearchDeskInputIssue] = list(reference.input_issues)
         bundles: list[CountryMarketEvidenceBundle] = []
         source_cache: dict[str, ResearchSourceReference | None] = {}
 

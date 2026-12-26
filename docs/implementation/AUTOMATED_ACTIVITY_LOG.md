@@ -10901,3 +10901,11 @@
 - `9082413cf607` Route TIA Country Desk through governed Group search runtime (#2208)
 
 <!-- activity-event:push:9082413cf6079f8cc31bdf351bef30095cb10a08 -->
+
+## 2026-12-26T20:16:28.264Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `afd3d8abdfd5` docs: record Country Desk governed search integration
+
+<!-- activity-event:push:afd3d8abdfd5ea8212fa35689445567cf0055f5d -->

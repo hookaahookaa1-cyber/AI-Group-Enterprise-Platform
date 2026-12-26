@@ -14631,3 +14631,11 @@
 - `fbb6b2f6e3c7` test(group): cover unresolved exploratory search metadata
 
 <!-- activity-event:push:fbb6b2f6e3c72cbd079a4c22174c9d611ff6d008 -->
+
+## 2026-12-26T22:31:29.958Z — Push to refs/heads/group/exploratory-search-contract-20261227: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `3ea41e85ac8e` feat(tia): adapt exploratory plans to Group SearchRequest
+
+<!-- activity-event:push:3ea41e85ac8e33161c1aa3f311b16087c4e1c710 -->

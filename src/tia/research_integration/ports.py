@@ -79,6 +79,18 @@ class D03ResearchReadPort(Protocol):
         """Read only independently reviewed D03 findings for an exact active project."""
         ...
 
+    def read_research_source(
+        self,
+        trusted_context: object,
+        *,
+        scope: Scope,
+        source_id: str,
+        purpose: str,
+        correlation_id: str,
+    ) -> ResearchReadPage:
+        """Read exact REVIEWED/APPROVED source identity and provenance; no fetch grant."""
+        ...
+
     def read_approved_source(
         self,
         trusted_context: object,

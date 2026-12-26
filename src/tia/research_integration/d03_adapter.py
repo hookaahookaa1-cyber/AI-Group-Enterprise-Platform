@@ -18,6 +18,7 @@ from .contracts import (
     ResearchReadOutcome,
     ResearchReadPage,
     ResearchSourceMetadata,
+    ResearchSourceReference,
 )
 from .source_retrieval_contracts import ApprovedSourceRetrievalMetadata
 
@@ -151,6 +152,17 @@ class D03ResearchApplicationServiceAdapter:
         )
 
     @staticmethod
+    def _source_reference(source) -> ResearchSourceReference:
+        return ResearchSourceReference(
+            source_id=source.source_id,
+            source_version=source.version,
+            status=source.status.value,
+            scope=source.scope,
+            source_type=source.source_type.value,
+            trust_tier=source.trust_tier.value,
+        )
+
+    @staticmethod
     def _finding(finding) -> ResearchFindingReference:
         if finding.status.value != "reviewed":
             raise D03ResearchAdapterError("Only independently REVIEWED D03 findings can cross into TIA")
@@ -189,6 +201,8 @@ class D03ResearchApplicationServiceAdapter:
             title=evidence.title,
             published_at=evidence.published_at,
             retrieved_at=evidence.retrieved_at,
+            verified_by=getattr(evidence, "verified_by", None),
+            verified_at=getattr(evidence, "verified_at", None),
         )
 
     def list_approved_sources(
@@ -331,3 +345,24 @@ class D03ResearchApplicationServiceAdapter:
                 "D03 finding record does not belong to the requested project"
             )
         return mapped
+
+    def read_research_source(
+        self, trusted_context, *, scope, source_id, purpose, correlation_id,
+    ) -> ResearchReadPage:
+        """Read exact REVIEWED/APPROVED source identity; does not authorize retrieval."""
+        reader = getattr(self._service, "read_research_source", None)
+        if not callable(reader):
+            raise D03ResearchAdapterError("D03 reviewed-source read operation is not configured")
+        page = reader(
+            trusted_context, source_id, scope=scope, purpose=purpose,
+            correlation_id=correlation_id,
+        )
+        mapped = self._map_page(page, scope=scope, mapper=self._source_reference)
+        if any(item.source_id != source_id for item in mapped.items):
+            raise D03ResearchAdapterError(
+                "D03 source record does not belong to the requested source"
+            )
+        if mapped.outcome is ResearchReadOutcome.COMPLETE and len(mapped.items) != 1:
+            raise D03ResearchAdapterError("D03 exact source read must return exactly one source record")
+        return mapped
+

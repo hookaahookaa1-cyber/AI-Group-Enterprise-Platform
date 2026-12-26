@@ -1018,6 +1018,17 @@ class ResearchIntelligenceApplicationService:
             return ResearchReadPage(ResearchReadOutcome.COMPLETE, scope, fingerprint,
                 snapshot, "record_id ASC", True, None, (record,))
 
+    def read_research_source(self, context, source_id, *, scope, purpose, correlation_id):
+        """Read an exact source version after source review; this is not retrieval permission."""
+        return self._read_single(
+            context, record_type="source", record_id=source_id, scope=scope,
+            purpose=purpose, correlation_id=correlation_id,
+            allowed_statuses={
+                ResearchStatus.REVIEWED.value,
+                ResearchStatus.APPROVED.value,
+            },
+        )
+
     def read_approved_source(self, context, source_id, *, scope, purpose, correlation_id):
         return self._read_single(
             context, record_type="source", record_id=source_id, scope=scope,

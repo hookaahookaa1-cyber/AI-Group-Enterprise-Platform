@@ -7523,3 +7523,14 @@
 - `3be784bc60b0` Export TIA lead-only search result projection
 
 <!-- activity-event:push:3be784bc60b0ead111e481ac2523fbff244592c5 -->
+
+## 2026-12-26T17:47:33.419Z — PR #2191 opened: TIA: preserve Group search output as country-desk leads
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 3be784bc60b0ead111e481ac2523fbff244592c5
+- Base: feat/tia-group-search-request-adapter-2026-12-26
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6067439791:3be784bc60b0ead111e481ac2523fbff244592c5 -->

@@ -2398,3 +2398,14 @@
 - First line: ## Typed-audit composition update — source-grounded correction
 
 <!-- activity-event:comment:8079717847 -->
+
+## 2026-12-26T00:06:33.363Z — PR #2175 closed: TIA: reconcile Intake mapping writer with typed Foundation audit and outbox
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 85ffbf56878684ec45a9ab6111aef8c45f67c91a
+- Base: main
+- Merged: true
+- Merge commit: 2fdb3e5f0dd7d5b2edd41b85623af3ccbac03260
+
+<!-- activity-event:pull_request:closed:6055777247:85ffbf56878684ec45a9ab6111aef8c45f67c91a -->

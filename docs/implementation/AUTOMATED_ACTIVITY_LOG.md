@@ -11774,3 +11774,11 @@
 - `722985a8bac4` test: cover authorized reviewed finding collection reads
 
 <!-- activity-event:push:722985a8bac45702f1b188db9613a47db8124828 -->
+
+## 2026-12-26T20:36:36.841Z — Push to refs/heads/group/research-reviewed-findings-read-contract: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `12173a6ef5c5` feat: export D03 reviewed finding reference DTO
+
+<!-- activity-event:push:12173a6ef5c57d057a4c4ec6e93af3c14cf107fd -->

@@ -12367,3 +12367,11 @@
 - `d73d368fd02c` test: import immutable replacement helper for D03 claim joins
 
 <!-- activity-event:push:d73d368fd02ca79e9ffb2013742cd5f5eb60d15a -->
+
+## 2026-12-26T20:46:54.688Z — Push to refs/heads/tia-d03-backed-research-desk-inputs: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f3c9e509c040` feat: expose strict country claim evidence selector
+
+<!-- activity-event:push:f3c9e509c040f5b97cf8f9f6a917b35abe58c063 -->

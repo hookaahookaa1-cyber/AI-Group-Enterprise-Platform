@@ -9094,3 +9094,11 @@
 - Merge commit: 383a196826b0927cd95182c25dc2439ea5060d92
 
 <!-- activity-event:pull_request:synchronize:6067610324:b9530f188b7c97c5e6ba993d5e97973ad496980c -->
+
+## 2026-12-26T18:31:59.089Z — Push to refs/heads/feat/tia-d03-evidence-capture-record-adapter-v2-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `864b7c8758f2` test(tia): align grant approval reference with D03 owner gate
+
+<!-- activity-event:push:864b7c8758f2c1e9c8bf99d10e75e98141538fe3 -->

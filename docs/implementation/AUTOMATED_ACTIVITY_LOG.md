@@ -5691,3 +5691,11 @@
 - Merge commit: 01bea675c103763851656844603b144d6b6a340f
 
 <!-- activity-event:pull_request:synchronize:6056549316:c666958690b2f06ea5038fc4fb7a416314e46640 -->
+
+## 2026-12-26T01:35:46.161Z — Push to refs/heads/feat/tia-intake-mapping-immutable-authorized-writer-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `c666958690b2` test(tia): verify mapping writer fails closed without Foundation actor-kind resolver
+
+<!-- activity-event:push:c666958690b2f06ea5038fc4fb7a416314e46640 -->

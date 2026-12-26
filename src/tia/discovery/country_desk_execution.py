@@ -23,7 +23,14 @@ class CountryDeskSearchCoverage:
     successful_query_count: int
     failed_query_count: int
     completed_without_results_count: int
+    incomplete_query_count: int
+    not_started_query_count: int
     lead_count: int
+    attempted_query_ids: tuple[str, ...]
+    successful_query_ids: tuple[str, ...]
+    failed_query_ids: tuple[str, ...]
+    incomplete_query_ids: tuple[str, ...]
+    not_started_query_ids: tuple[str, ...]
     partial: bool
 
 
@@ -65,20 +72,28 @@ def execute_country_desk_search(
     if projected.provider_id != provider.provider_id or projected.provider_version != provider.provider_version:
         raise ValueError("search response provider identity does not match the invoked adapter")
 
-    failed_query_ids = {failure.query_id for failure in projected.failures}
+    failed_query_ids = tuple(failure.query_id for failure in projected.failures)
+    failed_set = set(failed_query_ids)
+    completed_query_ids = projected.completed_query_ids
+    completed_set = set(completed_query_ids)
+    incomplete_query_ids = projected.incomplete_query_ids
+    not_started_query_ids = projected.not_started_query_ids
     result_query_ids = {lead.query_id for lead in projected.leads}
-    planned_query_ids = {query.query_id for query in request.queries}
-    successful_query_count = len(planned_query_ids - failed_query_ids)
-    completed_without_results_count = len(
-        planned_query_ids - failed_query_ids - result_query_ids
-    )
+    planned_query_ids = tuple(query.query_id for query in request.queries)
     coverage = CountryDeskSearchCoverage(
         planned_query_count=len(planned_query_ids),
-        attempted_query_count=len(planned_query_ids),
-        successful_query_count=successful_query_count,
-        failed_query_count=len(failed_query_ids),
-        completed_without_results_count=completed_without_results_count,
+        attempted_query_count=len(projected.attempted_query_ids),
+        successful_query_count=len(completed_set),
+        failed_query_count=len(failed_set),
+        completed_without_results_count=len(completed_set - result_query_ids),
+        incomplete_query_count=len(incomplete_query_ids),
+        not_started_query_count=len(not_started_query_ids),
         lead_count=len(projected.leads),
+        attempted_query_ids=projected.attempted_query_ids,
+        successful_query_ids=completed_query_ids,
+        failed_query_ids=failed_query_ids,
+        incomplete_query_ids=incomplete_query_ids,
+        not_started_query_ids=not_started_query_ids,
         partial=projected.partial,
     )
     return CountryDeskSearchExecution(search_result=projected, coverage=coverage)

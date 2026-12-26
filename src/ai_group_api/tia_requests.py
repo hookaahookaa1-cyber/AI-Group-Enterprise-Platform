@@ -283,6 +283,82 @@ def _research_desk_plan_payload(plan) -> dict[str, object]:
     }
 
 
+def _research_desk_run_payload(outcome) -> dict[str, object]:
+    """Serialize the plan and lead-only search execution without exposing internal receipts."""
+    execution = outcome.execution
+    if execution is None:
+        return {"plan": _research_desk_plan_payload(outcome.plan), "execution": None}
+    result = execution.search_result
+    coverage = execution.coverage
+    return {
+        "plan": _research_desk_plan_payload(outcome.plan),
+        "execution": {
+            "search_result": {
+                "request_id": result.request_id,
+                "request_version": result.request_version,
+                "plan_digest": result.plan_digest,
+                "provider_id": result.provider_id,
+                "provider_version": result.provider_version,
+                "completed_at": result.completed_at,
+                "usage_units": result.usage_units,
+                "partial": result.partial,
+                "attempted_query_ids": list(result.attempted_query_ids),
+                "completed_query_ids": list(result.completed_query_ids),
+                "incomplete_query_ids": list(result.incomplete_query_ids),
+                "not_started_query_ids": list(result.not_started_query_ids),
+                "failures": [
+                    {
+                        "query_id": item.query_id,
+                        "category": item.category,
+                        "retryable": item.retryable,
+                    }
+                    for item in result.failures
+                ],
+                "leads": [
+                    {
+                        "lead_id": item.lead_id,
+                        "request_id": item.request_id,
+                        "request_version": item.request_version,
+                        "plan_digest": item.plan_digest,
+                        "query_id": item.query_id,
+                        "rank": item.rank,
+                        "url": item.url,
+                        "title": item.title,
+                        "snippet": item.snippet,
+                        "observed_at": item.observed_at,
+                        "language": item.language,
+                        "country_code": item.country_code,
+                        "country_role": item.country_role,
+                        "source_category": item.source_category,
+                        "provider_id": item.provider_id,
+                        "provider_version": item.provider_version,
+                        "evidence_status": item.evidence_status,
+                    }
+                    for item in result.leads
+                ],
+            },
+            "coverage": {
+                "planned_query_count": coverage.planned_query_count,
+                "attempted_query_count": coverage.attempted_query_count,
+                "successful_query_count": coverage.successful_query_count,
+                "failed_query_count": coverage.failed_query_count,
+                "completed_without_results_count": coverage.completed_without_results_count,
+                "incomplete_query_count": coverage.incomplete_query_count,
+                "not_started_query_count": coverage.not_started_query_count,
+                "lead_count": coverage.lead_count,
+                "attempted_query_ids": list(coverage.attempted_query_ids),
+                "successful_query_ids": list(coverage.successful_query_ids),
+                "failed_query_ids": list(coverage.failed_query_ids),
+                "incomplete_query_ids": list(coverage.incomplete_query_ids),
+                "not_started_query_ids": list(coverage.not_started_query_ids),
+                "partial": coverage.partial,
+            },
+            "usage_status": execution.usage_status,
+            "usage_receipt_present": execution.usage_receipt is not None,
+        },
+    }
+
+
 def register_tia_request_routes(app, tia_application) -> None:
     if tia_application is None:
         raise ValueError("A Foundation-authorized TIA application is required")

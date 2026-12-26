@@ -1,3 +1,11 @@
+## 2026-12-26 — PR #2174 merged: separate mapping permission and producer event
+
+- PR #2174 merged: `cb7e574af33de7376261734a19cbd41636384349`; validated head `9ff358e53a30bf0390845bcb79736f9b8d83c3c8`.
+- Updated the D05 decision request with a precise distinction between the proposed permission `tia.intake.payload_mapping.write` and candidate successful business event `tia.intake.payload_mapping.create` on resource `tia_intake_payload_mapping_set`.
+- Current D05 EC-08/FND062 decisions enumerate exact actions only; unlisted actions remain UNKNOWN / NOT_PROVABLE. The new mapping event is only a recommendation awaiting D05 disposition, not an approved event.
+- Project Activity Ledger run `51868309325` succeeded on the exact head. Documentation-only; no code tests or Enterprise Batch Acceptance claimed.
+- No permission registration/activation/grant, audit producer, source/schema/API change, persistent write or production activation. Issue #2170 remains OPEN/BLOCKED; W0 ACTIVE/NOT CLOSED; W1/#521 OPEN/BLOCKING W2; DB2-L/#1358 and TIA Production/#455 OPEN/GATED; D03 source-policy and model-transfer authorities remain absent; Agent Runtime NON_ACTIVATABLE.
+
 ## 2026-12-26 — PR #2173 merged: canonical Intake mapping-writer boundary
 
 - Merge: PR #2173, `8d6e95c810c25efe07092c3173c9f5e3ea48c3fa`; validated PR head `ea7f304951e189a813fa25200e5e2f15c3edb2d3`.

@@ -1,13 +1,15 @@
 """Map validated fetch metadata into the canonical D03 evidence record.
 
-The returned ResearchEvidence is CAPTURED only. The caller must submit it
-path, which independently verifies provenance and object-storage integrity.
+Records remain CAPTURED until D03 independently verifies them. The adapter
+never writes repositories or storage directly; it delegates capture to D03.
 """
 from __future__ import annotations
 
 from datetime import date, datetime
 
-    ResearchEvidence, ResearchEvidenceStatus,
+from group_operating_systems.research.models import (
+    ResearchEvidence,
+    ResearchEvidenceStatus,
 )
 from tia.discovery.source_fetch_validation import EvidenceCaptureCandidate
 
@@ -40,31 +42,33 @@ def build_d03_research_evidence_capture_record(
     document_ref: str,
     prepared_by: str,
 ) -> ResearchEvidence:
-    """Create a D03 CAPTURED record from exact metadata and a stored-object ref.
-
-    This pure mapper does not assert that document_ref exists or is intact.
-    D03's document_storage_verifier must prove that independently at capture.
-    """
+    """Build a D03 CAPTURED record; storage and provenance are rechecked by D03."""
     if not isinstance(candidate, EvidenceCaptureCandidate):
         raise TypeError("validated EvidenceCaptureCandidate is required")
     if not candidate.d03_capture_required or candidate.evidence_verified or candidate.persisted:
         raise D03EvidenceCaptureMappingError("candidate is not an unpersisted D03 capture candidate")
     for field_name, value in (
-        ("evidence_id", evidence_id), ("publisher", publisher),
-        ("title", title), ("document_ref", document_ref),
+        ("evidence_id", evidence_id),
+        ("publisher", publisher),
+        ("title", title),
+        ("document_ref", document_ref),
         ("prepared_by", prepared_by),
     ):
         if not isinstance(value, str) or not value.strip() or value != value.strip():
             raise D03EvidenceCaptureMappingError(f"{field_name} must be non-empty trimmed text")
     if not _valid_published_at(published_at):
-        raise D03EvidenceCaptureMappingError("published_at must be an ISO date or timezone-aware timestamp")
+        raise D03EvidenceCaptureMappingError(
+            "published_at must be an ISO date or timezone-aware timestamp"
+        )
     digest = candidate.content_hash.removeprefix("sha256:") if isinstance(candidate.content_hash, str) else ""
     if len(digest) != 64:
         raise D03EvidenceCaptureMappingError("candidate must carry a SHA-256 hexadecimal digest")
     try:
         int(digest, 16)
     except ValueError as exc:
-        raise D03EvidenceCaptureMappingError("candidate content hash is not hexadecimal SHA-256") from exc
+        raise D03EvidenceCaptureMappingError(
+            "candidate content hash is not hexadecimal SHA-256"
+        ) from exc
     if not candidate.policy_verification_ref or not candidate.grant_id:
         raise D03EvidenceCaptureMappingError("D03 policy and grant provenance are required")
     return ResearchEvidence(
@@ -99,12 +103,10 @@ def capture_d03_research_evidence_candidate(
     prepared_by: str,
     correlation_id: str,
 ) -> ResearchEvidence:
-    """Submit one mapped CAPTURED record through D03's authorized service.
+    """Delegate the mapped record to D03's permissioned capture application service.
 
-    The document must already exist in Foundation's approved evidence store.
-    This adapter performs no upload or direct repository write. D03 independently
-    enforces permissions, project/source lifecycle, capture provenance, storage
-    byte integrity, transaction ownership and audit before returning a record.
+    The object must already be in Foundation's approved evidence store. This
+    function does not upload bytes, persist directly, or suppress D03 denials.
     """
     if not callable(getattr(service, "capture_evidence", None)):
         raise TypeError("canonical D03 capture_evidence service port is required")

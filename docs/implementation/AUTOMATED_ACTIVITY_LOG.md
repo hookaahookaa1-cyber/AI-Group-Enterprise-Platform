@@ -12804,3 +12804,11 @@
 - `858584c473a2` fix: classify D03 country evidence collection integrity failures
 
 <!-- activity-event:push:858584c473a250248fe590f797e4ee9c0fe18f53 -->
+
+## 2026-12-26T20:54:53.521Z — Push to refs/heads/tia-d03-backed-research-desk-inputs: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `cb19fd9a1ed3` test(tia): align research desk fixtures with trusted input contract
+
+<!-- activity-event:push:cb19fd9a1ed30e5ca71b5412a9bc4588548d3eef -->

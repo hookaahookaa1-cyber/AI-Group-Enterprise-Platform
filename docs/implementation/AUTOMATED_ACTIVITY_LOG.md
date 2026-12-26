@@ -13069,3 +13069,11 @@
 - `05cd4321f73f` build: add open country and CLDR language reference data
 
 <!-- activity-event:push:05cd4321f73f13b898c77bd96a6b095922e5dbd7 -->
+
+## 2026-12-26T21:02:00.909Z — Push to refs/heads/tia-governed-country-product-reference-data: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b69b1157c4a4` feat: build governed country and product reference inputs
+
+<!-- activity-event:push:b69b1157c4a49a2b16bf0df55e32d6243964f081 -->

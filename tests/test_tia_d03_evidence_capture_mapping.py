@@ -82,31 +82,40 @@ class D03EvidenceCaptureMappingTests(unittest.TestCase):
 
     def test_capture_adapter_calls_only_canonical_d03_service(self):
         class CaptureService:
-            def __init__(self):
+            def __init__(self, retrieval_grant):
                 self.calls = []
+                self.retrieval_grant = retrieval_grant
+
+            def read_source_retrieval_grant(self, context, grant_id, **kwargs):
+                self.read_call = (context, grant_id, kwargs)
+                return self.retrieval_grant
 
             def capture_evidence(self, context, record, *, correlation_id):
                 self.calls.append((context, record, correlation_id))
                 return record
 
-        service = CaptureService()
+        service = CaptureService(grant())
         context = object()
         result = capture_d03_research_evidence_candidate(
             service, context, candidate(),
             evidence_id="evidence-2", publisher="Official registry",
             title="Company record", published_at="2026-12-20",
             document_ref="foundation-evidence://business/123",
-            prepared_by="employee-1", correlation_id="corr-1", grant=grant(),
+            prepared_by="employee-1", correlation_id="corr-1",
             now="2026-12-26T12:30:00Z",
         )
         self.assertEqual(result.status, ResearchEvidenceStatus.CAPTURED)
         self.assertEqual(len(service.calls), 1)
+        self.assertEqual(service.read_call[1], "grant-1")
         self.assertIs(service.calls[0][0], context)
         self.assertEqual(service.calls[0][1].content_hash, "a" * 64)
         self.assertEqual(service.calls[0][2], "corr-1")
 
     def test_d03_capture_denial_is_not_swallowed(self):
         class DenyingService:
+            def read_source_retrieval_grant(self, context, grant_id, **kwargs):
+                return grant()
+
             def capture_evidence(self, context, record, *, correlation_id):
                 raise PermissionError("D03 permission denied")
 
@@ -116,13 +125,19 @@ class D03EvidenceCaptureMappingTests(unittest.TestCase):
                 evidence_id="evidence-3", publisher="Official registry",
                 title="Company record", published_at="2026-12-20",
                 document_ref="foundation-evidence://business/123",
-                prepared_by="employee-1", correlation_id="corr-2", grant=grant(),
+                prepared_by="employee-1", correlation_id="corr-2",
                 now="2026-12-26T12:30:00Z",
             )
 
 
     def test_capture_rejects_expired_or_revoked_d03_grants(self):
         class CaptureService:
+            def __init__(self, retrieval_grant):
+                self.retrieval_grant = retrieval_grant
+
+            def read_source_retrieval_grant(self, context, grant_id, **kwargs):
+                return self.retrieval_grant
+
             def capture_evidence(self, context, record, *, correlation_id):
                 return record
 
@@ -132,12 +147,12 @@ class D03EvidenceCaptureMappingTests(unittest.TestCase):
         ):
             with self.subTest(grant=stale_grant), self.assertRaises(D03EvidenceCaptureMappingError):
                 capture_d03_research_evidence_candidate(
-                    CaptureService(), object(), candidate(),
+                    CaptureService(stale_grant), object(), candidate(),
                     evidence_id="evidence-stale", publisher="Official registry",
                     title="Company record", published_at="2026-12-20",
                     document_ref="foundation-evidence://business/123",
                     prepared_by="employee-1", correlation_id="corr-stale",
-                    grant=stale_grant, now="2026-12-26T12:30:00Z",
+                    now="2026-12-26T12:30:00Z",
                 )
 
     def test_missing_identity_metadata_is_rejected(self):

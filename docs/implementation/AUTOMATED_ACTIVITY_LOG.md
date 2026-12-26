@@ -11890,3 +11890,11 @@
 - `c3a4f9d62713` feat: add D03 source and verified evidence reference fields
 
 <!-- activity-event:push:c3a4f9d6271352318aa20180752a0d825259b6f9 -->
+
+## 2026-12-26T20:38:28.779Z — Push to refs/heads/tia-structured-country-market-claim-contract: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `0c676a79850c` feat: expose reviewed source metadata through authorized D03 read
+
+<!-- activity-event:push:0c676a79850cde28bd34938dae324c3ab4193f28 -->

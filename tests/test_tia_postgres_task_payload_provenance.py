@@ -149,14 +149,23 @@ class PostgreSQLTaskPayloadProvenancePlanStoreTests(unittest.TestCase):
             cur.execute("DROP TABLE IF EXISTS tia_agent_task_provenance_plans CASCADE")
             cur.execute("DROP TABLE IF EXISTS tia_agent_task_attempt_events CASCADE")
             cur.execute("DROP TABLE IF EXISTS tia_agent_tasks CASCADE")
+            cur.execute("DROP TABLE IF EXISTS tia_intake_payload_mapping_audit_outbox CASCADE")
+            cur.execute("DROP TABLE IF EXISTS tia_intake_payload_mapping_set_fields CASCADE")
+            cur.execute("DROP TABLE IF EXISTS tia_intake_payload_mapping_sets CASCADE")
             cur.execute("DROP TABLE IF EXISTS tia_intake_payload_field_mappings CASCADE")
+            cur.execute("DROP TABLE IF EXISTS tia_trade_requests CASCADE")
             cur.execute("DROP TABLE IF EXISTS tia_intake_signal_transitions CASCADE")
             cur.execute("DROP TABLE IF EXISTS tia_intake_signals CASCADE")
             cur.execute("DROP FUNCTION IF EXISTS tia_intake_payload_mappings_immutable_guard() CASCADE")
+            cur.execute("DROP FUNCTION IF EXISTS tia_intake_mapping_set_immutable_guard() CASCADE")
+            cur.execute("DROP FUNCTION IF EXISTS tia_intake_mapping_outbox_guard() CASCADE")
             cur.execute("DROP FUNCTION IF EXISTS tia_reject_agent_attempt_event_mutation() CASCADE")
             cur.execute("DROP FUNCTION IF EXISTS tia_reject_task_provenance_plan_mutation() CASCADE")
             cur.execute(Path("db/migrations/tia/0013_create_tia_agent_tasks.sql").read_text())
             cur.execute(Path("db/migrations/tia/0022_create_tia_agent_task_provenance_plans.sql").read_text())
+            for migration in TRADE_REQUEST_POSTGRES_MIGRATIONS:
+                for statement in migration.statements:
+                    cur.execute(statement)
             for migration in POSTGRES_INTAKE_SIGNAL_MIGRATIONS:
                 for statement in migration.statements:
                     cur.execute(statement)
@@ -186,10 +195,16 @@ class PostgreSQLTaskPayloadProvenancePlanStoreTests(unittest.TestCase):
             cur.execute("DROP TABLE IF EXISTS tia_agent_task_provenance_plans CASCADE")
             cur.execute("DROP TABLE IF EXISTS tia_agent_task_attempt_events CASCADE")
             cur.execute("DROP TABLE IF EXISTS tia_agent_tasks CASCADE")
+            cur.execute("DROP TABLE IF EXISTS tia_intake_payload_mapping_audit_outbox CASCADE")
+            cur.execute("DROP TABLE IF EXISTS tia_intake_payload_mapping_set_fields CASCADE")
+            cur.execute("DROP TABLE IF EXISTS tia_intake_payload_mapping_sets CASCADE")
             cur.execute("DROP TABLE IF EXISTS tia_intake_payload_field_mappings CASCADE")
+            cur.execute("DROP TABLE IF EXISTS tia_trade_requests CASCADE")
             cur.execute("DROP TABLE IF EXISTS tia_intake_signal_transitions CASCADE")
             cur.execute("DROP TABLE IF EXISTS tia_intake_signals CASCADE")
             cur.execute("DROP FUNCTION IF EXISTS tia_intake_payload_mappings_immutable_guard() CASCADE")
+            cur.execute("DROP FUNCTION IF EXISTS tia_intake_mapping_set_immutable_guard() CASCADE")
+            cur.execute("DROP FUNCTION IF EXISTS tia_intake_mapping_outbox_guard() CASCADE")
             cur.execute("DROP FUNCTION IF EXISTS tia_reject_task_provenance_plan_mutation() CASCADE")
             cur.execute("DROP FUNCTION IF EXISTS tia_reject_agent_attempt_event_mutation() CASCADE")
         cls.connection.commit()
@@ -198,10 +213,11 @@ class PostgreSQLTaskPayloadProvenancePlanStoreTests(unittest.TestCase):
     def setUp(self):
         with self.connection.cursor() as cur:
             cur.execute("TRUNCATE tia_agent_task_provenance_plans,tia_agent_task_attempt_events,tia_agent_tasks CASCADE")
-            cur.execute("TRUNCATE tia_intake_payload_field_mappings,tia_intake_signal_transitions,tia_intake_signals CASCADE")
+            cur.execute("TRUNCATE tia_intake_payload_mapping_audit_outbox,tia_intake_payload_mapping_set_fields,tia_intake_payload_mapping_sets,tia_intake_payload_field_mappings,tia_intake_signal_transitions,tia_intake_signals,tia_trade_requests CASCADE")
         self.connection.commit()
         self.intake_repository = PostgreSQLIntakeSignalRepository(self.connection)
         self.mapping_repository = PostgreSQLIntakePayloadMappingRepository(self.connection)
+        self.trade_request_repository = PostgreSQLTradeRequestRepository(self.connection)
         self.task_store = PostgreSQLAgentTaskStore(self.connection, clock=lambda: self.now)
         self.plan_store = PostgreSQLTaskPayloadProvenancePlanStore(
             self.connection, clock=lambda: self.now,

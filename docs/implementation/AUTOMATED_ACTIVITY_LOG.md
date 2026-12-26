@@ -12295,3 +12295,11 @@
 - `136e3169c625` docs: record structured country-market claim contract
 
 <!-- activity-event:push:136e3169c6254bfcf6fad0340980fb57921aa08f -->
+
+## 2026-12-26T20:45:16.605Z — Push to refs/heads/tia/structured-country-market-claim-projection: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `e8c98e87eac6` feat: serialize and parse structured TIA country-market D03 claims
+
+<!-- activity-event:push:e8c98e87eac6418c51e537011b1fba5e604767cc -->

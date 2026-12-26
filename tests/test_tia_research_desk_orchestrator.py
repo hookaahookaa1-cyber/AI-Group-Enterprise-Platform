@@ -255,6 +255,71 @@ class TIAResearchDeskOrchestratorTests(unittest.TestCase):
         self.assertEqual(bundles[0].claim.product_key, "fresh-apples")
         self.assertEqual(bundles[0].finding.finding_id, finding.finding_id)
 
+    def test_d03_reader_paginates_findings_on_one_pinned_snapshot(self):
+        source, evidence, finding, _ = records()
+        payload = CountryMarketRoleClaimDraft(
+            product_key="fresh-apples", country_code="PL", country_name="Poland",
+            role="production", evidence_state="SOURCE_VERIFIED",
+            evidence_id=evidence.evidence_id, evidence_version=evidence.version,
+            source_id=source.source_id, source_version=source.source_version,
+            observed_at=NOW, expires_at="2027-01-12T00:00:00Z",
+            rationale="Reviewed official registry claim",
+        )
+        structured_finding = replace(
+            finding, claim=serialize_country_market_role_claim(payload),
+        )
+        current_request = request()
+        link = ResearchProjectLink(
+            link_id="LINK-PAGE", request_id=current_request.request_id,
+            request_version=current_request.version, project_id="PROJ-1",
+            project_version=3, scope=current_request.scope,
+            created_by="EMP-OWNER", created_at=NOW,
+        )
+        class LinkRepository:
+            def get_for_request(self, **kwargs):
+                return link
+        class ReadPort:
+            def __init__(self):
+                self.finding_cursors = []
+            def read_active_project(self, context, **kwargs):
+                return ResearchReadPage(
+                    ResearchReadOutcome.COMPLETE, current_request.scope,
+                    "project", "snapshot:project", "project_id ASC", True, None,
+                    (ResearchProjectReference("PROJ-1", 3, "active", current_request.scope),),
+                )
+            def list_project_findings(self, context, **kwargs):
+                cursor = kwargs["cursor"]
+                self.finding_cursors.append(cursor)
+                if cursor is None:
+                    return ResearchReadPage(
+                        ResearchReadOutcome.INCOMPLETE, current_request.scope,
+                        "findings", "snapshot:findings", "finding_id ASC", False,
+                        "findings-cursor-1", (),
+                    )
+                return ResearchReadPage(
+                    ResearchReadOutcome.COMPLETE, current_request.scope,
+                    "findings", "snapshot:findings", "finding_id ASC", True, None,
+                    (structured_finding,),
+                )
+            def list_project_evidence(self, context, **kwargs):
+                return ResearchReadPage(
+                    ResearchReadOutcome.COMPLETE, current_request.scope,
+                    "evidence", "snapshot:evidence", "evidence_id ASC", True, None,
+                    (evidence,),
+                )
+            def list_approved_sources(self, context, **kwargs):
+                return ResearchReadPage(
+                    ResearchReadOutcome.COMPLETE, current_request.scope,
+                    "sources", "snapshot:sources", "source_id ASC", True, None,
+                    (source,),
+                )
+        port = ReadPort()
+        bundles = D03CountryMarketEvidenceReader(port, LinkRepository()).read_for_request(
+            object(), current_request, correlation_id="corr-paged",
+        )
+        self.assertEqual(port.finding_cursors, [None, "findings-cursor-1"])
+        self.assertEqual(len(bundles), 1)
+
     def test_d03_reader_returns_empty_when_request_has_no_project_link(self):
         class LinkRepository:
             def get_for_request(self, **kwargs):

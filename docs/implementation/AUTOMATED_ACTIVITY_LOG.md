@@ -7898,3 +7898,14 @@
 - `8f3140cad7f9` Test D03 profile maximum acquisition response size
 
 <!-- activity-event:push:8f3140cad7f9176f9623ba4428b23244c4ca34db -->
+
+## 2026-12-26T17:58:02.905Z — PR #2193 synchronize: TIA: plan source evidence acquisition under exact D03 grants
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 8f3140cad7f9176f9623ba4428b23244c4ca34db
+- Base: feat/tia-evidence-backed-entity-resolution-2026-12-26
+- Merged: false
+- Merge commit: bf7abafbbf0b14996b945774a067e52f0e750668
+
+<!-- activity-event:pull_request:synchronize:6067525409:8f3140cad7f9176f9623ba4428b23244c4ca34db -->

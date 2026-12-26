@@ -74,7 +74,7 @@ class D03CountryMarketEvidenceReadResult:
             not isinstance(item, CountryMarketEvidenceBundle) for item in self.bundles
         ):
             raise ValueError("D03 country evidence bundles must be an immutable tuple")
-        if self.status == "COMPLETE" and (not self.project_id or not self.project_version):
+        if self.status in {"COMPLETE", "PARTIAL"} and (not self.project_id or not self.project_version):
             raise ValueError("complete D03 evidence reads require exact project identity/version")
         if self.status == "NO_PROJECT_LINK" and self.bundles:
             raise ValueError("no-link D03 evidence result cannot contain bundles")
@@ -452,7 +452,7 @@ def build_tia_research_desk_plan(
     if not isinstance(product_key, str) or not product_key.strip():
         raise ValueError("an exact product identity key is required")
     if country_evidence_read_status not in {
-        "COMPLETE", "NO_PROJECT_LINK", "UNAVAILABLE", "NOT_CONFIGURED",
+        "COMPLETE", "PARTIAL", "NO_PROJECT_LINK", "UNAVAILABLE", "NOT_CONFIGURED",
     }:
         raise ValueError("unsupported D03 country evidence read status")
     if country_evidence_read_reason is not None and (

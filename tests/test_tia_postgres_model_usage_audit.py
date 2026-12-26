@@ -17,7 +17,8 @@ except ImportError:  # pragma: no cover
     psycopg = None
 
 from group_foundation.errors import DuplicateRecordError
-from group_foundation.repository import AuditEvent, AuditEventLookupStatus, InMemoryRegistryRepository
+from group_foundation.audit_contract import ExactEventDisposition, ExactEventLookupResult
+from group_foundation.audit_adapters import InMemoryFoundationAuditAppendAdapter
 from group_foundation.postgres_audit_store import PostgreSQLFoundationAuditStore
 from tia.agents.model_usage_governance import ModelUsagePolicy
 from tia.agents.postgres_model_usage_governance import PostgreSQLModelUsageGuard
@@ -168,21 +169,42 @@ class ActorResolver:
         return worker_id
 
 
-class AppendThenRaiseRepository(InMemoryRegistryRepository):
+class MemoryFoundationAuditPort:
+    def __init__(self):
+        self.delegate = InMemoryFoundationAuditAppendAdapter()
+
+    @property
+    def audit_events(self):
+        return list(self.delegate._events.values())
+
+    def append(self, envelope, *, transaction_ref=None):
+        return self.delegate.append(envelope, transaction_ref=transaction_ref)
+
+    def read_exact(self, expected):
+        return self.delegate.read_exact(expected)
+
+
+class AppendThenRaiseRepository(MemoryFoundationAuditPort):
     def __init__(self):
         super().__init__()
         self.raise_once = True
 
-    def append_audit(self, event):
-        super().append_audit(event)
+    def append(self, envelope, *, transaction_ref=None):
+        receipt = self.delegate.append(envelope, transaction_ref=transaction_ref)
         if self.raise_once:
             self.raise_once = False
             raise RuntimeError("simulated acknowledgement loss")
+        return receipt
 
 
-class FailingRepository(InMemoryRegistryRepository):
-    def append_audit(self, event):
+class FailingRepository(MemoryFoundationAuditPort):
+    def append(self, envelope, *, transaction_ref=None):
         raise RuntimeError("Foundation unavailable")
+
+    def read_exact(self, expected):
+        return ExactEventLookupResult(
+            expected.identity, ExactEventDisposition.UNKNOWN,
+        )
 
 
 @unittest.skipUnless(DSN and psycopg, "requires psycopg and disposable TIA_POSTGRES_DSN")
@@ -238,7 +260,7 @@ class PostgreSQLModelUsageAuditRelayTests(unittest.TestCase):
             occurred_at=now, actor_role_id="researcher", target_id="local-target",
             contract_version="v1",
         )
-        self.repository = InMemoryRegistryRepository()
+        self.repository = MemoryFoundationAuditPort()
         self.relay = PostgreSQLModelUsageAuditOutboxRelay(
             self.connection, self.repository, ActorResolver(),
         )
@@ -255,23 +277,12 @@ class PostgreSQLModelUsageAuditRelayTests(unittest.TestCase):
                 self.connection, foundation_store, ActorResolver(),
             )
             item = relay.pending()[0]
-            expected = AuditEvent(
-                event_id=item.outbox_id,
-                actor_id=relay._freeze_actor(item),
-                action=relay._ACTIONS[item.event_type],
-                resource_type="tia_model_usage",
-                resource_id=item.reservation_id,
-                scope_key=relay._scope_key(item),
-                outcome=item.lifecycle_status,
-                reason=relay._reason(item),
-                occurred_at=item.event_time.isoformat(),
-                correlation_id=item.correlation_id,
-            )
+            expected = relay._envelope(item, actor_id=relay._freeze_actor(item))
 
             self.assertTrue(relay.relay_one(item.outbox_id))
-            lookup = foundation_store.lookup_audit_event(expected)
-            self.assertEqual(lookup.status, AuditEventLookupStatus.FOUND_EXACT)
-            self.assertEqual(lookup.event_id, item.outbox_id)
+            lookup = foundation_store.read_exact(expected)
+            self.assertEqual(lookup.disposition, ExactEventDisposition.FOUND_MATCH)
+            self.assertEqual(lookup.identity, ("tia.model_usage", item.outbox_id))
             self.assertEqual(relay.pending(), ())
             self.assertEqual(foundation_connection.info.transaction_status, 0)
             self.assertEqual(self.connection.info.transaction_status, 0)
@@ -309,7 +320,7 @@ class PostgreSQLModelUsageAuditRelayTests(unittest.TestCase):
         item = relay.pending()[0]
         self.assertTrue(relay.relay_one(item.outbox_id))
         self.assertEqual(len(repository.audit_events), 1)
-        self.assertEqual(repository.audit_events[0].event_id, item.outbox_id)
+        self.assertEqual(repository.audit_events[0].source_event_id, item.outbox_id)
         self.assertEqual(relay.pending(), ())
         self.assertFalse(relay.relay_one(item.outbox_id))
 
@@ -317,7 +328,7 @@ class PostgreSQLModelUsageAuditRelayTests(unittest.TestCase):
         relay = PostgreSQLModelUsageAuditOutboxRelay(self.connection, FailingRepository(), ActorResolver())
         item = relay.pending()[0]
         from tia.agents.model_usage_audit import ModelUsageAuditRelayError
-        with self.assertRaisesRegex(ModelUsageAuditRelayError, "outcome is unknown"):
+        with self.assertRaisesRegex(ModelUsageAuditRelayError, "read-back is incomplete"):
             relay.relay_one(item.outbox_id)
         self.assertEqual(relay.pending(), ())
         self.assertEqual(relay.snapshot().pending_count, 0)
@@ -357,18 +368,17 @@ class PostgreSQLModelUsageAuditRelayTests(unittest.TestCase):
         self.assertEqual(relay.snapshot().quarantined_count, 1)
 
     def test_incomplete_exact_lookup_is_quarantined_without_append(self):
-        from group_foundation.repository import AuditEventLookupResult, AuditEventLookupStatus
-        class IncompleteLookupRepository(InMemoryRegistryRepository):
-            def lookup_audit_event(self, expected):
-                return AuditEventLookupResult(
-                    AuditEventLookupStatus.UNKNOWN_INCOMPLETE, expected.event_id,
-                    result_code="LOOKUP_UNAVAILABLE",
+        from group_foundation.repository import AuditEventLookupResult, ExactEventDisposition
+        class IncompleteLookupRepository(MemoryFoundationAuditPort):
+            def read_exact(self, expected):
+                return ExactEventLookupResult(
+                    expected.identity, ExactEventDisposition.UNKNOWN,
                 )
         repository = IncompleteLookupRepository()
         relay = PostgreSQLModelUsageAuditOutboxRelay(self.connection, repository, ActorResolver())
         item = relay.pending()[0]
         from tia.agents.model_usage_audit import ModelUsageAuditRelayError
-        with self.assertRaisesRegex(ModelUsageAuditRelayError, "lookup is incomplete"):
+        with self.assertRaisesRegex(ModelUsageAuditRelayError, "read-back is incomplete"):
             relay.relay_one(item.outbox_id)
         self.assertEqual(repository.audit_events, [])
         self.assertEqual(relay.pending(), ())
@@ -419,18 +429,7 @@ class PostgreSQLModelUsageAuditRelayTests(unittest.TestCase):
                 self.connection, foundation_store, ActorResolver(),
             )
             item = first_relay.pending()[0]
-            expected = AuditEvent(
-                event_id=item.outbox_id,
-                actor_id=first_relay._freeze_actor(item),
-                action=first_relay._ACTIONS[item.event_type],
-                resource_type="tia_model_usage",
-                resource_id=item.reservation_id,
-                scope_key=first_relay._scope_key(item),
-                outcome=item.lifecycle_status,
-                reason=first_relay._reason(item),
-                occurred_at=item.event_time.isoformat(),
-                correlation_id=item.correlation_id,
-            )
+            expected = first_relay._envelope(item, actor_id=first_relay._freeze_actor(item))
 
             self.connection.execute("""
                 CREATE OR REPLACE FUNCTION reject_model_usage_source_ack()
@@ -511,41 +510,7 @@ class PostgreSQLModelUsageAuditRelayTests(unittest.TestCase):
 
         item = self.relay.pending()[0]
         actor_id = self.relay._freeze_actor(item)
-        expected = AuditEvent(
-            event_id=item.outbox_id,
-            actor_id=actor_id,
-            action=self.relay._ACTIONS[item.event_type],
-            resource_type="tia_model_usage",
-            resource_id=item.reservation_id,
-            scope_key=self.relay._scope_key(item),
-            outcome=item.lifecycle_status,
-            reason=self.relay._reason(item),
-            occurred_at=item.event_time.isoformat(),
-            correlation_id=item.correlation_id,
-        )
-
-        dsn_fields = conninfo_to_dict(DSN)
-        target_host = dsn_fields.get("host") or "localhost"
-        if target_host in ("localhost", "127.0.0.1", "::1"):
-            target_host = "127.0.0.1"
-        self.assertFalse(
-            target_host.startswith("/"),
-            "transport fault test requires the disposable CI PostgreSQL TCP service",
-        )
-        target_port = int(dsn_fields.get("port") or 5432)
-        proxy = CommitAckDropProxy(target_host, target_port)
-        setup_connection = None
-        foundation_connection = None
-        verify_connection = None
-        schema = "foundation_model_usage_tcp_ack_loss_" + uuid4().hex
-        try:
-            setup_connection = psycopg.connect(DSN)
-            setup_connection.execute(f'CREATE SCHEMA "{schema}"')
-            setup_connection.commit()
-
-            proxy_dsn = make_conninfo(
-                DSN, host="127.0.0.1", port=proxy.local_port, sslmode="disable",
-            )
+        expected = self.relay._envelope(item, actor_id=self.relay._freeze_actor(item))
             foundation_connection = psycopg.connect(proxy_dsn)
             foundation_connection.execute(f'SET search_path TO "{schema}"')
             foundation_connection.commit()
@@ -585,7 +550,7 @@ class PostgreSQLModelUsageAuditRelayTests(unittest.TestCase):
             verify_connection.commit()
             verify_store = PostgreSQLFoundationAuditStore(verify_connection)
             lookup = verify_store.lookup_audit_event(expected)
-            self.assertEqual(lookup.status, AuditEventLookupStatus.FOUND_EXACT)
+            self.assertEqual(lookup.disposition, AuditEventLookupStatus.FOUND_EXACT)
             self.assertEqual(
                 verify_connection.execute(
                     "SELECT COUNT(*) FROM audit_events WHERE event_id=%s",
@@ -670,18 +635,7 @@ class PostgreSQLModelUsageAuditRelayTests(unittest.TestCase):
             verify_foundation_connection.execute(f'SET search_path TO "{schema}"')
             verify_foundation_connection.commit()
             verify_store = PostgreSQLFoundationAuditStore(verify_foundation_connection)
-            expected = AuditEvent(
-                event_id=item.outbox_id,
-                actor_id="foundation-actor-a",
-                action=self.relay._ACTIONS[item.event_type],
-                resource_type="tia_model_usage",
-                resource_id=item.reservation_id,
-                scope_key=self.relay._scope_key(item),
-                outcome=item.lifecycle_status,
-                reason=self.relay._reason(item),
-                occurred_at=item.event_time.isoformat(),
-                correlation_id=item.correlation_id,
-            )
+            expected = self.relay._envelope(item, actor_id=self.relay._freeze_actor(item))
             self.assertEqual(
                 verify_store.lookup_audit_event(expected).status,
                 AuditEventLookupStatus.FOUND_EXACT,
@@ -790,18 +744,7 @@ os._exit(75)
                 (item.outbox_id,),
             ).fetchone()
             self.assertEqual(frozen, ("foundation-actor-a", "PENDING"))
-            expected = AuditEvent(
-                event_id=item.outbox_id,
-                actor_id="foundation-actor-a",
-                action=self.relay._ACTIONS[item.event_type],
-                resource_type="tia_model_usage",
-                resource_id=item.reservation_id,
-                scope_key=self.relay._scope_key(item),
-                outcome=item.lifecycle_status,
-                reason=self.relay._reason(item),
-                occurred_at=item.event_time.isoformat(),
-                correlation_id=item.correlation_id,
-            )
+            expected = self.relay._envelope(item, actor_id=self.relay._freeze_actor(item))
             absent = foundation_store.lookup_audit_event(expected)
             self.assertEqual(absent.status, AuditEventLookupStatus.NOT_FOUND_COMPLETE)
 
@@ -854,77 +797,7 @@ os._exit(75)
     def test_hard_process_exit_after_foundation_commit_recovers_before_source_ack(self):
         item = self.relay.pending()[0]
         actor_id = self.relay._freeze_actor(item)
-        expected = AuditEvent(
-            event_id=item.outbox_id,
-            actor_id=actor_id,
-            action=self.relay._ACTIONS[item.event_type],
-            resource_type="tia_model_usage",
-            resource_id=item.reservation_id,
-            scope_key=self.relay._scope_key(item),
-            outcome=item.lifecycle_status,
-            reason=self.relay._reason(item),
-            occurred_at=item.event_time.isoformat(),
-            correlation_id=item.correlation_id,
-        )
-
-        foundation_connection = psycopg.connect(DSN)
-        recovery_source_connection = None
-        recovery_foundation_connection = None
-        schema = "foundation_model_usage_process_exit_" + uuid4().hex
-        try:
-            foundation_connection.execute(f'CREATE SCHEMA "{schema}"')
-            foundation_connection.execute(f'SET search_path TO "{schema}"')
-            foundation_connection.commit()
-            foundation_store = PostgreSQLFoundationAuditStore(foundation_connection)
-
-            child_script = r"""
-import os
-import psycopg
-from group_foundation.postgres_audit_store import PostgreSQLFoundationAuditStore
-from group_foundation.repository import AuditAppendStatus
-from tia.agents.postgres_model_usage_audit import PostgreSQLModelUsageAuditOutboxRelay
-
-class ActorResolver:
-    def resolve_actor_id(self, *, actor_role_id, scope):
-        if (actor_role_id, scope.business_id) != ("researcher", "BUSINESS-A"):
-            raise ValueError("unexpected role or scope")
-        return "foundation-actor-a"
-
-    def resolve_actor_id_for_worker(self, *, worker_id, actor_role_id, scope):
-        if (worker_id, actor_role_id, scope.business_id) != ("EMP-1", "researcher", "BUSINESS-A"):
-            raise ValueError("unexpected worker binding")
-        return worker_id
-
-source = psycopg.connect(os.environ["TIA_POSTGRES_DSN"])
-foundation = psycopg.connect(os.environ["TIA_POSTGRES_DSN"])
-foundation.execute(f'SET search_path TO "{os.environ["TIA_TEST_FOUNDATION_SCHEMA"]}"')
-foundation.commit()
-store = PostgreSQLFoundationAuditStore(foundation)
-relay = PostgreSQLModelUsageAuditOutboxRelay(source, store, ActorResolver())
-append_once = store.append_audit_once
-
-def commit_then_terminate(event):
-    receipt = append_once(event)
-    if receipt.status is AuditAppendStatus.COMMITTED:
-        os._exit(73)
-    return receipt
-
-store.append_audit_once = commit_then_terminate
-relay.relay_one(os.environ["TIA_TEST_OUTBOX_ID"])
-os._exit(74)
-"""
-            environment = os.environ.copy()
-            environment["TIA_TEST_FOUNDATION_SCHEMA"] = schema
-            environment["TIA_TEST_OUTBOX_ID"] = item.outbox_id
-            child = subprocess.run(
-                [sys.executable, "-c", child_script],
-                cwd=Path(__file__).resolve().parents[1],
-                env=environment,
-                capture_output=True,
-                text=True,
-                timeout=30,
-                check=False,
-            )
+        expected = self.relay._envelope(item, actor_id=self.relay._freeze_actor(item))
             self.assertEqual(
                 child.returncode, 73,
                 msg=f"child did not terminate at the post-Foundation-commit boundary: {child.stderr}",
@@ -979,7 +852,7 @@ os._exit(74)
         from group_foundation.repository import AuditEvent, AuditEventLookupResult, AuditEventLookupStatus
         class ConflictingRepository(InMemoryRegistryRepository):
             def lookup_audit_event(self, expected):
-                conflict = AuditEvent(
+                conflict = _envelope(
                     event_id=expected.event_id, actor_id="wrong-actor",
                     action=expected.action, resource_type=expected.resource_type,
                     resource_id=expected.resource_id, scope_key=expected.scope_key,

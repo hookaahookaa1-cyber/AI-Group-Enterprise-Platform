@@ -9398,3 +9398,14 @@
 - `355ac5690b79` Merge pull request #2196 from hookaahookaa1-cyber/feat/tia-d03-evidence-capture-record-adapter-v2-2026-12-26
 
 <!-- activity-event:push:355ac5690b79555f5edbe7ef06228c55f5c83a4e -->
+
+## 2026-12-26T18:44:51.130Z — PR #2197 closed: TIA: prepare trade claims as canonical D03 research findings
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: fa44ac48a1c7fb96feb65b7164a02a428d59a441
+- Base: feat/tia-d03-evidence-capture-record-adapter-v2-2026-12-26
+- Merged: true
+- Merge commit: 41138f1414faef5b32894c7e67e43f96e9cd2ffe
+
+<!-- activity-event:pull_request:closed:6067732057:fa44ac48a1c7fb96feb65b7164a02a428d59a441 -->

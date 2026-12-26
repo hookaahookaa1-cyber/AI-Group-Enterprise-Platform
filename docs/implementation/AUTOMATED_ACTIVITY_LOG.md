@@ -5078,3 +5078,11 @@
 - `ade14e288491` fix(tia): bind fake repository connections through test fixture constructors
 
 <!-- activity-event:push:ade14e2884912365a93b7f7fecfceddde6a1dd96 -->
+
+## 2026-12-26T01:27:19.246Z — Push to refs/heads/feat/tia-intake-mapping-immutable-authorized-writer-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `8fb80ff6cc6a` fix(tia): prevent mapping writes for closed or parked Intake records
+
+<!-- activity-event:push:8fb80ff6cc6aa6a5560cf9b138942d0399ca23de -->

@@ -157,7 +157,7 @@ class GovernedCountryProductReferenceDataTests(unittest.TestCase):
         reference = BabelTIAResearchDeskReferenceDataProvider(
             product_references=product_provider,
         ).load(supplied_request, now=NOW)
-        self.assertEqual(reference.product_key, identity.product_service_id)
+        self.assertEqual(reference.product_key, f"{identity.product_service_id}@v{identity.version}")
         self.assertEqual(reference.commodity_categories, ("tia-commodity@1:fresh_fruit",))
         terms = {item.language: item for item in reference.localized_terms}
         self.assertEqual(terms["pl"].product_terms, ("jabłka",))

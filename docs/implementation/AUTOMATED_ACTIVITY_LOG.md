@@ -6687,3 +6687,11 @@
 - `ca53e7fd2df3` feat(research): enforce exact search response bounds
 
 <!-- activity-event:push:ca53e7fd2df3187cbe600055d1c44b6eabff610b -->
+
+## 2026-12-26T16:57:04.968Z — Push to refs/heads/feat/group-research-search-provider-contract-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `c9be15b3da0b` feat(research): export provider-neutral search contracts
+
+<!-- activity-event:push:c9be15b3da0b17273e8c05ac5586bc71a07c0ade -->

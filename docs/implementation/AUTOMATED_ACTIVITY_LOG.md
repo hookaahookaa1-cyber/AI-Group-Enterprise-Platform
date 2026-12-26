@@ -2872,3 +2872,11 @@
 - `1a95add48129` refactor(tia): retain legacy model-usage relay as compatibility reference
 
 <!-- activity-event:push:1a95add48129e69bd3f13dfe39afeefdab74068b -->
+
+## 2026-12-26T00:33:37.015Z — Push to refs/heads/feat/tia-model-usage-typed-foundation-audit-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `e3643d836d50` feat(tia): add typed Foundation model-usage audit relay
+
+<!-- activity-event:push:e3643d836d5019f2bfce7c27fa939f3cdb401042 -->

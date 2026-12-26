@@ -8592,3 +8592,11 @@
 - `e43984bcbbcf` Remove malformed stale D03 imports
 
 <!-- activity-event:push:e43984bcbbcf417ca77926d56b8d42adc8c4aad6 -->
+
+## 2026-12-26T18:04:39.112Z — Push to refs/heads/feat/tia-d03-evidence-capture-record-adapter-v2-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f7b386c60b97` Export D03 capture delegation
+
+<!-- activity-event:push:f7b386c60b976768db9fe3dfe549b3ad55293b76 -->

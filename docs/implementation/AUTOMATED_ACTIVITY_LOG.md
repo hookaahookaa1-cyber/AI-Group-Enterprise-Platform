@@ -14237,3 +14237,11 @@
 - `62370c964552` feat(tia): preserve raw TradeRequest in exploratory planning
 
 <!-- activity-event:push:62370c96455206a42caf8764ea01fa607ea672ba -->
+
+## 2026-12-26T21:53:37.503Z — Push to refs/heads/tia/raw-traderequest-exploratory-bridge-20261226: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b116ba4205b1` test(tia): cover raw TradeRequest exploratory bridge
+
+<!-- activity-event:push:b116ba4205b122ef0e41b9d73c747db6a25fa8f4 -->

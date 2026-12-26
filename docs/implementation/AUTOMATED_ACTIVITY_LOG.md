@@ -7545,3 +7545,11 @@
 - Merge commit: 430bf14b235ac2121c5e9518a6677bf821a58d34
 
 <!-- activity-event:pull_request:synchronize:6067439791:cee31dbb9906804f2225a78dfe41febe43a373f7 -->
+
+## 2026-12-26T17:48:26.180Z — Push to refs/heads/feat/tia-country-desk-search-lead-projection-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `cee31dbb9906` Bind TIA lead identity to exact observed search content
+
+<!-- activity-event:push:cee31dbb9906804f2225a78dfe41febe43a373f7 -->

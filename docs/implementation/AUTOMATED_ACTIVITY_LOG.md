@@ -5138,3 +5138,11 @@
 - Merge commit: 9c9e31a076ebc63fcdfc42c73468f85c28f338ee
 
 <!-- activity-event:pull_request:synchronize:6056549316:a85499eb515ba888b1ea9c34c6a0d3d0cc0ce6b1 -->
+
+## 2026-12-26T01:27:44.721Z — Push to refs/heads/feat/tia-intake-mapping-immutable-authorized-writer-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `0dcbf45d4bae` test(tia): reject mapping writes for closed requests and parked signals
+
+<!-- activity-event:push:0dcbf45d4bae3e42149e29dbfbbf18914ba0d3ef -->

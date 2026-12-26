@@ -39,6 +39,12 @@ class CountryDeskSearchLead:
     language_evidence_state: str = "UNKNOWN"
     query_disposition: str = "CANONICAL"
     reason_codes: tuple[str, ...] = ()
+    country_producer: str | None = None
+    language_producer: str | None = None
+    country_confidence: float | None = None
+    language_confidence: float | None = None
+    country_source_refs: tuple[str, ...] = ()
+    language_source_refs: tuple[str, ...] = ()
     evidence_status: str = "LEAD_ONLY"
 
 
@@ -114,6 +120,12 @@ def project_country_desk_search_response(
             language_evidence_state=query.language_evidence_state,
             query_disposition=query.query_disposition,
             reason_codes=query.reason_codes,
+            country_producer=query.country_producer,
+            language_producer=query.language_producer,
+            country_confidence=query.country_confidence,
+            language_confidence=query.language_confidence,
+            country_source_refs=query.country_source_refs,
+            language_source_refs=query.language_source_refs,
             provider_id=response.provider_id,
             provider_version=response.provider_version,
         ))

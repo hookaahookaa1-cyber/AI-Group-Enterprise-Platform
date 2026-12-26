@@ -15,6 +15,7 @@ from tia.discovery.country_map import (
 from tia.discovery.query_planner import LocalizedQueryTerms
 from tia.discovery.research_desk import (
     CountryMarketEvidenceBundle, TIAResearchDeskInputIssue, TIAResearchDeskInputs,
+    TIAResearchDeskService,
 )
 from tia.research_integration.contracts import (
     ResearchEvidenceReference, ResearchFindingReference, ResearchReadOutcome,
@@ -349,3 +350,24 @@ class D03BackedTIAResearchDeskInputsProvider:
             catalogue_sources=(),
             input_issues=tuple(issues),
         )
+
+
+def build_d03_backed_research_desk_service(
+    *, reference_data: TIAResearchDeskReferenceDataProvider,
+    project_links: ResearchProjectLinkRepository,
+    d03_reader: D03ResearchReadPort,
+) -> TIAResearchDeskService:
+    """Compose the canonical TIA planner over trusted reference data and authorized D03 reads.
+
+    This is a pure composition helper: it performs no reads, migrations, network
+    calls, provider activation or external side effects. The supplied D03 reader
+    must itself delegate to the D03 application service, and project links remain
+    TIA-owned. Reference data is mandatory because D03 evidence alone cannot
+    invent product taxonomy, country names or localized search vocabulary.
+    """
+    inputs = D03BackedTIAResearchDeskInputsProvider(
+        reference_data=reference_data,
+        project_links=project_links,
+        d03_reader=d03_reader,
+    )
+    return TIAResearchDeskService(inputs)

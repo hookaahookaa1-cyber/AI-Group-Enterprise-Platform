@@ -78,6 +78,7 @@ def build_postgres_tia_composition(
     country_desk_search_provider_id: str | None = None,
     country_desk_search_provider_version: str | None = None,
     research_desk_service=None,
+    research_desk_reference_data_provider=None,
 ) -> PostgreSQLTIAComposition:
     """Build all TIA business services and HTTP routes over one exact connection.
 
@@ -113,6 +114,23 @@ def build_postgres_tia_composition(
             )
         research_read_port = D03ResearchApplicationServiceAdapter(
             d03_research_application_service,
+        )
+
+    if research_desk_reference_data_provider is not None:
+        if research_desk_service is not None:
+            raise ValueError(
+                "Supply either a precomposed Research Desk service or its reference-data provider, not both"
+            )
+        if research_read_port is None or research_project_links is None:
+            raise ValueError(
+                "D03-backed Research Desk composition requires the authorized D03 read port and TIA project links"
+            )
+        from tia.discovery.research_desk_inputs import build_d03_backed_research_desk_service
+
+        research_desk_service = build_d03_backed_research_desk_service(
+            reference_data=research_desk_reference_data_provider,
+            project_links=research_project_links,
+            d03_reader=research_read_port,
         )
 
     d03_receipt_binding_reader = None

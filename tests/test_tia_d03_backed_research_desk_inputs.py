@@ -7,6 +7,7 @@ from tia.discovery.country_map import ExplicitCountryConstraint
 from tia.discovery.query_planner import LocalizedQueryTerms
 from tia.discovery.research_desk_inputs import (
     D03BackedTIAResearchDeskInputsProvider, TIAResearchDeskReferenceData,
+    build_d03_backed_research_desk_service,
 )
 from tia.research_integration.contracts import (
     ResearchEvidenceReference, ResearchFindingReference, ResearchProjectReference,
@@ -204,6 +205,25 @@ class D03BackedResearchDeskInputsTests(unittest.TestCase):
         )
         self.assertEqual(inputs.country_market_evidence, ())
         self.assertEqual(inputs.input_issues[0].code, "COUNTRY_MARKET_CLAIM_PROJECTION_REJECTED")
+
+
+    def test_canonical_service_composition_runs_planning_over_exact_d03_inputs(self):
+        provider, reference, links, d03, *_ = self.build()
+        service = build_d03_backed_research_desk_service(
+            reference_data=reference,
+            project_links=links,
+            d03_reader=d03,
+        )
+        context = object()
+        plan = service.plan(
+            request(), now=NOW, trusted_context=context,
+            correlation_id="corr-d03-desk-composed",
+        )
+        self.assertEqual(plan.product_key, "fresh-apples")
+        self.assertEqual(plan.disposition, "READY")
+        self.assertGreater(plan.query_count, 0)
+        self.assertTrue(any(call[0] == "project" for call in d03.calls))
+        self.assertTrue(all(call[1] is context for call in d03.calls))
 
 
 if __name__ == "__main__":

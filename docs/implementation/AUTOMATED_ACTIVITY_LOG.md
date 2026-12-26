@@ -12551,3 +12551,11 @@
 - `9eaec1934b6d` fix: preserve prior D03 pages when later read is denied
 
 <!-- activity-event:push:9eaec1934b6d8643b6c5c0e41d3c2126cc4c1655 -->
+
+## 2026-12-26T20:51:07.011Z — Push to refs/heads/tia/structured-country-market-claim-projection: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `2d8c53153a50` fix: bind country projection to exact structured D03 finding claim
+
+<!-- activity-event:push:2d8c53153a50d334aa6a3d664d732fd18e46d467 -->

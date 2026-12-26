@@ -5478,3 +5478,11 @@
 - `0bd080fe9c30` feat(tia): inject trusted Foundation actor-kind resolver into Intake mapping writer
 
 <!-- activity-event:push:0bd080fe9c3097b0bc09e654066b61479b941950 -->
+
+## 2026-12-26T01:33:19.423Z — Push to refs/heads/feat/tia-intake-mapping-immutable-authorized-writer-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `4ad85c430a98` fix(tia): preserve Foundation-resolved employee or virtual-agent actor kind
+
+<!-- activity-event:push:4ad85c430a9814dca5174af95e85edec1a26e9da -->

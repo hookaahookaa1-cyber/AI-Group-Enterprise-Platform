@@ -188,6 +188,7 @@ class D03BackedTIAResearchDeskInputsProvider:
                 or project_page.items[0].project_id != link.project_id
                 or project_page.items[0].project_version != link.project_version
                 or project_page.items[0].scope != request.scope
+                or project_page.items[0].status != "active"
             ):
                 issues.append(self._issue(
                     "D03_PROJECT_NOT_EXACT_ACTIVE_VERSION",
@@ -232,10 +233,22 @@ class D03BackedTIAResearchDeskInputsProvider:
                     f"Project evidence read ended with {evidence.outcome.value}; available records are retained.",
                     project_id=link.project_id,
                 ))
-            evidence_by_id = {
-                item.evidence_id: item for item in evidence.items
-                if isinstance(item, ResearchEvidenceReference)
-            }
+            evidence_by_id = {}
+            duplicate_evidence_ids = set()
+            for item in evidence.items:
+                if not isinstance(item, ResearchEvidenceReference):
+                    continue
+                if item.evidence_id in evidence_by_id:
+                    duplicate_evidence_ids.add(item.evidence_id)
+                else:
+                    evidence_by_id[item.evidence_id] = item
+            for evidence_id in duplicate_evidence_ids:
+                evidence_by_id.pop(evidence_id, None)
+                issues.append(self._issue(
+                    "D03_EVIDENCE_ID_AMBIGUOUS",
+                    "The authorized D03 project read returned more than one version for an evidence ID.",
+                    project_id=link.project_id,
+                ))
             for finding in findings.items:
                 if not isinstance(finding, ResearchFindingReference):
                     issues.append(self._issue(
@@ -285,6 +298,8 @@ class D03BackedTIAResearchDeskInputsProvider:
                         or source_page.outcome is not ResearchReadOutcome.COMPLETE
                         or len(source_page.items) != 1
                         or not isinstance(source_page.items[0], ResearchSourceReference)
+                        or source_page.items[0].source_id != evidence_record.source_id
+                        or source_page.items[0].scope != request.scope
                     ):
                         source_cache[evidence_record.source_id] = None
                         issues.append(self._issue(

@@ -6557,3 +6557,11 @@
 - `8862e72f61f5` feat(tia): export country desk query planner
 
 <!-- activity-event:push:8862e72f61f56112d1754242ad8af087b189e9e5 -->
+
+## 2026-12-26T16:21:43.908Z — Push to refs/heads/feat/tia-country-desk-query-planner-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `1d6152d4bf3a` feat(tia): preserve localized country names in queries
+
+<!-- activity-event:push:1d6152d4bf3af14d7320c9068b72bb22ac9d68ea -->

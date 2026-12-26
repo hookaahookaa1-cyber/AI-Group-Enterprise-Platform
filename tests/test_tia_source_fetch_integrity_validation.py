@@ -60,6 +60,7 @@ class TiaSourceFetchValidationTests(unittest.TestCase):
             "https://registry.example/admin/123",
             "http://registry.example/companies/123",
             "https://registry.example/companies/../admin",
+            "https://registry.example/companies/999",
             "https://registry.example/companies/123?download=1",
         ):
             with self.subTest(target=target), self.assertRaisesRegex(

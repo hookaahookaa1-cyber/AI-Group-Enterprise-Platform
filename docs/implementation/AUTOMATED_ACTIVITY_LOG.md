@@ -12034,3 +12034,11 @@
 - `8b859f75f9ec` docs: clarify Research Desk evidence DTO boundary
 
 <!-- activity-event:push:8b859f75f9ec82a0b1bf0436d0740e5aea068ee4 -->
+
+## 2026-12-26T20:40:51.550Z — Push to refs/heads/tia-structured-country-market-claim-contract: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `dc5673d988d5` feat: export structured country-market claim parser
+
+<!-- activity-event:push:dc5673d988d5eca2b57073465d356d1d35833604 -->

@@ -147,7 +147,7 @@ class PostgreSQLIntakePayloadMappingRepository:
             classification_policy_id=row["classification_policy_id"],
             classification_policy_version=row["classification_policy_version"],
             source_policy_receipt_refs=tuple(sorted(
-                item["verification_ref"]
+                item.verification_ref
                 for item in PostgreSQLIntakePayloadMappingRepository._decode_receipts(
                     row["source_policy_receipts_json"]
                 )

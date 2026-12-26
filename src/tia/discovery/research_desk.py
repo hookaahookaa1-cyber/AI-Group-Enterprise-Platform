@@ -35,7 +35,7 @@ from tia.requests.models import TradeRequest, TradeRequestStatus
 
 @dataclass(frozen=True, slots=True)
 class CountryMarketEvidenceBundle:
-    """Exact canonical D03 records needed to project one reviewed country claim."""
+    """Exact authorized TIA D03 read DTOs needed to project one reviewed country claim."""
 
     claim: CountryMarketEvidenceClaim
     source: ResearchSourceReference

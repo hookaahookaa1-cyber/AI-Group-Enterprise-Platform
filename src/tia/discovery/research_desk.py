@@ -483,7 +483,7 @@ class TIAResearchDeskInputs:
 class TIAResearchDeskInputsProvider(Protocol):
     """Trusted composite port for country identity, D03 evidence, taxonomy, localization and catalogue reads."""
 
-    def load(self, request: TradeRequest, *, now: str) -> TIAResearchDeskInputs:
+    def load(self, request: TradeRequest, *, trusted_context, now: str, correlation_id: str) -> TIAResearchDeskInputs:
         """Return exact-scope canonical inputs; never retrieve target websites."""
         ...
 
@@ -496,10 +496,13 @@ class TIAResearchDeskService:
             raise TypeError("a trusted TIA Research Desk inputs provider is required")
         self._inputs_provider = inputs_provider
 
-    def plan(self, request: TradeRequest, *, now: str) -> TIAResearchDeskPlan:
+    def plan(self, request: TradeRequest, *, trusted_context, now: str, correlation_id: str) -> TIAResearchDeskPlan:
         if not isinstance(request, TradeRequest):
             raise TypeError("request must be a canonical TIA TradeRequest")
-        inputs = self._inputs_provider.load(request, now=now)
+        inputs = self._inputs_provider.load(
+            request, trusted_context=trusted_context, now=now,
+            correlation_id=correlation_id,
+        )
         if not isinstance(inputs, TIAResearchDeskInputs):
             raise TypeError("trusted inputs provider must return TIAResearchDeskInputs")
         return build_tia_research_desk_plan(

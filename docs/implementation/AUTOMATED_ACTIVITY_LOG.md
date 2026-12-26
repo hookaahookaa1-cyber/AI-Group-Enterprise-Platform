@@ -13157,3 +13157,11 @@
 - `0960276bf000` fix: refuse ambiguous common country aliases
 
 <!-- activity-event:push:0960276bf000d3f0f6b99642f02ffa52ba0126b6 -->
+
+## 2026-12-26T21:04:45.741Z — Push to refs/heads/tia/country-language-scoped-query-planning: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `36f27aeef79e` feat: scope catalogue coverage to each country's languages
+
+<!-- activity-event:push:36f27aeef79eecbaacea8d707cb2c19bcaabcec9 -->

@@ -7936,3 +7936,11 @@
 - `ed3e629b41bf` Align redirect and content-type bounds with D03 HTTP profile v1
 
 <!-- activity-event:push:ed3e629b41bf9804994b4db9a5d7deeccc07cb21 -->
+
+## 2026-12-26T17:58:12.033Z — Push to refs/heads/feat/tia-source-fetch-integrity-validation-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a199815e2919` Restrict fetch MIME types to D03 HTTP profile v1
+
+<!-- activity-event:push:a199815e291955c9c8828e102e6efca727c9dad7 -->

@@ -14591,3 +14591,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:group/exploratory-search-contract-20261227:174b68970249147beca2d1650a51957c242038eb -->
+
+## 2026-12-26T22:30:41.138Z — Push to refs/heads/group/exploratory-search-contract-20261227: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `d0eb7f15747b` feat(group): support provenance-aware exploratory search queries
+
+<!-- activity-event:push:d0eb7f15747be4dc851c603d6cce72aaf3b81df4 -->

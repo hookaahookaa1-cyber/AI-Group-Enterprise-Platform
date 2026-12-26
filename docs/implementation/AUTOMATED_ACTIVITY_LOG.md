@@ -9029,3 +9029,11 @@
 - Merge commit: de2464d76bbb73515b7f93f0b04d3d8852115e5b
 
 <!-- activity-event:pull_request:synchronize:6067732057:555696fb3db749ad82fadefdfbfc803c3bd0e66c -->
+
+## 2026-12-26T18:28:25.674Z — Push to refs/heads/feat/tia-d03-evidence-backed-claim-adapter-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `db9c162a0d6b` ci(tia): run trade claim adapter integration on stacked PRs
+
+<!-- activity-event:push:db9c162a0d6bd5665208d7b5fa68743e86ffdcce -->

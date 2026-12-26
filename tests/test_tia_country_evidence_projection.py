@@ -8,6 +8,10 @@ from group_operating_systems.research.models import (
     ResearchFindingStatus, ResearchSource, ResearchSourceType,
     ResearchStatus, ResearchTrustTier,
 )
+from tia.research_integration.contracts import (
+    D03EvidenceStatus, ResearchEvidenceReference, ResearchFindingReference,
+    ResearchSourceMetadata,
+)
 from tia.discovery.country_evidence import (
     CountryMarketEvidenceClaim, project_country_market_claim,
 )
@@ -70,7 +74,57 @@ def records(*, source_type=ResearchSourceType.OFFICIAL_REGISTRY,
         expires_at="2027-01-12T00:00:00Z",
         rationale="Reviewed official production evidence",
     )
-    return source, evidence, finding, claim
+    source_ref = ResearchSourceMetadata(
+        source_id=source.source_id,
+        source_version=source.version,
+        status=source.status.value,
+        scope=source.scope,
+        trust_tier=source.trust_tier.value,
+        permitted_use=source.permitted_use,
+        coverage={},
+        metadata_version=f"research-source-v{source.version}",
+        source_type=source.source_type.value,
+        source_locator=source.source_locator,
+        reviewed_by=source.reviewed_by,
+        reviewed_at=source.reviewed_at,
+        owner_approval_ref=source.owner_approval_ref,
+    )
+    evidence_ref = ResearchEvidenceReference(
+        evidence_id=evidence.evidence_id,
+        project_id=evidence.project_id,
+        source_id=evidence.source_id,
+        version=evidence.version,
+        status=D03EvidenceStatus(evidence.status.value),
+        scope=evidence.scope,
+        source_url=evidence.source_url,
+        document_ref=evidence.document_ref,
+        content_hash=evidence.content_hash,
+        source_version=evidence.source_version,
+        publisher=evidence.publisher,
+        title=evidence.title,
+        published_at=evidence.published_at,
+        retrieved_at=evidence.retrieved_at,
+        verified_by=evidence.verified_by,
+        verified_at=evidence.verified_at,
+    )
+    finding_ref = ResearchFindingReference(
+        finding_id=finding.finding_id,
+        project_id=finding.project_id,
+        scope=finding.scope,
+        claim=finding.claim,
+        claim_type=finding.claim_type,
+        evidence_refs=finding.evidence_refs,
+        confidence=finding.confidence,
+        confidence_rationale=finding.confidence_rationale,
+        limitations=finding.limitations,
+        prepared_by=finding.prepared_by,
+        created_at=finding.created_at,
+        status=finding.status.value,
+        reviewed_by=finding.reviewed_by or "EMP-REVIEWER",
+        reviewed_at=finding.reviewed_at or "2026-12-11T11:00:00Z",
+        version=finding.version,
+    )
+    return source_ref, evidence_ref, finding_ref, claim
 
 
 class CountryEvidenceProjectionTests(unittest.TestCase):

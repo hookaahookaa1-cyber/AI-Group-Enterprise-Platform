@@ -12375,3 +12375,11 @@
 - `f3c9e509c040` feat: expose strict country claim evidence selector
 
 <!-- activity-event:push:f3c9e509c040f5b97cf8f9f6a917b35abe58c063 -->
+
+## 2026-12-26T20:46:59.936Z — Push to refs/heads/tia-d03-backed-research-desk-inputs: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `d86d8e4d90cb` feat: export strict country claim evidence selector
+
+<!-- activity-event:push:d86d8e4d90cbfc8ea18b35f80972f23ccbecc169 -->

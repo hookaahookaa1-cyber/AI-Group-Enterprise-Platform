@@ -10671,3 +10671,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:52001916891:1:cancelled -->
+
+## 2026-12-26T20:09:50.894Z — Push to refs/heads/group/research-search-governed-invocation-runtime: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `0f1a33011354` test: run async search runtime without pytest plugin
+
+<!-- activity-event:push:0f1a33011354ac07ab095d82a441cbd5f6adfcf7 -->

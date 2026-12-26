@@ -1,5 +1,6 @@
 """Tests for the TIA adapter over D03's authorized Application Service."""
 import unittest
+from decimal import Decimal
 from types import SimpleNamespace
 
 from group_foundation.models import Scope
@@ -8,7 +9,7 @@ from group_operating_systems.research.retrieval_policy import (
 )
 from group_operating_systems.research.models import (
     ResearchReadOutcome as D03ReadOutcome, ResearchReadPage as D03ReadPage,
-    ResearchStatus, ResearchTrustTier, ResearchEvidenceStatus,
+    ResearchStatus, ResearchTrustTier, ResearchEvidenceStatus, ResearchFindingStatus,
     ResearchCoverageDimension, ResearchCoverageDisposition, ResearchCoverageFreshness,
 )
 from tia.research_integration.d03_adapter import (
@@ -17,6 +18,7 @@ from tia.research_integration.d03_adapter import (
 from tia.research_integration.contracts import (
     ResearchReadOutcome, D03EvidenceStatus, ResearchSourceMetadata,
     ResearchProjectReference, ResearchEvidenceReference, ResearchCoverageAssertionReference,
+    ResearchFindingReference,
 )
 from tia.research_integration.source_retrieval_contracts import ApprovedSourceRetrievalMetadata
 
@@ -110,6 +112,21 @@ owner_approval_ref="approval-1",
         )
         return self._page((project,))
 
+    def list_project_findings(self, context, **kwargs):
+        self.calls.append(("findings", context, kwargs))
+        finding = SimpleNamespace(
+            finding_id="FND-1", project_id=kwargs["project_id"],
+            scope=self.scope, claim='{"schema":"tia.country-market-role.v1"}',
+            claim_type="country_market_role", evidence_refs=("EVD-1",),
+            confidence=Decimal("0.95"),
+            confidence_rationale="Reviewed country role evidence.",
+            limitations="Does not establish current availability.",
+            prepared_by="analyst-1", created_at="2026-12-10T10:00:00Z",
+            reviewed_by="reviewer-1", reviewed_at="2026-12-11T10:00:00Z",
+            version=2, status=ResearchFindingStatus.REVIEWED,
+        )
+        return self._page((finding,))
+
     def list_project_evidence(self, context, **kwargs):
         self.calls.append(("evidence", context, kwargs))
         evidence = SimpleNamespace(
@@ -129,6 +146,37 @@ class D03ResearchAdapterTests(unittest.TestCase):
         self.service = FakeD03ApplicationService(self.scope)
         self.adapter = D03ResearchApplicationServiceAdapter(self.service)
         self.context = object()
+
+    def test_reviewed_project_findings_are_mapped_to_immutable_tia_reference(self):
+        page = self.adapter.list_project_findings(
+            self.context, scope=self.scope, project_id="PROJ-1",
+            purpose="TIA country-role planning", correlation_id="corr-finding-1",
+            page_size=25,
+        )
+        self.assertEqual(page.outcome, ResearchReadOutcome.COMPLETE)
+        finding = page.items[0]
+        self.assertIsInstance(finding, ResearchFindingReference)
+        self.assertEqual(finding.finding_id, "FND-1")
+        self.assertEqual(finding.project_id, "PROJ-1")
+        self.assertEqual(finding.claim_type, "country_market_role")
+        self.assertEqual(finding.evidence_refs, ("EVD-1",))
+        self.assertEqual(finding.status, "reviewed")
+        self.assertEqual(self.service.calls[-1][0], "findings")
+        self.assertEqual(self.service.calls[-1][2]["purpose"], "TIA country-role planning")
+
+    def test_reviewed_finding_adapter_rejects_draft_records(self):
+        class DraftFindingService(FakeD03ApplicationService):
+            def list_project_findings(inner, context, **kwargs):
+                page = super(DraftFindingService, inner).list_project_findings(context, **kwargs)
+                finding = SimpleNamespace(**vars(page.items[0]))
+                finding.status = ResearchFindingStatus.DRAFT
+                return inner._page((finding,))
+        adapter = D03ResearchApplicationServiceAdapter(DraftFindingService(self.scope))
+        with self.assertRaisesRegex(D03ResearchAdapterError, "Only independently REVIEWED"):
+            adapter.list_project_findings(
+                self.context, scope=self.scope, project_id="PROJ-1",
+                purpose="draft must remain hidden", correlation_id="corr-finding-2",
+            )
 
     def test_approved_sources_are_mapped_without_inventing_coverage(self):
         page = self.adapter.list_approved_sources(

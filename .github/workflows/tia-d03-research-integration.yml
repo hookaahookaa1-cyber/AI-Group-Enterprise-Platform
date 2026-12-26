@@ -25,6 +25,7 @@ on:
       - "tests/test_tia_d03_backed_research_desk_inputs.py"
       - "tests/test_tia_governed_reference_data.py"
       - "tests/test_tia_application_research_desk.py"
+      - "tests/test_tia_postgres_research_desk_composition.py"
       - "tests/test_tia_country_evidence_projection.py"
       - "tests/test_research_authorized_reads.py"
       - "tests/test_research_experimentation_domain.py"
@@ -94,6 +95,10 @@ jobs:
         env:
           PYTHONPATH: src:tests
         run: python -m unittest -v tests.test_tia_application_research_desk
+      - name: Run PostgreSQL Research Desk composition tests
+        env:
+          PYTHONPATH: src:tests
+        run: python -m unittest -v tests.test_tia_postgres_research_desk_composition
       - name: Run evidence-led TIA Research Desk planning tests
         env:
           PYTHONPATH: src:tests

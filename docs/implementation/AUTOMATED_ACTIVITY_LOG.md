@@ -13125,3 +13125,11 @@
 - `61be3e1b3621` ci: cover governed country and product reference data
 
 <!-- activity-event:push:61be3e1b3621e9b450ff9e385c15570e28886c56 -->
+
+## 2026-12-26T21:04:06.620Z — Push to refs/heads/tia-governed-country-product-reference-data: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `bf8375de111d` fix: include reference-data tests in D03 research batch
+
+<!-- activity-event:push:bf8375de111d2c9b095cf531b1c86f8a2d7f5cfd -->

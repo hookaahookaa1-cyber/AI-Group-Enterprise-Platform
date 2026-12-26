@@ -13780,3 +13780,11 @@
 - `b2fd5866ee86` feat(api): expose explicit governed Research Desk execution
 
 <!-- activity-event:push:b2fd5866ee86bed98c73805d5a972b1d150062ba -->
+
+## 2026-12-26T21:36:26.507Z — Push to refs/heads/tia/authenticated-research-desk-run-api: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `08406ba5fd3c` test(api): guard Research Desk run endpoint
+
+<!-- activity-event:push:08406ba5fd3c181cb7a3559b29fd3c59f863b6b2 -->

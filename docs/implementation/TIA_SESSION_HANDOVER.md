@@ -288,3 +288,22 @@ At the beginning of the next TIA session:
 2. Read docs/implementation/AI_GROUP_TIA_OPERATIVE_TRADE_LIFECYCLE_GAP_MATRIX_2026-12-25.md and the relevant DEC/issue records.
 3. Fetch live main, open PRs, issues #521/#1358/#455 and exact CI evidence; this handover is not a substitute for live state.
 4. Continue from the next execution sequence above. Do not restart the architecture discussion or rebuild already-implemented D03/TIA links.
+
+
+## 2026-12-26 — PR #2176 merged: Intake mapping D02/D01 audit-delivery decision packet
+
+- PR #2176 merged to `main` as `090d9f4043acee9501ac61e59e4409d0151cfd7c`.
+- Added `docs/implementation/TIA_INTAKE_MAPPING_D02_D01_AUDIT_DELIVERY_DECISION_PACKET_2026-12-26.md`.
+- The packet requests producer-specific D02 decisions for Intake event identity, immutable projection, typed Foundation append receipt, exact primary read-back, transaction ownership, retry/restart and producer isolation; it requests D01 decisions for UNKNOWN/quarantine/reconciliation, operational ownership and caller-visible PENDING/DELIVERED semantics.
+- It records the candidate source-owned mapping revision + immutable audit intent in one caller-owned TIA transaction, followed by a post-commit relay through the existing Foundation typed audit port. It does not claim cross-store atomicity or direct same-UoW Foundation append.
+- It explicitly does not reuse ToolBroker's fixed `tia.tool.invoke` adapter and does not create a parallel audit store.
+- Exact-head Final Enterprise Batch Acceptance passed (run `51868849212`); Project Activity Ledger passed (run `51868849220`); the additional append-event run `51868839416` passed. These are documentation/CI checks, not D02/D01/production acceptance.
+- No application code, schema, migration, outbox, relay, audit producer, permission registration/activation/grant, persistent write, provider call, external transfer, deployment or production activation was performed.
+- Issue #2170 remains OPEN/BLOCKED pending explicit D05/D02/D01/D04 and Foundation/Architecture-Security dispositions. PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`; D03 retrieval remains manual-only. W0 ACTIVE/NOT CLOSED; W1/#521 OPEN/BLOCKING W2; DB2-L/#1358 and TIA Production/#455 OPEN/GATED.
+
+### Next execution after PR #2176
+
+1. Capture exact D05 decisions for permission definition/lifecycle and the candidate EC-08 producer event/action/resource; do not treat the proposed permission as registered, active or granted.
+2. Obtain D02's exact Intake producer identity/projection/append/read-back/transaction decision and D01's operational/caller-visible pending/unknown/quarantine decision; obtain D04 and Foundation/Architecture-Security acceptance.
+3. Reconcile any formal decisions against the packet and #2170. If an authority is absent, keep the writer/outbox/relay unimplemented and raise the precise unresolved decision.
+4. Once all applicable authorities and Owner implementation scope are explicit, implement one integrated authenticated mapping-writer/outbox/relay/verified-read package and run the consolidated negative/positive acceptance matrix. Do not implement a permissive interim writer.

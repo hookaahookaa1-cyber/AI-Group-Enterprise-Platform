@@ -113,8 +113,9 @@ class D03BackedResearchDeskInputsTests(unittest.TestCase):
     def test_composes_only_exact_active_project_reviewed_claim_and_verified_evidence(self):
         provider, reference, links, d03, source, evidence, finding = self.build()
         context = object()
+        current_request = request()
         inputs = provider.load(
-            request(), now=NOW, trusted_context=context, correlation_id="corr-d03-desk-1",
+            current_request, now=NOW, trusted_context=context, correlation_id="corr-d03-desk-1",
         )
         self.assertEqual(inputs.product_key, "fresh-apples")
         self.assertEqual(len(inputs.country_market_evidence), 1)
@@ -123,7 +124,7 @@ class D03BackedResearchDeskInputsTests(unittest.TestCase):
         self.assertEqual(bundle.evidence.evidence_id, evidence.evidence_id)
         self.assertEqual(bundle.finding.finding_id, finding.finding_id)
         self.assertEqual(inputs.input_issues, ())
-        self.assertIs(reference.calls[0][0], request())
+        self.assertIs(reference.calls[0][0], current_request)
         self.assertEqual(links.calls[0][0], "REQ-RESEARCH-DESK")
         self.assertTrue(all(call[1] is context for call in d03.calls))
         self.assertEqual([call[0] for call in d03.calls], [
@@ -140,10 +141,7 @@ class D03BackedResearchDeskInputsTests(unittest.TestCase):
         self.assertEqual(d03.calls, [])
 
     def test_wrong_active_project_version_is_not_used(self):
-        provider, _, _, d03, source, evidence, finding = self.build(
-            reader=FakeD03Reader(source, evidence, finding) if False else None,
-        )
-        d03.project_outcome = ResearchReadOutcome.NOT_FOUND
+        provider, _, _, d03, *_ = self.build(links=(project_link(project_version=3),))
         inputs = provider.load(
             request(), now=NOW, trusted_context=object(), correlation_id="corr-d03-desk-3",
         )

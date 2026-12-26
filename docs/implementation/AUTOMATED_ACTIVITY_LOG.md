@@ -14858,3 +14858,14 @@
 - `bf165d887b8c` test(tia): distinguish empty country frontier from exploratory leads
 
 <!-- activity-event:push:bf165d887b8ce011b444e1a7dc5ae84e68a0eb56 -->
+
+## 2026-12-26T22:37:56.464Z — PR #2232 synchronize: feat(group): govern exploratory search requests with provenance
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: bf165d887b8ce011b444e1a7dc5ae84e68a0eb56
+- Base: main
+- Merged: false
+- Merge commit: a01ef010551b8d83109b5442528bcc6dfd26ae72
+
+<!-- activity-event:pull_request:synchronize:6070873689:bf165d887b8ce011b444e1a7dc5ae84e68a0eb56 -->

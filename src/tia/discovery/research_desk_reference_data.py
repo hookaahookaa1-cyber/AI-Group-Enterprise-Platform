@@ -357,7 +357,7 @@ class BabelTIAResearchDeskReferenceDataProvider(TIAResearchDeskReferenceDataProv
                     or not alias.language
                 ):
                     continue
-                aliases_by_language.setdefault(alias.language.lower(), []).append(alias.observed_text)
+                aliases_by_language.setdefault(alias.language.lower().split("-")[0], []).append(alias.observed_text)
 
         commodity_categories = ()
         if identity is not None:
@@ -449,8 +449,12 @@ class BabelTIAResearchDeskReferenceDataProvider(TIAResearchDeskReferenceDataProv
         english_terms = self._vocabulary.get("en")
         if english_terms is None:
             raise ValueError("the trusted trade vocabulary must include English")
+        canonical_product_name = (
+            identity.canonical_name if identity is not None else request.product.product_name
+        )
         english_product_terms = self._unique((
             request.product.product_name,
+            canonical_product_name,
             *(aliases_by_language.get("en", ())),
         ))
         localized_terms = [LocalizedQueryTerms(

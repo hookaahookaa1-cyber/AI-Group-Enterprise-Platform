@@ -12907,3 +12907,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:52007417714:1:cancelled -->
+
+## 2026-12-26T20:56:31.290Z — Push to refs/heads/tia-d03-backed-research-desk-inputs: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `9ee52af26599` fix: isolate malformed D03 read responses as partial input issues
+
+<!-- activity-event:push:9ee52af265991a680cb357a5529d63b16d744194 -->

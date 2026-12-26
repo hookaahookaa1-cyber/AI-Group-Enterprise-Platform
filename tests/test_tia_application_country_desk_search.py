@@ -1,6 +1,7 @@
 """Authorized TIA application composition for governed Country Desk search."""
 import asyncio
 import unittest
+from datetime import datetime
 from contextlib import contextmanager
 from types import SimpleNamespace
 
@@ -86,6 +87,7 @@ class TIAApplicationCountryDeskSearchTests(unittest.TestCase):
             country_desk_search_provider_id=provider_id,
             country_desk_search_provider_version=provider_version,
             research_desk_service=research_desk_service,
+            clock=lambda: datetime.fromisoformat("2026-12-26T12:00:00+00:00"),
         )
         app._authorize_business = lambda context, permission, business_id: "EMP-OWNER"
         audit_events = []
@@ -191,7 +193,7 @@ class TIAApplicationCountryDeskSearchTests(unittest.TestCase):
             catalogue_sources=(),
         )
         service = TIAResearchDeskService(
-            SimpleNamespace(load=lambda request, *, now: inputs)
+            SimpleNamespace(load=lambda request, *, now, trusted_context, correlation_id: inputs)
         )
         trade_request = research_request()
         adapter = AllQueryAdapter(TransactionProbeRepository())
@@ -206,7 +208,7 @@ class TIAApplicationCountryDeskSearchTests(unittest.TestCase):
         adapter.repository = repository
         outcome = asyncio.run(app.run_research_desk_as(
             SimpleNamespace(), request_id=trade_request.request_id,
-            business_id=trade_request.scope.business_id, now=NOW,
+            business_id=trade_request.scope.business_id,
             idempotency_key="research-desk-key-1", correlation_id="corr-1",
         ))
         self.assertEqual(outcome.plan.disposition, "READY")
@@ -237,7 +239,7 @@ class TIAApplicationCountryDeskSearchTests(unittest.TestCase):
             localized_country_names=(), catalogue_profiles=(), catalogue_sources=(),
         )
         service = TIAResearchDeskService(SimpleNamespace(
-            load=lambda request, *, now: inputs,
+            load=lambda request, *, now, trusted_context, correlation_id: inputs,
         ))
         runtime, adapter, _, guard = make_runtime()
         trade_request = research_request()
@@ -248,7 +250,7 @@ class TIAApplicationCountryDeskSearchTests(unittest.TestCase):
         )
         outcome = asyncio.run(app.run_research_desk_as(
             SimpleNamespace(), request_id=trade_request.request_id,
-            business_id=trade_request.scope.business_id, now=NOW,
+            business_id=trade_request.scope.business_id,
             idempotency_key="research-desk-key-2", correlation_id="corr-2",
         ))
         self.assertEqual(outcome.plan.disposition, "NO_SELECTED_COUNTRY_ROLES")

@@ -13,6 +13,7 @@ from datetime import datetime, timezone
 from dataclasses import dataclass, replace
 from decimal import Decimal
 from uuid import uuid4
+from typing import Callable
 
 from group_foundation.repository import AuditEvent
 from group_foundation.errors import RecordNotFoundError
@@ -241,6 +242,7 @@ class TIAApplication:
         country_desk_search_provider_id: str | None = None,
         country_desk_search_provider_version: str | None = None,
         research_desk_service: TIAResearchDeskService | None = None,
+        clock: Callable[[], datetime] | None = None,
     ) -> None:
         self.foundation = foundation
         self.trade_requests = trade_requests
@@ -286,6 +288,7 @@ class TIAApplication:
         ):
             raise TypeError("research_desk_service must be a TIAResearchDeskService")
         self.research_desk_service = research_desk_service
+        self.clock = clock or (lambda: datetime.now(timezone.utc))
 
     def _require_shared_uow(self, *repositories) -> None:
         """Reject split physical connections for a Foundation-audited TIA write."""
@@ -687,11 +690,17 @@ class TIAApplication:
 
     def plan_country_desk_search_as(
         self, context: TrustedRequestContext, *,
-        request_id: str, business_id: str, now: str,
+        request_id: str, business_id: str, correlation_id: str,
     ) -> TIAResearchDeskPlan:
         """Build an authenticated, exact-request Research Desk plan from trusted ports."""
         if self.research_desk_service is None:
             raise TIAResearchIntegrationError("TIA Research Desk inputs are not configured")
+        if (
+            not isinstance(correlation_id, str)
+            or not 1 <= len(correlation_id) <= 256
+            or any(not 0x21 <= ord(character) <= 0x7E for character in correlation_id)
+        ):
+            raise ValueError("correlation_id must contain 1–256 visible ASCII characters")
         actor = self._authorize_business(context, "tia.discovery.run", business_id)
         with self.foundation.repository.transaction():
             request = self.trade_requests.get_for_business(
@@ -699,7 +708,17 @@ class TIAApplication:
             )
         if request.status != TradeRequestStatus.IN_DISCOVERY:
             raise ValueError("Research Desk planning requires a request in IN_DISCOVERY status")
-        plan = self.research_desk_service.plan(request, now=now)
+        current_time = self.clock()
+        if (
+            not isinstance(current_time, datetime)
+            or current_time.tzinfo is None
+            or current_time.utcoffset() != timezone.utc.utcoffset(current_time)
+        ):
+            raise ValueError("TIA application clock must return a timezone-aware UTC datetime")
+        now = current_time.astimezone(timezone.utc).isoformat().replace("+00:00", "Z")
+        plan = self.research_desk_service.plan(
+            request, now=now, trusted_context=context, correlation_id=correlation_id,
+        )
         if plan.request_id != request.request_id or plan.request_version != request.version:
             raise ValueError("Research Desk plan does not bind the exact current TradeRequest version")
         with self.foundation.repository.transaction():
@@ -711,12 +730,13 @@ class TIAApplication:
 
     async def run_research_desk_as(
         self, context: TrustedRequestContext, *,
-        request_id: str, business_id: str, now: str,
+        request_id: str, business_id: str,
         idempotency_key: str, correlation_id: str,
     ) -> TIAResearchDeskRunOutcome:
         """Plan and, only when a selected frontier exists, run governed search."""
         plan = self.plan_country_desk_search_as(
-            context, request_id=request_id, business_id=business_id, now=now,
+            context, request_id=request_id, business_id=business_id,
+            correlation_id=correlation_id,
         )
         if plan.query_handoff is None:
             return TIAResearchDeskRunOutcome(plan=plan, execution=None)

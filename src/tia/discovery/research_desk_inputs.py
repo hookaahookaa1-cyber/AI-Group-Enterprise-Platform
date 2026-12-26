@@ -104,6 +104,64 @@ def _read_all_pages(reader, *, scope) -> _ReadCollection:
     return _ReadCollection(tuple(items), False, ResearchReadOutcome.INCOMPLETE)
 
 
+class ReferenceOnlyTIAResearchDeskInputsProvider:
+    """Builds explicit/reference-data discovery inputs when D03 reads are not composed."""
+
+    def __init__(self, reference_data: TIAResearchDeskReferenceDataProvider, *, missing_dependency: str) -> None:
+        if not callable(getattr(reference_data, "load", None)):
+            raise TypeError("trusted Research Desk reference-data provider is required")
+        self._reference_data = reference_data
+        self._missing_dependency = missing_dependency
+
+    def load(
+        self, request: TradeRequest, *, now: str,
+        trusted_context: object, correlation_id: str,
+    ) -> TIAResearchDeskInputs:
+        reference = self._reference_data.load(request, now=now)
+        if not isinstance(reference, TIAResearchDeskReferenceData):
+            raise TypeError("reference-data provider must return TIAResearchDeskReferenceData")
+        issues = reference.input_issues + (
+            TIAResearchDeskInputIssue(
+                code="D03_RESEARCH_READ_NOT_COMPOSED",
+                detail=self._missing_dependency,
+            ),
+        )
+        return TIAResearchDeskInputs(
+            product_key=reference.product_key,
+            explicit_constraints=reference.explicit_constraints,
+            country_market_evidence=(),
+            exploratory_signals=reference.exploratory_signals,
+            localized_terms=reference.localized_terms,
+            commodity_categories=reference.commodity_categories,
+            source_categories=reference.source_categories,
+            localized_country_names=reference.localized_country_names,
+            catalogue_profiles=(),
+            catalogue_sources=(),
+            input_issues=issues,
+        )
+
+
+def build_tia_research_desk_inputs_provider(
+    *,
+    reference_data: TIAResearchDeskReferenceDataProvider,
+    project_links: ResearchProjectLinkRepository | None = None,
+    d03_reader: D03ResearchReadPort | None = None,
+):
+    if project_links is not None and d03_reader is not None:
+        return D03BackedTIAResearchDeskInputsProvider(
+            reference_data=reference_data, project_links=project_links,
+            d03_reader=d03_reader,
+        )
+    missing = (
+        "TIA ResearchProjectLinkRepository is not configured."
+        if project_links is None
+        else "Authorized D03 Research read port is not configured."
+    )
+    return ReferenceOnlyTIAResearchDeskInputsProvider(
+        reference_data, missing_dependency=missing,
+    )
+
+
 class D03BackedTIAResearchDeskInputsProvider:
     """Compose country-market evidence from exact TIA project links and D03 reads.
 

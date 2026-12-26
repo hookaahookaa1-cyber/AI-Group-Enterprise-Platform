@@ -1987,6 +1987,97 @@ class TIARequestApiTests(unittest.TestCase):
         )
         self.assertEqual(denied_get.status_code, 401)
 
+    def test_authenticated_research_desk_plan_endpoint_returns_request_bound_plan(self):
+        created = self.client.post(
+            "/api/v1/tia/requests",
+            headers=self.headers,
+            json={
+                "scope": {
+                    "group_id": "GRP-TIA", "company_id": "CO-TIA",
+                    "business_id": "BUS-TIA",
+                },
+                "title": "Source fresh apples",
+                "buyer_mode": "buyer_first",
+                "product": {
+                    "product_name": "Fresh apples",
+                    "grade_or_intended_use": "Premium export grade",
+                },
+                "target_countries": ["Egypt"],
+                "origin_countries": ["Poland"],
+                "destination_country": "Egypt",
+            },
+        )
+        self.assertEqual(created.status_code, 201, created.text)
+        request_id = created.json()["request_id"]
+        ready = self.client.patch(
+            f"/api/v1/tia/requests/{request_id}",
+            params={"business_id": "BUS-TIA"}, headers=self.headers,
+            json={"expected_version": 1, "target_status": "ready_for_discovery"},
+        )
+        self.assertEqual(ready.status_code, 200, ready.text)
+        active = self.client.patch(
+            f"/api/v1/tia/requests/{request_id}",
+            params={"business_id": "BUS-TIA"}, headers=self.headers,
+            json={"expected_version": 2, "target_status": "in_discovery"},
+        )
+        self.assertEqual(active.status_code, 200, active.text)
+
+        def plan(supplied_request, *, now, trusted_context, correlation_id):
+            return SimpleNamespace(
+                request_id=supplied_request.request_id,
+                request_version=supplied_request.version,
+                product_key="fresh-apples",
+                reference_snapshot_id="TIA-REF-TEST",
+                reference_snapshot_version=3,
+                disposition="NO_SELECTED_COUNTRY_ROLES",
+                disposition_reason="No selected country role in this fixture.",
+                query_count=0,
+                source_target_count=0,
+                coverage_denominator=0,
+                uncovered_cells=0,
+                specification_terms=("grade or intended use: Premium export grade",),
+                input_issues=(),
+                adaptive_country_map=SimpleNamespace(
+                    map_version="tia-adaptive-country-map-v1",
+                    selected_count=0, exploratory_count=0, deferred_count=0,
+                    content_digest="map-digest", candidates=(),
+                ),
+                discovery_plan=None,
+                query_handoff=None,
+            )
+
+        self.tia.research_desk_service = SimpleNamespace(plan=plan)
+        response = self.client.post(
+            f"/api/v1/tia/requests/{request_id}/research-desk/plan",
+            params={"business_id": "BUS-TIA"},
+            headers=self.headers,
+        )
+        self.assertEqual(response.status_code, 200, response.text)
+        payload = response.json()
+        self.assertEqual(payload["request_id"], request_id)
+        self.assertEqual(payload["request_version"], 3)
+        self.assertEqual(payload["product_key"], "fresh-apples")
+        self.assertEqual(
+            payload["reference_snapshot"],
+            {"snapshot_id": "TIA-REF-TEST", "version": 3},
+        )
+        self.assertEqual(payload["adaptive_country_map"]["map_version"],
+                         "tia-adaptive-country-map-v1")
+        self.assertIsNone(payload["query_handoff"])
+        self.assertIn(
+            "tia.discovery.run",
+            {event.action for event in self.foundation.repository.audit_events},
+        )
+
+    def test_research_desk_plan_endpoint_fails_closed_when_reference_service_is_unconfigured(self):
+        response = self.client.post(
+            "/api/v1/tia/requests/REQ-NOT-IMPORTANT/research-desk/plan",
+            params={"business_id": "BUS-TIA"},
+            headers=self.headers,
+        )
+        self.assertEqual(response.status_code, 503)
+        self.assertEqual(response.json()["detail"], "tia_research_integration_unavailable")
+
     def test_wrong_business_scope_is_denied(self):
         response = self.client.post(
             "/api/v1/tia/requests",

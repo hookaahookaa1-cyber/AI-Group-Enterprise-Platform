@@ -5890,3 +5890,11 @@
 - Merge commit: 3689451ec5de163a822632445f745d7bb72dd7f4
 
 <!-- activity-event:pull_request:synchronize:6056549316:cd7c3aacba17ced414d46aff11e28a091da50626 -->
+
+## 2026-12-26T01:41:11.694Z — Push to refs/heads/feat/tia-intake-mapping-immutable-authorized-writer-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `09091dbe7f04` fix(tia): validate policy evidence-reference arrays before receipt decoding
+
+<!-- activity-event:push:09091dbe7f0484aadb6b3a5a0b0584f05ff484df -->

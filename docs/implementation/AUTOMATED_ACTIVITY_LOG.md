@@ -13510,3 +13510,11 @@
 - `6c501c0efbbc` feat(tia): export versioned reference data provider
 
 <!-- activity-event:push:6c501c0efbbcf73593f94de4270f9b71398f4d78 -->
+
+## 2026-12-26T21:28:56.214Z — Push to refs/heads/tia/versioned-reference-data-provider: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `5308aafd20e0` test(tia): cover versioned reference data provider
+
+<!-- activity-event:push:5308aafd20e06eb738198a06cb01860f064ffb31 -->

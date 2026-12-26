@@ -48,6 +48,10 @@ from .search_provider import (
     SearchQuery, SearchRequest, SearchLead, SearchProviderFailure, SearchResponse,
     SearchProviderAdapter, validate_search_response,
 )
+from .search_provider_registry import (
+    SearchProviderRegistryError, SearchProviderRegistration,
+    ResearchSearchProviderRegistry,
+)
 
 __all__=[
     "ResearchStatus","ResearchSourceType","ResearchTrustTier","ResearchEvidenceStatus",
@@ -66,6 +70,8 @@ __all__=[
     "ResearchSourceCatalogueProfile",
     "SearchQuery", "SearchRequest", "SearchLead", "SearchProviderFailure",
     "SearchResponse", "SearchProviderAdapter", "validate_search_response",
+    "SearchProviderRegistryError", "SearchProviderRegistration",
+    "ResearchSearchProviderRegistry",
     "ModelProcessingTransferAttestation", "ModelProcessingTransferAttestationVerifier",
     "TransferAttestationStatus",
     "ExperimentDesignStatus","ExperimentEnvironment","ExperimentOutcome",

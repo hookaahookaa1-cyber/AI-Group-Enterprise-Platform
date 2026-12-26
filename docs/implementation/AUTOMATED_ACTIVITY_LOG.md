@@ -8166,3 +8166,11 @@
 - `9835f4fa55ad` Constrain redirects to exact requested resource subtree
 
 <!-- activity-event:push:9835f4fa55ad43d307167a13d4546723f89f22e3 -->
+
+## 2026-12-26T17:59:32.799Z — Push to refs/heads/feat/tia-d03-evidence-capture-record-adapter-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `5ec56ca22921` Constrain redirects to exact requested resource subtree
+
+<!-- activity-event:push:5ec56ca229219e6fb3dbeb0e0f2b1ca406659839 -->

@@ -10855,3 +10855,11 @@
 - `895204cbe033` feat: export governed Country Desk search entrypoint
 
 <!-- activity-event:push:895204cbe033375f0d01eb9ef894b93dcf78c55c -->
+
+## 2026-12-26T20:14:08.374Z — Push to refs/heads/tia/country-desk-governed-search-integration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `7539768d1ee9` ci: cover Country Desk governed search composition
+
+<!-- activity-event:push:7539768d1ee96747ac0dc116e91db667affa4eb5 -->

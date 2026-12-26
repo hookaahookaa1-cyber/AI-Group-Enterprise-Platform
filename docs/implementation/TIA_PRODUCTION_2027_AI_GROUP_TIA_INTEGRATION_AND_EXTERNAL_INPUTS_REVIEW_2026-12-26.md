@@ -323,3 +323,40 @@ No RFQ is sent, no supplier is contacted, and no price/freight/tax/customs/stock
 **Recommended immediate priority:** build the D03-governed public research path and provider adapters, not a new TIA-local search engine. In parallel, close the small #2181 conformance fixture defects and continue W1/DB2-L work. The first meaningful milestone is one real public product/company research journey persisted through D03 and TIA and visible in the actual dashboard, tested by a live Playwright profile.
 
 This is the current integration baseline for TIA Production 2027. Revisit it only when new source/CI/runtime evidence changes a recorded status.
+
+
+## 8B. D03 source catalogue and policy-verification implementation status (2026-12-26)
+
+A repository inspection confirms that D03 already owns the canonical source catalogue record and grant lifecycle. Do not create a second TIA-local source master or duplicate D03 source identity.
+
+### Existing implemented structures
+
+- `ResearchSource` is the D03 source record: source ID, Foundation scope, name, source type, trust tier, canonical locator, permitted-use basis, terms/license/access/robots policy references, retrieval mode, rate limit, creator, lifecycle status, independent review, Owner approval reference and version.
+- Source records are stored through the D03 research repository and are immutable in their identity/policy fields across ordinary version updates.
+- `SourceRetrievalAuthorizationGrant` binds one exact source ID/version, Foundation scope, HTTPS origin, normalized path prefix, purpose, permitted-use basis, policy references, approval identity/reference, effective/expiry times, revocation and policy-verification reference.
+- D03 application service enforces explicit create/read/revoke permissions, authenticated approver identity, qualified reviewer, verified Owner approval, exact approved source version/scope/policy references, automated retrieval mode, origin/path containment, typed policy receipt and audit.
+- The point-of-use evaluator rejects mismatched source/version/scope/purpose, revoked/expired/not-yet-effective grants, unverified policy outcomes, missing policy-verification reference, unsafe URL/path forms and out-of-scope origins.
+- The policy receipt contract binds all four policy dimensions (terms, license, access and robots) to the exact source/version/scope/locator/permitted-use/retrieval-mode/purpose, with separate evidence references and verification expiry.
+
+### Actual gap — do not mistake the contract for operational authority
+
+The production `SourcePolicyVerifier` implementation is still absent. Current test doubles synthesize receipts; they prove service enforcement, not the truth or currency of any real policy evidence. Consequently:
+- No real source is established as authorized for automated retrieval merely because a `ResearchSource` is approved.
+- The current source catalogue is a governed identity/metadata register, not yet a populated and verified country/commodity source directory.
+- Country, language, commodity/source-category coverage and canonical domain metadata still need a governed extension or linked catalogue projection; do not weaken or repurpose the D03 source identity fields to carry these concepts.
+- Retrieval authorization and model-processing transfer authorization remain separate. A retrieval grant never implies consent to send page content to a model.
+- Unknown, stale, inaccessible, contradictory or unresolvable policy evidence remains deny/unknown; no permissive fallback.
+
+### Next implementation sequence
+
+1. Define a non-duplicative source-catalogue projection keyed by exact D03 `source_id + source_version + scope`, adding jurisdiction, country, language, commodity/source category, canonical domain, source owner, coverage and freshness metadata without creating a parallel source identity.
+2. Define the policy-evidence reader/verifier composition boundary for the four exact policy references. It must resolve evidence, verify publisher/authority, content hash/version, observed time, purpose compatibility and expiry; no synthetic `VERIFIED` results in runtime composition.
+3. Add adversarial tests for changed policy documents, stale evidence, source-version drift, scope mismatch, contradictory terms, robots denial, redirects/origin escape and missing evidence. Default is fail closed.
+4. Only after the verifier has an independently trusted evidence authority and the applicable Owner/D03 approvals, compose it into the D03 application service. No source activation is implied by schema or test completion.
+5. Populate the Poland/Egypt country-desk catalogue only from identified public sources with documented policy evidence. Search snippets remain leads; page retrieval requires a separate exact D03 grant.
+
+### Related implementation increments
+
+- PR #2184: TIA-owned deterministic country-desk query planner (Polish/English and source-category-aware plan); CI passed on the recorded head.
+- PR #2185: Group Research provider-neutral bounded search contract; CI census/ledger checks passed on the recorded head. It does not implement or activate a search provider.
+- These increments define the planning/execution seam only. They do not close the D03 policy-verifier gap or authorize external retrieval/model transfer.

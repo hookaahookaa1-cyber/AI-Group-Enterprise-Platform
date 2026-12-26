@@ -140,5 +140,37 @@ class TIAClaimD03IntegrationTests(unittest.TestCase):
         )
 
 
+    def test_real_d03_service_rejects_preparer_identity_mismatch(self):
+        fixture = self.fixture
+        fixture.prepare_report()
+        draft = TradeClaimDraft(
+            claim="The registry lists the legal entity as active at capture time.",
+            claim_type="registry_fact",
+            evidence_refs=("EVD-001",),
+            confidence=Decimal("0.72"),
+            confidence_rationale="The official registry record directly supports this narrow claim.",
+            limitations="This does not establish current trading activity or available stock.",
+            prepared_by="EMP-RESEARCHER",
+            created_at="2026-11-28T13:10:00Z",
+        )
+        with self.assertRaises(ResearchServiceError):
+            create_d03_trade_claim_finding(
+                fixture.service,
+                _actor("EMP-OTHER", "p-other"),
+                draft,
+                finding_id="FND-TIA-WRONG-ACTOR",
+                project_id="PROJ-001",
+                scope=fixture.scope,
+                correlation_id="tia-d03-claim-wrong-actor-001",
+            )
+        self.assertNotIn(
+            "FND-TIA-WRONG-ACTOR",
+            {
+                item.finding_id
+                for item in fixture.repo.list_for_scope("finding", fixture.scope)
+            },
+        )
+
+
 if __name__ == "__main__":
     unittest.main()

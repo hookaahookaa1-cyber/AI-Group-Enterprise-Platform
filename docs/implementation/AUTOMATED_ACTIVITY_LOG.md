@@ -2896,3 +2896,11 @@
 - `28ef0d7c2539` refactor(tia): compose typed model-usage audit relay
 
 <!-- activity-event:push:28ef0d7c2539a4ed562bbca61ce7699139884eaa -->
+
+## 2026-12-26T00:33:49.769Z — Push to refs/heads/feat/tia-model-usage-typed-foundation-audit-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `50bd84172584` refactor(tia): export typed model-usage relay and legacy adapter separately
+
+<!-- activity-event:push:50bd841725849b975214d91b714845bb7a9d023a -->

@@ -88,6 +88,25 @@ class TIAApplicationResearchDeskTests(unittest.TestCase):
         self.assertEqual(repository.transactions, 2)
         self.assertEqual(audit[0][2], "country_desk_research_plan")
 
+    def test_application_returns_exploratory_plan_when_product_reference_is_unresolved(self):
+        fixed = datetime(2026, 12, 26, 20, 45, tzinfo=timezone.utc)
+        app, current_request, provider, repository, audit = self.build_app(clock=lambda: fixed)
+
+        class UnresolvedReferenceProvider:
+            def load(self, supplied_request, *, now, trusted_context, correlation_id):
+                raise TIAResearchReferenceResolutionError("product alias not found")
+
+        app.research_desk_service = TIAResearchDeskService(UnresolvedReferenceProvider())
+        plan = app.plan_country_desk_search_as(
+            object(), request_id=current_request.request_id,
+            business_id=current_request.scope.business_id, correlation_id="corr-app-exploratory",
+        )
+        self.assertEqual(plan.disposition, "EXPLORATORY_ONLY")
+        self.assertIsNone(plan.query_handoff)
+        self.assertIsNotNone(plan.exploratory_plan)
+        self.assertGreater(len(plan.exploratory_plan.queries), 0)
+        self.assertEqual(audit[0][2], "country_desk_research_plan")
+
     def test_application_rejects_non_utc_clock_values(self):
         app, current_request, provider, repository, audit = self.build_app(
             clock=lambda: datetime(2026, 12, 26, 20, 45),

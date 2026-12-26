@@ -9539,3 +9539,14 @@
 - `573633606300` test(d03): add functional source catalogue projection workflow
 
 <!-- activity-event:push:5736336063008b941188428536d2a5e0449a5a45 -->
+
+## 2026-12-26T18:47:18.053Z — PR #2186 synchronize: D03: add source catalogue metadata projection
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 5736336063008b941188428536d2a5e0449a5a45
+- Base: feat/group-research-search-provider-contract-2026-12-26
+- Merged: false
+- Merge commit: 2427a011434de1895654708df9a10b85b8e8946f
+
+<!-- activity-event:pull_request:synchronize:6067103149:5736336063008b941188428536d2a5e0449a5a45 -->

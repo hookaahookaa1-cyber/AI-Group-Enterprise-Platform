@@ -14318,3 +14318,14 @@
 - `75433208eba6` docs(tia): record raw TradeRequest bridge merge
 
 <!-- activity-event:push:75433208eba6b9398bdbd747d3edf4b2321c28b2 -->
+
+## 2026-12-26T21:55:39.966Z — PR #2229 opened: docs(tia): record raw TradeRequest exploratory bridge merge
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 75433208eba6b9398bdbd747d3edf4b2321c28b2
+- Base: main
+- Merged: false
+- Merge commit: 8ce4013837069cd33d8a8d07ebc1cc8014d1de19
+
+<!-- activity-event:pull_request:opened:6070414771:75433208eba6b9398bdbd747d3edf4b2321c28b2 -->

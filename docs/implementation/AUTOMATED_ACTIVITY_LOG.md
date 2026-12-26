@@ -8673,3 +8673,14 @@
 - `66747e4e26ea` Supply exact retrieval purpose in capture candidate fixture
 
 <!-- activity-event:push:66747e4e26ea631bb458dc189cc2417fe05ffae1 -->
+
+## 2026-12-26T18:05:24.121Z — PR #2196 synchronize: TIA: map validated source fetches into canonical D03 evidence records
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 66747e4e26ea631bb458dc189cc2417fe05ffae1
+- Base: feat/tia-source-fetch-integrity-validation-2026-12-26
+- Merged: false
+- Merge commit: a7f22bac267719ed22764d51357ee7cf5658ba46
+
+<!-- activity-event:pull_request:synchronize:6067610324:66747e4e26ea631bb458dc189cc2417fe05ffae1 -->

@@ -9885,3 +9885,14 @@
 - `489dc6e5ead7` test(d03): include policy decision record tests in integration batch
 
 <!-- activity-event:push:489dc6e5ead752dcadcb2641ad7bd58c39d6122b -->
+
+## 2026-12-26T18:58:25.007Z — PR #2201 synchronize: feat(d03): add immutable source policy decision record contract
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 489dc6e5ead752dcadcb2641ad7bd58c39d6122b
+- Base: main
+- Merged: false
+- Merge commit: 966fda5953fdaf33c415770425928f479f883a65
+
+<!-- activity-event:pull_request:synchronize:6068313871:489dc6e5ead752dcadcb2641ad7bd58c39d6122b -->

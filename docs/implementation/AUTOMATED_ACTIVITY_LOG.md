@@ -12710,3 +12710,11 @@
 - `580431f94b2e` test: expose missing D03 project link as non-blocking status
 
 <!-- activity-event:push:580431f94b2eec0082e524935ff131e1477d23b9 -->
+
+## 2026-12-26T20:53:21.272Z — Push to refs/heads/tia/authenticated-country-desk-search: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `18ce26566286` test(tia): align Country Desk fixtures with request creation lifecycle
+
+<!-- activity-event:push:18ce2656628619928dc4221105604a504a83b928 -->

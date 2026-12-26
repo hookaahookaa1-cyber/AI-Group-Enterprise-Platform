@@ -574,6 +574,19 @@ class PostgreSQLTaskPayloadProvenancePlanStoreTests(unittest.TestCase):
         )
         self.connection.commit()
         foundation_port = _FakeFoundationAuditPort()
+        blocked_relay = PostgreSQLIntakePayloadMappingAuditRelay(
+            self.connection, foundation_port,
+        )
+        with self.assertRaisesRegex(Exception, "authoritative D05 event-class reader"):
+            blocked_relay.relay_one(mapping_outcome.mapping_set_id)
+        with self.connection.cursor() as cur:
+            cur.execute(
+                "SELECT delivery_state FROM tia_intake_payload_mapping_audit_outbox WHERE outbox_id=%s",
+                (mapping_outcome.mapping_set_id,),
+            )
+            self.assertEqual(cur.fetchone()[0], "PENDING")
+        self.connection.commit()
+
         class TestD05DispositionReader:
             def resolve_producer_event_disposition(self, producer_event_name, resource_type):
                 return IntakeMappingD05EventDisposition(

@@ -84,3 +84,8 @@ Before implementing this source-specific hold:
 This decision does not accept global D02 R1/R2/R3/R5, close D05 producer coverage, establish witness durability, authorize a production database/provider, enable paid usage, dispatch or external outreach, deploy, or accept W1.
 
 W0 remains ACTIVE / NOT CLOSED; W1/#521 remains OPEN / BLOCKING W2; W2–W7 remain NOT ACCEPTED.
+
+
+## 9. D02 implementation prerequisite satisfied for bounded non-production work — 2026-12-26
+
+The source-specific D02/D04 typed append decision is recorded in docs/implementation/D02_D04_W1_EC09_FND079_TYPED_APPEND_DECISION_2026-12-26.md. This satisfies the D02 decision prerequisite in Section 7 for the bounded non-production FND-079 typed-relay implementation, subject to exact-head tests and the existing internal Architecture/Security challenge conditions. The D01 hold/quarantine behavior in this document remains unchanged: UNKNOWN, incomplete read-back and deterministic rejection remain held; conflicts remain quarantined; held records are excluded from ordinary scheduling; no automatic release, blind retry, invocation replay, incident claim or production durability claim is authorized.

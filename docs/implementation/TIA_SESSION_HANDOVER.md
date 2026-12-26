@@ -1,3 +1,14 @@
+## 2026-12-26 — PR #2175 merged: typed Foundation audit and Intake outbox crosswalk
+
+- PR #2175 merged to `main` as `2fdb3e5f0dd7d5b2edd41b85623af3ccbac03260`; exact validated head `85ffbf56878684ec45a9ab6111aef8c45f67c91a`.
+- Updated the canonical Intake mapping-writer crosswalk and write-authority contract with current typed-audit/source-outbox findings.
+- Current code includes `FoundationAuditAppendPort` and `PostgreSQLFoundationAuditStore` on the existing authoritative `audit_events` table. Do not create a parallel Foundation audit store.
+- TIA ToolBroker has a source-owned outbox + post-commit typed Foundation relay + exact read-back pattern, but its code is fixed to `tia.tool.invoke` and is not a drop-in Intake adapter.
+- Direct staged append through generic `PostgresRepositoryUnitOfWorkFactory` is not established: its `postgres-uow:<uuid>` reference differs from Foundation's connection/XID-bound `pg-uow:<connection-id>:<xid>`.
+- Candidate Intake path for D02/W1 review: atomically persist mapping revision + immutable source audit intent in one TIA transaction, then relay via exact Foundation typed append/read-back; preserve PENDING/DELIVERED/QUARANTINED and UNKNOWN. This is a candidate only; no cross-store atomicity or W1 acceptance is claimed.
+- Exact-head Project Activity Ledger run `51868444123` succeeded. No code tests or Enterprise Batch Acceptance are claimed; documentation-only.
+- Issue #2170 remains OPEN/BLOCKED; proposed permission and producer action remain unregistered/unapproved. W0/W1, DB2-L, D03 and TIA Production gates unchanged; runtime remains `NON_ACTIVATABLE`.
+
 ## 2026-12-26 — PR #2174 merged: separate mapping permission and producer event
 
 - PR #2174 merged to `main` as `cb7e574af33de7376261734a19cbd41636384349`; documentation-only amendment to `docs/implementation/TIA_INTAKE_PAYLOAD_MAPPING_PERMISSION_D05_DECISION_REQUEST_2026-12-26.md`.

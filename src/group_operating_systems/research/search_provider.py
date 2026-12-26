@@ -1,0 +1,172 @@
+"""Provider-neutral, bounded search contracts owned by Group Research.
+
+These contracts normalize discovery metadata only. Implementations must not
+fetch result pages, persist evidence, contact suppliers, or imply qualification.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+from datetime import datetime, timezone
+from decimal import Decimal
+from typing import Protocol
+from urllib.parse import urlsplit
+
+
+def _text(value: object, field: str, *, maximum: int = 512) -> str:
+    if not isinstance(value, str) or not value or value != value.strip():
+        raise ValueError(f"{field} must be non-empty trimmed text")
+    if len(value.encode("utf-8")) > maximum or any(ord(ch) < 32 or ord(ch) == 127 for ch in value):
+        raise ValueError(f"{field} exceeds its bound or contains control characters")
+    return value
+
+
+def _utc(value: str, field: str) -> datetime:
+    _text(value, field, maximum=64)
+    try:
+        parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except ValueError as exc:
+        raise ValueError(f"{field} must be an ISO-8601 UTC timestamp") from exc
+    if parsed.tzinfo is None or parsed.utcoffset() != timezone.utc.utcoffset(parsed):
+        raise ValueError(f"{field} must be an ISO-8601 UTC timestamp")
+    return parsed
+
+
+def _https_url(value: str, field: str = "url") -> str:
+    _text(value, field, maximum=2048)
+    parsed = urlsplit(value)
+    if (parsed.scheme != "https" or not parsed.hostname or parsed.username is not None
+            or parsed.password is not None or parsed.port not in (None, 443)
+            or any(ord(ch) < 32 or ord(ch) == 127 for ch in value)):
+        raise ValueError(f"{field} must be an absolute HTTPS URL without credentials or non-standard ports")
+    return value
+
+
+@dataclass(frozen=True, slots=True)
+class SearchQuery:
+    query_id: str
+    query_text: str
+    language: str
+    country_code: str
+    country_role: str
+    source_category: str
+    max_results: int = 10
+
+    def __post_init__(self) -> None:
+        for field in ("query_id", "query_text", "language", "country_role", "source_category"):
+            _text(getattr(self, field), field)
+        if len(self.query_text.encode("utf-8")) > 2048:
+            raise ValueError("query_text exceeds 2048 UTF-8 bytes")
+        if len(self.language) > 35 or not self.country_code.isalpha() or len(self.country_code) != 2 or not self.country_code.isupper():
+            raise ValueError("language or country_code is invalid")
+        if isinstance(self.max_results, bool) or not isinstance(self.max_results, int) or not 1 <= self.max_results <= 50:
+            raise ValueError("max_results must be between 1 and 50")
+
+
+@dataclass(frozen=True, slots=True)
+class SearchRequest:
+    request_id: str
+    request_version: int
+    plan_digest: str
+    queries: tuple[SearchQuery, ...]
+    total_result_limit: int = 100
+
+    def __post_init__(self) -> None:
+        _text(self.request_id, "request_id")
+        _text(self.plan_digest, "plan_digest", maximum=128)
+        if isinstance(self.request_version, bool) or not isinstance(self.request_version, int) or self.request_version < 1:
+            raise ValueError("request_version must be a positive integer")
+        if not isinstance(self.queries, tuple) or not self.queries or any(not isinstance(q, SearchQuery) for q in self.queries):
+            raise ValueError("queries must be a non-empty immutable tuple of SearchQuery")
+        ids = [q.query_id for q in self.queries]
+        if len(ids) != len(set(ids)):
+            raise ValueError("query IDs must be unique")
+        if isinstance(self.total_result_limit, bool) or not isinstance(self.total_result_limit, int) or not 1 <= self.total_result_limit <= 500:
+            raise ValueError("total_result_limit must be between 1 and 500")
+        if sum(q.max_results for q in self.queries) < 1:
+            raise ValueError("request must permit at least one result")
+
+
+@dataclass(frozen=True, slots=True)
+class SearchLead:
+    query_id: str
+    rank: int
+    url: str
+    title: str
+    snippet: str
+    observed_at: str
+    provider_result_ref: str | None = None
+
+    def __post_init__(self) -> None:
+        for field in ("query_id", "title", "snippet"):
+            _text(getattr(self, field), field, maximum=4096 if field == "snippet" else 1024)
+        _https_url(self.url)
+        _utc(self.observed_at, "observed_at")
+        if isinstance(self.rank, bool) or not isinstance(self.rank, int) or self.rank < 1:
+            raise ValueError("rank must be a positive integer")
+        if self.provider_result_ref is not None:
+            _text(self.provider_result_ref, "provider_result_ref", maximum=256)
+
+    @property
+    def evidence_status(self) -> str:
+        """Search output is always a lead; it is not verified evidence."""
+        return "lead_only"
+
+
+@dataclass(frozen=True, slots=True)
+class SearchProviderFailure:
+    query_id: str
+    category: str
+    retryable: bool
+
+    def __post_init__(self) -> None:
+        _text(self.query_id, "query_id")
+        _text(self.category, "category", maximum=128)
+        if not isinstance(self.retryable, bool):
+            raise ValueError("retryable must be boolean")
+
+
+@dataclass(frozen=True, slots=True)
+class SearchResponse:
+    provider_id: str
+    provider_version: str
+    request_id: str
+    request_version: int
+    plan_digest: str
+    completed_at: str
+    results: tuple[SearchLead, ...]
+    failures: tuple[SearchProviderFailure, ...] = ()
+    usage_units: int = 0
+    partial: bool = False
+
+    def __post_init__(self) -> None:
+        for field in ("provider_id", "provider_version", "request_id", "plan_digest"):
+            _text(getattr(self, field), field)
+        _utc(self.completed_at, "completed_at")
+        if isinstance(self.request_version, bool) or not isinstance(self.request_version, int) or self.request_version < 1:
+            raise ValueError("request_version must be a positive integer")
+        if not isinstance(self.results, tuple) or any(not isinstance(x, SearchLead) for x in self.results):
+            raise ValueError("results must be an immutable tuple of SearchLead")
+        if not isinstance(self.failures, tuple) or any(not isinstance(x, SearchProviderFailure) for x in self.failures):
+            raise ValueError("failures must be an immutable tuple of SearchProviderFailure")
+        if isinstance(self.usage_units, bool) or not isinstance(self.usage_units, int) or self.usage_units < 0:
+            raise ValueError("usage_units must be a non-negative integer")
+        if not isinstance(self.partial, bool):
+            raise ValueError("partial must be boolean")
+        if bool(self.failures) and not self.partial:
+            raise ValueError("responses with query failures must be marked partial")
+        if not self.results and not self.failures:
+            raise ValueError("empty response must explain query failures")
+
+
+class SearchProviderAdapter(Protocol):
+    """A Group-owned provider adapter; callers supply bounded, authorized queries."""
+
+    @property
+    def provider_id(self) -> str: ...
+
+    @property
+    def provider_version(self) -> str: ...
+
+    def search(self, request: SearchRequest) -> SearchResponse:
+        """Execute only the bounded provider search and return normalized leads."""
+        ...

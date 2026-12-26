@@ -6058,3 +6058,11 @@
 - `5336312e4888` feat(tia): enable RLS on immutable Intake mapping revision and audit tables
 
 <!-- activity-event:push:5336312e48886485f9692796f877d38dd0423018 -->
+
+## 2026-12-26T01:47:45.978Z — Push to refs/heads/feat/tia-intake-mapping-immutable-authorized-writer-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `45a61b8f18b8` test(tia): verify RLS migration v5 and mapping revision table coverage
+
+<!-- activity-event:push:45a61b8f18b834030b4ac16401da04d01f8c51f4 -->

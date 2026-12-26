@@ -60,6 +60,29 @@ class IntakeMappingAuditBatchResult:
     quarantined_count: int
 
 
+@dataclass(frozen=True, slots=True)
+class IntakeMappingD05EventDisposition:
+    decision_ref: str
+    producer_event_name: str
+    resource_type: str
+    event_class: str
+    status: str
+
+    def __post_init__(self) -> None:
+        for name in ("decision_ref", "producer_event_name", "resource_type", "event_class", "status"):
+            value = getattr(self, name)
+            if not isinstance(value, str) or not value.strip():
+                raise ValueError(f"{name} is required")
+
+
+class IntakeMappingD05DispositionReader:
+    """Trusted Foundation D05 registry port; no concrete reader is enabled in this package."""
+
+    def resolve_producer_event_disposition(
+        self, producer_event_name: str, resource_type: str,
+    ) -> IntakeMappingD05EventDisposition: ...
+
+
 class PostgreSQLIntakePayloadMappingAuditRelay:
     """Foundation-only EC-08 relay. No hidden scheduler or cross-store atomicity claim."""
 
@@ -76,7 +99,7 @@ class PostgreSQLIntakePayloadMappingAuditRelay:
         connection: Any,
         foundation_append_port: FoundationAuditAppendPort,
         *,
-        policy_class_ref: str | None = None,
+        d05_disposition_reader: IntakeMappingD05DispositionReader | None = None,
     ) -> None:
         if not callable(getattr(connection, "cursor", None)) or not callable(getattr(connection, "transaction", None)):
             raise TypeError("caller-managed PostgreSQL TIA connection is required")
@@ -87,13 +110,9 @@ class PostgreSQLIntakePayloadMappingAuditRelay:
         foundation_connection = getattr(foundation_append_port, "connection", None)
         if foundation_connection is None or foundation_connection is connection:
             raise ValueError("Foundation audit must use a separate authoritative connection")
-        if policy_class_ref is not None and (
-            not isinstance(policy_class_ref, str) or not policy_class_ref.strip()
-        ):
-            raise ValueError("policy_class_ref must be a non-empty exact D05 decision reference")
         self.connection = connection
         self.foundation_append_port = foundation_append_port
-        self.policy_class_ref = policy_class_ref
+        self.d05_disposition_reader = d05_disposition_reader
 
     @staticmethod
     def _canonical(value: object) -> str:
@@ -161,11 +180,30 @@ class PostgreSQLIntakePayloadMappingAuditRelay:
         return tuple(self._record(row) for row in rows)
 
     @classmethod
-    def _envelope(self, item: IntakeMappingAuditOutboxRecord) -> FoundationAuditEnvelopeV1:
-        if self.policy_class_ref is None:
+    def _approved_policy_class_ref(self) -> str:
+        if self.d05_disposition_reader is None:
             raise IntakeMappingAuditRelayError(
-                "exact D05 event-class disposition is not approved/configured; source intent remains PENDING"
+                "authoritative D05 event-class reader is not configured; source intent remains PENDING"
             )
+        disposition = self.d05_disposition_reader.resolve_producer_event_disposition(
+            "tia.intake.payload_mapping.create",
+            "tia_intake_payload_mapping_set",
+        )
+        if (
+            not isinstance(disposition, IntakeMappingD05EventDisposition)
+            or disposition.producer_event_name != "tia.intake.payload_mapping.create"
+            or disposition.resource_type != "tia_intake_payload_mapping_set"
+            or disposition.event_class != "EC-08"
+            or disposition.status != "APPROVED"
+        ):
+            raise IntakeMappingAuditRelayError(
+                "D05 has no exact APPROVED EC-08 disposition for Intake mapping creation; source intent remains PENDING"
+            )
+        return disposition.decision_ref
+
+    def _envelope(
+        self, item: IntakeMappingAuditOutboxRecord, *, policy_class_ref: str,
+    ) -> FoundationAuditEnvelopeV1:
         event = item.event_json
         if not isinstance(event, dict):
             raise IntakeMappingAuditRelayError("source-owned audit projection must be a JSON object")
@@ -224,10 +262,10 @@ class PostgreSQLIntakePayloadMappingAuditRelay:
             outcome="CREATED",
             occurred_at=occurred_at,
             correlation_id=correlation_id,
-            policy_class_ref=self.policy_class_ref,
+            policy_class_ref=policy_class_ref,
             provenance_refs=(
                 "intake_mapping_projection_json:" + canonical_event,
-                "decision:" + self.policy_class_ref,
+                "decision:" + policy_class_ref,
                 "foundation_principal_ref:" + principal_id,
             ),
         )
@@ -313,12 +351,9 @@ class PostgreSQLIntakePayloadMappingAuditRelay:
             raise IntakeMappingAuditRelayError("UNKNOWN must be reconciled before another Foundation append")
         if item.delivery_state != "PENDING":
             raise IntakeMappingAuditRelayError("unsupported Intake mapping audit delivery state")
-        if self.policy_class_ref is None:
-            raise IntakeMappingAuditRelayError(
-                "exact D05 event-class disposition is not approved/configured; source intent remains PENDING"
-            )
         try:
-            expected = self._envelope(item)
+            policy_class_ref = self._approved_policy_class_ref()
+            expected = self._envelope(item, policy_class_ref=policy_class_ref)
         except Exception:
             self._quarantine(item, "INVALID_SOURCE_AUDIT_PROJECTION")
             raise
@@ -392,11 +427,8 @@ class PostgreSQLIntakePayloadMappingAuditRelay:
         item = self._load(outbox_id)
         if item.delivery_state != "UNKNOWN":
             return item.delivery_state
-        if self.policy_class_ref is None:
-            raise IntakeMappingAuditRelayError(
-                "exact D05 event-class disposition is required before UNKNOWN reconciliation"
-            )
-        expected = self._envelope(item)
+        policy_class_ref = self._approved_policy_class_ref()
+        expected = self._envelope(item, policy_class_ref=policy_class_ref)
         result = self._lookup(expected)
         if result == "MATCH":
             self._acknowledge(item)

@@ -3113,3 +3113,11 @@
 - `66121be5b77f` docs(tia): append 26 Dec Owner execution checkpoint
 
 <!-- activity-event:push:66121be5b77f5fae4295398b5ab2adff2f9e785c -->
+
+## 2026-12-26T00:38:11.578Z — Push to refs/heads/feat/tia-model-usage-typed-foundation-audit-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `4ebea0af608b` fix(tia): preserve worker versus virtual-agent audit actor kind
+
+<!-- activity-event:push:4ebea0af608b0787eba0981fe463a6abaaf4c423 -->

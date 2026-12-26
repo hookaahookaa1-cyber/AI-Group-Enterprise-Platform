@@ -14940,3 +14940,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:52019400766:1:cancelled -->
+
+## 2026-12-26T22:39:36.539Z — Push to refs/heads/group/exploratory-search-contract-20261227: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `8b2dd8a88b17` feat(tia): preserve exploratory producer and evidence refs on leads
+
+<!-- activity-event:push:8b2dd8a88b1758bbd74cdccc8c4ede13ce268367 -->

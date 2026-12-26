@@ -7637,3 +7637,11 @@
 - `62e3bc83bf64` Add evidence-backed non-destructive TIA entity resolution
 
 <!-- activity-event:push:62e3bc83bf64607107ce513abaa0b8ba26a08d5a -->
+
+## 2026-12-26T17:51:35.627Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `cce60c6cd4b4` Remove unintended direct-main entity resolution commit; reintroduce via reviewed PR
+
+<!-- activity-event:push:cce60c6cd4b4306e745036f290f12ae608b348d3 -->

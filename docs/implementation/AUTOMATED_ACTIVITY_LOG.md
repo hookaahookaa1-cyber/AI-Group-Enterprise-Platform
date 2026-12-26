@@ -9752,3 +9752,14 @@
 - Merge commit: 11414111bbc2c5edf66ddae3da45efbb99c85ce8
 
 <!-- activity-event:pull_request:closed:6067254444:6adc1e74d8af25a3c1884ed29b1a4c3b04908359 -->
+
+## 2026-12-26T18:51:05.890Z — PR #2189 closed: TIA: plan adaptive country discovery from governed D03 catalogue coverage
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 76dd3438732ae8c1fda0a9bede7b73ed3adb3ed2
+- Base: feat/tia-country-evidence-projection-2026-12-26
+- Merged: false
+- Merge commit: c748a8211266f160bab694f943339d27238341e4
+
+<!-- activity-event:pull_request:closed:6067376111:76dd3438732ae8c1fda0a9bede7b73ed3adb3ed2 -->

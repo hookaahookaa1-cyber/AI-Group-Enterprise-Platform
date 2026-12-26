@@ -13494,3 +13494,11 @@
 - `b291adad9628` feat(tia): add approved snapshot reference data provider
 
 <!-- activity-event:push:b291adad9628e7d8082e490b8313d88074d97cdb -->
+
+## 2026-12-26T21:28:36.125Z — Push to refs/heads/tia/versioned-reference-data-provider: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `c55bbe23864c` feat(tia): carry reference snapshot provenance and issues
+
+<!-- activity-event:push:c55bbe23864cf8fb00d7025d6ae50484379f82b8 -->

@@ -6695,3 +6695,11 @@
 - `c9be15b3da0b` feat(research): export provider-neutral search contracts
 
 <!-- activity-event:push:c9be15b3da0b17273e8c05ac5586bc71a07c0ade -->
+
+## 2026-12-26T16:57:08.337Z — Push to refs/heads/feat/group-research-search-provider-contract-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `da756f838625` fix(research): reject duplicate provider result ranks
+
+<!-- activity-event:push:da756f8386256009abda51bb70390c1c70e43cdd -->

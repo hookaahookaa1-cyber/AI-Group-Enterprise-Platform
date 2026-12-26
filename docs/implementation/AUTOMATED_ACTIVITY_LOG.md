@@ -12591,3 +12591,11 @@
 - `0d8e153a1aad` fix: repair adaptive country workflow test list
 
 <!-- activity-event:push:0d8e153a1aada8000867cde11bce4b8b514044da -->
+
+## 2026-12-26T20:51:50.298Z — Push to refs/heads/tia/structured-country-market-claim-projection: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ec4a4b80e605` test: reject D03 finding and TIA claim wrapper mismatch
+
+<!-- activity-event:push:ec4a4b80e6050660b0dc0ed09cc9faf6aa26fc05 -->

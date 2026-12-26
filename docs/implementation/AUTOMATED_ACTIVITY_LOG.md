@@ -13373,3 +13373,11 @@
 - `713e14a91b65` ci: trigger reference data suites on dependency changes
 
 <!-- activity-event:push:713e14a91b65c209545ff7098e2e6fac4f66f20c -->
+
+## 2026-12-26T21:12:38.106Z — Push to refs/heads/tia-governed-country-product-reference-data: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `9a14919fb599` test: assert country-specific local Research Desk query languages
+
+<!-- activity-event:push:9a14919fb5992fed13098cb560765bc217545dc0 -->

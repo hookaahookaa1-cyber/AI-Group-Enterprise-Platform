@@ -12002,3 +12002,11 @@
 - `346984c622a3` fix: tolerate older D03 evidence read fixtures without verification fields
 
 <!-- activity-event:push:346984c622a334d93f875d595d29f27d94d996c3 -->
+
+## 2026-12-26T20:40:07.305Z — Push to refs/heads/tia-structured-country-market-claim-contract: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `030ab85e1d08` test: migrate country evidence projection to D03 read DTOs
+
+<!-- activity-event:push:030ab85e1d083146dc9ad35bc0f7db0da1d8eab1 -->

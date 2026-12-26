@@ -13699,3 +13699,14 @@
 - `09806fb682e9` test(api): cover authenticated Research Desk plan endpoint
 
 <!-- activity-event:push:09806fb682e922c3984e382b670086f0331405ac -->
+
+## 2026-12-26T21:34:22.747Z — PR #2222 opened: Expose authenticated TIA Research Desk planning API
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 09806fb682e922c3984e382b670086f0331405ac
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6070169464:09806fb682e922c3984e382b670086f0331405ac -->

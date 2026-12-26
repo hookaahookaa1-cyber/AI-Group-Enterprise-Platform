@@ -545,8 +545,6 @@ class PostgreSQLTaskPayloadProvenancePlanStoreTests(unittest.TestCase):
             def resolve_actor_kind(self, trusted_context):
                 return "employee"
 
-        receipt = make_source_policy_receipt(source, scope, self.now, suffix="pg-host")
-
         class D03Reader:
             def load_provenance_packet(self, trusted_context, loaded_signal, request_id):
                 if trusted_context is not context or loaded_signal != signal or request_id != "REQ-PG-HOST-1":
@@ -563,7 +561,7 @@ class PostgreSQLTaskPayloadProvenancePlanStoreTests(unittest.TestCase):
                     raise AssertionError("source policy verification must be exact")
                 if purpose != TIA_INTAKE_MAPPING_POLICY_PURPOSE:
                     raise AssertionError("unexpected source policy purpose")
-                return (receipt,)
+                return (make_source_policy_receipt(source, scope, now, suffix="pg-host"),)
 
             def verify_evidence_readback(self, trusted_context, loaded_packet, approved_sources):
                 if trusted_context is not context or loaded_packet is not packet or approved_sources != (source,):

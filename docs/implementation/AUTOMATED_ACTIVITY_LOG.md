@@ -6855,3 +6855,11 @@
 - Merge commit: cba097411dcd127f84d7170133b6e4444136affc
 
 <!-- activity-event:pull_request:synchronize:6066154213:639e1bec357ed302377aa2c13156c11bd4ee5b3e -->
+
+## 2026-12-26T17:26:38.274Z — Push to refs/heads/review/tia-production-2027-integration-readiness: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `639e1bec357e` docs(tia): align policy review authority with owner governance
+
+<!-- activity-event:push:639e1bec357ed302377aa2c13156c11bd4ee5b3e -->

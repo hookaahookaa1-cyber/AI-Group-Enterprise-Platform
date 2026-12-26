@@ -171,7 +171,7 @@ def build_country_desk_query_plan(
                     *language_terms.product_terms,
                     *intent.specification_terms,
                     *language_terms.supplier_terms,
-                    country.country_name,
+                    country.name_for(language_terms.language),
                     *source_terms,
                 )
                 query_text = " ".join(dict.fromkeys(term for term in terms if term))

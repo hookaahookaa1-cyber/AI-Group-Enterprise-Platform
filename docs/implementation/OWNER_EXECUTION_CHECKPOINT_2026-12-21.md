@@ -2777,3 +2777,13 @@ Proceed with #2170 Intake Mapping implementation under the merged D05/D02/D01/D0
 - PR #2200 merged to `main` as `faefe02ef35941efbdf65e38d4365628854c2a14` after Final Enterprise Batch Acceptance and Project Activity Ledger checks succeeded.
 - The canonical review `docs/implementation/TIA_PRODUCTION_2027_AI_GROUP_TIA_INTEGRATION_AND_EXTERNAL_INPUTS_REVIEW_2026-12-26.md` now records sections 8A–8G, the accepted #2186/#2198/#2199 implementation seams, exact test evidence, trust boundaries and remaining prerequisites for live operation.
 - The former stacked PRs #2187–#2189 were closed as superseded by consolidated mainline PR #2199. No source-policy approvals, grants, provider activations or production permissions were created by closing them.
+
+
+## 2026-12-26 — PR #2202 merged: catalogue-independent TIA discovery planning
+
+- PR #2202 merged to `main`: `3bdc603c22b63fccb5af7bd41f1be52d2b70e166` (squash; exact tested head `a72161659f8132af3b71f0f5d462fbf47638199d`).
+- Country Desk search planning now runs across the explicitly declared research frontier even when D03 has no eligible source target in a cell. The discovery plan's coverage cells constrain the frontier; catalogue matches are reported as separate coverage metadata, not a search prerequisite.
+- Added a regression proving that zero catalogue targets still yields a search query, with `catalogue_covered_query_cell_count=0`.
+- Exact-head CI passed: provider contracts, adaptive country intelligence, trade discovery evidence chain, enterprise batch, PostgreSQL conformance, census and append-event / activity-ledger checks. No human review/self-approval was recorded or represented as having occurred.
+- This does not authorize retrieval, source-specific D03 policy decisions/grants, external model processing, supplier communications, provider activation or production deployment.
+- Next execution focus: wire this planning behavior into the actual country-desk orchestration and preserve partial provider/query successes, source-level failures, lead visibility and explicit searched/unsearched coverage. Keep retrieval-policy enforcement scoped to the individual target-site retrieval/capture operation.

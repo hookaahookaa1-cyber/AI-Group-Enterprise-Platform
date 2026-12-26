@@ -2790,3 +2790,13 @@
 - `27b0ca646132` docs(tia): approve delegated Intake mapping authority and delivery contracts (#2179)
 
 <!-- activity-event:push:27b0ca64613244eb02e7897a662e5a6b8f59b6b7 -->
+
+## 2026-12-26T00:28:09.295Z — Issue #2170 comment created
+
+- Actor: hookaahookaa1-cyber
+- Event: issue_comment
+- Author: hookaahookaa1-cyber
+- URL: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/2170#issuecomment-8080132564
+- First line: ## Delegated Intake mapping authority decisions merged — 26 December 2026
+
+<!-- activity-event:comment:8080132564 -->

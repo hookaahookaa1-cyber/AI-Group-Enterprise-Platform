@@ -12,6 +12,11 @@ from group_operating_systems.research.models import (
     ResearchEvidenceStatus,
 )
 from tia.discovery.source_fetch_validation import EvidenceCaptureCandidate
+from group_operating_systems.research.retrieval_policy import (
+    RetrievalAuthorizationDisposition,
+    SourceRetrievalAuthorizationGrant,
+    evaluate_source_retrieval_authorization,
+)
 
 
 class D03EvidenceCaptureMappingError(ValueError):
@@ -102,6 +107,8 @@ def capture_d03_research_evidence_candidate(
     document_ref: str,
     prepared_by: str,
     correlation_id: str,
+    grant: SourceRetrievalAuthorizationGrant,
+    now: str,
 ) -> ResearchEvidence:
     """Delegate the mapped record to D03's permissioned capture application service.
 
@@ -112,6 +119,26 @@ def capture_d03_research_evidence_candidate(
         raise TypeError("canonical D03 capture_evidence service port is required")
     if not isinstance(correlation_id, str) or not correlation_id.strip():
         raise D03EvidenceCaptureMappingError("correlation_id is required")
+    if not isinstance(grant, SourceRetrievalAuthorizationGrant):
+        raise TypeError("current D03 SourceRetrievalAuthorizationGrant is required")
+    if (
+        grant.grant_id != candidate.grant_id
+        or grant.policy_verification_ref != candidate.policy_verification_ref
+    ):
+        raise D03EvidenceCaptureMappingError("current D03 grant and policy receipt must match the acquisition candidate")
+    disposition = evaluate_source_retrieval_authorization(
+        grant,
+        source_id=candidate.source_id,
+        source_version=candidate.source_version,
+        scope=candidate.scope,
+        purpose=candidate.purpose,
+        request_url=candidate.source_url,
+        now=now,
+    )
+    if disposition is not RetrievalAuthorizationDisposition.AUTHORIZED:
+        raise D03EvidenceCaptureMappingError(
+            f"D03 retrieval grant is not currently authorized: {disposition.value}"
+        )
     record = build_d03_research_evidence_capture_record(
         candidate,
         evidence_id=evidence_id,

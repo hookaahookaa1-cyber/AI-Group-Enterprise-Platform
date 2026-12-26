@@ -10422,3 +10422,14 @@
 - `134d7aebf14b` docs(tia): clarify Group registry execution boundary
 
 <!-- activity-event:push:134d7aebf14b1363f6d5c7f9f9d42d4baf4afb1c -->
+
+## 2026-12-26T19:59:53.099Z — PR #2205 opened: Add Group-owned Research search provider registry
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 134d7aebf14b1363f6d5c7f9f9d42d4baf4afb1c
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6069056305:134d7aebf14b1363f6d5c7f9f9d42d4baf4afb1c -->

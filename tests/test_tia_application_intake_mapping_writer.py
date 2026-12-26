@@ -9,6 +9,8 @@ import pytest
 from group_foundation.models import Scope
 from group_foundation.trusted_identity import TrustedPrincipal, TrustedRequestContext
 from tia.application import TIAApplication, TIAAuthorizationError
+from tia.intake.models import IntakeSignalStatus
+from tia.requests.models import TradeRequestStatus
 from tia.agents.model_routing import DataClassification
 from tia.agents.postgres_intake_payload_mapping import IntakePayloadMappingSetWriteOutcome
 from tia.agents.task_payload_intake_planner import (
@@ -80,6 +82,7 @@ def _application(*, permission_allowed=True, signal_version=3, configure_reader=
         signal_id="SIGNAL-1",
         scope=scope,
         version=signal_version,
+        status=IntakeSignalStatus.EVIDENCE_REVIEW,
         source_evidence_ids=("TIA-EV-1",),
         hypotheses=(
             SimpleNamespace(hypothesis_id="HYP-1", evidence_ids=("TIA-EV-1",)),
@@ -89,6 +92,7 @@ def _application(*, permission_allowed=True, signal_version=3, configure_reader=
         request_id="REQUEST-1",
         scope=scope,
         version=4,
+        status=TradeRequestStatus.IN_DISCOVERY,
     )
     evidence = SimpleNamespace(
         evidence_id="D03-EV-1",

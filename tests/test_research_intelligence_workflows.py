@@ -1066,10 +1066,6 @@ class PostgreSQLResearchIntelligenceAcceptanceTests(ResearchIntelligenceAcceptan
                 observation="Official registry record for the entity.",
                 polarity=EvidencePolarity.SUPPORTS,
             )
-            from tia.agents.postgres_intake_payload_mapping import (
-                PostgreSQLIntakePayloadMappingRepository,
-                POSTGRES_INTAKE_PAYLOAD_MAPPING_MIGRATIONS,
-            )
             from tia.intake.postgres_repository import (
                 PostgreSQLIntakeSignalRepository, POSTGRES_INTAKE_SIGNAL_MIGRATIONS,
             )
@@ -1082,9 +1078,6 @@ class PostgreSQLResearchIntelligenceAcceptanceTests(ResearchIntelligenceAcceptan
             from tia.research_integration.postgres_link_repository import (
                 PostgreSQLResearchProjectLinkRepository, TIA_D03_LINK_POSTGRES_MIGRATIONS,
             )
-            from tia.agents.task_payload_intake_planner import IntakeTaskPayloadFieldMapping
-            from tia.agents.model_routing import DataClassification
-
             tia_schema = "tia_authenticated_d03_" + uuid4().hex
             tia_connection = psycopg.connect(_POSTGRES_DSN)
             tia_connection.execute(f'CREATE SCHEMA "{tia_schema}"')
@@ -1093,7 +1086,6 @@ class PostgreSQLResearchIntelligenceAcceptanceTests(ResearchIntelligenceAcceptan
             try:
                 for migrations in (
                     POSTGRES_INTAKE_SIGNAL_MIGRATIONS,
-                    POSTGRES_INTAKE_PAYLOAD_MAPPING_MIGRATIONS,
                     TRADE_REQUEST_POSTGRES_MIGRATIONS,
                     TIA_EVIDENCE_POSTGRES_MIGRATIONS,
                     TIA_D03_LINK_POSTGRES_MIGRATIONS,
@@ -1104,7 +1096,6 @@ class PostgreSQLResearchIntelligenceAcceptanceTests(ResearchIntelligenceAcceptan
                 tia_connection.commit()
 
                 intake_repository = PostgreSQLIntakeSignalRepository(tia_connection)
-                mapping_repository = PostgreSQLIntakePayloadMappingRepository(tia_connection)
                 request_repository = PostgreSQLTradeRequestRepository(tia_connection)
                 link_repository = PostgreSQLResearchProjectLinkRepository(tia_connection)
                 tia_evidence_repository = PostgreSQLTIAEvidenceRepository(tia_connection)
@@ -1113,20 +1104,6 @@ class PostgreSQLResearchIntelligenceAcceptanceTests(ResearchIntelligenceAcceptan
                 request_repository.create(request)
                 link_repository.create(link)
                 tia_evidence_repository.add_evidence(tia_evidence)
-                mapping_repository.save_for_request(
-                    signal_id=signal.signal_id,
-                    request_id=request_id,
-                    business_id=self.scope.business_id,
-                    mappings=(IntakeTaskPayloadFieldMapping(
-                        payload_path="/product",
-                        hypothesis_id="HYP-TIA-D03-PG-001",
-                        tia_evidence_ids=(tia_evidence.evidence_id,),
-                        d03_evidence_ids=("EVD-001",),
-                        classification=DataClassification.BUSINESS_CONFIDENTIAL,
-                    ),),
-                    created_at="2026-11-28T10:20:00Z",
-                )
-
                 reader = build_postgres_authenticated_d03_task_provenance_reader(
                     trade_requests=request_repository,
                     project_links=link_repository,

@@ -1,7 +1,9 @@
 """Trusted authorization and audit tests for the TIA application facade."""
 
+import asyncio
 import sqlite3
 import time
+from dataclasses import replace
 import unittest
 from types import SimpleNamespace
 from decimal import Decimal
@@ -23,6 +25,7 @@ from tia.discovery import DiscoveryIngestionService, SQLiteDiscoveryRepository
 from tia.evidence import SQLiteTIAEvidenceRepository
 from tia.requests import (
     BuyerMode, ProductRequirements, SQLiteTradeRequestRepository, TradeRequest,
+    TradeRequestStatus,
 )
 from tia.verification import CounterpartyVerificationService, SQLiteVerificationRepository
 from tia.website_intelligence import WebsiteInspectionService
@@ -110,6 +113,72 @@ class TIAApplicationAuthorizationTests(unittest.TestCase):
             created_by="CALLER-SUPPLIED-FORGED-ACTOR",
             created_at="2026-11-27T09:00:00Z",
         )
+
+    def test_authenticated_country_desk_uses_governed_runtime_and_audits(self):
+        from tests.test_research_search_provider_runtime import make_runtime
+        from tests.test_tia_country_desk_search_execution import handoff
+
+        request = replace(
+            self.request(),
+            request_id="REQ-EXEC-1",
+            version=4,
+            status=TradeRequestStatus.IN_DISCOVERY,
+        )
+        self.tia.create_trade_request_as(self.context, request)
+        runtime, adapter, verifier, guard = make_runtime()
+
+        result = asyncio.run(self.tia.run_country_desk_search_as(
+            self.context,
+            request_id="REQ-EXEC-1",
+            business_id="BUS-TIA",
+            handoff=handoff(),
+            runtime=runtime,
+            provider_id=adapter.provider_id,
+            provider_version=adapter.provider_version,
+            correlation_id="country-desk-correlation-1",
+            idempotency_key="country-desk-attempt-1",
+        ))
+
+        self.assertEqual(result.usage_status, "SETTLED")
+        self.assertEqual(result.coverage.planned_query_count, 2)
+        self.assertTrue(result.coverage.partial)
+        self.assertEqual(adapter.calls, 1)
+        self.assertEqual(guard.reserve_calls, 1)
+        self.assertEqual(guard.settle_calls, 1)
+        self.assertEqual(
+            verifier.calls[0][1]["request_id"],
+            result.search_result.request_id,
+        )
+        actions = [event.action for event in self.foundation_repo.audit_events]
+        self.assertIn("tia.discovery.run", actions)
+
+    def test_authenticated_country_desk_rejects_stale_handoff_before_provider_call(self):
+        from tests.test_research_search_provider_runtime import make_runtime
+        from tests.test_tia_country_desk_search_execution import handoff
+
+        request = replace(
+            self.request(),
+            request_id="REQ-EXEC-1",
+            version=5,
+            status=TradeRequestStatus.IN_DISCOVERY,
+        )
+        self.tia.create_trade_request_as(self.context, request)
+        runtime, adapter, _, guard = make_runtime()
+
+        with self.assertRaisesRegex(ValueError, "stale"):
+            asyncio.run(self.tia.run_country_desk_search_as(
+                self.context,
+                request_id="REQ-EXEC-1",
+                business_id="BUS-TIA",
+                handoff=handoff(),
+                runtime=runtime,
+                provider_id=adapter.provider_id,
+                provider_version=adapter.provider_version,
+                correlation_id="country-desk-correlation-2",
+                idempotency_key="country-desk-attempt-2",
+            ))
+        self.assertEqual(adapter.calls, 0)
+        self.assertEqual(guard.reserve_calls, 0)
 
     def test_actor_is_derived_from_trusted_context_and_audited(self):
         created = self.tia.create_trade_request_as(self.context, self.request())

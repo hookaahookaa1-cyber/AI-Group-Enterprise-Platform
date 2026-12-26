@@ -13165,3 +13165,11 @@
 - `36f27aeef79e` feat: scope catalogue coverage to each country's languages
 
 <!-- activity-event:push:36f27aeef79eecbaacea8d707cb2c19bcaabcec9 -->
+
+## 2026-12-26T21:04:53.871Z — Push to refs/heads/tia-governed-country-product-reference-data: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f5af736fc0d9` test: cover missing language packs and product spec fingerprint
+
+<!-- activity-event:push:f5af736fc0d934d54691af9e68bab39221a5cd6c -->

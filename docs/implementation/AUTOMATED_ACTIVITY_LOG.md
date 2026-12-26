@@ -14967,3 +14967,11 @@
 - Merge commit: c03001f83663ce5d3b962efaa5bcd455ba0df73f
 
 <!-- activity-event:pull_request:synchronize:6070873689:8b2dd8a88b1758bbd74cdccc8c4ede13ce268367 -->
+
+## 2026-12-26T22:39:50.730Z — Push to refs/heads/group/exploratory-search-contract-20261227: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `4b5b1bb994f3` test(tia): assert provenance refs survive exploratory search
+
+<!-- activity-event:push:4b5b1bb994f3da69b1f59ee1323697cbcf1871f4 -->

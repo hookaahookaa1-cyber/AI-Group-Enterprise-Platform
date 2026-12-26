@@ -8692,3 +8692,14 @@
 - `f9c0f11ee8f0` Revalidate exact live D03 retrieval grant at evidence capture
 
 <!-- activity-event:push:f9c0f11ee8f0a6e1a5bf7e0c0a87ab70f529f1f8 -->
+
+## 2026-12-26T18:05:32.985Z — PR #2196 synchronize: TIA: map validated source fetches into canonical D03 evidence records
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: f9c0f11ee8f0a6e1a5bf7e0c0a87ab70f529f1f8
+- Base: feat/tia-source-fetch-integrity-validation-2026-12-26
+- Merged: false
+- Merge commit: d68bfeeab5448ece1c2152fd69f4269e074ba89c
+
+<!-- activity-event:pull_request:synchronize:6067610324:f9c0f11ee8f0a6e1a5bf7e0c0a87ab70f529f1f8 -->

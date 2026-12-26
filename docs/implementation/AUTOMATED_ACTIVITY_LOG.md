@@ -8771,3 +8771,11 @@
 - `1c42a33887f4` Use authoritative D03 service clock for grant revalidation
 
 <!-- activity-event:push:1c42a33887f4c4af6c5176d890a6e24b381c54df -->
+
+## 2026-12-26T18:06:53.934Z — Push to refs/heads/feat/tia-d03-evidence-capture-record-adapter-v2-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `1b7c9ba0d39e` Test authoritative D03 grant read and point-of-capture revalidation
+
+<!-- activity-event:push:1b7c9ba0d39e3567ca3300fb733195e6d9ffd247 -->

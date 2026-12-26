@@ -3347,3 +3347,11 @@
 - `5e74f4cb99b7` docs(d01): clarify FND-079 action-level implementation scope
 
 <!-- activity-event:push:5e74f4cb99b74deebb435a1ca7cd2ce4b4fedeb6 -->
+
+## 2026-12-26T00:41:16.878Z — Push to refs/heads/feat/tia-model-usage-typed-foundation-audit-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `86d93f3af4bd` fix(tia): preserve legacy relay idempotency while enforcing witness policy
+
+<!-- activity-event:push:86d93f3af4bd765f27925d3c41c040740deceaf3 -->

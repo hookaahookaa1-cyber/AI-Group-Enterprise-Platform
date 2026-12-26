@@ -245,6 +245,19 @@ def build_tia_research_desk_plan(
             input_issues=input_issues,
         )
 
+    role_codes = {item.country_code for item in roles}
+    if any(
+        item.country_code is not None and item.country_code not in role_codes
+        for item in localized_terms
+    ):
+        raise ValueError("localized query terms reference a country outside the selected country map")
+    country_language_selections = tuple(sorted({
+        CountryLanguageSelection(country_code=role.country_code, language=term.language)
+        for role in roles
+        for term in localized_terms
+        if term.country_code in {None, role.country_code}
+    }, key=lambda item: (item.country_code, item.language)))
+
     research_intent = CountryDeskResearchIntent(
         request_id=request.request_id,
         request_version=request.version,
@@ -254,6 +267,7 @@ def build_tia_research_desk_plan(
         specification_terms=specification_terms,
         source_categories=source_categories,
         max_queries=max_queries,
+        country_language_selections=country_language_selections,
     )
     discovery_intent = CountryIntelligenceDiscoveryIntent(
         request_id=request.request_id,
@@ -262,9 +276,10 @@ def build_tia_research_desk_plan(
         scope=request.scope,
         commodity_categories=commodity_categories,
         source_categories=source_categories,
-        languages=tuple(item.language for item in localized_terms),
+        languages=tuple(sorted({item.language for item in localized_terms})),
         selected_country_roles=roles,
         max_source_targets=max_source_targets,
+        country_language_selections=country_language_selections,
     )
     discovery_plan = build_country_intelligence_discovery_plan(
         discovery_intent,

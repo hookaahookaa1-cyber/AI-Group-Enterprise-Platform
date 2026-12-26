@@ -6,7 +6,14 @@ from tia.discovery.query_planner import (
     CountryDeskResearchIntent, CountryRole, LocalizedQueryTerms,
     build_country_desk_query_plan,
 )
-from tia.discovery.search_request import build_group_search_request
+from tia.discovery.search_request import (
+    build_group_search_request, build_group_exploratory_search_request,
+)
+from tia.discovery.exploratory_query_planner import (
+    build_exploratory_country_desk_plan, exploratory_intent_from_trade_request,
+)
+from tia.requests.models import BuyerMode, ProductRequirements, TradeRequest, TradeRequestStatus
+from group_foundation.models import Scope
 
 
 def plan():
@@ -47,6 +54,40 @@ class TiaGroupSearchRequestTests(unittest.TestCase):
              source.country_role, source.source_category, 7),
         )
         self.assertEqual(request.total_result_limit, 20)
+
+    def test_maps_unresolved_exploratory_metadata_without_fabricating_canonical_values(self):
+        request = TradeRequest(
+            request_id="REQ-RAW-SEARCH",
+            scope=Scope("g", company_id="c", business_id="b"),
+            title="Find industrial pumps",
+            buyer_mode=BuyerMode.BUYER_FIRST,
+            product=ProductRequirements(product_name="industrial water pumps"),
+            target_countries=("Egypt",),
+            status=TradeRequestStatus.IN_DISCOVERY,
+            version=2,
+            created_by="owner",
+            created_at="2026-12-26T00:00:00Z",
+        )
+        exploratory = build_exploratory_country_desk_plan(
+            exploratory_intent_from_trade_request(request),
+        )
+        group_request = build_group_exploratory_search_request(exploratory)
+        self.assertEqual(group_request.request_id, request.request_id)
+        self.assertEqual(group_request.request_version, request.version)
+        self.assertGreater(len(group_request.queries), 0)
+        query = group_request.queries[0]
+        self.assertIsNone(query.country_code)
+        self.assertIsNone(query.country_role)
+        self.assertIsNone(query.language)
+        self.assertEqual(query.country_text, "Egypt")
+        self.assertEqual(query.country_evidence_state, "USER_PROVIDED")
+        self.assertEqual(query.language_evidence_state, "UNKNOWN")
+        self.assertEqual(query.country_producer, "TradeRequest")
+        self.assertEqual(query.language_producer, "planner-fallback")
+        self.assertIsNone(query.country_confidence)
+        self.assertEqual(query.country_source_refs, ())
+        self.assertEqual(query.language_source_refs, ())
+        self.assertIn("ROLE_AMBIGUOUS", query.reason_codes)
 
     def test_preserves_all_queries_without_silent_truncation(self):
         tia_plan = plan()

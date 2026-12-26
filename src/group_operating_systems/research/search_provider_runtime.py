@@ -76,6 +76,15 @@ class SearchProviderWithUsageAdapter(Protocol):
     ) -> SearchProviderInvocation: ...
 
 
+class SearchRequestClassificationResolver(Protocol):
+    """Trusted resolver over the exact query payload and authoritative data lineage."""
+
+    def resolve(
+        self, request: SearchRequest, *, business_id: str, actor_id: str, task_id: str,
+    ) -> str:
+        """Return the effective classification; callers cannot self-label a request."""
+
+
 class SearchUsageEvidenceVerifier(Protocol):
     def verify(
         self, evidence: object, *, provider_id: str, provider_version: str,
@@ -107,6 +116,7 @@ class GovernedResearchSearchRuntime:
         usage_profile: SearchUsageProfile,
         receipt_verifier: SearchUsageEvidenceVerifier,
         audit: SearchInvocationAudit,
+        classification_resolver: SearchRequestClassificationResolver | None = None,
         required_capabilities: frozenset[str] = frozenset({"web_search"}),
     ) -> None:
         if not isinstance(registry, ResearchSearchProviderRegistry):
@@ -117,6 +127,10 @@ class GovernedResearchSearchRuntime:
             raise TypeError("provider-specific usage evidence verifier is required")
         if not isinstance(audit, SearchInvocationAudit):
             raise TypeError("explicit audit event factories are required")
+        if classification_resolver is not None and not callable(
+            getattr(classification_resolver, "resolve", None)
+        ):
+            raise TypeError("classification_resolver must implement resolve")
         if not isinstance(required_capabilities, frozenset) or not required_capabilities:
             raise ValueError("required capabilities must be a non-empty immutable set")
         self._registry = registry
@@ -124,6 +138,7 @@ class GovernedResearchSearchRuntime:
         self._usage_profile = usage_profile
         self._receipt_verifier = receipt_verifier
         self._audit = audit
+        self._classification_resolver = classification_resolver
         self._required_capabilities = required_capabilities
 
     async def execute(
@@ -140,11 +155,27 @@ class GovernedResearchSearchRuntime:
         ):
             if not isinstance(value, str) or not value.strip():
                 raise ValueError(f"{name} is required")
+        if self._classification_resolver is None:
+            raise ResearchSearchInvocationError(
+                "trusted search-request classification resolver is not configured"
+            )
+        try:
+            effective_classification = self._classification_resolver.resolve(
+                request, business_id=business_id, actor_id=actor_id, task_id=task_id,
+            )
+        except Exception as exc:
+            raise ResearchSearchInvocationError(
+                "trusted search-request classification could not be resolved"
+            ) from exc
+        if effective_classification != "public":
+            raise ResearchSearchInvocationError(
+                "external search invocation accepts PUBLIC-classified requests only"
+            )
         adapter = self._registry.resolve(
             provider_id=provider_id,
             provider_version=provider_version,
             required_capabilities=self._required_capabilities,
-            data_classification="public",
+            data_classification=effective_classification,
         )
         if not callable(getattr(adapter, "search_with_usage", None)):
             raise ResearchSearchInvocationError(

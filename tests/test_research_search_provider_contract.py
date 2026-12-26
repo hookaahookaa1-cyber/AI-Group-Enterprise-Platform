@@ -53,6 +53,32 @@ def test_search_lead_rejects_unsafe_urls(url):
         SearchLead("q", 1, url, "title", "snippet", "2026-12-26T12:00:00Z")
 
 
+def test_exploratory_search_query_preserves_unresolved_country_and_language_provenance():
+    query = SearchQuery(
+        query_id="raw-egypt-registry",
+        query_text="industrial water pumps Egypt business registry",
+        language=None,
+        country_code=None,
+        country_role=None,
+        source_category="business_registry",
+        country_text="Egypt",
+        country_evidence_state="USER_PROVIDED",
+        language_evidence_state="UNKNOWN",
+        query_disposition="USER_SUPPLIED_EXPLORATORY",
+        reason_codes=("COUNTRY_IDENTITY_UNRESOLVED", "ROLE_AMBIGUOUS", "LANGUAGE_UNRESOLVED"),
+    )
+    request = SearchRequest(
+        request_id="trade-raw-001",
+        request_version=1,
+        plan_digest="sha256:exploratory",
+        queries=(query,),
+    )
+    assert request.queries[0].country_code is None
+    assert request.queries[0].country_text == "Egypt"
+    assert request.queries[0].language is None
+    assert "ROLE_AMBIGUOUS" in request.queries[0].reason_codes
+
+
 def test_search_results_are_always_leads_not_verified_suppliers():
     assert _lead("pl-registry").evidence_status == "lead_only"
 

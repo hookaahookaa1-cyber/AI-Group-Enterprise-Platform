@@ -56,6 +56,7 @@ from .search_provider_runtime import (
     ResearchSearchInvocationError, SearchUsageProfile, SearchProviderInvocation,
     SearchProviderWithUsageAdapter, SearchUsageEvidenceVerifier,
     SearchInvocationAudit, GovernedResearchSearchRuntime,
+    SearchRequestClassificationResolver,
 )
 
 __all__=[
@@ -79,7 +80,7 @@ __all__=[
     "ResearchSearchProviderRegistry",
     "ResearchSearchInvocationError", "SearchUsageProfile", "SearchProviderInvocation",
     "SearchProviderWithUsageAdapter", "SearchUsageEvidenceVerifier",
-    "SearchInvocationAudit", "GovernedResearchSearchRuntime",
+    "SearchInvocationAudit", "GovernedResearchSearchRuntime", "SearchRequestClassificationResolver",
     "ModelProcessingTransferAttestation", "ModelProcessingTransferAttestationVerifier",
     "TransferAttestationStatus",
     "ExperimentDesignStatus","ExperimentEnvironment","ExperimentOutcome",

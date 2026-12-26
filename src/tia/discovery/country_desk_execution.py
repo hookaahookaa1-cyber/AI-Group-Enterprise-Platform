@@ -11,7 +11,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from ai_group_platform.provider_execution import ProviderUsageReceipt
-from group_operating_systems.research.search_provider import SearchProviderAdapter
+from group_operating_systems.research.search_provider import SearchProviderAdapter, SearchRequest
 from group_operating_systems.research.search_provider_registry import ResearchSearchProviderRegistry
 from group_operating_systems.research.search_provider_runtime import GovernedResearchSearchRuntime
 from tia.discovery.country_intelligence import CountryIntelligenceQueryHandoff
@@ -139,8 +139,8 @@ def execute_country_desk_search(
     )
 
 
-async def execute_country_desk_search_governed(
-    handoff: CountryIntelligenceQueryHandoff,
+async def execute_group_search_request_governed(
+    request: SearchRequest,
     *,
     runtime: GovernedResearchSearchRuntime,
     provider_id: str,
@@ -150,19 +150,12 @@ async def execute_country_desk_search_governed(
     task_id: str,
     correlation_id: str,
     idempotency_key: str,
-    per_query_result_limit: int = 10,
-    total_result_limit: int = 100,
 ) -> CountryDeskSearchExecution:
-    """Execute Country Desk through Group registry, usage guard and audit seams."""
-    if not isinstance(handoff, CountryIntelligenceQueryHandoff):
-        raise TypeError("handoff must be a CountryIntelligenceQueryHandoff")
+    """Execute any typed Group SearchRequest through governed provider controls."""
+    if not isinstance(request, SearchRequest):
+        raise TypeError("request must be a Group SearchRequest")
     if not isinstance(runtime, GovernedResearchSearchRuntime):
         raise TypeError("runtime must be a GovernedResearchSearchRuntime")
-    request = build_group_search_request(
-        handoff.query_plan,
-        per_query_result_limit=per_query_result_limit,
-        total_result_limit=total_result_limit,
-    )
     execution = await runtime.execute(
         request,
         provider_id=provider_id,
@@ -182,4 +175,39 @@ async def execute_country_desk_search_governed(
         usage_receipt=execution.usage_receipt,
         usage_reservation_id=execution.reservation.reservation_id,
         usage_status=status,
+    )
+
+
+async def execute_country_desk_search_governed(
+    handoff: CountryIntelligenceQueryHandoff,
+    *,
+    runtime: GovernedResearchSearchRuntime,
+    provider_id: str,
+    provider_version: str,
+    business_id: str,
+    actor_id: str,
+    task_id: str,
+    correlation_id: str,
+    idempotency_key: str,
+    per_query_result_limit: int = 10,
+    total_result_limit: int = 100,
+) -> CountryDeskSearchExecution:
+    """Execute the canonical Country Desk handoff through Group governance."""
+    if not isinstance(handoff, CountryIntelligenceQueryHandoff):
+        raise TypeError("handoff must be a CountryIntelligenceQueryHandoff")
+    request = build_group_search_request(
+        handoff.query_plan,
+        per_query_result_limit=per_query_result_limit,
+        total_result_limit=total_result_limit,
+    )
+    return await execute_group_search_request_governed(
+        request,
+        runtime=runtime,
+        provider_id=provider_id,
+        provider_version=provider_version,
+        business_id=business_id,
+        actor_id=actor_id,
+        task_id=task_id,
+        correlation_id=correlation_id,
+        idempotency_key=idempotency_key,
     )

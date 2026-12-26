@@ -57,6 +57,60 @@ class CountryDeskSearchResultTests(unittest.TestCase):
         self.assertEqual(projected.completed_query_ids, ("query-1",))
         self.assertEqual(projected.not_started_query_ids, ())
 
+    def test_projects_unresolved_exploratory_query_provenance_without_canonicalizing_hints(self):
+        req = SearchRequest(
+            request_id="REQ-EXPLORATORY-1",
+            request_version=1,
+            plan_digest="tia-exploratory-country-desk-plan-v1:sha256:abc123",
+            queries=(SearchQuery(
+                query_id="query-raw-eg",
+                query_text="industrial water pumps Egypt business registry",
+                language=None,
+                country_code=None,
+                country_role=None,
+                source_category="business_registry",
+                country_text="Egypt",
+                country_code_hint="EG",
+                country_role_hint=None,
+                country_evidence_state="USER_PROVIDED",
+                language_evidence_state="UNKNOWN",
+                query_disposition="USER_SUPPLIED_EXPLORATORY",
+                reason_codes=("ROLE_AMBIGUOUS", "LANGUAGE_UNRESOLVED"),
+                country_producer="TradeRequest",
+                language_producer="TIA_REFERENCE_SNAPSHOT",
+                country_source_refs=("trade-request:REQ-EXPLORATORY-1",),
+                language_source_refs=("snapshot:reference-1",),
+            ),),
+        )
+        result = SearchResponse(
+            provider_id="test-search", provider_version="1.0",
+            request_id=req.request_id, request_version=req.request_version,
+            plan_digest=req.plan_digest, completed_at="2026-12-26T12:10:00Z",
+            results=(SearchLead(
+                query_id="query-raw-eg", rank=1,
+                url="https://example.com/pumps", title="Pump manufacturers",
+                snippet="Public listing; not verified.", observed_at="2026-12-26T12:09:00Z",
+            ),),
+            attempted_query_ids=("query-raw-eg",),
+            completed_query_ids=("query-raw-eg",),
+        )
+        projected = project_country_desk_search_response(req, result)
+        lead = projected.leads[0]
+        self.assertIsNone(lead.country_code)
+        self.assertIsNone(lead.country_role)
+        self.assertIsNone(lead.language)
+        self.assertEqual(lead.country_text, "Egypt")
+        self.assertEqual(lead.country_code_hint, "EG")
+        self.assertEqual(lead.country_evidence_state, "USER_PROVIDED")
+        self.assertEqual(lead.language_evidence_state, "UNKNOWN")
+        self.assertEqual(lead.query_disposition, "USER_SUPPLIED_EXPLORATORY")
+        self.assertIn("ROLE_AMBIGUOUS", lead.reason_codes)
+        self.assertEqual(lead.country_producer, "TradeRequest")
+        self.assertEqual(lead.language_producer, "TIA_REFERENCE_SNAPSHOT")
+        self.assertEqual(lead.country_source_refs, ("trade-request:REQ-EXPLORATORY-1",))
+        self.assertEqual(lead.language_source_refs, ("snapshot:reference-1",))
+        self.assertEqual(lead.evidence_status, "LEAD_ONLY")
+
     def test_rejects_response_for_different_request_identity(self):
         with self.assertRaisesRegex(ValueError, "exact request version and plan digest"):
             project_country_desk_search_response(

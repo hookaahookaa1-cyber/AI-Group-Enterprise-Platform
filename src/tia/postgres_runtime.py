@@ -78,6 +78,8 @@ def build_postgres_tia_composition(
     country_desk_search_provider_id: str | None = None,
     country_desk_search_provider_version: str | None = None,
     research_desk_service=None,
+    research_desk_reference_data_provider=None,
+    product_reference_provider=None,
 ) -> PostgreSQLTIAComposition:
     """Build all TIA business services and HTTP routes over one exact connection.
 
@@ -221,6 +223,30 @@ def build_postgres_tia_composition(
         operational_assessments=operational_assessments,
         d03_receipt_bindings=repositories["d03_receipt_bindings"],
     )
+    if research_desk_service is not None and (
+        research_desk_reference_data_provider is not None
+        or product_reference_provider is not None
+    ):
+        raise ValueError(
+            "Supply either a complete Research Desk service or reference-data provider dependencies, not both"
+        )
+    if research_desk_service is None:
+        from tia.discovery.research_desk import TIAResearchDeskService
+        from tia.discovery.research_desk_inputs import build_tia_research_desk_inputs_provider
+        from tia.discovery.research_desk_reference_data import BabelTIAResearchDeskReferenceDataProvider
+
+        reference_data_provider = research_desk_reference_data_provider or (
+            BabelTIAResearchDeskReferenceDataProvider(
+                product_references=product_reference_provider,
+            )
+        )
+        inputs_provider = build_tia_research_desk_inputs_provider(
+            reference_data=reference_data_provider,
+            project_links=research_project_links,
+            d03_reader=research_read_port,
+        )
+        research_desk_service = TIAResearchDeskService(inputs_provider)
+
     tia_application = TIAApplication(
         foundation_application,
         trade_requests=requests,

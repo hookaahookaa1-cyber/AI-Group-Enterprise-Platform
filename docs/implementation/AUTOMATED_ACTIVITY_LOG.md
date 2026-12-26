@@ -8942,3 +8942,14 @@
 - `a7a32a06d1c8` test(tia): exercise trade claim adapter through real D03 service
 
 <!-- activity-event:push:a7a32a06d1c846fe94ee09c6d9873b5ffff711be -->
+
+## 2026-12-26T18:24:22.750Z — PR #2197 synchronize: TIA: prepare trade claims as canonical D03 research findings
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: a7a32a06d1c846fe94ee09c6d9873b5ffff711be
+- Base: feat/tia-d03-evidence-capture-record-adapter-v2-2026-12-26
+- Merged: false
+- Merge commit: 2cd62f50443ef49ee44fc183833c85e9729b9479
+
+<!-- activity-event:pull_request:synchronize:6067732057:a7a32a06d1c846fe94ee09c6d9873b5ffff711be -->

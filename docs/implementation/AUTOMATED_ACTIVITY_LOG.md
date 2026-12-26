@@ -3914,3 +3914,11 @@
 - `54254b117a35` feat(tia): bind trusted task plans to delivered mapping-set revisions
 
 <!-- activity-event:push:54254b117a3535d770e1bea32f6f1bf7c68ddb04 -->
+
+## 2026-12-26T01:04:16.204Z — Push to refs/heads/feat/tia-intake-mapping-immutable-authorized-writer-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `482ccda43fae` feat(tia): require immutable mapping-set identity in task provenance plans
+
+<!-- activity-event:push:482ccda43fae3823597845afd76cae739ca34294 -->

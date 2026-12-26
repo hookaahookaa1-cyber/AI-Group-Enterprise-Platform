@@ -2203,3 +2203,14 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:docs/tia-intake-writer-canonical-boundary-crosswalk-2026-12-26:a50486c0924de28ae7a004f955cef740035dd8fa -->
+
+## 2026-12-26T00:00:48.193Z — PR #2173 opened: TIA: identify canonical application boundary for authenticated Intake mapping writes
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: ea7f304951e189a813fa25200e5e2f15c3edb2d3
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6055713943:ea7f304951e189a813fa25200e5e2f15c3edb2d3 -->

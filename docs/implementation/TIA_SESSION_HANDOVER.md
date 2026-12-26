@@ -1,3 +1,12 @@
+## 2026-12-26 — PR #2213 merged: trusted TIA Research Desk service and application workflow
+
+- PR #2213 merged to `main` by squash as `78649357fca1c308a3fd7a76ed8fc199b1d78a7d`, from exact tested head `e40671e415a6c506e8bb55876b2c22bf504a12da`.
+- Added `TIAResearchDeskInputsProvider` and `TIAResearchDeskService`. The trusted composite input port supplies request-scoped explicit country roles, canonical D03 country evidence bundles, exploratory hypotheses, localized query terms, trusted commodity categories and current descriptive catalogue metadata. The deterministic planner revalidates D03 source/evidence/finding identity, freshness, review status and exact Foundation scope.
+- TIAApplication now exposes authenticated `plan_country_desk_search_as` and `run_research_desk_as`. It plans against the exact current TradeRequest, audits the plan, and invokes governed search only when a selected country-role frontier exists. AI_INFERRED-only/no-role plans return without external invocation or usage reservation.
+- PostgreSQL composition can inject the trusted Research Desk service. Both service and runtime remain optional/unconfigured by default; no live provider was enabled.
+- Exact-head CI SUCCESS: D03 Research Integration (including new service/application tests), Discovery Provider Contracts, Adaptive Country Intelligence, Trade Discovery Evidence Chain, Operational Acceptance, Enterprise Batch, PostgreSQL Conformance, both Census checks and both append-event checks.
+- No public HTTP endpoint has been added yet. Next: provide a concrete trusted inputs adapter over current TIA request/country identity, D03 evidence and source catalogue, product taxonomy and localization ports; then expose a request-bound authenticated API that accepts no internal handoff or caller-asserted verified evidence. Keep provider activation and all external side effects Owner-gated.
+
 ## 2026-12-26 — PR #2210 merged: authenticated TIA application Country Desk orchestration
 
 - PR #2210 merged as `92f391ea73ec5f85a3d78c41c313f4adb196c291` from exact tested head `bfcf97aa68d677abc5dd08881a9084370af8f1e8`.

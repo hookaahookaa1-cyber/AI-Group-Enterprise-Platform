@@ -8904,3 +8904,14 @@
 - `d29ee283d658` Export canonical D03 trade claim adapter
 
 <!-- activity-event:push:d29ee283d658f078460f7213390bcb2d5b780c95 -->
+
+## 2026-12-26T18:13:15.913Z — PR #2197 synchronize: TIA: prepare trade claims as canonical D03 research findings
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: d29ee283d658f078460f7213390bcb2d5b780c95
+- Base: feat/tia-d03-evidence-capture-record-adapter-v2-2026-12-26
+- Merged: false
+- Merge commit: 0e2aa2478c16316b33ae7d3a091052829d47934c
+
+<!-- activity-event:pull_request:synchronize:6067732057:d29ee283d658f078460f7213390bcb2d5b780c95 -->

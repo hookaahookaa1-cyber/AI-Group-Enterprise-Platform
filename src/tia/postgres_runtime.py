@@ -160,7 +160,7 @@ def build_postgres_tia_composition(
 
     requests = repositories["trade_requests"]
     intake_provenance_reader = None
-    if d03_research_application_service is not None:
+    if d03_research_application_service is not None and research_project_links is not None:
         source_policy_verifier = getattr(d03_research_application_service, "source_policy_verifier", None)
         if (
             callable(getattr(d03_research_application_service, "verify_source_policy_for_use", None))

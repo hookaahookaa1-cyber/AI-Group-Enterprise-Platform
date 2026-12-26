@@ -94,7 +94,7 @@ class GovernedCountryProductReferenceDataTests(unittest.TestCase):
         self.assertIn("D03_RESEARCH_READ_NOT_COMPOSED", {i.code for i in inputs.input_issues})
 
     def test_unsupported_local_trade_vocabulary_is_reported_without_suppressing_english(self):
-        supplied_request = replace(request(), origin_countries=("India",))
+        supplied_request = replace(request(), origin_countries=("Bangladesh",))
         reference = BabelTIAResearchDeskReferenceDataProvider().load(supplied_request, now=NOW)
         self.assertEqual(reference.localized_terms[0].language, "en")
         self.assertIn(

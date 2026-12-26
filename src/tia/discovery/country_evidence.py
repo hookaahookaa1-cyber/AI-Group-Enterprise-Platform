@@ -117,6 +117,10 @@ def project_country_market_claim(
         raise ValueError("country claim does not bind the exact evidence version")
     if evidence.source_id != source.source_id or evidence.status != ResearchEvidenceStatus.VERIFIED:
         raise ValueError("country claim evidence is not verified against the bound source")
+    if evidence.source_version != str(source.version):
+        raise ValueError("evidence record does not bind the exact source record version")
+    if not evidence.verified_at or _utc(evidence.verified_at, "evidence.verified_at") > now_dt:
+        raise ValueError("evidence verification timestamp is missing or in the future")
     if evidence.scope != source.scope or evidence.scope != finding.scope:
         raise ValueError("source, evidence and finding Foundation scopes do not match")
     if evidence.project_id != finding.project_id:

@@ -13269,3 +13269,11 @@
 - `6c3fcf0a46cc` test: enforce country-specific local language query cells
 
 <!-- activity-event:push:6c3fcf0a46cc4996b66fe589afa08bab2ed673ed -->
+
+## 2026-12-26T21:07:57.026Z — Push to refs/heads/tia-governed-country-product-reference-data: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `be5e95d4a75d` fix: emit only each country's own official localized names
+
+<!-- activity-event:push:be5e95d4a75db477bb9c6b7805ac2486df295f8d -->

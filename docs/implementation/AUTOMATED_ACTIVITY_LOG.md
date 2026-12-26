@@ -13309,3 +13309,11 @@
 - `d5e60a26553b` test: scope catalogue language cells to official country languages
 
 <!-- activity-event:push:d5e60a26553b40a79356c28d951b0727514cab43 -->
+
+## 2026-12-26T21:09:44.478Z — Push to refs/heads/tia-governed-country-product-reference-data: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `574e2972556f` fix: bind product key to exact ProductServiceIdentity version
+
+<!-- activity-event:push:574e2972556f2342642cc1f6878cf1eba2f310cd -->

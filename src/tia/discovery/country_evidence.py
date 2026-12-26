@@ -246,6 +246,8 @@ def project_country_market_claim(
         or not isinstance(finding, ResearchFindingReference)
     ):
         raise TypeError("source, evidence and finding must be typed TIA references from the D03 read adapter")
+    if parse_country_market_role_finding(finding) != claim:
+        raise ValueError("country-market claim does not match the exact structured D03 finding payload")
 
     now_dt = _utc(now, "now")
     observed_dt = _utc(claim.observed_at, "observed_at")

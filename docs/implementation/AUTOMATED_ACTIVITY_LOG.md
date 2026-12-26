@@ -10495,3 +10495,11 @@
 - `6da4db95eb44` docs: confirm post-merge ledger checks for #2205
 
 <!-- activity-event:push:6da4db95eb44a7ab0f46286a14a1e95725822886 -->
+
+## 2026-12-26T20:06:05.134Z — Push to refs/heads/docs/tia-research-search-governed-invocation-crosswalk: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `718665c63825` docs: map governed TIA research search invocation
+
+<!-- activity-event:push:718665c638257cc0341248e2d7017d3d961e5b84 -->

@@ -90,3 +90,21 @@ A versioned decision record with:
 - open conditions and evidence needed before implementation.
 
 **Current disposition:** PREPARED FOR REVIEW ONLY. No D05 decision, Permission Catalogue registration, activation, role mapping, grant, code implementation, schema/migration, production write or provider/external operation is claimed.
+
+
+## 8. Supplemental producer-action proposal — permission is not the audit event
+
+The current D05 source decisions were rechecked against the exact TIA action lists:
+
+- D05-W1-EC08-001 approves only its enumerated TIA commercial-process actions.
+- D05-W1-FND062-001 adds five exact `TIAApplication._audit` action values and expressly states that every other unlisted helper action remains UNKNOWN / NOT_PROVABLE.
+- Neither decision enumerates an Intake payload-mapping business producer event. Therefore the proposed permission identifier in §1 is not itself an approved EC-08 audit action, and no mapping-write producer may be treated as FOUNDATION_ONLY or EC-08 by inference.
+
+**Recommended exact business-event action for D05 review:** `tia.intake.payload_mapping.create`  
+**Recommended resource type:** `tia_intake_payload_mapping_set`  
+**Proposed permission remains:** `tia.intake.payload_mapping.write`  
+**Proposed scope:** exact Business scope; exact parent Intake signal/request identity and immutable mapping-set version.
+
+Rationale: the permission expresses the narrowly granted capability to create a new mapping-set revision; the audit action records the completed business event. Keeping these identifiers distinct avoids treating a permission decision (EC-02) as proof that a mapping-set creation actually occurred (candidate EC-08 producer event). The audit action must be emitted only by the canonical authenticated application service after the write's terminal outcome is known; denied authorization remains a Foundation EC-02 outcome, not a successful TIA business event.
+
+**D05 decision requested:** confirm, amend or reject the proposed audit action/resource and determine whether it belongs to EC-08 or another exact event class. Until that decision is recorded, the proposed producer action remains UNKNOWN / NOT_PROVABLE and must not be emitted as an approved production audit event. This recommendation does not alter the permission contract or authorize any code, schema, catalogue, grant or runtime change.

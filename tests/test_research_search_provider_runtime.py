@@ -1,0 +1,239 @@
+"""Conformance tests for Group Research governed search invocation."""
+import asyncio
+from dataclasses import replace
+from datetime import datetime, timedelta, timezone
+from decimal import Decimal
+from types import SimpleNamespace
+
+import pytest
+
+from ai_group_platform.provider_execution import (
+    GovernedProviderExecutor, ProviderAccountingFailed, ProviderUsageReceipt,
+)
+from ai_group_platform.usage import UsageReservation, UsageReservationStatus
+from group_operating_systems.research.search_provider import (
+    SearchLead, SearchQuery, SearchRequest, SearchResponse,
+)
+from group_operating_systems.research.search_provider_registry import (
+    ResearchSearchProviderRegistry, SearchProviderRegistration,
+)
+from group_operating_systems.research.search_provider_runtime import (
+    GovernedResearchSearchRuntime, ResearchSearchInvocationError,
+    SearchInvocationAudit, SearchProviderInvocation, SearchUsageProfile,
+)
+
+
+NOW = datetime.now(timezone.utc)
+
+
+class FakeUsageGuard:
+    def __init__(self):
+        self.reservations = {}
+        self.reserve_calls = 0
+        self.settle_calls = 0
+        self.release_calls = 0
+
+    def get_policy(self, policy_id, *, business_id):
+        return SimpleNamespace(
+            provider_id="fixture-search", service_id="search-api",
+            business_id=business_id,
+        )
+
+    def reserve(self, *, policy_id, business_id, idempotency_key, units,
+                reserved_cost, currency, occurred_at, reservation_id,
+                reject_existing=False, audit_event=None):
+        self.reserve_calls += 1
+        if reservation_id in self.reservations:
+            raise AssertionError("duplicate reservation")
+        item = UsageReservation(
+            reservation_id=reservation_id, policy_id=policy_id,
+            business_id=business_id, idempotency_key=idempotency_key,
+            units=units, reserved_cost=reserved_cost, currency=currency,
+            status=UsageReservationStatus.RESERVED, created_at=occurred_at,
+        )
+        self.reservations[reservation_id] = item
+        return item
+
+    def settle(self, reservation_id, *, business_id, actual_units,
+               actual_cost, settled_at, audit_event=None):
+        self.settle_calls += 1
+        item = self.reservations[reservation_id]
+        assert item.business_id == business_id
+        settled = replace(
+            item, status=UsageReservationStatus.SETTLED,
+            actual_units=actual_units, actual_cost=actual_cost,
+            settled_at=settled_at,
+        )
+        self.reservations[reservation_id] = settled
+        return settled
+
+    def release_before_invocation(self, reservation_id, *, business_id, audit_event):
+        self.release_calls += 1
+        item = self.reservations[reservation_id]
+        released = replace(item, status=UsageReservationStatus.RELEASED)
+        self.reservations[reservation_id] = released
+        return released
+
+
+class FakeAdapter:
+    provider_id = "fixture-search"
+    provider_version = "1.0"
+
+    def __init__(self, *, invalid=False):
+        self.calls = 0
+        self.invalid = invalid
+
+    def search(self, request):
+        raise AssertionError("governed runtime must not use direct search()")
+
+    def search_with_usage(self, request, *, attempt_id):
+        self.calls += 1
+        query_id = request.queries[0].query_id
+        response = SearchResponse(
+            provider_id=self.provider_id,
+            provider_version=self.provider_version,
+            request_id=request.request_id,
+            request_version=request.request_version,
+            plan_digest=request.plan_digest if not self.invalid else "wrong-plan",
+            completed_at=NOW.isoformat(),
+            results=(SearchLead(
+                query_id=query_id, rank=1,
+                url="https://example.com/company",
+                title="Example Company", snippet="Public search snippet",
+                observed_at=NOW.isoformat(),
+            ),),
+            attempted_query_ids=(query_id,),
+            completed_query_ids=(query_id,),
+            partial=False,
+        )
+        return SearchProviderInvocation(response=response, usage_evidence={"signed": "opaque-proof"})
+
+
+class FakeVerifier:
+    def __init__(self):
+        self.calls = []
+
+    def verify(self, evidence, **identity):
+        self.calls.append((evidence, identity))
+        return ProviderUsageReceipt(
+            provider_id=identity["provider_id"],
+            service_id=identity["service_id"],
+            attempt_id=identity["attempt_id"],
+            provider_request_id="request-123",
+            units=1, actual_cost=Decimal("0.02"),
+            currency="USD", provider_receipt_ref="receipt-123",
+        )
+
+
+def make_runtime(*, adapter=None, verifier=None, guard=None):
+    adapter = adapter or FakeAdapter()
+    verifier = verifier or FakeVerifier()
+    guard = guard or FakeUsageGuard()
+    registry = ResearchSearchProviderRegistry((SearchProviderRegistration(
+        provider_id=adapter.provider_id, provider_version=adapter.provider_version,
+        adapter=adapter, capabilities=frozenset({"web_search"}),
+        accepted_data_classifications=frozenset({"public"}),
+        enabled=True, ready=True, health="healthy", conformance_passed=True,
+    ),))
+    audit = SearchInvocationAudit(
+        usage_event=lambda **kwargs: None,
+        reservation_event=lambda **kwargs: {"event": "reserved"},
+        settlement_event=lambda **kwargs: {"event": "settled"},
+        pre_invocation_release_event=lambda **kwargs: {"event": "released"},
+    )
+    runtime = GovernedResearchSearchRuntime(
+        registry=registry, executor=GovernedProviderExecutor(guard),
+        usage_profile=SearchUsageProfile(
+            policy_id="policy-1", service_id="search-api",
+            reserved_units=2, reserved_cost=Decimal("0.10"), currency="USD",
+        ),
+        receipt_verifier=verifier, audit=audit,
+    )
+    return runtime, adapter, verifier, guard
+
+
+def request():
+    return SearchRequest(
+        request_id="request-1", request_version=1, plan_digest="plan-1",
+        queries=(SearchQuery(
+            query_id="q-1", query_text="apple exporter Poland",
+            language="pl", country_code="PL", country_role="production",
+            source_category="company_registry", max_results=5,
+        ),),
+    )
+
+
+@pytest.mark.asyncio
+async def test_runtime_reserves_invokes_verifies_and_settles_exact_business_scope():
+    runtime, adapter, verifier, guard = make_runtime()
+    result = await runtime.execute(
+        request(), provider_id="fixture-search", provider_version="1.0",
+        business_id="business-1", actor_id="actor-1", task_id="task-1",
+        correlation_id="corr-1", idempotency_key="attempt-1",
+    )
+    assert adapter.calls == 1
+    assert verifier.calls[0][1]["provider_version"] == "1.0"
+    assert result.settlement.status == UsageReservationStatus.SETTLED
+    assert result.usage_receipt.actual_cost == Decimal("0.02")
+    assert guard.reserve_calls == 1 and guard.settle_calls == 1
+
+
+@pytest.mark.asyncio
+async def test_missing_governed_adapter_method_fails_before_reservation():
+    class LegacyAdapter:
+        provider_id = "fixture-search"
+        provider_version = "1.0"
+        def search(self, request):
+            raise AssertionError("must not call legacy method")
+    runtime, _, _, guard = make_runtime(adapter=LegacyAdapter())
+    with pytest.raises(ResearchSearchInvocationError, match="search_with_usage"):
+        await runtime.execute(
+            request(), provider_id="fixture-search", provider_version="1.0",
+            business_id="business-1", actor_id="actor-1", task_id="task-1",
+            correlation_id="corr-1", idempotency_key="attempt-1",
+        )
+    assert guard.reserve_calls == 0
+
+
+@pytest.mark.asyncio
+async def test_unverifiable_usage_evidence_never_settles_or_assumes_zero_cost():
+    class RejectingVerifier:
+        def verify(self, evidence, **identity):
+            raise ValueError("signature not verified")
+    runtime, adapter, _, guard = make_runtime(verifier=RejectingVerifier())
+    with pytest.raises(ProviderAccountingFailed):
+        await runtime.execute(
+            request(), provider_id="fixture-search", provider_version="1.0",
+            business_id="business-1", actor_id="actor-1", task_id="task-1",
+            correlation_id="corr-1", idempotency_key="attempt-1",
+        )
+    assert adapter.calls == 1
+    assert guard.reserve_calls == 1 and guard.settle_calls == 0
+    reservation = next(iter(guard.reservations.values()))
+    assert reservation.status == UsageReservationStatus.RESERVED
+
+
+@pytest.mark.asyncio
+async def test_invalid_search_response_is_accounted_before_result_rejection():
+    runtime, adapter, _, guard = make_runtime(adapter=FakeAdapter(invalid=True))
+    with pytest.raises(ResearchSearchInvocationError, match="usage was settled"):
+        await runtime.execute(
+            request(), provider_id="fixture-search", provider_version="1.0",
+            business_id="business-1", actor_id="actor-1", task_id="task-1",
+            correlation_id="corr-1", idempotency_key="attempt-1",
+        )
+    assert adapter.calls == 1
+    assert guard.settle_calls == 1
+    assert next(iter(guard.reservations.values())).status == UsageReservationStatus.SETTLED
+
+
+@pytest.mark.asyncio
+async def test_registry_rejection_occurs_before_reservation_or_provider_call():
+    runtime, adapter, _, guard = make_runtime()
+    with pytest.raises(Exception, match="not registered"):
+        await runtime.execute(
+            request(), provider_id="unknown-provider", provider_version="1.0",
+            business_id="business-1", actor_id="actor-1", task_id="task-1",
+            correlation_id="corr-1", idempotency_key="attempt-1",
+        )
+    assert adapter.calls == 0 and guard.reserve_calls == 0

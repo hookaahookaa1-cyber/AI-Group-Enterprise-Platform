@@ -121,17 +121,21 @@ class TIAApplicationAuthorizationTests(unittest.TestCase):
         request = replace(
             self.request(),
             request_id="REQ-EXEC-1",
-            version=4,
             status=TradeRequestStatus.IN_DISCOVERY,
         )
         self.tia.create_trade_request_as(self.context, request)
         runtime, adapter, verifier, guard = make_runtime()
+        planned_handoff = handoff()
+        planned_handoff = replace(
+            planned_handoff,
+            query_plan=replace(planned_handoff.query_plan, request_version=1),
+        )
 
         result = asyncio.run(self.tia.run_country_desk_search_as(
             self.context,
             request_id="REQ-EXEC-1",
             business_id="BUS-TIA",
-            handoff=handoff(),
+            handoff=planned_handoff,
             runtime=runtime,
             provider_id=adapter.provider_id,
             provider_version=adapter.provider_version,
@@ -159,7 +163,6 @@ class TIAApplicationAuthorizationTests(unittest.TestCase):
         request = replace(
             self.request(),
             request_id="REQ-EXEC-1",
-            version=5,
             status=TradeRequestStatus.IN_DISCOVERY,
         )
         self.tia.create_trade_request_as(self.context, request)

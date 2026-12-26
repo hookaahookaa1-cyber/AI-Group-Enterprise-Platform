@@ -9444,3 +9444,30 @@
 - Merge commit: 355ac5690b79555f5edbe7ef06228c55f5c83a4e
 
 <!-- activity-event:pull_request:closed:6067610324:4da3717a73af1cbc00ac63e09c9fc3f8225add59 -->
+
+## 2026-12-26T18:44:58.629Z — Push to refs/heads/feat/tia-source-evidence-acquisition-plan-2026-12-26: 20 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f8d04756e2af` Test bounded TIA source fetch integrity validation
+- `fab57203cfce` Export D03-bound acquisition and fetch validation contracts
+- `416c9793d99e` Carry exact Foundation scope into D03 evidence capture candidate
+- `ed3e629b41bf` Align redirect and content-type bounds with D03 HTTP profile v1
+- `a199815e2919` Restrict fetch MIME types to D03 HTTP profile v1
+- `5f960c029a5e` Restrict fetch MIME types to D03 HTTP profile v1
+- `39910a741dde` Correct D03 HTTP content-type validation expression
+- `bff90066f8be` Test exact D03 HTTP profile redirect and MIME bounds
+- `80721612d43e` Align TIA acquisition bound with D03 HTTP profile v1
+- `54c3c3db3bd8` Test D03 HTTP profile maximum acquisition response size
+- `f99255f03bcf` Enforce three-hop redirect budget exactly
+- `3f8b28953364` Test exact three-redirect D03 profile boundary
+- `9835f4fa55ad` Constrain redirects to exact requested resource subtree
+- `6d038d545b8e` Constrain redirects to exact requested resource subtree
+- `2488662d5c84` Reject same-origin redirects to sibling resource paths
+- `5995c2ef9697` Enforce D03 HTTP profile maximum URL length
+- `6c0bff29b5cb` Test D03 HTTP profile URL length ceiling
+- `a5f427185a36` Export source acquisition and fetch validation contracts
+- `e4d24c34b6c2` ci(tia): add source fetch integrity acceptance batch
+- `da303a7a40a3` Merge pull request #2194 from hookaahookaa1-cyber/feat/tia-source-fetch-integrity-validation-2026-12-26
+
+<!-- activity-event:push:da303a7a40a3f2e9fae274837233e215fa568ed6 -->

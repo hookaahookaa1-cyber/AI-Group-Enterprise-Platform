@@ -54,6 +54,26 @@ class CountryMarketEvidenceBundle:
 
 
 @dataclass(frozen=True, slots=True)
+class TIAResearchDeskInputIssue:
+    """Reason-coded partial failure while composing trusted research inputs."""
+
+    code: str
+    detail: str
+    project_id: str | None = None
+    finding_id: str | None = None
+
+    def __post_init__(self) -> None:
+        for name in ("code", "detail"):
+            value = getattr(self, name)
+            if not isinstance(value, str) or not value.strip():
+                raise ValueError(f"{name} is required")
+        for name in ("project_id", "finding_id"):
+            value = getattr(self, name)
+            if value is not None and (not isinstance(value, str) or not value.strip()):
+                raise ValueError(f"{name} must be non-empty when supplied")
+
+
+@dataclass(frozen=True, slots=True)
 class TIAResearchDeskPlan:
     """Inspectable planning result; a missing handoff is an explicit no-run state."""
 
@@ -66,6 +86,7 @@ class TIAResearchDeskPlan:
     disposition: str
     disposition_reason: str
     specification_terms: tuple[str, ...]
+    input_issues: tuple[TIAResearchDeskInputIssue, ...] = ()
 
     @property
     def query_count(self) -> int:
@@ -116,6 +137,7 @@ def build_tia_research_desk_plan(
     localized_country_names: tuple[CountryLocalizedName, ...] = (),
     catalogue_profiles: tuple[ResearchSourceCatalogueProfile, ...] = (),
     catalogue_sources: tuple[ResearchSource, ...] = (),
+    input_issues: tuple[TIAResearchDeskInputIssue, ...] = (),
     max_candidates_per_role: int = 8,
     max_total_selected: int = 30,
     max_queries: int = 100,
@@ -146,6 +168,7 @@ def build_tia_research_desk_plan(
         ("localized_country_names", localized_country_names),
         ("catalogue_profiles", catalogue_profiles),
         ("catalogue_sources", catalogue_sources),
+        ("input_issues", input_issues),
     ):
         if not isinstance(value, tuple):
             raise ValueError(f"{name} must be an immutable tuple")
@@ -167,6 +190,8 @@ def build_tia_research_desk_plan(
         raise ValueError("trusted product commodity categories are required")
     if not isinstance(source_categories, tuple) or not source_categories:
         raise ValueError("source categories are required")
+    if any(not isinstance(item, TIAResearchDeskInputIssue) for item in input_issues):
+        raise ValueError("input_issues must contain TIAResearchDeskInputIssue entries")
     if any(not isinstance(item, ResearchSourceCatalogueProfile) for item in catalogue_profiles):
         raise ValueError("catalogue_profiles must contain D03 ResearchSourceCatalogueProfile entries")
     if any(not isinstance(item, ResearchSource) for item in catalogue_sources):
@@ -217,6 +242,7 @@ def build_tia_research_desk_plan(
                 "AI-inferred hypotheses remain exploratory; no search request was issued."
             ),
             specification_terms=specification_terms,
+            input_issues=input_issues,
         )
 
     research_intent = CountryDeskResearchIntent(
@@ -262,6 +288,7 @@ def build_tia_research_desk_plan(
             "Catalogue matches enrich source coverage but are not required for lead discovery."
         ),
         specification_terms=specification_terms,
+        input_issues=input_issues,
     )
 
 
@@ -279,13 +306,17 @@ class TIAResearchDeskInputs:
     localized_country_names: tuple[CountryLocalizedName, ...]
     catalogue_profiles: tuple[ResearchSourceCatalogueProfile, ...]
     catalogue_sources: tuple[ResearchSource, ...]
+    input_issues: tuple[TIAResearchDeskInputIssue, ...] = ()
 
 
 class TIAResearchDeskInputsProvider(Protocol):
     """Trusted composite port for country identity, D03 evidence, taxonomy, localization and catalogue reads."""
 
-    def load(self, request: TradeRequest, *, now: str) -> TIAResearchDeskInputs:
-        """Return exact-scope canonical inputs; never retrieve target websites."""
+    def load(
+        self, request: TradeRequest, *, now: str,
+        trusted_context: object, correlation_id: str,
+    ) -> TIAResearchDeskInputs:
+        """Return exact-scope inputs through authorized D03 reads; never retrieve target websites."""
         ...
 
 
@@ -297,10 +328,16 @@ class TIAResearchDeskService:
             raise TypeError("a trusted TIA Research Desk inputs provider is required")
         self._inputs_provider = inputs_provider
 
-    def plan(self, request: TradeRequest, *, now: str) -> TIAResearchDeskPlan:
+    def plan(
+        self, request: TradeRequest, *, now: str,
+        trusted_context: object, correlation_id: str,
+    ) -> TIAResearchDeskPlan:
         if not isinstance(request, TradeRequest):
             raise TypeError("request must be a canonical TIA TradeRequest")
-        inputs = self._inputs_provider.load(request, now=now)
+        inputs = self._inputs_provider.load(
+            request, now=now, trusted_context=trusted_context,
+            correlation_id=correlation_id,
+        )
         if not isinstance(inputs, TIAResearchDeskInputs):
             raise TypeError("trusted inputs provider must return TIAResearchDeskInputs")
         return build_tia_research_desk_plan(
@@ -316,4 +353,5 @@ class TIAResearchDeskService:
             localized_country_names=inputs.localized_country_names,
             catalogue_profiles=inputs.catalogue_profiles,
             catalogue_sources=inputs.catalogue_sources,
+            input_issues=inputs.input_issues,
         )

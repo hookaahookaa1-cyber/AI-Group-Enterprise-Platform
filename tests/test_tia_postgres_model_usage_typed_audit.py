@@ -266,5 +266,63 @@ class PostgreSQLModelUsageTypedAuditRelayTests(unittest.TestCase):
         self.assertIn("decision:D05-W1-EC09-001", expected.provenance_refs)
 
 
+    def test_witness_required_outcomes_remain_pending_and_outside_foundation_only_relay(self):
+        now = datetime.now(timezone.utc)
+        guard = PostgreSQLModelUsageGuard(self.source_connection)
+        guard.reserve(
+            policy_id="POLICY-A", group_id="GROUP-A", company_id="COMPANY-A",
+            business_id="BUSINESS-A", provider_id="local-runtime", model_id="model-small",
+            target_tier="local", task_id="TASK-COUNTED", correlation_id="corr-counted",
+            idempotency_key="attempt-counted", reservation_id="reservation-counted",
+            occurred_at=now, actor_role_id="researcher", target_id="local-target",
+            contract_version="v1",
+        )
+        guard.count_invocation("reservation-counted", business_id="BUSINESS-A")
+        guard.reserve(
+            policy_id="POLICY-A", group_id="GROUP-A", company_id="COMPANY-A",
+            business_id="BUSINESS-A", provider_id="local-runtime", model_id="model-small",
+            target_tier="local", task_id="TASK-UNCERTAIN", correlation_id="corr-uncertain",
+            idempotency_key="attempt-uncertain", reservation_id="reservation-uncertain",
+            occurred_at=now, actor_role_id="researcher", target_id="local-target",
+            contract_version="v1",
+        )
+        guard.mark_outcome_uncertain(
+            "reservation-uncertain", business_id="BUSINESS-A",
+            failure_code="PROVIDER_TIMEOUT",
+        )
+
+        eligible = self.relay.pending()
+        witness = self.relay.witness_required()
+        self.assertEqual(len(eligible), 3)
+        self.assertEqual(
+            {item.event_type for item in eligible},
+            {"reservation_created"},
+        )
+        self.assertEqual(len(witness), 2)
+        self.assertEqual(
+            {item.event_type for item in witness},
+            {"invocation_counted", "invocation_outcome_uncertain"},
+        )
+
+        batch = self.relay.relay_batch(limit=10)
+        self.assertEqual(batch.attempted_count, 3)
+        self.assertEqual(batch.delivered_count, 3)
+        self.assertEqual(batch.pending_count, 2)
+        snapshot = self.relay.snapshot()
+        self.assertEqual(snapshot.pending_count, 2)
+        self.assertEqual(snapshot.witness_required_count, 2)
+
+        counted = next(item for item in witness if item.event_type == "invocation_counted")
+        with self.assertRaisesRegex(RuntimeError, "EC-10 witness"):
+            self.relay.relay_one(counted.outbox_id)
+        for item in witness:
+            state = self.source_connection.execute(
+                "SELECT delivery_state,foundation_event_id FROM tia_model_usage_audit_outbox WHERE outbox_id=%s",
+                (item.outbox_id,),
+            ).fetchone()
+            self.assertEqual(state, ("PENDING", None))
+            self.assertEqual(self._foundation_count(item.outbox_id), 0)
+
+
 if __name__ == "__main__":
     unittest.main()

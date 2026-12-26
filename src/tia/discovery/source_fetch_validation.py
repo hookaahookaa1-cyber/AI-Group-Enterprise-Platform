@@ -11,6 +11,8 @@ import hashlib
 import re
 from urllib.parse import urlsplit
 
+from group_foundation.models import Scope
+
 from tia.discovery.source_evidence_acquisition import (
     EvidenceAcquisitionDisposition, SourceEvidenceAcquisitionPlan,
 )
@@ -42,6 +44,7 @@ class EvidenceCaptureCandidate:
     project_version: int
     source_id: str
     source_version: int
+    scope: Scope
     grant_id: str
     policy_verification_ref: str
     source_url: str
@@ -156,6 +159,7 @@ def validate_source_fetch_observation(
         project_version=plan.project_version,
         source_id=plan.source_id,
         source_version=plan.source_version,
+        scope=plan.scope,
         grant_id=plan.grant_id,
         policy_verification_ref=plan.policy_verification_ref,
         source_url=observation.final_url,

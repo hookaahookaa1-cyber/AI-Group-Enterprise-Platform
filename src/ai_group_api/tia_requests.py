@@ -545,6 +545,36 @@ def register_tia_request_routes(app, tia_application) -> None:
         plan_research_desk, methods=["POST"], tags=["tia-research"],
     )
 
+    async def run_research_desk(
+        request_id: str,
+        request: Request,
+        business_id: str = Query(min_length=1, max_length=128),
+        idempotency_key: str = Header(
+            alias="Idempotency-Key", min_length=1, max_length=256,
+        ),
+        context=Depends(require_csrf),
+    ):
+        """Explicitly execute the internally planned, Group-governed Country Desk search."""
+        try:
+            correlation_id = getattr(request.state, "correlation_id", None)
+            if not isinstance(correlation_id, str) or not correlation_id:
+                correlation_id = "tia-research-desk:" + uuid4().hex
+            outcome = await tia_application.run_research_desk_as(
+                context,
+                request_id=request_id,
+                business_id=business_id,
+                idempotency_key=idempotency_key,
+                correlation_id=correlation_id,
+            )
+            return _research_desk_run_payload(outcome)
+        except Exception as exc:
+            translate_error(exc)
+
+    app.add_api_route(
+        "/api/v1/tia/requests/{request_id}/research-desk/run",
+        run_research_desk, methods=["POST"], tags=["tia-research"],
+    )
+
     async def get_research_coverage(
         request_id: str,
         request: Request,

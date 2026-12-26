@@ -54,6 +54,8 @@ class CountryMarketEvidenceBundle:
             raise TypeError("evidence must be a TIA D03 ResearchEvidenceReference")
         if not isinstance(self.finding, ResearchFindingReference):
             raise TypeError("finding must be a TIA D03 ResearchFindingReference")
+        if parse_country_market_role_finding(self.finding) != self.claim:
+            raise ValueError("country evidence bundle claim differs from its exact D03 finding payload")
 
 
 class D03CountryMarketEvidenceReadError(RuntimeError):

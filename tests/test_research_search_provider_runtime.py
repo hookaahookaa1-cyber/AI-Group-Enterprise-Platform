@@ -1,3 +1,4 @@
+import asyncio
 """Conformance tests for Group Research governed search invocation."""
 from dataclasses import replace
 from datetime import datetime, timezone
@@ -162,14 +163,13 @@ def request():
     )
 
 
-@pytest.mark.asyncio
-async def test_runtime_reserves_invokes_verifies_and_settles_exact_business_scope():
+def test_runtime_reserves_invokes_verifies_and_settles_exact_business_scope():
     runtime, adapter, verifier, guard = make_runtime()
-    result = await runtime.execute(
+    result = asyncio.run(runtime.execute(
         request(), provider_id="fixture-search", provider_version="1.0",
         business_id="business-1", actor_id="actor-1", task_id="task-1",
         correlation_id="corr-1", idempotency_key="attempt-1",
-    )
+    ))
     assert adapter.calls == 1
     assert verifier.calls[0][1]["provider_version"] == "1.0"
     assert result.settlement.status == UsageReservationStatus.SETTLED
@@ -190,7 +190,7 @@ async def test_missing_governed_adapter_method_fails_before_reservation():
             request(), provider_id="fixture-search", provider_version="1.0",
             business_id="business-1", actor_id="actor-1", task_id="task-1",
             correlation_id="corr-1", idempotency_key="attempt-1",
-        )
+        ))
     assert guard.reserve_calls == 0
 
 
@@ -205,7 +205,7 @@ async def test_unverifiable_usage_evidence_never_settles_or_assumes_zero_cost():
             request(), provider_id="fixture-search", provider_version="1.0",
             business_id="business-1", actor_id="actor-1", task_id="task-1",
             correlation_id="corr-1", idempotency_key="attempt-1",
-        )
+        ))
     assert adapter.calls == 1
     assert guard.reserve_calls == 1 and guard.settle_calls == 0
     reservation = next(iter(guard.reservations.values()))
@@ -220,7 +220,7 @@ async def test_invalid_search_response_is_accounted_before_result_rejection():
             request(), provider_id="fixture-search", provider_version="1.0",
             business_id="business-1", actor_id="actor-1", task_id="task-1",
             correlation_id="corr-1", idempotency_key="attempt-1",
-        )
+        ))
     assert adapter.calls == 1
     assert guard.settle_calls == 1
     assert next(iter(guard.reservations.values())).status == UsageReservationStatus.SETTLED
@@ -234,5 +234,5 @@ async def test_registry_rejection_occurs_before_reservation_or_provider_call():
             request(), provider_id="unknown-provider", provider_version="1.0",
             business_id="business-1", actor_id="actor-1", task_id="task-1",
             correlation_id="corr-1", idempotency_key="attempt-1",
-        )
+        ))
     assert adapter.calls == 0 and guard.reserve_calls == 0

@@ -2,6 +2,9 @@
 
 import unittest
 
+from group_foundation.models import Scope
+from tia.requests.models import BuyerMode, ProductRequirements, TradeRequest, TradeRequestStatus
+
 from tia.discovery.query_planner import (
     CountryDeskResearchIntent,
     CountryRole,
@@ -165,6 +168,7 @@ from tia.discovery.exploratory_query_planner import (
     ExploratoryCountryHint,
     ExploratoryLocalizedTerms,
     build_exploratory_country_desk_plan,
+    exploratory_intent_from_trade_request,
 )
 
 
@@ -278,6 +282,54 @@ class ExploratoryCountryDeskQueryPlannerTests(unittest.TestCase):
                 source_categories=("business_registry", "producer_packer_exporter"),
                 max_queries=3,
             ))
+
+
+    def test_raw_trade_request_builds_exploratory_frontier_without_reference_snapshot(self):
+        request = TradeRequest(
+            request_id="REQ-RAW-TRADE-INPUT",
+            scope=Scope("group-1", company_id="company-1", business_id="business-1"),
+            title="Find industrial pumps",
+            buyer_mode=BuyerMode.BUYER_FIRST,
+            product=ProductRequirements(
+                product_name="industrial water pumps",
+                grade_or_intended_use="industrial duty",
+                other_requirements=("corrosion resistant",),
+            ),
+            target_countries=("Egypt",),
+            supplier_countries=("Poland",),
+            origin_countries=("Germany",),
+            buyer_country="UAE",
+            destination_country="Egypt",
+            transit_countries=("Turkey",),
+            status=TradeRequestStatus.IN_DISCOVERY,
+            version=7,
+            created_by="owner",
+            created_at="2026-12-26T00:00:00Z",
+        )
+        intent = exploratory_intent_from_trade_request(
+            request, source_categories=("business_registry",),
+        )
+        self.assertEqual(intent.product_text, "industrial water pumps")
+        self.assertIn("grade or intended use: industrial duty", intent.specification_terms)
+        self.assertIn("corrosion resistant", intent.specification_terms)
+        self.assertEqual(
+            {(item.original_text, item.role_hint) for item in intent.country_hints},
+            {
+                ("Germany", "origin"),
+                ("Poland", "supplier_market"),
+                ("UAE", "buyer_market"),
+                ("Egypt", "destination"),
+                ("Turkey", "transit"),
+                ("Egypt", None),
+            },
+        )
+        plan = build_exploratory_country_desk_plan(intent)
+        self.assertEqual(len(plan.queries), 6)
+        self.assertTrue(all(item.product_terms[0] == "industrial water pumps" for item in plan.queries))
+        ambiguous = next(item for item in plan.queries if item.country_text == "Egypt" and item.country_role_hint is None)
+        self.assertIn("ROLE_AMBIGUOUS", ambiguous.reason_codes)
+        self.assertEqual(ambiguous.country_evidence_state, "USER_PROVIDED")
+
 
 
 if __name__ == "__main__":

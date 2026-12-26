@@ -10690,3 +10690,11 @@
 - Merge commit: ca20fa9e1b49be41a5a79476c3db947749fc5f2a
 
 <!-- activity-event:pull_request:synchronize:6069159714:0f1a33011354ac07ab095d82a441cbd5f6adfcf7 -->
+
+## 2026-12-26T20:10:01.151Z — Push to refs/heads/group/research-search-governed-invocation-runtime: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `2c208f655933` test: use asyncio runner in runtime conformance tests
+
+<!-- activity-event:push:2c208f65593329b910b3e38ecb527fe384fd4323 -->

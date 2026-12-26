@@ -127,6 +127,10 @@ class GovernedResearchSearchRuntime:
             raise TypeError("provider-specific usage evidence verifier is required")
         if not isinstance(audit, SearchInvocationAudit):
             raise TypeError("explicit audit event factories are required")
+        if classification_resolver is not None and not callable(
+            getattr(classification_resolver, "resolve", None)
+        ):
+            raise TypeError("classification_resolver must implement resolve")
         if not isinstance(required_capabilities, frozenset) or not required_capabilities:
             raise ValueError("required capabilities must be a non-empty immutable set")
         self._registry = registry

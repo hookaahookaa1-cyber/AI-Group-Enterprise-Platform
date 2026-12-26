@@ -1,3 +1,15 @@
+## 2026-12-26 — PR #2218 merged: D03-backed Research Desk input composition
+
+- PR #2218 merged by squash as `610c2fc0547f7100b62b0aa3b252405808c81d97`, from exact tested head `f01f848b884730eb92f336b7a9e4c503fcfc6283`.
+- Added `D03BackedTIAResearchDeskInputsProvider`: it reads TIA-owned exact request/project links, then obtains exact ACTIVE D03 project versions, REVIEWED findings, project evidence and REVIEWED/APPROVED source references only through the authorized D03 read port. No direct D03 repository/SQL access.
+- Enforces exact request ID/version, project ID/version, Foundation scope, evidence/finding/source linkage and versions, product key, current claim time window, evidence VERIFIED state, finding REVIEWED state, source lifecycle/type/trust tier.
+- Preserves valid country claims across linked projects when another project/read/page/source is stale, denied, missing or incomplete. Reason-coded `input_issues` flow into the Research Desk plan; partial pinned pages remain usable with explicit incompleteness.
+- Research Desk service now passes authenticated trusted context and correlation ID to D03 reads. TIAApplication uses a server-owned UTC clock, not caller-supplied time.
+- Introduced `TIAResearchDeskReferenceDataProvider` as a separate trusted port for product identity, canonical country resolution, local-language term packs and commodity taxonomy. It is intentionally not backed by guessed translations or arbitrary AI-generated country codes.
+- Catalogue profiles/source population remains empty in this composition; zero catalogue targets do not suppress the localized search query frontier.
+- Exact-head checks SUCCESS: D03/domain 269 tests; Country Desk 8; application Country Desk 6; Research Desk application 3; country evidence/planning 42; adaptive country intelligence 73; discovery provider contracts; PostgreSQL Conformance; Enterprise Batch; TIA Operational Acceptance; Trade Discovery Evidence Chain; both Census and append-event checks.
+- Next: implement the governed reference-data provider (country/ISO registry + official language map + product taxonomy/identity + approved localized lexicon), derive explicit roles from typed TradeRequest country fields without guessing ambiguous target countries, and connect catalogue profile reads separately. Then compose this provider into the PostgreSQL TIA application runtime. No target-site retrieval, provider activation, paid usage, model transfer, supplier communication or deployment occurred.
+
 ## 2026-12-26 — PR #2217 merged: versioned country-market claim contract and D03 read DTO boundary
 
 - PR #2217 merged by squash as `0e39da977bdb7df3343b41b2fe5a92ad51b39968`, from exact tested head `0e3c2c5a9bc34e358f51d03914fc453dc1b1ce02`.

@@ -591,3 +591,23 @@ No paid service, credential creation, supplier outreach, external communication,
 5. Keep target-site retrieval, external model processing, and supplier communications as separate operations with their own permissions and evidence gates.
 
 The current mainline now has planning and explicit execution HTTP surfaces, but it is not yet a live production Research Desk: the reference snapshot and live Group provider remain unconfigured, D03 catalogue profiles remain empty, and no live search has been executed.
+
+## 8L. Dynamic Knowledge Acquisition and reference-data discovery gap — 26 December 2026
+
+### Current implementation findings
+
+- The exact snapshot provider in `src/tia/discovery/reference_data.py` intentionally performs exact normalized alias matching only. An unknown product alias raises `TIAResearchReferenceResolutionError`; unresolved typed country values produce reason-coded issues but are not preserved as exploratory country-role query cells; generic `target_countries` remains ambiguous and is not role-assigned.
+- `src/tia/discovery/research_desk_inputs.py` requires a reference-data provider in the current D03-backed composition.
+- `src/tia/discovery/query_planner.py` requires typed ISO alpha-2 country roles and explicit localized term packs. Missing source-category terms skip the affected cells; no generated queries causes planning failure.
+- The behavior preserves canonical correctness but currently makes preloaded reference vocabulary a prerequisite for the only Research Desk planning route. No global country/product/language corpus is bundled.
+
+### Gemini / Agent readiness finding
+
+- The Gemini Interactions adapter and a registration helper are implemented, but the helper requires caller-supplied transport, Foundation JIT secret gateway and deployment readiness callback. No default runtime composition, active credential, live request or project/model/quota eligibility evidence is present in the inspected mainline.
+- The existing default TIA prompts are BUSINESS_CONFIDENTIAL and are not eligible for Gemini Free. A synthetic INTERNAL-only adapter test does not alter that classification. No captured source content may be sent to an external model without the separate ModelProcessingSourceAuthorizer and exact classification/route authorization.
+
+### Direction
+
+The new architecture decision `docs/architecture/TIA_DYNAMIC_KNOWLEDGE_ACQUISITION_AND_NON_BLOCKING_REFERENCE_DATA_2026-12-26.md` defines the next increment: optional trusted reference enrichment, preservation of raw request terms, a separate exploratory query contract for unresolved country/product/language/source-category inputs, provenance-bearing Agent proposals, and bounded partial coverage. Keep exact canonical matching strict and keep model-inferred proposals distinct from SOURCE_VERIFIED/SUPPLIER_CONFIRMED facts.
+
+No live provider activation, credentials, source retrieval, model transfer, paid use, supplier communication, deployment or production cutover is authorized by this direction.

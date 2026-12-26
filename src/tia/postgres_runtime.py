@@ -223,6 +223,13 @@ def build_postgres_tia_composition(
         operational_assessments=operational_assessments,
         d03_receipt_bindings=repositories["d03_receipt_bindings"],
     )
+    if (
+        research_desk_reference_data_provider is not None
+        and product_reference_provider is not None
+    ):
+        raise ValueError(
+            "Supply either a complete Research Desk reference-data provider or a product reference provider, not both"
+        )
     if research_desk_service is not None and (
         research_desk_reference_data_provider is not None
         or product_reference_provider is not None

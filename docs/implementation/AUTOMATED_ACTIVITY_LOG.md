@@ -3388,3 +3388,11 @@
 - Merge commit: f8d2dd7965e6696acf74757da99deaa360b419b4
 
 <!-- activity-event:pull_request:synchronize:6056130261:c9dfc83c906aafde46a96ea6c527fb663503bae5 -->
+
+## 2026-12-26T00:41:50.932Z — Push to refs/heads/feat/tia-model-usage-typed-foundation-audit-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `c9dfc83c906a` fix(tia): enforce separate Foundation connection in typed relay
+
+<!-- activity-event:push:c9dfc83c906aafde46a96ea6c527fb663503bae5 -->

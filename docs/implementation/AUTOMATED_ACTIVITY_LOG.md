@@ -10772,3 +10772,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:52002124829:1:success -->
+
+## 2026-12-26T20:12:21.140Z — PR #2207 closed: Add governed Group Research search invocation runtime
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 43e363fbfccedd8b47fdd2f516c61aa5640c1cd9
+- Base: main
+- Merged: true
+- Merge commit: ae19d2b20e5d87f33f42468aa33dc5b5d647935c
+
+<!-- activity-event:pull_request:closed:6069159714:43e363fbfccedd8b47fdd2f516c61aa5640c1cd9 -->

@@ -8001,3 +8001,11 @@
 - `bff90066f8be` Test exact D03 HTTP profile redirect and MIME bounds
 
 <!-- activity-event:push:bff90066f8be6d783b5700b4127a4322ecf5b9d8 -->
+
+## 2026-12-26T17:58:39.897Z — Push to refs/heads/feat/tia-d03-evidence-capture-record-adapter-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `cf4c138648dd` Align TIA acquisition and fetch bounds with D03 HTTP profile v1
+
+<!-- activity-event:push:cf4c138648ddb1d3920959b5b90f506ea583d8a0 -->

@@ -8174,3 +8174,14 @@
 - `5ec56ca22921` Constrain redirects to exact requested resource subtree
 
 <!-- activity-event:push:5ec56ca229219e6fb3dbeb0e0f2b1ca406659839 -->
+
+## 2026-12-26T17:59:36.775Z — PR #2195 synchronize: TIA: map validated source fetches into canonical D03 evidence records
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 5ec56ca229219e6fb3dbeb0e0f2b1ca406659839
+- Base: feat/tia-source-fetch-integrity-validation-2026-12-26
+- Merged: false
+- Merge commit: bc0235a4ca3febb502b48e9c43bef5a14be35e2b
+
+<!-- activity-event:pull_request:synchronize:6067559492:5ec56ca229219e6fb3dbeb0e0f2b1ca406659839 -->

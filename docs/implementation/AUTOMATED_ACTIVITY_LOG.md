@@ -12934,3 +12934,11 @@
 - Merge commit: 97fa51d08e293e8710c399e31946eedac316ae37
 
 <!-- activity-event:pull_request:synchronize:6069663553:9ee52af265991a680cb357a5529d63b16d744194 -->
+
+## 2026-12-26T20:56:46.726Z — Push to refs/heads/tia/structured-country-market-claim-projection: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a2d0f25471f8` docs: clarify D03 reference DTO trust boundary
+
+<!-- activity-event:push:a2d0f25471f86aeaf54aec856542813b266de1b8 -->

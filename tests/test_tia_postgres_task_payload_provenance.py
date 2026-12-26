@@ -258,6 +258,14 @@ class PostgreSQLTaskPayloadProvenancePlanStoreTests(unittest.TestCase):
                     classification=DataClassification.BUSINESS_CONFIDENTIAL,
                 ),
             ),
+            mapping_set_id="IMSET-PLAN-TEST",
+            mapping_set_version=1,
+            mapping_set_digest="c" * 64,
+            parent_signal_version=1,
+            parent_request_version=1,
+            classification_policy_id=TIA_INTAKE_MAPPING_CLASSIFICATION_POLICY_ID,
+            classification_policy_version=TIA_INTAKE_MAPPING_CLASSIFICATION_POLICY_VERSION,
+            source_policy_receipts_digest="d" * 64,
         )
 
     def test_composition_atomically_enqueues_trusted_intake_task_and_exact_plan(self):

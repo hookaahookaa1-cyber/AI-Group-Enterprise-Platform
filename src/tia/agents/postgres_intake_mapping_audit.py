@@ -219,7 +219,7 @@ class PostgreSQLIntakePayloadMappingAuditRelay:
             or event.get("resource_type") != "tia_intake_payload_mapping_set"
             or event.get("resource_id") != item.mapping_set_id
             or event.get("outcome") != "CREATED"
-            or event.get("actor_kind") != "employee"
+            or event.get("actor_kind") not in {"employee", "virtual_agent_employee"}
             or event.get("classification") != "business_confidential"
             or event.get("classification_policy_id") != "DEC-TIA-WP2-WP3-CLASSIFICATION-001"
             or event.get("classification_policy_version") != "1"
@@ -255,7 +255,7 @@ class PostgreSQLIntakePayloadMappingAuditRelay:
             source_event_id=item.source_event_id,
             producer_event_name="tia.intake.payload_mapping.create",
             actor_ref=actor_id,
-            actor_kind="employee",
+            actor_kind=event["actor_kind"],
             scope_ref=scope_ref,
             resource_type="tia_intake_payload_mapping_set",
             resource_id=item.mapping_set_id,

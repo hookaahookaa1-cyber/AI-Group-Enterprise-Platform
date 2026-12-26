@@ -7,7 +7,6 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import datetime, timezone
-from decimal import Decimal
 from typing import Protocol
 from urllib.parse import urlsplit
 
@@ -170,3 +169,34 @@ class SearchProviderAdapter(Protocol):
     def search(self, request: SearchRequest) -> SearchResponse:
         """Execute only the bounded provider search and return normalized leads."""
         ...
+
+
+def validate_search_response(request: SearchRequest, response: SearchResponse) -> None:
+    """Bind provider output to the exact request and enforce every declared bound."""
+    if not isinstance(request, SearchRequest) or not isinstance(response, SearchResponse):
+        raise TypeError("exact SearchRequest and SearchResponse instances are required")
+    if (
+        response.request_id != request.request_id
+        or response.request_version != request.request_version
+        or response.plan_digest != request.plan_digest
+    ):
+        raise ValueError("search response does not bind the exact request version and plan digest")
+    by_id = {query.query_id: query for query in request.queries}
+    counts: dict[str, int] = {}
+    ranks: dict[str, set[int]] = {}
+    for lead in response.results:
+        query = by_id.get(lead.query_id)
+        if query is None:
+            raise ValueError("search response contains an unplanned query")
+        counts[lead.query_id] = counts.get(lead.query_id, 0) + 1
+        ranks.setdefault(lead.query_id, set()).add(lead.rank)
+        if lead.rank > query.max_results:
+            raise ValueError("search response exceeds a per-query result bound")
+    if any(count > by_id[query_id].max_results for query_id, count in counts.items()):
+        raise ValueError("search response exceeds a per-query result bound")
+    if any(len(values) != len(set(values)) for values in ranks.values()):
+        raise ValueError("search response contains duplicate ranks for a query")
+    if len(response.results) > request.total_result_limit:
+        raise ValueError("search response exceeds the total result bound")
+    if any(failure.query_id not in by_id for failure in response.failures):
+        raise ValueError("search failure references an unplanned query")

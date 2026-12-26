@@ -14671,3 +14671,11 @@
 - `46c2d56b0585` feat(api): expose exploratory lead provenance
 
 <!-- activity-event:push:46c2d56b0585233337a23403b8a19f8458b2eb65 -->
+
+## 2026-12-26T22:32:37.839Z — Push to refs/heads/group/exploratory-search-contract-20261227: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `66ab592832f8` feat(tia): execute typed Group search requests through governance
+
+<!-- activity-event:push:66ab592832f800d18ce07733d67cac28a9c99ad7 -->

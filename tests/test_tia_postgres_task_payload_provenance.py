@@ -139,7 +139,8 @@ def make_source_policy_receipt(source, scope, now, *, suffix="1"):
         access_evidence_refs=("access-evidence-1",),
         robots_evidence_refs=("robots-evidence-1",),
         verified_at=(now - timedelta(minutes=1)).isoformat(),
-        expires_at=(now + timedelta(hours=1)).isoformat(),
+        # Wide enough for this fixture's wall-clock application call and frozen host clock.
+        expires_at=(now + timedelta(days=7)).isoformat(),
     )
 
 

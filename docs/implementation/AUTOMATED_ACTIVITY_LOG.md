@@ -7342,3 +7342,14 @@
 - `e56b6579c696` Test adaptive country-role taxonomy compatibility
 
 <!-- activity-event:push:e56b6579c69663f29cd365b9de2199ab15ff9a5b -->
+
+## 2026-12-26T17:44:53.015Z — PR #2189 synchronize: TIA: plan adaptive country discovery from governed D03 catalogue coverage
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: e56b6579c69663f29cd365b9de2199ab15ff9a5b
+- Base: feat/tia-country-evidence-projection-2026-12-26
+- Merged: false
+- Merge commit: 530063dccd4b71daf104a42a9a7fd8dec0017dda
+
+<!-- activity-event:pull_request:synchronize:6067376111:e56b6579c69663f29cd365b9de2199ab15ff9a5b -->

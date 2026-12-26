@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-12  
 **Baseline:** `main` after PR #1420, merge commit `ce1bbaf3aea964fdcb5252fd776a993fc8cda7ae`  
-**Status:** SOURCE-SPECIFIC TECHNICAL REVIEW / D02 DISPOSITION REQUIRED — NOT ACCEPTED  
+**Status:** DISPOSITIONED — FND-079 typed append/identity/read-back/restart ACCEPT-WITH-BOUNDS; global D02 remains OPEN  
 **Related:** W1/#521; FND-079; D02 R1/R2/R3/R5; D01 UNKNOWN/conflict/quarantine; D04-W1-EC09-003; D05-W1-ROW-002; ARCHSEC-W1-EC09-003  
 **Authority:** Prepared under TIA-DEC-2026-12-10-01 delegated technical mandate. This document does not claim D01, D02, Architecture/Security, D05 or Owner approval.
 
@@ -149,3 +149,8 @@ The implementation must preserve the existing reference-only/non-production boun
 - W2–W7: NOT ACCEPTED.
 
 No schema migration, production database selection, provider activation, paid use, external communication, deployment, production cutover, or phase acceptance is authorized or implied.
+
+
+## 9. Delegated D02/D04 disposition — 2026-12-26
+
+The exact FND-079 source-specific D02 typed append/identity/read-back/restart and D04 typed-envelope placement decisions are recorded in docs/implementation/D02_D04_W1_EC09_FND079_TYPED_APPEND_DECISION_2026-12-26.md and registered in DECISION_REGISTER.md. The implementation target is FoundationAuditEnvelopeV1 + FoundationAuditAppendPort.append/read_exact against the authoritative audit_events store. D01-W1-EC09-003 remains the exact-record UNKNOWN/HOLD and conflict QUARANTINE policy; no automatic release or model/provider invocation replay is introduced. This closes only the FND-079 source-specific design questions; it does not close global D02 R1/R2/R3/R5, W1/#521, independent failure-domain durability or production activation.

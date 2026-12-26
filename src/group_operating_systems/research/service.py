@@ -1078,7 +1078,8 @@ class ResearchIntelligenceApplicationService:
                         snapshot, "record_id ASC", False, None, ())
                 ids = [
                     getattr(item, "assertion_id", None) or getattr(item, "source_id", None)
-                    or getattr(item, "evidence_id", None) or getattr(item, "project_id", None)
+                    or getattr(item, "evidence_id", None) or getattr(item, "finding_id", None)
+                    or getattr(item, "project_id", None)
                     for item in visible_records
                 ]
                 if decoded["last"] not in ids:
@@ -1355,6 +1356,68 @@ class ResearchIntelligenceApplicationService:
             context, record_type="evidence", records=records, scope=scope,
             purpose=purpose, correlation_id=correlation_id,
             filters={"project_id": project_id}, page_size=page_size, cursor=cursor,
+        )
+
+    def list_project_findings(self, context, *, project_id, scope, purpose,
+                              page_size=100, cursor=None, correlation_id):
+        """Read only independently reviewed findings from one exact active project."""
+        trusted = self._trusted(context)
+        self._validate_read_scope(scope)
+        if not isinstance(project_id, str) or not project_id.strip():
+            raise ValueError("Exact D03 project ID is required")
+        if not isinstance(purpose, str) or not purpose.strip():
+            raise ValueError("Research read purpose is required")
+        if isinstance(page_size, bool) or not isinstance(page_size, int) or not 1 <= page_size <= 100:
+            raise ValueError("page_size must be an integer between 1 and 100")
+        filters = {
+            "project_id": project_id,
+            "status": ResearchFindingStatus.REVIEWED.value,
+        }
+        fingerprint = self._read_fingerprint(
+            "finding", scope, filters=filters, page_size=page_size,
+        )
+        try:
+            self._authorize(trusted, "research.read", scope)
+        except PermissionError:
+            with self.transaction_context():
+                self._audit_read(
+                    trusted, scope=scope, record_type="finding_collection",
+                    record_id=fingerprint, status=ResearchReadOutcome.DENIED.value,
+                    purpose=purpose, correlation_id=correlation_id,
+                )
+            return ResearchReadPage(
+                ResearchReadOutcome.DENIED, scope, fingerprint,
+                None, None, False, None, (),
+            )
+        with self.transaction_context():
+            try:
+                project = self.repository.get("project", project_id)
+            except ResearchRecordNotFound:
+                project = None
+            if (
+                project is None or project.scope != scope
+                or project.status != ResearchStatus.ACTIVE
+            ):
+                self._audit_read(
+                    trusted, scope=scope, record_type="finding_collection",
+                    record_id=fingerprint, status=ResearchReadOutcome.NOT_FOUND.value,
+                    purpose=purpose, correlation_id=correlation_id,
+                )
+                return ResearchReadPage(
+                    ResearchReadOutcome.NOT_FOUND, scope, fingerprint,
+                    None, None, False, None, (),
+                )
+            records = self.repository.list_for_project(
+                "finding", project_id, scope, limit=500,
+            )
+            reviewed_records = tuple(
+                record for record in records
+                if record.status == ResearchFindingStatus.REVIEWED
+            )
+        return self._read_collection(
+            context, record_type="finding", records=reviewed_records,
+            scope=scope, purpose=purpose, correlation_id=correlation_id,
+            filters=filters, page_size=page_size, cursor=cursor,
         )
 
     def read_report(self,context,report_id,*,purpose,correlation_id):

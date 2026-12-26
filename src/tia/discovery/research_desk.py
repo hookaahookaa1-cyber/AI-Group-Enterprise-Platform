@@ -254,17 +254,27 @@ class D03CountryMarketEvidenceReader:
         )
 
 
-def country_market_evidence_bundles_from_d03(
+@dataclass(frozen=True, slots=True)
+class CountryMarketEvidenceJoinResult:
+    bundles: tuple[CountryMarketEvidenceBundle, ...]
+    unresolved_finding_ids: tuple[str, ...]
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.bundles, tuple) or not isinstance(self.unresolved_finding_ids, tuple):
+            raise ValueError("country evidence join results must be immutable tuples")
+        if any(not isinstance(item, CountryMarketEvidenceBundle) for item in self.bundles):
+            raise ValueError("country evidence join bundles have an invalid type")
+        if any(not isinstance(item, str) or not item.strip() for item in self.unresolved_finding_ids):
+            raise ValueError("unresolved finding IDs must be non-empty identifiers")
+
+
+def join_country_market_evidence_from_d03(
     findings: tuple[ResearchFindingReference, ...],
     *,
     sources: tuple[ResearchSourceMetadata, ...],
     evidence: tuple[ResearchEvidenceReference, ...],
-) -> tuple[CountryMarketEvidenceBundle, ...]:
-    """Join exact reviewed TIA claim payloads to D03 source/evidence references.
-
-    The caller must supply complete authorized pages from one active project.
-    This function never reads repositories or retrieves target websites.
-    """
+) -> CountryMarketEvidenceJoinResult:
+    """Preserve valid reviewed country claims while isolating malformed/missing ones."""
     if not all(isinstance(items, tuple) for items in (findings, sources, evidence)):
         raise ValueError("D03 finding, source and evidence collections must be immutable tuples")
     source_index = {}
@@ -285,6 +295,7 @@ def country_market_evidence_bundles_from_d03(
         evidence_index[key] = item
 
     bundles = []
+    unresolved = []
     seen_findings = set()
     for finding in findings:
         if not isinstance(finding, ResearchFindingReference):
@@ -294,15 +305,38 @@ def country_market_evidence_bundles_from_d03(
         if finding.finding_id in seen_findings:
             raise ValueError("D03 findings collection contains duplicate finding IDs")
         seen_findings.add(finding.finding_id)
-        claim = parse_country_market_role_finding(finding)
-        source = source_index.get((claim.source_id, claim.source_version))
-        item = evidence_index.get((claim.evidence_id, claim.evidence_version))
-        if source is None or item is None:
-            raise ValueError("reviewed country claim references a missing exact D03 source/evidence version")
-        bundles.append(CountryMarketEvidenceBundle(
-            claim=claim, source=source, evidence=item, finding=finding,
-        ))
-    return tuple(bundles)
+        try:
+            claim = parse_country_market_role_finding(finding)
+            source = source_index.get((claim.source_id, claim.source_version))
+            item = evidence_index.get((claim.evidence_id, claim.evidence_version))
+            if source is None or item is None:
+                raise ValueError("reviewed country claim references a missing exact D03 source/evidence version")
+            bundles.append(CountryMarketEvidenceBundle(
+                claim=claim, source=source, evidence=item, finding=finding,
+            ))
+        except (TypeError, ValueError):
+            unresolved.append(finding.finding_id)
+    return CountryMarketEvidenceJoinResult(
+        bundles=tuple(bundles), unresolved_finding_ids=tuple(unresolved),
+    )
+
+
+def country_market_evidence_bundles_from_d03(
+    findings: tuple[ResearchFindingReference, ...],
+    *,
+    sources: tuple[ResearchSourceMetadata, ...],
+    evidence: tuple[ResearchEvidenceReference, ...],
+) -> tuple[CountryMarketEvidenceBundle, ...]:
+    """Strict join helper for callers that require every reviewed claim to resolve."""
+    result = join_country_market_evidence_from_d03(
+        findings, sources=sources, evidence=evidence,
+    )
+    if result.unresolved_finding_ids:
+        raise ValueError(
+            "reviewed country claims have unresolved exact D03 source/evidence references: "
+            + ", ".join(result.unresolved_finding_ids)
+        )
+    return result.bundles
 
 
 @dataclass(frozen=True, slots=True)

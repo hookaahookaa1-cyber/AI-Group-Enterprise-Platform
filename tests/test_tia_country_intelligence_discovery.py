@@ -165,7 +165,7 @@ class CountryIntelligenceDiscoveryTests(unittest.TestCase):
                 # Both country roles match the same catalogue source.
             )
 
-    def test_handoff_builds_only_catalogue_covered_sparse_query_cells(self):
+    def test_handoff_builds_queries_for_explicit_frontier_and_reports_catalogue_coverage(self):
         discovery = build_country_intelligence_discovery_plan(
             intent(), profiles=(profile(),), sources=(source(),), now=NOW,
         )
@@ -185,11 +185,38 @@ class CountryIntelligenceDiscoveryTests(unittest.TestCase):
         )
         self.assertEqual(handoff.source_target_count, 1)
         self.assertEqual(handoff.unique_query_cell_count, 1)
+        self.assertEqual(handoff.catalogue_covered_query_cell_count, 1)
         self.assertEqual(len(handoff.query_plan.queries), 1)
         query = handoff.query_plan.queries[0]
         self.assertEqual((query.country_code, query.country_role, query.language),
                          ("PL", "production", "en"))
         self.assertIn("official export portal", query.query_text)
+
+    def test_handoff_keeps_search_discovery_running_without_any_catalogue_source(self):
+        discovery = build_country_intelligence_discovery_plan(
+            intent(), profiles=(), sources=(), now=NOW,
+        )
+        research = CountryDeskResearchIntent(
+            request_id="REQ-1", request_version=1, product_name="apples",
+            country_roles=(CountryRole("PL", "Poland", "production"),),
+            localized_terms=(LocalizedQueryTerms(
+                language="en", product_terms=("fresh apples",),
+                supplier_terms=("exporter",),
+                source_category_terms=(("official_export_portal", ("official export portal",)),),
+            ),),
+            source_categories=("official_export_portal",),
+            max_queries=10,
+        )
+        self.assertEqual(discovery.targets, ())
+        self.assertEqual(discovery.uncovered_cells, 1)
+        handoff = build_country_intelligence_query_handoff(
+            discovery, research_intent=research,
+        )
+        self.assertEqual(handoff.source_target_count, 0)
+        self.assertEqual(handoff.catalogue_covered_query_cell_count, 0)
+        self.assertEqual(handoff.unique_query_cell_count, 1)
+        self.assertEqual(len(handoff.query_plan.queries), 1)
+        self.assertIn("fresh apples", handoff.query_plan.queries[0].query_text)
 
     def test_handoff_fails_closed_when_localized_category_terms_are_missing(self):
         discovery = build_country_intelligence_discovery_plan(
@@ -205,7 +232,7 @@ class CountryIntelligenceDiscoveryTests(unittest.TestCase):
             source_categories=("official_export_portal",),
             max_queries=10,
         )
-        with self.assertRaisesRegex(ValueError, "no localized source-category terms"):
+        with self.assertRaisesRegex(ValueError, "localized source-category terms are missing"):
             build_country_intelligence_query_handoff(
                 discovery, research_intent=research,
             )

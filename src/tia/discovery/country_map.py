@@ -10,6 +10,8 @@ from dataclasses import dataclass
 import hashlib
 import json
 
+from tia.discovery.query_planner import CountryRole
+
 
 COUNTRY_MAP_VERSION = "tia-adaptive-country-map-v1"
 COUNTRY_RESEARCH_ROLES = frozenset({
@@ -300,3 +302,52 @@ def build_adaptive_country_research_map(
         deferred_count=deferred_count,
         content_digest=f"{COUNTRY_MAP_VERSION}:sha256:{digest}",
     )
+
+
+@dataclass(frozen=True, slots=True)
+class CountryLocalizedName:
+    country_code: str
+    language: str
+    name: str
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.country_code, str) or len(self.country_code) != 2 or not self.country_code.isalpha() or self.country_code.upper() != self.country_code:
+            raise ValueError("country_code must be a two-letter uppercase code")
+        _text(self.language, "language")
+        _text(self.name, "localized country name")
+
+
+def build_country_desk_roles(
+    country_map: AdaptiveCountryResearchMap,
+    *,
+    localized_names: tuple[CountryLocalizedName, ...] = (),
+) -> tuple[CountryRole, ...]:
+    """Project selected map entries into the query planner's country-role input.
+
+    Only selected entries are planned. Localized names are explicit supplied
+    data; missing translations fall back to the canonical country name rather
+    than being generated or guessed here.
+    """
+    if not isinstance(country_map, AdaptiveCountryResearchMap):
+        raise TypeError("country_map must be an AdaptiveCountryResearchMap")
+    if not isinstance(localized_names, tuple) or any(not isinstance(item, CountryLocalizedName) for item in localized_names):
+        raise ValueError("localized_names must be a tuple of CountryLocalizedName entries")
+    localized: dict[str, dict[str, str]] = {}
+    for item in localized_names:
+        by_language = localized.setdefault(item.country_code, {})
+        if item.language in by_language:
+            raise ValueError("localized country names must be unique per country and language")
+        by_language[item.language] = item.name
+
+    roles: list[CountryRole] = []
+    for candidate in country_map.candidates:
+        if candidate.disposition != "selected":
+            continue
+        names = tuple(sorted(localized.get(candidate.country_code, {}).items()))
+        roles.append(CountryRole(
+            country_code=candidate.country_code,
+            country_name=candidate.country_name,
+            role=candidate.role,
+            localized_names=names,
+        ))
+    return tuple(roles)

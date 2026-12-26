@@ -10,6 +10,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Protocol
 
+from group_foundation.models import Scope
+
 from group_operating_systems.research.models import ResearchSource
 from tia.research_integration.contracts import (
     ResearchEvidenceReference, ResearchFindingReference, ResearchSourceMetadata,

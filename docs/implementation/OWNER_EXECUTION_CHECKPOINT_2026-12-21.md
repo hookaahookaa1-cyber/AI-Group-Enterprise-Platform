@@ -1,3 +1,14 @@
+## 2026-12-26 — PR #2205 merged: Group Research search-provider registry
+
+- PR #2205 merged to `main` by squash as `f8fecc68b8cb8fa44803f069d24b10ae5cd0c245`, from exact PR head `134d7aebf14b1363f6d5c7f9f9d42d4baf4afb1c`.
+- Added a narrowly scoped Group-owned Research search-provider registry with immutable registrations, exact provider ID/version identity, capability and accepted-data-classification checks, and enabled/ready/healthy/conformance resolution gates. Registration metadata is not activation and does not provide credentials.
+- TIA Country Desk execution can resolve an exact provider ID/version through the Group registry; deterministic direct adapter injection remains available for tests and fixtures. This is a registry/selection seam only: no governed external invocation audit, usage settlement/receipt, production provider adapter or generic Group-wide provider lifecycle broker is implemented.
+- Repaired the #2204 early-stop/interrupted query tests so unittest discovers them as test-class methods.
+- Exact PR-head checks observed SUCCESS: TIA discovery provider contracts, Enterprise Batch Tests, Evidence Capture Integration, Contract Tests, both Census checks, Trade Discovery Evidence Chain, Adaptive Country Intelligence, PostgreSQL Conformance and the completed append-event checks. One additional append-event check (job `160781918405`) was still QUEUED when checked after merge; do not report that queued check as passed. Follow it to terminal status.
+- The merge does not activate a provider, add credentials, perform external search calls, retrieve target pages, persist/verify evidence, transfer data to models, contact suppliers, incur paid usage or deploy production.
+- Next: verify the queued post-merge append-event check; then implement the separate Group-owned governed Search provider invocation/usage/audit runtime around the registry, preserving query-level partial outcomes and provider-level controls. Inspect and reuse existing governed execution contracts only where their exact semantics fit; do not equate GroupToolBroker with an external provider broker. Keep source-domain D03 retrieval policy scoped to target-site retrieval/capture, not lead discovery.
+- Production authority, source grants, model-processing authorization, supplier communication, paid usage and deployment gates remain unchanged.
+
 ## 2026-12-26 — TIA progressive discovery / non-blocking source policy
 
 - Added `docs/architecture/TIA_PROGRESSIVE_DISCOVERY_AND_NON_BLOCKING_SOURCE_POLICY_2026-12-26.md` (commit `00018058b7897f24918f3b974707b7f903e0605b`).

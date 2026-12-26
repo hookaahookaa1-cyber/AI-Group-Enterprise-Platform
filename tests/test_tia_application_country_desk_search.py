@@ -129,16 +129,19 @@ class TIAApplicationCountryDeskSearchTests(unittest.TestCase):
         connection = Connection()
         foundation = SimpleNamespace(repository=SimpleNamespace(connection=connection))
         runtime, _, _, _ = make_runtime()
+        service = TIAResearchDeskService(SimpleNamespace(load=lambda request, *, now: None))
         composition = build_postgres_tia_composition(
             connection,
             foundation_application=foundation,
             country_desk_search_runtime=runtime,
             country_desk_search_provider_id="fixture-search",
             country_desk_search_provider_version="1.0",
+            research_desk_service=service,
         )
         self.assertIs(composition.tia_application.country_desk_search_runtime, runtime)
         self.assertEqual(composition.tia_application.country_desk_search_provider_id, "fixture-search")
         self.assertEqual(composition.tia_application.country_desk_search_provider_version, "1.0")
+        self.assertIs(composition.tia_application.research_desk_service, service)
 
     def test_run_research_desk_builds_plan_then_executes_governed_search(self):
         class AllQueryAdapter(TransactionAwareCountryDeskAdapter):

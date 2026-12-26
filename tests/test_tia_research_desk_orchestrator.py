@@ -295,6 +295,24 @@ class TIAResearchDeskOrchestratorTests(unittest.TestCase):
                 ReadPort(), LinkRepository(),
             ).read_for_request(object(), current_request, correlation_id="corr-version-drift")
 
+    def test_d03_evidence_read_failure_does_not_suppress_explicit_country_discovery(self):
+        plan = build_tia_research_desk_plan(
+            request(), product_key="fresh-apples", now=NOW,
+            explicit_constraints=(ExplicitCountryConstraint(
+                "EG", "Egypt", "destination", "User specified destination",
+            ),),
+            localized_terms=localized_terms(),
+            commodity_categories=("fresh_fruit",),
+            source_categories=("business_registry", "producer_packer_exporter"),
+            country_evidence_read_status="UNAVAILABLE",
+            country_evidence_read_reason="D03 read permission temporarily unavailable",
+        )
+        self.assertEqual(plan.disposition, "READY")
+        self.assertEqual(plan.query_count, 2)
+        self.assertEqual(plan.country_evidence_read_status, "UNAVAILABLE")
+        self.assertIn("temporarily unavailable", plan.country_evidence_read_reason)
+        self.assertEqual(plan.adaptive_country_map.selected_count, 1)
+
     def test_ai_inferred_hypotheses_never_create_a_search_frontier_alone(self):
         hypothesis = CountryMarketSignal(
             product_key="fresh-apples", country_code="IT", country_name="Italy",

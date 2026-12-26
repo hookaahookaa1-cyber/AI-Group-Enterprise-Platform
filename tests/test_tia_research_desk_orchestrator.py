@@ -267,6 +267,22 @@ class TIAResearchDeskOrchestratorTests(unittest.TestCase):
         ).read_for_request(object(), request(), correlation_id="corr-no-link")
         self.assertEqual(bundles, ())
 
+    def test_d03_reader_reports_no_link_without_blocking_discovery_inputs(self):
+        class LinkRepository:
+            def get_for_request(self, **kwargs):
+                return None
+        class ReadPort:
+            def __getattr__(self, name):
+                raise AssertionError("D03 must not be read without an exact TIA project link")
+        result = D03CountryMarketEvidenceReader(
+            ReadPort(), LinkRepository(),
+        ).read_for_request_result(
+            object(), request(), correlation_id="corr-no-link-result",
+        )
+        self.assertEqual(result.status, "NO_PROJECT_LINK")
+        self.assertEqual(result.bundles, ())
+        self.assertIsNone(result.project_id)
+
     def test_d03_reader_rejects_linked_project_version_drift(self):
         current_request = request()
         link = ResearchProjectLink(

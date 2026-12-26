@@ -7,6 +7,7 @@ proof of provider origin. No provider is activated by constructing this runtime.
 from __future__ import annotations
 
 import asyncio
+import hashlib
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from decimal import Decimal
@@ -40,14 +41,14 @@ class SearchUsageProfile:
     currency: str
 
     def __post_init__(self) -> None:
-        if not self.policy_id.strip() or not self.service_id.strip():
+        if any(not isinstance(value, str) or not value.strip() for value in (self.policy_id, self.service_id)):
             raise ValueError("usage policy and service IDs are required")
         if isinstance(self.reserved_units, bool) or not isinstance(self.reserved_units, int) or self.reserved_units < 1:
             raise ValueError("reserved_units must be a positive integer")
         cost = self.reserved_cost if isinstance(self.reserved_cost, Decimal) else Decimal(str(self.reserved_cost))
         if not cost.is_finite() or cost < 0:
             raise ValueError("reserved_cost must be finite and non-negative")
-        if len(self.currency) != 3 or self.currency.upper() != self.currency:
+        if not isinstance(self.currency, str) or len(self.currency) != 3 or self.currency.upper() != self.currency:
             raise ValueError("currency must be a three-letter uppercase code")
         object.__setattr__(self, "reserved_cost", cost)
 
@@ -150,7 +151,11 @@ class GovernedResearchSearchRuntime:
                 "provider adapter lacks governed search_with_usage(request, attempt_id)"
             )
         profile = self._usage_profile
-        reservation_id = f"research-search:{provider_id}:{business_id}:{idempotency_key}"
+        attempt_digest = hashlib.sha256(
+            f"{business_id}|{provider_id}|{provider_version}|{idempotency_key}".encode("utf-8")
+        ).hexdigest()
+        attempt_id = f"research-search-attempt:{attempt_digest}"
+        reservation_id = f"research-search-reservation:{attempt_digest}"
 
         async def invoke(attempt_id: str) -> SearchProviderInvocation:
             result = await asyncio.to_thread(
@@ -168,7 +173,7 @@ class GovernedResearchSearchRuntime:
                 provider_id=provider_id,
                 provider_version=provider_version,
                 service_id=profile.service_id,
-                attempt_id=idempotency_key,
+                attempt_id=attempt_id,
                 request_id=request.request_id,
                 plan_digest=request.plan_digest,
             )
@@ -177,7 +182,7 @@ class GovernedResearchSearchRuntime:
             if (
                 receipt.provider_id != provider_id
                 or receipt.service_id != profile.service_id
-                or receipt.attempt_id != idempotency_key
+                or receipt.attempt_id != attempt_id
                 or receipt.currency != profile.currency
             ):
                 raise ResearchSearchInvocationError("verified usage receipt does not match exact invocation")
@@ -188,13 +193,13 @@ class GovernedResearchSearchRuntime:
             business_id=business_id,
             provider_id=provider_id,
             service_id=profile.service_id,
-            idempotency_key=idempotency_key,
+            idempotency_key=attempt_id,
             units=profile.reserved_units,
             reserved_cost=profile.reserved_cost,
             currency=profile.currency,
             occurred_at=occurred_at or datetime.now(timezone.utc),
             reservation_id=reservation_id,
-            operation=lambda: invoke(idempotency_key),
+            operation=lambda: invoke(attempt_id),
             usage_receipt=verify_receipt,
             usage_event=lambda outcome, reservation, receipt=None: self._audit.usage_event(
                 outcome=outcome, reservation=reservation, receipt=receipt,
@@ -207,7 +212,7 @@ class GovernedResearchSearchRuntime:
                 task_id=task_id, correlation_id=correlation_id,
                 provider_id=provider_id, provider_version=provider_version,
                 service_id=profile.service_id, request_id=request.request_id,
-                plan_digest=request.plan_digest, idempotency_key=idempotency_key,
+                plan_digest=request.plan_digest, idempotency_key=attempt_id,
             ),
             settlement_audit_event=lambda reservation, receipt: self._audit.settlement_event(
                 reservation=reservation, receipt=receipt, business_id=business_id,

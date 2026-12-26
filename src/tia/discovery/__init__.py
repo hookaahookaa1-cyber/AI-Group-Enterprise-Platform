@@ -1,6 +1,11 @@
 """TIA discovery ingestion public interface."""
 
 from .ingestion import DiscoveryIngestionError, DiscoveryIngestionService, DiscoveryRunResult
+from .entity_resolution import (
+    EntityIdentityAssertion, EntityLinkProposal, EntityMatchBasis,
+    EntityResolutionPlan, IdentityEvidenceStatus, build_entity_resolution_plan,
+    normalize_entity_name,
+)
 from .models import CandidateSeed, DiscoveryCandidate, DiscoveryCandidateStatus
 from .ports import DiscoveryAdapter
 from .search_results import (
@@ -35,6 +40,9 @@ from .tool_adapter import (
 
 __all__ = [
     "CandidateSeed", "DiscoveryCandidate", "DiscoveryCandidateStatus",
+    "EntityIdentityAssertion", "EntityLinkProposal", "EntityMatchBasis",
+    "EntityResolutionPlan", "IdentityEvidenceStatus", "build_entity_resolution_plan",
+    "normalize_entity_name",
     "DiscoveryAdapter", "DiscoveryIngestionError", "DiscoveryIngestionService", "DiscoveryRunResult",
     "DiscoveryRepository", "DiscoveryRepositoryError",
     "SQLiteDiscoveryRepository", "PostgreSQLDiscoveryRepository",

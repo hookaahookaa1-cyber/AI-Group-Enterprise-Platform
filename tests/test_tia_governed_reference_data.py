@@ -72,6 +72,30 @@ class GovernedCountryProductReferenceDataTests(unittest.TestCase):
         self.assertEqual(roles, {("PL", "origin"), ("EG", "destination")})
         self.assertIn("COUNTRY_REFERENCE_UNRESOLVED", {i.code for i in reference.input_issues})
 
+    def test_unsupported_local_trade_vocabulary_is_reported_without_suppressing_english(self):
+        supplied_request = replace(request(), origin_countries=("India",))
+        reference = BabelTIAResearchDeskReferenceDataProvider().load(supplied_request, now=NOW)
+        self.assertEqual(reference.localized_terms[0].language, "en")
+        self.assertIn(
+            "LOCAL_TRADE_VOCABULARY_UNAVAILABLE",
+            {issue.code for issue in reference.input_issues},
+        )
+
+    def test_request_scoped_product_fingerprint_changes_with_exact_specification(self):
+        provider = BabelTIAResearchDeskReferenceDataProvider()
+        original = request()
+        changed = replace(
+            original,
+            product=replace(
+                original.product,
+                other_requirements=original.product.other_requirements + ("firmness minimum 6 kg/cm2",),
+            ),
+        )
+        first = provider.load(original, now=NOW)
+        second = provider.load(changed, now=NOW)
+        self.assertTrue(first.product_key.startswith("request-product:v1:"))
+        self.assertNotEqual(first.product_key, second.product_key)
+
     def test_confirmed_product_aliases_and_accepted_taxonomy_are_used_exactly(self):
         identity = ProductServiceIdentity(
             product_service_id="PRODUCT-APPLE-001", scope=SCOPE,

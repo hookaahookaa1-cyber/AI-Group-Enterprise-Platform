@@ -238,6 +238,7 @@ class TIAApplication:
         intake_signals=None,
         intake_payload_mappings=None,
         intake_provenance_reader=None,
+        intake_mapping_actor_kind_resolver=None,
     ) -> None:
         self.foundation = foundation
         self.trade_requests = trade_requests
@@ -262,6 +263,7 @@ class TIAApplication:
         self.intake_signals = intake_signals
         self.intake_payload_mappings = intake_payload_mappings
         self.intake_provenance_reader = intake_provenance_reader
+        self.intake_mapping_actor_kind_resolver = intake_mapping_actor_kind_resolver
 
     def _require_shared_uow(self, *repositories) -> None:
         """Reject split physical connections for a Foundation-audited TIA write."""
@@ -373,6 +375,13 @@ class TIAApplication:
             or not context.principal.principal_id.strip()
         ):
             raise TIAAuthorizationError("Foundation did not resolve the exact authenticated employee/principal")
+        actor_kind_resolver = self.intake_mapping_actor_kind_resolver
+        resolve_actor_kind = getattr(actor_kind_resolver, "resolve_actor_kind", None)
+        if not callable(resolve_actor_kind):
+            raise TIAAuthorizationError("trusted Foundation actor-kind resolver is required for Intake mapping audit")
+        actor_kind = resolve_actor_kind(context)
+        if actor_kind not in {"employee", "virtual_agent_employee"}:
+            raise TIAAuthorizationError("Foundation actor kind is missing or outside the approved actor taxonomy")
 
         signal = self.intake_signals.get_for_business(signal_id, business_id=scope.business_id)
         request = self.trade_requests.get_for_business(request_id, business_id=scope.business_id)
@@ -487,7 +496,7 @@ class TIAApplication:
                 classification_policy_version=TIA_INTAKE_MAPPING_CLASSIFICATION_POLICY_VERSION,
                 created_by=actor_id,
                 principal_id=context.principal.principal_id,
-                actor_kind="employee",
+                actor_kind=actor_kind,
                 idempotency_key_digest=idempotency_digest,
                 created_at=now,
             )

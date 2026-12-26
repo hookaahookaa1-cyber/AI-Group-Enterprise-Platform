@@ -8486,3 +8486,14 @@
 - `44d677e7874b` Test D03 SHA-256 normalization and authorized capture delegation
 
 <!-- activity-event:push:44d677e7874b798d7416346f8e71b4cc96641150 -->
+
+## 2026-12-26T18:04:04.351Z — PR #2196 synchronize: TIA: map validated source fetches into canonical D03 evidence records
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: ee5aa66273fd3190416259a29b5f8f56fa46f093
+- Base: feat/tia-source-fetch-integrity-validation-2026-12-26
+- Merged: false
+- Merge commit: c9f99c64654f2520f0b4e7af868ada9dd80d0bf5
+
+<!-- activity-event:pull_request:synchronize:6067610324:ee5aa66273fd3190416259a29b5f8f56fa46f093 -->

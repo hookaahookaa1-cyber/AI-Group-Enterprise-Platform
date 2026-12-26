@@ -2297,3 +2297,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:6055764635:9ff358e53a30bf0390845bcb79736f9b8d83c3c8 -->
+
+## 2026-12-26T00:05:20.729Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `cb7e574af33d` docs(tia): separate mapping permission and audit event
+
+<!-- activity-event:push:cb7e574af33de7376261734a19cbd41636384349 -->

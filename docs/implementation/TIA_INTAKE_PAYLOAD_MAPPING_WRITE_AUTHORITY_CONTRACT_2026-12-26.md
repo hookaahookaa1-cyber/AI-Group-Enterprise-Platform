@@ -162,3 +162,16 @@ The existing Foundation governance model separates three different records/autho
 Accordingly, the next governance packet must ask D05 to disposition the exact proposed action's semantics and event/resource mapping under the already-approved EC-02/EC-04 boundaries. If accepted, the catalogue definition may be prepared as DRAFT through the existing Owner-controlled Foundation lifecycle. Owner-only activation is a separate explicit step. Role mapping and individual Business-scoped grant remain separate later steps and are not implied by activation.
 
 The existing source helper `ensure_tia_intake_task_enqueue_permission_active` is a precedent only for the narrow enqueue permission. It must not be copied or broadened to activate the proposed mapping-write permission automatically. No production catalogue state has been inspected; source implementation is not evidence of live catalogue contents or grants.
+
+
+## 12. Typed audit delivery refinement — source intent vs Foundation confirmation
+
+The repository now contains a typed Foundation PostgreSQL append implementation and a TIA ToolBroker source-outbox/relay pattern. The latter is specific to `tia.tool.invoke` and is not a drop-in Intake adapter. The contract's transaction requirement is therefore refined as follows for future D02 review:
+
+- The atomic source transaction must contain the immutable mapping-set revision **and** its immutable source-audit intent/outbox record, on the same caller-owned TIA connection. Either both commit or neither commits.
+- Foundation typed append and exact read-back may occur through a post-commit relay, without holding the source transaction open across Foundation I/O, only if D02/W1 accepts this explicit source-outbox contract and its PENDING/DELIVERED/QUARANTINED, UNKNOWN, retry, recovery and caller-visible semantics.
+- The relay must use the exact approved Intake producer envelope/action, stable semantic transition identity and existing Foundation `FoundationAuditAppendPort`; it must not create a second Foundation audit table or reuse the ToolBroker's fixed action/outcome/policy allowlists.
+- A source intent being committed is not the same as Foundation delivery being confirmed. The application may not describe the event as Foundation-audited until exact append receipt and exact read-back/content equality establish that outcome. D01/D02 must approve how a caller sees a mapping revision whose source intent is durable but Foundation delivery is still pending.
+- Direct staged append inside the generic `PostgresRepositoryUnitOfWorkFactory` cannot be assumed to work: its `postgres-uow:<uuid>` reference differs from the connection/XID-bound `pg-uow:<connection-id>:<xid>` required by `PostgreSQLFoundationAuditStore.current_transaction_ref()`. A direct-append route needs an accepted transaction-reference bridge; otherwise use only an accepted outbox/relay design.
+
+This refinement does not claim the ToolBroker outbox is approved for Intake, does not authorize an Intake outbox schema or relay, and does not close W1/#521, DB2-L/#1358, D05, D03 or TIA Production gates. No code or persistence changed.

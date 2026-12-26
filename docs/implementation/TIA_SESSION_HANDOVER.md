@@ -307,3 +307,22 @@ At the beginning of the next TIA session:
 2. Obtain D02's exact Intake producer identity/projection/append/read-back/transaction decision and D01's operational/caller-visible pending/unknown/quarantine decision; obtain D04 and Foundation/Architecture-Security acceptance.
 3. Reconcile any formal decisions against the packet and #2170. If an authority is absent, keep the writer/outbox/relay unimplemented and raise the precise unresolved decision.
 4. Once all applicable authorities and Owner implementation scope are explicit, implement one integrated authenticated mapping-writer/outbox/relay/verified-read package and run the consolidated negative/positive acceptance matrix. Do not implement a permissive interim writer.
+
+
+## 2026-12-26 — PR #2177 merged: post-merge handover verification
+
+- PR #2177 merged to `main` as `85c912bd460210dd66a4f0f4545627955ac348b1`; the exact head was `369d68b7a3a04734e9e20cdda87869752adf0da1`.
+- Exact-head checks: Final Enterprise Batch Acceptance run `51869056372` SUCCESS; Project Activity Ledger run `51869056391` SUCCESS; append-event run `51869056391` SUCCESS. The earlier append-event run `51869048821` also succeeded.
+- PR #2177 changed only this handover and the Owner Execution Checkpoint; it records PR #2176 and its decisions. This post-merge section closes the documentation loop by recording #2177 itself.
+- Current-main D05 review confirms EC-08 approves only its enumerated TIA actions; `tia.intake.payload_mapping.create` is not among them and remains UNKNOWN / NOT_PROVABLE. The separate exact action `tia.request.requirements.update` has a bounded EC-08 / FOUNDATION_ONLY disposition, but it is a different operation and does not authorize Intake mapping writes.
+- The proposed permission `tia.intake.payload_mapping.write` remains design-only: not registered, activated, role-mapped or granted. EC-04 catalogue lifecycle and EC-02 authorization/grant controls remain distinct; no inference from `tia.intake.task.enqueue` is permitted.
+- Issue #2170 remains OPEN/BLOCKED. Intake-specific D02, D01, D04 and Foundation/Architecture-Security decisions remain prerequisites. No mapping writer, outbox, relay or producer event is authorized for implementation.
+- W0 ACTIVE/NOT CLOSED; W1/#521 OPEN/BLOCKING W2; DB2-L/#1358 and TIA Production/#455 OPEN/GATED; PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`.
+
+### Next execution
+
+1. Obtain formal D05 disposition for the exact permission semantics and exact producer action/resource/event class; distinguish catalogue definition (EC-04), authorization/grant (EC-02), and any Owner-reserved lifecycle decision (EC-03).
+2. Obtain the producer-specific D02 decision for immutable identity/projection, typed append receipt, authoritative read-back, source transaction ownership and retry/restart behavior; obtain D01 caller-visible PENDING/DELIVERED/UNKNOWN/QUARANTINED and operational ownership decisions.
+3. Obtain D04 minimization/retention/lifecycle and Foundation/Architecture-Security trust-boundary acceptance. Until then, keep writer/outbox/relay and verified-consumption changes unimplemented.
+4. Once all authorities and implementation scope are explicit, deliver the integrated authenticated writer + immutable mapping revisions + source intent/outbox + Foundation relay/read-back + verified task-host consumption as one bounded package, with one consolidated positive/negative acceptance run.
+5. Continue W1/#521, DB2-L/#1358, TIA Production/#455 and D03 production-authority closure independently; preserve manual-only D03 retrieval and `NON_ACTIVATABLE` runtime posture.

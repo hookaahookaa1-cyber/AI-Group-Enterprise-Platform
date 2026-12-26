@@ -6963,3 +6963,11 @@
 - `721512b9d328` test(tia): isolate product-specific country signals
 
 <!-- activity-event:push:721512b9d3282a865a9fba44276d010fc01022c5 -->
+
+## 2026-12-26T17:29:53.500Z — Push to refs/heads/feat/tia-adaptive-country-research-map-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `0d4a0c243d65` fix(tia): explain user-provided country selection
+
+<!-- activity-event:push:0d4a0c243d6534b1808cc0312443fe79fc19d5e2 -->

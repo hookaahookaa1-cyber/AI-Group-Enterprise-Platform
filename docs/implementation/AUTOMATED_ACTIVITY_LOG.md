@@ -10514,3 +10514,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:6069131435:718665c638257cc0341248e2d7017d3d961e5b84 -->
+
+## 2026-12-26T20:06:10.513Z — Git ref create: branch docs/tia-research-search-governed-invocation-crosswalk
+
+- Actor: hookaahookaa1-cyber
+- Event: create
+- Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
+
+<!-- activity-event:create:branch:docs/tia-research-search-governed-invocation-crosswalk:6da4db95eb44a7ab0f46286a14a1e95725822886 -->

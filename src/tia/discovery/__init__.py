@@ -33,6 +33,23 @@ from .query_planner import (
     CountryDeskQuery, CountryDeskQueryPlan, CountryDeskResearchIntent,
     CountryRole, LocalizedQueryTerms, build_country_desk_query_plan,
 )
+
+from .country_map import (
+    AdaptiveCountryMapIntent, AdaptiveCountryResearchMap, CountryLocalizedName,
+    CountryMarketSignal, CountryResearchCandidate, ExplicitCountryConstraint,
+    build_adaptive_country_research_map, build_country_desk_roles,
+)
+from .country_evidence import (
+    COUNTRY_MARKET_ROLE_CLAIM_TYPE, CountryMarketEvidenceClaim,
+    project_country_market_claim,
+)
+from .country_intelligence import (
+    CountryIntelligenceDiscoveryIntent, CountryIntelligenceDiscoveryPlan,
+    CountrySourceCoverageCell, CountrySourceDiscoveryTarget, UnmappedCountrySourceLead,
+    CountryIntelligenceQueryHandoff, build_country_intelligence_discovery_plan,
+    build_country_intelligence_query_handoff,
+)
+
 from .repository import (
     DiscoveryCandidateDuplicate, DiscoveryCandidateNotFound,
     DiscoveryRepository, DiscoveryRepositoryError,
@@ -82,4 +99,13 @@ __all__ = [
     "project_country_desk_search_response",
     "ProviderContract", "ProviderKind", "ProviderRegistration",
     "ProviderRegistryError", "TIAProviderRegistry",
+
+    "AdaptiveCountryMapIntent", "AdaptiveCountryResearchMap", "CountryLocalizedName",
+    "CountryMarketSignal", "CountryResearchCandidate", "ExplicitCountryConstraint",
+    "build_adaptive_country_research_map", "build_country_desk_roles",
+    "COUNTRY_MARKET_ROLE_CLAIM_TYPE", "CountryMarketEvidenceClaim", "project_country_market_claim",
+    "CountryIntelligenceDiscoveryIntent", "CountryIntelligenceDiscoveryPlan",
+    "CountrySourceCoverageCell", "CountrySourceDiscoveryTarget", "UnmappedCountrySourceLead",
+    "CountryIntelligenceQueryHandoff", "build_country_intelligence_discovery_plan",
+    "build_country_intelligence_query_handoff",
 ]

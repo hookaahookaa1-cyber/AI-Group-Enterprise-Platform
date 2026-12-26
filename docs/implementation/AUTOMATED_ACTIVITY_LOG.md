@@ -2695,3 +2695,14 @@
 - `208c69b4322e` docs(governance): register delegated Intake mapping decisions
 
 <!-- activity-event:push:208c69b4322ebb9642cc8795d9958ace67cf8650 -->
+
+## 2026-12-26T00:25:58.047Z — PR #2179 opened: docs(tia): approve delegated Intake mapping authority and delivery contracts
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 208c69b4322ebb9642cc8795d9958ace67cf8650
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6055999617:208c69b4322ebb9642cc8795d9958ace67cf8650 -->

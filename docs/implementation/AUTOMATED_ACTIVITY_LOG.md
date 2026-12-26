@@ -12487,3 +12487,11 @@
 - `16be45d8e7e1` ci: include D03-backed desk provider in adaptive batch
 
 <!-- activity-event:push:16be45d8e7e1e4b69897326aba3f3e2d58fef15c -->
+
+## 2026-12-26T20:49:58.908Z — Push to refs/heads/tia/structured-country-market-claim-projection: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `58d7c1fafac8` feat: bind Research Desk reads to authenticated execution context
+
+<!-- activity-event:push:58d7c1fafac87bfaa1282dac46fbd7ffbf9c7e74 -->

@@ -1,16 +1,19 @@
-"""Execute a planned TIA country desk search through a Group adapter.
+"""Execute TIA Country Desk search through Group-owned Research contracts.
 
-This composition executes provider search only. It does not retrieve target
-pages, persist evidence, contact suppliers, qualify counterparties, or activate
-a provider. Runtime composition may resolve an explicitly enabled adapter
-from the Group-owned Research search registry; registry resolution does not
-supply credentials or replace provider usage accounting and audit.
+The legacy synchronous adapter entrypoint remains for deterministic fixtures.
+Actionable Country Desk execution must use the asynchronous governed runtime,
+which reserves and settles Business-scoped provider usage before returning.
+Neither path retrieves target pages, persists evidence, contacts suppliers,
+qualifies counterparties, or activates a provider.
 """
 from __future__ import annotations
 
 from dataclasses import dataclass
 
+from ai_group_platform.provider_execution import ProviderUsageReceipt
 from group_operating_systems.research.search_provider import SearchProviderAdapter
+from group_operating_systems.research.search_provider_registry import ResearchSearchProviderRegistry
+from group_operating_systems.research.search_provider_runtime import GovernedResearchSearchRuntime
 from tia.discovery.country_intelligence import CountryIntelligenceQueryHandoff
 from tia.discovery.search_request import build_group_search_request
 from tia.discovery.search_results import (
@@ -40,38 +43,19 @@ class CountryDeskSearchCoverage:
 class CountryDeskSearchExecution:
     search_result: CountryDeskSearchResult
     coverage: CountryDeskSearchCoverage
+    usage_receipt: ProviderUsageReceipt | None = None
+    usage_reservation_id: str | None = None
+    usage_status: str | None = None
 
 
-def execute_country_desk_search(
-    handoff: CountryIntelligenceQueryHandoff,
-    *,
-    provider: SearchProviderAdapter,
-    per_query_result_limit: int = 10,
-    total_result_limit: int = 100,
+def _compose_country_desk_execution(
+    request, response, *, provider_id: str, provider_version: str,
+    usage_receipt: ProviderUsageReceipt | None = None,
+    usage_reservation_id: str | None = None,
+    usage_status: str | None = None,
 ) -> CountryDeskSearchExecution:
-    """Run all planned queries and preserve provider partial successes/failures.
-
-    Provider exceptions are deliberately propagated to the caller rather than
-    converted into fabricated per-query outcomes. A returned SearchResponse
-    is validated against the exact request before any leads are projected.
-    """
-    if not isinstance(handoff, CountryIntelligenceQueryHandoff):
-        raise TypeError("handoff must be a CountryIntelligenceQueryHandoff")
-    if (
-        not callable(getattr(provider, "search", None))
-        or not isinstance(getattr(provider, "provider_id", None), str)
-        or not isinstance(getattr(provider, "provider_version", None), str)
-    ):
-        raise TypeError("provider must implement the Group SearchProviderAdapter contract")
-
-    request = build_group_search_request(
-        handoff.query_plan,
-        per_query_result_limit=per_query_result_limit,
-        total_result_limit=total_result_limit,
-    )
-    response = provider.search(request)
     projected = project_country_desk_search_response(request, response)
-    if projected.provider_id != provider.provider_id or projected.provider_version != provider.provider_version:
+    if projected.provider_id != provider_id or projected.provider_version != provider_version:
         raise ValueError("search response provider identity does not match the invoked adapter")
 
     failed_query_ids = tuple(failure.query_id for failure in projected.failures)
@@ -98,4 +82,104 @@ def execute_country_desk_search(
         not_started_query_ids=not_started_query_ids,
         partial=projected.partial,
     )
-    return CountryDeskSearchExecution(search_result=projected, coverage=coverage)
+    return CountryDeskSearchExecution(
+        search_result=projected, coverage=coverage,
+        usage_receipt=usage_receipt,
+        usage_reservation_id=usage_reservation_id,
+        usage_status=usage_status,
+    )
+
+
+def execute_country_desk_search(
+    handoff: CountryIntelligenceQueryHandoff,
+    *,
+    provider: SearchProviderAdapter | None = None,
+    provider_registry: ResearchSearchProviderRegistry | None = None,
+    provider_id: str | None = None,
+    provider_version: str | None = None,
+    per_query_result_limit: int = 10,
+    total_result_limit: int = 100,
+) -> CountryDeskSearchExecution:
+    """Synchronous compatibility path for deterministic fixtures only.
+
+    Production execution should use execute_country_desk_search_governed().
+    Registry resolution still enforces exact version, capability and public
+    classification. This compatibility path does not meter usage.
+    """
+    if not isinstance(handoff, CountryIntelligenceQueryHandoff):
+        raise TypeError("handoff must be a CountryIntelligenceQueryHandoff")
+    if provider_registry is not None:
+        if provider is not None:
+            raise ValueError("provide either a direct fixture provider or a Group registry, not both")
+        if not isinstance(provider_id, str) or not provider_id.strip() or not isinstance(provider_version, str) or not provider_version.strip():
+            raise ValueError("registry execution requires exact provider_id and provider_version")
+        provider = provider_registry.resolve(
+            provider_id=provider_id,
+            provider_version=provider_version,
+            required_capabilities=frozenset({"web_search"}),
+            data_classification="public",
+        )
+    if (
+        not callable(getattr(provider, "search", None))
+        or not isinstance(getattr(provider, "provider_id", None), str)
+        or not isinstance(getattr(provider, "provider_version", None), str)
+    ):
+        raise TypeError("provider must implement the Group SearchProviderAdapter contract")
+
+    request = build_group_search_request(
+        handoff.query_plan,
+        per_query_result_limit=per_query_result_limit,
+        total_result_limit=total_result_limit,
+    )
+    response = provider.search(request)
+    return _compose_country_desk_execution(
+        request, response,
+        provider_id=provider.provider_id,
+        provider_version=provider.provider_version,
+    )
+
+
+async def execute_country_desk_search_governed(
+    handoff: CountryIntelligenceQueryHandoff,
+    *,
+    runtime: GovernedResearchSearchRuntime,
+    provider_id: str,
+    provider_version: str,
+    business_id: str,
+    actor_id: str,
+    task_id: str,
+    correlation_id: str,
+    idempotency_key: str,
+    per_query_result_limit: int = 10,
+    total_result_limit: int = 100,
+) -> CountryDeskSearchExecution:
+    """Execute Country Desk through Group registry, usage guard and audit seams."""
+    if not isinstance(handoff, CountryIntelligenceQueryHandoff):
+        raise TypeError("handoff must be a CountryIntelligenceQueryHandoff")
+    if not isinstance(runtime, GovernedResearchSearchRuntime):
+        raise TypeError("runtime must be a GovernedResearchSearchRuntime")
+    request = build_group_search_request(
+        handoff.query_plan,
+        per_query_result_limit=per_query_result_limit,
+        total_result_limit=total_result_limit,
+    )
+    execution = await runtime.execute(
+        request,
+        provider_id=provider_id,
+        provider_version=provider_version,
+        business_id=business_id,
+        actor_id=actor_id,
+        task_id=task_id,
+        correlation_id=correlation_id,
+        idempotency_key=idempotency_key,
+    )
+    settlement = execution.settlement
+    status = getattr(getattr(settlement, "status", None), "value", None)
+    return _compose_country_desk_execution(
+        request, execution.result.response,
+        provider_id=provider_id,
+        provider_version=provider_version,
+        usage_receipt=execution.usage_receipt,
+        usage_reservation_id=execution.reservation.reservation_id,
+        usage_status=status,
+    )

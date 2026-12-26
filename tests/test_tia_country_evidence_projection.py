@@ -97,7 +97,7 @@ class CountryEvidenceProjectionTests(unittest.TestCase):
     def test_rejects_wrong_evidence_reference(self):
         source, evidence, finding, claim = records()
         claim = replace(claim, evidence_id="another-evidence")
-        with self.assertRaisesRegex(ValueError, "exact evidence record"):
+        with self.assertRaisesRegex(ValueError, "exact evidence version"):
             project_country_market_claim(claim, source=source, evidence=evidence, finding=finding, now=NOW)
 
     def test_rejects_source_version_mismatch(self):

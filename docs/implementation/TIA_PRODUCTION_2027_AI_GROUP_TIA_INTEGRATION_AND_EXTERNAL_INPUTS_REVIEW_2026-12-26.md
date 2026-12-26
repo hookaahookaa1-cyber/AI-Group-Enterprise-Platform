@@ -1,0 +1,563 @@
+# TIA Production 2027 — AI Group / TIA Integration & External Production Inputs Review
+
+- **Review ID:** TIA-PROD-2027-REVIEW-001
+- **Date:** 26 December 2026
+- **Baseline:** current `main` at review start, `17687e9779514c7548316c04b0781e313e3da1d9`
+- **Operating decision:** `DEC-TIA-PROD-2027-001` — merged by PR #2182 as `7d9462e37f0d8015f60407e69bdf8ee90bbeec82`
+- **Nearest prior review:** `AI_GROUP_TIA_CROSS_REPOSITORY_CONFLICT_AND_MVP_READINESS_AUDIT_2026-12-25.md`
+- **Review type:** current-main, source-to-integration readiness refresh for the TIA operational product chain; not a line-by-line re-audit of all 73 architecture decisions and not production acceptance.
+
+## 1. Executive conclusion
+
+The 25 December cross-repository audit remains the correct starting point. The core architecture is still coherent:
+
+- **AI Group owns shared enterprise capabilities:** Foundation identity/authorization/audit, workforce and task execution, model routing, D03 research source governance/projects/evidence/findings/reports, shared knowledge and operational controls.
+- **TIA owns trade-domain behavior:** trade requests and product requirements, counterparty identity in the TIA workflow, capability/qualification semantics, RFQ and offer lifecycle, negotiation/commercial analysis, logistics and deal workflow.
+- TIA must consume Group services through application/contract boundaries. It must not create a second source registry, research evidence master, task engine, identity authority, audit ledger, finance ledger or canonical D07 opportunity master.
+
+**The principal gap is not missing domain code. It is the missing connected operating path.** There are real PostgreSQL business repositories, a TIA HTTP composition helper, PostgreSQL worker/runtime components, D03 application-service adapters, source-retrieval contracts, a safe pinned HTTP fetcher, model routing and Playwright. But there is no accepted end-to-end operating composition that runs a TIA research request through a real search provider, retrieves approved public sources, captures evidence in D03, links it to TIA product/counterparty/capability records, persists it, and displays the result through the real API/UI.
+
+The highest-value work is therefore integration and the few missing adapters/authorities—not another broad architecture redesign.
+
+## 2. What is already present and reusable
+
+### 2.1 AI Group shared engine
+
+| Capability | Current evidence | Actual remaining gap |
+|---|---|---|
+| Foundation identity, exact scope and authorization | Foundation application/permission contracts and PostgreSQL-backed components exist | W1/#521 acceptance, trusted workload credential lifecycle, full runtime composition and protected producer/audit outcomes |
+| Workforce and task coordination | Task catalogue, workforce/capability models, PostgreSQL task store and lease/fencing components exist | Accepted W2 execution/result/artifact lifecycle and full non-test runtime composition |
+| D03 Research & Intelligence | Canonical ResearchSource, ResearchProject, ResearchEvidence, ResearchFinding, ResearchReport and coverage-assertion models; application service; SQLite and PostgreSQL repository adapters | Concrete production SourcePolicyVerifier, source-specific pilot grants, source coverage query/selection wiring and operational acceptance |
+| Group model research | OfficialModelSourceFetcher and supervised model-research runner | This fetcher is only for allowlisted official model/provider documentation; it is not a commercial web/company/product search engine |
+| Model/provider governance | Platform-owned model registry/router patterns, provider usage controls and PostgreSQL usage components | #417 end-to-end real provider adapter composition and #455 trusted receipt/usage/approval acceptance; no paid fallback |
+| Internal collaboration and audit | Group internal notification and Foundation audit primitives | Full W1/W2 operational acceptance; internal notifications are not supplier messaging |
+| Company Factory / departmental engine | Architecture and many reference capabilities exist | #510 W0–W7 completion and acceptance; not a prerequisite to build bounded non-production TIA research increments |
+
+**Important distinction:** D03 is the Group's governed research and evidence system; it is not itself a general-purpose search engine. The official model-source fetcher is not a substitute for commercial search.
+
+### 2.2 TIA trade application
+
+| Capability | Current evidence | Actual remaining gap |
+|---|---|---|
+| Trade requests / product requirements | Domain, API, PostgreSQL repository and request workflow exist | Connected research orchestration and complete operational API/worker path |
+| Counterparties and evidence | Scoped identity/evidence repositories and API surfaces exist | Real discovery, evidence corroboration, freshness and capability linkage |
+| Discovery | Provider-neutral DiscoveryAdapter; registry; ToolBroker adapter; PostgreSQL candidate repository and fenced PostgreSQL destination adapter | No concrete live search provider registration; candidate shape is company-centric, not a structured product/capability result |
+| Website intelligence | Pinned-IP bounded HTTP fetcher, redirect validation, shared PostgreSQL retrieval limiter, static HTML parser and evidence persistence | Automated fetch is disabled by default; requires D03 source-specific grant and trusted verifier; no JS-rendered browser inspection adapter |
+| D03 integration | TIA project-version links, authorized D03 application-service adapter, evidence read-back/receipt binding and coverage contract types exist | Coverage currently remains UNKNOWN/empty in the consumer mapping; planner is in-memory and does not select sources or execute a research run |
+| Product/service identity | Pure, immutable, non-persistent TIA ProductServiceIdentity, aliases and specification records exist | No accepted Group AD-023 taxonomy/namespace authority, persistence, lifecycle/API or approved cross-Business reuse |
+| Counterparty capability | Pure, evidence-linked capability assertions and typed dimensions/geography exist | No persistent lifecycle, freshness/supersession enforcement, API or integrated discovery extraction |
+| Capability-led intake | Pure TIAIntakeSignal and lifecycle records exist | No persisted/authenticated end-to-end intake/research workflow; discovery ingestion currently requires a TradeRequest in IN_DISCOVERY |
+| Buyer/seller matching | Pure potential-fit assessment exists | Not persisted or composed into a complete workspace; it is not qualification, stock, availability or legal clearance |
+| RFQ / offers / analysis | RFQ draft/approval handoff, manual offer intake, commercial/risk analysis and reporting exist | No external RFQ dispatch/inbound correlation; immutable supplier quote history and full negotiation/deal lifecycle remain incomplete |
+| TIA API composition | `build_postgres_tia_composition` composes TIA business repositories/routes over the caller-owned PostgreSQL connection shared with Foundation | It is a composition helper, not proof of a deployed API or production factory; runner requires a configured factory and trusted auth |
+| TIA Agent Runtime | PostgreSQL task, invocation, model usage, provenance, ToolBroker/audit and recovery components/builders exist | Full PostgreSQL worker/runtime composition remains NON_ACTIVATABLE pending #521/#1358/#455 and D05/EC-08 gates |
+
+### 2.3 Playwright and the real application
+
+Playwright is installed and runs against the real React/Vite dashboard shell. The current browser suite still uses deterministic API fixtures for key model/research views and verifies UI behavior/request contracts. It is not yet evidence of a real TIA API → PostgreSQL → D03/search provider → UI journey. The Vite development server is used; production-bundle browser smoke coverage is also separate.
+
+Keep the deterministic suite. Add a separately named live-integration profile that exercises the real backend and non-production database; do not replace reliable UI regression tests with flaky internet-dependent tests.
+
+## 3. The missing connected architecture
+
+The recommended target flow is:
+
+1. **TIA research intent:** a TradeRequest or capability-led TIAIntakeSignal supplies product/specification, country roles (origin, supplier, target market, buyer, destination, transit), quantity/quality requirements and the decision to be supported.
+2. **TIA Research Planner:** converts the trade intent into a versioned, multi-query research brief. It minimizes external query data and preserves the exact TIA request/intake version and Business scope.
+3. **Group D03 Research Application Service:** owns the ResearchProject, approved source registry, source policy, coverage assertions, retrieval grants, evidence, findings and report. TIA consumes only the authorized D03 application-service boundary.
+4. **Group-owned Search Provider Adapters:** D03/shared Research selects a compatible provider by configuration/capability and calls it through the governed Group provider/usage boundary. TIA must not grow its own parallel general-purpose web-search engine.
+5. **Candidate discovery:** search results become unverified leads with source URL, publisher, retrieval time, provider/adapter version and result digest. They do not become verified suppliers merely because a search engine returned them.
+6. **Source inspection:** only exact source-granted URLs are retrieved through the pinned HTTP fetcher. Static parsing is the first profile; browser-rendered inspection is a separately controlled adapter/profile.
+7. **Evidence and extraction:** D03 records source/evidence provenance and review state. TIA links exact D03 evidence to TIA counterparties, ProductService references and capability assertions. External model processing of source content requires its own exact D03 transfer authorization; retrieval approval alone is not model-transfer approval.
+8. **Commercial evaluation:** TIA resolves company identity/duplicates, evaluates potential product/capability fit, freshness and geography, and keeps unverified, AI-inferred and supplier-confirmed claims distinct.
+9. **Persistence and presentation:** PostgreSQL stores TIA-owned records and immutable D03 links; the real API returns evidence-backed results to the TIA workspace. Playwright verifies the same end-to-end path.
+
+### Ownership rule
+
+- D03 owns generic research source governance, research projects, source coverage, retrieval grants, captured evidence, findings and reports.
+- TIA owns trade-specific query intent, ProductRequirements, TradeRequest/IntakeSignal, counterparty workflow, capability interpretation, potential-fit, offers and commercial decisions.
+- The provider adapter/registry for general web research should be a shared Group/D03 capability. TIA may retain a thin domain-specific query planner and candidate mapping adapter.
+- AD-023's Group product/service portfolio versus the TIA-scoped non-persistent ProductServiceIdentity remains an ownership seam. Do not create a persistent TIA product master until that seam is explicitly reconciled.
+
+## 4. Search improvement: from one query to commercial research
+
+The present TIA discovery contract is too narrow for the desired product research. `PublicDiscoveryProfile` carries search_terms and target_countries; `CandidateSeed` returns company name, country, role, source and optional website. This is a useful company-lead vertical slice, not a complete product-and-supplier research result.
+
+### 4.1 Query planning
+
+Build a versioned query planner that expands the request into bounded, explainable query families:
+
+- Product identity: canonical/request wording, accepted aliases, trade names, local-language variants and transliterations.
+- Product specifics: cultivar/variety, grade, size/caliber, color, quality, processing/form, packaging, intended use and season/storage where applicable.
+- Supplier role: grower, manufacturer, packer, exporter, wholesaler, distributor or service provider—without treating a role as capability proof.
+- Geography: origin country/region, supplier location, target/buyer market, destination and transit; never collapse these into one country.
+- Evidence target: company identity, official product catalogue, export markets, factory/site, certifications, capacity statement, official registry, trade association or trade statistic.
+- Search intent: exact phrase, synonyms, domain-restricted official sources, local-language queries, and corroboration queries.
+
+Keep product identity separate from commercial grade. For example, “premium” is a commercial grade, not a cultivar. Do not infer cultivar, caliber, certifications, stock or export eligibility from a generic product-name match.
+
+### 4.2 Source hierarchy
+
+Use source categories, not a single search provider ranking:
+
+1. **Primary / official:** government and exporter registries, regulators, official certification registers, chambers and official company records.
+2. **Company primary:** manufacturer/exporter websites, product catalogues, facilities and published export capabilities.
+3. **Reliable secondary:** industry associations, trade publications and reputable directories.
+4. **Lead-only:** marketplaces, general directories, news and community sources.
+
+A source tier describes source type/trust, not the truth of every claim. Each claim retains its own source, date, scope, evidence and verification state.
+
+### 4.3 Entity resolution and capability extraction
+
+- Resolve legal name, trading name, website domain, country and registration identifier where an official identifier is available.
+- Deduplicate candidates across providers and sources; preserve all source references rather than overwriting provenance.
+- Extract source-stated product, process, capacity, geography, packaging, export markets and service dimensions as individual claims.
+- Attach claims to the existing counterparty identity and ProductService reference; do not create a new company/product master per search result.
+- Enforce field-level freshness, conflicting-source handling, supersession and re-check rules.
+- Rank **potential fit** only. Qualification, certification validity, stock, current capacity, supplier confirmation and binding offer remain separate states.
+
+### 4.4 Ranking and quality measurement
+
+A useful result score should expose separate dimensions, not one opaque AI score:
+
+- product/specification fit;
+- supplier role and evidence-backed capability;
+- origin/target geography fit;
+- source quality and independent corroboration;
+- claim freshness;
+- logistics feasibility evidence;
+- missing/contradictory facts.
+
+Measure the search system with a labelled benchmark: precision@k, recall@k where ground truth exists, duplicate rate, source diversity, evidence completeness, stale-claim rate, latency, provider errors and credits consumed. Use the same benchmark queries against every adapter before changing the configured provider. Do not rank a supplier on invented price, freight, tax, stock or certification data.
+
+## 5. External production-intended inputs
+
+These are candidates for bounded non-production integration, not blanket provider approvals. Free tiers are useful capacity, not guaranteed production SLAs. No paid tier, account commitment or credential is authorized by this review.
+
+| Input | Candidate / current state | Recommendation |
+|---|---|---|
+| General web search | No concrete live search adapter is registered. Tavily Researcher currently advertises 1,000 free API credits/month with no credit card. Exa Starter advertises $10 monthly credits with no payment method and company/people/research/legal/public-record index coverage. | Build two interchangeable adapters and benchmark them on the same product/company queries. Start with no-cost quotas only after Owner-authorized credentials and D03 provider/source records are in place. |
+| Search alternative | Brave Search API advertises $5 monthly free credits, but its help documentation says a card is needed to access the credits; no standalone free plan. | Keep as a later optional adapter; not the lowest-friction first integration. |
+| Google web search | Custom Search JSON API is closed to new customers; Google's current notice says existing customers must transition by 1 January 2027. | Do not build a new dependency on it. |
+| Public company/product sources | Official company websites, public registries, chambers, regulators, official certification registers, government trade data and associations. | Register sources in D03 with exact permitted use, terms/license/access/robots evidence, source coverage and source-specific grants before automated fetch. |
+| Static website retrieval | Existing `PinnedWebsiteHTTPFetcher` and parser. | Reuse first; keep HTTPS/GET, DNS pinning, redirect revalidation, private-network blocking, byte/time/depth/rate limits and D03 exact URL grant. |
+| Dynamic websites | No accepted TIA browser-inspection provider. Playwright currently tests the app UI. | Add a separate sandboxed browser-inspection adapter only after network interception/egress controls, source grants, time/page/download limits and no-auth/CAPTCHA-bypass rules are proven. |
+| Model/extraction provider | Model registry/router and Gemini Free scoped decision exist; #417 remains open and D03 model-transfer authorizer is not concretely implemented. | Use deterministic extraction first. Do not send captured source content to an external model until the exact model-processing transfer authorizer, classification and provider route are accepted. |
+| PostgreSQL | Supabase is the first TIA MVP database target; Neon is a recovery/resilience design candidate, not an approved automatic production secondary. | Continue provider-neutral PostgreSQL contracts; no dual-writes or live migration/replication until DB2-L/W1/DB3 acceptance. |
+| Object/evidence storage | Evidence metadata and content-store abstractions exist; raw page retention is not authorized by the D03 retrieval decision. | Persist metadata, provenance and hashes first. Approve a content retention/storage policy before retaining raw page bodies or documents. |
+| Runtime/worker hosting | Cloud Run is the initial runtime target; no production deployment/factory is established. | Prepare actual local/non-production API and worker composition; cloud deployment and credentials remain separate Owner decisions. |
+| Observability | Health/operational primitives exist; live integrated trace/error evidence is incomplete. | Add correlation IDs across TIA → D03 → provider → persistence → UI, structured redacted logs, provider latency/quota/error metrics and a single run report before adding a paid monitoring service. |
+| External communications | RFQ draft/approval exists; AD-058 external supplier messaging is not an operating gateway. | Not part of the first research integration. Keep all supplier outreach/dispatch disabled pending its own approval and idempotent delivery/reconciliation path. |
+
+### Provider references checked on 26 December 2026
+
+- Tavily pricing: https://www.tavily.com/pricing
+- Exa pricing: https://exa.ai/pricing/
+- Brave Search API pricing/help: https://brave.com/search/api/ and https://api-dashboard.search.brave.com/documentation/resources/help-feedback
+- Google Custom Search API lifecycle: https://developers.google.com/custom-search/v1/overview
+
+## 6. D03 source retrieval: the actual current blocker
+
+The Owner-approved TIA Production 2027 decision changes the engineering posture from mock-only/manual-only development to real, bounded public-source integration. It does **not** make every URL automatically authorized.
+
+The existing D03 delegated retrieval policy requires:
+- exact source ID/version and exact Group/Company/Business scope;
+- exact HTTPS origin/path, purpose and permitted-use basis;
+- current terms/license/access/robots outcomes with evidence;
+- expiry/revocation and point-of-use revalidation;
+- bounded GET-only public HTML retrieval, pinned public IPs and revalidated redirects;
+- no authenticated content, credentials, paywall/CAPTCHA bypass, raw-page retention by default or secret/confidential/personal data transfer.
+
+The versioned TIA retrieval profile already fixes technical bounds (10-second timeout, 2 MB response, three redirects, depth one, one concurrent request per source, up to ten requests/minute, HTML/XHTML only). The pinned fetcher consumes typed `AuthorizedHTTPRetrieval`.
+
+**Current gap:** the 26 December D03 authority inventory found no concrete production `SourcePolicyVerifier` and no concrete `ModelProcessingSourceAuthorizer`; test doubles are not production authorities. Consequently the fetcher remains disabled by default and the model-processing transfer path fails closed. The next work is to implement the trusted D03 policy verifier from authoritative, versioned source/policy/evidence records, approve a narrowly bounded first source pilot, and separately implement/accept the model-transfer authorizer. Do not weaken the current fail-closed checks.
+
+The first search-provider call should send only minimized public query metadata. Results should initially be treated as leads; source-page retrieval is separately authorized per source. Captured source content must not be sent to a model until the model-transfer gate is satisfied.
+
+## 7. Current blockers and their impact
+
+| Work item | Current state | Impact on the target path |
+|---|---|---|
+| #510 / W0–W7 | OPEN; W0 ACTIVE | Group-engine completion and final TIA operational acceptance remain gated |
+| #521 / W1 | OPEN / BLOCKING W2 | Foundation identity, persistence, audit and authority acceptance |
+| W2 | NOT ACCEPTED | No accepted shared execution/result/artifact runtime |
+| #1358 / DB2-L | OPEN / GATED | Full PostgreSQL Agent Runtime, cross-store transaction and recovery acceptance |
+| #455 / TIA Production | OPEN / GATED | Workload identity, durable audit, provider receipt trust, recovery and production operational acceptance |
+| #417 | OPEN | Model adapter routing/usage governance not fully accepted |
+| #1529 / DB3 | OPEN | Supabase/Neon restore/replication/fencing/RPO/RTO not accepted |
+| #2170 / #2181 | #2170 OPEN; #2181 OPEN; latest exact head `cc0e3c2fae920d3412af3a1fefd8c6fa536ce2ea` passed all 8 observed PR workflows, including PostgreSQL Persistence Conformance and Final Enterprise Batch; no PR review is recorded | CI blocker is cleared. Keep the PR unmerged pending review/protection acceptance; permission and D05 producer disposition remain unregistered/unapproved, so no activation is implied |
+| #1053 | OPEN; original issue body is stale | Product/capability/intake domain types exist, but persistence/API/integration and AD-023 ownership remain unresolved |
+| D03 source-policy authority | Concrete production verifier absent | No live source retrieval until verifier + exact source pilot grant |
+| D03 model-transfer authority | Concrete production authorizer absent | No external model processing of captured source content |
+
+### #2181 exact-head finding
+
+The two PostgreSQL conformance failures recorded earlier in this review were fixture defects and have been corrected without weakening production validation:
+1. The immutable mapping-set fixture now calculates/uses its canonical digest in the correct construction order.
+2. The D03 reader fixture now receives the same frozen clock used by the host, so source-policy receipt timestamps are evaluated against one deterministic clock.
+
+The latest exact head is `cc0e3c2fae920d3412af3a1fefd8c6fa536ce2ea`. The observed PR workflows all completed successfully: TIA Agent Runtime, D03 Research Integration Contracts, Project Activity Ledger, DB2-L AST Census, W1 D05 AST Audit Producer Census, TIA Operational Acceptance, TIA PostgreSQL Persistence Conformance, and Final Enterprise Batch Acceptance.
+
+**Disposition:** the CI blocker is cleared, but PR #2181 remains open because no review is recorded. Its dedicated permission is still not registered/granted and the proposed producer action still requires authoritative D05 disposition. A green CI run is not permission activation, D05 approval, production activation or deployment. Preserve the fail-closed behavior.
+
+
+## 8. Recommended execution order — integrated increments
+
+### Increment A — close the immediate trusted data path prerequisites
+1. **Completed technically:** #2181's PostgreSQL fixture defects are corrected and all 8 observed exact-head PR workflows pass. Keep the PR open pending review/protection acceptance; do not register or grant its proposed permission or producer action as part of this test result.
+2. Implement the concrete D03 SourcePolicyVerifier against authoritative current source/policy/evidence records; ensure UNKNOWN, stale, missing and conflicting policies deny. This is the first genuine runtime authority blocker for source inspection.
+3. Define the source-catalogue record contract and a tiny official/public-source pilot proposal: canonical origin/path, jurisdiction, language, source class/owner, permitted purposes, terms/access/robots evidence, policy version, expiry/revocation, retrieval budgets and stop conditions. The pilot remains inactive until exact grants are approved.
+4. Keep ModelProcessingSourceAuthorizer separate; do not conflate permission to retrieve a page with permission to send its content to a model.
+5. Build the provider-neutral Group/D03 SearchProviderAdapter contract and TIA versioned country/commodity query planner as pure, deterministic components before connecting any live provider. The first acceptance fixture is Polish apples for Egypt and must preserve Polish + English queries, source category, country role, language, provider provenance and lead-only status.
+
+### Increment B — implement real search adapters and research orchestration
+1. Define a Group/D03-owned versioned SearchProviderAdapter contract and provider registry with capability/readiness/health, result limits, cancellation/deadline, rate/credit usage, provenance and conformance.
+2. Implement Tavily and Exa adapters as interchangeable free-tier candidates. Do not hard-code either provider in TIA business logic.
+3. Build the TIA request/capability query planner and map search responses into normalized, unverified company/product leads.
+4. Connect D03 source coverage and exact project/source/evidence references to the planner; UNKNOWN coverage must never be treated as a match.
+5. Benchmark both adapters against the same labelled product/company queries and compare precision@k, source diversity, duplicates, evidence completeness, freshness, latency and free-credit consumption.
+
+### Increment C — connect evidence to TIA commercial records
+1. Run source-granted static website inspection through the pinned fetcher.
+2. Extract deterministic company/product/capability claims with source text references and timestamps.
+3. Resolve candidate identity and link D03 evidence to TIA Evidence, ProductService reference and CounterpartyCapabilityAssertion.
+4. Persist immutable claim/capability versions and freshness/supersession history after the AD-023 ownership and applicable W1 write/audit contracts are resolved.
+5. Show candidate fit and unresolved facts in the TIA workspace; do not claim qualification or current availability.
+
+### Increment D — prove the actual runtime journey
+1. Compose the real non-production TIA API and PostgreSQL business repositories with Foundation under the accepted same-connection/transaction contract.
+2. Complete the PostgreSQL worker runtime, ToolBroker, model usage and D03 provenance composition only after #521/#1358 and D05/EC-08 gates are satisfied.
+3. Add a separate live Playwright profile: actual browser → actual API → PostgreSQL → D03/search provider → evidence → TIA UI. Use a dedicated non-production Business scope and cleanup/retention controls.
+4. Keep deterministic fixture Playwright and unit suites as fast regression checks.
+5. Publish one run artifact with request IDs, D03 project/source/evidence IDs, provider/adapter versions, correlation IDs, DB read-back, browser trace, errors, latency and quota usage.
+
+### Increment E — extend production inputs after the first successful vertical slice
+- Dynamic-browser inspection for JS-heavy sites.
+- Broader official registry/certification/trade-data connectors.
+- Object storage and raw-document retention only after policy approval.
+- More provider adapters and provider-switch conformance.
+- External messaging/inbound supplier documents only under AD-058 and separate authorization.
+
+## 8A. Target operating model: country-level trade desk and best-deal determination
+
+The intended TIA product is not a supplier directory or a two-result search screen. It is a governed international-trade research and procurement workbench that behaves like a capable country/commodity desk: it searches relevant domestic and international sources, builds a broad evidence-backed market picture, compares genuinely comparable offers, identifies missing facts, and recommends the best supportable commercial option.
+
+### Research coverage
+
+For a request such as Polish apples for Egypt, the planner must create a country- and commodity-specific source plan, not rely on one generic web query:
+- Polish official export/trade promotion portals, relevant government and regional export agencies, public business/company registries, food/agriculture authorities, chambers and recognized producer/export associations.
+- Relevant producer, packhouse, cold-store, exporter and cooperative websites/catalogues, including Polish-language pages and documents.
+- Destination-country import/regulatory and customs sources for the Egyptian side, plus relevant international standards and recognized industry sources.
+- General search engines and directories are discovery aids, not proof of legal identity, export eligibility, certification, stock or offer validity.
+
+Source discovery must be extensible by country, commodity, language, source class, authority, coverage and terms. Maintain a source catalogue with canonical domain, jurisdiction, language, source owner, source class, policy/terms evidence, allowed purposes, retrieval limits, last checked time, expiry/revocation and evidence references. Do not assume a government-looking domain or a public page is automatically authorized or authoritative.
+
+### Local-language research and communication preparation
+
+Search queries should be generated in the source country's language as well as English and relevant trade terminology. For Poland, that means Polish-language product, variety, grade, packhouse, exporter, producer and export-register terms, with language detection and translation/normalization for analyst comparison. Preserve original snippets/documents and source language alongside any translation; a translation is an aid, not the authoritative source.
+
+TIA may prepare a supplier message in the supplier's likely working language (for example Polish), with a verified English/internal translation, but this is a draft only. It must not send, contact, submit a web form or create an external side effect until the applicable Owner-approved AD-058 communication path, recipient verification, content approval, identity, delivery idempotency and reply/reconciliation controls exist.
+
+### From research leads to a real comparable deal
+
+Separate these evidence states; never collapse them into one supplier score:
+1. Discovered lead: a company or product mention found in public sources.
+2. Identity/capability evidence: legal entity, operating role, facility, export capability and relevant certificates, each tied to current authoritative evidence where available.
+3. Supplier-stated facts: product specifications, packing formats, season, capacity and commercial terms stated by the supplier, with date and exact source.
+4. Current availability: stock/season/quantity confirmed for the requested shipment window; a catalogue or old web page is not current stock.
+5. Binding or actionable offer: supplier-confirmed quantity, grade/specification, price basis/currency, Incoterm and named place, validity, shipment window, packing, payment terms and conditions, with a verifiable timestamp and source/communication record.
+6. Delivered commercial comparison: comparable landed-cost, lead time, spoilage/quality exposure, logistics feasibility, regulatory fit, counterparty risk and payment/contract risk, with assumptions and unknowns explicit.
+
+A genuine “best deal available now” cannot be proven by search snippets or public catalogues alone. It requires sufficiently fresh supplier-confirmed offers for the same normalized specification and comparable delivery/payment basis. Where outreach is not authorized or a supplier has not responded, report “best evidenced candidate” or “best comparable public indication,” not “best current deal.” Show the coverage denominator (how many relevant sources/candidates were searched, verified, contacted only if authorized, and received usable offers), freshness, exclusions and confidence.
+
+### Deal evaluation and recommendation
+
+Normalize offers before ranking. For apples, compare cultivar/variety separately from commercial grade; size/caliber, color, firmness, defects/tolerances, residue/certification requirements, origin, harvest/storage window, packing, pallet/container loading, quantity and destination must be aligned. Compare price only on a like-for-like basis and state whether it is EXW, FCA, FOB, CIF, DAP or another explicitly supplied Incoterm/place. Do not infer a freight leg, insurance, customs duty, tax, FX or port charge.
+
+Produce separate outcomes:
+- Lowest evidenced landed cost.
+- Fastest feasible delivery.
+- Lowest counterparty / quality / compliance / logistics risk.
+- Best balanced option under the Owner's or authorized buyer's stated priorities.
+
+A recommendation must include a side-by-side normalized offer table, evidence citations, freshness, assumptions, missing fields, contradictory evidence, sensitivity/risk notes and reasons alternatives were excluded. If no offers are comparable or key data is missing, the correct outcome is “insufficient evidence to determine the best deal,” with the exact next facts required.
+
+### Additional product acceptance requirements
+
+The first vertical slice should demonstrate a country desk workflow, not just a search API call:
+- Query plan includes Polish and English terms and official/domestic source categories.
+- Search results preserve provider, query, language, URL, timestamp and raw source reference.
+- Entity resolution deduplicates company aliases/domains/registration identifiers without merging uncertain identities.
+- Product claims are field-level, source-linked and versioned.
+- Source verification distinguishes official registry evidence from company self-claims and directory listings.
+- TIA displays coverage, evidence quality, freshness, candidate comparison and unresolved questions.
+- No outreach is sent and no current-stock or best-deal claim is made without supplier-confirmed, comparable, fresh offers.
+
+## 9. First end-to-end scenario
+
+Use one controlled TIA research request as the acceptance scenario (for example, fresh apples from Poland for the Egyptian market; the example is a test question, not a claim about any supplier or route):
+
+1. Enter explicit product requirements and country roles.
+2. Build the multi-query research brief.
+3. Search through the configured free-tier provider adapter.
+4. Return sourced company/product leads with clear lead-only status.
+5. Inspect only source-granted official pages.
+6. Persist D03 evidence and exact TIA evidence/capability links.
+7. Deduplicate counterparties and show potential fit, unknowns, conflicting claims and freshness.
+8. Display the research report in the real TIA UI.
+9. Verify persistence by read-back and verify the same journey with live Playwright.
+
+No RFQ is sent, no supplier is contacted, and no price/freight/tax/customs/stock/certification fact is invented.
+
+## 10. Decisions and boundaries
+
+- This review implements no provider activation, credential creation, account signup, paid use, hosted schema migration, production write, deployment, supplier outreach or external side effect.
+- Free-tier API credentials still require explicit Owner authorization and must be stored through the approved JIT secret path, never in source code or logs.
+- No external model receives captured source content until the separate D03 model-processing authorization exists.
+- No raw page/document body is retained until storage, retention, access, deletion and recovery policy is approved.
+- W0/W1/W2/W7, DB2-L/#1358, TIA Production/#455, D03 source policy, and all exact-scope/security/authorization controls remain in force.
+- A successful non-production end-to-end journey is evidence of integration, not production acceptance or launch approval.
+
+## 11. Review disposition
+
+**Recommended immediate priority:** build the D03-governed public research path and provider adapters, not a new TIA-local search engine. In parallel, close the small #2181 conformance fixture defects and continue W1/DB2-L work. The first meaningful milestone is one real public product/company research journey persisted through D03 and TIA and visible in the actual dashboard, tested by a live Playwright profile.
+
+This is the current integration baseline for TIA Production 2027. Revisit it only when new source/CI/runtime evidence changes a recorded status.
+
+
+## 8B. D03 source catalogue and policy-verification implementation status (2026-12-26)
+
+A repository inspection confirms that D03 already owns the canonical source catalogue record and grant lifecycle. Do not create a second TIA-local source master or duplicate D03 source identity.
+
+### Existing implemented structures
+
+- `ResearchSource` is the D03 source record: source ID, Foundation scope, name, source type, trust tier, canonical locator, permitted-use basis, terms/license/access/robots policy references, retrieval mode, rate limit, creator, lifecycle status, independent review, Owner approval reference and version.
+- Source records are stored through the D03 research repository and are immutable in their identity/policy fields across ordinary version updates.
+- `SourceRetrievalAuthorizationGrant` binds one exact source ID/version, Foundation scope, HTTPS origin, normalized path prefix, purpose, permitted-use basis, policy references, approval identity/reference, effective/expiry times, revocation and policy-verification reference.
+- D03 application service enforces explicit create/read/revoke permissions, authenticated approver identity, qualified reviewer, verified Owner approval, exact approved source version/scope/policy references, automated retrieval mode, origin/path containment, typed policy receipt and audit.
+- The point-of-use evaluator rejects mismatched source/version/scope/purpose, revoked/expired/not-yet-effective grants, unverified policy outcomes, missing policy-verification reference, unsafe URL/path forms and out-of-scope origins.
+- The policy receipt contract binds all four policy dimensions (terms, license, access and robots) to the exact source/version/scope/locator/permitted-use/retrieval-mode/purpose, with separate evidence references and verification expiry.
+
+### Actual gap — do not mistake the contract for operational authority
+
+The production `SourcePolicyVerifier` implementation is still absent. Current test doubles synthesize receipts; they prove service enforcement, not the truth or currency of any real policy evidence. Consequently:
+- No real source is established as authorized for automated retrieval merely because a `ResearchSource` is approved.
+- The current source catalogue is a governed identity/metadata register, not yet a populated and verified country/commodity source directory.
+- Country, language, commodity/source-category coverage and canonical domain metadata still need a governed extension or linked catalogue projection; do not weaken or repurpose the D03 source identity fields to carry these concepts.
+- Retrieval authorization and model-processing transfer authorization remain separate. A retrieval grant never implies consent to send page content to a model.
+- Unknown, stale, inaccessible, contradictory or unresolvable policy evidence remains deny/unknown; no permissive fallback.
+
+### Next implementation sequence
+
+1. Define a non-duplicative source-catalogue projection keyed by exact D03 `source_id + source_version + scope`, adding jurisdiction, country, language, commodity/source category, canonical domain, source owner, coverage and freshness metadata without creating a parallel source identity.
+2. Define the policy-evidence reader/verifier composition boundary for the four exact policy references. It must resolve evidence, verify publisher/authority, content hash/version, observed time, purpose compatibility and expiry; no synthetic `VERIFIED` results in runtime composition.
+3. Add adversarial tests for changed policy documents, stale evidence, source-version drift, scope mismatch, contradictory terms, robots denial, redirects/origin escape and missing evidence. Default is fail closed.
+4. Only after the verifier has an independently trusted evidence authority and the applicable Owner/D03 approvals, compose it into the D03 application service. No source activation is implied by schema or test completion.
+5. Populate the Poland/Egypt country-desk catalogue only from identified public sources with documented policy evidence. Search snippets remain leads; page retrieval requires a separate exact D03 grant.
+
+### Related implementation increments
+
+- PR #2184: TIA-owned deterministic country-desk query planner (Polish/English and source-category-aware plan); CI passed on the recorded head.
+- PR #2185: Group Research provider-neutral bounded search contract; CI census/ledger checks passed on the recorded head. It does not implement or activate a search provider.
+- These increments define the planning/execution seam only. They do not close the D03 policy-verifier gap or authorize external retrieval/model transfer.
+
+
+## 8C. Policy-evidence trust boundary — implementation findings (2026-12-26)
+
+A focused inspection of the current D03 implementation confirms that the missing production verifier cannot safely be replaced by the existing Foundation evidence-byte reader.
+
+### What the existing reader proves
+
+`FoundationBusinessEvidenceObjectReader`:
+- Requires an exact Group/Company/Business scope and checks that the Foundation Business record matches it.
+- Resolves an exact Foundation evidence reference and requires `INTEGRITY_VERIFIED` metadata for the same Business resource.
+- Reads the scoped stored bytes and independently checks byte length and SHA-256 against immutable Foundation metadata.
+- Returns bytes or an integrity result; it does not decide what the document means, who has authority to interpret it, whether the publisher is authoritative for the policy, or whether the policy permits the requested purpose.
+
+This is a valuable integrity primitive, but it is not a terms/license/access/robots policy verifier. A valid hash proves that the bytes match the registered evidence object; it does not prove legal permission.
+
+### What the D03 verifier boundary currently proves
+
+- `SourcePolicyVerifier` is currently a protocol port. The D03 service calls the injected implementation and validates that the returned immutable receipt matches the exact current source ID/version, scope, locator, permitted-use basis, retrieval mode, purpose, all four policy references, four VERIFIED outcomes, four evidence references and the receipt validity window.
+- The service correctly rejects absent, boolean, stale, incomplete and mismatched results.
+- The trust root is the injected verifier implementation. The receipt's `verifier_id` and `verification_ref` are descriptive identifiers; the current receipt contract does not itself authenticate a verifier signature or independently establish that its evidence references were reviewed by an authorized policy decision-maker.
+- Existing lifecycle tests use synthetic verifier doubles. They prove fail-closed service behavior, not the correctness of real policy interpretations.
+- The current D03 research reference implementation remains SQLite-backed; the presence of a separate PostgreSQL repository adapter is not evidence that the production D03 authority and its policy-review records are deployed or composed on PostgreSQL.
+
+### Required authority before a concrete verifier can be trusted
+
+Do not implement a verifier that turns readable documents, HTTP status, robots text, metadata, an LLM summary or a hash match directly into `VERIFIED`. The next safe implementation boundary is a separately governed, immutable policy-review decision record (or an explicitly approved equivalent existing Foundation authority) with:
+
+1. Exact D03 source ID/version, Foundation scope, canonical locator, permitted-use basis, retrieval mode and intended purpose.
+2. Four independent policy dimensions: terms, license, access policy and robots policy. Each dimension records its exact evidence reference, immutable content hash/version, publisher/authority identity, observation time, outcome (`VERIFIED`, `REJECTED` or `UNKNOWN`), reviewer identity and rationale/reference.
+3. Authenticated reviewer identity and an independently verifiable qualification/authority decision for the policy-review type and exact scope. Under current project governance, the Owner is the only authorized human authority; do not invent a committee or treat another department as an approver. Until the Owner explicitly delegates this policy-specific decision to a named qualified role, the exact policy-review decision requires the Owner's approval. A source's ordinary `reviewed_by` field or Owner approval of source registration must not silently stand in for this policy-specific decision.
+4. A bounded validity window and explicit invalidation/re-review when evidence changes, expires, becomes inaccessible, conflicts, or the source locator/policy reference/purpose changes.
+5. An auditable decision reference that the injected verifier can resolve from the authoritative record store. If no trusted decision record or reviewer authority is configured, the verifier returns UNKNOWN or fails closed.
+
+This is a governance/evidence decision boundary, not an automated legal-opinion engine. Automation may validate binding, integrity, completeness, freshness and explicit outcomes; it must not invent the human policy conclusion.
+
+### Required adversarial acceptance
+
+Before composition into D03, tests must prove rejection/UNKNOWN for at least:
+- Any missing one of the four policy dimensions or missing evidence reference.
+- Evidence whose current bytes/hash/version differ from the reviewed snapshot.
+- Wrong source version, scope, locator, policy reference, permitted-use basis or purpose.
+- Unauthenticated or unqualified reviewer, wrong review type/scope, missing decision authority, or a decision record that cannot be read back.
+- Explicit terms/license/access/robots rejection, including robots denial.
+- Expired, revoked, superseded or otherwise stale review decisions.
+- Conflicting policy evidence or an inaccessible publisher/evidence source.
+- Redirects to another origin or outside the granted path; each redirect hop must be independently constrained by the retrieval grant, or redirects must be rejected.
+
+Positive tests must use a real-shaped but isolated authoritative review-record fixture and verify exact read-back. Synthetic receipt doubles remain unit-test fixtures only and must never enter production composition.
+
+### Implementation order and non-authorization
+
+1. Identify and approve the canonical authority and record lifecycle for policy-specific review decisions; reuse an existing Foundation authority only if its semantics and controls actually satisfy the requirements above.
+2. Define the immutable typed decision record and read-back port, including reviewer qualification, scope, evidence hashes/versions, purpose and expiry.
+3. Implement the D03 verifier as a composition of the trusted decision reader and Foundation integrity reader; it may emit VERIFIED only from an exact current approved review decision.
+4. Add the adversarial and positive conformance tests, then compose the verifier into D03 without activating any source.
+5. Separately complete source-specific D03 retrieval grants and model-processing authorization where applicable.
+
+Until these steps are accepted, no production `SourcePolicyVerifier` exists, no public source is authorized for automated retrieval by this work, and no captured page content may be transferred to an external model. This section changes no permission, source status, grant, credential, runtime, database, deployment or production gate.
+
+
+## 8D. Adaptive product-led global country research architecture (2026-12-26)
+
+### Architectural decision
+
+Poland/Egypt is one acceptance fixture only. Neither country, nor any fixed country pair/list, is a TIA product default. The research map is generated per trade request from the product, its required specifications, the trade roles and the available evidence.
+
+The system is **product-led and evidence-driven**, not country-led and not a static global country checklist.
+
+### Country roles are distinct
+
+The research model must keep these roles separate rather than collapsing every country into "origin":
+- production / growing / extraction country;
+- processing / manufacturing / transformation country;
+- export / supplier-market country;
+- buyer-market / destination country;
+- transit country;
+- logistics / consolidation hub.
+
+A country may hold multiple roles for one product and transaction. Country role is not proof of legal origin, exporter eligibility, route feasibility or supplier capability. Those are separate claims with their own evidence.
+
+### Adaptive country-map lifecycle
+
+1. **Parse the trade request.** Normalize the product identity and specification without conflating commercial grade with cultivar, material type, processing form or certification.
+2. **Preserve explicit constraints.** User-specified origin, destination, excluded countries, preferred markets and mandatory conditions are hard constraints or explicit seeds, not facts to silently override.
+3. **Generate candidate country signals.** Use product-specific evidence sources such as official production statistics, agricultural/mining/industrial authorities, customs/trade statistics, export registries, recognized associations and validated market intelligence. A source result is a signal with provenance, not an automatic country qualification.
+4. **Classify role and evidence state.** Preserve USER_PROVIDED, SOURCE_VERIFIED, SUPPLIER_CONFIRMED, AI_INFERRED and UNKNOWN distinctly. AI_INFERRED can suggest an exploratory search branch but cannot establish production, export capability or eligibility.
+5. **Select a bounded research frontier.** Rank candidates using explicit, inspectable evidence dimensions (relevance to the requested product/role, authority and source quality, freshness, corroboration and coverage). Do not hide the decision in an opaque score. Apply per-role and total query budgets; record why candidates were included, deferred or excluded.
+6. **Build each country desk.** Resolve local languages and terminology, local authoritative source classes, registry identifiers, source coverage and policy evidence. Preserve original-language material alongside any translation.
+7. **Expand or stop adaptively.** Expand to additional countries when coverage is weak, evidence conflicts, the current frontier has insufficient comparable suppliers/offers, or an explicit user constraint requires it. Stop only against a stated coverage/quality threshold or budget and disclose what remains unsearched.
+8. **Feed the trade planner.** Convert selected country-role candidates into country-desk query intents. Search leads remain leads; D03 source grants govern page retrieval and model-processing permission remains separate.
+9. **Evaluate the transaction.** Compare suppliers and offers on normalized product/specification, availability, commercial terms, route feasibility, risk and evidence freshness. Do not infer country suitability or "best deal" from country selection alone.
+
+### Required output and explainability
+
+Every research map must preserve:
+- product/request ID and version, map version and digest;
+- country code/name, one or more distinct trade roles, and whether the country was explicit or evidence-discovered;
+- evidence state, exact evidence/source references, source version, observation time and expiry/freshness;
+- inclusion/exclusion/defer reason and any contradictory evidence;
+- language/source-category plan and bounded query budget;
+- selected, exploratory, deferred and unsearched country counts by role.
+
+The UI must distinguish "countries considered" from "countries researched", and both from "countries with verified suppliers" and "countries with comparable current offers". Never claim global coverage because a finite candidate list was generated.
+
+### Ownership and boundaries
+
+- TIA owns product interpretation, trade-role semantics, country-frontier selection policy, request-specific orchestration and commercial comparison.
+- AI Group / D03 owns generic research-provider adapters, source governance, evidence identity/storage, source grants and shared research infrastructure.
+- Country-specific source terms and country/language metadata belong in governed source-catalogue projections linked to exact D03 source versions; do not create a second source master.
+- No country list, source, provider, model, route, supplier, price or regulatory conclusion is hard-coded as globally authoritative.
+- User constraints and Owner-reserved approvals remain binding. Adaptive discovery does not authorize external contact, paid providers, model transfer, production activation or supplier outreach.
+
+### Acceptance scenarios
+
+The same code path must support unrelated product families without changing the country-selection algorithm:
+- fresh agricultural produce;
+- minerals and metals;
+- industrial chemicals/materials (subject to applicable safety and policy controls);
+- textiles and manufactured goods;
+- machinery and components.
+
+Acceptance must prove that different product evidence yields different country maps; multiple roles for one country are retained; explicit constraints survive; AI-inferred candidates remain exploratory; stale/contradictory evidence is surfaced; budgets are enforced without silent truncation; and no map claims exhaustive coverage. Poland-to-Egypt apples remains one fixture, not a production default.
+
+
+## 8E. Adaptive country-map implementation seam (2026-12-26)
+
+PR #2187 adds the first pure executable country-frontier composition after PR #2184's query planner:
+- It accepts product-keyed country/role signals and explicit user constraints; it does not hard-code Poland, Egypt or any other country.
+- It distinguishes production, processing, export market, supplier market, buyer market, destination, transit and logistics hub roles.
+- It preserves USER_PROVIDED, SOURCE_VERIFIED, SUPPLIER_CONFIRMED, AI_INFERRED and UNKNOWN states with exact source/evidence bindings where applicable.
+- Explicit constraints and evidence-backed signals can enter a bounded selected frontier; AI_INFERRED remains exploratory; UNKNOWN remains deferred; over-budget candidates remain visible as deferred rather than silently disappearing.
+- It creates a deterministic request-bound map digest and an explainable disposition for every candidate.
+
+The original PR #2187 implementation was superseded by the clean mainline integration in PR #2199. Its country-map and expanded-role code is merged to main as part of #2199 commit `8663696b2046aa6e9fab470acb5737b206f54319`; the integrated adaptive-country test batch passed 56 tests. This acceptance supersedes the earlier stacked-branch CI status. The pure mapper trusts the upstream evidence-state classification and does not verify D03 source policy, discover countries from the internet, infer legal origin, qualify suppliers, establish route feasibility or claim exhaustive coverage.
+
+The next required increment is the evidence-producing country-signal pipeline: product-specific official trade/production/processing/export evidence, source freshness and conflict handling, plus a governed reasoned expansion/stop policy. It must be composed through Group/D03 research and exact source grants; no second source master, provider activation, model transfer, supplier outreach or production activation is implied.
+
+
+## 8F. D03-to-TIA country evidence projection seam (2026-12-26)
+
+PR #2188 adds a strict read-side projection from canonical D03 `ResearchSource`, `ResearchEvidence` and `ResearchFinding` records into TIA product/country/role signals.
+
+The projection requires:
+- exact source ID/version, evidence ID/version and reviewed finding ID/version;
+- verified evidence, a reviewed structured `country_market_role` finding, exact evidence-to-finding/project linkage and identical Foundation scope;
+- a current UTC observation/expiry window;
+- for `SOURCE_VERIFIED`, an Owner-approved tier-1 official registry or regulator source;
+- for `SUPPLIER_CONFIRMED`, a company-primary source with tier-1 or tier-2 trust.
+
+It projects explicit structured claims only. It does not mine countries from arbitrary prose, create or verify D03 evidence, fetch a source, validate the production SourcePolicyVerifier, authorize model transfer, determine legal origin, qualify a supplier or assert current availability.
+
+This is a TIA interpretation/projection boundary over Group/D03-owned evidence, not a second evidence store or source catalogue. D03 retrieval grants and model-processing transfer authorization remain independent gates. The original PR #2188 implementation was superseded by the clean mainline integration in PR #2199. The exact-binding projection and selected-map query handoff are merged to main in #2199; the integrated adaptive-country batch passed 56 tests.
+
+
+PR #2188 also connects the selected adaptive map entries to the existing country-desk query planner. Only `selected` entries become `CountryRole` inputs; exploratory AI hypotheses and budget-deferred candidates do not silently become search targets. Localized country names are accepted only when explicitly supplied; absent translations fall back to the canonical name and are never generated by this projection.
+
+
+## 8G. Country/source catalogue discovery and sparse localized query handoff (2026-12-26)
+
+### Mainline implementation status
+
+The following increments are now merged to `main`:
+
+- PR #2186: D03 source-catalogue metadata projection, merge commit `356b06806455b0e8596cc3229f42b4bb74b1f9ad`. The projection is keyed to the canonical D03 source ID/version, Foundation scope and canonical HTTPS domain; it carries jurisdiction, language, commodity category, source category, source owner, coverage tags, metadata evidence references and review/expiry metadata. Its dedicated workflow passed 11 tests.
+- PR #2199: adaptive country intelligence integration, merge commit `8663696b2046aa6e9fab470acb5737b206f54319`. It integrates the country-role taxonomy, evidence-led country map, D03 country-evidence projection, map-to-query handoff, catalogue-driven country/source discovery and sparse localized query handoff. The combined adaptive-country integration workflow passed 56 tests; the full PR acceptance checks also passed enterprise batch, PostgreSQL conformance, TIA discovery/provider contracts, trade-discovery evidence chain, census and Project Activity Ledger.
+- PR #2198: Group search contract and TIA lead/evidence chain, merge commit `76cd8f0ba757c99067df60ef5e5221458a63c309`. It provides the downstream Group search request/result boundary and D03 evidence capture/claim adapters. Search results remain lead-only until separately evidenced.
+
+### Catalogue-driven discovery behavior
+
+The TIA country-intelligence planner composes the selected product/country/role frontier with reviewed D03 catalogue metadata across:
+- selected country and trade role;
+- requested language;
+- commodity category;
+- source category.
+
+It emits bounded discovery targets and an explicit coverage matrix with covered and uncovered cells. It excludes non-reviewed source records and stale catalogue reviews. Catalogue jurisdictions that are not present in the selected country map may be retained as exploratory leads, but they are not silently promoted into selected country roles. Missing localized source-category terms fail closed instead of generating guessed translations or empty queries.
+
+The sparse query handoff builds one-cell country-desk research intents so the upstream query planner does not create a Cartesian product of unsupported country/language/category combinations. It preserves request ID/version, deduplicates cells, enforces query bounds and exposes uncovered coverage rather than silently truncating or overstating global research.
+
+### Ownership and trust boundaries
+
+- D03 owns canonical source identity, source lifecycle, policy decisions, retrieval grants and evidence lifecycle.
+- The D03 source-catalogue profile is descriptive metadata linked to an exact D03 source version. Matching is not authorization.
+- TIA owns product-specific country-role selection, trade query intent, coverage interpretation and commercial semantics.
+- Group owns provider-neutral search execution contracts and shared provider adapters.
+- Group search responses project into TIA as LEAD_ONLY. They do not establish source verification, supplier qualification, current stock or a binding offer.
+- A country/role signal is not legal origin, exporter eligibility, route feasibility or proof of a qualified supplier.
+- The country map and catalogue planner are bounded research-planning components, not an exhaustive global survey and not a live provider activation.
+
+### Remaining gaps before live country-desk operation
+
+1. A production D03 SourcePolicyVerifier backed by immutable, qualified, current policy-review decisions for terms, license, access and robots. Test doubles and descriptive verifier identifiers are not production authority.
+2. Source-specific approved retrieval grants, retention rules and point-of-use authorization for each source/version/URL/purpose.
+3. A real provider implementation behind the Group SearchProviderAdapter, selected from an already authorized free-tier service only after the Owner's applicable credential/external-service approval. No provider is activated by these merges.
+4. A bounded HTTP fetcher composed with the acquisition plan and integrity validator, followed by D03 evidence capture and independent D03 verification. CAPTURED is not VERIFIED.
+5. PostgreSQL-backed D03 production composition and read-back for the real vertical slice, not merely unit or SQLite reference tests.
+6. Product/capability/supplier intelligence composition using existing TIA counterparty and capability models; no parallel Supplier/Product Master should be introduced.
+7. Real API/UI/worker integration and a separate live Playwright profile with non-production scope, cleanup and retention evidence.
+
+No paid service, credential creation, supplier outreach, external communication, model transfer, production migration/deployment/cutover/activation or policy approval is authorized by these implementation increments.

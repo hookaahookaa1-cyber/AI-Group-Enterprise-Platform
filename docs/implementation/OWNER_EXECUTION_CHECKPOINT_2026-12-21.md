@@ -1,3 +1,13 @@
+## 2026-12-26 — PR #2210 merged: authenticated TIA application Country Desk orchestration
+
+- PR #2210 merged as `92f391ea73ec5f85a3d78c41c313f4adb196c291` from exact tested head `bfcf97aa68d677abc5dd08881a9084370af8f1e8`.
+- `TIAApplication.run_country_desk_search_as` now provides the authorized application entrypoint for the governed Country Desk path. It requires Foundation `tia.discovery.run` authorization, a TradeRequest in `IN_DISCOVERY`, exact request ID/version binding, bounded idempotency and correlation identifiers, and deployment-composed Group runtime plus exact provider ID/version.
+- Provider identity is not caller-selected. The Group `GovernedResearchSearchRuntime` owns provider selection, reservation, invocation, usage receipt verification and settlement. The application does not hold the TIA/Foundation database transaction open during external provider I/O; it records the TIA action in a separate transaction after governed execution.
+- PostgreSQL TIA composition can receive the runtime/provider binding explicitly. Runtime is optional and fail-closed when not configured. This is not provider activation or production provider policy configuration.
+- Exact-head checks passed: D03 Research Integration Contract Tests (including 4 new application/composition tests), Enterprise Batch Acceptance, PostgreSQL Conformance, TIA Operational Acceptance, both Census checks and append-event checks. The Country Desk direct-registry/governed composition suite passed 8 tests; application suite passed 4 tests.
+- No credentials, live search, paid usage, target-site retrieval, evidence persistence, model transfer, supplier communication or deployment occurred.
+- Next engineering step: integrate adaptive country-map and localized query-plan construction into the authenticated request workflow so users invoke an actual trade-research desk, not an internally supplied handoff. Keep search leads visible as LEAD_ONLY; do not collapse source retrieval (D03), model processing authorization, or AD-058 supplier communications into the search permission.
+
 ## 2026-12-26 — PR #2211 merged: evidence-led TIA Research Desk orchestrator
 
 - PR #2211 merged to `main` by squash as `118cf21d91034db51d8215606af429435da69b7b`, from exact tested head `3172d9965f39f283e85e9481aebe15559212a719`.

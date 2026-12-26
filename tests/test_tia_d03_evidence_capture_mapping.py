@@ -86,6 +86,9 @@ class D03EvidenceCaptureMappingTests(unittest.TestCase):
                 self.calls = []
                 self.retrieval_grant = retrieval_grant
 
+            def clock(self):
+                return "2026-12-26T12:30:00Z"
+
             def read_source_retrieval_grant(self, context, grant_id, **kwargs):
                 self.read_call = (context, grant_id, kwargs)
                 return self.retrieval_grant
@@ -102,7 +105,6 @@ class D03EvidenceCaptureMappingTests(unittest.TestCase):
             title="Company record", published_at="2026-12-20",
             document_ref="foundation-evidence://business/123",
             prepared_by="employee-1", correlation_id="corr-1",
-            now="2026-12-26T12:30:00Z",
         )
         self.assertEqual(result.status, ResearchEvidenceStatus.CAPTURED)
         self.assertEqual(len(service.calls), 1)
@@ -113,6 +115,9 @@ class D03EvidenceCaptureMappingTests(unittest.TestCase):
 
     def test_d03_capture_denial_is_not_swallowed(self):
         class DenyingService:
+            def clock(self):
+                return "2026-12-26T12:30:00Z"
+
             def read_source_retrieval_grant(self, context, grant_id, **kwargs):
                 return grant()
 
@@ -126,7 +131,6 @@ class D03EvidenceCaptureMappingTests(unittest.TestCase):
                 title="Company record", published_at="2026-12-20",
                 document_ref="foundation-evidence://business/123",
                 prepared_by="employee-1", correlation_id="corr-2",
-                now="2026-12-26T12:30:00Z",
             )
 
 
@@ -134,6 +138,9 @@ class D03EvidenceCaptureMappingTests(unittest.TestCase):
         class CaptureService:
             def __init__(self, retrieval_grant):
                 self.retrieval_grant = retrieval_grant
+
+            def clock(self):
+                return "2026-12-26T12:30:00Z"
 
             def read_source_retrieval_grant(self, context, grant_id, **kwargs):
                 return self.retrieval_grant

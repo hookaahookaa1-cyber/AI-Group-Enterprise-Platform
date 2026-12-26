@@ -9,7 +9,7 @@ from group_operating_systems.research.retrieval_policy import (
 )
 from group_operating_systems.research.models import (
     ResearchReadOutcome as D03ReadOutcome, ResearchReadPage as D03ReadPage,
-    ResearchStatus, ResearchTrustTier, ResearchEvidenceStatus,
+    ResearchStatus, ResearchTrustTier, ResearchEvidenceStatus, ResearchSourceType,
     ResearchCoverageDimension, ResearchCoverageDisposition, ResearchCoverageFreshness,
 )
 from tia.research_integration.d03_adapter import (
@@ -38,6 +38,7 @@ class FakeD03ApplicationService:
         source = SimpleNamespace(
             source_id="SRC-1", version=3, status=ResearchStatus.APPROVED,
             scope=self.scope, trust_tier=ResearchTrustTier.TIER_1,
+            source_type=ResearchSourceType.OFFICIAL_REGISTRY,
             permitted_use="public research",
             source_locator="https://registry.example/public",
             retrieval_mode="manual",
@@ -136,6 +137,7 @@ owner_approval_ref="approval-1",
             content_hash="a" * 64, source_version="registry-v1", publisher="Registry",
             title="Company record", published_at="2026-12-01",
             retrieved_at="2026-12-11T10:00:00Z",
+            verified_by=None, verified_at=None,
         )
         return self._page((evidence,))
 

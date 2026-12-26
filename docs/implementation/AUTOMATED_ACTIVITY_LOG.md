@@ -10791,3 +10791,11 @@
 - `ae19d2b20e5d` Add governed Group Research search invocation runtime (#2207)
 
 <!-- activity-event:push:ae19d2b20e5d87f33f42468aa33dc5b5d647935c -->
+
+## 2026-12-26T20:12:37.021Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `29970e98b477` docs: record governed Research search runtime merge
+
+<!-- activity-event:push:29970e98b4771e3668b1e51b86166114b7d8dae7 -->

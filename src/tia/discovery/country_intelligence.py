@@ -76,6 +76,7 @@ class CountryIntelligenceDiscoveryIntent:
     selected_country_roles: tuple[CountryRole, ...]
     max_source_targets: int = 500
     max_unmapped_country_leads: int = 200
+    country_language_selections: tuple[CountryLanguageSelection, ...] = ()
 
     def __post_init__(self) -> None:
         for field in ("request_id", "product_key"):
@@ -99,6 +100,23 @@ class CountryIntelligenceDiscoveryIntent:
         keys = [(item.country_code, item.role) for item in self.selected_country_roles]
         if len(keys) != len(set(keys)):
             raise ValueError("selected country-role entries must be unique")
+        if not isinstance(self.country_language_selections, tuple) or any(
+            not isinstance(item, CountryLanguageSelection) for item in self.country_language_selections
+        ):
+            raise ValueError("country_language_selections must be an immutable tuple of typed entries")
+        language_keys = [(item.country_code, item.language) for item in self.country_language_selections]
+        if len(language_keys) != len(set(language_keys)):
+            raise ValueError("country language selections must be unique")
+        if self.country_language_selections:
+            selected_codes = {item.country_code for item in self.selected_country_roles}
+            available_languages = set(self.languages)
+            if any(
+                item.country_code not in selected_codes or item.language not in available_languages
+                for item in self.country_language_selections
+            ):
+                raise ValueError("country language selections must reference selected country roles and languages")
+            if selected_codes != {item.country_code for item in self.country_language_selections}:
+                raise ValueError("every selected country must have at least one explicit language selection")
         for field, upper in (("max_source_targets", 2000), ("max_unmapped_country_leads", 1000)):
             value = getattr(self, field)
             if isinstance(value, bool) or not isinstance(value, int) or not 1 <= value <= upper:
@@ -206,8 +224,15 @@ def build_country_intelligence_discovery_plan(
     selected_codes = {item.country_code for item in intent.selected_country_roles}
     targets: list[CountrySourceDiscoveryTarget] = []
     cells: list[CountrySourceCoverageCell] = []
+    languages_by_country = {
+        country.country_code: (
+            tuple(item.language for item in intent.country_language_selections if item.country_code == country.country_code)
+            if intent.country_language_selections else intent.languages
+        )
+        for country in intent.selected_country_roles
+    }
     for country in intent.selected_country_roles:
-        for language in intent.languages:
+        for language in languages_by_country[country.country_code]:
             for commodity in intent.commodity_categories:
                 for category in intent.source_categories:
                     matches = [
@@ -247,7 +272,9 @@ def build_country_intelligence_discovery_plan(
 
     lead_groups: dict[tuple[str, str], dict[str, set[str]]] = {}
     for profile in eligible:
-        if not set(profile.languages).intersection(value.lower() for value in intent.languages):
+        if not set(profile.languages).intersection(
+            language.lower() for values in languages_by_country.values() for language in values
+        ):
             continue
         if not set(profile.commodity_categories).intersection(value.lower() for value in intent.commodity_categories):
             continue
@@ -258,7 +285,11 @@ def build_country_intelligence_discovery_plan(
                 group = lead_groups.setdefault((country_code.upper(), category), {
                     "languages": set(), "commodities": set(), "sources": set(),
                 })
-                group["languages"].update(set(profile.languages).intersection(value.lower() for value in intent.languages))
+                group["languages"].update(
+                    set(profile.languages).intersection(
+                        value.lower() for value in languages_by_country.get(country_code.upper(), ())
+                    )
+                )
                 group["commodities"].update(set(profile.commodity_categories).intersection(value.lower() for value in intent.commodity_categories))
                 group["sources"].add(profile.source_id)
 

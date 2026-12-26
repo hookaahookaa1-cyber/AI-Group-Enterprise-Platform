@@ -131,6 +131,18 @@ class AdaptiveCountryMapTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "conflicting country names"):
             build_adaptive_country_research_map(intent)
 
+    def test_ignores_signals_for_other_products(self):
+        signals = (
+            verified("PL", "Poland", "production", product_key="fresh-apples"),
+            verified("CL", "Chile", "production", product_key="copper-cathodes"),
+        )
+        result = build_adaptive_country_research_map(AdaptiveCountryMapIntent(
+            request_id="REQ-7A", request_version=1, product_key="fresh-apples",
+            signals=signals,
+        ))
+        self.assertEqual([(item.country_code, item.role) for item in result.candidates],
+                         [("PL", "production")])
+
     def test_map_digest_is_deterministic_and_request_bound(self):
         signals = (
             verified("PL", "Poland", "production"),

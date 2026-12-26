@@ -178,7 +178,11 @@ class PostgreSQLModelUsageAuditOutboxRelay:
             raise ModelUsageAuditRelayError(
                 "model-usage audit action/outcome pair is not approved"
             )
-        if not isinstance(item.event_time, datetime) or item.event_time.tzinfo is None:
+        if (
+            not isinstance(item.event_time, datetime)
+            or item.event_time.tzinfo is None
+            or item.event_time.utcoffset() is None
+        ):
             raise ModelUsageAuditRelayError("model-usage event time must be timezone-aware")
         if not isinstance(actor_id, str) or not actor_id.strip():
             raise ModelUsageAuditIdentityError("frozen Foundation actor identity is required")

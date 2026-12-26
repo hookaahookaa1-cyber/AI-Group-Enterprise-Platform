@@ -1,3 +1,14 @@
+## 2026-12-26 — PR #2217 merged: versioned country-market claim contract and D03 read DTO boundary
+
+- PR #2217 merged by squash as `0e39da977bdb7df3343b41b2fe5a92ad51b39968`, from exact tested head `0e3c2c5a9bc34e358f51d03914fc453dc1b1ce02`.
+- Added strict `tia.country-market-role.v1` JSON payload parsing for reviewed D03 `country_market_role` findings. Duplicate keys, unknown/missing fields and unsupported schema versions are rejected. Payloads may not supply authoritative D03 IDs/versions: exact finding, evidence and source identities/versions are derived from the authorized D03 read DTOs.
+- D03 now supports exact `read_research_source` for REVIEWED or APPROVED source identity/lifecycle metadata. This does not grant retrieval. TIA's D03 read port/adapter maps it to immutable `ResearchSourceReference`; evidence DTOs preserve optional verified-by/verified-at metadata.
+- Country-market projection and Research Desk evidence bundles now consume TIA-owned D03 read DTOs, not canonical D03 domain objects. This restores the cross-domain ownership boundary.
+- Evidence rules remain strict: SOURCE_VERIFIED requires Owner-approved Tier-1 official registry/regulator; SUPPLIER_CONFIRMED requires Tier-1/Tier-2 company-primary; both require exact VERIFIED evidence, exact REVIEWED finding, current time window, exact source/evidence/finding versions, and matching project/scope/evidence linkage.
+- Exact-head checks SUCCESS: D03/domain contract batch (269 tests), Country Desk direct/governed (8), TIA application (6), evidence-led country planning (35), adaptive country intelligence, discovery provider contracts, Trade Discovery Evidence Chain, D03 Evidence Capture, PostgreSQL Conformance, Enterprise Batch, both Census checks and append-event.
+- Next: implement the concrete trusted `TIAResearchDeskInputsProvider`: resolve immutable TIA project links for the exact TradeRequest version; read exact active D03 projects, reviewed findings, verified evidence and source references through the authorized D03 port; parse/project only valid current structured country claims; compose country/language/product taxonomy inputs from governed reference data. Preserve incomplete read outcomes and source-specific diagnostics rather than silently dropping records. No direct D03 repository access.
+- Still no automated target-site retrieval, model transfer, supplier communication, live provider activation, paid usage or deployment.
+
 ## 2026-12-26 — PR #2214 merged: authorized D03 reviewed-finding reads
 
 - PR #2214 merged by squash as `14bb1085dd9b8ff3b8ec3a60afea0fd227afe505`, from exact tested head `ab9299023de10ab800971153f0d5a11629eec1dd`.

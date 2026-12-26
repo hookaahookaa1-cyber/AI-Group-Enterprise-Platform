@@ -14615,3 +14615,11 @@
 - `c47fc9db4dd2` feat(group): export search classification resolver
 
 <!-- activity-event:push:c47fc9db4dd242c19dcf3304a8c2bca7858697b1 -->
+
+## 2026-12-26T22:31:08.840Z — Push to refs/heads/group/exploratory-search-contract-20261227: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `edbf4c52aaae` test(group): require trusted public search classification
+
+<!-- activity-event:push:edbf4c52aaae2254bcd577561fcffc7cd517ba70 -->

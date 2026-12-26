@@ -199,7 +199,7 @@ class PostgreSQLModelUsageAuditOutboxRelay:
             source_event_id=item.outbox_id,
             producer_event_name=action,
             actor_ref=actor_id,
-            actor_kind="virtual_agent_employee",
+            actor_kind=("worker_employee" if item.worker_id else "virtual_agent_employee"),
             scope_ref=cls._scope_ref(item),
             resource_type="tia_model_usage",
             resource_id=item.reservation_id,

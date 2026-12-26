@@ -15071,3 +15071,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:52019466281:1:cancelled -->
+
+## 2026-12-26T22:40:43.052Z — PR #2232 synchronize: feat(group): govern exploratory search requests with provenance
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 75bb72a67697c4479ed84acb28b1a13a0eb5521c
+- Base: main
+- Merged: false
+- Merge commit: 351dc63753a2e31d667e8cae068b71febdb0c78f
+
+<!-- activity-event:pull_request:synchronize:6070873689:75bb72a67697c4479ed84acb28b1a13a0eb5521c -->

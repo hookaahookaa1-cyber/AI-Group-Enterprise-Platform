@@ -15109,3 +15109,14 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:tia/exploratory-search-merge-record-20261227:135f85d352bc5a957986d042c21344ec6315b15f -->
+
+## 2026-12-26T22:42:34.952Z — PR #2232 closed: feat(group): govern exploratory search requests with provenance
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 75bb72a67697c4479ed84acb28b1a13a0eb5521c
+- Base: main
+- Merged: true
+- Merge commit: 135f85d352bc5a957986d042c21344ec6315b15f
+
+<!-- activity-event:pull_request:closed:6070873689:75bb72a67697c4479ed84acb28b1a13a0eb5521c -->

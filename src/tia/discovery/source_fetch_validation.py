@@ -166,7 +166,7 @@ def validate_source_fetch_observation(
         retrieved_at=retrieved.isoformat(),
         content_type=observation.content_type.split(";", 1)[0].strip().lower(),
         content_length=len(observation.body),
-        content_hash="sha256:" + hashlib.sha256(observation.body).hexdigest(),
+        content_hash=hashlib.sha256(observation.body).hexdigest(),
         extraction_method=observation.extraction_method,
         redirect_count=len(observation.redirect_urls),
     )

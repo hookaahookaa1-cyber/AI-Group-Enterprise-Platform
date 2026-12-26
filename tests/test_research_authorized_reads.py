@@ -6,6 +6,7 @@ import json
 import sqlite3
 import unittest
 from contextlib import nullcontext
+from decimal import Decimal
 from dataclasses import replace
 
 from group_foundation.models import Scope
@@ -13,6 +14,7 @@ from group_foundation.trusted_identity import TrustedPrincipal, TrustedRequestCo
 from group_operating_systems.research.models import (
     ResearchSource, ResearchProject, ResearchEvidence, ResearchStatus,
     ResearchSourceType, ResearchTrustTier, ResearchEvidenceStatus,
+    ResearchFinding, ResearchFindingStatus,
     ResearchReadOutcome, ResearchCoverageAssertion, ResearchCoverageDimension,
     ResearchCoverageDisposition, ResearchCoverageFreshness,
 )
@@ -164,6 +166,26 @@ class AuthorizedResearchReadTests(unittest.TestCase):
         self.repo.save("project", active, expected_version=1)
         return active
 
+    def add_reviewed_finding(self, finding_id, evidence_id="EVD-1", *, reviewed=True):
+        draft = ResearchFinding(
+            finding_id=finding_id, project_id="PROJ-1", scope=self.scope,
+            claim="Reviewed country-market production claim",
+            claim_type="country_market_role", evidence_refs=(evidence_id,),
+            confidence=Decimal("0.9"), confidence_rationale="Direct evidence",
+            limitations="Period-specific", prepared_by="EMP-PREPARER",
+            created_at="2026-12-10T10:00:00Z",
+        )
+        self.repo.create("finding", draft)
+        if not reviewed:
+            return draft
+        current = replace(
+            draft, status=ResearchFindingStatus.REVIEWED,
+            reviewed_by="EMP-REVIEWER", reviewed_at="2026-12-11T10:00:00Z",
+            version=2,
+        )
+        self.repo.save("finding", current, expected_version=1)
+        return current
+
     def test_read_approved_source_is_exact_scope_and_audited_with_purpose(self):
         self.add_approved_source("SRC-1")
         page = self.service.read_approved_source(
@@ -296,6 +318,48 @@ class AuthorizedResearchReadTests(unittest.TestCase):
         )
         self.assertEqual(evidence_page.outcome, ResearchReadOutcome.COMPLETE)
         self.assertEqual(evidence_page.items[0].status, ResearchEvidenceStatus.CAPTURED)
+
+    def test_project_findings_read_is_active_scope_and_reviewed_only_with_keyset_paging(self):
+        self.add_approved_source("SRC-1")
+        self.add_active_project()
+        self.add_reviewed_finding("FND-1")
+        self.add_reviewed_finding("FND-2")
+        self.add_reviewed_finding("FND-DRAFT", reviewed=False)
+        first = self.service.list_project_findings(
+            actor(), project_id="PROJ-1", scope=self.scope,
+            purpose="TIA reviewed country-market findings", page_size=1,
+            correlation_id="corr-find-1",
+        )
+        self.assertEqual(first.outcome, ResearchReadOutcome.INCOMPLETE)
+        self.assertEqual([item.finding_id for item in first.items], ["FND-1"])
+        self.assertTrue(first.next_cursor)
+        second = self.service.list_project_findings(
+            actor(), project_id="PROJ-1", scope=self.scope,
+            purpose="TIA reviewed country-market findings", page_size=1,
+            cursor=first.next_cursor, correlation_id="corr-find-2",
+        )
+        self.assertEqual(second.outcome, ResearchReadOutcome.COMPLETE)
+        self.assertEqual([item.finding_id for item in second.items], ["FND-2"])
+        self.assertEqual(self.audit.events[-1]["record_type"], "finding_collection")
+        self.assertEqual(self.audit.events[-1]["purpose"], "TIA reviewed country-market findings")
+
+    def test_project_findings_read_denies_and_hides_wrong_scope(self):
+        self.add_approved_source("SRC-1")
+        self.add_active_project()
+        self.add_reviewed_finding("FND-1")
+        denied = self.service.list_project_findings(
+            actor("EMP-DENIED"), project_id="PROJ-1", scope=self.scope,
+            purpose="denied finding read", correlation_id="corr-find-denied",
+        )
+        self.assertEqual(denied.outcome, ResearchReadOutcome.DENIED)
+        self.assertEqual(denied.items, ())
+        other_scope = Scope("GRP-1", company_id="COMP-OTHER", business_id="BUS-OTHER")
+        hidden = self.service.list_project_findings(
+            actor(), project_id="PROJ-1", scope=other_scope,
+            purpose="wrong-scope finding read", correlation_id="corr-find-scope",
+        )
+        self.assertEqual(hidden.outcome, ResearchReadOutcome.NOT_FOUND)
+        self.assertEqual(hidden.items, ())
 
     def add_verified_coverage_evidence(self, source_id, evidence_id):
         evidence = ResearchEvidence(

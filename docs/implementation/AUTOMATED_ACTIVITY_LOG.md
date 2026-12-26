@@ -7669,3 +7669,14 @@
 - `99bb9891b5b6` Export TIA evidence-backed entity resolution contracts
 
 <!-- activity-event:push:99bb9891b5b6e550ac2f687de5a0d2de5f2da9a8 -->
+
+## 2026-12-26T17:52:13.509Z — PR #2192 opened: TIA: propose evidence-backed entity links without automatic merges
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 99bb9891b5b6e550ac2f687de5a0d2de5f2da9a8
+- Base: feat/tia-country-desk-search-lead-projection-2026-12-26
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6067498240:99bb9891b5b6e550ac2f687de5a0d2de5f2da9a8 -->

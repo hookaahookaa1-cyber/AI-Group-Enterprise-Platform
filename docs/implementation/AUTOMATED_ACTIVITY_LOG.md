@@ -14039,3 +14039,14 @@
 - `61a4ed08f936` test(tia): keep exploratory tests in module runner
 
 <!-- activity-event:push:61a4ed08f936ed4dff797f49ac5cdfbc052fba7e -->
+
+## 2026-12-26T21:48:53.914Z — PR #2226 opened: feat(tia): add provenance-aware exploratory query planner
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 61a4ed08f936ed4dff797f49ac5cdfbc052fba7e
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6070337113:61a4ed08f936ed4dff797f49ac5cdfbc052fba7e -->

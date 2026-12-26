@@ -14607,3 +14607,11 @@
 - `6cf8d1dbfa4b` feat(group): require trusted public classification for search
 
 <!-- activity-event:push:6cf8d1dbfa4ba844af49c2806b41b78d7bd2c5e9 -->
+
+## 2026-12-26T22:31:00.080Z — Push to refs/heads/group/exploratory-search-contract-20261227: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `c47fc9db4dd2` feat(group): export search classification resolver
+
+<!-- activity-event:push:c47fc9db4dd242c19dcf3304a8c2bca7858697b1 -->

@@ -151,6 +151,8 @@ class TiaSourceEvidenceAcquisitionTests(unittest.TestCase):
             build(purpose="different purpose")
         with self.assertRaisesRegex(SourceEvidenceAcquisitionError, "max_response_bytes"):
             build(max_response_bytes=0)
+        with self.assertRaisesRegex(SourceEvidenceAcquisitionError, "max_response_bytes"):
+            build(max_response_bytes=2_000_001)
 
 
     def test_grant_path_cannot_escape_source_locator(self):

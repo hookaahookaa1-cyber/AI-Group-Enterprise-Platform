@@ -13640,3 +13640,14 @@
 - `c5b762658f23` Add versioned exact-match TIA Research Desk reference provider (#2221)
 
 <!-- activity-event:push:c5b762658f23c0bbef0ce971f62733cbb8dd94d6 -->
+
+## 2026-12-26T21:31:57.300Z — PR #2221 closed: Add versioned exact-match TIA Research Desk reference provider
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 6bf95ebcbeece28bb815261a569145fb8b2a2d89
+- Base: main
+- Merged: true
+- Merge commit: c5b762658f23c0bbef0ce971f62733cbb8dd94d6
+
+<!-- activity-event:pull_request:closed:6070118378:6bf95ebcbeece28bb815261a569145fb8b2a2d89 -->

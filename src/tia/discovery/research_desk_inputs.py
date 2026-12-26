@@ -4,7 +4,6 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Protocol
 
-from group_operating_systems.research.source_catalogue import ResearchSourceCatalogueProfile
 from tia.discovery.country_evidence import (
     country_market_claim_evidence_id,
     parse_country_market_claim_payload,
@@ -38,8 +37,6 @@ class TIAResearchDeskReferenceData:
     commodity_categories: tuple[str, ...]
     source_categories: tuple[str, ...]
     localized_country_names: tuple[CountryLocalizedName, ...]
-    catalogue_profiles: tuple[ResearchSourceCatalogueProfile, ...] = ()
-    catalogue_sources: tuple = ()
 
     def __post_init__(self) -> None:
         if not isinstance(self.product_key, str) or not self.product_key.strip():
@@ -47,7 +44,6 @@ class TIAResearchDeskReferenceData:
         for name in (
             "explicit_constraints", "exploratory_signals", "localized_terms",
             "commodity_categories", "source_categories", "localized_country_names",
-            "catalogue_profiles", "catalogue_sources",
         ):
             if not isinstance(getattr(self, name), tuple):
                 raise ValueError(f"{name} must be an immutable tuple")
@@ -342,7 +338,7 @@ class D03BackedTIAResearchDeskInputsProvider:
             commodity_categories=reference.commodity_categories,
             source_categories=reference.source_categories,
             localized_country_names=reference.localized_country_names,
-            catalogue_profiles=reference.catalogue_profiles,
-            catalogue_sources=reference.catalogue_sources,
+            catalogue_profiles=(),
+            catalogue_sources=(),
             input_issues=tuple(issues),
         )

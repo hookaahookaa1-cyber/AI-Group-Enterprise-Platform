@@ -10390,3 +10390,11 @@
 - `2ec0e317cee4` feat(research): add Group-owned search provider registry
 
 <!-- activity-event:push:2ec0e317cee442b7c4ef6121cc672973e358a305 -->
+
+## 2026-12-26T19:59:13.762Z — Push to refs/heads/group/research-search-provider-registry: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `35f28ae322c9` feat(tia): resolve search through Group registry
+
+<!-- activity-event:push:35f28ae322c99375c01ce7233ee81434c64264eb -->

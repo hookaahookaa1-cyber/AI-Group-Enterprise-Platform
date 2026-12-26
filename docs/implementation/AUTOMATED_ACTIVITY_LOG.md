@@ -4034,3 +4034,11 @@
 - `736cfb32344b` fix(tia): read verification references from typed D03 receipts
 
 <!-- activity-event:push:736cfb32344b8bf863f21959ea24aceff3a7e57f -->
+
+## 2026-12-26T01:13:16.757Z — Push to refs/heads/feat/tia-intake-mapping-immutable-authorized-writer-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `25a8682d28ec` feat(tia): export Intake mapping writer and typed audit components
+
+<!-- activity-event:push:25a8682d28ecbc0a47d178a94ba0ee4269aafe00 -->

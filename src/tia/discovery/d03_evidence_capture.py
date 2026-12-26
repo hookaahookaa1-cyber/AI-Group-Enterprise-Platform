@@ -11,12 +11,12 @@ from group_operating_systems.research.models import (
     ResearchEvidence,
     ResearchEvidenceStatus,
 )
-from tia.discovery.source_fetch_validation import EvidenceCaptureCandidate
 from group_operating_systems.research.retrieval_policy import (
     RetrievalAuthorizationDisposition,
     SourceRetrievalAuthorizationGrant,
     evaluate_source_retrieval_authorization,
 )
+from tia.discovery.source_fetch_validation import EvidenceCaptureCandidate
 
 
 class D03EvidenceCaptureMappingError(ValueError):
@@ -107,25 +107,39 @@ def capture_d03_research_evidence_candidate(
     document_ref: str,
     prepared_by: str,
     correlation_id: str,
-    grant: SourceRetrievalAuthorizationGrant,
     now: str,
 ) -> ResearchEvidence:
-    """Delegate the mapped record to D03's permissioned capture application service.
+    """Read the authoritative grant and delegate the record to D03 capture.
 
-    The object must already be in Foundation's approved evidence store. This
-    function does not upload bytes, persist directly, or suppress D03 denials.
+    D03 re-reads the grant under the trusted caller context, then this adapter
+    checks its live source/version/scope/purpose/URL/policy/expiry/revocation
+    binding before delegating to D03's permissioned capture application service.
+    The Foundation evidence object must already exist; no upload or direct write
+    is performed here.
     """
     if not callable(getattr(service, "capture_evidence", None)):
         raise TypeError("canonical D03 capture_evidence service port is required")
+    if not callable(getattr(service, "read_source_retrieval_grant", None)):
+        raise TypeError("canonical D03 read_source_retrieval_grant service port is required")
     if not isinstance(correlation_id, str) or not correlation_id.strip():
         raise D03EvidenceCaptureMappingError("correlation_id is required")
+    if not isinstance(candidate, EvidenceCaptureCandidate):
+        raise TypeError("validated EvidenceCaptureCandidate is required")
+    grant = service.read_source_retrieval_grant(
+        context,
+        candidate.grant_id,
+        source_id=candidate.source_id,
+        source_version=candidate.source_version,
+        scope=candidate.scope,
+        purpose=candidate.purpose,
+        correlation_id=correlation_id,
+    )
     if not isinstance(grant, SourceRetrievalAuthorizationGrant):
-        raise TypeError("current D03 SourceRetrievalAuthorizationGrant is required")
-    if (
-        grant.grant_id != candidate.grant_id
-        or grant.policy_verification_ref != candidate.policy_verification_ref
-    ):
-        raise D03EvidenceCaptureMappingError("current D03 grant and policy receipt must match the acquisition candidate")
+        raise D03EvidenceCaptureMappingError("D03 did not return the exact authoritative retrieval grant")
+    if grant.policy_verification_ref != candidate.policy_verification_ref:
+        raise D03EvidenceCaptureMappingError(
+            "current D03 policy receipt differs from the acquisition candidate"
+        )
     disposition = evaluate_source_retrieval_authorization(
         grant,
         source_id=candidate.source_id,

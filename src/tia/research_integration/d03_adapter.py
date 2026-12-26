@@ -201,8 +201,8 @@ class D03ResearchApplicationServiceAdapter:
             title=evidence.title,
             published_at=evidence.published_at,
             retrieved_at=evidence.retrieved_at,
-            verified_by=evidence.verified_by,
-            verified_at=evidence.verified_at,
+            verified_by=getattr(evidence, "verified_by", None),
+            verified_at=getattr(evidence, "verified_at", None),
         )
 
     def list_approved_sources(

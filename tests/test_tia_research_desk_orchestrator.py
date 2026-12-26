@@ -103,7 +103,11 @@ class TIAResearchDeskOrchestratorTests(unittest.TestCase):
         )
         self.assertIn("grade or intended use: Premium export grade", plan.specification_terms)
         self.assertIn("No bruising", plan.specification_terms)
-        self.assertTrue(all(query.language == "pl" for query in plan.query_handoff.query_plan.queries))
+        query_locales = {
+            (query.country_code, query.language)
+            for query in plan.query_handoff.query_plan.queries
+        }
+        self.assertEqual(query_locales, {("PL", "pl"), ("EG", "ar")})
 
     def test_tia_research_desk_service_uses_trusted_inputs_provider(self):
         source, evidence, finding, claim = records()

@@ -11962,3 +11962,11 @@
 - `2bf532a3d912` docs: clarify pinned reviewed finding read semantics
 
 <!-- activity-event:push:2bf532a3d912fda7548a548ed74dd4d9c4febae7 -->
+
+## 2026-12-26T20:39:27.187Z — Push to refs/heads/tia-structured-country-market-claim-contract: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `398d18dcc510` feat: parse versioned D03 country-market claim payloads
+
+<!-- activity-event:push:398d18dcc510558bf4666a3843992664f027bc38 -->

@@ -13093,3 +13093,11 @@
 - `ed9ec0152460` feat: validate product reference bundle and common country aliases
 
 <!-- activity-event:push:ed9ec01524602a1f21f959837fba395874d9a595 -->
+
+## 2026-12-26T21:02:56.495Z — Push to refs/heads/tia-governed-country-product-reference-data: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `21b567cb3466` feat: export governed country and product reference provider
+
+<!-- activity-event:push:21b567cb346606d22a126d1af27b3faa68ab80d2 -->

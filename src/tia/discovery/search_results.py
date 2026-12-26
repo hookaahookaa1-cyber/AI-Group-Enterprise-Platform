@@ -1,0 +1,121 @@
+"""Project Group Research search responses into TIA lead-only records.
+
+Search results remain discovery leads. This projection never creates a
+DiscoveryCandidate, verifies supplier identity, or persists evidence.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+import hashlib
+import json
+
+from group_operating_systems.research.search_provider import (
+    SearchRequest, SearchResponse, validate_search_response,
+)
+
+
+@dataclass(frozen=True, slots=True)
+class CountryDeskSearchLead:
+    lead_id: str
+    request_id: str
+    request_version: int
+    plan_digest: str
+    query_id: str
+    rank: int
+    url: str
+    title: str
+    snippet: str
+    observed_at: str
+    language: str
+    country_code: str
+    country_role: str
+    source_category: str
+    provider_id: str
+    provider_version: str
+    evidence_status: str = "LEAD_ONLY"
+
+
+@dataclass(frozen=True, slots=True)
+class CountryDeskSearchFailure:
+    query_id: str
+    category: str
+    retryable: bool
+
+
+@dataclass(frozen=True, slots=True)
+class CountryDeskSearchResult:
+    request_id: str
+    request_version: int
+    plan_digest: str
+    provider_id: str
+    provider_version: str
+    completed_at: str
+    leads: tuple[CountryDeskSearchLead, ...]
+    failures: tuple[CountryDeskSearchFailure, ...]
+    usage_units: int
+    partial: bool
+
+
+def project_country_desk_search_response(
+    request: SearchRequest,
+    response: SearchResponse,
+) -> CountryDeskSearchResult:
+    """Validate exact Group response binding and preserve query provenance."""
+    validate_search_response(request, response)
+    queries = {query.query_id: query for query in request.queries}
+    leads: list[CountryDeskSearchLead] = []
+    for result in response.results:
+        query = queries[result.query_id]
+        identity = {
+            "request_id": request.request_id,
+            "request_version": request.request_version,
+            "plan_digest": request.plan_digest,
+            "query_id": result.query_id,
+            "rank": result.rank,
+            "url": result.url,
+            "observed_at": result.observed_at,
+            "title": result.title,
+            "snippet": result.snippet,
+            "provider_id": response.provider_id,
+            "provider_version": response.provider_version,
+        }
+        encoded = json.dumps(identity, sort_keys=True, separators=(",", ":"))
+        lead_id = hashlib.sha256(encoded.encode("utf-8")).hexdigest()
+        leads.append(CountryDeskSearchLead(
+            lead_id=lead_id,
+            request_id=request.request_id,
+            request_version=request.request_version,
+            plan_digest=request.plan_digest,
+            query_id=result.query_id,
+            rank=result.rank,
+            url=result.url,
+            title=result.title,
+            snippet=result.snippet,
+            observed_at=result.observed_at,
+            language=query.language,
+            country_code=query.country_code,
+            country_role=query.country_role,
+            source_category=query.source_category,
+            provider_id=response.provider_id,
+            provider_version=response.provider_version,
+        ))
+    failures = tuple(
+        CountryDeskSearchFailure(
+            query_id=failure.query_id,
+            category=failure.category,
+            retryable=failure.retryable,
+        )
+        for failure in response.failures
+    )
+    return CountryDeskSearchResult(
+        request_id=request.request_id,
+        request_version=request.request_version,
+        plan_digest=request.plan_digest,
+        provider_id=response.provider_id,
+        provider_version=response.provider_version,
+        completed_at=response.completed_at,
+        leads=tuple(leads),
+        failures=failures,
+        usage_units=response.usage_units,
+        partial=response.partial,
+    )

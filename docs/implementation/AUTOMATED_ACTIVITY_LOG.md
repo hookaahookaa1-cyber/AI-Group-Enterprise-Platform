@@ -10584,3 +10584,11 @@
 - `3fb7caa708be` feat: export governed Research search runtime
 
 <!-- activity-event:push:3fb7caa708bedd3fc38dbafaf37ac1db59c180e4 -->
+
+## 2026-12-26T20:08:17.539Z — Push to refs/heads/group/research-search-governed-invocation-runtime: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `574b67eb3ef2` test: cover governed Research search invocation
+
+<!-- activity-event:push:574b67eb3ef2928cf026eb3aad14bd119820de65 -->

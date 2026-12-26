@@ -84,6 +84,8 @@ class D03CountryMarketEvidenceReader:
         items = []
         cursor = None
         snapshot_ref = None
+        query_fingerprint = None
+        ordering = None
         seen_cursors = set()
         for _ in range(100):
             page = loader(cursor)
@@ -101,9 +103,15 @@ class D03CountryMarketEvidenceReader:
                 )
             if snapshot_ref is None:
                 snapshot_ref = page.snapshot_ref
-            elif page.snapshot_ref != snapshot_ref:
+                query_fingerprint = page.query_fingerprint
+                ordering = page.ordering
+            elif (
+                page.snapshot_ref != snapshot_ref
+                or page.query_fingerprint != query_fingerprint
+                or page.ordering != ordering
+            ):
                 raise D03CountryMarketEvidenceReadError(
-                    f"D03 {collection} pagination changed snapshot"
+                    f"D03 {collection} pagination changed snapshot, query or ordering"
                 )
             items.extend(page.items)
             if page.outcome == ResearchReadOutcome.COMPLETE:
@@ -157,7 +165,7 @@ class D03CountryMarketEvidenceReader:
         project = project_page.items[0]
         if (
             project.project_id != link.project_id
-            or project.version != link.project_version
+            or project.project_version != link.project_version
             or project.scope != request.scope
             or project.status != "active"
         ):

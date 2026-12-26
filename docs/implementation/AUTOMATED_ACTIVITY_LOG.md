@@ -7561,3 +7561,14 @@
 - `3ccff8c5b3e1` Decouple TIA discovery engine from D03 concrete catalogue implementation
 
 <!-- activity-event:push:3ccff8c5b3e123bdeb883df38cc772841405001b -->
+
+## 2026-12-26T17:48:44.352Z — PR #2189 synchronize: TIA: plan adaptive country discovery from governed D03 catalogue coverage
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 3ccff8c5b3e123bdeb883df38cc772841405001b
+- Base: feat/tia-country-evidence-projection-2026-12-26
+- Merged: false
+- Merge commit: 48efdb8487b638240e7ae201288bd1f059893b29
+
+<!-- activity-event:pull_request:synchronize:6067376111:3ccff8c5b3e123bdeb883df38cc772841405001b -->

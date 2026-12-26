@@ -178,7 +178,7 @@ class D03BackedTIAResearchDeskInputsProvider:
                     purpose="TIA adaptive country-market evidence planning",
                     correlation_id=correlation_id, project_id=link.project_id,
                 )
-            except D03ResearchAdapterError:
+            except (D03ResearchAdapterError, TypeError, ValueError):
                 issues.append(self._issue(
                     "D03_PROJECT_READ_FAILED",
                     "The linked D03 project could not be read through the authorized application service.",
@@ -210,7 +210,7 @@ class D03BackedTIAResearchDeskInputsProvider:
                     ),
                     scope=request.scope,
                 )
-            except D03ResearchAdapterError:
+            except (D03ResearchAdapterError, TypeError, ValueError):
                 findings = _ReadCollection((), False, ResearchReadOutcome.INCOMPLETE)
             try:
                 evidence = _read_all_pages(
@@ -222,7 +222,7 @@ class D03BackedTIAResearchDeskInputsProvider:
                     ),
                     scope=request.scope,
                 )
-            except D03ResearchAdapterError:
+            except (D03ResearchAdapterError, TypeError, ValueError):
                 evidence = _ReadCollection((), False, ResearchReadOutcome.INCOMPLETE)
             if not findings.complete:
                 issues.append(self._issue(
@@ -294,7 +294,7 @@ class D03BackedTIAResearchDeskInputsProvider:
                             purpose="TIA adaptive country-market evidence planning",
                             correlation_id=correlation_id,
                         )
-                    except D03ResearchAdapterError:
+                    except (D03ResearchAdapterError, TypeError, ValueError):
                         source_page = None
                     if (
                         source_page is None

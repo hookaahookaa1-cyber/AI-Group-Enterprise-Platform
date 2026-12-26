@@ -11159,3 +11159,11 @@
 - `10ab5a22b30e` ci: include research desk orchestrator in adaptive country suite
 
 <!-- activity-event:push:10ab5a22b30e08211edf752155c988f92a6d26d1 -->
+
+## 2026-12-26T20:24:15.609Z — Push to refs/heads/tia/evidence-led-research-desk-orchestrator: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b847c712448b` chore: remove unused research desk import
+
+<!-- activity-event:push:b847c712448ba3432028989bd10c28d1497bb688 -->

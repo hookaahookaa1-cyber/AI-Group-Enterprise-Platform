@@ -22,6 +22,10 @@ from group_foundation.trusted_identity import TrustedRequestContext
 from tia.companies.models import CounterpartyProfile
 from tia.companies.repository import CounterpartyRepository
 from tia.discovery.ingestion import DiscoveryIngestionService, DiscoveryRunResult
+from tia.discovery.country_intelligence import CountryIntelligenceQueryHandoff
+from tia.discovery.country_desk_execution import (
+    CountryDeskSearchExecution, execute_country_desk_search_governed,
+)
 from tia.discovery.models import DiscoveryCandidateStatus
 from tia.discovery.ports import DiscoveryAdapter
 from tia.evidence.models import EvidenceItem
@@ -631,6 +635,69 @@ class TIAApplication:
             self.evidence.add_evidence(item)
             self._audit(actor, "tia.evidence.add", "evidence", item.evidence_id, item.scope.business_id)
         return item
+
+    async def run_country_desk_search_as(
+        self, context: TrustedRequestContext, *,
+        request_id: str, business_id: str,
+        handoff: CountryIntelligenceQueryHandoff,
+        runtime,
+        provider_id: str, provider_version: str,
+        correlation_id: str, idempotency_key: str,
+        per_query_result_limit: int = 10,
+        total_result_limit: int = 100,
+    ) -> CountryDeskSearchExecution:
+        """Run the governed Country Desk path behind Foundation authorization.
+
+        This method deliberately does not accept a legacy SearchProviderAdapter.
+        Provider identity/version and the governed runtime must be supplied by
+        the caller's approved Business-scoped composition; no provider is
+        activated and no usage/audit policy is inferred here.
+        """
+        actor = self._authorize_business(
+            context, "tia.discovery.run", business_id,
+        )
+        key = _validate_tia_request_idempotency_key(idempotency_key)
+        if not isinstance(handoff, CountryIntelligenceQueryHandoff):
+            raise TypeError("handoff must be a CountryIntelligenceQueryHandoff")
+        if not isinstance(correlation_id, str) or not correlation_id.strip():
+            raise ValueError("correlation_id is required")
+        if (
+            handoff.query_plan.request_id != request_id
+        ):
+            raise ValueError("Country Desk handoff is bound to another TIA request")
+
+        # Read and authorize the exact request before any external provider
+        # invocation. Never hold a database transaction open across network I/O.
+        with self.foundation.repository.transaction():
+            request = self.trade_requests.get_for_business(
+                request_id, business_id=business_id,
+            )
+            if request.scope.business_id != business_id:
+                raise TIAAuthorizationError("Trade request is outside the authorized Business")
+            if request.version != handoff.query_plan.request_version:
+                raise ValueError("Country Desk handoff is stale for the current request version")
+            if request.status != TradeRequestStatus.IN_DISCOVERY:
+                raise ValueError("Trade request must be IN_DISCOVERY before Country Desk execution")
+
+        execution = await execute_country_desk_search_governed(
+            handoff,
+            runtime=runtime,
+            provider_id=provider_id,
+            provider_version=provider_version,
+            business_id=business_id,
+            actor_id=actor,
+            task_id=f"tia-country-desk:{request_id}:v{request.version}",
+            correlation_id=correlation_id,
+            idempotency_key=key,
+            per_query_result_limit=per_query_result_limit,
+            total_result_limit=total_result_limit,
+        )
+        with self.foundation.repository.transaction():
+            self._audit(
+                actor, "tia.discovery.run", "trade_request",
+                request_id, business_id,
+            )
+        return execution
 
     def run_discovery_as(
         self, context: TrustedRequestContext, *,

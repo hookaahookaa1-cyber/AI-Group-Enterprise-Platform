@@ -9561,3 +9561,14 @@
 - Merge commit: b43b97bc3894d42ba747e86a75a897b9720a04ea
 
 <!-- activity-event:pull_request:edited:6067103149:5736336063008b941188428536d2a5e0449a5a45 -->
+
+## 2026-12-26T18:48:00.283Z — PR #2186 closed: D03: add source catalogue metadata projection
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 5736336063008b941188428536d2a5e0449a5a45
+- Base: main
+- Merged: true
+- Merge commit: 356b06806455b0e8596cc3229f42b4bb74b1f9ad
+
+<!-- activity-event:pull_request:closed:6067103149:5736336063008b941188428536d2a5e0449a5a45 -->

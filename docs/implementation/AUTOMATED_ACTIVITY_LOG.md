@@ -14129,3 +14129,14 @@
 - `dccc10eca171` feat(tia): add provenance-aware exploratory query planner
 
 <!-- activity-event:push:dccc10eca17166006d7ad26eac3d746fb4f0289c -->
+
+## 2026-12-26T21:51:22.458Z — PR #2226 closed: feat(tia): add provenance-aware exploratory query planner
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: a159d966211ad6724adcd52e39df3fe042743e2f
+- Base: main
+- Merged: true
+- Merge commit: dccc10eca17166006d7ad26eac3d746fb4f0289c
+
+<!-- activity-event:pull_request:closed:6070337113:a159d966211ad6724adcd52e39df3fe042743e2f -->

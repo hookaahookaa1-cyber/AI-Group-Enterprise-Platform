@@ -23,6 +23,9 @@ from .model_usage_audit import (
 class LegacyPostgreSQLModelUsageAuditOutboxRelay:
     """Legacy list/append reference retained for compatibility tests; not runtime-wired."""
 
+    _FOUNDATION_ONLY_EVENT_TYPES = frozenset({"reservation_created", "released_before_invocation"})
+    _WITNESS_REQUIRED_EVENT_TYPES = frozenset({"invocation_counted", "invocation_outcome_uncertain"})
+
     _COLUMNS = (
         "outbox_id,reservation_id,event_type,event_time,group_id,company_id,business_id,"
         "provider_id,model_id,task_id,correlation_id,idempotency_key,actor_role_id,target_id,"
@@ -87,7 +90,9 @@ class LegacyPostgreSQLModelUsageAuditOutboxRelay:
             with self.connection.cursor() as cur:
                 cur.execute(
                     f"SELECT {self._COLUMNS} FROM tia_model_usage_audit_outbox "
-                    "WHERE delivery_state='PENDING' ORDER BY event_time,outbox_id LIMIT %s",
+                    "WHERE delivery_state='PENDING' AND event_type IN "
+                    "('reservation_created','released_before_invocation') "
+                    "ORDER BY event_time,outbox_id LIMIT %s",
                     (limit,),
                 )
                 rows = cur.fetchall()
@@ -248,6 +253,10 @@ class LegacyPostgreSQLModelUsageAuditOutboxRelay:
         if row is None:
             raise ModelUsageAuditRelayError("model-usage outbox record does not exist")
         item = self._record(row[:20])
+        if item.event_type in self._WITNESS_REQUIRED_EVENT_TYPES:
+            raise ModelUsageAuditRelayError("model-usage event requires EC-10 witness; legacy Foundation-only relay cannot append or ACK it")
+        if item.event_type not in self._FOUNDATION_ONLY_EVENT_TYPES:
+            raise ModelUsageAuditRelayError("unsupported model-usage audit event type")
         if row[20] == "DELIVERED":
             return False
         if row[20] == "QUARANTINED":

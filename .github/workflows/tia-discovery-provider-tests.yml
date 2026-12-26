@@ -50,6 +50,6 @@ jobs:
             tests.test_tia_pinned_website_http \
             tests.test_tia_discovery \
             tests.test_tia_discovery_tool_adapter \
-            tests.test_tia_website_intelligence \\
-            tests.test_tia_country_desk_search_execution \\
+            tests.test_tia_website_intelligence \
+            tests.test_tia_country_desk_search_execution \
             tests.test_tia_country_desk_governed_search

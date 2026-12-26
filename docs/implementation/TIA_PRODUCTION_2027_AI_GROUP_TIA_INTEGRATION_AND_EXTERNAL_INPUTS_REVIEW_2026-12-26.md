@@ -619,3 +619,13 @@ No live provider activation, credentials, source retrieval, model transfer, paid
 - Updated the TIA production integration review, session handover and Owner execution checkpoint with the verified current gaps and Gemini readiness boundary.
 - Exact-head checks SUCCESS: Final Enterprise Batch Acceptance, Project Activity Ledger (push and PR runs), and both append-event checks. Documentation-only; no runtime or production capability changed.
 - Next: implement non-blocking raw-request/reference composition and the separate bounded exploratory query planner (Increment A+B). Keep exact canonical resolution strict; do not assume Gemini is live or eligible for current business-confidential prompts.
+
+## 2026-12-26 — PR #2226 merged: provenance-aware exploratory query planner
+
+- PR #2226 merged by squash as `dccc10eca17166006d7ad26eac3d746fb4f0289c`, from exact tested head `a159d966211ad6724adcd52e39df3fe042743e2f`.
+- Added `src/tia/discovery/exploratory_query_planner.py` as a separate bounded text-first planner. It preserves unresolved raw country wording, optional non-authoritative country-code/role hints, optional language packs, generic source-category fallback, producer/confidence/source references and USER_PROVIDED/AI_INFERRED/UNKNOWN states.
+- The planner emits reason-coded exploratory cells, deterministic request-bound IDs/digests and explicit user-supplied / AI-inferred / unknown exploratory disposition. Empty country frontiers are reported rather than fabricated. The strict canonical planner is unchanged.
+- Exact-head checks SUCCESS: TIA Discovery and Website Provider Tests, TIA Adaptive Country Intelligence, PostgreSQL Persistence Conformance, Trade Discovery Evidence Chain, Final Enterprise Batch, both Census checks, Project Activity Ledger and both append-event checks.
+- A first test run exposed an incorrect test expectation: raw user country text without canonical resolution must remain `COUNTRY_IDENTITY_UNRESOLVED`. The assertion was corrected and the complete exact-head matrix passed on the final SHA.
+- This is a planning seam only; it is not yet composed into authenticated Research Desk execution or Group Search. No model invocation, source retrieval, provider activation, credentials, external transfer, paid use, supplier contact or deployment occurred.
+- Next: compose raw request/reference enrichment as optional input, then adapt exploratory query plans into the existing Group-governed search contract while preserving per-cell provenance and coverage.

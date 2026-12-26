@@ -3685,3 +3685,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:51872736520:1:failure -->
+
+## 2026-12-26T00:46:01.534Z — Push to refs/heads/feat/tia-model-usage-typed-foundation-audit-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `866827db16da` test(tia): distinguish reservation audit from witness-required event
+
+<!-- activity-event:push:866827db16dadbbb91b2472369121e4bbdeb9795 -->

@@ -11766,3 +11766,11 @@
 - `c85b4834595c` test: simplify reviewed finding confidence fixture
 
 <!-- activity-event:push:c85b4834595cf0439176ee486fd32d6a7abb87ed -->
+
+## 2026-12-26T20:36:27.781Z — Push to refs/heads/group/research-reviewed-findings-read-contract: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `722985a8bac4` test: cover authorized reviewed finding collection reads
+
+<!-- activity-event:push:722985a8bac45702f1b188db9613a47db8124828 -->

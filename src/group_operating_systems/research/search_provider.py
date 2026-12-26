@@ -44,19 +44,58 @@ def _https_url(value: str, field: str = "url") -> str:
 class SearchQuery:
     query_id: str
     query_text: str
-    language: str
-    country_code: str
-    country_role: str
+    language: str | None
+    country_code: str | None
+    country_role: str | None
     source_category: str
     max_results: int = 10
+    country_name: str | None = None
+    country_text: str | None = None
+    country_code_hint: str | None = None
+    country_role_hint: str | None = None
+    country_evidence_state: str = "UNKNOWN"
+    language_evidence_state: str = "UNKNOWN"
+    query_disposition: str = "CANONICAL"
+    reason_codes: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
-        for field in ("query_id", "query_text", "language", "country_role", "source_category"):
+        for field in ("query_id", "query_text", "source_category"):
             _text(getattr(self, field), field)
+        for field in ("language", "country_role", "country_name", "country_text", "country_role_hint"):
+            value = getattr(self, field)
+            if value is not None:
+                _text(value, field, maximum=512)
         if len(self.query_text.encode("utf-8")) > 2048:
             raise ValueError("query_text exceeds 2048 UTF-8 bytes")
-        if len(self.language) > 35 or not self.country_code.isalpha() or len(self.country_code) != 2 or not self.country_code.isupper():
-            raise ValueError("language or country_code is invalid")
+        if self.language is not None and len(self.language) > 35:
+            raise ValueError("language is invalid")
+        if self.country_code is not None and (
+            not isinstance(self.country_code, str)
+            or not self.country_code.isalpha()
+            or len(self.country_code) != 2
+            or not self.country_code.isupper()
+        ):
+            raise ValueError("country_code must be an uppercase two-letter canonical code")
+        if self.country_code is None and self.country_text is None:
+            raise ValueError("an unresolved country requires its original country_text")
+        if self.country_code_hint is not None and (
+            not isinstance(self.country_code_hint, str)
+            or len(self.country_code_hint) != 2
+            or not self.country_code_hint.isalpha()
+            or not self.country_code_hint.isupper()
+        ):
+            raise ValueError("country_code_hint must be an uppercase two-letter candidate")
+        states = {"USER_PROVIDED", "AI_INFERRED", "UNKNOWN", "SOURCE_VERIFIED", "SUPPLIER_CONFIRMED"}
+        if self.country_evidence_state not in states or self.language_evidence_state not in states:
+            raise ValueError("search query evidence states are invalid")
+        if self.query_disposition not in {"CANONICAL", "USER_SUPPLIED_EXPLORATORY", "AI_INFERRED_EXPLORATORY", "UNKNOWN_EXPLORATORY"}:
+            raise ValueError("search query disposition is invalid")
+        if not isinstance(self.reason_codes, tuple) or len(self.reason_codes) > 16:
+            raise ValueError("reason_codes must be an immutable tuple of at most 16 entries")
+        for reason in self.reason_codes:
+            _text(reason, "reason_code", maximum=128)
+        if len(self.reason_codes) != len(set(self.reason_codes)):
+            raise ValueError("reason_codes must be unique")
         if isinstance(self.max_results, bool) or not isinstance(self.max_results, int) or not 1 <= self.max_results <= 50:
             raise ValueError("max_results must be between 1 and 50")
 

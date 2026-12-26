@@ -320,6 +320,11 @@ def test_service():
         # subclass setup; this is one additional test/reference constructor
         # candidate only. Source-side require_scope calls/classes and
         # authorization boundaries are unchanged.
+        # 213 -> 215: PR #2181 adds two source-policy verification cases that
+        # construct ResearchIntelligenceApplicationService with the complete
+        # permission catalogue. These are test/reference candidates only;
+        # source-side require_scope calls/classes and authorization boundaries
+        # remain unchanged.
         # 44 -> 45: PR #1998 adds one explicit D03 model-processing transfer
         # permission check through the injected Foundation authorizer port.
         # This is a new source-side authorization call in the existing D03
@@ -331,7 +336,7 @@ def test_service():
         # These are test/reference candidates only. No automatic baseline
         # increments are permitted; each future delta must be inspected.
         self.assertEqual(
-            report["require_scope_constructor_call_candidate_count"], 213,
+            report["require_scope_constructor_call_candidate_count"], 215,
             report["require_scope_constructor_call_candidates"],
         )
         self.assertEqual(report["require_scope_classes_with_source_constructor_candidates"], [

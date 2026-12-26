@@ -185,7 +185,7 @@ class TIAProviderRegistryTests(unittest.TestCase):
                     ),
                     classification=DataClassification.PUBLIC,
                 ),
-            
+            ),
             mapping_set_id="TEST-MAPPING-SET",
             mapping_set_version=1,
             mapping_set_digest="c" * 64,
@@ -193,7 +193,7 @@ class TIAProviderRegistryTests(unittest.TestCase):
             parent_request_version=1,
             classification_policy_id="TEST-PLAN-POLICY",
             classification_policy_version="1",
-            source_policy_receipts_digest="d" * 64,),
+            source_policy_receipts_digest="d" * 64,
         )
 
         class PlanProvider:

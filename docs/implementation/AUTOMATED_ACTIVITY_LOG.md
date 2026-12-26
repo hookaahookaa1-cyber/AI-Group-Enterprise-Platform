@@ -9037,3 +9037,14 @@
 - `db9c162a0d6b` ci(tia): run trade claim adapter integration on stacked PRs
 
 <!-- activity-event:push:db9c162a0d6bd5665208d7b5fa68743e86ffdcce -->
+
+## 2026-12-26T18:28:28.242Z — PR #2197 synchronize: TIA: prepare trade claims as canonical D03 research findings
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: db9c162a0d6bd5665208d7b5fa68743e86ffdcce
+- Base: feat/tia-d03-evidence-capture-record-adapter-v2-2026-12-26
+- Merged: false
+- Merge commit: f6e1c7f49d23b432738e20c9fe445c5262708b1f
+
+<!-- activity-event:pull_request:synchronize:6067732057:db9c162a0d6bd5665208d7b5fa68743e86ffdcce -->

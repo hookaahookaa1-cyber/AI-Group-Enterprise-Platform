@@ -1,3 +1,14 @@
+## 2026-12-26 — PR #2211 merged: evidence-led TIA Research Desk orchestrator
+
+- PR #2211 merged to `main` by squash as `118cf21d91034db51d8215606af429435da69b7b`, from exact tested head `3172d9965f39f283e85e9481aebe15559212a719`.
+- Added `src/tia/discovery/research_desk.py` with a pure TIA-owned planner composing current TradeRequest specification, explicit country-role constraints, exact D03-reviewed country claims, AI_INFERRED/UNKNOWN hypotheses, localized query terms, trusted commodity categories and descriptive D03 source-catalogue metadata.
+- Verified country roles are projected only by `project_country_market_claim` from exact source/evidence/finding records and versions, current freshness, approved source status and exact TradeRequest Foundation scope. Caller-asserted SOURCE_VERIFIED/SUPPLIER_CONFIRMED hypotheses are rejected.
+- AI_INFERRED/UNKNOWN hypotheses remain exploratory/deferred and cannot create selected country roles alone. No selected role returns an inspectable `NO_SELECTED_COUNTRY_ROLES` plan and no search handoff.
+- The orchestrator builds adaptive country map → D03 catalogue coverage → localized query handoff. Zero catalogue targets still produces the declared query frontier and visible uncovered denominator; catalogue metadata remains descriptive and does not grant target retrieval.
+- Product specification terms are projected from TradeRequest fields (grade/intended use, percentages and other requirements). Country identity, commodity categories and localized terms remain explicit trusted inputs; no aliases or translations are fabricated.
+- Exact-head CI SUCCESS: Adaptive Country Intelligence suite (62 tests), Discovery Provider Contracts, D03 Research Integration, Trade Discovery Evidence Chain, Enterprise Batch, PostgreSQL Conformance, both Census checks and both append-event checks.
+- Next: compose a TIA-owned Country Desk service around this planner and authorized `TIAApplication.run_country_desk_search_as`, supplying country identity resolution, D03 country-claim reads, commodity classification, localization and current catalogue metadata from trusted ports. Only then expose a public authenticated API; do not accept caller-fabricated verified claims or internal handoffs. Keep provider activation and all external side effects Owner-gated.
+
 ## 2026-12-26 — PR #2210 merged: TIA application governed Country Desk orchestration
 
 - PR #2210 merged to `main` by squash as `92f391ea73ec5f85a3d78c41c313f4adb196c291`, from exact tested head `bfcf97aa68d677abc5dd08881a9084370af8f1e8`.

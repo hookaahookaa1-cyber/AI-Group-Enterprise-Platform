@@ -12201,3 +12201,11 @@
 - `fe95f4b7eaeb` feat: expose D03 source and evidence verification provenance
 
 <!-- activity-event:push:fe95f4b7eaeb7af0317832eb78e34a5460dbe59a -->
+
+## 2026-12-26T20:43:39.020Z — Push to refs/heads/tia/structured-country-market-claim-projection: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `cc8254d03448` refactor: validate country evidence through D03 reference DTOs
+
+<!-- activity-event:push:cc8254d0344800f18098523e5c18ce3234444ce9 -->

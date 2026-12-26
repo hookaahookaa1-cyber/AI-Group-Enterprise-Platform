@@ -9075,3 +9075,11 @@
 - `0204d5f1e984` test(tia): exercise evidence capture through real D03 service
 
 <!-- activity-event:push:0204d5f1e984783c283a9f5917a15a70edd67ff7 -->
+
+## 2026-12-26T18:31:52.000Z — Push to refs/heads/feat/tia-d03-evidence-capture-record-adapter-v2-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b9530f188b7c` ci(tia): run D03 evidence capture integration batch
+
+<!-- activity-event:push:b9530f188b7c97c5e6ba993d5e97973ad496980c -->

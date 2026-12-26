@@ -1,3 +1,13 @@
+## 2026-12-26 — PR #2214 merged: authorized D03 reviewed-finding reads
+
+- PR #2214 merged by squash as `14bb1085dd9b8ff3b8ec3a60afea0fd227afe505`, from exact tested head `ab9299023de10ab800971153f0d5a11629eec1dd`.
+- D03 now exposes `list_project_findings` through its authorized ResearchIntelligenceApplicationService. It requires trusted context, `research.read` permission, exact Foundation scope, exact ACTIVE project, purpose and correlation ID.
+- Only independently REVIEWED findings are visible. DRAFT and REJECTED findings remain hidden. Read pages retain pinned snapshot, deterministic ordering, signed keyset pagination, and explicit COMPLETE/INCOMPLETE/DENIED/NOT_FOUND outcomes. A 500-record repository cap returns INCOMPLETE with no misleading partial page.
+- TIA's D03 read port and application-service adapter now expose an immutable `ResearchFindingReference` DTO with finding ID/version, claim type/text, exact evidence refs, confidence, reviewer and timestamps. The adapter rejects non-reviewed findings and cross-project/scope records.
+- Exact-head checks SUCCESS: D03 Research Integration Contract Tests (267 tests in the D03/domain batch, 8 Country Desk tests, 6 authorized TIA application tests, 32 evidence-led country-map/planning tests); PostgreSQL Conformance; Enterprise Batch; Trade Discovery Evidence Chain; D03 Evidence Capture Integration; both Census checks and append-event checks.
+- This is a read seam only. It does not parse free-form claim text as a trusted TIA country-role claim and does not itself create a concrete `TIAResearchDeskInputsProvider`.
+- Next: define a versioned, typed country-market claim payload carried by reviewed D03 findings; resolve its exact source/evidence/finding references via the authorized D03 read port; then compose the concrete trusted TIA Research Desk inputs provider using TIA request/project links plus approved country/language/product taxonomy data. Keep D03 retrieval grants, external model transfer and AD-058 supplier communication separate.
+
 ## 2026-12-26 — PR #2213 merged: trusted TIA Research Desk service and application workflow
 
 - PR #2213 merged to `main` by squash as `78649357fca1c308a3fd7a76ed8fc199b1d78a7d`, from exact tested head `e40671e415a6c506e8bb55876b2c22bf504a12da`.

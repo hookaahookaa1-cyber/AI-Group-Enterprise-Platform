@@ -6679,3 +6679,11 @@
 - `a676574a37da` test(research): cover bounded provider search contract
 
 <!-- activity-event:push:a676574a37da85e819c62c488df8c8f487c3a3cd -->
+
+## 2026-12-26T16:57:00.283Z — Push to refs/heads/feat/group-research-search-provider-contract-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ca53e7fd2df3` feat(research): enforce exact search response bounds
+
+<!-- activity-event:push:ca53e7fd2df3187cbe600055d1c44b6eabff610b -->

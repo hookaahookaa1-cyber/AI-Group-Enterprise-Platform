@@ -183,7 +183,7 @@ class TIAResearchDeskOrchestratorTests(unittest.TestCase):
         structured_finding = replace(
             finding, claim=serialize_country_market_role_claim(payload),
         )
-        with self.assertRaisesRegex(ValueError, "missing exact D03"):
+        with self.assertRaisesRegex(ValueError, "unresolved exact D03"):
             country_market_evidence_bundles_from_d03(
                 (structured_finding,), sources=(), evidence=(evidence,),
             )

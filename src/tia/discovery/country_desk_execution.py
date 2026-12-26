@@ -2,7 +2,9 @@
 
 This composition executes provider search only. It does not retrieve target
 pages, persist evidence, contact suppliers, qualify counterparties, or activate
-a provider; the adapter must already be supplied by an authorized caller.
+a provider. Runtime composition may resolve an explicitly enabled adapter
+from the Group-owned Research search registry; registry resolution does not
+supply credentials or replace provider usage accounting and audit.
 """
 from __future__ import annotations
 

@@ -7580,3 +7580,14 @@
 - `ace72424835e` Correct catalogue profile protocol name
 
 <!-- activity-event:push:ace72424835e20ad6e2bc5197c76a391d649de5f -->
+
+## 2026-12-26T17:48:48.578Z — PR #2189 synchronize: TIA: plan adaptive country discovery from governed D03 catalogue coverage
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: ace72424835e20ad6e2bc5197c76a391d649de5f
+- Base: feat/tia-country-evidence-projection-2026-12-26
+- Merged: false
+- Merge commit: bd7416b70668c8a352e782ceb6db8b2cffe311bf
+
+<!-- activity-event:pull_request:synchronize:6067376111:ace72424835e20ad6e2bc5197c76a391d649de5f -->

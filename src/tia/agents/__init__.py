@@ -42,6 +42,8 @@ from .postgres_intake_mapping_audit import (
     IntakeMappingAuditBatchResult,
     IntakeMappingAuditRelayError,
     IntakeMappingAuditSnapshot,
+    IntakeMappingD05DispositionReader,
+    IntakeMappingD05EventDisposition,
     PostgreSQLIntakePayloadMappingAuditRelay,
 )
 from .task_payload_intake_planner import (
@@ -188,7 +190,8 @@ __all__ = [
     "IntakePayloadMappingSetWriteOutcome", "PostgreSQLIntakePayloadMappingRepository",
     "POSTGRES_INTAKE_PAYLOAD_MAPPING_MIGRATIONS",
     "IntakeMappingAuditBatchResult", "IntakeMappingAuditRelayError",
-    "IntakeMappingAuditSnapshot", "PostgreSQLIntakePayloadMappingAuditRelay",
+    "IntakeMappingAuditSnapshot", "IntakeMappingD05DispositionReader",
+    "IntakeMappingD05EventDisposition", "PostgreSQLIntakePayloadMappingAuditRelay",
     "IntakePayloadFieldMappingProposal", "IntakePayloadMappingSetMetadata",
     "IntakeTaskPayloadFieldMapping", "IntakeTaskPayloadPlanError",
     "VerifiedIntakePayloadMappingSet",

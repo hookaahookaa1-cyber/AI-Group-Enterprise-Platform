@@ -12066,3 +12066,11 @@
 - `58f442ed8dd1` test: align evidence mismatch assertion with exact-version contract
 
 <!-- activity-event:push:58f442ed8dd1c5d1e322c396c7bbc53844805314 -->
+
+## 2026-12-26T20:41:18.644Z — Push to refs/heads/tia/research-reviewed-findings-read-contract-v2: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `89f588f299bc` feat: expose paginated reviewed D03 research findings
+
+<!-- activity-event:push:89f588f299bcb5a7ca584a2cbf9bb3540c2534d4 -->

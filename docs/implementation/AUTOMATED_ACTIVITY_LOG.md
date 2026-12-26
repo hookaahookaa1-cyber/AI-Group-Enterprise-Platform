@@ -9674,3 +9674,14 @@
 - `366664620eb6` test(tia): add integrated adaptive country intelligence batch
 
 <!-- activity-event:push:366664620eb67bf4580570a1dd4008063f00ee3a -->
+
+## 2026-12-26T18:49:04.307Z — PR #2199 opened: feat(tia): integrate adaptive country intelligence and source catalogue
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 366664620eb67bf4580570a1dd4008063f00ee3a
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6068209631:366664620eb67bf4580570a1dd4008063f00ee3a -->

@@ -8196,3 +8196,11 @@
 - Merge commit: b9255b222546c7bb84da85dbc67161216b0c2bd9
 
 <!-- activity-event:pull_request:synchronize:6067547369:9835f4fa55ad43d307167a13d4546723f89f22e3 -->
+
+## 2026-12-26T17:59:45.283Z — Push to refs/heads/feat/tia-d03-evidence-capture-record-adapter-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `4756f4e4d35c` Constrain redirects to exact requested resource subtree
+
+<!-- activity-event:push:4756f4e4d35cdee12f4ec84e9a6f71866f5cf0f7 -->

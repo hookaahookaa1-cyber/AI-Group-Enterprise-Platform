@@ -86,7 +86,7 @@ class TIAResearchDeskOrchestratorTests(unittest.TestCase):
         self.assertEqual(plan.coverage_denominator, 4)
         self.assertEqual(plan.uncovered_cells, 4)
         self.assertEqual(plan.query_handoff.catalogue_covered_query_cell_count, 0)
-        roles = {(item.country_code, item.role) for item in plan.discovery_plan.coverage}
+        roles = {(item.country_code, item.country_role) for item in plan.discovery_plan.coverage}
         self.assertEqual(
             roles,
             {("PL", "production"), ("EG", "destination")},

@@ -4,6 +4,7 @@ on:
   pull_request:
     branches: [main]
     paths:
+      - "pyproject.toml"
       - "src/tia/research_integration/**"
       - "src/tia/intake/commercial_review.py"
       - "src/group_operating_systems/research/**"

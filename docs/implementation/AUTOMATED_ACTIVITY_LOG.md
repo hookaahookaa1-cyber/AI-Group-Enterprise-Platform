@@ -10619,3 +10619,14 @@
 - `cce1a2068be7` ci: run governed Research search runtime tests
 
 <!-- activity-event:push:cce1a2068be7ecbd8e2e07e51e7236ecea2e6955 -->
+
+## 2026-12-26T20:09:07.306Z — PR #2207 synchronize: Add governed Group Research search invocation runtime
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: cce1a2068be7ecbd8e2e07e51e7236ecea2e6955
+- Base: main
+- Merged: false
+- Merge commit: e2cb357b513581a0015a84ec7a8588fec1ebd9be
+
+<!-- activity-event:pull_request:synchronize:6069159714:cce1a2068be7ecbd8e2e07e51e7236ecea2e6955 -->

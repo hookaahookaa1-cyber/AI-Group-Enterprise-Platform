@@ -446,8 +446,8 @@ def build_tia_research_desk_plan(
     """Build map → D03 catalogue coverage → localized query handoff for one request.
 
     `explicit_constraints` must represent user-provided country/role intent.
-    `country_market_evidence` must contain canonical D03 records; verified
-    signals are projected here, never accepted as caller-asserted booleans.
+    `country_market_evidence` must contain exact TIA DTO references returned by the D03
+    read adapter; verified signals are projected here, never caller-asserted booleans.
     `exploratory_signals` are restricted to AI_INFERRED/UNKNOWN and can never
     select a country role. Catalogue targets enrich coverage only; zero targets
     still yields search queries across the declared country/role/language cells.

@@ -13550,3 +13550,14 @@
 - `412fb9811d87` test(tia): supply explicit country roles in snapshot test
 
 <!-- activity-event:push:412fb9811d87806bd930949d17fbf49ed7e55455 -->
+
+## 2026-12-26T21:30:05.159Z — PR #2221 opened: Add versioned exact-match TIA Research Desk reference provider
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 412fb9811d87806bd930949d17fbf49ed7e55455
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6070118378:412fb9811d87806bd930949d17fbf49ed7e55455 -->

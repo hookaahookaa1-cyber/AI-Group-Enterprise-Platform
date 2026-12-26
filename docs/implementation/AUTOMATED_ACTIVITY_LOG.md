@@ -8074,3 +8074,11 @@
 - `80721612d43e` Align TIA acquisition bound with D03 HTTP profile v1
 
 <!-- activity-event:push:80721612d43e56f9d9ba7d722ac241734d4afd85 -->
+
+## 2026-12-26T17:59:12.398Z — Push to refs/heads/feat/tia-source-fetch-integrity-validation-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f99255f03bcf` Enforce three-hop redirect budget exactly
+
+<!-- activity-event:push:f99255f03bcf982078d2c723f03222668a87ffe4 -->

@@ -785,6 +785,8 @@ class ResearchIntelligenceApplicationService:
                 record_id = record.source_id
             elif hasattr(record, "project_id") and hasattr(record, "evidence_id"):
                 record_id = record.evidence_id
+            elif hasattr(record, "finding_id"):
+                record_id = record.finding_id
             else:
                 record_id = getattr(record, "project_id", "")
             rows.append([record_id, record.status.value, record.version])

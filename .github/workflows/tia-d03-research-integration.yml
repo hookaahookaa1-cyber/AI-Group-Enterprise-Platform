@@ -7,10 +7,13 @@ on:
       - "src/tia/research_integration/**"
       - "src/tia/intake/commercial_review.py"
       - "src/group_operating_systems/research/**"
+      - "src/tia/discovery/country_desk_execution.py"
       - "tests/test_d03_retrieval_policy.py"
       - "tests/test_d03_retrieval_grant_lifecycle.py"
       - "tests/test_d03_source_policy_decision_records.py"
       - "tests/test_research_search_provider_runtime.py"
+      - "tests/test_tia_country_desk_search_execution.py"
+      - "tests/test_tia_country_desk_governed_search.py"
       - "tests/test_research_authorized_reads.py"
       - "tests/test_research_experimentation_domain.py"
       - "tests/test_research_innovation_validation_domain.py"
@@ -67,3 +70,7 @@ jobs:
         env:
           PYTHONPATH: src:tests
         run: python -m pytest -q tests/test_research_search_provider_runtime.py
+      - name: Run Country Desk direct-registry and governed-runtime composition tests
+        env:
+          PYTHONPATH: src:tests
+        run: python -m unittest -v tests.test_tia_country_desk_search_execution tests.test_tia_country_desk_governed_search

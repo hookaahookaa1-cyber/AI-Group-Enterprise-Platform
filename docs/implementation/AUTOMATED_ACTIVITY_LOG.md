@@ -8999,3 +8999,14 @@
 - `0e5e0073008e` test(tia): reject D03 claim author identity mismatch
 
 <!-- activity-event:push:0e5e0073008e15429f3077e26478c1c5d3156a6e -->
+
+## 2026-12-26T18:26:20.920Z — PR #2197 synchronize: TIA: prepare trade claims as canonical D03 research findings
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 0e5e0073008e15429f3077e26478c1c5d3156a6e
+- Base: feat/tia-d03-evidence-capture-record-adapter-v2-2026-12-26
+- Merged: false
+- Merge commit: 65130303527e7ef3d1b3c3034e49dfbd597ae3ae
+
+<!-- activity-event:pull_request:synchronize:6067732057:0e5e0073008e15429f3077e26478c1c5d3156a6e -->

@@ -126,8 +126,8 @@ def validate_source_fetch_observation(
     ):
         raise SourceFetchValidationError("redirect_urls must be an immutable tuple of URLs")
     chain = (observation.requested_url, *observation.redirect_urls, observation.final_url)
-    if len(chain) > 11:
-        raise SourceFetchValidationError("redirect chain exceeds the maximum of 10 redirects")
+    if len(chain) > 4:
+        raise SourceFetchValidationError("redirect chain exceeds the maximum of 3 redirects")
     if any(not _same_allowed_path(url, plan.target_url) for url in chain):
         raise SourceFetchValidationError("redirect chain escaped the requested HTTPS origin or path")
     if isinstance(observation.http_status, bool) or observation.http_status != 200:

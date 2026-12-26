@@ -10731,3 +10731,11 @@
 - Merge commit: dbad10c12f8e6430f4e06fcd96b72d11c38e3ffa
 
 <!-- activity-event:pull_request:synchronize:6069159714:2c208f65593329b910b3e38ecb527fe384fd4323 -->
+
+## 2026-12-26T20:10:49.294Z — Push to refs/heads/group/research-search-governed-invocation-runtime: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `43e363fbfcce` fix: scope Research search attempt identities
+
+<!-- activity-event:push:43e363fbfccedd8b47fdd2f516c61aa5640c1cd9 -->

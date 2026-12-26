@@ -179,6 +179,8 @@ class ExploratoryCountryDeskQuery:
     terms_evidence_state: str
     country_producer: str
     terms_producer: str
+    country_confidence: float | None
+    terms_confidence: float | None
     country_source_refs: tuple[str, ...]
     terms_source_refs: tuple[str, ...]
     exploratory_disposition: str
@@ -257,6 +259,10 @@ def build_exploratory_country_desk_plan(
                     "terms_state": terms.evidence_state,
                     "country_producer": country.producer,
                     "terms_producer": terms.producer,
+                    "country_confidence": country.confidence,
+                    "terms_confidence": terms.confidence,
+                    "country_source_refs": country.source_refs,
+                    "terms_source_refs": terms.source_refs,
                 }
                 canonical = json.dumps(identity, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
                 query_id = hashlib.sha256(canonical.encode("utf-8")).hexdigest()[:24]
@@ -276,6 +282,8 @@ def build_exploratory_country_desk_plan(
                     terms_evidence_state=terms.evidence_state,
                     country_producer=country.producer,
                     terms_producer=terms.producer,
+                    country_confidence=country.confidence,
+                    terms_confidence=terms.confidence,
                     country_source_refs=country.source_refs,
                     terms_source_refs=terms.source_refs,
                     exploratory_disposition=disposition,
@@ -294,6 +302,14 @@ def build_exploratory_country_desk_plan(
             "query_text": item.query_text,
             "disposition": item.exploratory_disposition,
             "reason_codes": item.reason_codes,
+            "country_evidence_state": item.country_evidence_state,
+            "terms_evidence_state": item.terms_evidence_state,
+            "country_producer": item.country_producer,
+            "terms_producer": item.terms_producer,
+            "country_confidence": item.country_confidence,
+            "terms_confidence": item.terms_confidence,
+            "country_source_refs": item.country_source_refs,
+            "terms_source_refs": item.terms_source_refs,
         }
         for item in queries
     ]

@@ -14918,3 +14918,14 @@
 - `2b203a14fc0a` feat(tia): carry exploratory producer confidence and refs into Group search
 
 <!-- activity-event:push:2b203a14fc0a3f508cd1c4460794b6cf53a7d756 -->
+
+## 2026-12-26T22:39:23.900Z — PR #2232 synchronize: feat(group): govern exploratory search requests with provenance
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 2b203a14fc0a3f508cd1c4460794b6cf53a7d756
+- Base: main
+- Merged: false
+- Merge commit: 4e0ba752948098d06784544b9294e7ed0c22efff
+
+<!-- activity-event:pull_request:synchronize:6070873689:2b203a14fc0a3f508cd1c4460794b6cf53a7d756 -->

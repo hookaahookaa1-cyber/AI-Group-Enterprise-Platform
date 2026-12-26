@@ -7507,3 +7507,11 @@
 - `8b7d98ec6f73` Add TIA lead-only projection for Group search results
 
 <!-- activity-event:push:8b7d98ec6f73952eeb6d37961bdefa2a47980c26 -->
+
+## 2026-12-26T17:47:22.969Z — Push to refs/heads/feat/tia-country-desk-search-lead-projection-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `641cfe311b41` Use explicit Group search failure contract in tests
+
+<!-- activity-event:push:641cfe311b41e5baadf6cd9e2fc1507bdfa5c4e5 -->

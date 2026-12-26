@@ -13,6 +13,7 @@ from typing import Protocol
 from group_operating_systems.research.models import ResearchSource
 from tia.research_integration.contracts import (
     ResearchEvidenceReference, ResearchFindingReference, ResearchSourceMetadata,
+    ResearchReadOutcome,
 )
 from group_operating_systems.research.source_catalogue import ResearchSourceCatalogueProfile
 from tia.discovery.country_evidence import (
@@ -53,6 +54,143 @@ class CountryMarketEvidenceBundle:
             raise TypeError("evidence must be a TIA D03 ResearchEvidenceReference")
         if not isinstance(self.finding, ResearchFindingReference):
             raise TypeError("finding must be a TIA D03 ResearchFindingReference")
+
+
+class D03CountryMarketEvidenceReadError(RuntimeError):
+    """D03 read was denied, incomplete, stale or not bound to the exact TIA project link."""
+
+
+class D03CountryMarketEvidenceReader:
+    """Read exact TIA-linked D03 findings/evidence/source metadata through the read port."""
+
+    PURPOSE = "TIA adaptive country-market evidence projection"
+
+    def __init__(self, d03_read_port, project_link_repository) -> None:
+        if not callable(getattr(d03_read_port, "read_active_project", None)):
+            raise TypeError("D03 read port must expose read_active_project")
+        if not callable(getattr(d03_read_port, "list_project_findings", None)):
+            raise TypeError("D03 read port must expose list_project_findings")
+        if not callable(getattr(d03_read_port, "list_project_evidence", None)):
+            raise TypeError("D03 read port must expose list_project_evidence")
+        if not callable(getattr(d03_read_port, "list_approved_sources", None)):
+            raise TypeError("D03 read port must expose list_approved_sources")
+        if not callable(getattr(project_link_repository, "get_for_request", None)):
+            raise TypeError("TIA project-link repository must expose get_for_request")
+        self._d03 = d03_read_port
+        self._links = project_link_repository
+
+    @staticmethod
+    def _collect_pages(loader, *, scope: Scope, collection: str):
+        items = []
+        cursor = None
+        snapshot_ref = None
+        seen_cursors = set()
+        for _ in range(100):
+            page = loader(cursor)
+            if page.scope != scope:
+                raise D03CountryMarketEvidenceReadError(
+                    f"D03 {collection} page escaped the exact Foundation scope"
+                )
+            if page.outcome not in {ResearchReadOutcome.COMPLETE, ResearchReadOutcome.INCOMPLETE}:
+                raise D03CountryMarketEvidenceReadError(
+                    f"D03 {collection} read did not complete: {page.outcome.value}"
+                )
+            if not page.snapshot_ref:
+                raise D03CountryMarketEvidenceReadError(
+                    f"D03 {collection} page has no pinned snapshot reference"
+                )
+            if snapshot_ref is None:
+                snapshot_ref = page.snapshot_ref
+            elif page.snapshot_ref != snapshot_ref:
+                raise D03CountryMarketEvidenceReadError(
+                    f"D03 {collection} pagination changed snapshot"
+                )
+            items.extend(page.items)
+            if page.outcome == ResearchReadOutcome.COMPLETE:
+                if page.next_cursor is not None:
+                    raise D03CountryMarketEvidenceReadError(
+                        f"D03 {collection} final page unexpectedly has a cursor"
+                    )
+                return tuple(items)
+            if not page.next_cursor or page.next_cursor in seen_cursors:
+                raise D03CountryMarketEvidenceReadError(
+                    f"D03 {collection} pagination cursor is missing or repeated"
+                )
+            seen_cursors.add(page.next_cursor)
+            cursor = page.next_cursor
+        raise D03CountryMarketEvidenceReadError(
+            f"D03 {collection} exceeded the bounded page count"
+        )
+
+    def read_for_request(
+        self, trusted_context, request: TradeRequest, *,
+        correlation_id: str,
+    ) -> tuple[CountryMarketEvidenceBundle, ...]:
+        if not isinstance(request, TradeRequest):
+            raise TypeError("request must be a canonical TIA TradeRequest")
+        link = self._links.get_for_request(
+            request_id=request.request_id,
+            request_version=request.version,
+            scope=request.scope,
+        )
+        if link is None:
+            return ()
+        if (
+            link.request_id != request.request_id
+            or link.request_version != request.version
+            or link.scope != request.scope
+        ):
+            raise D03CountryMarketEvidenceReadError(
+                "TIA D03 project link does not match the exact TradeRequest version/scope"
+            )
+        project_page = self._d03.read_active_project(
+            trusted_context, project_id=link.project_id, scope=request.scope,
+            purpose=self.PURPOSE, correlation_id=correlation_id,
+        )
+        if (
+            project_page.outcome != ResearchReadOutcome.COMPLETE
+            or len(project_page.items) != 1
+        ):
+            raise D03CountryMarketEvidenceReadError(
+                "Exact linked D03 project is not readable as one active project"
+            )
+        project = project_page.items[0]
+        if (
+            project.project_id != link.project_id
+            or project.version != link.project_version
+            or project.scope != request.scope
+            or project.status != "active"
+        ):
+            raise D03CountryMarketEvidenceReadError(
+                "D03 active project identity/version/status differs from the TIA project link"
+            )
+
+        findings = self._collect_pages(
+            lambda cursor: self._d03.list_project_findings(
+                trusted_context, project_id=link.project_id, scope=request.scope,
+                purpose=self.PURPOSE, correlation_id=correlation_id,
+                cursor=cursor, page_size=100,
+            ),
+            scope=request.scope, collection="reviewed findings",
+        )
+        evidence = self._collect_pages(
+            lambda cursor: self._d03.list_project_evidence(
+                trusted_context, project_id=link.project_id, scope=request.scope,
+                purpose=self.PURPOSE, correlation_id=correlation_id,
+                cursor=cursor, page_size=100,
+            ),
+            scope=request.scope, collection="evidence",
+        )
+        sources = self._collect_pages(
+            lambda cursor: self._d03.list_approved_sources(
+                trusted_context, scope=request.scope, purpose=self.PURPOSE,
+                correlation_id=correlation_id, cursor=cursor, page_size=100,
+            ),
+            scope=request.scope, collection="approved sources",
+        )
+        return country_market_evidence_bundles_from_d03(
+            findings, sources=sources, evidence=evidence,
+        )
 
 
 def country_market_evidence_bundles_from_d03(

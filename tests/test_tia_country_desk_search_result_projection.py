@@ -34,6 +34,8 @@ def response(*, request_id="REQ-LEADS-1", plan_digest="tia-country-desk-query-pl
             observed_at="2026-12-26T12:09:00Z",
             provider_result_ref="result-1",
         ),),
+        attempted_query_ids=("query-1",),
+        completed_query_ids=("query-1",),
     )
 
 
@@ -51,6 +53,9 @@ class CountryDeskSearchResultTests(unittest.TestCase):
         self.assertEqual(lead.evidence_status, "LEAD_ONLY")
         self.assertTrue(lead.lead_id)
         self.assertEqual(projected.failures, ())
+        self.assertEqual(projected.attempted_query_ids, ("query-1",))
+        self.assertEqual(projected.completed_query_ids, ("query-1",))
+        self.assertEqual(projected.not_started_query_ids, ())
 
     def test_rejects_response_for_different_request_identity(self):
         with self.assertRaisesRegex(ValueError, "exact request version and plan digest"):
@@ -75,6 +80,7 @@ class CountryDeskSearchResultTests(unittest.TestCase):
                     query_id="query-1", category="rate_limited", retryable=True,
                 ),
             ),
+            attempted_query_ids=("query-1",),
             partial=True,
         )
         projected = project_country_desk_search_response(req, partial)

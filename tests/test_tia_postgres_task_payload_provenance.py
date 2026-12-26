@@ -166,11 +166,6 @@ def make_verified_mapping_set(task, signal, mappings, source, now):
         idempotency_key_digest="b" * 64,
         predecessor_mapping_set_id=None,
     )
-    mapping_set = VerifiedIntakePayloadMappingSet(
-        metadata=metadata,
-        field_mappings=mappings,
-        source_policy_receipts=(receipt,),
-    )
     metadata = replace(
         metadata,
         mapping_set_digest=intake_payload_mapping_set_digest(
@@ -179,7 +174,11 @@ def make_verified_mapping_set(task, signal, mappings, source, now):
             source_policy_receipts=(receipt,),
         ),
     )
-    return replace(mapping_set, metadata=metadata)
+    return VerifiedIntakePayloadMappingSet(
+        metadata=metadata,
+        field_mappings=mappings,
+        source_policy_receipts=(receipt,),
+    )
 
 
 @unittest.skipUnless(DSN and psycopg, "requires psycopg and disposable TIA_POSTGRES_DSN")
@@ -574,7 +573,10 @@ class PostgreSQLTaskPayloadProvenancePlanStoreTests(unittest.TestCase):
                     raise AssertionError("source policy verification must be exact")
                 if purpose != TIA_INTAKE_MAPPING_POLICY_PURPOSE:
                     raise AssertionError("unexpected source policy purpose")
-                return (make_source_policy_receipt(source, scope, now, suffix="pg-host"),)
+                # The host and this conformance fixture share the frozen test clock.
+                # TIAApplication obtains a wall-clock timestamp internally; using it here
+                # would make the receipt appear to come from the future to the host clock.
+                return (make_source_policy_receipt(source, scope, self.now, suffix="pg-host"),)
 
             def verify_evidence_readback(self, trusted_context, loaded_packet, approved_sources):
                 if not same_trusted_context(trusted_context) or loaded_packet is not packet or approved_sources != (source,):

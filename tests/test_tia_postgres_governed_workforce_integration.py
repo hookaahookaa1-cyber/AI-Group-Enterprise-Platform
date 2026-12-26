@@ -20,7 +20,7 @@ from group_foundation.models import (
 from group_foundation.postgres_workforce_repository import PostgreSQLFoundationWorkforceRepository
 from group_foundation.trusted_identity import TrustedPrincipal, TrustedRequestContext
 from group_foundation.postgres_audit_store import PostgreSQLFoundationAuditStore
-from group_foundation.repository import AuditEventLookupResult, AuditEventLookupStatus
+from group_foundation.audit_contract import ExactEventDisposition, ExactEventLookupResult
 from group_operating_systems.workforce.agent_matching import AgentCapabilityMatchingEngine
 from group_operating_systems.workforce.agent_models import (
     AgentCapabilityEvidence, AgentCapabilityProfile, AgentCapabilityStatus,
@@ -1231,15 +1231,15 @@ class PostgreSQLGovernedWorkforceTaskClaimIntegrationTests(unittest.TestCase):
                     inner_self.connection = store.connection
                     inner_self.append_calls = 0
 
-                def append_audit_once(inner_self, event):
+                def append(inner_self, envelope, *, transaction_ref=None):
                     inner_self.append_calls += 1
-                    receipt = inner_self.store.append_audit_once(event)
+                    receipt = inner_self.store.append(envelope, transaction_ref=transaction_ref)
                     if inner_self.append_calls == 1:
                         raise RuntimeError("synthetic Foundation append acknowledgement loss")
                     return receipt
 
-                def lookup_audit_event(inner_self, expected):
-                    return inner_self.store.lookup_audit_event(expected)
+                def read_exact(inner_self, expected):
+                    return inner_self.store.read_exact(expected)
 
             lossy_foundation_audit = AppendThenLoseAck(foundation_audit)
 
@@ -1328,20 +1328,22 @@ class PostgreSQLGovernedWorkforceTaskClaimIntegrationTests(unittest.TestCase):
             self.assertIsNot(runtime.model_usage_audit_relay.repository.connection, self.connection)
 
             first_batch = runtime.model_usage_audit_relay.relay_batch(limit=10)
-            self.assertEqual(first_batch.attempted_count, 2)
+            self.assertEqual(first_batch.attempted_count, 1)
             self.assertEqual(first_batch.delivered_count, 1)
-            self.assertEqual(len(first_batch.failed_outbox_ids), 1)
+            self.assertEqual(first_batch.failed_outbox_ids, ())
             self.assertEqual(first_batch.pending_count, 1)
 
             # The first Foundation append committed but its acknowledgement was
-            # lost. The next batch must exact-read-back that event, not append it again.
+            # lost. The same relay call must exact-read-back that event, not append it again.
             second_batch = runtime.model_usage_audit_relay.relay_batch(limit=10)
-            self.assertEqual(second_batch.attempted_count, 1)
-            self.assertEqual(second_batch.delivered_count, 1)
+            self.assertEqual(second_batch.attempted_count, 0)
+            self.assertEqual(second_batch.delivered_count, 0)
             self.assertEqual(second_batch.failed_outbox_ids, ())
-            self.assertEqual(second_batch.pending_count, 0)
-            self.assertEqual(lossy_foundation_audit.append_calls, 2)
+            self.assertEqual(second_batch.pending_count, 1)
+            self.assertEqual(lossy_foundation_audit.append_calls, 1)
             self.assertEqual(runtime.model_usage_audit_relay.pending(), ())
+            self.assertEqual(len(runtime.model_usage_audit_relay.witness_required()), 1)
+            self.assertEqual(runtime.model_usage_audit_relay.snapshot().witness_required_count, 1)
 
             source_rows = self.connection.execute(
                 """SELECT outbox_id,event_type,delivery_state,foundation_event_id
@@ -1350,17 +1352,20 @@ class PostgreSQLGovernedWorkforceTaskClaimIntegrationTests(unittest.TestCase):
                 ("TIA-PG-RELAY-RESERVATION",),
             ).fetchall()
             self.assertEqual(len(source_rows), 2)
-            self.assertTrue(all(row[2] == "DELIVERED" for row in source_rows))
-            self.assertEqual(
-                {row[0] for row in source_rows},
-                {row[3] for row in source_rows},
-            )
+            delivered_rows = [row for row in source_rows if row[2] == "DELIVERED"]
+            witness_rows = [row for row in source_rows if row[1] == "invocation_counted"]
+            self.assertEqual(len(delivered_rows), 1)
+            self.assertEqual(delivered_rows[0][1], "reservation_created")
+            self.assertEqual(delivered_rows[0][0], delivered_rows[0][3])
+            self.assertEqual(len(witness_rows), 1)
+            self.assertEqual(witness_rows[0][2], "PENDING")
+            self.assertIsNone(witness_rows[0][3])
             foundation_rows = foundation_connection.execute(
-                "SELECT event_id,actor_id FROM audit_events WHERE event_id = ANY(%s)",
-                ([row[0] for row in source_rows],),
+                "SELECT event_id,actor_id FROM audit_events WHERE source_system=%s AND source_event_id=%s",
+                ("tia.model_usage", delivered_rows[0][0]),
             ).fetchall()
-            self.assertEqual(len(foundation_rows), 2)
-            self.assertTrue(all(row[1] == WORKER for row in foundation_rows))
+            self.assertEqual(len(foundation_rows), 1)
+            self.assertEqual(foundation_rows[0][1], WORKER)
             self.connection.commit()
             foundation_connection.commit()
             self.assertEqual(self.connection.info.transaction_status.name, "IDLE")
@@ -1416,14 +1421,12 @@ class PostgreSQLGovernedWorkforceTaskClaimIntegrationTests(unittest.TestCase):
                     inner_self.connection = store.connection
                     inner_self.append_calls = 0
 
-                def lookup_audit_event(inner_self, expected):
-                    return AuditEventLookupResult(
-                        status=AuditEventLookupStatus.UNKNOWN_INCOMPLETE,
-                        event_id=expected.event_id,
-                        result_code="LOOKUP_INCOMPLETE",
+                def read_exact(inner_self, expected):
+                    return ExactEventLookupResult(
+                        expected.identity, ExactEventDisposition.UNKNOWN,
                     )
 
-                def append_audit_once(inner_self, event):
+                def append(inner_self, envelope, *, transaction_ref=None):
                     inner_self.append_calls += 1
                     raise AssertionError("incomplete lookup must never be followed by append")
 

@@ -13261,3 +13261,11 @@
 - `57ad460ec9b2` fix: scope catalogue coverage cells to country languages
 
 <!-- activity-event:push:57ad460ec9b246cb253b76f0b69fa7e401e97ebe -->
+
+## 2026-12-26T21:07:55.332Z — Push to refs/heads/tia-governed-country-product-reference-data: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `6c3fcf0a46cc` test: enforce country-specific local language query cells
+
+<!-- activity-event:push:6c3fcf0a46cc4996b66fe589afa08bab2ed673ed -->

@@ -9858,3 +9858,11 @@
 - `235d841929a3` feat(d03): export source policy decision contracts
 
 <!-- activity-event:push:235d841929a30ab3bb58fa87395c260c45062cf8 -->
+
+## 2026-12-26T18:57:37.138Z — Push to refs/heads/feat/d03-source-policy-decision-record-contract: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `e180bd1f2ea6` docs(d03): define immutable source policy decision record boundary
+
+<!-- activity-event:push:e180bd1f2ea61bb59adba9dea9ba77fc3f1c9b43 -->

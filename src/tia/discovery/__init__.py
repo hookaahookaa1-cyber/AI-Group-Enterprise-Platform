@@ -32,7 +32,9 @@ from .search_results import (
     CountryDeskSearchFailure, CountryDeskSearchLead, CountryDeskSearchResult,
     project_country_desk_search_response,
 )
-from .search_request import build_group_search_request
+from .search_request import (
+    build_group_search_request, build_group_exploratory_search_request,
+)
 from .query_planner import (
     CountryDeskQuery, CountryDeskQueryPlan, CountryDeskResearchIntent,
     CountryRole, LocalizedQueryTerms, build_country_desk_query_plan,
@@ -104,7 +106,7 @@ __all__ = [
     "discovery_candidate_tool_spec",
     "CountryDeskQuery", "CountryDeskQueryPlan", "CountryDeskResearchIntent",
     "CountryRole", "LocalizedQueryTerms", "build_country_desk_query_plan",
-    "build_group_search_request",
+    "build_group_search_request", "build_group_exploratory_search_request",
     "CountryDeskSearchFailure", "CountryDeskSearchLead", "CountryDeskSearchResult",
     "CountryDeskSearchCoverage", "CountryDeskSearchExecution", "execute_country_desk_search",
     "execute_country_desk_search_governed",

@@ -107,7 +107,6 @@ def capture_d03_research_evidence_candidate(
     document_ref: str,
     prepared_by: str,
     correlation_id: str,
-    now: str,
 ) -> ResearchEvidence:
     """Read the authoritative grant and delegate the record to D03 capture.
 
@@ -121,6 +120,8 @@ def capture_d03_research_evidence_candidate(
         raise TypeError("canonical D03 capture_evidence service port is required")
     if not callable(getattr(service, "read_source_retrieval_grant", None)):
         raise TypeError("canonical D03 read_source_retrieval_grant service port is required")
+    if not callable(getattr(service, "clock", None)):
+        raise TypeError("canonical D03 service clock is required for point-of-use authorization")
     if not isinstance(correlation_id, str) or not correlation_id.strip():
         raise D03EvidenceCaptureMappingError("correlation_id is required")
     if not isinstance(candidate, EvidenceCaptureCandidate):
@@ -147,7 +148,7 @@ def capture_d03_research_evidence_candidate(
         scope=candidate.scope,
         purpose=candidate.purpose,
         request_url=candidate.source_url,
-        now=now,
+        now=service.clock(),
     )
     if disposition is not RetrievalAuthorizationDisposition.AUTHORIZED:
         raise D03EvidenceCaptureMappingError(

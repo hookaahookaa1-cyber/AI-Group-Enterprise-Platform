@@ -569,6 +569,7 @@ class PostgreSQLTaskPayloadProvenancePlanStoreTests(unittest.TestCase):
             idempotency_key_digest="c" * 64,
             created_at=self.now,
         )
+        self.connection.commit()
         foundation_port = _FakeFoundationAuditPort()
         mapping_audit_relay = PostgreSQLIntakePayloadMappingAuditRelay(
             self.connection, foundation_port,

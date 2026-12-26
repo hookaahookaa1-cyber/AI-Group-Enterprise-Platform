@@ -8036,3 +8036,11 @@
 - Merge commit: 00c9077f0e3bbadff619cbc2534c8cbab050ef5b
 
 <!-- activity-event:pull_request:synchronize:6067559492:be6a06904b80f95e5e96a7759030e6f542146495 -->
+
+## 2026-12-26T17:58:48.401Z — Push to refs/heads/feat/tia-d03-evidence-capture-record-adapter-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `be6a06904b80` Align TIA acquisition and fetch bounds with D03 HTTP profile v1
+
+<!-- activity-event:push:be6a06904b80f95e5e96a7759030e6f542146495 -->

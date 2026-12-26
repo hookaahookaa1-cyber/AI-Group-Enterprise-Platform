@@ -89,6 +89,11 @@ class D03ResearchApplicationServiceAdapter:
             permitted_use=source.permitted_use,
             coverage={},
             metadata_version=f"research-source-v{source.version}",
+            source_type=source.source_type.value,
+            source_locator=source.source_locator,
+            reviewed_by=source.reviewed_by,
+            reviewed_at=source.reviewed_at,
+            owner_approval_ref=source.owner_approval_ref,
         )
 
     @staticmethod
@@ -189,6 +194,8 @@ class D03ResearchApplicationServiceAdapter:
             title=evidence.title,
             published_at=evidence.published_at,
             retrieved_at=evidence.retrieved_at,
+            verified_by=getattr(evidence, "verified_by", None),
+            verified_at=getattr(evidence, "verified_at", None),
         )
 
     def list_approved_sources(

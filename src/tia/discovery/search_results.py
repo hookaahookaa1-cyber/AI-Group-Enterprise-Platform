@@ -73,6 +73,9 @@ def project_country_desk_search_response(
             "query_id": result.query_id,
             "rank": result.rank,
             "url": result.url,
+            "observed_at": result.observed_at,
+            "title": result.title,
+            "snippet": result.snippet,
             "provider_id": response.provider_id,
             "provider_version": response.provider_version,
         }

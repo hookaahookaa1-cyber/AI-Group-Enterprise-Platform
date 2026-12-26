@@ -14722,3 +14722,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:6070873689:f96634999b5eb765b5b2a6f90809ef254cb3410a -->
+
+## 2026-12-26T22:34:17.155Z — Push to refs/heads/group/exploratory-search-contract-20261227: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `6e66d71dc1f5` fix(group): require resolved fields for canonical search queries
+
+<!-- activity-event:push:6e66d71dc1f51ffbfaf77e00bbac452bbc6292fb -->

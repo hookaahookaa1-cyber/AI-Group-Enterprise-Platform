@@ -8497,3 +8497,11 @@
 - Merge commit: c9f99c64654f2520f0b4e7af868ada9dd80d0bf5
 
 <!-- activity-event:pull_request:synchronize:6067610324:ee5aa66273fd3190416259a29b5f8f56fa46f093 -->
+
+## 2026-12-26T18:04:04.997Z — Push to refs/heads/feat/tia-d03-evidence-capture-record-adapter-v2-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `93cd20e6d28b` Export authorized D03 capture delegation adapter
+
+<!-- activity-event:push:93cd20e6d28bb9e7e631b09f59026fad15353fbd -->

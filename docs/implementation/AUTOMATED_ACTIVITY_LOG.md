@@ -5451,3 +5451,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:51877976089:1:failure -->
+
+## 2026-12-26T01:33:06.428Z — Push to refs/heads/feat/tia-intake-mapping-immutable-authorized-writer-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `5bf75c07fb39` fix(tia): derive Intake mapping actor kind from trusted Foundation resolver
+
+<!-- activity-event:push:5bf75c07fb39493e82a60c57802eb23fa466c3e4 -->

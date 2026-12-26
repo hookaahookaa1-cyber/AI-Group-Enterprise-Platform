@@ -185,7 +185,9 @@ class SnapshotTIAResearchDeskReferenceDataProviderTests(unittest.TestCase):
             project_links=ProjectLinks(),
             d03_reader=reader,
         )
-        current_request = research_request()
+        current_request = replace(
+            research_request(), destination_country="Egypt", origin_countries=("Poland",),
+        )
         service = TIAResearchDeskService(inputs_provider)
         plan = service.plan(
             current_request, now=NOW, trusted_context=object(),

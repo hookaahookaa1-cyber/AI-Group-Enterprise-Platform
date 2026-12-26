@@ -7553,3 +7553,11 @@
 - `cee31dbb9906` Bind TIA lead identity to exact observed search content
 
 <!-- activity-event:push:cee31dbb9906804f2225a78dfe41febe43a373f7 -->
+
+## 2026-12-26T17:48:37.802Z — Push to refs/heads/feat/tia-country-intelligence-catalogue-discovery-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `3ccff8c5b3e1` Decouple TIA discovery engine from D03 concrete catalogue implementation
+
+<!-- activity-event:push:3ccff8c5b3e123bdeb883df38cc772841405001b -->

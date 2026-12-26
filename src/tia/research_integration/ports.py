@@ -65,6 +65,20 @@ class D03ResearchReadPort(Protocol):
     ) -> ResearchReadPage:
         ...
 
+    def list_project_findings(
+        self,
+        trusted_context: object,
+        *,
+        scope: Scope,
+        purpose: str,
+        correlation_id: str,
+        project_id: str,
+        cursor: str | None = None,
+        page_size: int = 100,
+    ) -> ResearchReadPage:
+        """Read only independently reviewed D03 findings for an exact active project."""
+        ...
+
     def read_approved_source(
         self,
         trusted_context: object,

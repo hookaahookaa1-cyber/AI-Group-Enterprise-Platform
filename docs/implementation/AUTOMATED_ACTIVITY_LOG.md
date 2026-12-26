@@ -13772,3 +13772,11 @@
 - `b96bbc769965` feat(api): serialize governed Country Desk execution
 
 <!-- activity-event:push:b96bbc7699656b75bef327d304c8e40dd84f7e01 -->
+
+## 2026-12-26T21:36:16.422Z — Push to refs/heads/tia/authenticated-research-desk-run-api: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b2fd5866ee86` feat(api): expose explicit governed Research Desk execution
+
+<!-- activity-event:push:b2fd5866ee86bed98c73805d5a972b1d150062ba -->

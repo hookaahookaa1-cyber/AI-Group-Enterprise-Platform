@@ -318,6 +318,8 @@ class TIAResearchDeskPlan:
     disposition: str
     disposition_reason: str
     specification_terms: tuple[str, ...]
+    country_evidence_read_status: str
+    country_evidence_read_reason: str | None
 
     @property
     def query_count(self) -> int:
@@ -372,6 +374,8 @@ def build_tia_research_desk_plan(
     max_total_selected: int = 30,
     max_queries: int = 100,
     max_source_targets: int = 500,
+    country_evidence_read_status: str = "NOT_CONFIGURED",
+    country_evidence_read_reason: str | None = None,
 ) -> TIAResearchDeskPlan:
     """Build map → D03 catalogue coverage → localized query handoff for one request.
 
@@ -388,6 +392,14 @@ def build_tia_research_desk_plan(
         raise ValueError("research-desk planning requires a request in IN_DISCOVERY status")
     if not isinstance(product_key, str) or not product_key.strip():
         raise ValueError("an exact product identity key is required")
+    if country_evidence_read_status not in {
+        "COMPLETE", "NO_PROJECT_LINK", "UNAVAILABLE", "NOT_CONFIGURED",
+    }:
+        raise ValueError("unsupported D03 country evidence read status")
+    if country_evidence_read_reason is not None and (
+        not isinstance(country_evidence_read_reason, str) or not country_evidence_read_reason.strip()
+    ):
+        raise ValueError("country evidence read reason must be a non-empty string when present")
     for name, value in (
         ("explicit_constraints", explicit_constraints),
         ("country_market_evidence", country_market_evidence),
@@ -469,6 +481,8 @@ def build_tia_research_desk_plan(
                 "AI-inferred hypotheses remain exploratory; no search request was issued."
             ),
             specification_terms=specification_terms,
+            country_evidence_read_status=country_evidence_read_status,
+            country_evidence_read_reason=country_evidence_read_reason,
         )
 
     research_intent = CountryDeskResearchIntent(
@@ -514,6 +528,8 @@ def build_tia_research_desk_plan(
             "Catalogue matches enrich source coverage but are not required for lead discovery."
         ),
         specification_terms=specification_terms,
+        country_evidence_read_status=country_evidence_read_status,
+        country_evidence_read_reason=country_evidence_read_reason,
     )
 
 
@@ -531,6 +547,8 @@ class TIAResearchDeskInputs:
     localized_country_names: tuple[CountryLocalizedName, ...]
     catalogue_profiles: tuple[ResearchSourceCatalogueProfile, ...]
     catalogue_sources: tuple[ResearchSource, ...]
+    country_evidence_read_status: str = "NOT_CONFIGURED"
+    country_evidence_read_reason: str | None = None
 
 
 class TIAResearchDeskInputsProvider(Protocol):
@@ -571,4 +589,6 @@ class TIAResearchDeskService:
             localized_country_names=inputs.localized_country_names,
             catalogue_profiles=inputs.catalogue_profiles,
             catalogue_sources=inputs.catalogue_sources,
+            country_evidence_read_status=inputs.country_evidence_read_status,
+            country_evidence_read_reason=inputs.country_evidence_read_reason,
         )

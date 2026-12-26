@@ -8915,3 +8915,11 @@
 - Merge commit: 0e2aa2478c16316b33ae7d3a091052829d47934c
 
 <!-- activity-event:pull_request:synchronize:6067732057:d29ee283d658f078460f7213390bcb2d5b780c95 -->
+
+## 2026-12-26T18:15:44.928Z — Push to refs/heads/feat/tia-d03-evidence-backed-claim-adapter-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b987b86925bb` Fix discovery package export syntax for D03 claim adapter
+
+<!-- activity-event:push:b987b86925bb5793baf44b6fd5519349d64e0d0d -->

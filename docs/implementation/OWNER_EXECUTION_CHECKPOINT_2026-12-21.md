@@ -2751,3 +2751,10 @@ Proceed with #2170 Intake Mapping implementation under the merged D05/D02/D01/D0
 - State boundaries remain enforced: search leads are LEAD_ONLY; captured D03 evidence is CAPTURED, not VERIFIED; source catalogue metadata matching is not retrieval authorization; country-market claims require reviewed D03 findings; entity links remain proposals requiring review.
 - Not accepted/activated: production D03 policy verifier and reviewer authority, real source grants/policy decisions and retention, live search provider credentials/activation, live authorized retrieval, model-processing authorization, supplier outreach, current stock/offer facts, production deployment or cutover.
 - Next execution focus: close the real D03 source-policy authority and source-grant/retention prerequisites, then run one non-production product-led country desk end-to-end with an authorized live search adapter, authorized bounded fetch, D03 evidence verification and PostgreSQL read-back. Add the real API/UI/worker and Playwright live profile after the backend path is proven. No paid or external side-effect action without Owner approval.
+
+
+## 2026-12-26 — TIA Production 2027 integration review refreshed
+
+- PR #2200 merged to `main` as `faefe02ef35941efbdf65e38d4365628854c2a14` after Final Enterprise Batch Acceptance and Project Activity Ledger checks succeeded.
+- The canonical review `docs/implementation/TIA_PRODUCTION_2027_AI_GROUP_TIA_INTEGRATION_AND_EXTERNAL_INPUTS_REVIEW_2026-12-26.md` now records sections 8A–8G, the accepted #2186/#2198/#2199 implementation seams, exact test evidence, trust boundaries and remaining prerequisites for live operation.
+- The former stacked PRs #2187–#2189 were closed as superseded by consolidated mainline PR #2199. No source-policy approvals, grants, provider activations or production permissions were created by closing them.

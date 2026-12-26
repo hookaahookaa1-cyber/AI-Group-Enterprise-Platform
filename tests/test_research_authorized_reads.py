@@ -243,6 +243,36 @@ class AuthorizedResearchReadTests(unittest.TestCase):
         self.assertEqual(page.outcome, ResearchReadOutcome.NOT_FOUND)
         self.assertEqual(page.items, ())
 
+    def test_read_research_source_exposes_reviewed_or_approved_source_identity_only(self):
+        draft = ResearchSource(
+            "SRC-REVIEWED", self.scope, "Reviewed company source",
+            ResearchSourceType.COMPANY_PRIMARY, ResearchTrustTier.TIER_2,
+            "https://company.example.invalid/profile", "Supplier confirmation research",
+            "terms://v1", "license://v1", "access://public", "robots://allow",
+            "manual", 10, "EMP-CREATOR", "2026-12-01T00:00:00Z",
+        )
+        self.repo.create("source", draft)
+        reviewed = replace(
+            draft, status=ResearchStatus.REVIEWED,
+            reviewed_by="EMP-REVIEWER", reviewed_at="2026-12-02T00:00:00Z",
+            version=2,
+        )
+        self.repo.save("source", reviewed, expected_version=1)
+        page = self.service.read_research_source(
+            actor(), "SRC-REVIEWED", scope=self.scope,
+            purpose="TIA supplier-confirmed country claim", correlation_id="corr-source-read-1",
+        )
+        self.assertEqual(page.outcome, ResearchReadOutcome.COMPLETE)
+        self.assertEqual(page.items[0].status, ResearchStatus.REVIEWED)
+        self.assertEqual(self.audit.events[-1]["record_type"], "source_read")
+
+        hidden = self.service.read_research_source(
+            actor(), "SRC-DRAFT", scope=self.scope,
+            purpose="draft source must remain hidden", correlation_id="corr-source-read-2",
+        )
+        self.assertEqual(hidden.outcome, ResearchReadOutcome.NOT_FOUND)
+        self.assertEqual(hidden.items, ())
+
     def test_read_approved_source_is_exact_scope_and_audited_with_purpose(self):
         self.add_approved_source("SRC-1")
         page = self.service.read_approved_source(

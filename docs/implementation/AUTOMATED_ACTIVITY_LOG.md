@@ -13534,3 +13534,11 @@
 - `c0775ac19994` feat(tia): propagate reference snapshot provenance
 
 <!-- activity-event:push:c0775ac19994c9dc2e23eb84ecbd5366dfbc5342 -->
+
+## 2026-12-26T21:29:44.699Z — Push to refs/heads/tia/versioned-reference-data-provider: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b8709134ec49` test(tia): verify snapshot provenance through research desk
+
+<!-- activity-event:push:b8709134ec49dfb0253828d42700650a4528a065 -->

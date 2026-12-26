@@ -205,7 +205,7 @@ class AuthorizedResearchReadTests(unittest.TestCase):
         )
         self.assertEqual(page.outcome, ResearchReadOutcome.COMPLETE)
         self.assertEqual(tuple(item.finding_id for item in page.items), (reviewed.finding_id,))
-        self.assertEqual(self.audit.events[-1]["record_type"], "finding_read")
+        self.assertEqual(self.audit.events[-1]["record_type"], "finding_collection")
         self.assertEqual(self.audit.events[-1]["purpose"], "TIA adaptive country-role planning")
 
     def test_list_project_findings_does_not_claim_complete_at_repository_snapshot_cap(self):

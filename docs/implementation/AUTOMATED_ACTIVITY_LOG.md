@@ -13133,3 +13133,11 @@
 - `bf8375de111d` fix: include reference-data tests in D03 research batch
 
 <!-- activity-event:push:bf8375de111d2c9b095cf531b1c86f8a2d7f5cfd -->
+
+## 2026-12-26T21:04:17.886Z — Push to refs/heads/tia-governed-country-product-reference-data: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `45daa2cf77be` ci: run governed reference-data tests in adaptive batch
+
+<!-- activity-event:push:45daa2cf77be7937c61ca21a22f04129c6b055c7 -->

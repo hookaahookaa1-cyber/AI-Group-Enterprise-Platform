@@ -8874,3 +8874,14 @@
 - `171d1f6fa1a4` Test evidence-backed TIA claim mapping through D03
 
 <!-- activity-event:push:171d1f6fa1a4f4c1fabf5810001b43ee3edd7ab0 -->
+
+## 2026-12-26T18:10:55.930Z — PR #2197 opened: TIA: prepare trade claims as canonical D03 research findings
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 171d1f6fa1a4f4c1fabf5810001b43ee3edd7ab0
+- Base: feat/tia-d03-evidence-capture-record-adapter-v2-2026-12-26
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6067732057:171d1f6fa1a4f4c1fabf5810001b43ee3edd7ab0 -->

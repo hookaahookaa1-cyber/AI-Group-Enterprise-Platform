@@ -13333,3 +13333,11 @@
 - `bd105871a3a6` test: bind Research Desk local terms to each country language
 
 <!-- activity-event:push:bd105871a3a6c3648e65ade1cb30f2aee292b5a3 -->
+
+## 2026-12-26T21:10:57.230Z — Push to refs/heads/tia-governed-country-product-reference-data: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `d511d315435b` feat: expand curated local trade vocabulary coverage
+
+<!-- activity-event:push:d511d315435bee82019b34f2f21f51e1b0bf6bfd -->

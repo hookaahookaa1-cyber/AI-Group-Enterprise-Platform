@@ -7380,3 +7380,14 @@
 - `221271ce90b4` Normalize query handoff module formatting
 
 <!-- activity-event:push:221271ce90b4e94faddfb01f1a566ee60069a873 -->
+
+## 2026-12-26T17:45:20.889Z — PR #2189 synchronize: TIA: plan adaptive country discovery from governed D03 catalogue coverage
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 221271ce90b4e94faddfb01f1a566ee60069a873
+- Base: feat/tia-country-evidence-projection-2026-12-26
+- Merged: false
+- Merge commit: 1956dce935dbde56eab44d60de231680ca903081
+
+<!-- activity-event:pull_request:synchronize:6067376111:221271ce90b4e94faddfb01f1a566ee60069a873 -->

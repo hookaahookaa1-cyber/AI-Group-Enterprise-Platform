@@ -283,6 +283,34 @@ class TIAResearchDeskOrchestratorTests(unittest.TestCase):
         self.assertEqual(result.bundles, ())
         self.assertIsNone(result.project_id)
 
+    def test_d03_reader_reports_denied_evidence_read_without_blocking_plan(self):
+        current_request = request()
+        link = ResearchProjectLink(
+            link_id="LINK-DENIED", request_id=current_request.request_id,
+            request_version=current_request.version, project_id="PROJ-1",
+            project_version=3, scope=current_request.scope,
+            created_by="EMP-OWNER", created_at=NOW,
+        )
+        class LinkRepository:
+            def get_for_request(self, **kwargs):
+                return link
+        class ReadPort:
+            def read_active_project(self, context, **kwargs):
+                return ResearchReadPage(
+                    outcome=ResearchReadOutcome.DENIED,
+                    scope=current_request.scope, query_fingerprint="project-denied",
+                    snapshot_ref=None, ordering=None, terminal_page=False,
+                    next_cursor=None, items=(),
+                )
+        result = D03CountryMarketEvidenceReader(
+            ReadPort(), LinkRepository(),
+        ).read_for_request_result(
+            object(), current_request, correlation_id="corr-denied",
+        )
+        self.assertEqual(result.status, "UNAVAILABLE")
+        self.assertEqual(result.bundles, ())
+        self.assertIn("not readable", result.reason)
+
     def test_d03_reader_rejects_linked_project_version_drift(self):
         current_request = request()
         link = ResearchProjectLink(

@@ -14711,3 +14711,14 @@
 - `f96634999b5e` test(tia): preserve exploratory provenance in lead projection
 
 <!-- activity-event:push:f96634999b5eb765b5b2a6f90809ef254cb3410a -->
+
+## 2026-12-26T22:33:54.119Z — PR #2232 opened: feat(group): govern exploratory search requests with provenance
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: f96634999b5eb765b5b2a6f90809ef254cb3410a
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6070873689:f96634999b5eb765b5b2a6f90809ef254cb3410a -->

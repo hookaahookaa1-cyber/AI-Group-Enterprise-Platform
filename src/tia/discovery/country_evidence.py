@@ -79,9 +79,9 @@ class CountryMarketEvidenceClaim:
 def project_country_market_claim(
     claim: CountryMarketEvidenceClaim,
     *,
-    source: ResearchSource,
-    evidence: ResearchEvidence,
-    finding: ResearchFinding,
+    source: ResearchSourceMetadata,
+    evidence: ResearchEvidenceReference,
+    finding: ResearchFindingReference,
     now: str,
 ) -> CountryMarketSignal:
     """Project one exact, current, reviewed D03 evidence chain into TIA.
@@ -108,17 +108,26 @@ def project_country_market_claim(
         raise ValueError("country claim does not bind the exact current source version")
     if source.status != "approved":
         raise ValueError("country claim source has not passed source review")
-    if source.trust_tier == "tier_4":
+    if not source.source_type or not source.source_locator:
+        raise ValueError("country claim source is missing canonical type or locator metadata")
+    if not source.reviewed_by or not source.reviewed_at:
+        raise ValueError("country claim source review provenance is missing")
+    if source.status == "approved" and not source.owner_approval_ref:
+        raise ValueError("country claim source lacks the exact Owner approval reference")
+    if source.trust_tier == "tier_4_community_or_lead":
         raise ValueError("community/lead-only sources cannot verify a country-market role")
 
     if evidence.evidence_id != claim.evidence_id or evidence.version != claim.evidence_version:
         raise ValueError("country claim does not bind the exact evidence version")
     if evidence.source_id != source.source_id or evidence.status != D03EvidenceStatus.VERIFIED:
         raise ValueError("country claim evidence is not verified against the bound source")
-    if evidence.source_version != str(source.version):
+    if evidence.source_version != str(source.source_version):
         raise ValueError("evidence record does not bind the exact source record version")
-    if not evidence.verified_at or _utc(evidence.verified_at, "evidence.verified_at") > now_dt:
-        raise ValueError("evidence verification timestamp is missing or in the future")
+    if (
+        not evidence.verified_by or not evidence.verified_at
+        or _utc(evidence.verified_at, "evidence.verified_at") > now_dt
+    ):
+        raise ValueError("evidence verification provenance is missing or in the future")
     if evidence.scope != source.scope or evidence.scope != finding.scope:
         raise ValueError("source, evidence and finding Foundation scopes do not match")
     if evidence.project_id != finding.project_id:
@@ -134,14 +143,14 @@ def project_country_market_claim(
     if claim.evidence_state == "SOURCE_VERIFIED":
         if source.source_type not in {"official_registry", "regulator"}:
             raise ValueError("SOURCE_VERIFIED country claims require an official registry or regulator source")
-        if source.trust_tier != "tier_1":
+        if source.trust_tier != "tier_1_primary":
             raise ValueError("SOURCE_VERIFIED country claims require tier-1 source trust")
         if source.status != "approved":
             raise ValueError("SOURCE_VERIFIED country claims require Owner-approved source status")
     elif claim.evidence_state == "SUPPLIER_CONFIRMED":
         if source.source_type != "company_primary":
             raise ValueError("SUPPLIER_CONFIRMED country claims require a company-primary source")
-        if source.trust_tier not in {"tier_1", "tier_2"}:
+        if source.trust_tier not in {"tier_1_primary", "tier_2_reliable_secondary"}:
             raise ValueError("supplier-confirmed claims require tier-1 or tier-2 source trust")
 
     return CountryMarketSignal(

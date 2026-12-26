@@ -86,6 +86,16 @@ class BabelCountryReferenceRegistry:
         for alias, code in common_aliases.items():
             if code in self._countries:
                 aliases.setdefault(_country_key(alias), set()).add(code)
+        for ambiguous_alias, codes in {
+            "Congo": ("CG", "CD"),
+            "Guinea": ("GN", "GQ", "GW"),
+        }.items():
+            aliases.setdefault(_country_key(ambiguous_alias), set()).update(
+                code for code in codes if code in self._countries
+            )
+        for alias, code in {"Turkey": "TR", "Ivory Coast": "CI"}.items():
+            if code in self._countries:
+                aliases.setdefault(_country_key(alias), set()).add(code)
         self._aliases = aliases
         self._territory_languages = get_global("territory_languages") or {}
 

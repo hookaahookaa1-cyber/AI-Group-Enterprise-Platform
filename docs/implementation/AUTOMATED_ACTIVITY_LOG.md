@@ -8429,3 +8429,14 @@
 - `cb20098f61b5` Export canonical D03 evidence capture mapping
 
 <!-- activity-event:push:cb20098f61b54bf3b113264b32714ce00ddec61f -->
+
+## 2026-12-26T18:01:15.476Z — PR #2196 opened: TIA: map validated source fetches into canonical D03 evidence records
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: cb20098f61b54bf3b113264b32714ce00ddec61f
+- Base: feat/tia-source-fetch-integrity-validation-2026-12-26
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6067610324:cb20098f61b54bf3b113264b32714ce00ddec61f -->

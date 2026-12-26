@@ -572,6 +572,7 @@ class PostgreSQLTaskPayloadProvenancePlanStoreTests(unittest.TestCase):
         foundation_port = _FakeFoundationAuditPort()
         mapping_audit_relay = PostgreSQLIntakePayloadMappingAuditRelay(
             self.connection, foundation_port,
+            policy_class_ref="TEST-D05-EC08-INTAKE-MAPPING",
         )
         self.assertTrue(mapping_audit_relay.relay_one(mapping_outcome.mapping_set_id))
         intake_reader = PostgreSQLAuthenticatedIntakeSignalReader(

@@ -12174,3 +12174,11 @@
 - Merge commit: f225bdc47ca2adb3e91445752280b7dbb70e3509
 
 <!-- activity-event:pull_request:synchronize:6069549701:0e3c2c5a9bc34e358f51d03914fc453dc1b1ce02 -->
+
+## 2026-12-26T20:43:19.965Z — Push to refs/heads/tia/structured-country-market-claim-projection: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `e57d0f29c433` feat: map D03 source and evidence verification provenance
+
+<!-- activity-event:push:e57d0f29c4330fea702466d9d8bf05876ccf2510 -->

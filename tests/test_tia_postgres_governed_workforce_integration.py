@@ -807,25 +807,34 @@ class PostgreSQLGovernedWorkforceTaskClaimIntegrationTests(unittest.TestCase):
         )
         self.connection.commit()
         first_batch = runtime.model_usage_audit_relay.relay_batch(limit=10)
-        self.assertEqual(first_batch.attempted_count, 2)
+        self.assertEqual(first_batch.attempted_count, 1)
         self.assertEqual(first_batch.delivered_count, 0)
-        self.assertEqual(len(first_batch.failed_outbox_ids), 2)
+        self.assertEqual(len(first_batch.failed_outbox_ids), 1)
         self.assertEqual(first_batch.pending_count, 2)
         pending_after_ack_loss = self.connection.execute(
-            """SELECT outbox_id,delivery_state,foundation_actor_id
+            """SELECT outbox_id,event_type,delivery_state,foundation_actor_id
                FROM tia_model_usage_audit_outbox WHERE reservation_id=%s
                ORDER BY event_time,outbox_id""",
             (attempts[0].attempt_id,),
         ).fetchall()
-        self.assertTrue(all(row[1] == "PENDING" for row in pending_after_ack_loss))
-        self.assertTrue(all(row[2] == WORKER for row in pending_after_ack_loss))
-        committed_before_recovery = foundation_audit_repository.list_audit_events(
-            resource_type="tia_model_usage"
+        self.assertEqual(len(pending_after_ack_loss), 2)
+        self.assertTrue(all(row[2] == "PENDING" for row in pending_after_ack_loss))
+        actor_by_type = {row[1]: row[3] for row in pending_after_ack_loss}
+        self.assertEqual(actor_by_type["reservation_created"], WORKER)
+        self.assertIsNone(actor_by_type["invocation_counted"])
+        self.assertEqual(len(runtime.model_usage_audit_relay.witness_required()), 1)
+        eligible_before_recovery = runtime.model_usage_audit_relay.pending()
+        self.assertEqual(len(eligible_before_recovery), 1)
+        expected_foundation_event = runtime.model_usage_audit_relay._envelope(
+            eligible_before_recovery[0],
+            actor_id=runtime.model_usage_audit_relay._freeze_actor(eligible_before_recovery[0]),
         )
-        self.assertEqual(len(committed_before_recovery), 2)
-        self.assertCountEqual(
-            [event.event_id for event in committed_before_recovery],
-            [row[0] for row in pending_after_ack_loss],
+        committed_before_recovery = foundation_audit_repository.read_exact(
+            expected_foundation_event
+        )
+        self.assertEqual(
+            committed_before_recovery.disposition,
+            ExactEventDisposition.FOUND_MATCH,
         )
         # Exact Foundation lookup is primary/read-only and requires the caller's
         # prior read Unit-of-Work to be closed before relay reconstruction.
@@ -852,39 +861,42 @@ class PostgreSQLGovernedWorkforceTaskClaimIntegrationTests(unittest.TestCase):
             foundation_audit_repository=foundation_audit_repository,
         )
         recovery_batch = recovered_runtime.model_usage_audit_relay.relay_batch(limit=10)
-        self.assertEqual(recovery_batch.attempted_count, 2)
-        self.assertEqual(recovery_batch.delivered_count, 2)
+        self.assertEqual(recovery_batch.attempted_count, 1)
+        self.assertEqual(recovery_batch.delivered_count, 1)
         self.assertEqual(recovery_batch.failed_outbox_ids, ())
-        self.assertEqual(recovery_batch.pending_count, 0)
+        self.assertEqual(recovery_batch.pending_count, 1)
         self.assertEqual(len(credentials.requests), credential_requests_before_recovery)
         self.assertEqual(adapter.calls, 1)
+        self.assertEqual(recovered_runtime.model_usage_audit_relay.pending(), ())
+        self.assertEqual(len(recovered_runtime.model_usage_audit_relay.witness_required()), 1)
 
         delivered = self.connection.execute(
-            """SELECT event_type,delivery_state,foundation_event_id
+            """SELECT outbox_id,event_type,delivery_state,foundation_event_id
                FROM tia_model_usage_audit_outbox WHERE reservation_id=%s
                ORDER BY event_time,outbox_id""",
             (attempts[0].attempt_id,),
         ).fetchall()
-        self.assertEqual([row[0] for row in delivered], ["reservation_created", "invocation_counted"])
-        self.assertTrue(all(row[1] == "DELIVERED" for row in delivered))
-        self.assertTrue(all(row[2] for row in delivered))
-        foundation_events = foundation_audit_repository.list_audit_events(
-            resource_type="tia_model_usage"
+        self.assertEqual([row[1] for row in delivered], ["reservation_created", "invocation_counted"])
+        reservation_event = delivered[0]
+        counted_event = delivered[1]
+        self.assertEqual(reservation_event[2], "DELIVERED")
+        self.assertEqual(reservation_event[3], reservation_event[0])
+        self.assertEqual(counted_event[2], "PENDING")
+        self.assertIsNone(counted_event[3])
+        exact_after_recovery = foundation_audit_repository.read_exact(
+            expected_foundation_event
         )
-        self.assertEqual(len(foundation_events), 2)
-        self.assertCountEqual(
-            [event.event_id for event in foundation_events],
-            [row[2] for row in delivered],
-        )
-        self.assertTrue(all(event.actor_id == WORKER for event in foundation_events))
-        self.assertCountEqual(
-            [(event.action, event.outcome) for event in foundation_events],
-            [
-                ("tia.model_usage.reservation_created", "RESERVED"),
-                ("tia.model_usage.invocation_counted", "COUNTED"),
-            ],
-        )
-        self.assertTrue(all('"schema":"tia.model_usage.audit.v1"' in event.reason for event in foundation_events))
+        self.assertEqual(exact_after_recovery.disposition, ExactEventDisposition.FOUND_MATCH)
+        stored_envelope = exact_after_recovery.stored_envelope
+        self.assertEqual(stored_envelope.producer_event_name, "tia.model_usage.reservation_created")
+        self.assertEqual(stored_envelope.actor_ref, WORKER)
+        self.assertEqual(stored_envelope.actor_kind, "worker_employee")
+        self.assertEqual(stored_envelope.outcome, "RESERVED")
+        self.assertTrue(any(
+            ref.startswith('model_usage_reason_json:') and '"schema":"tia.model_usage.audit.v1"' in ref
+            for ref in stored_envelope.provenance_refs
+        ))
+        self.assertIn("decision:D05-W1-EC09-001", stored_envelope.provenance_refs)
         self.assertEqual(recovered_runtime.activation_status, "NON_ACTIVATABLE")
         self.assertIsNone(recovered_runtime.tool_broker)
         self.assertEqual(self.capabilities.active_task_count(WORKER, task.scope), 0)

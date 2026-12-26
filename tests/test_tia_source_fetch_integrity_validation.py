@@ -92,7 +92,7 @@ class TiaSourceFetchValidationTests(unittest.TestCase):
             validate_source_fetch_observation(plan(), observation(declared_content_length=10))
 
     def test_content_type_allowlist_is_enforced(self):
-        for content_type in ("image/png", "application/octet-stream", "text/plain"):
+        for content_type in ("image/png", "application/octet-stream", "text/plain", "application/pdf", "application/json"):
             with self.subTest(content_type=content_type), self.assertRaisesRegex(
                 SourceFetchValidationError, "allowlist"
             ):
@@ -105,7 +105,7 @@ class TiaSourceFetchValidationTests(unittest.TestCase):
             validate_source_fetch_observation(
                 plan(), observation(retrieved_at="2026-12-26T12:00:00")
             )
-        with self.assertRaisesRegex(SourceFetchValidationError, "maximum of 10"):
+        with self.assertRaisesRegex(SourceFetchValidationError, "maximum of 3"):
             validate_source_fetch_observation(
                 plan(), observation(redirect_urls=tuple(
                     "https://registry.example/companies/123" for _ in range(11)

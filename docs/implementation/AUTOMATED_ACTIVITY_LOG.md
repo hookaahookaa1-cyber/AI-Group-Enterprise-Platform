@@ -7082,3 +7082,11 @@
 - `ac4c91084311` fix(tia): bind evidence to exact D03 source version
 
 <!-- activity-event:push:ac4c91084311597104d6278d0296c342a0d0ef73 -->
+
+## 2026-12-26T17:33:31.894Z — Push to refs/heads/feat/tia-country-evidence-projection-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f1a4cbf8f12d` test(tia): cover exact source version evidence binding
+
+<!-- activity-event:push:f1a4cbf8f12dccb6310fc909963b82fea1c55844 -->

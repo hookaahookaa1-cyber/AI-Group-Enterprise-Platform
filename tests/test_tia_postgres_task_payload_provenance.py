@@ -38,7 +38,7 @@ from tia.requests.models import (
 )
 from tia.requests.postgres_repository import (
     PostgreSQLTradeRequestRepository,
-    POSTGRES_MIGRATIONS as TRADE_REQUEST_POSTGRES_MIGRATIONS,
+    TRADE_REQUEST_POSTGRES_MIGRATIONS,
 )
 from tia.intake.postgres_repository import (
     PostgreSQLIntakeSignalRepository,

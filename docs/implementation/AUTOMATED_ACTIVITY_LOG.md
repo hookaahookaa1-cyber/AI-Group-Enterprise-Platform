@@ -8543,3 +8543,14 @@
 - `ee5aa66273fd` Delegate trusted-context verification to canonical D03 application service
 
 <!-- activity-event:push:ee5aa66273fd3190416259a29b5f8f56fa46f093 -->
+
+## 2026-12-26T18:04:19.854Z — PR #2196 synchronize: TIA: map validated source fetches into canonical D03 evidence records
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 0a2141086e69960e9eb5197dae99ead47a1ecc6d
+- Base: feat/tia-source-fetch-integrity-validation-2026-12-26
+- Merged: false
+- Merge commit: 7fb637693d80f308be32be1c98e982065b9e19cc
+
+<!-- activity-event:pull_request:synchronize:6067610324:0a2141086e69960e9eb5197dae99ead47a1ecc6d -->

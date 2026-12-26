@@ -167,7 +167,7 @@ class AuthorizedResearchReadTests(unittest.TestCase):
         return active
 
     def add_project_finding(self, finding_id, *, status=ResearchFindingStatus.DRAFT):
-        finding = ResearchFinding(
+        draft = ResearchFinding(
             finding_id=finding_id,
             project_id="PROJ-1",
             scope=self.scope,
@@ -179,12 +179,19 @@ class AuthorizedResearchReadTests(unittest.TestCase):
             limitations="Does not establish current supplier availability.",
             prepared_by="EMP-ANALYST",
             created_at="2026-12-03T00:00:00Z",
+        )
+        self.repo.create("finding", draft)
+        if status == ResearchFindingStatus.DRAFT:
+            return draft
+        updated = replace(
+            draft,
             status=status,
             reviewed_by="EMP-REVIEWER" if status == ResearchFindingStatus.REVIEWED else None,
             reviewed_at="2026-12-04T00:00:00Z" if status == ResearchFindingStatus.REVIEWED else None,
+            version=2,
         )
-        self.repo.create("finding", finding)
-        return finding
+        self.repo.save("finding", updated, expected_version=1)
+        return updated
 
     def test_list_project_findings_exposes_only_reviewed_findings_from_active_project(self):
         self.add_active_project()

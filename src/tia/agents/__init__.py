@@ -17,7 +17,6 @@ from .model_invocation_ledger import (
 from .postgres_model_invocation_ledger import PostgreSQLModelInvocationLedger
 from .postgres_model_usage_governance import PostgreSQLModelUsageGuard
 from .postgres_model_usage_typed_audit import PostgreSQLModelUsageAuditOutboxRelay
-from .postgres_model_usage_audit import LegacyPostgreSQLModelUsageAuditOutboxRelay
 from .postgres_reconciliation import PostgreSQLTIAReconciliationStore, PostgreSQLTIAUsageOverrunStore
 from .model_provider_registry import (
     ModelAdapterRegistration, ModelAdapterRegistryError,

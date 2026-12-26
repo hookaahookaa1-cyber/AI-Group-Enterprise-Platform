@@ -13569,3 +13569,14 @@
 - `266ad3c145de` fix(tia): preserve unresolved country inputs and approval provenance
 
 <!-- activity-event:push:266ad3c145ded7d9fa8b84f0fc51f76828483195 -->
+
+## 2026-12-26T21:30:32.642Z — PR #2221 synchronize: Add versioned exact-match TIA Research Desk reference provider
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 266ad3c145ded7d9fa8b84f0fc51f76828483195
+- Base: main
+- Merged: false
+- Merge commit: 22b8e626b2e90f0e400f7b009a59ec97a0db5a72
+
+<!-- activity-event:pull_request:synchronize:6070118378:266ad3c145ded7d9fa8b84f0fc51f76828483195 -->

@@ -12764,3 +12764,11 @@
 - `782779558332` test: use server clock and trusted D03 context in application flow
 
 <!-- activity-event:push:7827795583321c4c512a3415143f73d30056c119 -->
+
+## 2026-12-26T20:54:11.344Z — Push to refs/heads/tia/structured-country-market-claim-projection: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `09e2ff4f3ccf` feat: preserve valid D03 country claims when sibling findings are unresolved
+
+<!-- activity-event:push:09e2ff4f3ccf1fcdc4eb02ffe372ae1fc1dbccd6 -->

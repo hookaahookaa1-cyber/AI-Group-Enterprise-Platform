@@ -171,6 +171,30 @@ class ResearchProjectReference:
 
 
 @dataclass(frozen=True, slots=True)
+class ResearchSourceReference:
+    """Read-only source identity/lifecycle DTO for evidence provenance validation."""
+
+    source_id: str
+    source_version: int
+    status: str
+    scope: Scope
+    source_type: str
+    trust_tier: str
+
+    def __post_init__(self) -> None:
+        for name in ("source_id", "status", "source_type", "trust_tier"):
+            value = getattr(self, name)
+            if not isinstance(value, str) or not value.strip():
+                raise ValueError(f"{name} is required")
+        if isinstance(self.source_version, bool) or not isinstance(self.source_version, int) or self.source_version < 1:
+            raise ValueError("source_version must be a positive integer")
+        if not isinstance(self.scope, Scope):
+            raise ValueError("exact Foundation scope is required")
+        if self.status not in {"reviewed", "approved"}:
+            raise ValueError("TIA may consume only REVIEWED or APPROVED D03 source references")
+
+
+@dataclass(frozen=True, slots=True)
 class ResearchFindingReference:
     """Read-only D03 finding DTO; only independently REVIEWED findings cross into TIA."""
 
@@ -235,6 +259,8 @@ class ResearchEvidenceReference:
     title: str
     published_at: str
     retrieved_at: str
+    verified_by: str | None = None
+    verified_at: str | None = None
 
     def __post_init__(self) -> None:
         for name in ("evidence_id", "project_id", "source_id", "source_url",

@@ -11994,3 +11994,11 @@
 - `8aa199afca43` test: cover exact reviewed source reference adapter
 
 <!-- activity-event:push:8aa199afca430185e752a3edbd577a962f18626f -->
+
+## 2026-12-26T20:39:53.672Z — Push to refs/heads/tia-structured-country-market-claim-contract: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `346984c622a3` fix: tolerate older D03 evidence read fixtures without verification fields
+
+<!-- activity-event:push:346984c622a334d93f875d595d29f27d94d996c3 -->

@@ -9048,3 +9048,11 @@
 - Merge commit: f6e1c7f49d23b432738e20c9fe445c5262708b1f
 
 <!-- activity-event:pull_request:synchronize:6067732057:db9c162a0d6bd5665208d7b5fa68743e86ffdcce -->
+
+## 2026-12-26T18:28:29.308Z — Push to refs/heads/feat/tia-d03-evidence-backed-claim-adapter-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `1445c7b71c57` ci(tia): include trade claim D03 integration tests
+
+<!-- activity-event:push:1445c7b71c578f682c09cec4dbad4ed17ff2e142 -->

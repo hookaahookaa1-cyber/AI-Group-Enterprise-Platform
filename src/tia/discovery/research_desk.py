@@ -65,9 +65,10 @@ class D03CountryMarketEvidenceReadResult:
     reason: str | None = None
     project_id: str | None = None
     project_version: int | None = None
+    unresolved_finding_ids: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
-        if self.status not in {"COMPLETE", "NO_PROJECT_LINK", "UNAVAILABLE"}:
+        if self.status not in {"COMPLETE", "PARTIAL", "NO_PROJECT_LINK", "UNAVAILABLE"}:
             raise ValueError("unsupported D03 country evidence read status")
         if not isinstance(self.bundles, tuple) or any(
             not isinstance(item, CountryMarketEvidenceBundle) for item in self.bundles
@@ -77,6 +78,12 @@ class D03CountryMarketEvidenceReadResult:
             raise ValueError("complete D03 evidence reads require exact project identity/version")
         if self.status == "NO_PROJECT_LINK" and self.bundles:
             raise ValueError("no-link D03 evidence result cannot contain bundles")
+        if not isinstance(self.unresolved_finding_ids, tuple) or any(
+            not isinstance(item, str) or not item.strip() for item in self.unresolved_finding_ids
+        ):
+            raise ValueError("unresolved D03 finding IDs must be an immutable tuple of identifiers")
+        if self.status == "PARTIAL" and not self.unresolved_finding_ids:
+            raise ValueError("partial D03 evidence reads require unresolved finding IDs")
 
 
 class D03CountryMarketEvidenceReadError(RuntimeError):
@@ -170,23 +177,34 @@ class D03CountryMarketEvidenceReader:
                 reason="No exact D03 project link exists for this TradeRequest version.",
             )
         try:
-            bundles = self.read_for_request(
+            joined = self.read_for_request(
                 trusted_context, request, correlation_id=correlation_id,
+                _allow_partial=True,
             )
         except D03CountryMarketEvidenceReadError as exc:
             return D03CountryMarketEvidenceReadResult(
                 status="UNAVAILABLE", bundles=(), reason=str(exc),
                 project_id=link.project_id, project_version=link.project_version,
             )
+        if joined.unresolved_finding_ids:
+            return D03CountryMarketEvidenceReadResult(
+                status="PARTIAL", bundles=joined.bundles,
+                reason=(
+                    f"{len(joined.unresolved_finding_ids)} reviewed country finding(s) "
+                    "could not be joined to exact D03 source/evidence versions."
+                ),
+                project_id=link.project_id, project_version=link.project_version,
+                unresolved_finding_ids=joined.unresolved_finding_ids,
+            )
         return D03CountryMarketEvidenceReadResult(
-            status="COMPLETE", bundles=bundles,
+            status="COMPLETE", bundles=joined.bundles,
             project_id=link.project_id, project_version=link.project_version,
         )
 
     def read_for_request(
         self, trusted_context, request: TradeRequest, *,
-        correlation_id: str,
-    ) -> tuple[CountryMarketEvidenceBundle, ...]:
+        correlation_id: str, _allow_partial: bool = False,
+    ) -> tuple[CountryMarketEvidenceBundle, ...] | CountryMarketEvidenceJoinResult:
         if not isinstance(request, TradeRequest):
             raise TypeError("request must be a canonical TIA TradeRequest")
         link = self._links.get_for_request(
@@ -249,9 +267,16 @@ class D03CountryMarketEvidenceReader:
             ),
             scope=request.scope, collection="approved sources",
         )
-        return country_market_evidence_bundles_from_d03(
+        joined = join_country_market_evidence_from_d03(
             findings, sources=sources, evidence=evidence,
         )
+        if _allow_partial:
+            return joined
+        if joined.unresolved_finding_ids:
+            raise D03CountryMarketEvidenceReadError(
+                "D03 reviewed country findings contain unresolved exact source/evidence references"
+            )
+        return joined.bundles
 
 
 @dataclass(frozen=True, slots=True)

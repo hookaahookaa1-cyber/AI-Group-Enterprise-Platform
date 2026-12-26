@@ -26,12 +26,19 @@ class CountryDeskSearchLead:
     title: str
     snippet: str
     observed_at: str
-    language: str
-    country_code: str
-    country_role: str
+    language: str | None
+    country_code: str | None
+    country_role: str | None
     source_category: str
     provider_id: str
     provider_version: str
+    country_text: str | None = None
+    country_code_hint: str | None = None
+    country_role_hint: str | None = None
+    country_evidence_state: str = "UNKNOWN"
+    language_evidence_state: str = "UNKNOWN"
+    query_disposition: str = "CANONICAL"
+    reason_codes: tuple[str, ...] = ()
     evidence_status: str = "LEAD_ONLY"
 
 
@@ -100,6 +107,13 @@ def project_country_desk_search_response(
             country_code=query.country_code,
             country_role=query.country_role,
             source_category=query.source_category,
+            country_text=query.country_text,
+            country_code_hint=query.country_code_hint,
+            country_role_hint=query.country_role_hint,
+            country_evidence_state=query.country_evidence_state,
+            language_evidence_state=query.language_evidence_state,
+            query_disposition=query.query_disposition,
+            reason_codes=query.reason_codes,
             provider_id=response.provider_id,
             provider_version=response.provider_version,
         ))

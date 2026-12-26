@@ -13526,3 +13526,11 @@
 - `2f0f0fa4ae78` feat(tia): preserve reference snapshot provenance in plans
 
 <!-- activity-event:push:2f0f0fa4ae787799fa3df90a00ea65ec1987423b -->
+
+## 2026-12-26T21:29:23.821Z — Push to refs/heads/tia/versioned-reference-data-provider: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `c0775ac19994` feat(tia): propagate reference snapshot provenance
+
+<!-- activity-event:push:c0775ac19994c9dc2e23eb84ecbd5366dfbc5342 -->

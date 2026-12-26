@@ -2971,3 +2971,11 @@ Proceed with #2170 Intake Mapping implementation under the merged D05/D02/D01/D0
 - Added architecture decision direction in `docs/architecture/TIA_DYNAMIC_KNOWLEDGE_ACQUISITION_AND_NON_BLOCKING_REFERENCE_DATA_2026-12-26.md` (branch `tia/dynamic-knowledge-acquisition-20261226`). Trusted reference data becomes optional enrichment; raw user terms survive; model/Agent proposals are exploratory and provenance-bearing; exact verified facts remain separately gated.
 - Gemini adapter/registration code exists but no default runtime composition, live credential or live provider request is evidenced. Existing default TIA prompts are BUSINESS_CONFIDENTIAL and rejected by Gemini Free; captured source content remains barred from external model transfer absent the separate authorizer.
 - Next implementation: raw-input-preserving non-blocking reference composition, then a distinct exploratory query planner that supports unresolved country text and generic source categories without inventing canonical IDs. Keep strict canonical planner unchanged for verified roles. No live provider, model transfer, source retrieval, paid usage, supplier communication or production action is authorized.
+
+## 2026-12-26 — PR #2224 merged: Dynamic Knowledge Acquisition direction
+
+- PR #2224 merged by squash as `789d301b597f3eea3d84b873695c6fab10949d64`, from exact tested head `5513b73fff2759655d27adfbcd8cd8832c04d4e3`.
+- Added `docs/architecture/TIA_DYNAMIC_KNOWLEDGE_ACQUISITION_AND_NON_BLOCKING_REFERENCE_DATA_2026-12-26.md`, recording optional reference enrichment, preservation of raw request terms, a separate exploratory query contract, provenance-bearing AI proposals, and non-blocking partial discovery.
+- Updated the TIA production integration review, session handover and Owner execution checkpoint with the verified current gaps and Gemini readiness boundary.
+- Exact-head checks SUCCESS: Final Enterprise Batch Acceptance, Project Activity Ledger (push and PR runs), and both append-event checks. Documentation-only; no runtime or production capability changed.
+- Next: implement non-blocking raw-request/reference composition and the separate bounded exploratory query planner (Increment A+B). Keep exact canonical resolution strict; do not assume Gemini is live or eligible for current business-confidential prompts.

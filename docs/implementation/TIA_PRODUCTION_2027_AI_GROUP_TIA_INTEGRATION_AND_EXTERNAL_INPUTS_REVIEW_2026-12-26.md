@@ -611,3 +611,11 @@ The current mainline now has planning and explicit execution HTTP surfaces, but 
 The new architecture decision `docs/architecture/TIA_DYNAMIC_KNOWLEDGE_ACQUISITION_AND_NON_BLOCKING_REFERENCE_DATA_2026-12-26.md` defines the next increment: optional trusted reference enrichment, preservation of raw request terms, a separate exploratory query contract for unresolved country/product/language/source-category inputs, provenance-bearing Agent proposals, and bounded partial coverage. Keep exact canonical matching strict and keep model-inferred proposals distinct from SOURCE_VERIFIED/SUPPLIER_CONFIRMED facts.
 
 No live provider activation, credentials, source retrieval, model transfer, paid use, supplier communication, deployment or production cutover is authorized by this direction.
+
+## 2026-12-26 — PR #2224 merged: Dynamic Knowledge Acquisition direction
+
+- PR #2224 merged by squash as `789d301b597f3eea3d84b873695c6fab10949d64`, from exact tested head `5513b73fff2759655d27adfbcd8cd8832c04d4e3`.
+- Added `docs/architecture/TIA_DYNAMIC_KNOWLEDGE_ACQUISITION_AND_NON_BLOCKING_REFERENCE_DATA_2026-12-26.md`, recording optional reference enrichment, preservation of raw request terms, a separate exploratory query contract, provenance-bearing AI proposals, and non-blocking partial discovery.
+- Updated the TIA production integration review, session handover and Owner execution checkpoint with the verified current gaps and Gemini readiness boundary.
+- Exact-head checks SUCCESS: Final Enterprise Batch Acceptance, Project Activity Ledger (push and PR runs), and both append-event checks. Documentation-only; no runtime or production capability changed.
+- Next: implement non-blocking raw-request/reference composition and the separate bounded exploratory query planner (Increment A+B). Keep exact canonical resolution strict; do not assume Gemini is live or eligible for current business-confidential prompts.

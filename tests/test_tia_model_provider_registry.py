@@ -191,7 +191,7 @@ class TIAProviderRegistryTests(unittest.TestCase):
             mapping_set_digest="c" * 64,
             parent_signal_version=1,
             parent_request_version=1,
-            classification_policy_id="DEC-TIA-WP2-WP3-CLASSIFICATION-001",
+            classification_policy_id="TEST-PLAN-POLICY",
             classification_policy_version="1",
             source_policy_receipts_digest="d" * 64,),
         )

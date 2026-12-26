@@ -25,10 +25,7 @@ from tia.research_integration.d03_adapter import D03ResearchAdapterError
 from tia.research_integration.link_repository_port import ResearchProjectLinkRepository
 from tia.research_integration.ports import D03ResearchReadPort
 from tia.requests.models import TradeRequest
-
-
-class TIAResearchReferenceResolutionError(ValueError):
-    """The exact product identity or approved reference snapshot is unavailable."""
+from tia.discovery.reference_errors import TIAResearchReferenceResolutionError
 
 
 @dataclass(frozen=True, slots=True)

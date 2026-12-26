@@ -22,6 +22,11 @@ from group_foundation.trusted_identity import TrustedRequestContext
 from tia.companies.models import CounterpartyProfile
 from tia.companies.repository import CounterpartyRepository
 from tia.discovery.ingestion import DiscoveryIngestionService, DiscoveryRunResult
+from tia.discovery.country_intelligence import CountryIntelligenceQueryHandoff
+from tia.discovery.country_desk_execution import (
+    CountryDeskSearchExecution, execute_country_desk_search_governed,
+)
+from group_operating_systems.research.search_provider_runtime import GovernedResearchSearchRuntime
 from tia.discovery.models import DiscoveryCandidateStatus
 from tia.discovery.ports import DiscoveryAdapter
 from tia.evidence.models import EvidenceItem
@@ -223,6 +228,9 @@ class TIAApplication:
         operational_assessment: OperationalAssessmentService | None = None,
         research_read_port: D03ResearchReadPort | None = None,
         research_project_links: ResearchProjectLinkRepository | None = None,
+        country_desk_search_runtime: GovernedResearchSearchRuntime | None = None,
+        country_desk_search_provider_id: str | None = None,
+        country_desk_search_provider_version: str | None = None,
     ) -> None:
         self.foundation = foundation
         self.trade_requests = trade_requests
@@ -244,6 +252,25 @@ class TIAApplication:
         self.operational_assessment = operational_assessment
         self.research_read_port = research_read_port
         self.research_project_links = research_project_links
+        if country_desk_search_runtime is None and (
+            country_desk_search_provider_id is not None
+            or country_desk_search_provider_version is not None
+        ):
+            raise ValueError("Country Desk provider identity requires a governed search runtime")
+        if country_desk_search_runtime is not None and not isinstance(
+            country_desk_search_runtime, GovernedResearchSearchRuntime,
+        ):
+            raise TypeError("country_desk_search_runtime must be a Group governed Research runtime")
+        if country_desk_search_runtime is not None and (
+            not isinstance(country_desk_search_provider_id, str)
+            or not country_desk_search_provider_id.strip()
+            or not isinstance(country_desk_search_provider_version, str)
+            or not country_desk_search_provider_version.strip()
+        ):
+            raise ValueError("governed Country Desk runtime requires an exact provider ID and version")
+        self.country_desk_search_runtime = country_desk_search_runtime
+        self.country_desk_search_provider_id = country_desk_search_provider_id
+        self.country_desk_search_provider_version = country_desk_search_provider_version
 
     def _require_shared_uow(self, *repositories) -> None:
         """Reject split physical connections for a Foundation-audited TIA write."""
@@ -641,6 +668,69 @@ class TIAApplication:
             request = self.trade_requests.get_for_business(request_id, business_id=business_id)
             result = self.discovery.run(request, adapter)
             self._audit(actor, "tia.discovery.run", "trade_request", request.request_id, business_id)
+        return result
+
+    async def run_country_desk_search_as(
+        self, context: TrustedRequestContext, *,
+        request_id: str, business_id: str,
+        handoff: CountryIntelligenceQueryHandoff,
+        idempotency_key: str, correlation_id: str,
+    ) -> CountryDeskSearchExecution:
+        """Run an authorized Country Desk search without holding a DB transaction over the provider call.
+
+        The provider identity is deployment composition, never caller-selected.
+        Group runtime policy and usage audit are authoritative for the external
+        provider operation; TIA records its own completed business action after
+        the governed invocation returns.
+        """
+        if self.country_desk_search_runtime is None:
+            raise TIAResearchIntegrationError(
+                "Governed Country Desk search runtime is not configured"
+            )
+        if not isinstance(handoff, CountryIntelligenceQueryHandoff):
+            raise TypeError("handoff must be a CountryIntelligenceQueryHandoff")
+        key = _validate_tia_request_idempotency_key(idempotency_key)
+        if (
+            not isinstance(correlation_id, str)
+            or not 1 <= len(correlation_id) <= 256
+            or any(not 0x21 <= ord(character) <= 0x7E for character in correlation_id)
+        ):
+            raise ValueError("correlation_id must contain 1–256 visible ASCII characters")
+
+        actor = self._authorize_business(context, "tia.discovery.run", business_id)
+        # Read and validate the request in a short UoW. Never hold the TIA /
+        # Foundation database transaction open while calling an external provider.
+        with self.foundation.repository.transaction():
+            request = self.trade_requests.get_for_business(
+                request_id, business_id=business_id,
+            )
+        if request.status != TradeRequestStatus.IN_DISCOVERY:
+            raise ValueError("Country Desk search requires a request in IN_DISCOVERY status")
+        if (
+            handoff.query_plan.request_id != request.request_id
+            or handoff.query_plan.request_version != request.version
+        ):
+            raise ValueError("Country Desk handoff does not bind the exact current trade request version")
+
+        task_digest = hashlib.sha256(
+            f"{business_id}|{request_id}|{key}".encode("utf-8")
+        ).hexdigest()
+        result = await execute_country_desk_search_governed(
+            handoff,
+            runtime=self.country_desk_search_runtime,
+            provider_id=self.country_desk_search_provider_id,
+            provider_version=self.country_desk_search_provider_version,
+            business_id=business_id,
+            actor_id=actor,
+            task_id=f"tia-country-desk:{task_digest}",
+            correlation_id=correlation_id,
+            idempotency_key=key,
+        )
+        with self.foundation.repository.transaction():
+            self._audit(
+                actor, "tia.discovery.run", "country_desk_search",
+                request_id, business_id,
+            )
         return result
 
     def decide_discovery_candidate_as(

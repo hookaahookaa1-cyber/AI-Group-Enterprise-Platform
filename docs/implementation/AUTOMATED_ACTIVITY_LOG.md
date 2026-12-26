@@ -13253,3 +13253,11 @@
 - `692c96e74f40` fix: scope localized query packs to each country's official languages
 
 <!-- activity-event:push:692c96e74f4025a5d0d5e8c615f1ba24f2f53e09 -->
+
+## 2026-12-26T21:07:34.985Z — Push to refs/heads/tia-governed-country-product-reference-data: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `57ad460ec9b2` fix: scope catalogue coverage cells to country languages
+
+<!-- activity-event:push:57ad460ec9b246cb253b76f0b69fa7e401e97ebe -->

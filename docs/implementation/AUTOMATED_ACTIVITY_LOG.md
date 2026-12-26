@@ -13502,3 +13502,11 @@
 - `c55bbe23864c` feat(tia): carry reference snapshot provenance and issues
 
 <!-- activity-event:push:c55bbe23864cf8fb00d7025d6ae50484379f82b8 -->
+
+## 2026-12-26T21:28:39.637Z — Push to refs/heads/tia/versioned-reference-data-provider: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `6c501c0efbbc` feat(tia): export versioned reference data provider
+
+<!-- activity-event:push:6c501c0efbbcf73593f94de4270f9b71398f4d78 -->

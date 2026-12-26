@@ -18,6 +18,10 @@ from .entity_resolution import (
     EntityResolutionPlan, IdentityEvidenceStatus, build_entity_resolution_plan,
     normalize_entity_name,
 )
+from .d03_trade_claim_finding import (
+    D03ClaimFindingError, TradeClaimDraft, build_d03_trade_claim_finding,
+    create_d03_trade_claim_finding,
+)
 from .models import CandidateSeed, DiscoveryCandidate, DiscoveryCandidateStatus
 from .ports import DiscoveryAdapter
 from .search_results import (
@@ -51,6 +55,8 @@ from .tool_adapter import (
 )
 
 __all__ = [
+    "D03ClaimFindingError", "TradeClaimDraft", "build_d03_trade_claim_finding",
+    "create_d03_trade_claim_finding",
     "CandidateSeed", "DiscoveryCandidate", "DiscoveryCandidateStatus",
     "EvidenceAcquisitionDisposition", "SourceEvidenceAcquisitionError",
     "SourceEvidenceAcquisitionPlan", "build_source_evidence_acquisition_plan",

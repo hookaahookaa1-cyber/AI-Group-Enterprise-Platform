@@ -105,7 +105,9 @@ def _domain(value: str | None) -> str | None:
     if value is None:
         return None
     parsed = urlsplit(value)
-    return parsed.hostname.encode("idna").decode("ascii").lower() if parsed.hostname else None
+    host = parsed.hostname.encode("idna").decode("ascii").lower() if parsed.hostname else None
+    # www is a conventional presentation alias; corroboration only, never an identity key.
+    return host[4:] if host and host.startswith("www.") else host
 
 
 def build_entity_resolution_plan(

@@ -14,7 +14,7 @@ def plan():
         request_id="REQ-SEARCH-1",
         request_version=3,
         product_name="fresh apples",
-        country_roles=(CountryRole("PL", "Poland", "production"),),
+        country_roles=(CountryRole("PL", "Poland", "origin"),),
         localized_terms=(LocalizedQueryTerms(
             language="pl",
             product_terms=("jabłka świeże",),

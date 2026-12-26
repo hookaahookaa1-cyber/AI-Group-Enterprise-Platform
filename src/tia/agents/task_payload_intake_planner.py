@@ -14,6 +14,7 @@ from group_foundation.models import Scope
 from tia.intake.models import IntakeSignalStatus, TIAIntakeSignal
 from tia.research_integration.contracts import (
     D03EvidenceStatus,
+    D03SourcePolicyVerificationReceipt,
     ResearchSourceMetadata,
 )
 from tia.research_integration.intake_evidence import IntakeSignalProvenancePacket
@@ -57,6 +58,173 @@ class IntakeTaskPayloadFieldMapping:
                 raise ValueError(f"{name} must contain unique references")
         if not isinstance(self.classification, DataClassification):
             raise ValueError("classification must be a trusted DataClassification value")
+
+
+@dataclass(frozen=True, slots=True)
+class IntakePayloadFieldMappingProposal:
+    """Caller proposal contains provenance selectors only; classification is never caller supplied."""
+
+    payload_path: str
+    hypothesis_id: str
+    tia_evidence_ids: tuple[str, ...]
+    d03_evidence_ids: tuple[str, ...]
+
+    def __post_init__(self) -> None:
+        for name in ("payload_path", "hypothesis_id"):
+            value = getattr(self, name)
+            if not isinstance(value, str) or not value.strip():
+                raise ValueError(f"{name} is required")
+        for name in ("tia_evidence_ids", "d03_evidence_ids"):
+            values = getattr(self, name)
+            if not isinstance(values, tuple) or not values:
+                raise ValueError(f"{name} must be a non-empty tuple")
+            if any(not isinstance(item, str) or not item.strip() for item in values):
+                raise ValueError(f"{name} must contain non-empty references")
+            if len(set(values)) != len(values):
+                raise ValueError(f"{name} must contain unique references")
+
+
+@dataclass(frozen=True, slots=True)
+class IntakePayloadMappingSetMetadata:
+    mapping_set_id: str
+    mapping_set_version: int
+    signal_id: str
+    request_id: str
+    scope: Scope
+    parent_signal_version: int
+    parent_request_version: int
+    payload_sha256: str
+    mapping_set_digest: str
+    classification_policy_id: str
+    classification_policy_version: str
+    source_policy_receipt_refs: tuple[str, ...]
+    source_policy_receipts_digest: str
+    audit_delivery_state: str
+    created_by: str
+    principal_id: str
+    created_at: datetime
+    idempotency_key_digest: str
+    predecessor_mapping_set_id: str | None = None
+
+    def __post_init__(self) -> None:
+        for name in (
+            "mapping_set_id", "signal_id", "request_id", "classification_policy_id",
+            "classification_policy_version", "created_by", "principal_id",
+        ):
+            value = getattr(self, name)
+            if not isinstance(value, str) or not value.strip():
+                raise ValueError(f"{name} is required")
+        for name in ("mapping_set_version", "parent_signal_version", "parent_request_version"):
+            value = getattr(self, name)
+            if isinstance(value, bool) or not isinstance(value, int) or value < 1:
+                raise ValueError(f"{name} must be a positive integer")
+        if not isinstance(self.scope, Scope):
+            raise ValueError("exact Group/Company/Business scope is required")
+        for name in ("payload_sha256", "mapping_set_digest", "source_policy_receipts_digest", "idempotency_key_digest"):
+            value = getattr(self, name)
+            if (
+                not isinstance(value, str) or len(value) != 64
+                or any(char not in "0123456789abcdef" for char in value)
+            ):
+                raise ValueError(f"{name} must be a lowercase SHA-256 digest")
+        if not isinstance(self.source_policy_receipt_refs, tuple) or not self.source_policy_receipt_refs:
+            raise ValueError("source policy receipt references are required")
+        if any(not isinstance(item, str) or not item.strip() for item in self.source_policy_receipt_refs):
+            raise ValueError("source policy receipt references must be non-empty")
+        if len(set(self.source_policy_receipt_refs)) != len(self.source_policy_receipt_refs):
+            raise ValueError("source policy receipt references must be unique")
+        if self.audit_delivery_state not in {"PENDING", "DELIVERED", "UNKNOWN", "QUARANTINED"}:
+            raise ValueError("unsupported audit delivery state")
+        if not isinstance(self.created_at, datetime) or self.created_at.tzinfo is None or self.created_at.utcoffset() is None:
+            raise ValueError("created_at must be timezone-aware")
+        if self.predecessor_mapping_set_id is not None and (
+            not isinstance(self.predecessor_mapping_set_id, str) or not self.predecessor_mapping_set_id.strip()
+        ):
+            raise ValueError("predecessor mapping set ID must be non-empty when supplied")
+
+
+@dataclass(frozen=True, slots=True)
+class VerifiedIntakePayloadMappingSet:
+    metadata: IntakePayloadMappingSetMetadata
+    field_mappings: tuple[IntakeTaskPayloadFieldMapping, ...]
+    source_policy_receipts: tuple[D03SourcePolicyVerificationReceipt, ...]
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.metadata, IntakePayloadMappingSetMetadata):
+            raise ValueError("typed mapping-set metadata is required")
+        if self.metadata.audit_delivery_state != "DELIVERED":
+            raise ValueError("only DELIVERED mapping sets may be consumed by an Intake task host")
+        if not isinstance(self.field_mappings, tuple) or not self.field_mappings or any(
+            not isinstance(item, IntakeTaskPayloadFieldMapping) for item in self.field_mappings
+        ):
+            raise ValueError("typed immutable field mappings are required")
+        if not isinstance(self.source_policy_receipts, tuple) or not self.source_policy_receipts or any(
+            not isinstance(item, D03SourcePolicyVerificationReceipt) for item in self.source_policy_receipts
+        ):
+            raise ValueError("trusted D03 source-policy receipts are required")
+        receipt_refs = tuple(sorted(item.verification_ref for item in self.source_policy_receipts))
+        if receipt_refs != tuple(sorted(self.metadata.source_policy_receipt_refs)):
+            raise ValueError("source-policy receipts do not match the immutable mapping-set references")
+        if intake_payload_mapping_set_digest(
+            metadata=self.metadata,
+            field_mappings=self.field_mappings,
+            source_policy_receipts=self.source_policy_receipts,
+        ) != self.metadata.mapping_set_digest:
+            raise ValueError("mapping-set digest does not match its immutable records")
+
+
+def source_policy_receipts_digest(
+    receipts: tuple[D03SourcePolicyVerificationReceipt, ...],
+) -> str:
+    if not isinstance(receipts, tuple) or not receipts or any(
+        not isinstance(item, D03SourcePolicyVerificationReceipt) for item in receipts
+    ):
+        raise ValueError("typed D03 source-policy receipts are required")
+    canonical = json.dumps(
+        [item.to_dict() for item in sorted(receipts, key=lambda value: value.verification_ref)],
+        sort_keys=True, separators=(",", ":"), ensure_ascii=False,
+    )
+    return sha256(canonical.encode("utf-8")).hexdigest()
+
+
+def intake_payload_mapping_set_digest(
+    *,
+    metadata: IntakePayloadMappingSetMetadata,
+    field_mappings: tuple[IntakeTaskPayloadFieldMapping, ...],
+    source_policy_receipts: tuple[D03SourcePolicyVerificationReceipt, ...],
+) -> str:
+    fields = [{
+        "payload_path": item.payload_path,
+        "hypothesis_id": item.hypothesis_id,
+        "tia_evidence_ids": list(item.tia_evidence_ids),
+        "d03_evidence_ids": sorted(item.d03_evidence_ids),
+        "classification": item.classification.value,
+    } for item in sorted(field_mappings, key=lambda value: value.payload_path)]
+    material = {
+        "schema": "tia.intake.payload_mapping_set.v1",
+        "mapping_set_id": metadata.mapping_set_id,
+        "mapping_set_version": metadata.mapping_set_version,
+        "predecessor_mapping_set_id": metadata.predecessor_mapping_set_id,
+        "signal_id": metadata.signal_id,
+        "request_id": metadata.request_id,
+        "scope": {
+            "group_id": metadata.scope.group_id,
+            "company_id": metadata.scope.company_id,
+            "business_id": metadata.scope.business_id,
+        },
+        "parent_signal_version": metadata.parent_signal_version,
+        "parent_request_version": metadata.parent_request_version,
+        "payload_sha256": metadata.payload_sha256,
+        "classification_policy_id": metadata.classification_policy_id,
+        "classification_policy_version": metadata.classification_policy_version,
+        "source_policy_receipts_digest": source_policy_receipts_digest(source_policy_receipts),
+        "created_by": metadata.created_by,
+        "principal_id": metadata.principal_id,
+        "idempotency_key_digest": metadata.idempotency_key_digest,
+        "fields": fields,
+    }
+    canonical = json.dumps(material, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    return sha256(canonical.encode("utf-8")).hexdigest()
 
 
 def build_intake_task_payload_provenance_plan(

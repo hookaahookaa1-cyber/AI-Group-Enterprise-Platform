@@ -8711,3 +8711,14 @@
 - `84e4030f37a7` Test point-of-capture D03 grant freshness and revocation
 
 <!-- activity-event:push:84e4030f37a713e5e75d750c06d637c9f48964b1 -->
+
+## 2026-12-26T18:05:39.947Z — PR #2196 synchronize: TIA: map validated source fetches into canonical D03 evidence records
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 84e4030f37a713e5e75d750c06d637c9f48964b1
+- Base: feat/tia-source-fetch-integrity-validation-2026-12-26
+- Merged: false
+- Merge commit: 39cac8d6713fb921e31d58ef1bb9568d82867eb7
+
+<!-- activity-event:pull_request:synchronize:6067610324:84e4030f37a713e5e75d750c06d637c9f48964b1 -->

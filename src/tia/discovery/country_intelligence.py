@@ -320,12 +320,13 @@ def build_country_intelligence_discovery_plan(
 
 @dataclass(frozen=True, slots=True)
 class CountryIntelligenceQueryHandoff:
-    """Sparse, discovery-constrained handoff into the provider-neutral query planner."""
+    """Provider-neutral discovery handoff independent of target-site catalogue coverage."""
 
     discovery_plan_digest: str
     query_plan: CountryDeskQueryPlan
     source_target_count: int
     unique_query_cell_count: int
+    catalogue_covered_query_cell_count: int
 
 
 def build_country_intelligence_query_handoff(
@@ -333,11 +334,13 @@ def build_country_intelligence_query_handoff(
     *,
     research_intent: CountryDeskResearchIntent,
 ) -> CountryIntelligenceQueryHandoff:
-    """Build queries only for exact country/role/language/category cells with sources.
+    """Build search queries for the selected research frontier, not just known sources.
 
-    The upstream query planner accepts a cartesian intent. This adapter
-    deliberately composes one-cell intents and merges them, preserving sparse
-    catalogue coverage without generating queries for uncovered combinations.
+    D03 catalogue matches enrich source-level planning; they are not a
+    prerequisite for search-provider discovery. Every query cell must still
+    belong to the request's declared country/role/language/category coverage.
+    Missing localized category terms remain explicit rather than being
+    silently translated or fabricated.
     """
     if not isinstance(discovery_plan, CountryIntelligenceDiscoveryPlan):
         raise TypeError("discovery_plan must be a CountryIntelligenceDiscoveryPlan")
@@ -349,58 +352,51 @@ def build_country_intelligence_query_handoff(
     ):
         raise ValueError("country discovery and query intent request bindings do not match")
 
-    roles = {(item.country_code, item.role): item for item in research_intent.country_roles}
-    languages = {item.language: item for item in research_intent.localized_terms}
-    cells = sorted({
+    declared_cells = {
+        (cell.country_code, cell.country_role, cell.language, cell.source_category)
+        for cell in discovery_plan.coverage
+    }
+    if not declared_cells:
+        raise ValueError("country discovery plan has no declared coverage cells")
+    for role in research_intent.country_roles:
+        if not any(code == role.country_code and role_name == role.role
+                   for code, role_name, _language, _category in declared_cells):
+            raise ValueError("query intent contains a country-role outside the discovery frontier")
+
+    # This is the deliberate separation: plan queries across the explicit
+    # research frontier even when no D03 target source is currently catalogued.
+    base_plan = build_country_desk_query_plan(research_intent)
+    query_cells = {
+        (query.country_code, query.country_role, query.language, query.source_category)
+        for query in base_plan.queries
+    }
+    if not query_cells.issubset(declared_cells):
+        raise ValueError("query plan contains a cell outside declared discovery coverage")
+
+    catalogue_cells = {
         (target.country_code, target.country_role, target.language, target.source_category)
         for target in discovery_plan.targets
-    })
-    if not cells:
-        raise ValueError("country discovery has no eligible source targets for query planning")
-    if len(cells) > research_intent.max_queries:
-        raise ValueError("discovery-constrained query cells exceed max_queries; no silent truncation")
-
-    queries = []
-    for country_code, role_name, language, category in cells:
-        role = roles.get((country_code, role_name))
-        localized = languages.get(language)
-        if role is None:
-            raise ValueError("discovery target has no matching selected CountryRole in query intent")
-        if localized is None:
-            raise ValueError("discovery target has no matching localized query terms")
-        if category not in dict(localized.source_category_terms):
-            raise ValueError("discovery target has no localized source-category terms; refusing implicit translation")
-        one_cell_intent = CountryDeskResearchIntent(
-            request_id=research_intent.request_id,
-            request_version=research_intent.request_version,
-            product_name=research_intent.product_name,
-            country_roles=(role,),
-            localized_terms=(localized,),
-            specification_terms=research_intent.specification_terms,
-            source_categories=(category,),
-            max_queries=1,
-        )
-        one_cell_plan = build_country_desk_query_plan(one_cell_intent)
-        queries.extend(one_cell_plan.queries)
-
+    }
     canonical = {
         "discovery_plan_digest": discovery_plan.content_digest,
         "request_id": research_intent.request_id,
         "request_version": research_intent.request_version,
-        "query_ids": [query.query_id for query in queries],
+        "query_plan_digest": base_plan.content_digest,
+        "query_ids": [query.query_id for query in base_plan.queries],
     }
     encoded = json.dumps(canonical, sort_keys=True, separators=(",", ":"))
     digest = hashlib.sha256(encoded.encode("utf-8")).hexdigest()
     query_plan = CountryDeskQueryPlan(
-        plan_version="tia-country-intelligence-query-handoff-v1",
+        plan_version="tia-country-intelligence-query-handoff-v2",
         request_id=research_intent.request_id,
         request_version=research_intent.request_version,
-        queries=tuple(queries),
-        content_digest=f"tia-country-intelligence-query-handoff-v1:sha256:{digest}",
+        queries=base_plan.queries,
+        content_digest=f"tia-country-intelligence-query-handoff-v2:sha256:{digest}",
     )
     return CountryIntelligenceQueryHandoff(
         discovery_plan_digest=discovery_plan.content_digest,
         query_plan=query_plan,
         source_target_count=len(discovery_plan.targets),
-        unique_query_cell_count=len(cells),
+        unique_query_cell_count=len(query_cells),
+        catalogue_covered_query_cell_count=len(query_cells.intersection(catalogue_cells)),
     )

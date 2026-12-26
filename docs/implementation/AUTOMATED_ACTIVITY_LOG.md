@@ -7399,3 +7399,14 @@
 - `96dce8d05cd4` Export sparse country-intelligence query handoff
 
 <!-- activity-event:push:96dce8d05cd49896162c66057a92f507c3837f95 -->
+
+## 2026-12-26T17:45:25.807Z — PR #2189 synchronize: TIA: plan adaptive country discovery from governed D03 catalogue coverage
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 96dce8d05cd49896162c66057a92f507c3837f95
+- Base: feat/tia-country-evidence-projection-2026-12-26
+- Merged: false
+- Merge commit: 80ed53d16c49b9458d445a05fac726e829b0389e
+
+<!-- activity-event:pull_request:synchronize:6067376111:96dce8d05cd49896162c66057a92f507c3837f95 -->

@@ -8239,3 +8239,14 @@
 - `5d3290c37263` Reject same-origin redirects to sibling resource paths
 
 <!-- activity-event:push:5d3290c37263a72671ceba3bbcd71fc0e8b377fc -->
+
+## 2026-12-26T17:59:46.793Z — PR #2195 synchronize: TIA: map validated source fetches into canonical D03 evidence records
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 4756f4e4d35cdee12f4ec84e9a6f71866f5cf0f7
+- Base: feat/tia-source-fetch-integrity-validation-2026-12-26
+- Merged: false
+- Merge commit: dd9fa05f5f0f45b5677268695fb665378d828419
+
+<!-- activity-event:pull_request:synchronize:6067559492:4756f4e4d35cdee12f4ec84e9a6f71866f5cf0f7 -->

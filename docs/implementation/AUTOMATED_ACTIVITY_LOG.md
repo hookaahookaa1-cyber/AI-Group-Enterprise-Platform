@@ -12074,3 +12074,14 @@
 - `89f588f299bc` feat: expose paginated reviewed D03 research findings
 
 <!-- activity-event:push:89f588f299bcb5a7ca584a2cbf9bb3540c2534d4 -->
+
+## 2026-12-26T20:41:28.621Z — PR #2217 opened: Define structured country-market claims over authorized D03 references
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 58f442ed8dd1c5d1e322c396c7bbc53844805314
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6069549701:58f442ed8dd1c5d1e322c396c7bbc53844805314 -->

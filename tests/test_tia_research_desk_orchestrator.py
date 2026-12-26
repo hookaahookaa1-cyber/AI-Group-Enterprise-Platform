@@ -2,7 +2,6 @@
 import unittest
 
 from group_foundation.models import Scope
-from tia.discovery.country_evidence import CountryMarketEvidenceClaim
 from tia.discovery.country_map import (
     CountryLocalizedName, CountryMarketSignal, ExplicitCountryConstraint,
 )

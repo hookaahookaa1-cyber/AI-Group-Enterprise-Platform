@@ -76,6 +76,10 @@ class CountryDeskSearchResultTests(unittest.TestCase):
                 language_evidence_state="UNKNOWN",
                 query_disposition="USER_SUPPLIED_EXPLORATORY",
                 reason_codes=("ROLE_AMBIGUOUS", "LANGUAGE_UNRESOLVED"),
+                country_producer="TradeRequest",
+                language_producer="TIA_REFERENCE_SNAPSHOT",
+                country_source_refs=("trade-request:REQ-EXPLORATORY-1",),
+                language_source_refs=("snapshot:reference-1",),
             ),),
         )
         result = SearchResponse(
@@ -101,6 +105,10 @@ class CountryDeskSearchResultTests(unittest.TestCase):
         self.assertEqual(lead.language_evidence_state, "UNKNOWN")
         self.assertEqual(lead.query_disposition, "USER_SUPPLIED_EXPLORATORY")
         self.assertIn("ROLE_AMBIGUOUS", lead.reason_codes)
+        self.assertEqual(lead.country_producer, "TradeRequest")
+        self.assertEqual(lead.language_producer, "TIA_REFERENCE_SNAPSHOT")
+        self.assertEqual(lead.country_source_refs, ("trade-request:REQ-EXPLORATORY-1",))
+        self.assertEqual(lead.language_source_refs, ("snapshot:reference-1",))
         self.assertEqual(lead.evidence_status, "LEAD_ONLY")
 
     def test_rejects_response_for_different_request_identity(self):

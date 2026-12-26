@@ -201,6 +201,21 @@ class AuthorizedResearchReadTests(unittest.TestCase):
         self.assertEqual(self.audit.events[-1]["record_type"], "finding_read")
         self.assertEqual(self.audit.events[-1]["purpose"], "TIA adaptive country-role planning")
 
+    def test_list_project_findings_does_not_claim_complete_at_repository_snapshot_cap(self):
+        self.add_active_project()
+        for index in range(500):
+            self.add_project_finding(
+                f"FND-{index:04d}",
+                status=ResearchFindingStatus.REVIEWED if index == 0 else ResearchFindingStatus.DRAFT,
+            )
+        page = self.service.list_project_findings(
+            actor(), project_id="PROJ-1", scope=self.scope,
+            purpose="finding snapshot cap", correlation_id="corr-findings-cap",
+        )
+        self.assertEqual(page.outcome, ResearchReadOutcome.INCOMPLETE)
+        self.assertEqual(page.items, ())
+        self.assertFalse(page.terminal_page)
+
     def test_list_project_findings_is_denied_without_research_read_permission(self):
         self.add_active_project()
         self.add_project_finding("FND-REVIEWED", status=ResearchFindingStatus.REVIEWED)

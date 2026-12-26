@@ -11914,3 +11914,11 @@
 - `71198bbad203` fix: require verification metadata on verified evidence references
 
 <!-- activity-event:push:71198bbad20337c668fa715cadb8ffdd833b9037 -->
+
+## 2026-12-26T20:38:45.731Z — Push to refs/heads/tia-structured-country-market-claim-contract: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `9aa8b6101790` feat: expose reviewed D03 source read in TIA port
+
+<!-- activity-event:push:9aa8b6101790f9783776243c70c9ba60fa95dfe5 -->

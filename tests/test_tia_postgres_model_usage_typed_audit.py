@@ -258,7 +258,7 @@ class PostgreSQLModelUsageTypedAuditRelayTests(unittest.TestCase):
             item, actor_id=self.relay._freeze_actor(item),
         )
         self.assertEqual(expected.actor_ref, "EMP-1")
-        self.assertEqual(expected.actor_kind, "virtual_agent_employee")
+        self.assertEqual(expected.actor_kind, "worker_employee")
         reason_ref = next(x for x in expected.provenance_refs if x.startswith("model_usage_reason_json:"))
         self.assertIn('"schema":"tia.model_usage.audit.v1"', reason_ref)
         self.assertIn('"worker_id":"EMP-1"', reason_ref)

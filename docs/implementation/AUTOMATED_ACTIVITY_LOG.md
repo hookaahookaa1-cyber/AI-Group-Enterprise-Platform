@@ -3024,3 +3024,11 @@
 - `730d7f04ce7f` test(tia): preserve EC-10 witness-required model usage rows
 
 <!-- activity-event:push:730d7f04ce7f9d8e1ef26c3a35f5da2f68c6fdf1 -->
+
+## 2026-12-26T00:36:44.386Z — Push to refs/heads/feat/tia-model-usage-typed-foundation-audit-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `d2c505ec9554` refactor(tia): keep legacy model-usage relay out of public exports
+
+<!-- activity-event:push:d2c505ec9554eb03c9f6e2dc1d380eaa95facaf3 -->

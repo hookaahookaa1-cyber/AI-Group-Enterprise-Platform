@@ -257,6 +257,10 @@ class TIAApplication:
             or country_desk_search_provider_version is not None
         ):
             raise ValueError("Country Desk provider identity requires a governed search runtime")
+        if country_desk_search_runtime is not None and not isinstance(
+            country_desk_search_runtime, GovernedResearchSearchRuntime,
+        ):
+            raise TypeError("country_desk_search_runtime must be a Group governed Research runtime")
         if country_desk_search_runtime is not None and (
             not isinstance(country_desk_search_provider_id, str)
             or not country_desk_search_provider_id.strip()

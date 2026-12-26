@@ -6787,3 +6787,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:51981652253:1:success -->
+
+## 2026-12-26T17:21:32.898Z — Push to refs/heads/feat/d03-research-source-catalogue-projection-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `992517b70f66` fix(research): bind catalogue profile review identity
+
+<!-- activity-event:push:992517b70f667b4d0cf6496bfb9be4c81d6d58c5 -->

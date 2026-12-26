@@ -58,6 +58,16 @@ def intent(*, roles=None, categories=("official_export_portal",), languages=("en
 
 
 class CountryIntelligenceDiscoveryTests(unittest.TestCase):
+    def test_adaptive_country_role_taxonomy_is_accepted_by_query_planner(self):
+        roles = (
+            "origin", "production", "processing", "export_market",
+            "supplier_market", "buyer_market", "destination", "transit",
+            "logistics_hub",
+        )
+        for role in roles:
+            with self.subTest(role=role):
+                self.assertEqual(CountryRole("PL", "Poland", role).role, role)
+
     def test_matches_exact_country_role_language_commodity_and_source_category(self):
         plan = build_country_intelligence_discovery_plan(
             intent(), profiles=(profile(),), sources=(source(),), now=NOW,

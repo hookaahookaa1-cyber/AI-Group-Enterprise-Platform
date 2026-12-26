@@ -19,6 +19,11 @@ from tia.requests.models import (
     BuyerMode, ProductRequirements, TradeRequest, TradeRequestStatus,
 )
 from tests.test_tia_country_evidence_projection import NOW, SCOPE, records
+from tia.research_integration.contracts import (
+    ResearchProjectReference, ResearchReadOutcome, ResearchReadPage,
+)
+from tia.research_integration.link_models import ResearchProjectLink
+from tia.discovery.research_desk import D03CountryMarketEvidenceReader
 
 
 def request(*, scope=SCOPE, version=4):
@@ -183,6 +188,109 @@ class TIAResearchDeskOrchestratorTests(unittest.TestCase):
             country_market_evidence_bundles_from_d03(
                 (structured_finding,), sources=(source,), evidence=(),
             )
+
+    def test_d03_reader_loads_exact_active_project_findings_evidence_and_sources(self):
+        source, evidence, finding, _ = records()
+        payload = CountryMarketRoleClaimDraft(
+            product_key="fresh-apples", country_code="PL", country_name="Poland",
+            role="production", evidence_state="SOURCE_VERIFIED",
+            evidence_id=evidence.evidence_id, evidence_version=evidence.version,
+            source_id=source.source_id, source_version=source.source_version,
+            observed_at=NOW, expires_at="2027-01-12T00:00:00Z",
+            rationale="Reviewed official registry claim",
+        )
+        structured_finding = replace(
+            finding, claim=serialize_country_market_role_claim(payload),
+        )
+        current_request = request()
+        link = ResearchProjectLink(
+            link_id="LINK-1", request_id=current_request.request_id,
+            request_version=current_request.version, project_id="PROJ-1",
+            project_version=3, scope=current_request.scope,
+            created_by="EMP-OWNER", created_at=NOW,
+        )
+
+        def page(items, fingerprint):
+            return ResearchReadPage(
+                outcome=ResearchReadOutcome.COMPLETE,
+                scope=current_request.scope, query_fingerprint=fingerprint,
+                snapshot_ref=f"snapshot:{fingerprint}", ordering="record_id ASC",
+                terminal_page=True, next_cursor=None, items=items,
+            )
+
+        class ReadPort:
+            def __init__(self):
+                self.calls = []
+            def read_active_project(self, context, **kwargs):
+                self.calls.append("project")
+                return page((ResearchProjectReference(
+                    project_id="PROJ-1", project_version=3,
+                    status="active", scope=current_request.scope,
+                ),), "project")
+            def list_project_findings(self, context, **kwargs):
+                self.calls.append("findings")
+                return page((structured_finding,), "findings")
+            def list_project_evidence(self, context, **kwargs):
+                self.calls.append("evidence")
+                return page((evidence,), "evidence")
+            def list_approved_sources(self, context, **kwargs):
+                self.calls.append("sources")
+                return page((source,), "sources")
+
+        class LinkRepository:
+            def get_for_request(self, **kwargs):
+                self.asserted = kwargs
+                return link
+
+        read_port = ReadPort()
+        reader = D03CountryMarketEvidenceReader(read_port, LinkRepository())
+        bundles = reader.read_for_request(
+            object(), current_request, correlation_id="corr-d03-country",
+        )
+        self.assertEqual(read_port.calls, ["project", "findings", "evidence", "sources"])
+        self.assertEqual(len(bundles), 1)
+        self.assertEqual(bundles[0].claim.product_key, "fresh-apples")
+        self.assertEqual(bundles[0].finding.finding_id, finding.finding_id)
+
+    def test_d03_reader_returns_empty_when_request_has_no_project_link(self):
+        class LinkRepository:
+            def get_for_request(self, **kwargs):
+                return None
+        class ReadPort:
+            def __getattr__(self, name):
+                raise AssertionError("D03 must not be read without an exact TIA project link")
+        bundles = D03CountryMarketEvidenceReader(
+            ReadPort(), LinkRepository(),
+        ).read_for_request(object(), request(), correlation_id="corr-no-link")
+        self.assertEqual(bundles, ())
+
+    def test_d03_reader_rejects_linked_project_version_drift(self):
+        current_request = request()
+        link = ResearchProjectLink(
+            link_id="LINK-2", request_id=current_request.request_id,
+            request_version=current_request.version, project_id="PROJ-1",
+            project_version=4, scope=current_request.scope,
+            created_by="EMP-OWNER", created_at=NOW,
+        )
+        class LinkRepository:
+            def get_for_request(self, **kwargs):
+                return link
+        class ReadPort:
+            def read_active_project(self, context, **kwargs):
+                return ResearchReadPage(
+                    outcome=ResearchReadOutcome.COMPLETE,
+                    scope=current_request.scope, query_fingerprint="project",
+                    snapshot_ref="snapshot:project", ordering="project_id ASC",
+                    terminal_page=True, next_cursor=None,
+                    items=(ResearchProjectReference(
+                        project_id="PROJ-1", project_version=3,
+                        status="active", scope=current_request.scope,
+                    ),),
+                )
+        with self.assertRaisesRegex(RuntimeError, "differs from the TIA project link"):
+            D03CountryMarketEvidenceReader(
+                ReadPort(), LinkRepository(),
+            ).read_for_request(object(), current_request, correlation_id="corr-version-drift")
 
     def test_ai_inferred_hypotheses_never_create_a_search_frontier_alone(self):
         hypothesis = CountryMarketSignal(

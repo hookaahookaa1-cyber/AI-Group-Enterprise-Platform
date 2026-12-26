@@ -13285,3 +13285,11 @@
 - `8e81062076b6` test: bind Polish search terms only to Poland
 
 <!-- activity-event:push:8e81062076b6e31f7dfc4b1e895e29967e6dda4a -->
+
+## 2026-12-26T21:08:50.313Z — Push to refs/heads/tia-governed-country-product-reference-data: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `9fade302cd7e` test: bind catalogue language coverage to country locale
+
+<!-- activity-event:push:9fade302cd7e2257a21d6cabc333a87a126640b4 -->

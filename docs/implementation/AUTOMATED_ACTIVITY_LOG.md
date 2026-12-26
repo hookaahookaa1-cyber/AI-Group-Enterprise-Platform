@@ -14278,3 +14278,11 @@
 - Merge commit: c0f8caf133648245e3ae4a0b264e491cf9a60666
 
 <!-- activity-event:pull_request:closed:6070392477:b116ba4205b122ef0e41b9d73c747db6a25fa8f4 -->
+
+## 2026-12-26T21:55:18.382Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `c0f8caf13364` feat(tia): preserve raw TradeRequest for exploratory research
+
+<!-- activity-event:push:c0f8caf133648245e3ae4a0b264e491cf9a60666 -->

@@ -9067,3 +9067,11 @@
 - Merge commit: fdadd0df42b7c1a647f2e4a5b243034814f00567
 
 <!-- activity-event:pull_request:synchronize:6067732057:1445c7b71c578f682c09cec4dbad4ed17ff2e142 -->
+
+## 2026-12-26T18:31:50.234Z — Push to refs/heads/feat/tia-d03-evidence-capture-record-adapter-v2-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `0204d5f1e984` test(tia): exercise evidence capture through real D03 service
+
+<!-- activity-event:push:0204d5f1e984783c283a9f5917a15a70edd67ff7 -->

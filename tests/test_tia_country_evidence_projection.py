@@ -78,6 +78,18 @@ def records(*, source_type=ResearchSourceType.OFFICIAL_REGISTRY,
         expires_at="2027-01-12T00:00:00Z",
         rationale="Reviewed official production evidence",
     )
+    payload = CountryMarketRoleClaimDraft(
+        product_key=claim.product_key, country_code=claim.country_code,
+        country_name=claim.country_name, role=claim.role,
+        evidence_state=claim.evidence_state, evidence_id=claim.evidence_id,
+        evidence_version=claim.evidence_version, source_id=claim.source_id,
+        source_version=claim.source_version, observed_at=claim.observed_at,
+        expires_at=claim.expires_at, rationale=claim.rationale,
+    )
+    finding = replace(
+        finding, claim=serialize_country_market_role_claim(payload),
+        claim_type=COUNTRY_MARKET_ROLE_CLAIM_TYPE,
+    )
     source_ref = ResearchSourceMetadata(
         source_id=source.source_id,
         source_version=source.version,

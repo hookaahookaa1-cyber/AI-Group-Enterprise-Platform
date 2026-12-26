@@ -10,8 +10,9 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Protocol
 
-from group_operating_systems.research.models import (
-    ResearchEvidence, ResearchFinding, ResearchSource,
+from group_operating_systems.research.models import ResearchSource
+from tia.research_integration.contracts import (
+    ResearchEvidenceReference, ResearchFindingReference, ResearchSourceMetadata,
 )
 from group_operating_systems.research.source_catalogue import ResearchSourceCatalogueProfile
 from tia.discovery.country_evidence import (
@@ -38,19 +39,19 @@ class CountryMarketEvidenceBundle:
     """Exact canonical D03 records needed to project one reviewed country claim."""
 
     claim: CountryMarketEvidenceClaim
-    source: ResearchSource
-    evidence: ResearchEvidence
-    finding: ResearchFinding
+    source: ResearchSourceMetadata
+    evidence: ResearchEvidenceReference
+    finding: ResearchFindingReference
 
     def __post_init__(self) -> None:
         if not isinstance(self.claim, CountryMarketEvidenceClaim):
             raise TypeError("claim must be a CountryMarketEvidenceClaim")
-        if not isinstance(self.source, ResearchSource):
-            raise TypeError("source must be a canonical D03 ResearchSource")
-        if not isinstance(self.evidence, ResearchEvidence):
-            raise TypeError("evidence must be a canonical D03 ResearchEvidence")
-        if not isinstance(self.finding, ResearchFinding):
-            raise TypeError("finding must be a canonical D03 ResearchFinding")
+        if not isinstance(self.source, ResearchSourceMetadata):
+            raise TypeError("source must be a TIA D03 ResearchSourceMetadata reference")
+        if not isinstance(self.evidence, ResearchEvidenceReference):
+            raise TypeError("evidence must be a TIA D03 ResearchEvidenceReference")
+        if not isinstance(self.finding, ResearchFindingReference):
+            raise TypeError("finding must be a TIA D03 ResearchFindingReference")
 
 
 @dataclass(frozen=True, slots=True)

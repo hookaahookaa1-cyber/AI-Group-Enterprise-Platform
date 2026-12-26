@@ -12447,3 +12447,11 @@
 - `7ee0522a13b4` test: correct exact project and request identity fixtures
 
 <!-- activity-event:push:7ee0522a13b4fe1181f46584fd9820f4790586f6 -->
+
+## 2026-12-26T20:49:08.777Z — Push to refs/heads/tia/structured-country-market-claim-projection: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `2d883711530e` fix: bind D03 pagination and project link to exact versions
+
+<!-- activity-event:push:2d883711530e3e68ab4e475bf8f34b8be0ce33d5 -->

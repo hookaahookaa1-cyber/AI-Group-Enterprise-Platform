@@ -87,10 +87,10 @@ owner_approval_ref="approval-1",
             license_verification=PolicyVerification.VERIFIED,
             access_verification=PolicyVerification.VERIFIED,
             robots_verification=PolicyVerification.VERIFIED,
-            terms_evidence_refs=("terms-evidence-1",),
-            license_evidence_refs=("license-evidence-1",),
-            access_evidence_refs=("access-evidence-1",),
-            robots_evidence_refs=("robots-evidence-1",),
+            terms_evidence_ref="terms-evidence-1",
+            license_evidence_ref="license-evidence-1",
+            access_evidence_ref="access-evidence-1",
+            robots_evidence_ref="robots-evidence-1",
             verified_at="2026-12-20T10:00:00Z",
             expires_at="2027-01-10T10:00:00Z",
         )
@@ -258,7 +258,7 @@ class D03ResearchAdapterTests(unittest.TestCase):
         self.assertEqual(receipt.scope, self.scope)
         self.assertEqual(receipt.purpose, "tia.intake.payload_mapping.write")
         self.assertEqual(receipt.terms_verification, "verified")
-        self.assertEqual(receipt.robots_evidence_ref, "robots-evidence-1")
+        self.assertEqual(receipt.robots_evidence_refs, ("robots-evidence-1",))
         self.assertEqual(self.service.calls[-1][0], "source-policy")
 
     def test_source_policy_adapter_rejects_receipt_for_different_source_version(self):

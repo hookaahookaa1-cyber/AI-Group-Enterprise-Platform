@@ -1,6 +1,8 @@
 """Immutable consumer-side contracts for TIA ↔ D03 research references."""
 from __future__ import annotations
 
+from decimal import Decimal
+
 from dataclasses import dataclass
 from enum import StrEnum
 from types import MappingProxyType
@@ -166,6 +168,55 @@ class ResearchProjectReference:
             raise ValueError("TIA may consume only ACTIVE D03 project references")
         if not isinstance(self.scope, Scope):
             raise ValueError("exact Foundation scope is required")
+
+
+@dataclass(frozen=True, slots=True)
+class ResearchFindingReference:
+    """Read-only D03 finding DTO; only independently REVIEWED findings cross into TIA."""
+
+    finding_id: str
+    project_id: str
+    scope: Scope
+    claim: str
+    claim_type: str
+    evidence_refs: tuple[str, ...]
+    confidence: Decimal
+    confidence_rationale: str
+    limitations: str
+    prepared_by: str
+    created_at: str
+    reviewed_by: str
+    reviewed_at: str
+    version: int
+    status: str = "reviewed"
+
+    def __post_init__(self) -> None:
+        for name in (
+            "finding_id", "project_id", "claim", "claim_type",
+            "confidence_rationale", "limitations", "prepared_by",
+            "created_at", "reviewed_by", "reviewed_at",
+        ):
+            value = getattr(self, name)
+            if not isinstance(value, str) or not value.strip():
+                raise ValueError(f"{name} is required")
+        if not isinstance(self.scope, Scope):
+            raise ValueError("exact Foundation scope is required")
+        if not isinstance(self.evidence_refs, tuple) or not self.evidence_refs:
+            raise ValueError("finding evidence references must be a non-empty tuple")
+        if any(not isinstance(item, str) or not item.strip() for item in self.evidence_refs):
+            raise ValueError("finding evidence references must contain non-empty IDs")
+        if len(set(self.evidence_refs)) != len(self.evidence_refs):
+            raise ValueError("finding evidence references must be unique")
+        if (
+            not isinstance(self.confidence, Decimal)
+            or not self.confidence.is_finite()
+            or not Decimal("0") <= self.confidence <= Decimal("1")
+        ):
+            raise ValueError("finding confidence must be a Decimal between zero and one")
+        if isinstance(self.version, bool) or not isinstance(self.version, int) or self.version < 1:
+            raise ValueError("finding version must be a positive integer")
+        if self.status != "reviewed":
+            raise ValueError("TIA may consume only independently REVIEWED D03 findings")
 
 
 @dataclass(frozen=True, slots=True)

@@ -10,6 +10,7 @@ from .contracts import (
     ResearchSourceMetadata,
     ResearchProjectReference,
     ResearchEvidenceReference,
+    ResearchFindingReference,
     SourceCoverageQuery,
 )
 from .coverage_assessment import (
@@ -53,6 +54,7 @@ __all__ = [
     "ResearchSourceMetadata",
     "ResearchProjectReference",
     "ResearchEvidenceReference",
+    "ResearchFindingReference",
     "SourceCoverageQuery",
     "ResearchProjectLinkConflict", "ResearchProjectLinkRepository",
     "ResearchProjectLinkRepositoryError", "SQLiteResearchProjectLinkRepository",

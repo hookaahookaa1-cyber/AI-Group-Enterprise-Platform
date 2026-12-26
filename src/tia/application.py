@@ -23,6 +23,9 @@ from tia.companies.models import CounterpartyProfile
 from tia.companies.repository import CounterpartyRepository
 from tia.discovery.ingestion import DiscoveryIngestionService, DiscoveryRunResult
 from tia.discovery.country_intelligence import CountryIntelligenceQueryHandoff
+from tia.discovery.research_desk import TIAResearchDeskPlan, build_tia_research_desk_plan
+from tia.discovery.country_map import ExplicitCountryConstraint, CountryLocalizedName
+from tia.discovery.query_planner import LocalizedQueryTerms
 from tia.discovery.country_desk_execution import (
     CountryDeskSearchExecution, execute_country_desk_search_governed,
 )
@@ -105,6 +108,18 @@ class TradeRequestCreationOutcome:
     request_id: str
     idempotent_replay: bool
     request: TradeRequest | None = None
+
+@dataclass(frozen=True, slots=True)
+class TIAResearchDeskRunOutcome:
+    """One request-bound adaptive plan and optional governed search execution."""
+
+    plan: TIAResearchDeskPlan
+    execution: CountryDeskSearchExecution | None
+
+    @property
+    def disposition(self) -> str:
+        return self.plan.disposition if self.execution is None else "EXECUTED"
+
 
 @dataclass(frozen=True, slots=True)
 class CommercialOperationalAssessmentOutcome:
@@ -669,6 +684,110 @@ class TIAApplication:
             result = self.discovery.run(request, adapter)
             self._audit(actor, "tia.discovery.run", "trade_request", request.request_id, business_id)
         return result
+
+    def plan_country_desk_research_as(
+        self, context: TrustedRequestContext, *,
+        request_id: str, business_id: str, expected_request_version: int,
+        explicit_constraints: tuple[ExplicitCountryConstraint, ...],
+        localized_terms: tuple[LocalizedQueryTerms, ...],
+        commodity_categories: tuple[str, ...],
+        localized_country_names: tuple[CountryLocalizedName, ...] = (),
+        correlation_id: str,
+    ) -> TIAResearchDeskPlan:
+        """Build a request-bound adaptive desk plan from trusted user inputs.
+
+        D03 country claims are deliberately not accepted from this caller.
+        Only canonical D03 reviewed records may later add verified country
+        roles. Catalogue profiles are currently absent from this composition,
+        so query discovery proceeds independently of catalogue coverage.
+        """
+        actor = self._authorize_business(context, "tia.discovery.run", business_id)
+        if isinstance(expected_request_version, bool) or not isinstance(expected_request_version, int) or expected_request_version < 1:
+            raise ValueError("expected_request_version must be a positive integer")
+        for name, value in (
+            ("explicit_constraints", explicit_constraints),
+            ("localized_terms", localized_terms),
+            ("commodity_categories", commodity_categories),
+            ("localized_country_names", localized_country_names),
+        ):
+            if not isinstance(value, tuple):
+                raise ValueError(f"{name} must be an immutable tuple")
+        if not any(item.language == "en" for item in localized_terms):
+            raise ValueError("an English query-term pack is required alongside any local-language packs")
+        if (
+            not isinstance(correlation_id, str)
+            or not 1 <= len(correlation_id) <= 256
+            or any(not 0x21 <= ord(character) <= 0x7E for character in correlation_id)
+        ):
+            raise ValueError("correlation_id must contain 1–256 visible ASCII characters")
+
+        with self.foundation.repository.transaction():
+            request = self.trade_requests.get_for_business(
+                request_id, business_id=business_id,
+            )
+            if request.status != TradeRequestStatus.IN_DISCOVERY:
+                raise ValueError("research-desk planning requires a request in IN_DISCOVERY status")
+            if request.version != expected_request_version:
+                raise ValueError("expected request version does not match the current TradeRequest")
+            product_payload = {
+                "product_name": request.product.product_name,
+                "grade_or_intended_use": request.product.grade_or_intended_use,
+                "epa_dha_min_pct": _canonical_tia_decimal(request.product.epa_dha_min_pct),
+                "ffa_max_pct": _canonical_tia_decimal(request.product.ffa_max_pct),
+                "volatile_moisture_max_pct": _canonical_tia_decimal(request.product.volatile_moisture_max_pct),
+                "insoluble_impurities_max_pct": _canonical_tia_decimal(request.product.insoluble_impurities_max_pct),
+                "other_requirements": list(request.product.other_requirements),
+            }
+            product_digest = hashlib.sha256(
+                json.dumps(product_payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
+            ).hexdigest()
+            plan = build_tia_research_desk_plan(
+                request,
+                product_key=f"request-product:v1:{product_digest}",
+                now=datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
+                explicit_constraints=explicit_constraints,
+                localized_terms=localized_terms,
+                commodity_categories=commodity_categories,
+                localized_country_names=localized_country_names,
+            )
+            self._audit(
+                actor, "tia.discovery.run", "country_desk_research_plan",
+                request_id, business_id,
+            )
+        return plan
+
+    async def run_country_desk_research_as(
+        self, context: TrustedRequestContext, *,
+        request_id: str, business_id: str, expected_request_version: int,
+        explicit_constraints: tuple[ExplicitCountryConstraint, ...],
+        localized_terms: tuple[LocalizedQueryTerms, ...],
+        commodity_categories: tuple[str, ...],
+        idempotency_key: str, correlation_id: str,
+        localized_country_names: tuple[CountryLocalizedName, ...] = (),
+    ) -> TIAResearchDeskRunOutcome:
+        """Plan from the authorized TradeRequest, then invoke only its typed handoff."""
+        plan = self.plan_country_desk_research_as(
+            context,
+            request_id=request_id,
+            business_id=business_id,
+            expected_request_version=expected_request_version,
+            explicit_constraints=explicit_constraints,
+            localized_terms=localized_terms,
+            commodity_categories=commodity_categories,
+            localized_country_names=localized_country_names,
+            correlation_id=correlation_id,
+        )
+        if plan.query_handoff is None:
+            return TIAResearchDeskRunOutcome(plan=plan, execution=None)
+        execution = await self.run_country_desk_search_as(
+            context,
+            request_id=request_id,
+            business_id=business_id,
+            handoff=plan.query_handoff,
+            idempotency_key=idempotency_key,
+            correlation_id=correlation_id,
+        )
+        return TIAResearchDeskRunOutcome(plan=plan, execution=execution)
 
     async def run_country_desk_search_as(
         self, context: TrustedRequestContext, *,

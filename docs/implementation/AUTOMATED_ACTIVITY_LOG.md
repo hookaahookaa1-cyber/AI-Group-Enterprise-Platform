@@ -12101,3 +12101,11 @@
 - `fcb1cbfbb953` feat: add reviewed finding reads to TIA D03 port
 
 <!-- activity-event:push:fcb1cbfbb953c4c07ee66c5c7321e9833e21c57b -->
+
+## 2026-12-26T20:41:41.969Z — Push to refs/heads/tia/research-reviewed-findings-read-contract-v2: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `6c1f46d795be` feat: map D03 reviewed findings into TIA reference DTOs
+
+<!-- activity-event:push:6c1f46d795be24ca1363ce1a575e8c0d51ec6589 -->

@@ -13141,3 +13141,11 @@
 - `45daa2cf77be` ci: run governed reference-data tests in adaptive batch
 
 <!-- activity-event:push:45daa2cf77be7937c61ca21a22f04129c6b055c7 -->
+
+## 2026-12-26T21:04:25.380Z — Push to refs/heads/tia/country-language-scoped-query-planning: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `cd5a14405677` feat: scope localized country-desk queries to each country
+
+<!-- activity-event:push:cd5a144056771571bc38c48801af36bf01c6c050 -->

@@ -114,7 +114,8 @@ def _application(*, permission_allowed=True, signal_version=3, configure_reader=
             return context.principal.employee_id
 
     class IntakeSignals:
-        connection = connection
+        def __init__(self):
+            self.connection = connection
 
         def get_scope_for_signal(self, signal_id):
             assert signal_id == "SIGNAL-1"
@@ -128,7 +129,8 @@ def _application(*, permission_allowed=True, signal_version=3, configure_reader=
             return signal
 
     class TradeRequests:
-        connection = connection
+        def __init__(self):
+            self.connection = connection
 
         def get_for_business(self, request_id, *, business_id):
             assert request_id == "REQUEST-1" and business_id == scope.business_id
@@ -138,7 +140,8 @@ def _application(*, permission_allowed=True, signal_version=3, configure_reader=
             return request
 
     class MappingRepository:
-        connection = connection
+        def __init__(self):
+            self.connection = connection
 
         def create_revision(self, **kwargs):
             self.kwargs = kwargs

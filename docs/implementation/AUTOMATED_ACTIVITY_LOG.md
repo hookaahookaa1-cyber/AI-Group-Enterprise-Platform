@@ -13325,3 +13325,11 @@
 - `cd078295e783` test: assert exact product identity version in product key
 
 <!-- activity-event:push:cd078295e78333d183f90d4a79d9f4be2538647e -->
+
+## 2026-12-26T21:10:14.552Z — Push to refs/heads/tia-governed-country-product-reference-data: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `bd105871a3a6` test: bind Research Desk local terms to each country language
+
+<!-- activity-event:push:bd105871a3a6c3648e65ade1cb30f2aee292b5a3 -->

@@ -13357,3 +13357,11 @@
 - `1628fe5e2099` test: verify PostgreSQL composition selects D03-backed provider
 
 <!-- activity-event:push:1628fe5e2099dc6bb8b7540b238132868b41163d -->
+
+## 2026-12-26T21:11:52.899Z — Push to refs/heads/tia-governed-country-product-reference-data: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `62974613c33a` ci: trigger reference data suites on dependency changes
+
+<!-- activity-event:push:62974613c33af19617c6ebeb031c7b96c72874ef -->

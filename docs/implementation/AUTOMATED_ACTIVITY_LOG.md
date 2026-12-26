@@ -7361,3 +7361,14 @@
 - `f6e2508f3415` Add sparse discovery-to-query-planner handoff
 
 <!-- activity-event:push:f6e2508f341517d7acfc1d2aae3bf25b83b6d2f2 -->
+
+## 2026-12-26T17:45:15.226Z — PR #2189 synchronize: TIA: plan adaptive country discovery from governed D03 catalogue coverage
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: f6e2508f341517d7acfc1d2aae3bf25b83b6d2f2
+- Base: feat/tia-country-evidence-projection-2026-12-26
+- Merged: false
+- Merge commit: 6145b4c24a8500b4fcbeb62de56bf23a0a894f29
+
+<!-- activity-event:pull_request:synchronize:6067376111:f6e2508f341517d7acfc1d2aae3bf25b83b6d2f2 -->

@@ -12415,3 +12415,11 @@
 - `dad0ad033c9b` feat: export D03-backed Research Desk inputs provider
 
 <!-- activity-event:push:dad0ad033c9bdb0ae7c4b8fdf56c9de78733ed44 -->
+
+## 2026-12-26T20:48:41.529Z — Push to refs/heads/tia/structured-country-market-claim-projection: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `82cc2999083f` feat: read request-linked D03 country evidence bundles
+
+<!-- activity-event:push:82cc2999083f82c4a0ad785217c9921b67e87232 -->

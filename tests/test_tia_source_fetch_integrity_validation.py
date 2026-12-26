@@ -79,6 +79,20 @@ class TiaSourceFetchValidationTests(unittest.TestCase):
         )
         self.assertEqual(result.redirect_count, 1)
 
+    def test_exactly_three_redirects_fit_d03_profile_budget(self):
+        result = validate_source_fetch_observation(
+            plan(),
+            observation(
+                final_url="https://registry.example/companies/123/final",
+                redirect_urls=(
+                    "https://registry.example/companies/123/step-1",
+                    "https://registry.example/companies/123/step-2",
+                    "https://registry.example/companies/123/final",
+                ),
+            ),
+        )
+        self.assertEqual(result.redirect_count, 3)
+
     def test_non_200_and_empty_body_are_rejected(self):
         with self.assertRaisesRegex(SourceFetchValidationError, "HTTP 200"):
             validate_source_fetch_observation(plan(), observation(http_status=206))

@@ -126,8 +126,8 @@ def validate_source_fetch_observation(
     ):
         raise SourceFetchValidationError("redirect_urls must be an immutable tuple of URLs")
     chain = (observation.requested_url, *observation.redirect_urls, observation.final_url)
-    if len(chain) > 11:
-        raise SourceFetchValidationError("redirect chain exceeds the maximum of 10 redirects")
+    if len(chain) > 4:
+        raise SourceFetchValidationError("redirect chain exceeds the maximum of 3 redirects")
     if any(not _same_allowed_path(url, plan.target_url) for url in chain):
         raise SourceFetchValidationError("redirect chain escaped the requested HTTPS origin or path")
     if isinstance(observation.http_status, bool) or observation.http_status != 200:
@@ -144,7 +144,7 @@ def validate_source_fetch_observation(
         ):
             raise SourceFetchValidationError("declared content length does not match received bytes")
     if not isinstance(observation.content_type, str) or not re.fullmatch(
-        r"(?:text/html|application/pdf|application/json)(?:\s*;\s*charset=[A-Za-z0-9._-]+)?",
+        r"(?:text/html|application/xhtml\+xml)(?:\s*;\s*charset=[A-Za-z0-9._-]+)?",
         observation.content_type.strip().lower(),
     ):
         raise SourceFetchValidationError("content type is not in the bounded evidence capture allowlist")

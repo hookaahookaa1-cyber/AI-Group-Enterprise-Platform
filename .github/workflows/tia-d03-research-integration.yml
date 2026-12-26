@@ -8,6 +8,7 @@ on:
       - "src/tia/intake/commercial_review.py"
       - "src/group_operating_systems/research/**"
       - "src/tia/discovery/country_desk_execution.py"
+      - "src/tia/discovery/research_desk.py"
       - "src/tia/application.py"
       - "src/tia/postgres_runtime.py"
       - "tests/test_d03_retrieval_policy.py"
@@ -17,6 +18,7 @@ on:
       - "tests/test_tia_country_desk_search_execution.py"
       - "tests/test_tia_country_desk_governed_search.py"
       - "tests/test_tia_application_country_desk_search.py"
+      - "tests/test_tia_research_desk_orchestrator.py"
       - "tests/test_research_authorized_reads.py"
       - "tests/test_research_experimentation_domain.py"
       - "tests/test_research_innovation_validation_domain.py"
@@ -81,3 +83,7 @@ jobs:
         env:
           PYTHONPATH: src:tests
         run: python -m unittest -v tests.test_tia_application_country_desk_search
+      - name: Run evidence-led TIA Research Desk planning tests
+        env:
+          PYTHONPATH: src:tests
+        run: python -m unittest -v tests.test_tia_research_desk_orchestrator tests.test_tia_country_evidence_projection tests.test_tia_adaptive_country_map tests.test_tia_country_map_query_projection

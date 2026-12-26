@@ -13518,3 +13518,11 @@
 - `5308aafd20e0` test(tia): cover versioned reference data provider
 
 <!-- activity-event:push:5308aafd20e06eb738198a06cb01860f064ffb31 -->
+
+## 2026-12-26T21:29:15.537Z — Push to refs/heads/tia/versioned-reference-data-provider: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `2f0f0fa4ae78` feat(tia): preserve reference snapshot provenance in plans
+
+<!-- activity-event:push:2f0f0fa4ae787799fa3df90a00ea65ec1987423b -->

@@ -14809,3 +14809,14 @@
 - `a0d699babbc0` test(tia): keep ambiguous user country leads discoverable
 
 <!-- activity-event:push:a0d699babbc0c4cbf5d23dbea343c085126efb02 -->
+
+## 2026-12-26T22:36:58.240Z — PR #2232 synchronize: feat(group): govern exploratory search requests with provenance
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: a0d699babbc0c4cbf5d23dbea343c085126efb02
+- Base: main
+- Merged: false
+- Merge commit: cd86375c34acccbde9d7a8315335de6d3b44acd3
+
+<!-- activity-event:pull_request:synchronize:6070873689:a0d699babbc0c4cbf5d23dbea343c085126efb02 -->

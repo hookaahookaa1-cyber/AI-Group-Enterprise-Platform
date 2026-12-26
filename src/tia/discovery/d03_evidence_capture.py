@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from datetime import date, datetime
 
-from group_operating_systems.research.models import (
+from group_operating_systems.research.service import ResearchIntelligenceApplicationService, ResearchServiceError\nfrom group_foundation.trusted_identity import TrustedRequestContext\nfrom group_operating_systems.research.models import (
     ResearchEvidence, ResearchEvidenceStatus,
 )
 from tia.discovery.source_fetch_validation import EvidenceCaptureCandidate
@@ -60,10 +60,11 @@ def build_d03_research_evidence_capture_record(
             raise D03EvidenceCaptureMappingError(f"{field_name} must be non-empty trimmed text")
     if not _valid_published_at(published_at):
         raise D03EvidenceCaptureMappingError("published_at must be an ISO date or timezone-aware timestamp")
-    if not candidate.content_hash or len(candidate.content_hash) != 64:
+    digest = candidate.content_hash.removeprefix("sha256:") if isinstance(candidate.content_hash, str) else ""
+    if len(digest) != 64:
         raise D03EvidenceCaptureMappingError("candidate must carry a SHA-256 hexadecimal digest")
     try:
-        int(candidate.content_hash, 16)
+        int(digest, 16)
     except ValueError as exc:
         raise D03EvidenceCaptureMappingError("candidate content hash is not hexadecimal SHA-256") from exc
     if not candidate.policy_verification_ref or not candidate.grant_id:
@@ -79,9 +80,47 @@ def build_d03_research_evidence_capture_record(
         published_at=published_at,
         retrieved_at=candidate.retrieved_at,
         document_ref=document_ref,
-        content_hash=candidate.content_hash,
+        content_hash=digest,
         source_version=str(candidate.source_version),
         extraction_method=candidate.extraction_method,
         prepared_by=prepared_by,
         status=ResearchEvidenceStatus.CAPTURED,
     )
+
+
+def capture_d03_research_evidence_candidate(
+    service: ResearchIntelligenceApplicationService,
+    context: TrustedRequestContext,
+    candidate: EvidenceCaptureCandidate,
+    *,
+    evidence_id: str,
+    publisher: str,
+    title: str,
+    published_at: str,
+    document_ref: str,
+    prepared_by: str,
+    correlation_id: str,
+) -> ResearchEvidence:
+    """Submit one mapped CAPTURED record through D03's authorized service.
+
+    The document must already exist in Foundation's approved evidence store.
+    This adapter performs no upload or direct repository write. D03 independently
+    enforces permissions, project/source lifecycle, capture provenance, storage
+    byte integrity, transaction ownership and audit before returning a record.
+    """
+    if not isinstance(service, ResearchIntelligenceApplicationService):
+        raise TypeError("canonical D03 ResearchIntelligenceApplicationService is required")
+    if not isinstance(context, TrustedRequestContext):
+        raise TypeError("authenticated TrustedRequestContext is required")
+    if not isinstance(correlation_id, str) or not correlation_id.strip():
+        raise D03EvidenceCaptureMappingError("correlation_id is required")
+    record = build_d03_research_evidence_capture_record(
+        candidate,
+        evidence_id=evidence_id,
+        publisher=publisher,
+        title=title,
+        published_at=published_at,
+        document_ref=document_ref,
+        prepared_by=prepared_by,
+    )
+    return service.capture_evidence(context, record, correlation_id=correlation_id)

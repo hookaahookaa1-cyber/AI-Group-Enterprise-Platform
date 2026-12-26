@@ -1,3 +1,12 @@
+## 2026-12-26 — TIA progressive discovery / non-blocking source policy
+
+- Added `docs/architecture/TIA_PROGRESSIVE_DISCOVERY_AND_NON_BLOCKING_SOURCE_POLICY_2026-12-26.md` (commit `00018058b7897f24918f3b974707b7f903e0605b`).
+- Architectural direction: maximize useful discovery while preserving evidence integrity. D03 target-domain policy applies to the specific protected operation (automated target-site retrieval/evidence capture), not as a global kill switch for the research run.
+- Search-provider authorization is provider-level and separate from each discovered target website's D03 source decision. Provider terms/quotas/retention still apply. Query minimization must protect confidential trade data without silently suppressing useful country/product searches.
+- Unknown/denied target source remains visible as a lead with LEAD_ONLY / POLICY_UNKNOWN or MANUAL_REVIEW_AVAILABLE status; only that source's prohibited automated retrieval is blocked. Continue alternative sources, countries, languages, providers and query cells; preserve partial results and failures.
+- External model transfer (ModelProcessingSourceAuthorizer) and supplier communication (AD-058) remain independent gates.
+- Acceptance criteria include non-blocking per-source failures, preserving leads absent retrieval grants, partial-provider failure continuation, cross-country/source isolation, manual-vs-automated distinction, visible coverage denominators and no promotion of snippets/AI inference to verified claims.
+- This is an architecture policy direction, not a provider activation or source approval. Next code work should add tests and orchestration behavior proving that a target-source policy failure does not erase discovery leads or stop unrelated cells.
 ## 2026-12-26 — PR #2201 merged: immutable D03 source-policy decision contract
 
 - PR #2201 merged to `main` as `2aad5134bfeada21c229e6e9453e25d8d2705b31`; this is the verified current main HEAD.

@@ -47,6 +47,7 @@ class EvidenceCaptureCandidate:
     scope: Scope
     grant_id: str
     policy_verification_ref: str
+    purpose: str
     source_url: str
     retrieved_at: str
     content_type: str
@@ -162,6 +163,7 @@ def validate_source_fetch_observation(
         scope=plan.scope,
         grant_id=plan.grant_id,
         policy_verification_ref=plan.policy_verification_ref,
+        purpose=plan.purpose,
         source_url=observation.final_url,
         retrieved_at=retrieved.isoformat(),
         content_type=observation.content_type.split(";", 1)[0].strip().lower(),

@@ -12702,3 +12702,11 @@
 - `a740a3c1c947` test: keep explicit country discovery running when D03 reads fail
 
 <!-- activity-event:push:a740a3c1c94725b93048a490c45321e1c28a97b3 -->
+
+## 2026-12-26T20:52:48.467Z — Push to refs/heads/tia/structured-country-market-claim-projection: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `580431f94b2e` test: expose missing D03 project link as non-blocking status
+
+<!-- activity-event:push:580431f94b2eec0082e524935ff131e1477d23b9 -->

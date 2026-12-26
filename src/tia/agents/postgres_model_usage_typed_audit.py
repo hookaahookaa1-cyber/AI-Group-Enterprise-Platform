@@ -82,6 +82,8 @@ class PostgreSQLModelUsageAuditOutboxRelay:
             raise ValueError("a trusted workload actor resolver is required")
         self.connection = connection
         self.foundation_append_port = foundation_append_port
+        # Compatibility alias for existing runtime composition diagnostics.
+        self.repository = foundation_append_port
         self.actor_resolver = actor_resolver
 
     @staticmethod

@@ -8733,3 +8733,11 @@
 - Merge commit: fad74c1bcfd387781f832ab441b83931b4abf641
 
 <!-- activity-event:pull_request:edited:6067610324:84e4030f37a713e5e75d750c06d637c9f48964b1 -->
+
+## 2026-12-26T18:06:32.657Z — Push to refs/heads/feat/tia-d03-evidence-capture-record-adapter-v2-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f59b53e1b0e9` Read authoritative retrieval grant through D03 before evidence capture
+
+<!-- activity-event:push:f59b53e1b0e9643d8fe50c5f41624cb4e7e0f2b1 -->

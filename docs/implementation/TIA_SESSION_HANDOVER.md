@@ -396,3 +396,10 @@ Proceed with #2170 Intake Mapping implementation under the merged D05/D02/D01/D0
 - Current implementation remains planning/projection and bounded adapter seams, not a live operational trade desk. Search responses remain LEAD_ONLY; D03 evidence capture remains CAPTURED until D03 verification; country/source catalogue matches do not authorize retrieval; entity-link proposals require review and are not auto-merged.
 - Remaining material gaps: production D03 SourcePolicyVerifier and qualified policy-review authority; source-specific approved retrieval grants and retention policy; live Group search-provider implementation/activation under an authorized source lane; live fetch and evidence verification composition; supplier capability/product read model integration and persisted product/offer/inventory workflows; actual UI/API/worker/PostgreSQL/browser vertical slice. No supplier outreach, paid provider use, model transfer, production deployment or activation is claimed.
 - Continue with a single authorized non-production vertical slice only after source-policy and provider permissions are real and evidenced. Keep public-source retrieval read-only and bounded; do not treat synthetic test verifiers/reviewers as real policy authority or human approval.
+
+
+## 2026-12-26 — TIA Production 2027 integration review refreshed
+
+- PR #2200 merged to `main` as `faefe02ef35941efbdf65e38d4365628854c2a14` after Final Enterprise Batch Acceptance and Project Activity Ledger checks succeeded.
+- The canonical review `docs/implementation/TIA_PRODUCTION_2027_AI_GROUP_TIA_INTEGRATION_AND_EXTERNAL_INPUTS_REVIEW_2026-12-26.md` now records sections 8A–8G, the accepted #2186/#2198/#2199 implementation seams, exact test evidence, trust boundaries and remaining prerequisites for live operation.
+- The former stacked PRs #2187–#2189 were closed as superseded by consolidated mainline PR #2199. No source-policy approvals, grants, provider activations or production permissions were created by closing them.

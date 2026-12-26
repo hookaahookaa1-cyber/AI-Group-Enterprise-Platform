@@ -12629,3 +12629,11 @@
 - `b28de9cdfa4c` feat: preserve non-blocking D03 country evidence read outcomes
 
 <!-- activity-event:push:b28de9cdfa4c97acbfe4d76f639bc0c38f68811b -->
+
+## 2026-12-26T20:52:20.813Z — Push to refs/heads/tia-d03-backed-research-desk-inputs: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `0f53a6a8e9e8` fix: validate active project and unique exact evidence/source records
+
+<!-- activity-event:push:0f53a6a8e9e89863f5614d5c0130185a11997598 -->

@@ -4,6 +4,9 @@ import unittest
 from group_operating_systems.research.search_provider import (
     SearchLead, SearchProviderFailure, SearchResponse,
 )
+from group_operating_systems.research.search_provider_registry import (
+    ResearchSearchProviderRegistry, SearchProviderRegistration,
+)
 from tia.discovery.country_intelligence import CountryIntelligenceQueryHandoff
 from tia.discovery.query_planner import (
     CountryDeskResearchIntent, CountryRole, LocalizedQueryTerms,
@@ -69,11 +72,24 @@ def handoff():
     )
 
 
+def ready_registry(provider=None):
+    provider = provider or FakeSearchProvider()
+    return ResearchSearchProviderRegistry((SearchProviderRegistration(
+        provider_id=provider.provider_id,
+        provider_version=provider.provider_version,
+        adapter=provider,
+        capabilities=frozenset({"web_search", "multi_language"}),
+        accepted_data_classifications=frozenset({"public"}),
+        enabled=True,
+        ready=True,
+        health="healthy",
+        conformance_passed=True,
+    ),))
+
+
 class CountryDeskSearchExecutionTests(unittest.TestCase):
     def test_executes_without_catalogue_targets_and_preserves_partial_success(self):
-        result = execute_country_desk_search(
-            handoff(), provider=FakeSearchProvider(),
-        )
+        result = execute_country_desk_search(handoff(), provider=FakeSearchProvider())
         self.assertEqual(result.coverage.planned_query_count, 2)
         self.assertEqual(result.coverage.attempted_query_count, 2)
         self.assertEqual(result.coverage.successful_query_count, 1)
@@ -88,6 +104,21 @@ class CountryDeskSearchExecutionTests(unittest.TestCase):
         self.assertTrue(result.coverage.partial)
         self.assertEqual(result.search_result.leads[0].evidence_status, "LEAD_ONLY")
         self.assertEqual(result.search_result.failures[0].category, "provider_timeout")
+
+    def test_resolves_provider_through_group_owned_registry(self):
+        provider = FakeSearchProvider()
+        result = execute_country_desk_search(
+            handoff(), provider_registry=ready_registry(provider),
+            provider_id=provider.provider_id, provider_version=provider.provider_version,
+        )
+        self.assertEqual(result.search_result.provider_id, provider.provider_id)
+        self.assertEqual(result.coverage.lead_count, 1)
+
+    def test_registry_execution_requires_exact_provider_identity(self):
+        with self.assertRaisesRegex(ValueError, "exact provider_id and provider_version"):
+            execute_country_desk_search(
+                handoff(), provider_registry=ready_registry(), provider_id="fixture-search",
+            )
 
     def test_rejects_provider_identity_mismatch(self):
         class MismatchedProvider(FakeSearchProvider):
@@ -120,11 +151,6 @@ class CountryDeskSearchExecutionTests(unittest.TestCase):
 
         with self.assertRaisesRegex(RuntimeError, "provider unavailable"):
             execute_country_desk_search(handoff(), provider=UnavailableProvider())
-
-
-if __name__ == "__main__":
-    unittest.main()
-
 
     def test_does_not_count_unattempted_query_as_successful_empty(self):
         class StoppedEarlyProvider(FakeSearchProvider):
@@ -181,3 +207,7 @@ if __name__ == "__main__":
         self.assertEqual(result.coverage.completed_without_results_count, 1)
         self.assertEqual(result.coverage.incomplete_query_count, 1)
         self.assertEqual(result.coverage.failed_query_count, 0)
+
+
+if __name__ == "__main__":
+    unittest.main()

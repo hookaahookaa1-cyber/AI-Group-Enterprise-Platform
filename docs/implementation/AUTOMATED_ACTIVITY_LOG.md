@@ -2730,3 +2730,11 @@
 - `2088f526f2ff` docs(d05): add Intake mapping action to EC-08 disposition matrix
 
 <!-- activity-event:push:2088f526f2ffd8f22791677ff3dd677897553df6 -->
+
+## 2026-12-26T00:26:29.798Z — Push to refs/heads/tia-intake-mapping-authority-dispositions-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `e081287dbf18` docs(tia): reconcile Intake mapping D02 and D01 decision packet
+
+<!-- activity-event:push:e081287dbf18a6fa85aba49eb493963641a947ab -->

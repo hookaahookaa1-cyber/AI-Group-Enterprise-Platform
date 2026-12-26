@@ -109,6 +109,11 @@ class D03EvidenceCaptureMappingTests(unittest.TestCase):
         self.assertEqual(result.status, ResearchEvidenceStatus.CAPTURED)
         self.assertEqual(len(service.calls), 1)
         self.assertEqual(service.read_call[1], "grant-1")
+        self.assertEqual(service.read_call[2]["source_id"], "source-1")
+        self.assertEqual(service.read_call[2]["source_version"], 3)
+        self.assertEqual(service.read_call[2]["scope"], candidate().scope)
+        self.assertEqual(service.read_call[2]["purpose"], "public supplier research")
+        self.assertEqual(service.read_call[2]["correlation_id"], "corr-1")
         self.assertIs(service.calls[0][0], context)
         self.assertEqual(service.calls[0][1].content_hash, "a" * 64)
         self.assertEqual(service.calls[0][2], "corr-1")
@@ -133,6 +138,27 @@ class D03EvidenceCaptureMappingTests(unittest.TestCase):
                 prepared_by="employee-1", correlation_id="corr-2",
             )
 
+
+
+    def test_capture_rejects_policy_receipt_changed_since_acquisition(self):
+        class CaptureService:
+            def clock(self):
+                return "2026-12-26T12:30:00Z"
+
+            def read_source_retrieval_grant(self, context, grant_id, **kwargs):
+                return grant(policy_verification_ref="policy-rotated")
+
+            def capture_evidence(self, context, record, *, correlation_id):
+                self.fail("capture must not run when policy receipt changed")
+
+        with self.assertRaisesRegex(D03EvidenceCaptureMappingError, "policy receipt differs"):
+            capture_d03_research_evidence_candidate(
+                CaptureService(), object(), candidate(),
+                evidence_id="evidence-policy", publisher="Official registry",
+                title="Company record", published_at="2026-12-20",
+                document_ref="foundation-evidence://business/123",
+                prepared_by="employee-1", correlation_id="corr-policy",
+            )
 
     def test_capture_rejects_expired_or_revoked_d03_grants(self):
         class CaptureService:

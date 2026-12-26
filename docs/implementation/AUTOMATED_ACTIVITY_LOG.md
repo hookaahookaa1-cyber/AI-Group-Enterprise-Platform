@@ -7572,3 +7572,11 @@
 - Merge commit: 48efdb8487b638240e7ae201288bd1f059893b29
 
 <!-- activity-event:pull_request:synchronize:6067376111:3ccff8c5b3e123bdeb883df38cc772841405001b -->
+
+## 2026-12-26T17:48:46.893Z — Push to refs/heads/feat/tia-country-intelligence-catalogue-discovery-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ace72424835e` Correct catalogue profile protocol name
+
+<!-- activity-event:push:ace72424835e20ad6e2bc5197c76a391d649de5f -->

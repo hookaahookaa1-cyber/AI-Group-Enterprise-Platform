@@ -12359,3 +12359,11 @@
 - `51ce285fa385` test: cover D03 reviewed claim source/evidence joins
 
 <!-- activity-event:push:51ce285fa38582354da842f1171c354468668773 -->
+
+## 2026-12-26T20:46:46.422Z — Push to refs/heads/tia/structured-country-market-claim-projection: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `d73d368fd02c` test: import immutable replacement helper for D03 claim joins
+
+<!-- activity-event:push:d73d368fd02ca79e9ffb2013742cd5f5eb60d15a -->

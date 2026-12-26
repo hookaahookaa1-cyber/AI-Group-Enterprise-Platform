@@ -7109,3 +7109,14 @@
 - `e435b28fc529` feat(tia): connect adaptive country map to query planner
 
 <!-- activity-event:push:e435b28fc529467372ce666b942169a449dd42b6 -->
+
+## 2026-12-26T17:33:53.432Z — PR #2188 synchronize: TIA: project governed D03 evidence into adaptive country intelligence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: e435b28fc529467372ce666b942169a449dd42b6
+- Base: feat/tia-adaptive-country-research-map-2026-12-26
+- Merged: false
+- Merge commit: 647019efa5792a7398031a5e423e12e72a96252a
+
+<!-- activity-event:pull_request:synchronize:6067254444:e435b28fc529467372ce666b942169a449dd42b6 -->

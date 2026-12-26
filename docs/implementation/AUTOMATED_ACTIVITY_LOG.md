@@ -9850,3 +9850,11 @@
 - `fd6a9982d2bd` test(d03): cover immutable source policy decision adapter
 
 <!-- activity-event:push:fd6a9982d2bd3669713ab27a207648e9a992f036 -->
+
+## 2026-12-26T18:57:23.629Z — Push to refs/heads/feat/d03-source-policy-decision-record-contract: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `235d841929a3` feat(d03): export source policy decision contracts
+
+<!-- activity-event:push:235d841929a30ab3bb58fa87395c260c45062cf8 -->

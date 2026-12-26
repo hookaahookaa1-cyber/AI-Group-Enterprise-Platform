@@ -29,6 +29,7 @@ from tia.agents.postgres_intake_payload_mapping import (
     POSTGRES_INTAKE_PAYLOAD_MAPPING_MIGRATIONS,
 )
 from tia.agents.postgres_intake_mapping_audit import (
+    IntakeMappingAuditRelayError,
     IntakeMappingD05EventDisposition,
     PostgreSQLIntakePayloadMappingAuditRelay,
 )
@@ -577,7 +578,7 @@ class PostgreSQLTaskPayloadProvenancePlanStoreTests(unittest.TestCase):
         blocked_relay = PostgreSQLIntakePayloadMappingAuditRelay(
             self.connection, foundation_port,
         )
-        with self.assertRaisesRegex(Exception, "authoritative D05 event-class reader"):
+        with self.assertRaisesRegex(IntakeMappingAuditRelayError, "authoritative D05 event-class reader"):
             blocked_relay.relay_one(mapping_outcome.mapping_set_id)
         with self.connection.cursor() as cur:
             cur.execute(

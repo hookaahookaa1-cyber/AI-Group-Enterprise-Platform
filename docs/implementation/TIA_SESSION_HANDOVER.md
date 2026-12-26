@@ -363,3 +363,14 @@ At the beginning of the next TIA session:
 ### Next integrated execution package
 
 Proceed with #2170 Intake Mapping implementation under the merged D05/D02/D01/D04 decisions: authenticated canonical TIAApplication writer; trusted D03 source-policy receipt port with fail-closed behavior while the concrete D03 verifier is absent; immutable mapping-set revisions and source-owned audit outbox in one caller-owned TIA transaction; post-commit typed Foundation relay; and DELIVERED-only task-host consumption bound to exact mapping-set identity/digest. Keep #2170 open until the trusted D03 source-policy dependency is available and the end-to-end non-production conformance evidence is complete.
+
+
+## 2026-12-26 — DEC-TIA-PROD-2027-001 approved: TIA Production 2027 operating posture
+
+- Owner explicitly directed that TIA be built as the actual operational, production-intended product from day one, not a mock-only/theoretical prototype. Canonical decision: `docs/implementation/DEC-TIA-PROD-2027-001_TIA_PRODUCTION_2027_OPERATIONAL_PRODUCT_FROM_DAY_ONE.md`.
+- Effective immediately for engineering: exercise real app/API/worker/PostgreSQL/provider-adapter paths, bounded read-only public-source retrieval, hosted free-tier services where already authorized, and Playwright against the real running application. Keep deterministic fixture tests separately labelled; they are not live integration evidence.
+- Owner states there are currently no customers or customer data. Use public-source information and synthetic/internal test records; do not send secrets, credentials or confidential internal content to public services.
+- DEC-ARCH-002 provider independence is mandatory: platform-owned contracts, adapters, dynamic provider selection/capability routing, data portability and controlled switching. A provider/tier replacement may require an adapter or data migration, not a rewrite of TIA business logic.
+- This changes the engineering posture but does not authorize paid services, billing, supplier outreach or other external side effects, production writes/migrations/deployment/cutover/activation, or changes to protected hosted resources. Public retrieval remains bounded/read-only with SSRF, redirect, private-network, response-size, timeout, rate and source-policy controls.
+- W0/W1, DB2-L, D03, TIA Production and other applicable acceptance/security/authorization gates remain in force; no gate is declared accepted. No production readiness or activation is claimed by this documentation decision.
+- Consolidate work into meaningful end-to-end increments; continue current implementation in parallel and use real runtime evidence to drive fixes. PR created for review; merge and CI status are not yet claimed.

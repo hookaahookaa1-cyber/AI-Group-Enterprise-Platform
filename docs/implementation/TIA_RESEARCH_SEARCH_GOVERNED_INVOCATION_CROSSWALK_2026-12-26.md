@@ -81,3 +81,12 @@ PR #2205 is merged. Its exact-head provider contracts, Enterprise Batch, Evidenc
 No Search provider is activated by #2205. No provider credentials, production usage policy, provider-specific trust profile/verifier, live external search call, target-page retrieval, evidence persistence, external model transfer, supplier communication, paid usage, deployment or production cutover was authorized or performed.
 
 The next engineering increment is the Group-owned governed Research invocation runtime described above, with the TIA Country Desk consuming it through an adapter seam. Production activation and all reserved external/financial actions remain Owner-gated.
+
+
+## 8. Implementation update — PR #2207
+
+PR #2207 is merged as `ae19d2b20e5d87f33f42468aa33dc5b5d647935c`. The Group Research package now exports `GovernedResearchSearchRuntime` from `search_provider_runtime.py`. It resolves the exact registry identity, requires a `search_with_usage` adapter returning raw usage evidence, derives a hashed Business/provider/version-scoped attempt identity, and composes `GovernedProviderExecutor`. A mandatory injected provider-specific verifier binds the raw evidence to provider/version/service/attempt/request/plan before the typed receipt can settle usage. Exact audit-event factories are also mandatory. SearchResponse validation runs after accounting to avoid unmetered consumed calls.
+
+Five new deterministic runtime tests pass in CI. The Research/D03 contract suite passed 261 tests (16 skipped), and Enterprise Batch, PostgreSQL Conformance, Evidence Capture Integration, Trade Discovery Evidence Chain, both Census checks and both append-event checks all passed on the exact PR head.
+
+This is not provider activation or production readiness. No production cryptographic verifier/trust root, provider adapter, hosted durable usage guard, concrete D05/Foundation audit mapping, provider terms/retention profile, credentials, live search, paid usage, model transfer, supplier communication or deployment was activated. Continue with provider-specific trust/terms profiles and exact approved audit mapping, then route TIA Country Desk through this runtime while preserving progressive discovery and separate D03/model-transfer/AD-058 gates.

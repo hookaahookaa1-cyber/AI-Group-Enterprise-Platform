@@ -14088,3 +14088,14 @@
 - `a159d966211a` test(tia): expect unresolved raw country identity
 
 <!-- activity-event:push:a159d966211ad6724adcd52e39df3fe042743e2f -->
+
+## 2026-12-26T21:50:01.065Z — PR #2226 synchronize: feat(tia): add provenance-aware exploratory query planner
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: a159d966211ad6724adcd52e39df3fe042743e2f
+- Base: main
+- Merged: false
+- Merge commit: cfa01692fe4f637d708798c1d324bd5c4ada7330
+
+<!-- activity-event:pull_request:synchronize:6070337113:a159d966211ad6724adcd52e39df3fe042743e2f -->

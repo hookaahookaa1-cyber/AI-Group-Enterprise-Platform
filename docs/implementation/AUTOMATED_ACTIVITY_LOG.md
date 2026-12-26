@@ -10001,3 +10001,14 @@
 - `c6fe1041a698` feat(tia): decouple discovery queries from D03 catalogue
 
 <!-- activity-event:push:c6fe1041a698272e5d60c6f0a3a2705cba9b9cca -->
+
+## 2026-12-26T19:24:42.627Z — PR #2202 opened: Decouple TIA search discovery from D03 catalogue coverage
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: a72161659f8132af3b71f0f5d462fbf47638199d
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6068640543:a72161659f8132af3b71f0f5d462fbf47638199d -->

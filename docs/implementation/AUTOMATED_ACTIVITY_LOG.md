@@ -7868,3 +7868,14 @@
 - `22176476c43c` Export complete D03 evidence acquisition and capture pipeline
 
 <!-- activity-event:push:22176476c43c459521c4bd5d3f1cc0779faf4b69 -->
+
+## 2026-12-26T17:57:40.061Z — PR #2195 synchronize: TIA: map validated source fetches into canonical D03 evidence records
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 22176476c43c459521c4bd5d3f1cc0779faf4b69
+- Base: feat/tia-source-fetch-integrity-validation-2026-12-26
+- Merged: false
+- Merge commit: 12186770ae3dc20da4543701df8afe20741fe8eb
+
+<!-- activity-event:pull_request:synchronize:6067559492:22176476c43c459521c4bd5d3f1cc0779faf4b69 -->

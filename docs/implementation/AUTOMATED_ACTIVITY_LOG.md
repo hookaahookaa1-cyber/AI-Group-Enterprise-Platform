@@ -8101,3 +8101,11 @@
 - `54c3c3db3bd8` Test D03 HTTP profile maximum acquisition response size
 
 <!-- activity-event:push:54c3c3db3bd8c452dfad292de6587a2ef85abee4 -->
+
+## 2026-12-26T17:59:15.281Z — Push to refs/heads/feat/tia-d03-evidence-capture-record-adapter-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `0a81bc19fa74` Enforce three-hop redirect budget exactly
+
+<!-- activity-event:push:0a81bc19fa748094581ad6732477b8df179a1cd8 -->

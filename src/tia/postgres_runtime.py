@@ -76,6 +76,7 @@ def build_postgres_tia_composition(
     website_automated_retrieval_enabled: bool = False,
     website_activated_source_ids: tuple[str, ...] = (),
     d03_research_application_service=None,
+    intake_mapping_actor_kind_resolver=None,
 ) -> PostgreSQLTIAComposition:
     """Build all TIA business services and HTTP routes over one exact connection.
 
@@ -261,6 +262,7 @@ def build_postgres_tia_composition(
         intake_signals=repositories["intake_signals"],
         intake_payload_mappings=repositories["intake_payload_mappings"],
         intake_provenance_reader=intake_provenance_reader,
+        intake_mapping_actor_kind_resolver=intake_mapping_actor_kind_resolver,
     )
     api_app = create_app(
         health_registry=health_registry,

@@ -16,7 +16,7 @@ def candidate():
         project_id="project-1", project_version=2, source_id="source-1",
         source_version=3,
         scope=Scope("group-1", company_id="company-1", business_id="business-1"),
-        grant_id="grant-1", policy_verification_ref="policy-1",
+        grant_id="grant-1", policy_verification_ref="policy-1", purpose="public supplier research",
         source_url="https://registry.example/companies/123",
         retrieved_at="2026-12-26T12:00:00+00:00",
         content_type="text/html", content_length=11,

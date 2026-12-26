@@ -6,6 +6,7 @@ read-back prove the same source-namespaced immutable event.
 """
 from __future__ import annotations
 
+from dataclasses import dataclass
 from datetime import datetime, timezone
 import json
 from typing import Any
@@ -26,6 +27,17 @@ from .model_usage_audit import (
 
 TIA_MODEL_USAGE_AUDIT_SOURCE_SYSTEM = "tia.model_usage"
 TIA_MODEL_USAGE_AUDIT_D05_DECISION = "D05-W1-EC09-001"
+
+
+@dataclass(frozen=True, slots=True)
+class ModelUsageWitnessRequiredItem:
+    """Payload-free pointer for an EC-10 witness-required source event."""
+
+    outbox_id: str
+    reservation_id: str
+    event_type: str
+    business_id: str
+    event_time: datetime
 
 
 class PostgreSQLModelUsageAuditOutboxRelay:
@@ -117,21 +129,22 @@ class PostgreSQLModelUsageAuditOutboxRelay:
                 rows = cur.fetchall()
         return tuple(self._record(row) for row in rows)
 
-    def witness_required(self, *, limit: int = 100) -> tuple[ModelUsageOutboxRecord, ...]:
-        """Read-only inventory of pending EC-10 WITNESS_REQUIRED outcomes."""
+    def witness_required(self, *, limit: int = 100) -> tuple[ModelUsageWitnessRequiredItem, ...]:
+        """Read-only, payload-free inventory of pending EC-10 WITNESS_REQUIRED outcomes."""
         if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= 1000:
             raise ValueError("limit must be between 1 and 1000")
         with self.connection.transaction():
             with self.connection.cursor() as cur:
                 cur.execute(
-                    f"SELECT {self._COLUMNS} FROM tia_model_usage_audit_outbox "
-                    "WHERE delivery_state='PENDING' AND event_type IN "
-                    "('invocation_counted','invocation_outcome_uncertain') "
-                    "ORDER BY event_time,outbox_id LIMIT %s",
+                    """SELECT outbox_id,reservation_id,event_type,business_id,event_time
+                       FROM tia_model_usage_audit_outbox
+                       WHERE delivery_state='PENDING' AND event_type IN
+                       ('invocation_counted','invocation_outcome_uncertain')
+                       ORDER BY event_time,outbox_id LIMIT %s""",
                     (limit,),
                 )
                 rows = cur.fetchall()
-        return tuple(self._record(row) for row in rows)
+        return tuple(ModelUsageWitnessRequiredItem(*row) for row in rows)
 
     @staticmethod
     def _scope_ref(item: ModelUsageOutboxRecord) -> str:

@@ -24,6 +24,7 @@ _ALLOWED_COUNTRY_ROLES = {
     "buyer_market", "destination", "transit", "logistics_hub",
 }
 _CODE = re.compile(r"^[a-z]{2,3}(?:-[A-Z]{2})?$")
+_COUNTRY_CODE = re.compile(r"^[A-Z]{2}$")
 
 
 def _required_text(value: str, field: str) -> str:
@@ -60,15 +61,32 @@ class CountryRole:
 
 
 @dataclass(frozen=True, slots=True)
+class CountryLanguageSelection:
+    country_code: str
+    language: str
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.country_code, str) or not _COUNTRY_CODE.fullmatch(self.country_code):
+            raise ValueError("country language selection requires an uppercase ISO alpha-2 code")
+        if not isinstance(self.language, str) or not _CODE.fullmatch(self.language):
+            raise ValueError("country language selection requires a normalized language tag")
+
+
+@dataclass(frozen=True, slots=True)
 class LocalizedQueryTerms:
     language: str
     product_terms: tuple[str, ...]
     supplier_terms: tuple[str, ...]
     source_category_terms: tuple[tuple[str, tuple[str, ...]], ...]
+    country_code: str | None = None
 
     def __post_init__(self) -> None:
         if not isinstance(self.language, str) or not _CODE.fullmatch(self.language):
             raise ValueError("language must be a normalized BCP-47-like language tag")
+        if self.country_code is not None and (
+            not isinstance(self.country_code, str) or not _COUNTRY_CODE.fullmatch(self.country_code)
+        ):
+            raise ValueError("country_code must be an uppercase ISO alpha-2 code when present")
         for field_name in ("product_terms", "supplier_terms"):
             values = getattr(self, field_name)
             if not values or len(values) > 8:
@@ -96,6 +114,7 @@ class CountryDeskResearchIntent:
     specification_terms: tuple[str, ...] = ()
     source_categories: tuple[str, ...] = DEFAULT_SOURCE_CATEGORIES
     max_queries: int = 40
+    country_language_selections: tuple[CountryLanguageSelection, ...] = ()
 
     def __post_init__(self) -> None:
         _required_text(self.request_id, "request_id")
@@ -106,12 +125,31 @@ class CountryDeskResearchIntent:
             raise ValueError("at least one typed country role is required")
         if not self.localized_terms or any(not isinstance(x, LocalizedQueryTerms) for x in self.localized_terms):
             raise ValueError("at least one explicit localized term set is required")
-        languages = [x.language for x in self.localized_terms]
-        if len(languages) != len(set(languages)):
-            raise ValueError("localized language entries must be unique")
+        language_keys = [(x.country_code, x.language) for x in self.localized_terms]
+        if len(language_keys) != len(set(language_keys)):
+            raise ValueError("localized country/language entries must be unique")
         role_keys = [(x.country_code, x.role) for x in self.country_roles]
         if len(role_keys) != len(set(role_keys)):
             raise ValueError("country role entries must be unique")
+        if not isinstance(self.country_language_selections, tuple):
+            raise ValueError("country_language_selections must be an immutable tuple")
+        if any(not isinstance(item, CountryLanguageSelection) for item in self.country_language_selections):
+            raise ValueError("country_language_selections must contain typed entries")
+        selection_keys = [(item.country_code, item.language) for item in self.country_language_selections]
+        if len(selection_keys) != len(set(selection_keys)):
+            raise ValueError("country language selections must be unique")
+        if self.country_language_selections:
+            country_codes = {item.country_code for item in self.country_roles}
+            language_codes = {item.language for item in self.localized_terms}
+            if any(item.country_code not in country_codes or item.language not in language_codes for item in self.country_language_selections):
+                raise ValueError("country language selections must reference selected countries and available term languages")
+            for item in self.country_language_selections:
+                if not any(
+                    terms.language == item.language
+                    and terms.country_code in {None, item.country_code}
+                    for terms in self.localized_terms
+                ):
+                    raise ValueError("every country language selection requires matching localized query terms")
         if not self.source_categories or len(self.source_categories) > 12:
             raise ValueError("source_categories must contain 1 to 12 categories")
         for category in self.source_categories:
@@ -160,9 +198,26 @@ def build_country_desk_query_plan(
     if not isinstance(intent, CountryDeskResearchIntent):
         raise TypeError("intent must be a CountryDeskResearchIntent")
     queries: list[CountryDeskQuery] = []
-    for language_terms in intent.localized_terms:
-        source_terms_by_category = dict(language_terms.source_category_terms)
-        for country in intent.country_roles:
+    for country in intent.country_roles:
+        if intent.country_language_selections:
+            allowed_languages = {
+                item.language for item in intent.country_language_selections
+                if item.country_code == country.country_code
+            }
+        else:
+            allowed_languages = {
+                item.language for item in intent.localized_terms
+                if item.country_code in {None, country.country_code}
+            }
+        terms_by_language: dict[str, LocalizedQueryTerms] = {}
+        for item in intent.localized_terms:
+            if item.language not in allowed_languages or item.country_code not in {None, country.country_code}:
+                continue
+            existing = terms_by_language.get(item.language)
+            if existing is None or item.country_code == country.country_code:
+                terms_by_language[item.language] = item
+        for language_terms in (terms_by_language[key] for key in sorted(terms_by_language)):
+            source_terms_by_category = dict(language_terms.source_category_terms)
             for category in intent.source_categories:
                 source_terms = source_terms_by_category.get(category)
                 if not source_terms:

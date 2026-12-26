@@ -8866,3 +8866,11 @@
 - `95b733eaf169` Add TIA trade claim adapter to canonical D03 findings
 
 <!-- activity-event:push:95b733eaf169e6dc326b9a316cfdc37253a672c2 -->
+
+## 2026-12-26T18:10:50.197Z — Push to refs/heads/feat/tia-d03-evidence-backed-claim-adapter-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `171d1f6fa1a4` Test evidence-backed TIA claim mapping through D03
+
+<!-- activity-event:push:171d1f6fa1a4f4c1fabf5810001b43ee3edd7ab0 -->

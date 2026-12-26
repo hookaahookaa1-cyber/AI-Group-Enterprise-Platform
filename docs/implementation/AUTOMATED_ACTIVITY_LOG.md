@@ -7841,3 +7841,11 @@
 - `28359e9ee894` Test canonical D03 evidence capture record mapping
 
 <!-- activity-event:push:28359e9ee8945166cb17c69c07d68a54a127b95c -->
+
+## 2026-12-26T17:56:59.710Z — Push to refs/heads/feat/tia-d03-evidence-capture-record-adapter-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `91f993a3acf2` Export D03 evidence capture mapping contract
+
+<!-- activity-event:push:91f993a3acf263f18f9f2457529b01e7d1f0ede6 -->

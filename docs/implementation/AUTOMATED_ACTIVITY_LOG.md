@@ -7296,3 +7296,11 @@
 - `d71dcf875e14` Fix TIA discovery exports formatting
 
 <!-- activity-event:push:d71dcf875e14c06b2c354bae0a0b3bf01dcd59a4 -->
+
+## 2026-12-26T17:43:20.856Z — Push to refs/heads/feat/tia-country-intelligence-catalogue-discovery-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `2880c0194787` Bind country discovery digest to scope and stable source ordering
+
+<!-- activity-event:push:2880c01947872c4742784c6d50714f6f83674dfa -->

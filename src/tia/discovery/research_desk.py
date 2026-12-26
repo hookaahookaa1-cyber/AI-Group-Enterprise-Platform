@@ -58,6 +58,27 @@ class CountryMarketEvidenceBundle:
             raise ValueError("country evidence bundle claim differs from its exact D03 finding payload")
 
 
+@dataclass(frozen=True, slots=True)
+class D03CountryMarketEvidenceReadResult:
+    status: str
+    bundles: tuple[CountryMarketEvidenceBundle, ...]
+    reason: str | None = None
+    project_id: str | None = None
+    project_version: int | None = None
+
+    def __post_init__(self) -> None:
+        if self.status not in {"COMPLETE", "NO_PROJECT_LINK", "UNAVAILABLE"}:
+            raise ValueError("unsupported D03 country evidence read status")
+        if not isinstance(self.bundles, tuple) or any(
+            not isinstance(item, CountryMarketEvidenceBundle) for item in self.bundles
+        ):
+            raise ValueError("D03 country evidence bundles must be an immutable tuple")
+        if self.status == "COMPLETE" and (not self.project_id or not self.project_version):
+            raise ValueError("complete D03 evidence reads require exact project identity/version")
+        if self.status == "NO_PROJECT_LINK" and self.bundles:
+            raise ValueError("no-link D03 evidence result cannot contain bundles")
+
+
 class D03CountryMarketEvidenceReadError(RuntimeError):
     """D03 read was denied, incomplete, stale or not bound to the exact TIA project link."""
 
@@ -130,6 +151,36 @@ class D03CountryMarketEvidenceReader:
             cursor = page.next_cursor
         raise D03CountryMarketEvidenceReadError(
             f"D03 {collection} exceeded the bounded page count"
+        )
+
+    def read_for_request_result(
+        self, trusted_context, request: TradeRequest, *,
+        correlation_id: str,
+    ) -> D03CountryMarketEvidenceReadResult:
+        if not isinstance(request, TradeRequest):
+            raise TypeError("request must be a canonical TIA TradeRequest")
+        link = self._links.get_for_request(
+            request_id=request.request_id,
+            request_version=request.version,
+            scope=request.scope,
+        )
+        if link is None:
+            return D03CountryMarketEvidenceReadResult(
+                status="NO_PROJECT_LINK", bundles=(),
+                reason="No exact D03 project link exists for this TradeRequest version.",
+            )
+        try:
+            bundles = self.read_for_request(
+                trusted_context, request, correlation_id=correlation_id,
+            )
+        except D03CountryMarketEvidenceReadError as exc:
+            return D03CountryMarketEvidenceReadResult(
+                status="UNAVAILABLE", bundles=(), reason=str(exc),
+                project_id=link.project_id, project_version=link.project_version,
+            )
+        return D03CountryMarketEvidenceReadResult(
+            status="COMPLETE", bundles=bundles,
+            project_id=link.project_id, project_version=link.project_version,
         )
 
     def read_for_request(

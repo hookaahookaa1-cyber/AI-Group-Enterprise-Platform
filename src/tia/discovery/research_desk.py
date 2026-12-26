@@ -9,7 +9,6 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from group_foundation.models import Scope
 from group_operating_systems.research.models import (
     ResearchEvidence, ResearchFinding, ResearchSource,
 )

@@ -9371,3 +9371,30 @@
 - Merge commit: 29f87119b53ea9cb2afcce8ba7da09d198702817
 
 <!-- activity-event:pull_request:closed:6067498240:99bb9891b5b6e550ac2f687de5a0d2de5f2da9a8 -->
+
+## 2026-12-26T18:44:48.702Z — Push to refs/heads/feat/tia-source-fetch-integrity-validation-2026-12-26: 20 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `28cb72c9a5ea` Export D03 authorized capture delegation adapter
+- `e43984bcbbcf` Remove malformed stale D03 imports
+- `8a5da05efdb9` Import capture delegation in D03 tests
+- `f7b386c60b97` Export D03 capture delegation
+- `9ef1c38f9e8e` Repair D03 evidence mapper and canonical capture delegation module
+- `628071af7b2e` Carry exact D03 retrieval purpose into capture candidate
+- `66747e4e26ea` Supply exact retrieval purpose in capture candidate fixture
+- `f9c0f11ee8f0` Revalidate exact live D03 retrieval grant at evidence capture
+- `84e4030f37a7` Test point-of-capture D03 grant freshness and revocation
+- `f59b53e1b0e9` Read authoritative retrieval grant through D03 before evidence capture
+- `1b7c9ba0d39e` Test authoritative D03 grant read and point-of-capture revalidation
+- `1c42a33887f4` Use authoritative D03 service clock for grant revalidation
+- `481a7f68576a` Test grant expiry against D03-owned clock, not caller time
+- `ecbf3c5089ad` Remove caller-controlled clock from grant revalidation tests
+- `a501bdf35b72` Assert exact D03 grant read binding and policy receipt freshness
+- `0204d5f1e984` test(tia): exercise evidence capture through real D03 service
+- `b9530f188b7c` ci(tia): run D03 evidence capture integration batch
+- `864b7c8758f2` test(tia): align grant approval reference with D03 owner gate
+- `4da3717a73af` test(tia): exercise D03 source and project lifecycle before capture
+- `355ac5690b79` Merge pull request #2196 from hookaahookaa1-cyber/feat/tia-d03-evidence-capture-record-adapter-v2-2026-12-26
+
+<!-- activity-event:push:355ac5690b79555f5edbe7ef06228c55f5c83a4e -->

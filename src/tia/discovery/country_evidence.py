@@ -180,6 +180,8 @@ def parse_country_market_role_finding(
         raise ValueError("unsupported country-market finding claim schema")
     payload.pop("schema")
     draft = CountryMarketRoleClaimDraft(**payload)
+    if serialize_country_market_role_claim(draft) != finding.claim:
+        raise ValueError("country-market finding claim JSON is not in canonical form")
     if draft.evidence_id not in finding.evidence_refs:
         raise ValueError("country-market finding does not cite the exact claim evidence")
     return CountryMarketEvidenceClaim(

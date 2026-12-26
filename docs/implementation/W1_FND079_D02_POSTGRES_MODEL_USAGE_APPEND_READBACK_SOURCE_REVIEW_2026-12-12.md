@@ -154,3 +154,8 @@ No schema migration, production database selection, provider activation, paid us
 ## 9. Delegated D02/D04 disposition — 2026-12-26
 
 The exact FND-079 source-specific D02 typed append/identity/read-back/restart and D04 typed-envelope placement decisions are recorded in docs/implementation/D02_D04_W1_EC09_FND079_TYPED_APPEND_DECISION_2026-12-26.md and registered in DECISION_REGISTER.md. The implementation target is FoundationAuditEnvelopeV1 + FoundationAuditAppendPort.append/read_exact against the authoritative audit_events store. D01-W1-EC09-003 remains the exact-record UNKNOWN/HOLD and conflict QUARANTINE policy; no automatic release or model/provider invocation replay is introduced. This closes only the FND-079 source-specific design questions; it does not close global D02 R1/R2/R3/R5, W1/#521, independent failure-domain durability or production activation.
+
+
+### 9.1 D05 witness boundary retained
+
+The typed relay implementation is deliberately limited to the two D05 FOUNDATION_ONLY actions: reservation_created and released_before_invocation. D05-W1-EC09-001 marks invocation_counted and invocation_outcome_uncertain as WITNESS_REQUIRED. Those source rows remain PENDING, are excluded from the Foundation-only relay's pending batch, and are exposed through a read-only witness_required inventory. The Foundation-only adapter refuses direct relay attempts for those actions before actor resolution or append. No EC-10 witness coverage is claimed.

@@ -49,8 +49,9 @@ from .country_evidence import (
     project_country_market_claim,
 )
 from .research_desk import (
-    CountryMarketEvidenceBundle, TIAResearchDeskPlan, build_tia_research_desk_plan,
-    TIAResearchDeskInputs, TIAResearchDeskInputsProvider, TIAResearchDeskService,
+    CountryMarketEvidenceBundle, TIAResearchDeskInputIssue, TIAResearchDeskPlan,
+    build_tia_research_desk_plan, TIAResearchDeskInputs,
+    TIAResearchDeskInputsProvider, TIAResearchDeskService,
 )
 from .country_intelligence import (
     CountryIntelligenceDiscoveryIntent, CountryIntelligenceDiscoveryPlan,
@@ -117,10 +118,21 @@ __all__ = [
     "COUNTRY_MARKET_ROLE_CLAIM_TYPE", "CountryMarketEvidenceClaim",
     "country_market_claim_evidence_id", "parse_country_market_claim_payload",
     "project_country_market_claim",
-    "CountryMarketEvidenceBundle", "TIAResearchDeskPlan", "build_tia_research_desk_plan",
+    "CountryMarketEvidenceBundle", "TIAResearchDeskInputIssue", "TIAResearchDeskPlan",
+    "build_tia_research_desk_plan",
     "TIAResearchDeskInputs", "TIAResearchDeskInputsProvider", "TIAResearchDeskService",
     "CountryIntelligenceDiscoveryIntent", "CountryIntelligenceDiscoveryPlan",
     "CountrySourceCoverageCell", "CountrySourceDiscoveryTarget", "UnmappedCountrySourceLead",
     "CountryIntelligenceQueryHandoff", "build_country_intelligence_discovery_plan",
     "build_country_intelligence_query_handoff",
+]
+from .research_desk_inputs import (
+    TIAResearchDeskReferenceData,
+    TIAResearchDeskReferenceDataProvider,
+    D03BackedTIAResearchDeskInputsProvider,
+)
+__all__ += [
+    "TIAResearchDeskReferenceData",
+    "TIAResearchDeskReferenceDataProvider",
+    "D03BackedTIAResearchDeskInputsProvider",
 ]

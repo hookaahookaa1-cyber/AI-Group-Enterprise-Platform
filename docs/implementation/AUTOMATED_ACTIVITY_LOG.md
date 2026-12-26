@@ -14639,3 +14639,11 @@
 - `3ea41e85ac8e` feat(tia): adapt exploratory plans to Group SearchRequest
 
 <!-- activity-event:push:3ea41e85ac8e33161c1aa3f311b16087c4e1c710 -->
+
+## 2026-12-26T22:31:52.711Z — Push to refs/heads/group/exploratory-search-contract-20261227: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `72c2c30a7f05` feat(tia): export exploratory Group search adapter
+
+<!-- activity-event:push:72c2c30a7f05fb091a2179f64d64c3eb30fef601 -->

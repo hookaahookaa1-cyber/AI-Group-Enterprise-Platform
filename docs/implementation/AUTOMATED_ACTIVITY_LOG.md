@@ -12319,3 +12319,11 @@
 - `ff5fdc761756` feat: export structured country claim read helpers
 
 <!-- activity-event:push:ff5fdc7617560e153831efdc2e2e3d3fcbbd1254 -->
+
+## 2026-12-26T20:45:59.772Z — Push to refs/heads/tia/structured-country-market-claim-projection: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `cd58e91cafa8` fix: require canonical country claim JSON serialization
+
+<!-- activity-event:push:cd58e91cafa82c454ba0f7fac2cab388655644fd -->

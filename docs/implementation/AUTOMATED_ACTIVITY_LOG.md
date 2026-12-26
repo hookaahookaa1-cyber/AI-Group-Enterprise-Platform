@@ -8451,3 +8451,11 @@
 - Merge commit: 5dd7f105ffa5a60e085c93dd89939ed64a774648
 
 <!-- activity-event:pull_request:synchronize:6067610324:eb09c0c6d7090e250d88d528e8141a96a16ec42e -->
+
+## 2026-12-26T18:03:41.797Z — Push to refs/heads/feat/tia-d03-evidence-capture-record-adapter-v2-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `db6af8e68d6f` Use narrow D03 capture service port for testable composition
+
+<!-- activity-event:push:db6af8e68d6fdccb5b2a0cbf8e71f72d2ac92862 -->

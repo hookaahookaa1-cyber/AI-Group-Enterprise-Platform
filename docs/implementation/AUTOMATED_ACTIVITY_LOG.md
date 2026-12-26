@@ -3477,3 +3477,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:51872391100:1:cancelled -->
+
+## 2026-12-26T00:43:17.698Z — Push to refs/heads/feat/tia-model-usage-typed-foundation-audit-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `9cd16d413730` refactor(tia): share minimal witness backlog record across adapters
+
+<!-- activity-event:push:9cd16d413730e40c71c2f8e89854de94c0a97ff3 -->

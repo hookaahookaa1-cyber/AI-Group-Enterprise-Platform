@@ -7680,3 +7680,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:6067498240:99bb9891b5b6e550ac2f687de5a0d2de5f2da9a8 -->
+
+## 2026-12-26T17:52:13.742Z — Push to refs/heads/feat/tia-evidence-backed-entity-resolution-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `8fab0027b01b` Align entity name test with trimmed assertion contract
+
+<!-- activity-event:push:8fab0027b01b8955da6e1e3ee658c89719424317 -->

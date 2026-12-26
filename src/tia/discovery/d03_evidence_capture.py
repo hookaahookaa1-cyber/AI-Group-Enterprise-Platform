@@ -89,7 +89,7 @@ def build_d03_research_evidence_capture_record(
 
 
 def capture_d03_research_evidence_candidate(
-    service: ResearchIntelligenceApplicationService,
+    service,
     context: TrustedRequestContext,
     candidate: EvidenceCaptureCandidate,
     *,
@@ -108,8 +108,8 @@ def capture_d03_research_evidence_candidate(
     enforces permissions, project/source lifecycle, capture provenance, storage
     byte integrity, transaction ownership and audit before returning a record.
     """
-    if not isinstance(service, ResearchIntelligenceApplicationService):
-        raise TypeError("canonical D03 ResearchIntelligenceApplicationService is required")
+    if not callable(getattr(service, "capture_evidence", None)):
+        raise TypeError("canonical D03 capture_evidence service port is required")
     if not isinstance(context, TrustedRequestContext):
         raise TypeError("authenticated TrustedRequestContext is required")
     if not isinstance(correlation_id, str) or not correlation_id.strip():

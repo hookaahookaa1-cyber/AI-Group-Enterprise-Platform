@@ -193,7 +193,7 @@ class TIAApplicationCountryDeskSearchTests(unittest.TestCase):
             catalogue_sources=(),
         )
         service = TIAResearchDeskService(
-            SimpleNamespace(load=lambda request, *, now: inputs)
+            SimpleNamespace(load=lambda request, *, now, trusted_context, correlation_id: inputs)
         )
         trade_request = research_request()
         adapter = AllQueryAdapter(TransactionProbeRepository())
@@ -250,7 +250,7 @@ class TIAApplicationCountryDeskSearchTests(unittest.TestCase):
         )
         outcome = asyncio.run(app.run_research_desk_as(
             SimpleNamespace(), request_id=trade_request.request_id,
-            business_id=trade_request.scope.business_id, now=NOW,
+            business_id=trade_request.scope.business_id,
             idempotency_key="research-desk-key-2", correlation_id="corr-2",
         ))
         self.assertEqual(outcome.plan.disposition, "NO_SELECTED_COUNTRY_ROLES")

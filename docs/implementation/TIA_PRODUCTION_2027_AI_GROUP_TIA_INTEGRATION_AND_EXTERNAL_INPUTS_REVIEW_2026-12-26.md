@@ -234,6 +234,61 @@ These are fixture/contract-binding issues. Preserve the production digest and re
 - More provider adapters and provider-switch conformance.
 - External messaging/inbound supplier documents only under AD-058 and separate authorization.
 
+## 8A. Target operating model: country-level trade desk and best-deal determination
+
+The intended TIA product is not a supplier directory or a two-result search screen. It is a governed international-trade research and procurement workbench that behaves like a capable country/commodity desk: it searches relevant domestic and international sources, builds a broad evidence-backed market picture, compares genuinely comparable offers, identifies missing facts, and recommends the best supportable commercial option.
+
+### Research coverage
+
+For a request such as Polish apples for Egypt, the planner must create a country- and commodity-specific source plan, not rely on one generic web query:
+- Polish official export/trade promotion portals, relevant government and regional export agencies, public business/company registries, food/agriculture authorities, chambers and recognized producer/export associations.
+- Relevant producer, packhouse, cold-store, exporter and cooperative websites/catalogues, including Polish-language pages and documents.
+- Destination-country import/regulatory and customs sources for the Egyptian side, plus relevant international standards and recognized industry sources.
+- General search engines and directories are discovery aids, not proof of legal identity, export eligibility, certification, stock or offer validity.
+
+Source discovery must be extensible by country, commodity, language, source class, authority, coverage and terms. Maintain a source catalogue with canonical domain, jurisdiction, language, source owner, source class, policy/terms evidence, allowed purposes, retrieval limits, last checked time, expiry/revocation and evidence references. Do not assume a government-looking domain or a public page is automatically authorized or authoritative.
+
+### Local-language research and communication preparation
+
+Search queries should be generated in the source country's language as well as English and relevant trade terminology. For Poland, that means Polish-language product, variety, grade, packhouse, exporter, producer and export-register terms, with language detection and translation/normalization for analyst comparison. Preserve original snippets/documents and source language alongside any translation; a translation is an aid, not the authoritative source.
+
+TIA may prepare a supplier message in the supplier's likely working language (for example Polish), with a verified English/internal translation, but this is a draft only. It must not send, contact, submit a web form or create an external side effect until the applicable Owner-approved AD-058 communication path, recipient verification, content approval, identity, delivery idempotency and reply/reconciliation controls exist.
+
+### From research leads to a real comparable deal
+
+Separate these evidence states; never collapse them into one supplier score:
+1. Discovered lead: a company or product mention found in public sources.
+2. Identity/capability evidence: legal entity, operating role, facility, export capability and relevant certificates, each tied to current authoritative evidence where available.
+3. Supplier-stated facts: product specifications, packing formats, season, capacity and commercial terms stated by the supplier, with date and exact source.
+4. Current availability: stock/season/quantity confirmed for the requested shipment window; a catalogue or old web page is not current stock.
+5. Binding or actionable offer: supplier-confirmed quantity, grade/specification, price basis/currency, Incoterm and named place, validity, shipment window, packing, payment terms and conditions, with a verifiable timestamp and source/communication record.
+6. Delivered commercial comparison: comparable landed-cost, lead time, spoilage/quality exposure, logistics feasibility, regulatory fit, counterparty risk and payment/contract risk, with assumptions and unknowns explicit.
+
+A genuine “best deal available now” cannot be proven by search snippets or public catalogues alone. It requires sufficiently fresh supplier-confirmed offers for the same normalized specification and comparable delivery/payment basis. Where outreach is not authorized or a supplier has not responded, report “best evidenced candidate” or “best comparable public indication,” not “best current deal.” Show the coverage denominator (how many relevant sources/candidates were searched, verified, contacted only if authorized, and received usable offers), freshness, exclusions and confidence.
+
+### Deal evaluation and recommendation
+
+Normalize offers before ranking. For apples, compare cultivar/variety separately from commercial grade; size/caliber, color, firmness, defects/tolerances, residue/certification requirements, origin, harvest/storage window, packing, pallet/container loading, quantity and destination must be aligned. Compare price only on a like-for-like basis and state whether it is EXW, FCA, FOB, CIF, DAP or another explicitly supplied Incoterm/place. Do not infer a freight leg, insurance, customs duty, tax, FX or port charge.
+
+Produce separate outcomes:
+- Lowest evidenced landed cost.
+- Fastest feasible delivery.
+- Lowest counterparty / quality / compliance / logistics risk.
+- Best balanced option under the Owner's or authorized buyer's stated priorities.
+
+A recommendation must include a side-by-side normalized offer table, evidence citations, freshness, assumptions, missing fields, contradictory evidence, sensitivity/risk notes and reasons alternatives were excluded. If no offers are comparable or key data is missing, the correct outcome is “insufficient evidence to determine the best deal,” with the exact next facts required.
+
+### Additional product acceptance requirements
+
+The first vertical slice should demonstrate a country desk workflow, not just a search API call:
+- Query plan includes Polish and English terms and official/domestic source categories.
+- Search results preserve provider, query, language, URL, timestamp and raw source reference.
+- Entity resolution deduplicates company aliases/domains/registration identifiers without merging uncertain identities.
+- Product claims are field-level, source-linked and versioned.
+- Source verification distinguishes official registry evidence from company self-claims and directory listings.
+- TIA displays coverage, evidence quality, freshness, candidate comparison and unresolved questions.
+- No outreach is sent and no current-stock or best-deal claim is made without supplier-confirmed, comparable, fresh offers.
+
 ## 9. First end-to-end scenario
 
 Use one controlled TIA research request as the acceptance scenario (for example, fresh apples from Poland for the Egyptian market; the example is a test question, not a claim about any supplier or route):

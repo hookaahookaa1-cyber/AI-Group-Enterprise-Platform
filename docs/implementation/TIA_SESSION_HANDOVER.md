@@ -646,3 +646,15 @@ Proceed with #2170 Intake Mapping implementation under the merged D05/D02/D01/D0
 - Exact-head checks SUCCESS: TIA Discovery and Website Provider Tests, PostgreSQL Conformance, Adaptive Country Intelligence, Trade Discovery Evidence Chain, Final Enterprise Batch, both Census checks, Project Activity Ledger and both append-event checks.
 - This remains a pure planning helper and is not yet wired into the authenticated Research Desk plan/run API. No live provider, model invocation, target retrieval, model transfer, credentials, paid usage, supplier communication or deployment occurred.
 - Next: compose exact reference enrichment as optional input and route unresolved requests through this exploratory path; then adapt the exploratory plan to the Group-governed search request while preserving provenance and query-level coverage.
+
+
+## 2026-12-27 — PR #2230 merged: non-blocking exploratory Research Desk composition
+
+- PR #2230 merged by squash as `3f27f8a21dca0524f726f2b06784a1f14fc803dc`, from exact tested head `d52a1a6294bd068a7ab5093434e8bd85f83b5093`.
+- `TIAResearchDeskService` now attaches a provenance-bearing exploratory query plan alongside the existing strict canonical plan. The strict path and its D03 claim validation remain unchanged.
+- If exact product/reference resolution raises the dedicated `TIAResearchReferenceResolutionError`, the desk returns `EXPLORATORY_ONLY` instead of failing: raw product wording, request specifications, typed country wording and ambiguous `target_countries` are retained with unresolved-language/role reason codes. Canonical product key/map/handoff remain null rather than being fabricated.
+- The authenticated Research Desk plan/run payload now exposes exploratory query text, country/role/language hints, provenance states, producers, confidence/source refs, dispositions and reason codes. Existing plan payload fakes remain backward compatible.
+- Exact-head checks SUCCESS: Enterprise Batch, TIA D03 Research Contract Tests, Discovery Provider Contracts, Trade Discovery Evidence Chain, Adaptive Country Intelligence, PostgreSQL Conformance, Operational Acceptance, both Census checks and both append-event checks.
+- Exploratory plans remain planning-only. Group `SearchRequest` currently requires resolved language and ISO country code; no fabricated placeholders were added. No unresolved exploratory text was sent to a search provider/model. Canonical governed search remains the only external invocation path, subject to provider/classification/usage controls.
+- No live Gemini invocation, model transfer, target-site retrieval, supplier communication, paid use, credentials, provider activation or deployment occurred.
+- Next: add a Group-owned provider-neutral exploratory search request contract that explicitly supports unresolved country/language metadata and preserves query-level provenance; then enforce PUBLIC-only classification and provider eligibility before any outbound invocation. Separately inspect/compose the already implemented Gemini adapter only for eligible public, minimized tasks; do not use it to send confidential request or source content.

@@ -14828,3 +14828,14 @@
 - `15d8e2b3fc01` test(tia): import reference resolution error
 
 <!-- activity-event:push:15d8e2b3fc01789892cd21ad750c8ec0ddd4755a -->
+
+## 2026-12-26T22:37:40.042Z — PR #2232 synchronize: feat(group): govern exploratory search requests with provenance
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 15d8e2b3fc01789892cd21ad750c8ec0ddd4755a
+- Base: main
+- Merged: false
+- Merge commit: 42bff65128c31933e20f42be20be586a5aa2a312
+
+<!-- activity-event:pull_request:synchronize:6070873689:15d8e2b3fc01789892cd21ad750c8ec0ddd4755a -->

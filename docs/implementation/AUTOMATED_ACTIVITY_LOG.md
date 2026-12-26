@@ -12664,3 +12664,11 @@
 - `9b7d022acc23` feat: export D03 country evidence read result
 
 <!-- activity-event:push:9b7d022acc235ac2634a1582c178524ade4e9396 -->
+
+## 2026-12-26T20:52:34.584Z — Push to refs/heads/tia-d03-backed-research-desk-inputs: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `bd9b1d9ee602` refactor: keep unimplemented catalogue reads outside reference provider
+
+<!-- activity-event:push:bd9b1d9ee60229b2e7b0710f6910a9d5ea87aa34 -->

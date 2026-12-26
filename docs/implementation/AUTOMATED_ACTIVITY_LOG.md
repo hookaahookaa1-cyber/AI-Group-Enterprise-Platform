@@ -8231,3 +8231,11 @@
 - Merge commit: 095623e325757fe1b73d47f6661a85e77a9f1a24
 
 <!-- activity-event:pull_request:synchronize:6067547369:6d038d545b8e9e67cb89d4dfcbc690634155b698 -->
+
+## 2026-12-26T17:59:52.975Z — Push to refs/heads/feat/tia-d03-evidence-capture-record-adapter-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `5d3290c37263` Reject same-origin redirects to sibling resource paths
+
+<!-- activity-event:push:5d3290c37263a72671ceba3bbcd71fc0e8b377fc -->

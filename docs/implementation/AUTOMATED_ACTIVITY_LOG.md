@@ -7028,3 +7028,11 @@
 - `0e6d1da091c5` feat(tia): project governed D03 country evidence
 
 <!-- activity-event:push:0e6d1da091c527ad2e8511d48719ca39d679023b -->
+
+## 2026-12-26T17:32:54.245Z — Push to refs/heads/feat/tia-country-evidence-projection-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `6968c109fde1` feat(tia): export D03 country evidence projection
+
+<!-- activity-event:push:6968c109fde1164c4e3b301954c08e63e387e906 -->

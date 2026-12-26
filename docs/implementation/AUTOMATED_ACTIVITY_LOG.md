@@ -7239,3 +7239,11 @@
 - `99a6c82cf760` Export country intelligence discovery contracts
 
 <!-- activity-event:push:99a6c82cf760366ac7f472bbce0e92226055dacc -->
+
+## 2026-12-26T17:42:42.371Z — Push to refs/heads/feat/tia-country-intelligence-catalogue-discovery-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `942438d4e472` Bind discovery digest to scope and stable source ordering
+
+<!-- activity-event:push:942438d4e472faf6fe0e003877046295dadf04fc -->

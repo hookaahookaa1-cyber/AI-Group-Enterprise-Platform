@@ -20,7 +20,8 @@ DEFAULT_SOURCE_CATEGORIES = (
     "producer_packer_exporter",
 )
 _ALLOWED_COUNTRY_ROLES = {
-    "origin", "supplier_market", "buyer_market", "destination", "transit",
+    "origin", "production", "processing", "export_market", "supplier_market",
+    "buyer_market", "destination", "transit", "logistics_hub",
 }
 _CODE = re.compile(r"^[a-z]{2,3}(?:-[A-Z]{2})?$")
 

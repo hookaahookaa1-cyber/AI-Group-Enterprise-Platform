@@ -13561,3 +13561,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:6070118378:412fb9811d87806bd930949d17fbf49ed7e55455 -->
+
+## 2026-12-26T21:30:30.446Z — Push to refs/heads/tia/versioned-reference-data-provider: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `266ad3c145de` fix(tia): preserve unresolved country inputs and approval provenance
+
+<!-- activity-event:push:266ad3c145ded7d9fa8b84f0fc51f76828483195 -->

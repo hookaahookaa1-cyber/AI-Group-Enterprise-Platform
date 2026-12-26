@@ -9186,3 +9186,11 @@
 - `905b75a43fdd` fix(tia): normalize www host for domain corroboration
 
 <!-- activity-event:push:905b75a43fddca11c9c7d95a44a5ddabe05089f0 -->
+
+## 2026-12-26T18:43:05.090Z — Push to refs/heads/feat/tia-d03-evidence-backed-claim-adapter-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `85c382ef29c8` build(test): include pytest in test extra
+
+<!-- activity-event:push:85c382ef29c8ef7a596a96f73230e533a8127d1a -->

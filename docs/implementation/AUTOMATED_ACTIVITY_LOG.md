@@ -10984,3 +10984,14 @@
 - `c9ce7a7f5f0b` feat: expose governed Country Desk runtime in Postgres composition
 
 <!-- activity-event:push:c9ce7a7f5f0b668e16c743263d5ff69caa21c4ba -->
+
+## 2026-12-26T20:18:32.897Z — PR #2209 opened: Wire authenticated TIA application to governed Country Desk search
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: b824feae3e4faca335fcdccbafb0baccff694acf
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6069279046:b824feae3e4faca335fcdccbafb0baccff694acf -->

@@ -4,7 +4,7 @@ from types import SimpleNamespace
 
 from group_foundation.models import Scope
 from group_operating_systems.research.retrieval_policy import (
-    PolicyVerification, SourceRetrievalAuthorizationGrant,
+    PolicyVerification, SourcePolicyVerificationReceipt, SourceRetrievalAuthorizationGrant,
 )
 from group_operating_systems.research.models import (
     ResearchReadOutcome as D03ReadOutcome, ResearchReadPage as D03ReadPage,
@@ -66,6 +66,34 @@ owner_approval_ref="approval-1",
         )
         return self._page((source,))
 
+
+    def verify_source_policy_for_use(self, context, source_id, **kwargs):
+        self.calls.append(("source-policy", context, source_id, kwargs))
+        return SourcePolicyVerificationReceipt(
+            verification_ref="policy-verification://SRC-1/v3",
+            verifier_id="source-policy-verifier-1",
+            source_id=source_id,
+            source_version=3,
+            scope=kwargs["scope"],
+            source_locator="https://registry.example/public",
+            permitted_use="public research",
+            retrieval_mode="manual",
+            purpose=kwargs["purpose"],
+            terms_ref="terms://registry/v1",
+            license_ref="license://registry/v1",
+            access_policy_ref="access://registry/v1",
+            robots_policy_ref="robots://registry/v1",
+            terms_verification=PolicyVerification.VERIFIED,
+            license_verification=PolicyVerification.VERIFIED,
+            access_verification=PolicyVerification.VERIFIED,
+            robots_verification=PolicyVerification.VERIFIED,
+            terms_evidence_refs=("terms-evidence-1",),
+            license_evidence_refs=("license-evidence-1",),
+            access_evidence_refs=("access-evidence-1",),
+            robots_evidence_refs=("robots-evidence-1",),
+            verified_at="2026-12-20T10:00:00Z",
+            expires_at="2027-01-10T10:00:00Z",
+        )
 
     def read_source_retrieval_grant(self, context, grant_id, **kwargs):
         self.calls.append(("retrieval-grant", context, grant_id, kwargs))
@@ -215,6 +243,42 @@ class D03ResearchAdapterTests(unittest.TestCase):
                 purpose="source policy completeness test", correlation_id="corr-source-policy",
             )
 
+
+    def test_exact_source_policy_verification_returns_typed_receipt_for_exact_source_use(self):
+        receipt = self.adapter.verify_source_policy_for_use(
+            self.context,
+            scope=self.scope,
+            source_id="SRC-1",
+            expected_source_version=3,
+            purpose="tia.intake.payload_mapping.write",
+            correlation_id="corr-policy-1",
+        )
+        self.assertEqual(receipt.source_id, "SRC-1")
+        self.assertEqual(receipt.source_version, 3)
+        self.assertEqual(receipt.scope, self.scope)
+        self.assertEqual(receipt.purpose, "tia.intake.payload_mapping.write")
+        self.assertEqual(receipt.terms_verification, "verified")
+        self.assertEqual(receipt.robots_evidence_ref, "robots-evidence-1")
+        self.assertEqual(self.service.calls[-1][0], "source-policy")
+
+    def test_source_policy_adapter_rejects_receipt_for_different_source_version(self):
+        class WrongPolicyService(FakeD03ApplicationService):
+            def verify_source_policy_for_use(inner, context, source_id, **kwargs):
+                receipt = super(WrongPolicyService, inner).verify_source_policy_for_use(
+                    context, source_id, **kwargs,
+                )
+                from dataclasses import replace
+                return replace(receipt, source_version=4)
+        adapter = D03ResearchApplicationServiceAdapter(WrongPolicyService(self.scope))
+        with self.assertRaisesRegex(D03ResearchAdapterError, "exact requested source use"):
+            adapter.verify_source_policy_for_use(
+                self.context,
+                scope=self.scope,
+                source_id="SRC-1",
+                expected_source_version=3,
+                purpose="tia.intake.payload_mapping.write",
+                correlation_id="corr-policy-version-drift",
+            )
 
     def test_exact_persisted_retrieval_grant_is_read_through_d03(self):
         grant = self.adapter.read_source_retrieval_grant(

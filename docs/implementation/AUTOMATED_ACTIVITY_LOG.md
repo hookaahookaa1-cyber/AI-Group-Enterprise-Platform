@@ -12772,3 +12772,11 @@
 - `09e2ff4f3ccf` feat: preserve valid D03 country claims when sibling findings are unresolved
 
 <!-- activity-event:push:09e2ff4f3ccf1fcdc4eb02ffe372ae1fc1dbccd6 -->
+
+## 2026-12-26T20:54:21.741Z — Push to refs/heads/tia/structured-country-market-claim-projection: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `c8514be134fc` feat: expose partial D03 country evidence joins without losing valid claims
+
+<!-- activity-event:push:c8514be134fc52765deff55a0b637d9035e49665 -->

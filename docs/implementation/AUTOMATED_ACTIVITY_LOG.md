@@ -9083,3 +9083,14 @@
 - `b9530f188b7c` ci(tia): run D03 evidence capture integration batch
 
 <!-- activity-event:push:b9530f188b7c97c5e6ba993d5e97973ad496980c -->
+
+## 2026-12-26T18:31:55.408Z — PR #2196 synchronize: TIA: map validated source fetches into canonical D03 evidence records
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: b9530f188b7c97c5e6ba993d5e97973ad496980c
+- Base: feat/tia-source-fetch-integrity-validation-2026-12-26
+- Merged: false
+- Merge commit: 383a196826b0927cd95182c25dc2439ea5060d92
+
+<!-- activity-event:pull_request:synchronize:6067610324:b9530f188b7c97c5e6ba993d5e97973ad496980c -->

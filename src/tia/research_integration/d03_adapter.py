@@ -14,6 +14,7 @@ from .contracts import (
     ResearchCoverageAssertionReference,
     ResearchEvidenceReference,
     ResearchProjectReference,
+    ResearchFindingReference,
     ResearchReadOutcome,
     ResearchReadPage,
     ResearchSourceMetadata,
@@ -147,6 +148,28 @@ class D03ResearchApplicationServiceAdapter:
             project_version=project.version,
             status=project.status.value,
             scope=project.scope,
+        )
+
+    @staticmethod
+    def _finding(finding) -> ResearchFindingReference:
+        if finding.status.value != "reviewed":
+            raise D03ResearchAdapterError("Only independently REVIEWED D03 findings can cross into TIA")
+        return ResearchFindingReference(
+            finding_id=finding.finding_id,
+            project_id=finding.project_id,
+            scope=finding.scope,
+            claim=finding.claim,
+            claim_type=finding.claim_type,
+            evidence_refs=finding.evidence_refs,
+            confidence=finding.confidence,
+            confidence_rationale=finding.confidence_rationale,
+            limitations=finding.limitations,
+            prepared_by=finding.prepared_by,
+            created_at=finding.created_at,
+            reviewed_by=finding.reviewed_by,
+            reviewed_at=finding.reviewed_at,
+            version=finding.version,
+            status=finding.status.value,
         )
 
     @staticmethod
@@ -287,5 +310,24 @@ class D03ResearchApplicationServiceAdapter:
         if any(item.project_id != project_id for item in mapped.items):
             raise D03ResearchAdapterError(
                 "D03 evidence record does not belong to the requested project"
+            )
+        return mapped
+
+    def list_project_findings(
+        self, trusted_context, *, scope, purpose, correlation_id, project_id,
+        cursor=None, page_size=100,
+    ) -> ResearchReadPage:
+        """Read exact-scope reviewed D03 findings; drafts/rejections remain hidden."""
+        reader = getattr(self._service, "list_project_findings", None)
+        if not callable(reader):
+            raise D03ResearchAdapterError("D03 reviewed-finding read operation is not configured")
+        page = reader(
+            trusted_context, project_id=project_id, scope=scope, purpose=purpose,
+            correlation_id=correlation_id, cursor=cursor, page_size=page_size,
+        )
+        mapped = self._map_page(page, scope=scope, mapper=self._finding)
+        if any(item.project_id != project_id for item in mapped.items):
+            raise D03ResearchAdapterError(
+                "D03 finding record does not belong to the requested project"
             )
         return mapped

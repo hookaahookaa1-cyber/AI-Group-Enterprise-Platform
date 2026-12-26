@@ -11758,3 +11758,11 @@
 - `7c5c83f4b864` test: cover D03 reviewed finding adapter reads
 
 <!-- activity-event:push:7c5c83f4b864d136c5ff3c1ab226b4baad5eaa58 -->
+
+## 2026-12-26T20:36:16.063Z — Push to refs/heads/group/research-reviewed-findings-read-contract: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `c85b4834595c` test: simplify reviewed finding confidence fixture
+
+<!-- activity-event:push:c85b4834595cf0439176ee486fd32d6a7abb87ed -->

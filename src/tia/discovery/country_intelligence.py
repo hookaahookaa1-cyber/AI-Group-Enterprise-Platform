@@ -115,8 +115,6 @@ class CountryIntelligenceDiscoveryIntent:
                 for item in self.country_language_selections
             ):
                 raise ValueError("country language selections must reference selected country roles and languages")
-            if selected_codes != {item.country_code for item in self.country_language_selections}:
-                raise ValueError("every selected country must have at least one explicit language selection")
         for field, upper in (("max_source_targets", 2000), ("max_unmapped_country_leads", 1000)):
             value = getattr(self, field)
             if isinstance(value, bool) or not isinstance(value, int) or not 1 <= value <= upper:

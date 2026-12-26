@@ -10847,3 +10847,11 @@
 - `74add107fc84` test: tighten Country Desk usage receipt assertion
 
 <!-- activity-event:push:74add107fc84142d550480b9a1bb3628e8103cd3 -->
+
+## 2026-12-26T20:14:01.970Z — Push to refs/heads/tia/country-desk-governed-search-integration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `895204cbe033` feat: export governed Country Desk search entrypoint
+
+<!-- activity-event:push:895204cbe033375f0d01eb9ef894b93dcf78c55c -->

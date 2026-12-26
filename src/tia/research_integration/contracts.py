@@ -80,6 +80,11 @@ class ResearchSourceMetadata:
     permitted_use: str
     coverage: Mapping[str, Any]
     metadata_version: str
+    source_type: str | None = None
+    source_locator: str | None = None
+    reviewed_by: str | None = None
+    reviewed_at: str | None = None
+    owner_approval_ref: str | None = None
 
     def __post_init__(self) -> None:
         for name in ("source_id", "status", "trust_tier", "permitted_use", "metadata_version"):
@@ -235,6 +240,8 @@ class ResearchEvidenceReference:
     title: str
     published_at: str
     retrieved_at: str
+    verified_by: str | None = None
+    verified_at: str | None = None
 
     def __post_init__(self) -> None:
         for name in ("evidence_id", "project_id", "source_id", "source_url",

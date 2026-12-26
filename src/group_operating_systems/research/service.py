@@ -1063,7 +1063,13 @@ class ResearchIntelligenceApplicationService:
             snapshot = self._read_snapshot(records)
             visible_records = tuple(
                 item for item in records
-                if record_type != "source" or item.status == ResearchStatus.APPROVED
+                if (
+                    (record_type != "source" or item.status == ResearchStatus.APPROVED)
+                    and (
+                        record_type != "finding"
+                        or item.status == ResearchFindingStatus.REVIEWED
+                    )
+                )
             )
             start = 0
             if cursor is not None:
@@ -1410,12 +1416,8 @@ class ResearchIntelligenceApplicationService:
             records = self.repository.list_for_project(
                 "finding", project_id, scope, limit=500,
             )
-            reviewed_records = tuple(
-                record for record in records
-                if record.status == ResearchFindingStatus.REVIEWED
-            )
         return self._read_collection(
-            context, record_type="finding", records=reviewed_records,
+            context, record_type="finding", records=records,
             scope=scope, purpose=purpose, correlation_id=correlation_id,
             filters=filters, page_size=page_size, cursor=cursor,
         )

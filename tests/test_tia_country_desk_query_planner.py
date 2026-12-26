@@ -160,5 +160,125 @@ class CountryDeskQueryPlannerTests(unittest.TestCase):
             )
 
 
+from tia.discovery.exploratory_query_planner import (
+    ExploratoryCountryDeskIntent,
+    ExploratoryCountryHint,
+    ExploratoryLocalizedTerms,
+    build_exploratory_country_desk_plan,
+)
+
+
+class ExploratoryCountryDeskQueryPlannerTests(unittest.TestCase):
+    def test_preserves_unresolved_user_country_and_builds_generic_category_query(self):
+        intent = ExploratoryCountryDeskIntent(
+            request_id="REQ-RAW-COUNTRY", request_version=1,
+            product_text="Fresh apples",
+            country_hints=(ExploratoryCountryHint(original_text="مصر"),),
+            source_categories=("business_registry",),
+            specification_terms=("premium export grade",),
+        )
+        plan = build_exploratory_country_desk_plan(intent)
+        self.assertEqual(len(plan.queries), 1)
+        query = plan.queries[0]
+        self.assertEqual(query.country_text, "مصر")
+        self.assertIsNone(query.country_code_hint)
+        self.assertIsNone(query.country_role_hint)
+        self.assertIsNone(query.language)
+        self.assertEqual(query.exploratory_disposition, "UNKNOWN_EXPLORATORY")
+        self.assertIn("COUNTRY_IDENTITY_UNRESOLVED", query.reason_codes)
+        self.assertIn("ROLE_AMBIGUOUS", query.reason_codes)
+        self.assertIn("LANGUAGE_UNRESOLVED", query.reason_codes)
+        self.assertIn("SOURCE_TERM_GENERIC_FALLBACK", query.reason_codes)
+        self.assertIn("business registry", query.query_text)
+        self.assertIn("premium export grade", query.query_text)
+        self.assertEqual(query.source_terms, ())
+
+    def test_user_supplied_raw_country_and_language_pack_remain_exploratory(self):
+        intent = ExploratoryCountryDeskIntent(
+            request_id="REQ-USER-INPUT", request_version=2,
+            product_text="industrial pumps",
+            country_hints=(ExploratoryCountryHint(
+                original_text="Poland", role_hint="supplier_market",
+                evidence_state="USER_PROVIDED", producer="trade-request",
+            ),),
+            source_categories=("business_registry",),
+            localized_terms=(ExploratoryLocalizedTerms(
+                language="pl", product_terms=("pompy przemysłowe",),
+                supplier_terms=("producent",),
+                source_category_terms=(("business_registry", ("rejestr przedsiębiorców",)),),
+                evidence_state="USER_PROVIDED", producer="user-approved-terms",
+            ),),
+        )
+        query = build_exploratory_country_desk_plan(intent).queries[0]
+        self.assertEqual(query.exploratory_disposition, "USER_SUPPLIED_EXPLORATORY")
+        self.assertEqual(query.language, "pl")
+        self.assertIn("pompy przemysłowe", query.query_text)
+        self.assertIn("rejestr przedsiębiorców", query.query_text)
+        self.assertIn("COUNTRY_IDENTITY_UNRESOLVED", query.reason_codes)
+
+    def test_ai_inferred_terms_and_country_never_become_verified(self):
+        intent = ExploratoryCountryDeskIntent(
+            request_id="REQ-AI-HYPOTHESIS", request_version=1,
+            product_text="fresh apples",
+            country_hints=(ExploratoryCountryHint(
+                original_text="Polska", role_hint="production",
+                evidence_state="AI_INFERRED", producer="agent:language-country-proposal",
+                confidence=0.72,
+            ),),
+            source_categories=("producer_packer_exporter",),
+            localized_terms=(ExploratoryLocalizedTerms(
+                language="pl", product_terms=("jabłka świeże",),
+                supplier_terms=("sadownik", "pakowalnia"),
+                evidence_state="AI_INFERRED", producer="model:proposal-v1",
+                confidence=0.81,
+            ),),
+        )
+        query = build_exploratory_country_desk_plan(intent).queries[0]
+        self.assertEqual(query.exploratory_disposition, "AI_INFERRED_EXPLORATORY")
+        self.assertIn("COUNTRY_AI_INFERRED", query.reason_codes)
+        self.assertIn("TERMS_AI_INFERRED", query.reason_codes)
+        self.assertEqual(query.country_evidence_state, "AI_INFERRED")
+        self.assertEqual(query.terms_evidence_state, "AI_INFERRED")
+
+    def test_empty_country_frontier_is_reported_without_fabricating_queries(self):
+        plan = build_exploratory_country_desk_plan(ExploratoryCountryDeskIntent(
+            request_id="REQ-NO-COUNTRY", request_version=1,
+            product_text="Fresh apples", country_hints=(),
+            source_categories=("business_registry",),
+        ))
+        self.assertEqual(plan.queries, ())
+        self.assertEqual(plan.uncovered_reasons, ("COUNTRY_FRONTIER_EMPTY",))
+
+    def test_exploratory_plan_is_deterministic_and_request_version_bound(self):
+        intent = ExploratoryCountryDeskIntent(
+            request_id="REQ-DIGEST", request_version=1,
+            product_text="Fresh apples",
+            country_hints=(ExploratoryCountryHint(original_text="Egypt"),),
+            source_categories=("business_registry",),
+        )
+        first = build_exploratory_country_desk_plan(intent)
+        self.assertEqual(first, build_exploratory_country_desk_plan(intent))
+        changed = build_exploratory_country_desk_plan(ExploratoryCountryDeskIntent(
+            request_id="REQ-DIGEST", request_version=2,
+            product_text="Fresh apples",
+            country_hints=intent.country_hints,
+            source_categories=intent.source_categories,
+        ))
+        self.assertNotEqual(first.content_digest, changed.content_digest)
+
+    def test_exploratory_query_budget_is_enforced(self):
+        with self.assertRaisesRegex(ValueError, "exceeds max_queries"):
+            build_exploratory_country_desk_plan(ExploratoryCountryDeskIntent(
+                request_id="REQ-BOUNDED", request_version=1,
+                product_text="Fresh apples",
+                country_hints=(
+                    ExploratoryCountryHint(original_text="Egypt"),
+                    ExploratoryCountryHint(original_text="Poland"),
+                ),
+                source_categories=("business_registry", "producer_packer_exporter"),
+                max_queries=3,
+            ))
+
+
 if __name__ == "__main__":
     unittest.main()

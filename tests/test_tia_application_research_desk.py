@@ -6,6 +6,7 @@ from datetime import datetime, timezone
 from types import SimpleNamespace
 
 from tia.application import TIAApplication
+from tia.discovery.reference_errors import TIAResearchReferenceResolutionError
 from tia.discovery.research_desk import TIAResearchDeskInputs, TIAResearchDeskService
 from tia.discovery.query_planner import LocalizedQueryTerms
 from tests.test_tia_research_desk_orchestrator import request

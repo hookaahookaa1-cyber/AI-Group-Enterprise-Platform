@@ -82,6 +82,11 @@ class TiaGroupSearchRequestTests(unittest.TestCase):
         self.assertEqual(query.country_text, "Egypt")
         self.assertEqual(query.country_evidence_state, "USER_PROVIDED")
         self.assertEqual(query.language_evidence_state, "UNKNOWN")
+        self.assertEqual(query.country_producer, "TradeRequest")
+        self.assertEqual(query.language_producer, "planner-fallback")
+        self.assertIsNone(query.country_confidence)
+        self.assertEqual(query.country_source_refs, ())
+        self.assertEqual(query.language_source_refs, ())
         self.assertIn("ROLE_AMBIGUOUS", query.reason_codes)
 
     def test_preserves_all_queries_without_silent_truncation(self):

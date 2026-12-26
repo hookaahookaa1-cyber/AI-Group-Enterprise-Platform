@@ -3,6 +3,7 @@ name: TIA Adaptive Country Intelligence Integration Tests
 on:
   pull_request:
     paths:
+      - "pyproject.toml"
       - "src/tia/discovery/**"
       - "tests/test_tia_adaptive_country_map.py"
       - "tests/test_tia_country_evidence_projection.py"

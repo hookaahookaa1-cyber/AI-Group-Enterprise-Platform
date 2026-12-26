@@ -62,6 +62,7 @@ class ModelUsageOutboxSnapshot:
     oldest_pending_at: datetime | None
     oldest_pending_age_seconds: float | None
     quarantined_count: int = 0
+    witness_required_count: int = 0
 
 
 @dataclass(frozen=True, slots=True)

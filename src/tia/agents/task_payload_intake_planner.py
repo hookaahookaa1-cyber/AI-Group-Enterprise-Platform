@@ -28,6 +28,9 @@ from .task_payload_provenance_attestor import (
     TaskPayloadProvenancePlan,
 )
 
+TIA_INTAKE_MAPPING_POLICY_PURPOSE = TIA_INTAKE_MAPPING_POLICY_PURPOSE
+TIA_INTAKE_MAPPING_CLASSIFICATION_POLICY_ID = TIA_INTAKE_MAPPING_CLASSIFICATION_POLICY_ID
+TIA_INTAKE_MAPPING_CLASSIFICATION_POLICY_VERSION = "1"
 
 class IntakeTaskPayloadPlanError(ValueError):
     """Trusted Intake records cannot establish a complete exact-task D03 plan."""

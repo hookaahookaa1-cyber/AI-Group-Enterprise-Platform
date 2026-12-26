@@ -12888,3 +12888,11 @@
 - Merge commit: bd32f8faa085f4d1f01fe8c8ccb15643330fa193
 
 <!-- activity-event:pull_request:synchronize:6069663553:5d1ec0ead92a2ce65336ed3dd6a2025f5fa9a3de -->
+
+## 2026-12-26T20:56:14.682Z — Push to refs/heads/tia/structured-country-market-claim-projection: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `0539bfa68cd4` test: keep modified country claims bound to their D03 finding payloads
+
+<!-- activity-event:push:0539bfa68cd48918e227865d3d21e3cd99ffe283 -->

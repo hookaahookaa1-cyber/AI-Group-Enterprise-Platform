@@ -14975,3 +14975,14 @@
 - `4b5b1bb994f3` test(tia): assert provenance refs survive exploratory search
 
 <!-- activity-event:push:4b5b1bb994f3da69b1f59ee1323697cbcf1871f4 -->
+
+## 2026-12-26T22:40:06.546Z — Workflow completed: Final Enterprise Batch Acceptance Tests — cancelled
+
+- Actor: hookaahookaa1-cyber
+- Event: workflow_run
+- Run: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/52019426847
+- Head SHA: 8b2dd8a88b1758bbd74cdccc8c4ede13ce268367
+- Branch: group/exploratory-search-contract-20261227
+- Event: pull_request
+
+<!-- activity-event:workflow_run:52019426847:1:cancelled -->

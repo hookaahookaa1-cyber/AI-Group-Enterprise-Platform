@@ -6703,3 +6703,14 @@
 - `da756f838625` fix(research): reject duplicate provider result ranks
 
 <!-- activity-event:push:da756f8386256009abda51bb70390c1c70e43cdd -->
+
+## 2026-12-26T16:57:16.304Z — PR #2185 opened: Group Research: provider-neutral bounded search contract
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: da756f8386256009abda51bb70390c1c70e43cdd
+- Base: feat/tia-country-desk-query-planner-2026-12-26
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6066800149:da756f8386256009abda51bb70390c1c70e43cdd -->

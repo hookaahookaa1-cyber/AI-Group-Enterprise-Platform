@@ -11,6 +11,10 @@ try:
 except ImportError:  # pragma: no cover
     psycopg = None
 
+from group_foundation.audit_contract import (
+    AppendDisposition, ExactEventDisposition, ExactEventLookupResult,
+    FoundationAuditAppendReceipt,
+)
 from group_foundation.models import Scope
 from group_foundation.request_boundary import AuthenticatedRequest
 from group_foundation.trusted_identity import TrustedPrincipal, TrustedRequestContext
@@ -24,6 +28,7 @@ from tia.agents.postgres_intake_payload_mapping import (
     PostgreSQLIntakePayloadMappingRepository,
     POSTGRES_INTAKE_PAYLOAD_MAPPING_MIGRATIONS,
 )
+from tia.agents.postgres_intake_mapping_audit import PostgreSQLIntakePayloadMappingAuditRelay
 from tia.requests.models import (
     BuyerMode, ProductRequirements, TradeRequest, TradeRequestStatus,
 )
@@ -72,6 +77,36 @@ from tia.agents.task_payload_provenance_attestor import (
 )
 
 DSN = os.environ.get("TIA_POSTGRES_DSN")
+
+
+class _FakeFoundationAuditPort:
+    def __init__(self):
+        self.connection = object()
+        self.events = {}
+
+    def read_exact(self, expected):
+        stored = self.events.get(expected.identity)
+        if stored is None:
+            return ExactEventLookupResult(
+                identity=expected.identity,
+                disposition=ExactEventDisposition.NOT_FOUND_COMPLETE,
+            )
+        disposition = (
+            ExactEventDisposition.FOUND_MATCH
+            if stored.canonical_immutable_content() == expected.canonical_immutable_content()
+            else ExactEventDisposition.FOUND_CONFLICT
+        )
+        return ExactEventLookupResult(
+            identity=expected.identity,
+            disposition=disposition,
+            stored_envelope=stored,
+        )
+
+    def append(self, envelope, *, transaction_ref=None):
+        self.events[envelope.identity] = envelope
+        return FoundationAuditAppendReceipt.for_envelope(
+            envelope, AppendDisposition.COMMITTED,
+        )
 
 
 def make_source_policy_receipt(source, scope, now, *, suffix="1"):
@@ -534,16 +569,11 @@ class PostgreSQLTaskPayloadProvenancePlanStoreTests(unittest.TestCase):
             idempotency_key_digest="c" * 64,
             created_at=self.now,
         )
-        with self.connection.cursor() as cur:
-            cur.execute(
-                """UPDATE tia_intake_payload_mapping_audit_outbox
-                      SET delivery_state='DELIVERED',
-                          foundation_event_id=source_event_id,
-                          delivered_at=%s
-                    WHERE outbox_id=%s""",
-                (self.now, mapping_outcome.mapping_set_id),
-            )
-        self.connection.commit()
+        foundation_port = _FakeFoundationAuditPort()
+        mapping_audit_relay = PostgreSQLIntakePayloadMappingAuditRelay(
+            self.connection, foundation_port,
+        )
+        self.assertTrue(mapping_audit_relay.relay_one(mapping_outcome.mapping_set_id))
         intake_reader = PostgreSQLAuthenticatedIntakeSignalReader(
             repository=self.intake_repository,
             mapping_reader=self.mapping_repository,

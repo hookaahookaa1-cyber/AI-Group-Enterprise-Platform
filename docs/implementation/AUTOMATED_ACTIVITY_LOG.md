@@ -14956,3 +14956,14 @@
 - `b78c1b1333b9` feat(api): expose query provenance on exploratory search leads
 
 <!-- activity-event:push:b78c1b1333b9e70ec7ea0065d161c00238efa876 -->
+
+## 2026-12-26T22:39:48.268Z — PR #2232 synchronize: feat(group): govern exploratory search requests with provenance
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 8b2dd8a88b1758bbd74cdccc8c4ede13ce268367
+- Base: main
+- Merged: false
+- Merge commit: c03001f83663ce5d3b962efaa5bcd455ba0df73f
+
+<!-- activity-event:pull_request:synchronize:6070873689:8b2dd8a88b1758bbd74cdccc8c4ede13ce268367 -->

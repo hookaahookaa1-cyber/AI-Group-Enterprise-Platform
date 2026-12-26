@@ -1366,7 +1366,7 @@ class ResearchIntelligenceApplicationService:
         self, context, *, project_id, scope, purpose,
         page_size=100, cursor=None, correlation_id,
     ):
-        """List only D03-reviewed findings from one exact active project version."""
+        """List only D03-reviewed findings with pinned keyset paging for one active project."""
         trusted = self._trusted(context)
         self._validate_read_scope(scope)
         if not isinstance(project_id, str) or not project_id.strip():

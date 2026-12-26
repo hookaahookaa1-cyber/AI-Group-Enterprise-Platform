@@ -9159,3 +9159,14 @@
 - `90a88f71896b` ci(tia): add integrated discovery to D03 evidence acceptance batch
 
 <!-- activity-event:push:90a88f71896b4346f0c6e5033d0ea5bb83690097 -->
+
+## 2026-12-26T18:41:43.012Z — PR #2197 synchronize: TIA: prepare trade claims as canonical D03 research findings
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 90a88f71896b4346f0c6e5033d0ea5bb83690097
+- Base: feat/tia-d03-evidence-capture-record-adapter-v2-2026-12-26
+- Merged: false
+- Merge commit: 043fa958f6952c5c25a6dc52ef724ec17ff934cf
+
+<!-- activity-event:pull_request:synchronize:6067732057:90a88f71896b4346f0c6e5033d0ea5bb83690097 -->

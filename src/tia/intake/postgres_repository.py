@@ -153,6 +153,21 @@ class PostgreSQLIntakeSignalRepository:
             raise IntakeSignalNotFound(signal_id)
         return _load_signal(row[0])
 
+    def get_for_business_for_update(self, signal_id: str, *, business_id: str) -> TIAIntakeSignal:
+        """Lock and read the exact signal version inside the caller-owned TIA transaction."""
+        if not isinstance(business_id, str) or not business_id.strip():
+            raise ValueError("business_id is required")
+        with self._connection.cursor() as cur:
+            cur.execute(
+                """SELECT record_json FROM tia_intake_signals
+                    WHERE signal_id = %s AND business_id = %s FOR UPDATE""",
+                (signal_id, business_id),
+            )
+            row = cur.fetchone()
+        if row is None:
+            raise IntakeSignalNotFound(signal_id)
+        return _load_signal(row[0])
+
     def save_transition(
         self, signal: TIAIntakeSignal, *, expected_version: int,
         intent: IntakeTransitionIntent,

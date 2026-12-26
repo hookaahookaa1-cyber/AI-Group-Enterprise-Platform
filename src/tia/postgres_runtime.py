@@ -42,6 +42,8 @@ from tia.outreach.postgres_repository import PostgreSQLRFQRepository
 from tia.reporting.postgres_repository import PostgreSQLTIAReportRepository
 from tia.reporting.service import TIAReportService
 from tia.requests.postgres_repository import PostgreSQLTradeRequestRepository
+from tia.intake.postgres_repository import PostgreSQLIntakeSignalRepository
+from tia.agents.postgres_intake_payload_mapping import PostgreSQLIntakePayloadMappingRepository
 from tia.verification.postgres_repository import PostgreSQLVerificationRepository
 from tia.verification.service import CounterpartyVerificationService
 from tia.website_intelligence.inspection import WebsiteInspectionService
@@ -74,6 +76,7 @@ def build_postgres_tia_composition(
     website_automated_retrieval_enabled: bool = False,
     website_activated_source_ids: tuple[str, ...] = (),
     d03_research_application_service=None,
+    intake_mapping_actor_kind_resolver=None,
 ) -> PostgreSQLTIAComposition:
     """Build all TIA business services and HTTP routes over one exact connection.
 
@@ -136,6 +139,8 @@ def build_postgres_tia_composition(
 
     repositories = {
         "trade_requests": PostgreSQLTradeRequestRepository(connection),
+        "intake_signals": PostgreSQLIntakeSignalRepository(connection),
+        "intake_payload_mappings": PostgreSQLIntakePayloadMappingRepository(connection),
         "counterparties": PostgreSQLCounterpartyRepository(connection),
         "evidence": PostgreSQLTIAEvidenceRepository(connection),
         "discovery": PostgreSQLDiscoveryRepository(connection),
@@ -155,6 +160,22 @@ def build_postgres_tia_composition(
             raise ValueError(f"{name} repository did not retain the shared PostgreSQL connection")
 
     requests = repositories["trade_requests"]
+    intake_provenance_reader = None
+    if d03_research_application_service is not None and research_project_links is not None:
+        source_policy_verifier = getattr(d03_research_application_service, "source_policy_verifier", None)
+        if (
+            callable(getattr(d03_research_application_service, "verify_source_policy_for_use", None))
+            and callable(getattr(source_policy_verifier, "verify_source_policy", None))
+        ):
+            from tia.agents.postgres_authenticated_d03_intake_reader import (
+                build_postgres_authenticated_d03_intake_mapping_reader,
+            )
+            intake_provenance_reader = build_postgres_authenticated_d03_intake_mapping_reader(
+                trade_requests=requests,
+                project_links=research_project_links,
+                tia_evidence=repositories["evidence"],
+                research_application_service=d03_research_application_service,
+            )
     counterparties = repositories["counterparties"]
     evidence = repositories["evidence"]
     discovery = repositories["discovery"]
@@ -238,6 +259,10 @@ def build_postgres_tia_composition(
         operational_assessment=operational_assessment_service,
         research_read_port=research_read_port,
         research_project_links=research_project_links,
+        intake_signals=repositories["intake_signals"],
+        intake_payload_mappings=repositories["intake_payload_mappings"],
+        intake_provenance_reader=intake_provenance_reader,
+        intake_mapping_actor_kind_resolver=intake_mapping_actor_kind_resolver,
     )
     api_app = create_app(
         health_registry=health_registry,

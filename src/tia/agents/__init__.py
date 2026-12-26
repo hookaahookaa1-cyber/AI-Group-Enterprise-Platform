@@ -33,12 +33,28 @@ from .model_pool import (
 )
 from .postgres_intake_payload_mapping import (
     IntakePayloadMappingError,
+    IntakePayloadMappingNotReady,
+    IntakePayloadMappingSetWriteOutcome,
     PostgreSQLIntakePayloadMappingRepository,
     POSTGRES_INTAKE_PAYLOAD_MAPPING_MIGRATIONS,
 )
+from .postgres_intake_mapping_audit import (
+    IntakeMappingAuditBatchResult,
+    IntakeMappingAuditRelayError,
+    IntakeMappingAuditSnapshot,
+    IntakeMappingD05DispositionReader,
+    IntakeMappingD05EventDisposition,
+    PostgreSQLIntakePayloadMappingAuditRelay,
+)
 from .task_payload_intake_planner import (
+    IntakePayloadFieldMappingProposal,
+    IntakePayloadMappingSetMetadata,
     IntakeTaskPayloadFieldMapping,
     IntakeTaskPayloadPlanError,
+    VerifiedIntakePayloadMappingSet,
+    TIA_INTAKE_MAPPING_CLASSIFICATION_POLICY_ID,
+    TIA_INTAKE_MAPPING_CLASSIFICATION_POLICY_VERSION,
+    TIA_INTAKE_MAPPING_POLICY_PURPOSE,
     build_intake_task_payload_provenance_plan,
 )
 from .task_payload_provenance_attestor import (
@@ -63,6 +79,9 @@ from .model_routing import (
 from .audit_sink import FoundationRegistryToolAuditSink
 from .postgres_invocation_ledger import PostgreSQLTIAToolInvocationLedger
 from .postgres_task_store import PostgreSQLAgentTaskStore
+from .postgres_authenticated_d03_intake_reader import (
+    build_postgres_authenticated_d03_intake_mapping_reader,
+)
 from .postgres_task_provenance import (
     PostgreSQLD03TaskProvenanceComposition,
     PostgreSQLTaskPayloadProvenancePlanStore,
@@ -167,4 +186,18 @@ __all__ = [
     "PostgreSQLTaskPayloadProvenancePlanStore",
     "TaskPayloadProvenancePlanConflict", "TaskPayloadProvenancePlanStoreError",
     "build_postgres_d03_task_provenance_composition",
+    "IntakePayloadMappingError", "IntakePayloadMappingNotReady",
+    "IntakePayloadMappingSetWriteOutcome", "PostgreSQLIntakePayloadMappingRepository",
+    "POSTGRES_INTAKE_PAYLOAD_MAPPING_MIGRATIONS",
+    "IntakeMappingAuditBatchResult", "IntakeMappingAuditRelayError",
+    "IntakeMappingAuditSnapshot", "IntakeMappingD05DispositionReader",
+    "IntakeMappingD05EventDisposition", "PostgreSQLIntakePayloadMappingAuditRelay",
+    "IntakePayloadFieldMappingProposal", "IntakePayloadMappingSetMetadata",
+    "IntakeTaskPayloadFieldMapping", "IntakeTaskPayloadPlanError",
+    "VerifiedIntakePayloadMappingSet",
+    "TIA_INTAKE_MAPPING_CLASSIFICATION_POLICY_ID",
+    "TIA_INTAKE_MAPPING_CLASSIFICATION_POLICY_VERSION",
+    "TIA_INTAKE_MAPPING_POLICY_PURPOSE",
+    "build_intake_task_payload_provenance_plan",
+    "build_postgres_authenticated_d03_intake_mapping_reader",
 ]

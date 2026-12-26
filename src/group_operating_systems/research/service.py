@@ -1025,6 +1025,44 @@ class ResearchIntelligenceApplicationService:
             allowed_statuses={ResearchStatus.APPROVED.value},
         )
 
+    def verify_source_policy_for_use(
+        self, context, source_id, *, expected_source_version, scope, purpose, correlation_id,
+    ):
+        """Return a fresh D03 source-policy receipt for one exact approved source use.
+
+        This exposes the existing injected SourcePolicyVerifier through the D03
+        application boundary. It does not implement a verifier, grant retrieval,
+        or authorize model-provider transfer; missing verifier configuration fails closed.
+        """
+        if (
+            isinstance(expected_source_version, bool)
+            or not isinstance(expected_source_version, int)
+            or expected_source_version < 1
+        ):
+            raise ValueError("expected_source_version must be a positive integer")
+        page = self.read_approved_source(
+            context, source_id, scope=scope, purpose=purpose,
+            correlation_id=correlation_id,
+        )
+        if (
+            page.outcome is not ResearchReadOutcome.COMPLETE
+            or len(page.items) != 1
+        ):
+            raise ResearchServiceError(
+                "D03 exact approved-source read is incomplete or unavailable"
+            )
+        source = page.items[0]
+        if (
+            source.source_id != source_id
+            or source.version != expected_source_version
+            or source.scope != scope
+            or source.status is not ResearchStatus.APPROVED
+        ):
+            raise ResearchServiceError(
+                "D03 source policy request does not match the exact approved source version and scope"
+            )
+        return self._verify_source_policy_receipt(source, purpose=purpose)
+
     def read_active_project(self, context, project_id, *, scope, purpose, correlation_id):
         return self._read_single(
             context, record_type="project", record_id=project_id, scope=scope,

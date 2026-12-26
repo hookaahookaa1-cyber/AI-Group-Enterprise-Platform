@@ -131,6 +131,29 @@ TIA_BUSINESS_SECURITY_POSTGRES_MIGRATIONS = (
             """,
         ),
     ),
+    SchemaMigration(
+        version=5,
+        name="enable_rls_for_intake_mapping_revision_tables",
+        statements=(
+            "ALTER TABLE tia_intake_payload_mapping_sets ENABLE ROW LEVEL SECURITY",
+            "ALTER TABLE tia_intake_payload_mapping_set_fields ENABLE ROW LEVEL SECURITY",
+            "ALTER TABLE tia_intake_payload_mapping_audit_outbox ENABLE ROW LEVEL SECURITY",
+        ),
+        verification_queries=tuple(
+            f"""
+            SELECT COALESCE((
+                SELECT relrowsecurity
+                  FROM pg_class
+                 WHERE oid = to_regclass(current_schema() || '.{table_name}')
+            ), FALSE)
+            """
+            for table_name in (
+                "tia_intake_payload_mapping_sets",
+                "tia_intake_payload_mapping_set_fields",
+                "tia_intake_payload_mapping_audit_outbox",
+            )
+        ),
+    ),
 )
 
 # Component identifiers intentionally match the identifiers used by the

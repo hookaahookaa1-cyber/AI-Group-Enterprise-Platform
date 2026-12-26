@@ -5,7 +5,7 @@ from typing import Protocol
 
 from group_foundation.models import Scope
 
-from .contracts import ResearchReadPage
+from .contracts import D03SourcePolicyVerificationReceipt, ResearchReadPage
 from group_operating_systems.research.retrieval_policy import SourceRetrievalAuthorizationGrant
 
 
@@ -76,6 +76,19 @@ class D03ResearchReadPort(Protocol):
         correlation_id: str,
     ) -> ResearchReadPage:
         """Read exact D03-approved source policy metadata; never grants permission."""
+        ...
+
+    def verify_source_policy_for_use(
+        self,
+        trusted_context: object,
+        *,
+        scope: Scope,
+        source_id: str,
+        expected_source_version: int,
+        purpose: str,
+        correlation_id: str,
+    ) -> D03SourcePolicyVerificationReceipt:
+        """Return an exact, fresh D03 source-policy receipt; never authorizes model transfer."""
         ...
 
     def read_source_retrieval_grant(

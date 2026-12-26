@@ -16,6 +16,9 @@ from group_operating_systems.research.models import (
     ResearchReadOutcome, ResearchCoverageAssertion, ResearchCoverageDimension,
     ResearchCoverageDisposition, ResearchCoverageFreshness,
 )
+from group_operating_systems.research.retrieval_policy import (
+    PolicyVerification, SourcePolicyVerificationReceipt,
+)
 from group_operating_systems.research.repository import SQLiteResearchRepository
 from group_operating_systems.research.service import (
     ResearchIntelligenceApplicationService, ResearchServiceError,
@@ -174,6 +177,126 @@ class AuthorizedResearchReadTests(unittest.TestCase):
         self.assertEqual(page.items[0].source_id, "SRC-1")
         self.assertEqual(self.audit.events[-1]["purpose"], "TIA source selection")
         self.assertEqual(self.audit.events[-1]["record_type"], "source_read")
+
+    def test_exact_source_policy_verification_returns_fresh_typed_receipt(self):
+        self.add_approved_source("SRC-POLICY-1")
+
+        class SourcePolicyVerifier:
+            def verify_source_policy(inner, source_locator, **kwargs):
+                return SourcePolicyVerificationReceipt(
+                    verification_ref="policy-receipt://SRC-POLICY-1/v3",
+                    verifier_id="test-source-policy-verifier",
+                    source_id=kwargs["source_id"],
+                    source_version=kwargs["source_version"],
+                    scope=kwargs["scope"],
+                    source_locator=source_locator,
+                    permitted_use=kwargs["permitted_use"],
+                    retrieval_mode=kwargs["retrieval_mode"],
+                    purpose=kwargs["purpose"],
+                    terms_ref=kwargs["terms_ref"],
+                    license_ref=kwargs["license_ref"],
+                    access_policy_ref=kwargs["access_policy_ref"],
+                    robots_policy_ref=kwargs["robots_policy_ref"],
+                    terms_verification=PolicyVerification.VERIFIED,
+                    license_verification=PolicyVerification.VERIFIED,
+                    access_verification=PolicyVerification.VERIFIED,
+                    robots_verification=PolicyVerification.VERIFIED,
+                    terms_evidence_ref="terms-evidence-1",
+                    license_evidence_ref="license-evidence-1",
+                    access_evidence_ref="access-evidence-1",
+                    robots_evidence_ref="robots-evidence-1",
+                    verified_at=kwargs["now"],
+                    expires_at="2027-01-10T10:00:00Z",
+                )
+
+        service = ResearchIntelligenceApplicationService(
+            context_verifier=self.service.context_verifier,
+            authorizer=self.service.authorizer,
+            source_policy_verifier=SourcePolicyVerifier(),
+            evidence_capture_verifier=None,
+            document_storage_verifier=None,
+            qualified_reviewer=None,
+            finding_verifier=None,
+            report_verifier=None,
+            approval_verifier=None,
+            repository=self.repo,
+            audit_sink=self.audit,
+            transaction_context=nullcontext,
+            permission_refs=self.service.permission_refs,
+            clock=lambda: "2026-12-11T10:00:00Z",
+            read_cursor_signer=TestCursorSigner(),
+        )
+        receipt = service.verify_source_policy_for_use(
+            actor(), "SRC-POLICY-1", expected_source_version=3,
+            scope=self.scope, purpose="tia.intake.payload_mapping.write",
+            correlation_id="corr-policy-1",
+        )
+        self.assertEqual(receipt.source_id, "SRC-POLICY-1")
+        self.assertEqual(receipt.source_version, 3)
+        self.assertEqual(receipt.purpose, "tia.intake.payload_mapping.write")
+        self.assertEqual(receipt.terms_verification, PolicyVerification.VERIFIED)
+        self.assertEqual(self.audit.events[-1]["record_type"], "source_read")
+
+    def test_source_policy_verification_fails_closed_without_verifier_or_on_version_drift(self):
+        self.add_approved_source("SRC-POLICY-2")
+        with self.assertRaisesRegex(ResearchServiceError, "source policy verifier is required"):
+            self.service.verify_source_policy_for_use(
+                actor(), "SRC-POLICY-2", expected_source_version=3,
+                scope=self.scope, purpose="tia.intake.payload_mapping.write",
+                correlation_id="corr-policy-missing",
+            )
+
+        class SourcePolicyVerifier:
+            def verify_source_policy(inner, source_locator, **kwargs):
+                return SourcePolicyVerificationReceipt(
+                    verification_ref="policy-receipt://wrong-version",
+                    verifier_id="test-source-policy-verifier",
+                    source_id=kwargs["source_id"],
+                    source_version=kwargs["source_version"] + 1,
+                    scope=kwargs["scope"],
+                    source_locator=source_locator,
+                    permitted_use=kwargs["permitted_use"],
+                    retrieval_mode=kwargs["retrieval_mode"],
+                    purpose=kwargs["purpose"],
+                    terms_ref=kwargs["terms_ref"],
+                    license_ref=kwargs["license_ref"],
+                    access_policy_ref=kwargs["access_policy_ref"],
+                    robots_policy_ref=kwargs["robots_policy_ref"],
+                    terms_verification=PolicyVerification.VERIFIED,
+                    license_verification=PolicyVerification.VERIFIED,
+                    access_verification=PolicyVerification.VERIFIED,
+                    robots_verification=PolicyVerification.VERIFIED,
+                    terms_evidence_ref="terms-evidence-1",
+                    license_evidence_ref="license-evidence-1",
+                    access_evidence_ref="access-evidence-1",
+                    robots_evidence_ref="robots-evidence-1",
+                    verified_at=kwargs["now"],
+                    expires_at="2027-01-10T10:00:00Z",
+                )
+
+        service = ResearchIntelligenceApplicationService(
+            context_verifier=self.service.context_verifier,
+            authorizer=self.service.authorizer,
+            source_policy_verifier=SourcePolicyVerifier(),
+            evidence_capture_verifier=None,
+            document_storage_verifier=None,
+            qualified_reviewer=None,
+            finding_verifier=None,
+            report_verifier=None,
+            approval_verifier=None,
+            repository=self.repo,
+            audit_sink=self.audit,
+            transaction_context=nullcontext,
+            permission_refs=self.service.permission_refs,
+            clock=lambda: "2026-12-11T10:00:00Z",
+            read_cursor_signer=TestCursorSigner(),
+        )
+        with self.assertRaisesRegex(ResearchServiceError, "unverified, stale, incomplete or mismatched"):
+            service.verify_source_policy_for_use(
+                actor(), "SRC-POLICY-2", expected_source_version=3,
+                scope=self.scope, purpose="tia.intake.payload_mapping.write",
+                correlation_id="corr-policy-drift",
+            )
 
     def test_wrong_scope_and_unapproved_source_are_not_found(self):
         self.add_approved_source("SRC-1")

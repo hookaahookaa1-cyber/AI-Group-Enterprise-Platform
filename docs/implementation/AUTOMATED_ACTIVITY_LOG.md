@@ -10125,3 +10125,14 @@
 - `55ebd4211543` fix(tia): correct discovery package exports
 
 <!-- activity-event:push:55ebd421154312b76e3c9db3e7ab06aef6346c82 -->
+
+## 2026-12-26T19:31:45.998Z — PR #2203 synchronize: Compose executable TIA country desk search path
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 55ebd421154312b76e3c9db3e7ab06aef6346c82
+- Base: main
+- Merged: false
+- Merge commit: f5523d10dbcdb0af730f0a573d66c494b3e9f8a9
+
+<!-- activity-event:pull_request:synchronize:6068720524:55ebd421154312b76e3c9db3e7ab06aef6346c82 -->

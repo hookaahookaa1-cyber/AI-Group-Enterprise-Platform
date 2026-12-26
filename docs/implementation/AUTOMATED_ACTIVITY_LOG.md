@@ -15027,3 +15027,14 @@
 - Merge commit: 8d488ecf44be02d2e126296901a9ac3ca12d4238
 
 <!-- activity-event:pull_request:synchronize:6070873689:3fd890e919bfc23d4043c027acec91d3cfac4a53 -->
+
+## 2026-12-26T22:40:28.364Z — PR #2232 synchronize: feat(group): govern exploratory search requests with provenance
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 4b5b1bb994f3da69b1f59ee1323697cbcf1871f4
+- Base: main
+- Merged: false
+- Merge commit: 0087af4e1f28ed7cdef7ed4ec352e34d36e5dedc
+
+<!-- activity-event:pull_request:synchronize:6070873689:4b5b1bb994f3da69b1f59ee1323697cbcf1871f4 -->

@@ -12,11 +12,14 @@ from typing import Protocol
 
 from group_operating_systems.research.source_catalogue import ResearchSourceCatalogueProfile
 from tia.discovery.country_evidence import (
-    CountryMarketEvidenceClaim, project_country_market_claim,
+    COUNTRY_MARKET_ROLE_CLAIM_TYPE, CountryMarketEvidenceClaim,
+    parse_country_market_claim_payload, project_country_market_claim,
 )
 from tia.research_integration.contracts import (
     ResearchEvidenceReference, ResearchFindingReference, ResearchSourceReference,
+    ResearchProjectReference, ResearchReadOutcome,
 )
+from tia.research_integration.link_models import ResearchProjectLink
 from tia.discovery.country_map import (
     AdaptiveCountryMapIntent, AdaptiveCountryResearchMap,
     CountryLocalizedName, CountryMarketSignal, ExplicitCountryConstraint,
@@ -71,6 +74,270 @@ class TIAResearchDeskInputIssue:
             value = getattr(self, name)
             if value is not None and (not isinstance(value, str) or not value.strip()):
                 raise ValueError(f"{name} must be non-empty when supplied")
+
+
+@dataclass(frozen=True, slots=True)
+class D03CountryMarketEvidenceReadResult:
+    """Inspectable result of reading request-linked D03 country-market evidence."""
+
+    status: str
+    bundles: tuple[CountryMarketEvidenceBundle, ...] = ()
+    reason: str | None = None
+    project_id: str | None = None
+    project_version: int | None = None
+    unresolved_finding_ids: tuple[str, ...] = ()
+
+    def __post_init__(self) -> None:
+        if self.status not in {"COMPLETE", "PARTIAL", "NO_PROJECT_LINK", "UNAVAILABLE"}:
+            raise ValueError("unsupported D03 country evidence read status")
+        if not isinstance(self.bundles, tuple) or any(
+            not isinstance(item, CountryMarketEvidenceBundle) for item in self.bundles
+        ):
+            raise ValueError("D03 country evidence bundles must be an immutable tuple")
+        if not isinstance(self.unresolved_finding_ids, tuple) or any(
+            not isinstance(item, str) or not item.strip() for item in self.unresolved_finding_ids
+        ):
+            raise ValueError("unresolved finding IDs must be immutable non-empty identifiers")
+        if self.status in {"COMPLETE", "PARTIAL"} and (
+            not self.project_id or not isinstance(self.project_version, int) or self.project_version < 1
+        ):
+            raise ValueError("complete/partial D03 evidence reads require exact project identity/version")
+        if self.status == "NO_PROJECT_LINK" and (self.bundles or self.project_id):
+            raise ValueError("no-link D03 evidence result cannot contain project evidence")
+
+
+class D03CountryMarketEvidenceReadError(RuntimeError):
+    """A linked D03 project could not be read under its exact scope/version."""
+
+
+@dataclass(frozen=True, slots=True)
+class _D03CollectionRead:
+    items: tuple[object, ...]
+    complete: bool
+    reason: str | None = None
+
+
+class D03CountryMarketEvidenceReader:
+    """Read request-linked reviewed claims through the authorized D03 application port."""
+
+    PURPOSE = "TIA adaptive country-market evidence projection"
+
+    def __init__(self, d03_read_port, project_link_repository) -> None:
+        for name in (
+            "read_active_project", "list_project_findings",
+            "list_project_evidence", "read_research_source",
+        ):
+            if not callable(getattr(d03_read_port, name, None)):
+                raise TypeError(f"D03 read port must expose {name}")
+        if not callable(getattr(project_link_repository, "get_for_request", None)):
+            raise TypeError("TIA project-link repository must expose get_for_request")
+        self._d03 = d03_read_port
+        self._links = project_link_repository
+
+    @staticmethod
+    def _collect_pages(loader, *, scope, collection: str) -> _D03CollectionRead:
+        items: list[object] = []
+        cursor = None
+        snapshot_ref = query_fingerprint = ordering = None
+        seen_cursors = set()
+        for _ in range(100):
+            page = loader(cursor)
+            if page.scope != scope:
+                raise D03CountryMarketEvidenceReadError(
+                    f"D03 {collection} page escaped the exact Foundation scope"
+                )
+            if page.outcome in {
+                ResearchReadOutcome.DENIED,
+                ResearchReadOutcome.NOT_FOUND,
+                ResearchReadOutcome.UNKNOWN,
+            }:
+                return _D03CollectionRead(
+                    tuple(items), False, f"D03 {collection} read was {page.outcome.value}",
+                )
+            if page.outcome not in {ResearchReadOutcome.COMPLETE, ResearchReadOutcome.INCOMPLETE}:
+                return _D03CollectionRead(tuple(items), False, f"D03 {collection} outcome is unsupported")
+            if not page.snapshot_ref or not page.ordering:
+                raise D03CountryMarketEvidenceReadError(
+                    f"D03 {collection} page lacks pinned snapshot or deterministic ordering"
+                )
+            if snapshot_ref is None:
+                snapshot_ref, query_fingerprint, ordering = (
+                    page.snapshot_ref, page.query_fingerprint, page.ordering,
+                )
+            elif (
+                page.snapshot_ref != snapshot_ref
+                or page.query_fingerprint != query_fingerprint
+                or page.ordering != ordering
+            ):
+                raise D03CountryMarketEvidenceReadError(
+                    f"D03 {collection} pagination changed snapshot, query fingerprint or ordering"
+                )
+            items.extend(page.items)
+            if page.outcome == ResearchReadOutcome.COMPLETE:
+                return _D03CollectionRead(tuple(items), True)
+            if not page.next_cursor:
+                return _D03CollectionRead(
+                    tuple(items), False,
+                    f"D03 {collection} reached an incomplete snapshot without a continuation cursor",
+                )
+            if page.next_cursor in seen_cursors:
+                raise D03CountryMarketEvidenceReadError(
+                    f"D03 {collection} pagination repeated a continuation cursor"
+                )
+            seen_cursors.add(page.next_cursor)
+            cursor = page.next_cursor
+        return _D03CollectionRead(
+            tuple(items), False, f"D03 {collection} exceeded the bounded page count",
+        )
+
+    def read_for_request(
+        self, trusted_context, request: TradeRequest, *,
+        now: str, correlation_id: str,
+    ) -> D03CountryMarketEvidenceReadResult:
+        if not isinstance(request, TradeRequest):
+            raise TypeError("request must be a canonical TIA TradeRequest")
+        link = self._links.get_for_request(
+            request_id=request.request_id,
+            request_version=request.version,
+            scope=request.scope,
+        )
+        if link is None:
+            return D03CountryMarketEvidenceReadResult(
+                status="NO_PROJECT_LINK",
+                reason="No exact D03 project link exists for this TradeRequest version.",
+            )
+        if (
+            not isinstance(link, ResearchProjectLink)
+            or link.request_id != request.request_id
+            or link.request_version != request.version
+            or link.scope != request.scope
+        ):
+            return D03CountryMarketEvidenceReadResult(
+                status="UNAVAILABLE",
+                reason="TIA D03 project link does not match the exact TradeRequest version/scope.",
+                project_id=getattr(link, "project_id", None),
+                project_version=getattr(link, "project_version", None),
+            )
+        project_page = self._d03.read_active_project(
+            trusted_context, project_id=link.project_id, scope=request.scope,
+            purpose=self.PURPOSE, correlation_id=correlation_id,
+        )
+        if (
+            project_page.outcome != ResearchReadOutcome.COMPLETE
+            or project_page.scope != request.scope
+            or len(project_page.items) != 1
+        ):
+            return D03CountryMarketEvidenceReadResult(
+                status="UNAVAILABLE",
+                reason="Exact linked D03 project is not readable as one active project.",
+                project_id=link.project_id, project_version=link.project_version,
+            )
+        project = project_page.items[0]
+        if (
+            not isinstance(project, ResearchProjectReference)
+            or project.project_id != link.project_id
+            or project.project_version != link.project_version
+            or project.scope != request.scope
+        ):
+            return D03CountryMarketEvidenceReadResult(
+                status="UNAVAILABLE",
+                reason="D03 active project identity/version differs from the TIA project link.",
+                project_id=link.project_id, project_version=link.project_version,
+            )
+
+        findings_read = self._collect_pages(
+            lambda cursor: self._d03.list_project_findings(
+                trusted_context, project_id=link.project_id, scope=request.scope,
+                purpose=self.PURPOSE, correlation_id=correlation_id,
+                cursor=cursor, page_size=100,
+            ),
+            scope=request.scope, collection="reviewed findings",
+        )
+        evidence_read = self._collect_pages(
+            lambda cursor: self._d03.list_project_evidence(
+                trusted_context, project_id=link.project_id, scope=request.scope,
+                purpose=self.PURPOSE, correlation_id=correlation_id,
+                cursor=cursor, page_size=100,
+            ),
+            scope=request.scope, collection="project evidence",
+        )
+
+        findings = tuple(
+            item for item in findings_read.items
+            if isinstance(item, ResearchFindingReference)
+            and item.project_id == link.project_id
+            and item.claim_type == COUNTRY_MARKET_ROLE_CLAIM_TYPE
+        )
+        evidence_by_id: dict[str, ResearchEvidenceReference] = {}
+        duplicate_evidence_ids: set[str] = set()
+        for item in evidence_read.items:
+            if not isinstance(item, ResearchEvidenceReference) or item.project_id != link.project_id:
+                continue
+            if item.evidence_id in evidence_by_id:
+                duplicate_evidence_ids.add(item.evidence_id)
+            evidence_by_id[item.evidence_id] = item
+
+        source_cache: dict[str, ResearchSourceReference | None] = {}
+        bundles: list[CountryMarketEvidenceBundle] = []
+        unresolved: list[str] = []
+        for finding in findings:
+            try:
+                if len(finding.evidence_refs) != 1:
+                    raise ValueError("country-market finding must cite exactly one D03 evidence record")
+                evidence_id = finding.evidence_refs[0]
+                if evidence_id in duplicate_evidence_ids:
+                    raise ValueError("D03 evidence identity is ambiguous across returned versions")
+                evidence = evidence_by_id.get(evidence_id)
+                if evidence is None:
+                    raise ValueError("exact D03 evidence reference is missing from the linked project")
+                if evidence.scope != request.scope:
+                    raise ValueError("D03 evidence is outside the exact TradeRequest scope")
+                source = source_cache.get(evidence.source_id)
+                if evidence.source_id not in source_cache:
+                    source_page = self._d03.read_research_source(
+                        trusted_context, source_id=evidence.source_id, scope=request.scope,
+                        purpose=self.PURPOSE, correlation_id=correlation_id,
+                    )
+                    if (
+                        source_page.outcome == ResearchReadOutcome.COMPLETE
+                        and source_page.scope == request.scope
+                        and len(source_page.items) == 1
+                        and isinstance(source_page.items[0], ResearchSourceReference)
+                    ):
+                        source = source_page.items[0]
+                    else:
+                        source = None
+                    source_cache[evidence.source_id] = source
+                if source is None:
+                    raise ValueError("exact D03 source identity is not readable")
+                claim = parse_country_market_claim_payload(
+                    finding, source=source, evidence=evidence,
+                )
+                project_country_market_claim(
+                    claim, source=source, evidence=evidence, finding=finding, now=now,
+                )
+                bundles.append(CountryMarketEvidenceBundle(
+                    claim=claim, source=source, evidence=evidence, finding=finding,
+                ))
+            except (TypeError, ValueError):
+                unresolved.append(finding.finding_id)
+
+        collection_reasons = tuple(
+            reason for reason in (findings_read.reason, evidence_read.reason) if reason
+        )
+        partial = bool(unresolved or not findings_read.complete or not evidence_read.complete)
+        reason_parts = []
+        if unresolved:
+            reason_parts.append(f"{len(unresolved)} reviewed country finding(s) could not be verified/joined")
+        reason_parts.extend(collection_reasons)
+        return D03CountryMarketEvidenceReadResult(
+            status="PARTIAL" if partial else "COMPLETE",
+            bundles=tuple(bundles),
+            reason="; ".join(reason_parts) if reason_parts else None,
+            project_id=link.project_id,
+            project_version=link.project_version,
+            unresolved_finding_ids=tuple(unresolved),
+        )
 
 
 @dataclass(frozen=True, slots=True)

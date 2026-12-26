@@ -6920,3 +6920,11 @@
 - `f3097041dff4` feat(tia): support distinct adaptive country research roles
 
 <!-- activity-event:push:f3097041dff46ff40632ebe311b78ce839958ab0 -->
+
+## 2026-12-26T17:29:12.884Z — Push to refs/heads/feat/tia-adaptive-country-research-map-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `c8d904cb3b1a` feat(tia): add evidence-led adaptive country map
+
+<!-- activity-event:push:c8d904cb3b1a783249c994d6a444b7f8327deb1c -->

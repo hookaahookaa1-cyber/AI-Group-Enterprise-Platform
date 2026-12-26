@@ -1,5 +1,6 @@
 """Evidence-led TIA Research Desk orchestration tests."""
 import unittest
+from dataclasses import replace
 
 from group_foundation.models import Scope
 from tia.discovery.country_map import (

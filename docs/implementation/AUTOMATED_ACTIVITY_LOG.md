@@ -14910,3 +14910,11 @@
 - Merge commit: 83bc8ac864f15e4e29b0208ef7045448514ed26b
 
 <!-- activity-event:pull_request:synchronize:6070873689:72bc9ac182cc9191c7963549a8029a3915603cb2 -->
+
+## 2026-12-26T22:39:19.017Z — Push to refs/heads/group/exploratory-search-contract-20261227: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `2b203a14fc0a` feat(tia): carry exploratory producer confidence and refs into Group search
+
+<!-- activity-event:push:2b203a14fc0a3f508cd1c4460794b6cf53a7d756 -->

@@ -12431,3 +12431,11 @@
 - `8cacc8272b75` test: cover D03-backed Research Desk input composition
 
 <!-- activity-event:push:8cacc8272b755071993543d988260f027351241e -->
+
+## 2026-12-26T20:48:50.364Z — Push to refs/heads/tia/structured-country-market-claim-projection: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `2a4b071263c5` feat: export request-linked D03 country evidence reader
+
+<!-- activity-event:push:2a4b071263c5353dcdf369543ef6c2138eb02c7d -->

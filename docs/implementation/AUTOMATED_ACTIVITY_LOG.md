@@ -12252,3 +12252,14 @@
 - `61478e026715` test: align country evidence cases with D03 read DTO lifecycle
 
 <!-- activity-event:push:61478e02671569ab2bbe6930df0bf611db9dc024 -->
+
+## 2026-12-26T20:44:39.708Z — PR #2217 closed: Define structured country-market claims over authorized D03 references
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 0e3c2c5a9bc34e358f51d03914fc453dc1b1ce02
+- Base: main
+- Merged: true
+- Merge commit: 0e39da977bdb7df3343b41b2fe5a92ad51b39968
+
+<!-- activity-event:pull_request:closed:6069549701:0e3c2c5a9bc34e358f51d03914fc453dc1b1ce02 -->

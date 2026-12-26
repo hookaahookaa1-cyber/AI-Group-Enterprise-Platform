@@ -4669,3 +4669,11 @@
 - Merge commit: 838cf12999c3a24816cade3b9414ff56f5a813b0
 
 <!-- activity-event:pull_request:synchronize:6056549316:7aab1dffb13d3fc9394e5a8384ab1def231b6c69 -->
+
+## 2026-12-26T01:23:19.367Z — Push to refs/heads/feat/tia-intake-mapping-immutable-authorized-writer-2026-12-26: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `62cdab9dda9c` fix(tia): use relay instance policy context when building audit envelope
+
+<!-- activity-event:push:62cdab9dda9c3913c5745d452fc614fb310f81b8 -->

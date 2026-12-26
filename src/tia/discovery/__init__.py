@@ -11,6 +11,7 @@ from .source_fetch_validation import (
 )
 from .d03_evidence_capture import (
     D03EvidenceCaptureMappingError, build_d03_research_evidence_capture_record,
+    capture_d03_research_evidence_candidate,
 )
 from .entity_resolution import (
     EntityIdentityAssertion, EntityLinkProposal, EntityMatchBasis,
@@ -56,6 +57,7 @@ __all__ = [
     "EvidenceCaptureCandidate", "SourceFetchObservation", "SourceFetchValidationError",
     "validate_source_fetch_observation",
     "D03EvidenceCaptureMappingError", "build_d03_research_evidence_capture_record",
+    "capture_d03_research_evidence_candidate",
     "EntityIdentityAssertion", "EntityLinkProposal", "EntityMatchBasis",
     "EntityResolutionPlan", "IdentityEvidenceStatus", "build_entity_resolution_plan",
     "normalize_entity_name",

@@ -15,6 +15,7 @@ from uuid import uuid4
 
 from .errors import InvalidRecordError
 from .models import ApprovalRequestStatus
+from .repository import AuditEvent
 
 SEARCH_DISCLOSURE_APPROVAL_ACTION = "research.search.disclosure"
 SEARCH_DISCLOSURE_PURPOSE = "tia.research.search"
@@ -105,11 +106,15 @@ def search_disclosure_case_sha256(case: SearchDisclosureApprovalCase) -> str:
 class FoundationSearchDisclosureApprovalWorkflow:
     """Create a draft, evidence-bound Foundation approval request and submit it."""
 
-    def __init__(self, foundation_application) -> None:
+    def __init__(self, foundation_application, *, require_durable_store: bool = True) -> None:
         if foundation_application is None:
             raise ValueError("FoundationApplication is required")
-        if getattr(foundation_application, "evidence", None) is None:
-            raise ValueError("durable Foundation evidence storage is required")
+        evidence = getattr(foundation_application, "evidence", None)
+        if evidence is None:
+            raise ValueError("Foundation evidence storage is required")
+        capabilities = getattr(evidence.content_store, "capabilities", None)
+        if require_durable_store and not getattr(capabilities, "durable", False):
+            raise ValueError("search disclosure approvals require durable Foundation evidence storage")
         self._foundation = foundation_application
 
     def create_and_submit(
@@ -160,3 +165,32 @@ class FoundationSearchDisclosureApprovalWorkflow:
             request.request_id, actor_id=requester_id,
         )
         return submitted, evidence
+
+
+    def revoke(self, approval_request_id: str, *, actor_id: str, reason: str):
+        """Owner-revoke one approved disclosure; every later lookup observes REJECTED."""
+        workflow = self._foundation.access
+        if actor_id != workflow.owner_id:
+            raise InvalidRecordError("only the configured Owner may revoke a search disclosure approval")
+        if not isinstance(reason, str) or not reason.strip():
+            raise InvalidRecordError("search disclosure revocation requires a reason")
+        request = self._foundation.repository.get_approval_request(approval_request_id)
+        if request is None or request.action != SEARCH_DISCLOSURE_APPROVAL_ACTION:
+            raise InvalidRecordError("the exact search disclosure approval request does not exist")
+        if ApprovalRequestStatus(request.status) != ApprovalRequestStatus.APPROVED:
+            raise InvalidRecordError("only an approved search disclosure may be revoked")
+        from dataclasses import replace
+        updated = replace(
+            request, status=ApprovalRequestStatus.REJECTED,
+            decision_reason=reason.strip(),
+            updated_at=datetime.now(timezone.utc).isoformat(),
+        )
+        with self._foundation.repository.transaction():
+            self._foundation.repository.update_approval_request(updated)
+            self._foundation.repository.append_audit(AuditEvent(
+                event_id=f"audit:search-disclosure:revoke:{approval_request_id}",
+                actor_id=actor_id, action="search_disclosure_approval.revoke",
+                resource_type="approval_request", resource_id=approval_request_id,
+                scope_key=request.scope_key, outcome="revoked", reason=reason.strip(),
+            ))
+        return updated

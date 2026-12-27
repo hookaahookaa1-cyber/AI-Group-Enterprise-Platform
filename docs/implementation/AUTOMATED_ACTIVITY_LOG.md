@@ -17625,3 +17625,11 @@
 - `cb5375c498bc` Compare You.com and Exa search terms, usage evidence and free-tier fit for Owner selection
 
 <!-- activity-event:push:cb5375c498bc34152acedebc6980abbae37ca8ab -->
+
+## 2026-12-27T18:51:49.265Z — Push to refs/heads/tia/search-provider-selection-comparison: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `2a8040211e5e` Record You.com versus Exa provider selection decision packet
+
+<!-- activity-event:push:2a8040211e5e7dc312e3d9bcb31cd6b2ed0eb97e -->

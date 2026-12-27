@@ -3156,3 +3156,13 @@ Proceed with #2170 Intake Mapping implementation under the merged D05/D02/D01/D0
 - Proposal only: create a separate TIA Research Lead observation store, LEAD_ONLY / identity UNRESOLVED / source policy UNKNOWN / no Counterparty link. Default persistence would omit raw query text, provider response bodies and snippet text (retain snippet digest/length only). No persistence without approved classification, retention and freshness policy references.
 - Discovery must remain productive: absent persistence policy, return leads and coverage normally as ephemeral results; persistence failure must not suppress successful leads. D03 source-policy unknown/denied only blocks the protected retrieval operation.
 - Design packet: `docs/implementation/TIA_RESEARCH_LEAD_PERSISTENCE_AND_DATA_OWNERSHIP_REVIEW_2026-12-27.md`. No schema, API, permission, runtime or production change is included in this review.
+
+
+## 2026-12-27 — PR #2240 merged: Research Lead persistence boundary review
+
+- Merge commit: `08325ce6058f87a9b3ef7080b8996703257cd1f1`; PR #2240.
+- Project Activity Ledger #52154965306 — success.
+- Recorded the current ephemeral Research Desk lead projection and its separation from structured `DiscoveryCandidate`, Counterparty identity and D03 source evidence.
+- Recorded that the inspected data-classification matrix has no approved classifications, retention/legal-hold remains open, and freshness must be source/field-specific. The full AD-023 decision artifact was not located in this repository; product/service identity persistence remains out of scope.
+- Proposed (not implemented) a separate policy-gated TIA Research Lead store: LEAD_ONLY, identity unresolved, source policy unknown, no Counterparty link, no raw query/snippet/provider response persistence by default. Missing policy must never suppress live lead discovery/display.
+- No schema, API, permission, runtime, provider, source fetch, external transfer or production change.

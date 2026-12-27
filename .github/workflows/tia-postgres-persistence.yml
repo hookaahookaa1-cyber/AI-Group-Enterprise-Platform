@@ -229,6 +229,7 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           python -m pip install -e ".[test,postgres]" "pytest>=8,<9"
+      # Includes exact-head Exa adapter and query-scaled PostgreSQL usage conformance.
       - name: Run SQLite reference and PostgreSQL adapter tests
         env:
           PYTHONPATH: src:tests

@@ -16915,3 +16915,11 @@
 - `ba674669f60b` Add disabled-by-default Exa Search Lite adapter and usage verifier
 
 <!-- activity-event:push:ba674669f60b9820a2142d219c76512d7d778fa2 -->
+
+## 2026-12-27T18:33:02.241Z — Push to refs/heads/tia/exa-public-search-adapter-disabled: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `294be8765fd7` Cap query-scaled reservations to the adapter's bounded invocation frontier
+
+<!-- activity-event:push:294be8765fd7defa7a65abc2bf5bd015f0541009 -->

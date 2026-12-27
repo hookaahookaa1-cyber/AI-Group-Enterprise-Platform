@@ -248,6 +248,10 @@ class FoundationSearchDisclosureAuthorizationAdapter:
         ):
             raise ValueError("Foundation search disclosure evidence readback failed")
         payload = json.loads(content.decode("utf-8"))
+        if not isinstance(payload, dict):
+            raise ValueError("Foundation search disclosure evidence must contain one JSON object")
+        payload["approved_query_ids"] = tuple(payload.get("approved_query_ids", ()))
+        payload["source_lineage_refs"] = tuple(payload.get("source_lineage_refs", ()))
         case = SearchDisclosureApprovalCase(**payload)
         if search_disclosure_case_bytes(case) != content:
             raise ValueError("Foundation search disclosure evidence is not canonically encoded")

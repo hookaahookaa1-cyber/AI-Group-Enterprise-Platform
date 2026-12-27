@@ -175,8 +175,12 @@ def build_postgres_tia_research_search_runtime(
         raise ValueError("exact search provider/version must be registered before composition")
     if not isinstance(usage_profile, SearchUsageProfile):
         raise TypeError("exact SearchUsageProfile is required")
-    if usage_profile.reserved_cost > Decimal("0") and not callable(paid_usage_approval_verifier):
-        raise ValueError("paid Search usage requires an explicit Foundation Owner approval verifier")
+    # Non-zero metered cost includes consumption of a provider's free-credit allowance.
+    if (
+        usage_profile.reserved_cost > Decimal("0")
+        or usage_profile.reserved_cost_per_query > Decimal("0")
+    ) and not callable(paid_usage_approval_verifier):
+        raise ValueError("non-zero Search usage cost requires an explicit Foundation Owner approval verifier")
     if not callable(getattr(receipt_verifier, "verify", None)):
         raise TypeError("provider-specific usage evidence verifier is required")
     if not callable(getattr(classification_resolver, "resolve", None)):

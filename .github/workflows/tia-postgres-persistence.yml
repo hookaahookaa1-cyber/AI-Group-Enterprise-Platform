@@ -108,6 +108,7 @@ on:
       - "docs/implementation/TIA_DB3_SUPABASE_NEON_RESILIENCE_ACCEPTANCE_2026-12-15.md"
       - "tests/test_platform_postgres_usage.py"
       - "tests/test_tia_postgres_search_usage_composition.py"
+      - "tests/test_research_exa_search_provider.py"
       - "tests/test_tia_postgres_agent_task_store.py"
       - "tests/test_tia_postgres_task_payload_provenance.py"
       - "tests/test_tia_postgres_runtime_composition.py"
@@ -228,6 +229,7 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           python -m pip install -e ".[test,postgres]" "pytest>=8,<9"
+      # Includes exact-head Exa adapter and query-scaled PostgreSQL usage conformance.
       - name: Run SQLite reference and PostgreSQL adapter tests
         env:
           PYTHONPATH: src:tests
@@ -265,6 +267,7 @@ jobs:
             tests/test_platform_postgres_unit_of_work.py \
             tests/test_platform_postgres_usage.py \
             tests/test_tia_postgres_search_usage_composition.py \
+            tests/test_research_exa_search_provider.py \
             tests/test_postgres_platform_incident_notification_stores.py \
             tests/test_internal_notification_inbox_and_incident_workflow.py \
             tests/test_platform_incidents.py \

@@ -8,6 +8,10 @@ from group_operating_systems.research.search_provider_registry import (
     ResearchSearchProviderRegistry, SearchProviderRegistration,
 )
 from group_operating_systems.research.search_provider_runtime import SearchUsageProfile
+from group_operating_systems.research.exa_search_provider import (
+    EXA_PROVIDER_ID, EXA_PROVIDER_VERSION, ExaSearchProviderAdapter,
+    exa_lite_search_usage_profile,
+)
 from tia.postgres_runtime import build_postgres_tia_research_search_runtime
 
 
@@ -134,7 +138,7 @@ def test_postgres_search_composition_rejects_a_separate_foundation_connection():
 
 def test_postgres_search_composition_requires_owner_verifier_for_paid_usage():
     connection = FakeConnection()
-    with pytest.raises(ValueError, match="paid Search usage"):
+    with pytest.raises(ValueError, match="non-zero Search usage cost"):
         build_postgres_tia_research_search_runtime(
             connection,
             foundation_repository=FakeFoundationRepository(connection),
@@ -188,3 +192,32 @@ def test_postgres_search_audit_factories_bind_business_attempt_payload_and_verif
     assert settled["provider_request_id"] == "PROVIDER-REQ-1"
     assert settled["provider_receipt_ref"] == "RECEIPT-1"
     assert settled["outcome"] == "usage_settled"
+
+def test_postgres_composition_requires_owner_cost_verifier_for_exa_starter_credits():
+    connection = FakeConnection()
+    adapter = ExaSearchProviderAdapter(api_key_provider=lambda: "", enabled=False)
+    registry = ResearchSearchProviderRegistry((SearchProviderRegistration(
+        provider_id=EXA_PROVIDER_ID, provider_version=EXA_PROVIDER_VERSION,
+        adapter=adapter, capabilities=frozenset({"web_search"}),
+        accepted_data_classifications=frozenset({"public"}),
+        enabled=False, ready=False, health="unknown", conformance_passed=False,
+    ),))
+    args = dict(
+        connection=connection,
+        foundation_repository=FakeFoundationRepository(connection),
+        registry=registry,
+        provider_id=EXA_PROVIDER_ID,
+        provider_version=EXA_PROVIDER_VERSION,
+        usage_profile=exa_lite_search_usage_profile(policy_id="EXA-FREE-STARTER"),
+        receipt_verifier=FakeReceiptVerifier(),
+        classification_resolver=FakeClassificationResolver(),
+    )
+    with pytest.raises(ValueError, match="non-zero Search usage cost"):
+        build_postgres_tia_research_search_runtime(**args)
+    composed = build_postgres_tia_research_search_runtime(
+        **args, paid_usage_approval_verifier=lambda policy: True,
+    )
+    assert composed.runtime.usage_guard is composed.usage_guard
+    assert composed.usage_guard.connection is connection
+    assert composed.audit_relay.outbox_store is None
+

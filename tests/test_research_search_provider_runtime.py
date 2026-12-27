@@ -104,7 +104,8 @@ class FakeAdapter:
             ),),
             attempted_query_ids=(query_id,),
             completed_query_ids=(query_id,),
-            partial=False,
+            usage_units=1,
+            partial=(len(request.queries) > 1),
         )
         return SearchProviderInvocation(response=response, usage_evidence={"signed": "opaque-proof"})
 
@@ -130,12 +131,12 @@ class FakeVerifier:
             service_id=identity["service_id"],
             attempt_id=identity["attempt_id"],
             provider_request_id="request-123",
-            units=1, actual_cost=Decimal("0.02"),
+            units=identity["search_response"].usage_units, actual_cost=Decimal("0.02"),
             currency="USD", provider_receipt_ref="receipt-123",
         )
 
 
-def make_runtime(*, adapter=None, verifier=None, guard=None, classification_resolver=FakeClassificationResolver()):
+def make_runtime(*, adapter=None, verifier=None, guard=None, usage_profile=None, classification_resolver=FakeClassificationResolver()):
     adapter = adapter or FakeAdapter()
     verifier = verifier or FakeVerifier()
     guard = guard or FakeUsageGuard()
@@ -153,7 +154,7 @@ def make_runtime(*, adapter=None, verifier=None, guard=None, classification_reso
     )
     runtime = GovernedResearchSearchRuntime(
         registry=registry, executor=GovernedProviderExecutor(guard),
-        usage_profile=SearchUsageProfile(
+        usage_profile=usage_profile or SearchUsageProfile(
             policy_id="policy-1", service_id="search-api",
             reserved_units=2, reserved_cost=Decimal("0.10"), currency="USD",
         ),
@@ -172,6 +173,36 @@ def request():
             source_category="company_registry", max_results=5,
         ),),
     )
+
+
+def test_runtime_reserves_query_scaled_units_and_cost_before_provider_invocation():
+    profile = SearchUsageProfile(
+        policy_id="policy-1", service_id="search-api",
+        reserved_units=0, reserved_cost=Decimal("0"), currency="USD",
+        reserved_units_per_query=1,
+        reserved_cost_per_query=Decimal("0.05"),
+        max_queries_per_reservation=25,
+    )
+    runtime, adapter, verifier, guard = make_runtime(usage_profile=profile)
+    first = request().queries[0]
+    second = SearchQuery(
+        query_id="q-2", query_text="apple exporter Poland",
+        language="pl", country_code="PL", country_role="production",
+        source_category="company_registry", max_results=5,
+    )
+    supplied = SearchRequest(
+        request_id="request-2", request_version=1, plan_digest="plan-2",
+        queries=(first, second),
+    )
+    asyncio.run(runtime.execute(
+        supplied, provider_id="fixture-search", provider_version="1.0",
+        business_id="business-1", actor_id="actor-1", task_id="task-2",
+        correlation_id="corr-2", idempotency_key="attempt-query-scaled",
+    ))
+    reservation = next(iter(guard.reservations.values()))
+    assert reservation.units == 2
+    assert reservation.reserved_cost == Decimal("0.10")
+    assert adapter.calls == 1
 
 
 def test_runtime_requires_trusted_classification_before_provider_resolution_or_reservation():

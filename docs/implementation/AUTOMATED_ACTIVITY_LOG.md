@@ -17107,3 +17107,11 @@
 - `d7ba50eb4a29` Test Exa free-credit usage cost remains Owner-gated in PostgreSQL composition
 
 <!-- activity-event:push:d7ba50eb4a29b159e324e4d07c0b42367bdbaf6b -->
+
+## 2026-12-27T18:37:23.037Z — Push to refs/heads/tia/exa-public-search-adapter-disabled: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `fe2d4f11deb2` Align PostgreSQL composition test with non-zero usage-cost approval gate
+
+<!-- activity-event:push:fe2d4f11deb2b2a4111f61520c9de5f1604a4648 -->

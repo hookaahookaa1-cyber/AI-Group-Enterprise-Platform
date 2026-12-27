@@ -17211,3 +17211,11 @@
 - `22968ac5db6f` Validate provider-specific reservation bounds before usage reservation or invocation
 
 <!-- activity-event:push:22968ac5db6f7bfd8065266e597adb364f111f0c -->
+
+## 2026-12-27T18:40:05.982Z — Push to refs/heads/tia/exa-public-search-adapter-disabled: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `3160edca21c8` Add Exa Lite preflight validation for exact query-scaled units and cost
+
+<!-- activity-event:push:3160edca21c8f85a5c162deefebf925be9693307 -->

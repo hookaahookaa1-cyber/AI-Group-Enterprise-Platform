@@ -15217,3 +15217,11 @@
 - `abc93829889e` feat(group): bind search classification to provider destination
 
 <!-- activity-event:push:abc93829889e523eb6e0d6cf71a8dfa43cc398fa -->
+
+## 2026-12-27T04:43:28.959Z — Push to refs/heads/group/search-disclosure-authorization-20261227: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `594c028444f3` feat(group): export search disclosure authorization contracts
+
+<!-- activity-event:push:594c028444f31806f8f9594c24bd2f4d850db2d1 -->

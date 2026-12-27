@@ -16,7 +16,7 @@ import ssl
 import time
 from typing import Callable
 from urllib.error import HTTPError, URLError
-from urllib.request import HTTPRedirectHandler, Request, build_opener, HTTPSHandler
+from urllib.request import HTTPRedirectHandler, Request, build_opener, HTTPSHandler, ProxyHandler
 
 from ai_group_platform.provider_execution import ProviderUsageReceipt
 from group_operating_systems.research.search_disclosure import search_request_payload_sha256
@@ -77,6 +77,7 @@ class ExaHTTPSearchHTTPClient:
             raise ValueError("Exa request body exceeds the bound")
         request = Request(url, data=body, headers=headers, method="POST")
         opener = build_opener(
+            ProxyHandler({}),
             _NoRedirect(),
             HTTPSHandler(context=ssl.create_default_context()),
         )
@@ -247,7 +248,7 @@ class ExaSearchProviderAdapter:
             try:
                 response = self._http.post(
                     url=EXA_SEARCH_ENDPOINT,
-                    headers={"x-api-key": api_key, "Content-Type": "application/json"},
+                    headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
                     body=request_body, timeout=self._timeout,
                 )
             except ExaSearchOutcomeUnknown:

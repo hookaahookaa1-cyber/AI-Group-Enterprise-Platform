@@ -15252,3 +15252,11 @@
 - `cfc7c9e6efa8` test(group): bind classification to exact search provider destination
 
 <!-- activity-event:push:cfc7c9e6efa88d998183b252753df10c69d831f0 -->
+
+## 2026-12-27T04:44:13.387Z — Push to refs/heads/group/search-disclosure-authorization-20261227: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `779ede0537fe` fix(group): require approved search lineage references
+
+<!-- activity-event:push:779ede0537fecfa9a6ce81d2a03ea8fbdff9284d -->

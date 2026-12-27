@@ -16883,3 +16883,11 @@
 - `68dc958ccf47` Record merged PostgreSQL TIA Search usage and audit integration
 
 <!-- activity-event:push:68dc958ccf47cd75a1b7469b7cde2a06315b429c -->
+
+## 2026-12-27T18:31:36.585Z — Git ref create: branch tia/exa-public-search-adapter-disabled
+
+- Actor: hookaahookaa1-cyber
+- Event: create
+- Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
+
+<!-- activity-event:create:branch:tia/exa-public-search-adapter-disabled:68dc958ccf47cd75a1b7469b7cde2a06315b429c -->

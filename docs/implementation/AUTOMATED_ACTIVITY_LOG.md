@@ -17187,3 +17187,11 @@
 - `55cc7657b22e` Verify Exa failure categories against provider HTTP outcomes
 
 <!-- activity-event:push:55cc7657b22e2a39614211a745cf3863e022b914 -->
+
+## 2026-12-27T18:39:24.631Z — Push to refs/heads/tia/exa-public-search-adapter-disabled: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `eb6a048e9c23` Derive bounded Exa Lite per-request reserve from published per-1,000 rate
+
+<!-- activity-event:push:eb6a048e9c232973e2db7346896935042c6fa5f4 -->

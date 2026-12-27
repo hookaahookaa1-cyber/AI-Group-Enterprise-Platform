@@ -17749,3 +17749,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:6084241146:7ad96d11c7adeabbb10955e18bd2def677016ef3 -->
+
+## 2026-12-27T19:12:55.445Z — Push to refs/heads/tia/youcom-primary-exa-failover: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `3ac0dc890ca0` Preserve existing provider runtime and project handover while recording dual-search decision
+
+<!-- activity-event:push:3ac0dc890ca0459cb9d99330105e56e255db345f -->

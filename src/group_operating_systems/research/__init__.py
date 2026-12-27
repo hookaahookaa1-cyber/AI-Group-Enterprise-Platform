@@ -66,6 +66,7 @@ from .search_disclosure import (
 )
 from .foundation_search_disclosure import (
     SearchDisclosureApprovalRequestLookup,
+    DeterministicSearchDisclosureApprovalRequestLookup,
     FoundationSearchDisclosureAuthorizationAdapter,
 )
 
@@ -95,7 +96,8 @@ __all__=[
     "SearchRequestDisclosureAuthorization", "SearchRequestDisclosureAuthorizationReader",
     "SearchRequestDisclosureAuthorityVerifier", "search_request_payload_sha256",
     "AuthorizedSearchRequestClassificationResolver",
-    "SearchDisclosureApprovalRequestLookup", "FoundationSearchDisclosureAuthorizationAdapter",
+    "SearchDisclosureApprovalRequestLookup", "DeterministicSearchDisclosureApprovalRequestLookup",
+    "FoundationSearchDisclosureAuthorizationAdapter",
     "ModelProcessingTransferAttestation", "ModelProcessingTransferAttestationVerifier",
     "TransferAttestationStatus",
     "ExperimentDesignStatus","ExperimentEnvironment","ExperimentOutcome",

@@ -16663,3 +16663,11 @@
 - `498c2abfeb54` Allow provider-usage-only audit relay composition without reconciliation store
 
 <!-- activity-event:push:498c2abfeb542500dd11fa8290278f90ce157a04 -->
+
+## 2026-12-27T18:19:18.230Z — Push to refs/heads/tia/postgres-search-usage-audit-integration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `8e027fc1c3ac` Expose exact provider usage guard for runtime composition checks
+
+<!-- activity-event:push:8e027fc1c3ac52be9379f49d9bcac6334bab69ad -->

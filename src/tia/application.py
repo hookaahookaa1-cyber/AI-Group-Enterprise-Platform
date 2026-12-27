@@ -788,7 +788,7 @@ class TIAApplication:
             raise ValueError("SearchRequest does not bind the exact current TradeRequest version")
         provider_id = self.country_desk_search_provider_id
         provider_version = self.country_desk_search_provider_version
-        service_id = self.country_desk_search_runtime._usage_profile.service_id
+        service_id = self.country_desk_search_runtime.service_id
         payload_digest = search_request_payload_sha256(search_request)
         task_id = _tia_search_disclosure_task_id(
             business_id=business_id, request_id=request.request_id, request_version=request.version,

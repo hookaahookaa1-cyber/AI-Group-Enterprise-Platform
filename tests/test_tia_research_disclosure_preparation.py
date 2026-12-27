@@ -123,6 +123,11 @@ def test_tia_prepares_exact_provider_bound_foundation_approval_without_invoking_
     assert approval.action == SEARCH_DISCLOSURE_APPROVAL_ACTION
     assert approval.status.value == "submitted"
     assert len(approval.evidence_refs) == 1
+    evidence = repository.get_evidence_record_by_ref(outcome.evidence_ref)
+    payload = foundation.evidence.read_verified_content(evidence.evidence_id).decode("utf-8")
+    assert "query_text" in payload
+    assert "jabłka" in payload
+    assert "idempotency_key_sha256" in payload
 
 
 def test_pending_foundation_review_blocks_provider_invocation_and_usage_reservation(composed_tia_disclosure):
@@ -168,6 +173,8 @@ def test_tia_disclosure_preparation_replays_same_foundation_request_for_same_ide
     )
     assert second.approval_request_id == first.approval_request_id
     assert second.evidence_ref == first.evidence_ref
+    assert second.task_id == first.task_id
+    assert second.idempotent_replay is True
     assert len(repository.evidence_records) == 1
     assert provider.calls == 0
     assert guard.reserve_calls == 0

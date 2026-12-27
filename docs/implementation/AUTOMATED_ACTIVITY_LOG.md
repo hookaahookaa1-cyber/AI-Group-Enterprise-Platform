@@ -16947,3 +16947,11 @@
 - `6016d026cd8d` Test query-scaled usage reservation before governed provider invocation
 
 <!-- activity-event:push:6016d026cd8d5d606735e87032e91dd958be8215 -->
+
+## 2026-12-27T18:34:10.243Z — Push to refs/heads/tia/exa-public-search-adapter-disabled: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `836a8a7c7b11` Mark fixture provider responses partial when queries remain unattempted
+
+<!-- activity-event:push:836a8a7c7b1152077c5ca4ed27be7607aa72b2ba -->

@@ -35,6 +35,7 @@ class CountryDeskGovernedAdapter(FakeAdapter):
             ),),
             attempted_query_ids=(first.query_id, second.query_id),
             completed_query_ids=(first.query_id,),
+            usage_units=1,
             partial=True,
         )
         return SearchProviderInvocation(response=response, usage_evidence={"opaque": "provider-proof"})

@@ -16987,3 +16987,11 @@
 - `4f222ada453c` Align Exa adapter query ceiling with its reserved usage cap
 
 <!-- activity-event:push:4f222ada453c81901956c3ca3f2e7839c4e6e8e9 -->
+
+## 2026-12-27T18:34:48.562Z — Push to refs/heads/tia/exa-public-search-adapter-disabled: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `1a346382ddd0` Correct Exa invocation query bound error message
+
+<!-- activity-event:push:1a346382ddd0f2de0302afef21df886f8ea30b46 -->

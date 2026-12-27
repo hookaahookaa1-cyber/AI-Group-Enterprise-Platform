@@ -17336,3 +17336,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:52154077450:1:cancelled -->
+
+## 2026-12-27T18:42:07.508Z — Push to refs/heads/tia/exa-public-search-adapter-disabled: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `2f50ea922178` Ensure exact-head Exa Search usage conformance workflows run in the integrated batch
+
+<!-- activity-event:push:2f50ea9221785399dd1905a63103583b226bb6b7 -->

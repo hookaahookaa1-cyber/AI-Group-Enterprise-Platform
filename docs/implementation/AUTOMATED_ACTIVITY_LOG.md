@@ -15960,3 +15960,14 @@
 - `1be8895805d8` fix(foundation): canonicalize disclosure payload digest
 
 <!-- activity-event:push:1be8895805d8672f210a12f84f69fee5e8b76af7 -->
+
+## 2026-12-27T16:37:51.112Z — PR #2235 synchronize: feat(group): connect search disclosure to Foundation Owner approvals
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 1be8895805d8672f210a12f84f69fee5e8b76af7
+- Base: main
+- Merged: false
+- Merge commit: 10649e070267cf18b530fe3ec682ee5da393b34d
+
+<!-- activity-event:pull_request:synchronize:6082208084:1be8895805d8672f210a12f84f69fee5e8b76af7 -->

@@ -15478,3 +15478,14 @@
 - `2d38a700133c` chore(group): remove unused disclosure helper import
 
 <!-- activity-event:push:2d38a700133c239e7f1858b8b0a8a41cf19adaf9 -->
+
+## 2026-12-27T16:27:47.681Z — PR #2235 opened: feat(group): connect search disclosure to Foundation Owner approvals
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 2d38a700133c239e7f1858b8b0a8a41cf19adaf9
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6082208084:2d38a700133c239e7f1858b8b0a8a41cf19adaf9 -->

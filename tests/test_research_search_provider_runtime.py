@@ -131,7 +131,7 @@ class FakeVerifier:
             service_id=identity["service_id"],
             attempt_id=identity["attempt_id"],
             provider_request_id="request-123",
-            units=1, actual_cost=Decimal("0.02"),
+            units=identity["search_response"].usage_units, actual_cost=Decimal("0.02"),
             currency="USD", provider_receipt_ref="receipt-123",
         )
 

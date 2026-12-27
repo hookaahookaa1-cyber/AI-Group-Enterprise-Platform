@@ -17552,3 +17552,14 @@
 - `77282c464d92` Record Research Lead persistence boundary and data governance blockers
 
 <!-- activity-event:push:77282c464d922527057bf6f463837ba678064db8 -->
+
+## 2026-12-27T18:49:13.884Z — PR #2240 opened: Document Research Lead persistence and data ownership boundary
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 77282c464d922527057bf6f463837ba678064db8
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6083954683:77282c464d922527057bf6f463837ba678064db8 -->

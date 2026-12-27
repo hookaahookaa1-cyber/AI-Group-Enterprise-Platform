@@ -15568,3 +15568,14 @@
 - `ac441373c1d6` test(census): account for search disclosure Foundation fixture
 
 <!-- activity-event:push:ac441373c1d6c06dc219e2548f41cd81b45df2a9 -->
+
+## 2026-12-27T16:30:12.459Z — PR #2235 synchronize: feat(group): connect search disclosure to Foundation Owner approvals
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: ac441373c1d6c06dc219e2548f41cd81b45df2a9
+- Base: main
+- Merged: false
+- Merge commit: d1c3e52a7534d5439817bebf6c888a49884623f6
+
+<!-- activity-event:pull_request:synchronize:6082208084:ac441373c1d6c06dc219e2548f41cd81b45df2a9 -->

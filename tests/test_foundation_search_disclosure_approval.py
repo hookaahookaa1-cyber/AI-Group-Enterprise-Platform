@@ -90,7 +90,7 @@ def approved_search_disclosure():
         created_at=created.isoformat(),
         expires_at=(NOW + timedelta(hours=1)).isoformat(),
     )
-    workflow = FoundationSearchDisclosureApprovalWorkflow(app)
+    workflow = FoundationSearchDisclosureApprovalWorkflow(app, require_durable_store=False)
     submitted, evidence = workflow.create_and_submit(
         case, requester_id="EMP-REQUESTER", preparer_id="EMP-PREPARER",
     )
@@ -214,3 +214,36 @@ def test_approval_request_scope_and_independent_reviewer_are_revalidated(approve
     live = repository.approval_requests["APR-SEARCH-1"]
     repository.update_approval_request(replace(live, reviewer_id="EMP-REQUESTER"))
     assert adapter.verify_authorization(authorization) is False
+
+
+
+def test_only_owner_can_revoke_exact_approved_disclosure_and_runtime_observes_revocation(approved_search_disclosure):
+    app, repository, store, request, case, evidence, adapter, resolver, lookup = approved_search_disclosure
+    authorization = adapter.find_current_authorization(
+        business_id="B-1", actor_id="EMP-REQUESTER", task_id="TASK-SEARCH-1",
+        request_id=request.request_id, request_version=request.request_version,
+        plan_digest=request.plan_digest, payload_sha256=search_request_payload_sha256(request),
+        provider_id="public-search", provider_version="2.1", service_id="search-api",
+        purpose="tia.research.search",
+    )
+    workflow = FoundationSearchDisclosureApprovalWorkflow(app, require_durable_store=False)
+    from group_foundation.errors import AccessDeniedError
+    with pytest.raises(AccessDeniedError, match="configured Owner"):
+        workflow.revoke("APR-SEARCH-1", actor_id="EMP-REVIEWER", reason="not Owner")
+    revoked = workflow.revoke(
+        "APR-SEARCH-1", actor_id="OWNER", reason="Owner revoked this exact disclosure",
+    )
+    assert revoked.status.value == "rejected"
+    assert adapter.verify_authorization(authorization) is False
+    assert any(
+        event.action == "search_disclosure_approval.revoke"
+        and event.resource_id == "APR-SEARCH-1"
+        and event.outcome == "revoked"
+        for event in repository.audit_events
+    )
+
+
+def test_production_workflow_rejects_ephemeral_evidence_store(approved_search_disclosure):
+    app, repository, store, request, case, evidence, adapter, resolver, lookup = approved_search_disclosure
+    with pytest.raises(ValueError, match="durable Foundation evidence storage"):
+        FoundationSearchDisclosureApprovalWorkflow(app)

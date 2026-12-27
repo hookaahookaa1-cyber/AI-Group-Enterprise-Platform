@@ -64,7 +64,7 @@ class ReconciliationOutboxRelay:
                 f"outbox_event_id={entry['event_id']};"
                 f"evidence_digest={entry['evidence_digest']}"
             ),
-            occurred_at=entry["created_at"],
+            occurred_at=ReconciliationOutboxRelay._provider_usage_created_at(entry),
             correlation_id=f"tia-reconciliation:{entry['case_id']}",
         )
 
@@ -125,6 +125,16 @@ class ReconciliationOutboxRelay:
             delivered_total=health[1],
             oldest_pending_at=health[2],
         )
+
+    @staticmethod
+    def _provider_usage_created_at(entry: dict[str, str]) -> str:
+        """Normalize SQLite text and PostgreSQL timestamptz without losing UTC offset."""
+        value = entry.get("created_at")
+        if isinstance(value, datetime):
+            return value.isoformat()
+        if isinstance(value, str) and value.strip():
+            return value
+        raise ValueError("provider usage outbox created_at must be a timestamp")
 
     @staticmethod
     def _provider_usage_event_legacy(entry: dict[str, str]) -> AuditEvent:

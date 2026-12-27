@@ -74,7 +74,7 @@ def authorization(req, **changes):
         disposition=SearchDisclosureDisposition.ALLOW,
         effective_classification="public",
         approved_query_ids=("query-1",),
-        source_lineage_refs=("snapshot:country:PL:v1", "snapshot:language:pl:v1"),
+        source_lineage_refs=("snapshot:country:PL", "snapshot:language:pl"),
         reviewer_id="owner-1",
         reviewer_authority_ref="foundation:owner-authority:v1",
         approval_ref="owner-approval:search-disclosure:1",

@@ -38,6 +38,7 @@ jobs:
           python-version: "3.12"
       - name: Install project and test dependencies
         run: python -m pip install -e ".[test]"
+      # Exa Lite and query-scaled usage receipt conformance are part of this batch.
       - name: Run provider usage tests
         env:
           PYTHONPATH: src:tests

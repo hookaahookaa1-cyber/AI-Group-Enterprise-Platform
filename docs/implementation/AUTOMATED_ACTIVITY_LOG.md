@@ -17374,3 +17374,11 @@
 - `7bec4ddfdd03` Ensure exact-head Exa conformance runs in Research and PostgreSQL batch
 
 <!-- activity-event:push:7bec4ddfdd0390885c35e0a8dc45b61238be1107 -->
+
+## 2026-12-27T18:42:24.459Z — Push to refs/heads/tia/exa-public-search-adapter-disabled: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `3bfae367dfb9` Ensure exact-head Exa conformance runs in Research and PostgreSQL batch
+
+<!-- activity-event:push:3bfae367dfb9d7df5817d18c850f1f0f54da966a -->

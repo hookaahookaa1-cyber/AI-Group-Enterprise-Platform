@@ -22,7 +22,7 @@ from group_operating_systems.research.search_disclosure import (
 from group_operating_systems.research.search_provider import SearchQuery, SearchRequest
 
 
-NOW = datetime(2026, 12, 27, 16, 0, tzinfo=timezone.utc)
+NOW = datetime.now(timezone.utc) + timedelta(minutes=5)
 
 
 @pytest.fixture

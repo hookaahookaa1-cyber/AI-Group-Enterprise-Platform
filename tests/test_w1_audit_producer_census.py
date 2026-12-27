@@ -328,10 +328,13 @@ def test_service():
         # and PR #2072 adds a real FoundationApplication fixture over the
         # PostgreSQL workforce/identity stores. Both are reference-side
         # constructor candidates only; no source-side authorization path changes.
+        # 213 -> 214: PR #2235 adds one FoundationApplication fixture exercising
+        # the exact Owner-approved search-disclosure workflow. This is a
+        # reference-side candidate only; source authorization paths are unchanged.
         # These are test/reference candidates only. No automatic baseline
         # increments are permitted; each future delta must be inspected.
         self.assertEqual(
-            report["require_scope_constructor_call_candidate_count"], 213,
+            report["require_scope_constructor_call_candidate_count"], 214,
             report["require_scope_constructor_call_candidates"],
         )
         self.assertEqual(report["require_scope_classes_with_source_constructor_candidates"], [

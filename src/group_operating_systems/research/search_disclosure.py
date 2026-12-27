@@ -1,8 +1,8 @@
 """Exact, Owner-authorized disclosure contract for outbound research search.
 
 This is a typed adapter seam, not an approval authority. A production
-composition must provide an append-only authorization reader and a verifier
-that authenticates the signature, Owner authority, revocation and currentness.
+composition must provide an authoritative Foundation approval reader and a
+verifier for Owner authority, evidence readback, revocation and currentness.
 No authorization is inferred from a query's apparent harmlessness.
 """
 from __future__ import annotations
@@ -53,7 +53,7 @@ class SearchRequestDisclosureAuthorization:
     reviewed_at: str
     expires_at: str
     record_digest: str
-    signature_ref: str
+    authority_evidence_ref: str
 
     def __post_init__(self) -> None:
         for name in (
@@ -61,7 +61,7 @@ class SearchRequestDisclosureAuthorization:
             "request_id", "plan_digest", "provider_id", "provider_version",
             "service_id", "purpose", "effective_classification", "reviewer_id",
             "reviewer_authority_ref", "approval_ref", "reviewed_at",
-            "expires_at", "record_digest", "signature_ref",
+            "expires_at", "record_digest", "authority_evidence_ref",
         ):
             value = getattr(self, name)
             if not isinstance(value, str) or not value.strip():
@@ -116,7 +116,7 @@ class SearchRequestDisclosureAuthorizationReader(Protocol):
 
 
 class SearchRequestDisclosureAuthorityVerifier(Protocol):
-    """Must verify signature, Owner authority, revocation and decision integrity."""
+    """Must verify Foundation Owner authority, evidence integrity, revocation and decision integrity."""
 
     def verify_authorization(
         self, authorization: SearchRequestDisclosureAuthorization,
@@ -207,7 +207,7 @@ class AuthorizedSearchRequestClassificationResolver:
         if not request_lineage_refs.issubset(set(authorization.source_lineage_refs)):
             raise ValueError("search disclosure authorization omits query source lineage")
         if not self._verifier.verify_authorization(authorization):
-            raise ValueError("search disclosure signature or Owner authority is not verified")
+            raise ValueError("search disclosure Owner authority or evidence integrity is not verified")
         current = self._clock()
         if not isinstance(current, datetime) or current.tzinfo is None or current.utcoffset() is None:
             raise ValueError("search disclosure validation clock must be timezone-aware")

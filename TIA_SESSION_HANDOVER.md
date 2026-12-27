@@ -3088,3 +3088,14 @@ The consumer-side D03 receipt-binding and transfer-authorization conformance wor
 - Recorded that the inspected data-classification matrix has no approved classifications, retention/legal-hold remains open, and freshness must be source/field-specific. The full AD-023 decision artifact was not located in this repository; product/service identity persistence remains out of scope.
 - Proposed (not implemented) a separate policy-gated TIA Research Lead store: LEAD_ONLY, identity unresolved, source policy unknown, no Counterparty link, no raw query/snippet/provider response persistence by default. Missing policy must never suppress live lead discovery/display.
 - No schema, API, permission, runtime, provider, source fetch, external transfer or production change.
+
+
+## 2026-12-27 — Search provider selection review (Owner decision pending)
+
+- Added `docs/implementation/TIA_SEARCH_PROVIDER_SELECTION_COMPARISON_2026-12-27.md`.
+- Current preferred candidate is You.com Web Search API on data-handling posture: its product page states queries/results are not used for model training and Web Search API request/response content is automatically purged; Starter credits are $10 at signup plus $90 after verification, no card, expire after 90 days; search is $5/1,000 calls with up to 100 results and country/language filters.
+- Important limitation: You.com's `X-YDC-Usage` header provides billed SKU counts and `estimated_cost_usd`, explicitly an estimate; it is not a provider-generated request ID in the documented response example. A You.com adapter would need a PROVIDER_ESTIMATE cost basis and separate invoice/balance reconciliation, not mislabel it as final cost.
+- You.com's AUP prohibits storing significant portions of Search Content without written authorization. The proposed Research Lead store therefore retains references/title/URL and snippet digest only by default, not snippet text or raw response bodies.
+- Exa remains a disabled fallback: $10 monthly Starter credits, $4/1,000 Lite requests, max 10 results, cache-only; but default Query Data terms allow service improvement/training and Starter has no ZDR.
+- Neither provider is selected or activated. No API key, account, external request, payment method, auto-recharge, paid plan or provider registration exists.
+- Owner decision is required on provider choice and exact public-query data terms before any adapter activation.

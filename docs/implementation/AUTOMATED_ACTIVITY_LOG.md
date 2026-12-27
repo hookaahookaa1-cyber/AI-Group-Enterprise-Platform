@@ -17461,3 +17461,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:52154260334:1:success -->
+
+## 2026-12-27T18:44:36.219Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `05b6e60a066b` Add disabled Exa Search Lite adapter for public TIA discovery
+
+<!-- activity-event:push:05b6e60a066b18ef9942a65c0de01d3fe8e3645b -->

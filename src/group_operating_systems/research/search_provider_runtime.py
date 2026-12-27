@@ -196,7 +196,21 @@ class GovernedResearchSearchRuntime:
                 "provider adapter lacks governed search_with_usage(request, attempt_id)"
             )
         profile = self._usage_profile
-        payload_digest = search_request_payload_sha256(request)
+        request_payload_digest = search_request_payload_sha256(request)
+        invocation_identity = {
+            "request_id": request.request_id,
+            "request_version": request.request_version,
+            "plan_digest": request.plan_digest,
+            "request_payload_sha256": request_payload_digest,
+            "provider_id": provider_id,
+            "provider_version": provider_version,
+            "service_id": profile.service_id,
+        }
+        payload_digest = hashlib.sha256(
+            __import__("json").dumps(
+                invocation_identity, sort_keys=True, separators=(",", ":"),
+            ).encode("utf-8")
+        ).hexdigest()
         attempt_digest = hashlib.sha256(
             f"{business_id}|{provider_id}|{provider_version}|{idempotency_key}".encode("utf-8")
         ).hexdigest()
@@ -260,6 +274,7 @@ class GovernedResearchSearchRuntime:
                 provider_id=provider_id, provider_version=provider_version,
                 service_id=profile.service_id, request_id=request.request_id,
                 plan_digest=request.plan_digest, idempotency_key=attempt_id,
+                payload_digest=payload_digest, currency=profile.currency,
             ),
             settlement_audit_event=lambda reservation, receipt: self._audit.settlement_event(
                 reservation=reservation, receipt=receipt, business_id=business_id,

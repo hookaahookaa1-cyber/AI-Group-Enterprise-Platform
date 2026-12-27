@@ -591,6 +591,74 @@ def register_tia_request_routes(app, tia_application) -> None:
         plan_research_desk, methods=["POST"], tags=["tia-research"],
     )
 
+    async def prepare_research_desk_disclosure_approval(
+        request_id: str,
+        request: Request,
+        business_id: str = Query(min_length=1, max_length=128),
+        idempotency_key: str = Header(
+            alias="Idempotency-Key", min_length=1, max_length=256,
+        ),
+        context=Depends(require_csrf),
+    ):
+        """Prepare and submit the exact provider-bound search payload for Foundation review."""
+        try:
+            correlation_id = getattr(request.state, "correlation_id", None)
+            if not isinstance(correlation_id, str) or not correlation_id:
+                correlation_id = "tia-research-disclosure:" + uuid4().hex
+            outcome = tia_application.prepare_research_desk_search_disclosure_as(
+                context,
+                request_id=request_id,
+                business_id=business_id,
+                idempotency_key=idempotency_key,
+                correlation_id=correlation_id,
+            )
+            search_request = outcome.search_request
+            return {
+                "request_id": search_request.request_id,
+                "request_version": search_request.request_version,
+                "approval_request_id": outcome.approval_request_id,
+                "approval_status": outcome.approval_status,
+                "approval_evidence_ref": outcome.evidence_ref,
+                "task_id": outcome.task_id,
+                "expires_at": outcome.expires_at,
+                "provider": {
+                    "provider_id": tia_application.country_desk_search_provider_id,
+                    "provider_version": tia_application.country_desk_search_provider_version,
+                    "service_id": tia_application.country_desk_search_runtime.service_id,
+                },
+                "purpose": "tia.research.search",
+                "proposed_classification": "public",
+                "plan_digest": search_request.plan_digest,
+                "payload_sha256": __import__(
+                    "group_operating_systems.research.search_disclosure",
+                    fromlist=["search_request_payload_sha256"],
+                ).search_request_payload_sha256(search_request),
+                "queries": [{
+                    "query_id": item.query_id,
+                    "query_text": item.query_text,
+                    "language": item.language,
+                    "country_code": item.country_code,
+                    "country_role": item.country_role,
+                    "country_text": item.country_text,
+                    "country_code_hint": item.country_code_hint,
+                    "country_role_hint": item.country_role_hint,
+                    "source_category": item.source_category,
+                    "query_disposition": item.query_disposition,
+                    "reason_codes": list(item.reason_codes),
+                    "country_source_refs": list(item.country_source_refs),
+                    "language_source_refs": list(item.language_source_refs),
+                } for item in search_request.queries],
+                "provider_invoked": False,
+            }
+        except Exception as exc:
+            translate_error(exc)
+
+    app.add_api_route(
+        "/api/v1/tia/requests/{request_id}/research-desk/disclosure-approval",
+        prepare_research_desk_disclosure_approval,
+        methods=["POST"], tags=["tia-research"],
+    )
+
     async def run_research_desk(
         request_id: str,
         request: Request,

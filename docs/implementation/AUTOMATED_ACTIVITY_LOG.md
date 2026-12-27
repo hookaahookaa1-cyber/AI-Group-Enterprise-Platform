@@ -17641,3 +17641,11 @@
 - `31466308f072` Record You.com versus Exa provider selection decision packet
 
 <!-- activity-event:push:31466308f072fd2f63c673e9e207472c22c32bd8 -->
+
+## 2026-12-27T18:51:54.426Z — Push to refs/heads/tia/search-provider-selection-comparison: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `1b316a1b99f2` Record You.com versus Exa provider selection decision packet
+
+<!-- activity-event:push:1b316a1b99f288759ca40f389216b1eead875cbf -->

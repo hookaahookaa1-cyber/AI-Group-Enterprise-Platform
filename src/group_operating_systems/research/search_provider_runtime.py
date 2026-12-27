@@ -234,6 +234,14 @@ class GovernedResearchSearchRuntime:
                 "provider adapter lacks governed search_with_usage(request, attempt_id)"
             )
         profile = self._usage_profile
+        validate_usage_profile = getattr(adapter, "validate_usage_profile", None)
+        if callable(validate_usage_profile):
+            try:
+                validate_usage_profile(profile, query_count=len(request.queries))
+            except Exception as exc:
+                raise ResearchSearchInvocationError(
+                    "provider usage profile does not reserve the exact adapter execution frontier"
+                ) from exc
         request_payload_digest = search_request_payload_sha256(request)
         invocation_identity = {
             "request_id": request.request_id,

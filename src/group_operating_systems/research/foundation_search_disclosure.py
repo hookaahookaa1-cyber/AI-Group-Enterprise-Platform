@@ -9,7 +9,6 @@ from typing import Protocol
 from group_foundation.models import ApprovalRequestStatus, AuthorityRuleStatus, EvidenceStatus, PermissionStatus
 from group_foundation.search_disclosure_approval import (
     SEARCH_DISCLOSURE_APPROVAL_ACTION, SearchDisclosureApprovalCase,
-    search_disclosure_case_sha256,
 )
 
 from .search_disclosure import (

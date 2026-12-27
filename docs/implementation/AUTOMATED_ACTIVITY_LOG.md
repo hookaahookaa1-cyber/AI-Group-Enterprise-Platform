@@ -16695,3 +16695,11 @@
 - `e8d9b0c5c851` Use explicit JSON canonicalization for search usage digest
 
 <!-- activity-event:push:e8d9b0c5c8516e1d8d69caf125b9e5ceb59b76ad -->
+
+## 2026-12-27T18:21:25.757Z — Push to refs/heads/tia/postgres-search-usage-audit-integration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `665886ae641a` Verify PostgreSQL provider usage audit outbox reaches Foundation exactly once
+
+<!-- activity-event:push:665886ae641a44b47dbc18fa4611e364741dbb44 -->

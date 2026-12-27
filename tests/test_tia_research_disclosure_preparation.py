@@ -8,7 +8,9 @@ from group_foundation.evidence import InMemoryEvidenceContentStore
 from group_foundation.models import Scope
 from group_foundation.repository import InMemoryRegistryRepository
 from group_foundation.search_disclosure_approval import SEARCH_DISCLOSURE_APPROVAL_ACTION
-from group_operating_systems.research.search_disclosure import search_request_payload_sha256
+from group_operating_systems.research.search_disclosure import (
+    AuthorizedSearchRequestClassificationResolver, search_request_payload_sha256,
+)
 from group_operating_systems.research.foundation_search_disclosure import (
     DeterministicSearchDisclosureApprovalRequestLookup,
     FoundationSearchDisclosureAuthorizationAdapter,
@@ -88,7 +90,10 @@ def composed_tia_disclosure():
         evidence_content_reader=foundation.evidence.read_verified_content,
         approval_request_lookup=lookup, clock=lambda: NOW,
     )
-    runtime, provider, verifier, guard = make_runtime(classification_resolver=adapter)
+    resolver = AuthorizedSearchRequestClassificationResolver(
+        authorization_reader=adapter, authority_verifier=adapter, clock=lambda: NOW,
+    )
+    runtime, provider, verifier, guard = make_runtime(classification_resolver=resolver)
     app = TIAApplication(
         foundation,
         trade_requests=trade_requests,

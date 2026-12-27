@@ -17265,3 +17265,11 @@
 - Merge commit: 9afa5625ad6f78d262c390151ab91d7df9f2a0f0
 
 <!-- activity-event:pull_request:synchronize:6083854725:90c76c2d2cdc27481d4ad21a8382f6c0bb75202c -->
+
+## 2026-12-27T18:41:24.511Z — Push to refs/heads/tia/exa-public-search-adapter-disabled: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `27a9884826e9` Require Exa query attempts to preserve exact planned order
+
+<!-- activity-event:push:27a9884826e9cf9d13d243393dbc963220c9f59b -->

@@ -16130,3 +16130,11 @@
 - Merge commit: b4b17429726ace3491ceb959e508c5a572db6ab5
 
 <!-- activity-event:pull_request:closed:6082393257:d4a5252b66c289cc6ed2ea5aa59686fd686f2f60 -->
+
+## 2026-12-27T16:44:07.780Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b4b17429726a` feat(group): authorize exact outbound research search through Foundation
+
+<!-- activity-event:push:b4b17429726ace3491ceb959e508c5a572db6ab5 -->

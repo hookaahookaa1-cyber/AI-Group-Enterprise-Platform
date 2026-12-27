@@ -17246,3 +17246,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:6083854725:b268c929ceeda0a05a8c3cfa8cb503006b0a1449 -->
+
+## 2026-12-27T18:41:20.822Z — Push to refs/heads/tia/exa-public-search-adapter-disabled: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `90c76c2d2cdc` Check Exa reservation coverage before reading provider credentials
+
+<!-- activity-event:push:90c76c2d2cdc27481d4ad21a8382f6c0bb75202c -->

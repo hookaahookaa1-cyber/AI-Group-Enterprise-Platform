@@ -17179,3 +17179,11 @@
 - `f376fc1d5248` Enforce minimal public query payload and lead-to-provider-response provenance
 
 <!-- activity-event:push:f376fc1d5248f86e03a375f72292f64669d7776e -->
+
+## 2026-12-27T18:39:06.258Z — Push to refs/heads/tia/exa-public-search-adapter-disabled: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `55cc7657b22e` Verify Exa failure categories against provider HTTP outcomes
+
+<!-- activity-event:push:55cc7657b22e2a39614211a745cf3863e022b914 -->

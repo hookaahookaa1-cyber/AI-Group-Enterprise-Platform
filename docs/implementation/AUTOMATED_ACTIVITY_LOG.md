@@ -16891,3 +16891,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:tia/exa-public-search-adapter-disabled:68dc958ccf47cd75a1b7469b7cde2a06315b429c -->
+
+## 2026-12-27T18:31:59.375Z — Push to refs/heads/tia/exa-public-search-adapter-disabled: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `c3f6174dc2ff` Support query-scaled provider usage reservations and exact verifier request binding
+
+<!-- activity-event:push:c3f6174dc2ff8e0b4e454bdcdcfbacd14096600f -->

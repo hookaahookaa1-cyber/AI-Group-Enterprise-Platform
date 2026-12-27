@@ -311,7 +311,7 @@ class ExaSearchProviderAdapter:
             attempted_query_ids=tuple(attempted),
             completed_query_ids=tuple(completed),
             incomplete_query_ids=(),
-            usage_units=len(completed),
+            usage_units=sum(1 for record in records if record.status_code == 200),
             partial=(len(attempted) != len(request.queries) or bool(failures)),
         )
         evidence = ExaUsageEvidence(
@@ -477,4 +477,5 @@ def exa_lite_search_usage_profile(*, policy_id: str) -> SearchUsageProfile:
         reserved_units=0, reserved_cost=Decimal("0"), currency="USD",
         reserved_units_per_query=1,
         reserved_cost_per_query=EXA_LITE_MAX_COST_PER_REQUEST,
+        max_queries_per_reservation=25,
     )

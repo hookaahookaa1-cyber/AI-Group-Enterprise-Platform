@@ -15824,3 +15824,14 @@
 - `ee8e4de7d6fc` test(group): exercise deterministic Foundation approval lookup
 
 <!-- activity-event:push:ee8e4de7d6fc37269a267bfb3c9f5829f8beb446 -->
+
+## 2026-12-27T16:34:49.266Z — PR #2235 synchronize: feat(group): connect search disclosure to Foundation Owner approvals
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: ee8e4de7d6fc37269a267bfb3c9f5829f8beb446
+- Base: main
+- Merged: false
+- Merge commit: cbdf53b7864df60cbb1ec539fd17de6f1e011711
+
+<!-- activity-event:pull_request:synchronize:6082208084:ee8e4de7d6fc37269a267bfb3c9f5829f8beb446 -->

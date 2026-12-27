@@ -17067,3 +17067,11 @@
 - `bd3941bd0b2d` Pass normalized Exa SearchResponse into provider receipt verifier tests
 
 <!-- activity-event:push:bd3941bd0b2d13c770ea0b57738d7f31fe687121 -->
+
+## 2026-12-27T18:36:39.258Z — Push to refs/heads/tia/exa-public-search-adapter-disabled: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `8065f3e2cddd` Bind Exa provider receipt to normalized outcomes and exact query execution statuses
+
+<!-- activity-event:push:8065f3e2cddd8a1042b2450d406a6775f14a5b28 -->

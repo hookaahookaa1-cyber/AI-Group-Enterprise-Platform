@@ -15598,3 +15598,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:52137894400:1:success -->
+
+## 2026-12-27T16:31:18.849Z — Push to refs/heads/group/foundation-search-disclosure-approval-20261227: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `1a9ec87d7e80` fix(foundation): use access denial for non-Owner disclosure revocation
+
+<!-- activity-event:push:1a9ec87d7e806f745834def7da4a71c65f749ee4 -->

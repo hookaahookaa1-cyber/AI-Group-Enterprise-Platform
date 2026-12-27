@@ -9,6 +9,7 @@ from typing import Protocol
 from group_foundation.models import ApprovalRequestStatus, AuthorityRuleStatus, EvidenceStatus, PermissionStatus
 from group_foundation.search_disclosure_approval import (
     SEARCH_DISCLOSURE_APPROVAL_ACTION, SearchDisclosureApprovalCase,
+    search_disclosure_case_bytes,
 )
 
 from .search_disclosure import (
@@ -72,11 +73,18 @@ class FoundationSearchDisclosureAuthorizationAdapter:
             evidence, case, content = self._case_evidence(request)
             if not self._case_matches(case, identity, approval_request_id):
                 return None
-            rule = next((
+            active_rules = [
                 item for item in snapshot.authority_rules
                 if AuthorityRuleStatus(item.status) == AuthorityRuleStatus.ACTIVE
-            ), None)
-            if rule is None or request.reviewer_id is None:
+            ]
+            if len(active_rules) != 1 or request.reviewer_id is None:
+                return None
+            rule = active_rules[0]
+            business = self._repository.get_business(case.business_id)
+            if business is None or (
+                business.group_id != case.group_id or business.company_id != case.company_id
+                or request.requester_id != case.actor_id
+            ):
                 return None
             return SearchRequestDisclosureAuthorization(
                 authorization_id=case.authorization_id,
@@ -148,12 +156,18 @@ class FoundationSearchDisclosureAuthorizationAdapter:
             permission = snapshot.permission
             if permission is None or PermissionStatus(permission.status) != PermissionStatus.ACTIVE or not permission.owner_reserved:
                 return False
-            rule = next((
+            active_rules = [
                 item for item in snapshot.authority_rules
                 if AuthorityRuleStatus(item.status) == AuthorityRuleStatus.ACTIVE
-                and item.rule_id == authorization.reviewer_authority_ref
-            ), None)
-            if rule is None or rule.approver_type != "OWNER_ONLY" or not rule.independent_review_required:
+            ]
+            if len(active_rules) != 1:
+                return False
+            rule = active_rules[0]
+            if (
+                rule.rule_id != authorization.reviewer_authority_ref
+                or rule.approver_type != "OWNER_ONLY"
+                or not rule.independent_review_required
+            ):
                 return False
             if request.preparer_id in snapshot.owner_employee_ids or request.reviewer_id in snapshot.owner_employee_ids:
                 return False
@@ -161,6 +175,13 @@ class FoundationSearchDisclosureAuthorizationAdapter:
             if evidence.evidence_ref != authorization.authority_evidence_ref:
                 return False
             if sha256(content).hexdigest() != authorization.record_digest:
+                return False
+            business = self._repository.get_business(authorization.business_id)
+            if business is None or (
+                business.group_id != case.group_id
+                or business.company_id != case.company_id
+                or request.requester_id != authorization.actor_id
+            ):
                 return False
             if not self._case_matches(case, dict(
                 business_id=authorization.business_id, actor_id=authorization.actor_id,
@@ -221,6 +242,8 @@ class FoundationSearchDisclosureAuthorizationAdapter:
             raise ValueError("Foundation search disclosure evidence readback failed")
         payload = json.loads(content.decode("utf-8"))
         case = SearchDisclosureApprovalCase(**payload)
+        if search_disclosure_case_bytes(case) != content:
+            raise ValueError("Foundation search disclosure evidence is not canonically encoded")
         if case.approval_request_id != request.request_id:
             raise ValueError("Foundation search disclosure case request binding mismatch")
         return evidence, case, content

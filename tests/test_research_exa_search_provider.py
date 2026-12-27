@@ -100,6 +100,7 @@ def verify(invocation, request):
         request_id=request.request_id,
         plan_digest=request.plan_digest,
         search_request=request,
+        search_response=invocation.response,
         payload_sha256=search_request_payload_sha256(request),
     )
 
@@ -216,6 +217,7 @@ def test_exa_usage_verifier_rejects_unverified_tls_and_payload_identity_mismatch
             request_id=request.request_id,
             plan_digest=request.plan_digest,
             search_request=request,
+            search_response=invocation.response,
             payload_sha256="0" * 64,
         )
 

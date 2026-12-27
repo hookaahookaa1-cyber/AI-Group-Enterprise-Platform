@@ -16097,3 +16097,14 @@
 - `d4a5252b66c2` rebase: update W1 census baseline for disclosure test
 
 <!-- activity-event:push:d4a5252b66c289cc6ed2ea5aa59686fd686f2f60 -->
+
+## 2026-12-27T16:42:41.202Z — PR #2236 opened: feat(group): connect search disclosure to Foundation Owner approvals
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: d4a5252b66c289cc6ed2ea5aa59686fd686f2f60
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6082393257:d4a5252b66c289cc6ed2ea5aa59686fd686f2f60 -->

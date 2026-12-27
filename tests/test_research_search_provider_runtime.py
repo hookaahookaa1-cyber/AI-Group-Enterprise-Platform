@@ -196,6 +196,11 @@ def test_runtime_rejects_confidential_search_payload_before_provider_invocation(
             correlation_id="corr-1", idempotency_key="attempt-classification-confidential",
         ))
     assert len(resolver.calls) == 1
+    assert resolver.calls[0][1] == {
+        "business_id": "business-1", "actor_id": "actor-1", "task_id": "task-1",
+        "provider_id": "fixture-search", "provider_version": "1.0",
+        "service_id": "search-api",
+    }
     assert adapter.calls == 0
     assert guard.reserve_calls == 0
 

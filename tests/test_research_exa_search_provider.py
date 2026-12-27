@@ -129,7 +129,7 @@ def test_exa_lite_maps_public_search_leads_and_verifies_provider_cost_receipt():
     assert len(invocation.response.results) == 2
     assert invocation.response.results[0].evidence_status == "lead_only"
     assert invocation.response.results[0].snippet.startswith("Producer and exporter")
-    assert all(call[1]["x-api-key"] == "test-exa-key" for call in http.calls)
+    assert all(call[1]["Authorization"] == "Bearer test-exa-key" for call in http.calls)
     for _, _, body, _ in http.calls:
         payload = json.loads(body)
         assert payload["type"] == "lite"

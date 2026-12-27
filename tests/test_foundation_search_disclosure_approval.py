@@ -250,3 +250,30 @@ def test_production_workflow_rejects_ephemeral_evidence_store(approved_search_di
     app, repository, store, request, case, evidence, adapter, resolver, lookup = approved_search_disclosure
     with pytest.raises(ValueError, match="durable Foundation evidence storage"):
         FoundationSearchDisclosureApprovalWorkflow(app)
+
+
+
+def test_rotating_task_id_cannot_create_a_new_locator_for_identical_payload(approved_search_disclosure):
+    app, repository, store, request, case, evidence, adapter, resolver, lookup = approved_search_disclosure
+    from group_foundation.search_disclosure_approval import search_disclosure_approval_request_id
+    rotated = replace(case, task_id="TASK-ROTATED")
+    assert search_disclosure_approval_request_id(
+        business_id=case.business_id, actor_id=case.actor_id,
+        task_id=case.task_id, request_id=case.request_id,
+        request_version=case.request_version, plan_digest=case.plan_digest,
+        payload_sha256=case.payload_sha256, provider_id=case.provider_id,
+        provider_version=case.provider_version, service_id=case.service_id,
+        purpose=case.purpose,
+    ) == search_disclosure_approval_request_id(
+        business_id=rotated.business_id, actor_id=rotated.actor_id,
+        task_id=rotated.task_id, request_id=rotated.request_id,
+        request_version=rotated.request_version, plan_digest=rotated.plan_digest,
+        payload_sha256=rotated.payload_sha256, provider_id=rotated.provider_id,
+        provider_version=rotated.provider_version, service_id=rotated.service_id,
+        purpose=rotated.purpose,
+    )
+    workflow = FoundationSearchDisclosureApprovalWorkflow(app, require_durable_store=False)
+    with pytest.raises(Exception, match="different payload"):
+        workflow.create_and_submit(
+            rotated, requester_id="EMP-REQUESTER", preparer_id="EMP-PREPARER",
+        )

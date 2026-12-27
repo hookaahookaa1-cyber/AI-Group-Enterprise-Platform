@@ -17051,3 +17051,11 @@
 - `8c541b894968` Document disabled Exa Search Lite candidate and Owner approval boundary
 
 <!-- activity-event:push:8c541b894968405e4782638c1f4597a2aee03c73 -->
+
+## 2026-12-27T18:36:18.007Z — Push to refs/heads/tia/exa-public-search-adapter-disabled: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a4b8e88e70e3` Bind provider usage evidence verifier to exact normalized SearchResponse
+
+<!-- activity-event:push:a4b8e88e70e33913102220ac2354c97a9ffed26e -->

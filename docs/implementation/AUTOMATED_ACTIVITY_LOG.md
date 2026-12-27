@@ -15952,3 +15952,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:52138784777:1:cancelled -->
+
+## 2026-12-27T16:37:48.237Z — Push to refs/heads/group/foundation-search-disclosure-approval-20261227: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `1be8895805d8` fix(foundation): canonicalize disclosure payload digest
+
+<!-- activity-event:push:1be8895805d8672f210a12f84f69fee5e8b76af7 -->

@@ -16457,3 +16457,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:52149885473:1:cancelled -->
+
+## 2026-12-27T18:08:56.932Z — Push to refs/heads/tia/integrated-search-disclosure-research-desk: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `26e2b34f04b3` Bind TIA disclosure through public Group runtime service identity
+
+<!-- activity-event:push:26e2b34f04b3447f79d73fa4640b1da96f88edba -->

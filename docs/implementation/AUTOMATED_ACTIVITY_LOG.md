@@ -17075,3 +17075,11 @@
 - `8065f3e2cddd` Bind Exa provider receipt to normalized outcomes and exact query execution statuses
 
 <!-- activity-event:push:8065f3e2cddd8a1042b2450d406a6775f14a5b28 -->
+
+## 2026-12-27T18:36:49.386Z — Push to refs/heads/tia/exa-public-search-adapter-disabled: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a8a316ba534b` Correct D03 workflow path and run Exa conformance tests
+
+<!-- activity-event:push:a8a316ba534b7cbd7614bb6a5701ae869ef3e884 -->

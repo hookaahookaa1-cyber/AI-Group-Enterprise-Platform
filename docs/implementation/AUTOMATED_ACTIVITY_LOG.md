@@ -16338,3 +16338,11 @@
 - `0afe12f7f469` Include integrated search disclosure tests in Research CI
 
 <!-- activity-event:push:0afe12f7f4691fe8cbed9feb42db086bfed3b451 -->
+
+## 2026-12-27T18:06:24.663Z — Push to refs/heads/tia/integrated-search-disclosure-research-desk: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `6ce7900d03fd` Document integrated search disclosure package progress
+
+<!-- activity-event:push:6ce7900d03fd1a398620899fd4573ae477ec7f96 -->

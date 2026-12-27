@@ -17795,3 +17795,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:52157851250:1:cancelled -->
+
+## 2026-12-27T19:13:47.212Z — PR #2242 synchronize: Add You.com Primary search and governed Exa fallback routing
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: b23c86cc4f58578d741d8d9a0b693b4b3568d73b
+- Base: main
+- Merged: false
+- Merge commit: 89ebfcf1ea72f54c112bff99409c903046e6fba1
+
+<!-- activity-event:pull_request:synchronize:6084241146:b23c86cc4f58578d741d8d9a0b693b4b3568d73b -->

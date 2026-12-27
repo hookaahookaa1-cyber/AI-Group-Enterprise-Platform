@@ -17083,3 +17083,11 @@
 - `a8a316ba534b` Correct D03 workflow path and run Exa conformance tests
 
 <!-- activity-event:push:a8a316ba534b7cbd7614bb6a5701ae869ef3e884 -->
+
+## 2026-12-27T18:36:59.739Z — Push to refs/heads/tia/exa-public-search-adapter-disabled: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a78da842004b` Make runtime fixture usage receipt match normalized provider response units
+
+<!-- activity-event:push:a78da842004b44ecd9e383945c3aea0595fc790f -->

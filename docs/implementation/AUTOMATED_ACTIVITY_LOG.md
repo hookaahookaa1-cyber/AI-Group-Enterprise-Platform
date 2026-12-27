@@ -17035,3 +17035,11 @@
 - `033a31637248` Document disabled Exa Search Lite candidate and Owner approval boundary
 
 <!-- activity-event:push:033a316372480d80677e5ba40be948b121318fb6 -->
+
+## 2026-12-27T18:36:03.569Z — Push to refs/heads/tia/exa-public-search-adapter-disabled: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `5a4ae346888c` Document disabled Exa Search Lite candidate and Owner approval boundary
+
+<!-- activity-event:push:5a4ae346888c169519f4c8a672f1cb6750b0557d -->

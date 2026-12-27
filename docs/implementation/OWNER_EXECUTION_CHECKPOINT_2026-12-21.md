@@ -3197,3 +3197,14 @@ Owner approved You.com Web Search API as default Primary and Exa Search Lite as 
 The implementation package is disabled by default. Every provider attempt must pass its own exact Search Disclosure authorization, trusted PUBLIC classification, provider-specific usage policy/reservation, provider receipt verification and immutable audit path. Fallback is limited to definitive quota/budget exhaustion before invocation or definitive rate-limit/credits-exhausted responses. Do not fall back on auth/scope/classification/disclosure/paid-usage denials, ambiguous outcomes or accounting failures.
 
 No provider accounts, credentials, registrations, activation, outbound search, free-credit consumption, paid billing or deployment are included in this approval/batch.
+
+
+## 2026-12-27 — PR #2242 merged: dual search-provider core
+
+Merge commit `38151c36b0a29072ec453a3efb26a48a48b9484d`; exact tested head `b23c86cc4f58578d741d8d9a0b693b4b3568d73b`. Owner approved You.com Primary / Exa Lite Fallback with reversible order and accepted both providers' published terms for bounded PUBLIC-only search.
+
+Delivered a disabled-by-default You.com snippet-only adapter, provider-estimate cost-basis support, and a Group failover router that delegates to separately governed provider runtimes. Failover is limited to definitive quota/budget exhaustion before invocation or definitive rate-limit/credits-exhausted responses. Authentication/scope, classification, disclosure, paid-usage denial, ambiguous outcome and accounting failures never trigger failover.
+
+Exact-head CI: Async Provider Usage #52158018377 (53 passed); PostgreSQL Conformance #52158018404; Enterprise Batch #52158018350 (1,082 passed, 16 skipped, zero failures/errors); D03 Research #52158018375; D03 Evidence Capture #52158018360; Trade Discovery Evidence Chain #52158018373; Governed Provider Integration #52158018365; Reconciliation #52158018548; DB2-L #52158018407; W1 D05 #52158018432; Project Activity Ledger #52158018357 — all SUCCESS.
+
+The reusable dual-provider core is merged, but the TIA Research Desk deployment composition is not yet wired. Both adapters remain disabled by default. No credentials, provider registration/activation, outbound calls, free-credit consumption, paid billing, auto-recharge or deployment occurred.

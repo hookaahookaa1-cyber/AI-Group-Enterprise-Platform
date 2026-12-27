@@ -17254,3 +17254,14 @@
 - `90c76c2d2cdc` Check Exa reservation coverage before reading provider credentials
 
 <!-- activity-event:push:90c76c2d2cdc27481d4ad21a8382f6c0bb75202c -->
+
+## 2026-12-27T18:41:23.692Z — PR #2239 synchronize: Add disabled Exa Search Lite adapter for public TIA discovery
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 90c76c2d2cdc27481d4ad21a8382f6c0bb75202c
+- Base: main
+- Merged: false
+- Merge commit: 9afa5625ad6f78d262c390151ab91d7df9f2a0f0
+
+<!-- activity-event:pull_request:synchronize:6083854725:90c76c2d2cdc27481d4ad21a8382f6c0bb75202c -->

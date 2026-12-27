@@ -16234,3 +16234,11 @@
 - `625f14be801c` refactor(api): import disclosure payload digest directly
 
 <!-- activity-event:push:625f14be801c54f10a0dfd8355c160d086d3cb8b -->
+
+## 2026-12-27T16:52:24.472Z — Push to refs/heads/tia/research-disclosure-preparation-20261227: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `e8816a792454` test(tia): cover Foundation-backed search disclosure preparation
+
+<!-- activity-event:push:e8816a792454a578c450ee31b72d503cae8b74ea -->

@@ -16465,3 +16465,11 @@
 - `26e2b34f04b3` Bind TIA disclosure through public Group runtime service identity
 
 <!-- activity-event:push:26e2b34f04b3447f79d73fa4640b1da96f88edba -->
+
+## 2026-12-27T18:08:56.983Z — Push to refs/heads/tia/integrated-search-disclosure-research-desk: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `d53b4834291a` Expose governed search service identity for disclosure binding
+
+<!-- activity-event:push:d53b4834291a170558a94e3dd262f1e018cd7b3a -->

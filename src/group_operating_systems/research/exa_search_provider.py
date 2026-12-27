@@ -415,6 +415,7 @@ class ExaSearchUsageEvidenceVerifier:
         completed_ids: set[str] = set()
         failed_ids: set[str] = set()
         response_payloads: dict[str, dict] = {}
+        expected_failures: dict[str, str] = {}
         for record in evidence.responses:
             query = by_id[record.query_id]
             if not record.tls_verified:
@@ -461,6 +462,7 @@ class ExaSearchUsageEvidenceVerifier:
                     completed_ids.add(record.query_id)
                 else:
                     failed_ids.add(record.query_id)
+                    expected_failures[record.query_id] = "invalid_provider_results"
             elif record.status_code in {400, 401, 402, 403, 429}:
                 cost_data = response_body.get("costDollars")
                 if isinstance(cost_data, dict):
@@ -471,6 +473,7 @@ class ExaSearchUsageEvidenceVerifier:
                     if not error_cost.is_finite() or error_cost != 0:
                         raise ValueError("Exa error response unexpectedly reports billable cost")
                 failed_ids.add(record.query_id)
+                expected_failures[record.query_id] = ExaSearchProviderAdapter._failure_for_status(record.status_code)[0]
             else:
                 raise ValueError("Exa response status is not a definitive billable/non-billable outcome")
 
@@ -479,6 +482,7 @@ class ExaSearchUsageEvidenceVerifier:
         if (
             completed_ids != set(search_response.completed_query_ids)
             or failed_ids != {failure.query_id for failure in search_response.failures}
+            or expected_failures != {failure.query_id: failure.category for failure in search_response.failures}
             or search_response.usage_units != units
             or any(lead.query_id not in completed_ids for lead in search_response.results)
         ):

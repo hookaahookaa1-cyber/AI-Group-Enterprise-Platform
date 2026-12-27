@@ -16266,3 +16266,11 @@
 - `37b3bd3ff1c4` ci(tia): include disclosure preparation in feature branch trigger paths
 
 <!-- activity-event:push:37b3bd3ff1c416535bcad70db52868838922d7ab -->
+
+## 2026-12-27T16:54:23.768Z — Push to refs/heads/tia/research-disclosure-preparation-20261227: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `c0cb0b8b339a` fix(foundation): prevent idempotency-key rotation from bypassing disclosure denial
+
+<!-- activity-event:push:c0cb0b8b339ab10edf3a56b2503c3519a1ba62ad -->

@@ -17344,3 +17344,14 @@
 - `2f50ea922178` Ensure exact-head Exa Search usage conformance workflows run in the integrated batch
 
 <!-- activity-event:push:2f50ea9221785399dd1905a63103583b226bb6b7 -->
+
+## 2026-12-27T18:42:11.449Z — PR #2239 synchronize: Add disabled Exa Search Lite adapter for public TIA discovery
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 2f50ea9221785399dd1905a63103583b226bb6b7
+- Base: main
+- Merged: false
+- Merge commit: 0f97c474d4c0369c9d2bd6e43c4213244d086f66
+
+<!-- activity-event:pull_request:synchronize:6083854725:2f50ea9221785399dd1905a63103583b226bb6b7 -->

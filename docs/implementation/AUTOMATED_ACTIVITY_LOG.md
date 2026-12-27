@@ -16671,3 +16671,11 @@
 - `8e027fc1c3ac` Expose exact provider usage guard for runtime composition checks
 
 <!-- activity-event:push:8e027fc1c3ac52be9379f49d9bcac6334bab69ad -->
+
+## 2026-12-27T18:19:26.469Z — Push to refs/heads/tia/postgres-search-usage-audit-integration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `95044e33f158` Bind provider version and exact SearchRequest digest into invocation audit identity
+
+<!-- activity-event:push:95044e33f158a11d6711dbc943d0c64a803222cd -->

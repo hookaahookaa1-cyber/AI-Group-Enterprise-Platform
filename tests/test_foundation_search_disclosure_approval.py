@@ -5,7 +5,6 @@ import pytest
 
 from group_foundation.application import FoundationApplication
 from group_foundation.evidence import InMemoryEvidenceContentStore
-from group_foundation.models import AuthorityRuleStatus, PermissionStatus
 from group_foundation.repository import InMemoryRegistryRepository
 from group_foundation.search_disclosure_approval import (
     SEARCH_DISCLOSURE_APPROVAL_ACTION,

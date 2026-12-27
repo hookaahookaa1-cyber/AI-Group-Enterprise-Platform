@@ -230,3 +230,28 @@ def test_exa_lite_profile_scales_and_caps_reservations_to_adapter_frontier():
     assert profile.reservation_for(2) == (2, Decimal("0.008"))
     assert profile.reservation_for(100) == (25, Decimal("0.100"))
     assert profile.reserved_cost_per_query == EXA_LITE_MAX_COST_PER_REQUEST
+
+def test_exa_profile_preflight_rejects_disabled_adapter_missing_secret_and_under_reserved_budget():
+    profile = exa_lite_search_usage_profile(policy_id="EXA-FREE-STARTER")
+    disabled = ExaSearchProviderAdapter(api_key_provider=lambda: "test-key")
+    with pytest.raises(ExaProviderNotEnabled):
+        disabled.validate_usage_profile(profile, query_count=2)
+
+    enabled = ExaSearchProviderAdapter(
+        api_key_provider=lambda: "test-key", http_client=FakeHTTP([]), enabled=True,
+    )
+    enabled.validate_usage_profile(profile, query_count=2)
+
+    underfunded = replace(profile, reserved_cost_per_query=Decimal("0.003"))
+    with pytest.raises(ValueError, match="under-reserves"):
+        enabled.validate_usage_profile(underfunded, query_count=2)
+
+    undersized_frontier = replace(profile, max_queries_per_reservation=10)
+    with pytest.raises(ValueError, match="under-reserves"):
+        enabled.validate_usage_profile(undersized_frontier, query_count=100)
+
+    missing_secret = ExaSearchProviderAdapter(
+        api_key_provider=lambda: "", http_client=FakeHTTP([]), enabled=True,
+    )
+    with pytest.raises(ValueError, match="API key secret"):
+        missing_secret.validate_usage_profile(profile, query_count=1)

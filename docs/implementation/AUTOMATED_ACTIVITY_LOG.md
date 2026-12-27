@@ -17409,3 +17409,14 @@
 - `63a5208791e8` Clarify query-scaled usage and non-zero free-credit cost gates
 
 <!-- activity-event:push:63a5208791e88640c754710bc358fe98661d74c7 -->
+
+## 2026-12-27T18:43:00.953Z — PR #2239 synchronize: Add disabled Exa Search Lite adapter for public TIA discovery
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 63a5208791e88640c754710bc358fe98661d74c7
+- Base: main
+- Merged: false
+- Merge commit: e1f3b476f889b264591a8c7473ccb3b70e55a25e
+
+<!-- activity-event:pull_request:synchronize:6083854725:63a5208791e88640c754710bc358fe98661d74c7 -->

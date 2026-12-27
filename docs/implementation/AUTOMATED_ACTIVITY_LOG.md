@@ -16821,3 +16821,14 @@
 - `2f8c8487ba46` Update PostgreSQL composition test to require the exact persistent usage guard
 
 <!-- activity-event:push:2f8c8487ba465b5cbe6f1be33923ba44f55508b2 -->
+
+## 2026-12-27T18:26:06.636Z — PR #2238 synchronize: Compose TIA Research Search with PostgreSQL usage and audit
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 2f8c8487ba465b5cbe6f1be33923ba44f55508b2
+- Base: main
+- Merged: false
+- Merge commit: dd215823056a2913a831806f396dce6481708fef
+
+<!-- activity-event:pull_request:synchronize:6083660556:2f8c8487ba465b5cbe6f1be33923ba44f55508b2 -->

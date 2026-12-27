@@ -16001,3 +16001,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:52138864090:1:success -->
+
+## 2026-12-27T16:39:06.767Z — Push to refs/heads/group/foundation-search-disclosure-approval-20261227: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b3a0789f7636` ci(group): trigger disclosure approval tests on feature branches
+
+<!-- activity-event:push:b3a0789f7636cb048b33901cc72931aa59174af9 -->

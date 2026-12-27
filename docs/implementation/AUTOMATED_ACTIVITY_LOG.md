@@ -17738,3 +17738,14 @@
 - `7ad96d11c7ad` Add You.com search adapter and governed provider failover
 
 <!-- activity-event:push:7ad96d11c7adeabbb10955e18bd2def677016ef3 -->
+
+## 2026-12-27T19:12:23.209Z — PR #2242 opened: Add You.com Primary search and governed Exa fallback routing
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 7ad96d11c7adeabbb10955e18bd2def677016ef3
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6084241146:7ad96d11c7adeabbb10955e18bd2def677016ef3 -->

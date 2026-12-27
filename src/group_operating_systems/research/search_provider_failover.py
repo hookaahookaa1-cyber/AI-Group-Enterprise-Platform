@@ -128,5 +128,5 @@ class GovernedSearchFailoverRouter:
             attempts=tuple(attempts), leads=tuple(attributed),
             completed_query_ids=tuple(sorted(completed)),
             failed_query_ids=tuple(sorted(failed)),
-            fallback_used=len(attempts) > 1,
+            fallback_used=reason is not None,
         )

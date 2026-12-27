@@ -88,7 +88,7 @@ class ProviderUsageReceipt:
             raise ValueError("receipt actual_cost must be a finite non-negative Decimal")
         cost = self.actual_cost if isinstance(self.actual_cost, Decimal) else Decimal(str(self.actual_cost))
         if not cost.is_finite() or cost < 0:
-            raise ValueError("receipt actual_cost must be finite and non-negative")
+            raise ValueError("receipt actual_cost must be a finite non-negative Decimal")
         object.__setattr__(self, "actual_cost", cost)
 
 
@@ -105,7 +105,7 @@ class GovernedProviderExecutor:
 
     @property
     def usage_guard(self) -> ProviderUsageGuard:
-        """Expose the exact injected usage guard for deployment composition verification."""
+        """Expose the exact injected guard for deployment composition verification."""
         return self._usage_guard
 
     def __init__(self, usage_guard: ProviderUsageGuard) -> None:
@@ -174,7 +174,11 @@ class GovernedProviderExecutor:
         pre_invocation_release_audit_event: Callable[[UsageReservation], Mapping[str, str]] | None = None,
         settled_at: datetime | None = None,
     ) -> ProviderExecutionReceipt[T]:
-        """Reserve, await provider, validate its typed receipt, then settle."""
+        """Reserve, await provider, validate its typed receipt, then settle.
+
+        Any cancellation after reservation is treated as ambiguous and leaves the
+        reservation committed. Receipt identity must match the exact attempt.
+        """
         if not callable(operation) or not callable(usage_receipt):
             raise TypeError("operation and usage_receipt must be callable")
         reservation = self._reserve(
@@ -190,9 +194,12 @@ class GovernedProviderExecutor:
             emitted = usage_event(outcome, item, receipt)
             if inspect.isawaitable(emitted):
                 await emitted
+
         try:
             await emit_usage_event("usage_reserved", reservation)
         except (Exception, asyncio.CancelledError) as exc:
+            # The provider operation has not been entered yet. Even cancellation
+            # during the pre-invocation audit gate is safe to release atomically.
             release = getattr(self._usage_guard, "release_before_invocation", None)
             if not callable(release) or pre_invocation_release_audit_event is None:
                 raise ProviderAccountingFailed(reservation.reservation_id) from exc
@@ -202,6 +209,7 @@ class GovernedProviderExecutor:
             except Exception as release_error:
                 raise ProviderAccountingFailed(reservation.reservation_id) from release_error
             raise ProviderInvocationNotStarted(reservation.reservation_id) from exc
+
         try:
             pending = operation()
             if not inspect.isawaitable(pending):
@@ -219,22 +227,34 @@ class GovernedProviderExecutor:
             except Exception:
                 pass
             raise ProviderOperationFailed(reservation.reservation_id) from exc
+
         receipt: ProviderUsageReceipt | None = None
         try:
             extracted = usage_receipt(result)
             receipt = await extracted if inspect.isawaitable(extracted) else extracted
             if not isinstance(receipt, ProviderUsageReceipt):
                 raise TypeError("provider must return a typed ProviderUsageReceipt")
-            if (receipt.provider_id != provider_id or receipt.service_id != service_id
-                    or receipt.attempt_id != idempotency_key or receipt.currency != currency):
+            if (
+                receipt.provider_id != provider_id
+                or receipt.service_id != service_id
+                or receipt.attempt_id != idempotency_key
+                or receipt.currency != currency
+            ):
                 raise UsageControlError("provider usage receipt identity does not match the reserved attempt")
-            audit_event = settlement_audit_event(reservation, receipt) if settlement_audit_event is not None else None
+            audit_event = (
+                settlement_audit_event(reservation, receipt)
+                if settlement_audit_event is not None else None
+            )
             settlement = self._usage_guard.settle(
                 reservation.reservation_id, business_id=business_id,
                 actual_units=receipt.units, actual_cost=receipt.actual_cost,
-                settled_at=settled_at or datetime.now(timezone.utc), audit_event=audit_event,
+                settled_at=settled_at or datetime.now(timezone.utc),
+                audit_event=audit_event,
             )
             if settlement_audit_event is not None:
+                # The immutable settlement event is already committed in the
+                # same transaction as usage state. A downstream notifier is
+                # best-effort; the outbox relay owns eventual Foundation delivery.
                 try:
                     await emit_usage_event("usage_settled", settlement, receipt)
                 except Exception:
@@ -246,7 +266,7 @@ class GovernedProviderExecutor:
                 await emit_usage_event("usage_reconciliation_required", reservation, receipt)
             except Exception:
                 pass
-            raise ProviderAccountingFailed(reservation.reservation_id, receipt=receipt) from exc
+            raise ProviderAccountingFailed(reservation.reservation_id) from exc
         except UsageSettlementExceeded as exc:
             try:
                 await emit_usage_event("usage_reconciliation_required", reservation, receipt)

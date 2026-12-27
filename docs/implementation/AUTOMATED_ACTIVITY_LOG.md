@@ -16931,3 +16931,11 @@
 - `5ca9fd000b72` Align Exa receipt units and bounded reservation cap
 
 <!-- activity-event:push:5ca9fd000b722b6e36584a9b2ed0e0a20f470157 -->
+
+## 2026-12-27T18:33:35.417Z — Push to refs/heads/tia/exa-public-search-adapter-disabled: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `fcbbb23c8736` Test disabled Exa Search Lite adapter and usage evidence verifier
+
+<!-- activity-event:push:fcbbb23c8736432b83c983f38456ea2b360354af -->

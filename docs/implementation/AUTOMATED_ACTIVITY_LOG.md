@@ -16306,3 +16306,11 @@
 - `e986f3f9450a` Integrate exact TIA search disclosure preparation
 
 <!-- activity-event:push:e986f3f9450affda337c32797e3006b475457918 -->
+
+## 2026-12-27T18:05:53.589Z — Push to refs/heads/tia/integrated-search-disclosure-research-desk: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `892f7ecb23a3` Store reviewer-readable query payload in Foundation evidence
+
+<!-- activity-event:push:892f7ecb23a3a5a3477ba3abec42a048d94a4d46 -->

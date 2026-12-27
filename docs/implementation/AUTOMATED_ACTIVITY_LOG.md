@@ -17657,3 +17657,14 @@
 - `7833ba400735` Reclassify Exa as disabled fallback after You.com data-handling comparison
 
 <!-- activity-event:push:7833ba400735fdfbe5592ffa8266955a7617a64e -->
+
+## 2026-12-27T18:52:05.065Z — PR #2241 opened: Compare You.com and Exa for TIA public search provider selection
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 1b316a1b99f288759ca40f389216b1eead875cbf
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6083991343:1b316a1b99f288759ca40f389216b1eead875cbf -->

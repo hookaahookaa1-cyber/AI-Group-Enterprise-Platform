@@ -331,10 +331,13 @@ def test_service():
         # 213 -> 214: PR #2235 adds one FoundationApplication fixture exercising
         # the exact Owner-approved search-disclosure workflow. This is a
         # reference-side candidate only; source authorization paths are unchanged.
+        # 214 -> 215: PR #2237 adds one TIA Foundation disclosure-preparation
+        # fixture using the same FoundationApplication constructor; this is
+        # another test/reference candidate only, with no source authorization change.
         # These are test/reference candidates only. No automatic baseline
         # increments are permitted; each future delta must be inspected.
         self.assertEqual(
-            report["require_scope_constructor_call_candidate_count"], 214,
+            report["require_scope_constructor_call_candidate_count"], 215,
             report["require_scope_constructor_call_candidates"],
         )
         self.assertEqual(report["require_scope_classes_with_source_constructor_candidates"], [

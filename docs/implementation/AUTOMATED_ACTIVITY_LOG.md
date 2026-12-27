@@ -17480,3 +17480,11 @@
 - Merge commit: 05b6e60a066b18ef9942a65c0de01d3fe8e3645b
 
 <!-- activity-event:pull_request:closed:6083854725:63a5208791e88640c754710bc358fe98661d74c7 -->
+
+## 2026-12-27T18:44:51.800Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `2f3ab5ecf47d` Record merged disabled Exa Search Lite candidate and exact-head acceptance
+
+<!-- activity-event:push:2f3ab5ecf47d9f8170acae38aacbbe99de38bf6f -->

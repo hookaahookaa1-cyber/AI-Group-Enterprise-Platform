@@ -81,8 +81,9 @@ class SearchRequestDisclosureAuthorization:
             raise ValueError("search disclosure purpose is invalid")
         if self.effective_classification != "public":
             raise ValueError("outbound search authorization must attest an effective public projection")
-        if not isinstance(self.approved_query_ids, tuple) or not self.approved_query_ids:
-            raise ValueError("approved_query_ids must be a non-empty immutable tuple")
+        if (not isinstance(self.approved_query_ids, tuple)
+                or not self.approved_query_ids or len(self.approved_query_ids) > 100):
+            raise ValueError("approved_query_ids must be a non-empty immutable tuple of at most 100 entries")
         if len(set(self.approved_query_ids)) != len(self.approved_query_ids):
             raise ValueError("approved_query_ids must be unique")
         for name, values in (
@@ -92,8 +93,9 @@ class SearchRequestDisclosureAuthorization:
             for value in values:
                 if not isinstance(value, str) or not value.strip():
                     raise ValueError(f"{name} entries must be non-empty")
-        if not isinstance(self.source_lineage_refs, tuple) or not self.source_lineage_refs:
-            raise ValueError("source_lineage_refs must be a non-empty immutable tuple")
+        if (not isinstance(self.source_lineage_refs, tuple)
+                or not self.source_lineage_refs or len(self.source_lineage_refs) > 256):
+            raise ValueError("source_lineage_refs must be a non-empty immutable tuple of at most 256 entries")
         if len(set(self.source_lineage_refs)) != len(self.source_lineage_refs):
             raise ValueError("source_lineage_refs must be unique")
         reviewed = _utc(self.reviewed_at, "reviewed_at")
@@ -197,6 +199,13 @@ class AuthorizedSearchRequestClassificationResolver:
         )
         if actual != expected:
             raise ValueError("search disclosure authorization binding mismatch")
+        request_lineage_refs = {
+            ref
+            for query in request.queries
+            for ref in (*query.country_source_refs, *query.language_source_refs)
+        }
+        if not request_lineage_refs.issubset(set(authorization.source_lineage_refs)):
+            raise ValueError("search disclosure authorization omits query source lineage")
         if not self._verifier.verify_authorization(authorization):
             raise ValueError("search disclosure signature or Owner authority is not verified")
         current = self._clock()

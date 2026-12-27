@@ -81,6 +81,7 @@ class SearchRequestClassificationResolver(Protocol):
 
     def resolve(
         self, request: SearchRequest, *, business_id: str, actor_id: str, task_id: str,
+        provider_id: str, provider_version: str, service_id: str,
     ) -> str:
         """Return the effective classification; callers cannot self-label a request."""
 
@@ -162,6 +163,8 @@ class GovernedResearchSearchRuntime:
         try:
             effective_classification = self._classification_resolver.resolve(
                 request, business_id=business_id, actor_id=actor_id, task_id=task_id,
+                provider_id=provider_id, provider_version=provider_version,
+                service_id=self._usage_profile.service_id,
             )
         except Exception as exc:
             raise ResearchSearchInvocationError(

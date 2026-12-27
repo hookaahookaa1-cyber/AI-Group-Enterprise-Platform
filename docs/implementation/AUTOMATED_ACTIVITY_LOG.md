@@ -16346,3 +16346,11 @@
 - `6ce7900d03fd` Document integrated search disclosure package progress
 
 <!-- activity-event:push:6ce7900d03fd1a398620899fd4573ae477ec7f96 -->
+
+## 2026-12-27T18:06:24.773Z — Push to refs/heads/tia/integrated-search-disclosure-research-desk: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `910159ac3284` Assert reviewer-visible query payload and stable disclosure replay
+
+<!-- activity-event:push:910159ac32844bd4d3043451f600fbf618054ac2 -->

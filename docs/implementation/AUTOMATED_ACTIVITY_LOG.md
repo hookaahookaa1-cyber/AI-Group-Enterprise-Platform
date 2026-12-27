@@ -17649,3 +17649,11 @@
 - `1b316a1b99f2` Record You.com versus Exa provider selection decision packet
 
 <!-- activity-event:push:1b316a1b99f288759ca40f389216b1eead875cbf -->
+
+## 2026-12-27T18:51:56.605Z — Push to refs/heads/tia/search-provider-selection-comparison: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `7833ba400735` Reclassify Exa as disabled fallback after You.com data-handling comparison
+
+<!-- activity-event:push:7833ba400735fdfbe5592ffa8266955a7617a64e -->

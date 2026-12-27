@@ -6,6 +6,8 @@ reservation/verification remain mandatory in GovernedResearchSearchRuntime.
 """
 from __future__ import annotations
 
+# This module never registers, enables, or provisions the provider; deployment must do so explicitly.
+
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from decimal import Decimal, InvalidOperation

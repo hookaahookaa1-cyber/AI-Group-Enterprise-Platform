@@ -16314,3 +16314,11 @@
 - `892f7ecb23a3` Store reviewer-readable query payload in Foundation evidence
 
 <!-- activity-event:push:892f7ecb23a3a5a3477ba3abec42a048d94a4d46 -->
+
+## 2026-12-27T18:05:53.988Z — Push to refs/heads/tia/integrated-search-disclosure-research-desk: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `372bd020aa86` Read immutable query payload projection from Foundation evidence
+
+<!-- activity-event:push:372bd020aa862f5894784fca5ef83deb53c2eabb -->

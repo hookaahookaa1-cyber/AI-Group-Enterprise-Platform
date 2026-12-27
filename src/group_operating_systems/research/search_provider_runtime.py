@@ -77,6 +77,7 @@ class SearchUsageProfile:
         object.__setattr__(self, "reserved_cost", cost)
         object.__setattr__(self, "reserved_cost_per_query", per_query_cost)
 
+    # Query-scaled reservation lets one governed SearchRequest account for each provider call.
     def reservation_for(self, query_count: int) -> tuple[int, Decimal]:
         if isinstance(query_count, bool) or not isinstance(query_count, int) or not 1 <= query_count <= 100:
             raise ValueError("query_count must be between 1 and 100")

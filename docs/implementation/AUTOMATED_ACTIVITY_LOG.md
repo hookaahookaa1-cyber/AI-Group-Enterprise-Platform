@@ -17676,3 +17676,14 @@
 - `c76704cc8c2c` Compare You.com and Exa for TIA public search provider selection
 
 <!-- activity-event:push:c76704cc8c2c9617cfa69a4829217346aa42bfc7 -->
+
+## 2026-12-27T18:52:41.507Z — PR #2241 closed: Compare You.com and Exa for TIA public search provider selection
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 1b316a1b99f288759ca40f389216b1eead875cbf
+- Base: main
+- Merged: true
+- Merge commit: c76704cc8c2c9617cfa69a4829217346aa42bfc7
+
+<!-- activity-event:pull_request:closed:6083991343:1b316a1b99f288759ca40f389216b1eead875cbf -->

@@ -16322,3 +16322,11 @@
 - `372bd020aa86` Read immutable query payload projection from Foundation evidence
 
 <!-- activity-event:push:372bd020aa862f5894784fca5ef83deb53c2eabb -->
+
+## 2026-12-27T18:05:58.279Z — Push to refs/heads/tia/integrated-search-disclosure-research-desk: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `c5a1543b339f` Expose authenticated TIA search disclosure preparation endpoint
+
+<!-- activity-event:push:c5a1543b339ff86c73d14c57abae86f9d3868e6b -->

@@ -15930,3 +15930,14 @@
 - `bf38f7ef4fee` fix(group): restore immutable tuples when reading disclosure evidence
 
 <!-- activity-event:push:bf38f7ef4feeb51146ab4a84ea883a79a322b09e -->
+
+## 2026-12-27T16:37:21.616Z — PR #2235 synchronize: feat(group): connect search disclosure to Foundation Owner approvals
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: b6537ff95100a88d003d98f675f45bfcb2ce2ac9
+- Base: main
+- Merged: false
+- Merge commit: 6d09f280935aebf647e8f7094df50c656749df0d
+
+<!-- activity-event:pull_request:synchronize:6082208084:b6537ff95100a88d003d98f675f45bfcb2ce2ac9 -->

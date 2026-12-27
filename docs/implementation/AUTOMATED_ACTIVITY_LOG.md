@@ -17115,3 +17115,11 @@
 - `fe2d4f11deb2` Align PostgreSQL composition test with non-zero usage-cost approval gate
 
 <!-- activity-event:push:fe2d4f11deb2b2a4111f61520c9de5f1604a4648 -->
+
+## 2026-12-27T18:37:47.083Z — Push to refs/heads/tia/exa-public-search-adapter-disabled: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `89a8bd29000f` Assert Exa Bearer credential header is used over pinned HTTPS
+
+<!-- activity-event:push:89a8bd29000f156a97aa567fa5c235a1f23eb4f2 -->

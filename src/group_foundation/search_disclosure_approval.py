@@ -83,10 +83,12 @@ class SearchDisclosureApprovalCase:
             value = getattr(self, field)
             if isinstance(value, bool) or not isinstance(value, int) or value < 1:
                 raise ValueError(f"{field} must be a positive integer")
-        if len(self.payload_sha256.removeprefix("sha256:")) != 64:
+        payload_digest = self.payload_sha256.removeprefix("sha256:")
+        if len(payload_digest) != 64:
             raise ValueError("payload_sha256 must be a SHA-256 digest")
-        if any(c not in "0123456789abcdef" for c in self.payload_sha256.removeprefix("sha256:")):
+        if any(c not in "0123456789abcdef" for c in payload_digest):
             raise ValueError("payload_sha256 must be a lowercase SHA-256 digest")
+        object.__setattr__(self, "payload_sha256", payload_digest)
         if self.purpose != SEARCH_DISCLOSURE_PURPOSE:
             raise ValueError("unsupported search disclosure purpose")
         if self.effective_classification != "public":

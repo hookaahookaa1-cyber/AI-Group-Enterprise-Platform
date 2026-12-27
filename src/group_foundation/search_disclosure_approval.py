@@ -173,6 +173,50 @@ class FoundationSearchDisclosureApprovalWorkflow:
             raise InvalidRecordError("Foundation approval request ID is not bound to the exact disclosure payload")
 
         workflow = self._foundation.access
+        existing = self._foundation.repository.get_approval_request(case.approval_request_id)
+        if existing is not None:
+            if (
+                existing.action != SEARCH_DISCLOSURE_APPROVAL_ACTION
+                or existing.scope_key != f"business:{case.business_id}"
+                or existing.requester_id != requester_id
+                or existing.preparer_id != preparer_id
+            ):
+                raise InvalidRecordError("existing deterministic disclosure request has a conflicting scope or actor")
+            evidence_matches = [
+                self._foundation.repository.get_evidence_record_by_ref(reference)
+                for reference in existing.evidence_refs if reference.startswith("evidence://")
+            ]
+            evidence_matches = [
+                item for item in evidence_matches
+                if item is not None and item.filename == "search-disclosure-approval.json"
+            ]
+            if len(evidence_matches) != 1:
+                raise InvalidRecordError("existing deterministic disclosure request lacks one exact case evidence")
+            existing_evidence = evidence_matches[0]
+            content = self._foundation.evidence.read_verified_content(existing_evidence.evidence_id)
+            payload = json.loads(content.decode("utf-8"))
+            if not isinstance(payload, dict):
+                raise InvalidRecordError("existing disclosure evidence is not one JSON object")
+            payload["approved_query_ids"] = tuple(payload.get("approved_query_ids", ()))
+            payload["source_lineage_refs"] = tuple(payload.get("source_lineage_refs", ()))
+            existing_case = SearchDisclosureApprovalCase(**payload)
+            if search_disclosure_case_bytes(existing_case) != content:
+                raise InvalidRecordError("existing disclosure evidence is not canonically encoded")
+            bound_fields = (
+                "authorization_id", "approval_request_id", "group_id", "company_id",
+                "business_id", "actor_id", "task_id", "request_id", "request_version",
+                "plan_digest", "payload_sha256", "provider_id", "provider_version",
+                "service_id", "purpose", "effective_classification",
+                "approved_query_ids", "source_lineage_refs",
+            )
+            if any(getattr(existing_case, name) != getattr(case, name) for name in bound_fields):
+                raise InvalidRecordError("existing deterministic disclosure request binds a different payload")
+            if ApprovalRequestStatus(existing.status) == ApprovalRequestStatus.DRAFT:
+                existing = workflow.submit_approval_request(
+                    existing.request_id, actor_id=requester_id,
+                )
+            return existing, existing_evidence
+
         request = workflow.create_approval_request(
             request_id=case.approval_request_id,
             action=SEARCH_DISCLOSURE_APPROVAL_ACTION,

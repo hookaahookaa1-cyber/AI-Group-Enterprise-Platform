@@ -16202,3 +16202,11 @@
 - `9529b111c944` feat(group): expose governed search service destination
 
 <!-- activity-event:push:9529b111c94408f9eaf673f0d1add9199311fa26 -->
+
+## 2026-12-27T16:50:02.978Z — Push to refs/heads/tia/research-disclosure-preparation-20261227: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `1d322f030faf` feat(foundation): make exact disclosure approval submission idempotent
+
+<!-- activity-event:push:1d322f030fafcc43c1d1e1e0b7d83fb0c06b5f4f -->

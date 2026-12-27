@@ -15470,3 +15470,11 @@
 - `28d119c5d7cd` docs(group): clarify Foundation evidence-backed disclosure trust
 
 <!-- activity-event:push:28d119c5d7cd176bda433cd256297116395a7398 -->
+
+## 2026-12-27T16:27:38.577Z — Push to refs/heads/group/foundation-search-disclosure-approval-20261227: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `2d38a700133c` chore(group): remove unused disclosure helper import
+
+<!-- activity-event:push:2d38a700133c239e7f1858b8b0a8a41cf19adaf9 -->

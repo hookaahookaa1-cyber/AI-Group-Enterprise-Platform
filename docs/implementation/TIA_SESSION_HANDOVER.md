@@ -706,3 +706,26 @@ Proceed with #2170 Intake Mapping implementation under the merged D05/D02/D01/D0
 - You.com uses snippets only (no extraction/full-page/knowledge), country/language targeting where supplied, at most 25 queries per invocation, 50 results per query and a local 5 QPS default. Its `X-YDC-Usage.estimated_cost_usd` is represented as `PROVIDER_ESTIMATE`, with a bounded $0.005 per-call reservation ceiling; separate invoice/balance reconciliation remains necessary.
 - Exa remains Lite-only, at most 25 queries, 10 results per query and its existing provider-reported request/cost evidence path.
 - PR #2242 exact-head CI evidence must be recorded after checks complete. Adapter tests do not prove live provider readiness.
+
+
+## 2026-12-27 — PR #2242 merged: Owner-approved You.com Primary / Exa Fallback
+
+- Merge commit: `38151c36b0a29072ec453a3efb26a48a48b9484d`; exact tested PR head: `b23c86cc4f58578d741d8d9a0b693b4b3568d73b`.
+- Owner decision: You.com Web Search API is default Primary; Exa Search Lite is default Fallback; order is reversible by configuration. Owner accepted both providers' published terms for bounded PUBLIC-only search.
+- Added `YouSearchProviderAdapter` and `YouSearchUsageEvidenceVerifier` in `src/group_operating_systems/research/you_search_provider.py`. It is snippet-only: no extraction, full-page crawl, knowledge, Answer API, or target-page retrieval. It supports country/language filters, one metered request per query, up to 25 queries per invocation, 50 results per query and a local 5 QPS default. It remains disabled by default and is not registered automatically.
+- Extended `ProviderUsageReceipt` with explicit `cost_basis`. You.com's `X-YDC-Usage.estimated_cost_usd` is recorded as `PROVIDER_ESTIMATE`, not final invoice cost. The adapter enforces a $0.005 per-call estimate ceiling and reserves query-scaled usage up to the 25-query frontier. Separate account-balance/invoice reconciliation remains a later requirement.
+- Added Group-owned `GovernedSearchFailoverRouter`. Each provider is invoked only through its own injected governed execution callback, so provider-specific classification, disclosure, quota reservation, receipt verification and audit remain separate. Fallback is limited to definitive pre-invocation quota/budget exhaustion or definitive 429/rate-limit and 402/credits-exhausted responses. It does not bypass auth/scope, PUBLIC classification, exact disclosure, paid-usage, unknown-outcome or accounting gates. Reversed order is covered by tests.
+- Exact-head acceptance checks all succeeded:
+  - TIA Async Provider Usage #52158018377 — success; 53 tests passed.
+  - TIA PostgreSQL Persistence Conformance #52158018404 — success.
+  - Final Enterprise Batch #52158018350 — success; 1,082 passed, 16 skipped, zero failures/errors.
+  - TIA D03 Research Integration #52158018375 — success.
+  - TIA D03 Evidence Capture #52158018360 — success.
+  - TIA Trade Discovery Evidence Chain #52158018373 — success.
+  - TIA Governed Provider Integration #52158018365 — success.
+  - TIA Reconciliation #52158018548 — success.
+  - DB2-L AST Census #52158018407 and W1 D05 AST Census #52158018432 — success.
+  - Project Activity Ledger #52158018357 — success.
+- The first provider-usage run exposed one router-result flag defect; it was corrected and the exact final head above passed the rerun.
+- PR #2242 merged without self-approval or branch-protection bypass.
+- **Important implementation boundary:** this merge adds the adapter and reusable Group failover orchestration contract; it does not yet compose the dual-provider router into the deployed TIA Research Desk runtime. Each callback still requires its own exact disclosure authorization and runtime configuration. Both adapters remain disabled by default. No accounts, credentials, provider registration/activation, external search, free-credit consumption, paid billing, auto-recharge, model transfer, target-site retrieval, supplier communication or deployment occurred.

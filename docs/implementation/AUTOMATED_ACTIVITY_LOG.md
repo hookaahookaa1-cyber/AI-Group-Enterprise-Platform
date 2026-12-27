@@ -17131,3 +17131,11 @@
 - `0ff99b3e8d16` Cite Exa primary privacy policy and pricing terms in provider review
 
 <!-- activity-event:push:0ff99b3e8d16f251a23365d9fc2898a0eb5f5b82 -->
+
+## 2026-12-27T18:37:54.499Z — Push to refs/heads/tia/exa-public-search-adapter-disabled: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `be75d054ed87` Pin Exa credentials to verified HTTPS without redirects or implicit proxies
+
+<!-- activity-event:push:be75d054ed874b2e7065d9f12949969b03471524 -->

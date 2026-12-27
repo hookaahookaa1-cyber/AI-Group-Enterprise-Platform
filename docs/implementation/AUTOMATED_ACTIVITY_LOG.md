@@ -16566,3 +16566,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:52150219566:1:success -->
+
+## 2026-12-27T18:11:39.728Z — Push to refs/heads/tia/integrated-search-disclosure-research-desk: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `65b75d8b10b1` Test authenticated disclosure endpoint CSRF and fail-closed behavior
+
+<!-- activity-event:push:65b75d8b10b11bcb63476d80d2af14c6e6d74d12 -->

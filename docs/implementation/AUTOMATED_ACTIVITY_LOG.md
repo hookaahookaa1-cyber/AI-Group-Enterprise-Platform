@@ -15233,3 +15233,14 @@
 - `0363aeff2888` test(group): cover exact search disclosure authorization
 
 <!-- activity-event:push:0363aeff28888c607d61a31aa33283d0f596a2b9 -->
+
+## 2026-12-27T04:43:58.232Z — PR #2234 opened: feat(group): require exact Owner authorization for outbound search
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: cfc7c9e6efa88d998183b252753df10c69d831f0
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6074708339:cfc7c9e6efa88d998183b252753df10c69d831f0 -->

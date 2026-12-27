@@ -17420,3 +17420,11 @@
 - Merge commit: e1f3b476f889b264591a8c7473ccb3b70e55a25e
 
 <!-- activity-event:pull_request:synchronize:6083854725:63a5208791e88640c754710bc358fe98661d74c7 -->
+
+## 2026-12-27T18:43:02.203Z — Push to refs/heads/tia/exa-public-search-adapter-disabled: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `72220a3adea5` Clarify query-scaled usage and non-zero free-credit cost gates
+
+<!-- activity-event:push:72220a3adea57894e6fb19a197ac0e7aa3ad8119 -->

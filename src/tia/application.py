@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import hashlib
 import json
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from dataclasses import dataclass, replace
 from decimal import Decimal
 from uuid import uuid4
@@ -31,7 +31,8 @@ from tia.discovery.country_desk_execution import (
 from tia.discovery.research_desk import (
     TIAResearchDeskPlan, TIAResearchDeskService,
 )
-from tia.discovery.search_request import build_group_exploratory_search_request
+from tia.discovery.search_request import build_group_exploratory_search_request, build_group_search_request
+from group_operating_systems.research.search_disclosure import search_request_payload_sha256
 from group_operating_systems.research.search_provider import SearchRequest
 from group_operating_systems.research.search_provider_runtime import GovernedResearchSearchRuntime
 from tia.discovery.models import DiscoveryCandidateStatus
@@ -82,6 +83,11 @@ from tia.analysis.risk import RiskDisposition, RiskFlag, RiskReview, RiskReviewS
 from tia.reporting.models import TIAReport
 from tia.reporting.service import TIAReportService
 from group_foundation.models import ApprovalRequestStatus
+from group_foundation.search_disclosure_approval import (
+    SEARCH_DISCLOSURE_PURPOSE, FoundationSearchDisclosureApprovalWorkflow,
+    SearchDisclosureApprovalCase, search_disclosure_approval_request_id,
+    search_disclosure_case_bytes,
+)
 from tia.research_integration.source_retrieval_contracts import build_authorized_http_retrieval
 from group_operating_systems.research.retrieval_policy import (
     RetrievalAuthorizationDisposition, evaluate_source_retrieval_authorization,
@@ -117,6 +123,17 @@ class TradeRequestCreationOutcome:
 class TIAResearchDeskRunOutcome:
     plan: TIAResearchDeskPlan
     execution: CountryDeskSearchExecution | None
+
+
+@dataclass(frozen=True, slots=True)
+class TIAResearchDisclosurePreparationOutcome:
+    search_request: SearchRequest
+    task_id: str
+    approval_request_id: str
+    evidence_ref: str
+    approval_status: str
+    expires_at: str
+    idempotent_replay: bool
 
 
 @dataclass(frozen=True, slots=True)
@@ -192,6 +209,12 @@ def _tia_request_create_fingerprint(request: TradeRequest) -> str:
     return f"tia-request-create-v1:sha256:{digest}"
 
 
+def _tia_search_disclosure_task_id(*, business_id: str, request_id: str, request_version: int, plan_digest: str, payload_sha256: str) -> str:
+    identity = {"business_id": business_id, "request_id": request_id, "request_version": request_version, "plan_digest": plan_digest, "payload_sha256": payload_sha256}
+    canonical = json.dumps(identity, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    return "tia-research-disclosure:" + hashlib.sha256(canonical).hexdigest()
+
+
 def _tia_idempotent_request_id(actor_id: str, scope: Scope, key: str) -> str:
     identity = {
         "profile": "tia-request-create-id-v1",
@@ -245,6 +268,7 @@ class TIAApplication:
         country_desk_search_provider_id: str | None = None,
         country_desk_search_provider_version: str | None = None,
         research_desk_service: TIAResearchDeskService | None = None,
+        search_disclosure_require_durable_store: bool = True,
         clock: Callable[[], datetime] | None = None,
     ) -> None:
         self.foundation = foundation
@@ -291,6 +315,10 @@ class TIAApplication:
         ):
             raise TypeError("research_desk_service must be a TIAResearchDeskService")
         self.research_desk_service = research_desk_service
+        if not isinstance(search_disclosure_require_durable_store, bool):
+            raise TypeError("search_disclosure_require_durable_store must be boolean")
+        self.search_disclosure_require_durable_store = search_disclosure_require_durable_store
+        self.search_disclosure_workflow = None
         self.clock = clock or (lambda: datetime.now(timezone.utc))
 
     def _require_shared_uow(self, *repositories) -> None:
@@ -731,6 +759,132 @@ class TIAApplication:
             )
         return plan
 
+    def prepare_research_desk_search_disclosure_as(
+        self, context: TrustedRequestContext, *, request_id: str,
+        business_id: str, idempotency_key: str, correlation_id: str,
+    ) -> TIAResearchDisclosurePreparationOutcome:
+        """Prepare exact provider-bound search disclosure evidence; never invoke or reserve."""
+        _validate_tia_request_idempotency_key(idempotency_key)
+        if self.country_desk_search_runtime is None:
+            raise TIAResearchIntegrationError("Governed Country Desk search runtime is not configured")
+        plan = self.plan_country_desk_search_as(
+            context, request_id=request_id, business_id=business_id, correlation_id=correlation_id,
+        )
+        if plan.query_handoff is not None:
+            search_request = build_group_search_request(plan.query_handoff.query_plan)
+        elif plan.exploratory_plan is not None and plan.exploratory_plan.queries:
+            search_request = build_group_exploratory_search_request(plan.exploratory_plan)
+        else:
+            raise TIAResearchIntegrationError("Research Desk plan contains no outbound search frontier")
+        actor = self._authorize_business(context, "tia.discovery.run", business_id)
+        with self.foundation.repository.transaction():
+            request = self.trade_requests.get_for_business(request_id, business_id=business_id)
+            business = self.foundation.repository.get_business(business_id)
+        if request.status != TradeRequestStatus.IN_DISCOVERY:
+            raise ValueError("Search disclosure preparation requires a request in IN_DISCOVERY status")
+        if business is None or request.scope.business_id != business_id:
+            raise TIAAuthorizationError("Search disclosure Business scope is unavailable")
+        if search_request.request_id != request.request_id or search_request.request_version != request.version:
+            raise ValueError("SearchRequest does not bind the exact current TradeRequest version")
+        provider_id = self.country_desk_search_provider_id
+        provider_version = self.country_desk_search_provider_version
+        service_id = self.country_desk_search_runtime.service_id
+        payload_digest = search_request_payload_sha256(search_request)
+        task_id = _tia_search_disclosure_task_id(
+            business_id=business_id, request_id=request.request_id, request_version=request.version,
+            plan_digest=search_request.plan_digest, payload_sha256=payload_digest,
+        )
+        now = self.clock()
+        if not isinstance(now, datetime) or now.tzinfo is None or now.utcoffset() != timezone.utc.utcoffset(now):
+            raise ValueError("TIA application clock must return a timezone-aware UTC datetime")
+        now = now.astimezone(timezone.utc)
+        created_at = now.isoformat().replace("+00:00", "Z")
+        expires_at = (now + timedelta(hours=24)).isoformat().replace("+00:00", "Z")
+        lineage = {
+            ref for query in search_request.queries
+            for ref in (*query.country_source_refs, *query.language_source_refs)
+        }
+        lineage.add(f"tia-trade-request://{request.request_id}/versions/{request.version}")
+        key_digest = hashlib.sha256(idempotency_key.encode("ascii")).hexdigest()
+        case = SearchDisclosureApprovalCase(
+            authorization_id="search-disclosure-auth:" + payload_digest,
+            approval_request_id=search_disclosure_approval_request_id(
+                business_id=business_id, actor_id=actor, task_id=task_id,
+                request_id=search_request.request_id, request_version=search_request.request_version,
+                plan_digest=search_request.plan_digest, payload_sha256=payload_digest,
+                provider_id=provider_id, provider_version=provider_version,
+                service_id=service_id, purpose=SEARCH_DISCLOSURE_PURPOSE,
+            ),
+            group_id=request.scope.group_id, company_id=request.scope.company_id,
+            business_id=business_id, actor_id=actor, task_id=task_id,
+            request_id=search_request.request_id, request_version=search_request.request_version,
+            plan_digest=search_request.plan_digest, payload_sha256=payload_digest,
+            provider_id=provider_id, provider_version=provider_version,
+            service_id=service_id, purpose=SEARCH_DISCLOSURE_PURPOSE,
+            effective_classification="public",
+            approved_query_ids=tuple(query.query_id for query in search_request.queries),
+            source_lineage_refs=tuple(sorted(lineage)),
+            created_at=created_at, expires_at=expires_at,
+            idempotency_key_sha256=key_digest,
+            approved_query_payloads=tuple(json.dumps({
+                "query_id": q.query_id, "query_text": q.query_text, "language": q.language,
+                "country_code": q.country_code, "country_role": q.country_role,
+                "country_text": q.country_text, "country_code_hint": q.country_code_hint,
+                "country_role_hint": q.country_role_hint, "source_category": q.source_category,
+                "reason_codes": list(q.reason_codes),
+                "country_source_refs": list(q.country_source_refs),
+                "language_source_refs": list(q.language_source_refs),
+            }, ensure_ascii=False, sort_keys=True, separators=(",", ":")) for q in search_request.queries),
+        )
+        if self.search_disclosure_workflow is None:
+            self.search_disclosure_workflow = FoundationSearchDisclosureApprovalWorkflow(
+                self.foundation,
+                require_durable_store=self.search_disclosure_require_durable_store,
+            )
+        repository = self.foundation.repository
+        existing = repository.get_approval_request(case.approval_request_id)
+        if existing is not None:
+            if not existing.evidence_refs:
+                raise TIARequestIdempotencyConflict("Existing disclosure approval has incomplete or different payload evidence")
+            records = [repository.get_evidence_record_by_ref(ref) for ref in existing.evidence_refs if ref.startswith("evidence://")]
+            records = [item for item in records if item is not None and item.filename == "search-disclosure-approval.json"]
+            if len(records) != 1:
+                raise TIARequestIdempotencyConflict("Existing disclosure approval has different payload evidence")
+            evidence = records[0]
+            stored_content = self.foundation.evidence.read_verified_content(evidence.evidence_id)
+            try:
+                stored_case = json.loads(stored_content.decode("utf-8"))
+                expected_case = json.loads(search_disclosure_case_bytes(case).decode("utf-8"))
+            except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+                raise TIARequestIdempotencyConflict("Existing disclosure evidence is not a valid canonical case") from exc
+            # Creation/expiry timestamps are immutable on first submission; a retry
+            # at a later wall-clock time must still replay that exact submitted case.
+            comparable = {key: value for key, value in expected_case.items()
+                          if key not in {"created_at", "expires_at"}}
+            if any(stored_case.get(key) != value for key, value in comparable.items()):
+                raise TIARequestIdempotencyConflict("Idempotency-Key is already bound to a different payload")
+            if stored_case.get("idempotency_key_sha256") != key_digest:
+                raise TIARequestIdempotencyConflict("Idempotency-Key is already bound to a different payload")
+            case_expiry = stored_case.get("expires_at")
+            if not isinstance(case_expiry, str) or not case_expiry:
+                raise TIARequestIdempotencyConflict("Existing disclosure evidence has no valid expiry")
+            approval, replay = existing, True
+        else:
+            approval, evidence = self.search_disclosure_workflow.create_and_submit(
+                case, requester_id=actor, preparer_id=actor,
+            )
+            replay = False
+        with self.foundation.repository.transaction():
+            self._audit(actor, "tia.research.search_disclosure.prepare",
+                        "search_disclosure_approval", case.approval_request_id, business_id)
+        return TIAResearchDisclosurePreparationOutcome(
+            search_request=search_request, task_id=task_id,
+            approval_request_id=case.approval_request_id, evidence_ref=evidence.evidence_ref,
+            approval_status=approval.status.value,
+            expires_at=case_expiry if replay else case.expires_at,
+            idempotent_replay=replay,
+        )
+
     async def run_research_desk_as(
         self, context: TrustedRequestContext, *,
         request_id: str, business_id: str,
@@ -798,9 +952,11 @@ class TIAApplication:
             or search_request.request_version != request.version
         ):
             raise ValueError("Group SearchRequest does not bind the exact current TradeRequest version")
-        task_digest = hashlib.sha256(
-            f"{business_id}|{request_id}|{key}".encode("utf-8")
-        ).hexdigest()
+        payload_digest = search_request_payload_sha256(search_request)
+        task_id = _tia_search_disclosure_task_id(
+            business_id=business_id, request_id=request.request_id, request_version=request.version,
+            plan_digest=search_request.plan_digest, payload_sha256=payload_digest,
+        )
         result = await execute_group_search_request_governed(
             search_request,
             runtime=self.country_desk_search_runtime,
@@ -808,7 +964,7 @@ class TIAApplication:
             provider_version=self.country_desk_search_provider_version,
             business_id=business_id,
             actor_id=actor,
-            task_id=f"tia-country-desk:{task_digest}",
+            task_id=task_id,
             correlation_id=correlation_id,
             idempotency_key=key,
         )
@@ -861,9 +1017,12 @@ class TIAApplication:
         ):
             raise ValueError("Country Desk handoff does not bind the exact current trade request version")
 
-        task_digest = hashlib.sha256(
-            f"{business_id}|{request_id}|{key}".encode("utf-8")
-        ).hexdigest()
+        search_request = build_group_search_request(handoff.query_plan)
+        payload_digest = search_request_payload_sha256(search_request)
+        task_id = _tia_search_disclosure_task_id(
+            business_id=business_id, request_id=request.request_id, request_version=request.version,
+            plan_digest=search_request.plan_digest, payload_sha256=payload_digest,
+        )
         result = await execute_country_desk_search_governed(
             handoff,
             runtime=self.country_desk_search_runtime,
@@ -871,7 +1030,7 @@ class TIAApplication:
             provider_version=self.country_desk_search_provider_version,
             business_id=business_id,
             actor_id=actor,
-            task_id=f"tia-country-desk:{task_digest}",
+            task_id=task_id,
             correlation_id=correlation_id,
             idempotency_key=key,
         )

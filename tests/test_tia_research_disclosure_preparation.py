@@ -8,7 +8,9 @@ from group_foundation.evidence import InMemoryEvidenceContentStore
 from group_foundation.models import Scope
 from group_foundation.repository import InMemoryRegistryRepository
 from group_foundation.search_disclosure_approval import SEARCH_DISCLOSURE_APPROVAL_ACTION
-from group_operating_systems.research.search_disclosure import search_request_payload_sha256
+from group_operating_systems.research.search_disclosure import (
+    AuthorizedSearchRequestClassificationResolver, search_request_payload_sha256,
+)
 from group_operating_systems.research.foundation_search_disclosure import (
     DeterministicSearchDisclosureApprovalRequestLookup,
     FoundationSearchDisclosureAuthorizationAdapter,
@@ -88,7 +90,10 @@ def composed_tia_disclosure():
         evidence_content_reader=foundation.evidence.read_verified_content,
         approval_request_lookup=lookup, clock=lambda: NOW,
     )
-    runtime, provider, verifier, guard = make_runtime(classification_resolver=adapter)
+    resolver = AuthorizedSearchRequestClassificationResolver(
+        authorization_reader=adapter, authority_verifier=adapter, clock=lambda: NOW,
+    )
+    runtime, provider, verifier, guard = make_runtime(classification_resolver=resolver)
     app = TIAApplication(
         foundation,
         trade_requests=trade_requests,
@@ -123,6 +128,11 @@ def test_tia_prepares_exact_provider_bound_foundation_approval_without_invoking_
     assert approval.action == SEARCH_DISCLOSURE_APPROVAL_ACTION
     assert approval.status.value == "submitted"
     assert len(approval.evidence_refs) == 1
+    evidence = repository.get_evidence_record_by_ref(outcome.evidence_ref)
+    payload = foundation.evidence.read_verified_content(evidence.evidence_id).decode("utf-8")
+    assert "query_text" in payload
+    assert "jabłka" in payload
+    assert "idempotency_key_sha256" in payload
 
 
 def test_pending_foundation_review_blocks_provider_invocation_and_usage_reservation(composed_tia_disclosure):
@@ -168,6 +178,8 @@ def test_tia_disclosure_preparation_replays_same_foundation_request_for_same_ide
     )
     assert second.approval_request_id == first.approval_request_id
     assert second.evidence_ref == first.evidence_ref
+    assert second.task_id == first.task_id
+    assert second.idempotent_replay is True
     assert len(repository.evidence_records) == 1
     assert provider.calls == 0
     assert guard.reserve_calls == 0

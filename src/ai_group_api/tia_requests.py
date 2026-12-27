@@ -15,6 +15,7 @@ from tia.analysis.operational import (
 )
 from tia.analysis.operational_repository import OperationalAssessmentAlreadyExists
 from tia.application import TIARequestIdempotencyConflict, TIAResearchIntegrationError
+from group_operating_systems.research.search_disclosure import search_request_payload_sha256
 from tia.requests.models import (
     BuyerMode, OperationalModule, ProductRequirements, RequestCompleteness,
     RequestStage, TradeRequest, TradeRequestStatus, TradeType,
@@ -589,6 +590,52 @@ def register_tia_request_routes(app, tia_application) -> None:
     app.add_api_route(
         "/api/v1/tia/requests/{request_id}/research-desk/plan",
         plan_research_desk, methods=["POST"], tags=["tia-research"],
+    )
+
+    async def prepare_research_desk_search_disclosure(
+        request_id: str, request: Request,
+        business_id: str = Query(min_length=1, max_length=128),
+        idempotency_key: str = Header(alias="Idempotency-Key", min_length=1, max_length=256),
+        context=Depends(require_csrf),
+    ):
+        """Prepare exact outbound query payload for Foundation review; no provider call."""
+        try:
+            correlation_id = getattr(request.state, "correlation_id", None)
+            if not isinstance(correlation_id, str) or not correlation_id:
+                correlation_id = "tia-search-disclosure:" + uuid4().hex
+            outcome = tia_application.prepare_research_desk_search_disclosure_as(
+                context, request_id=request_id, business_id=business_id,
+                idempotency_key=idempotency_key, correlation_id=correlation_id,
+            )
+            return {
+                "request_id": outcome.search_request.request_id,
+                "request_version": outcome.search_request.request_version,
+                "plan_digest": outcome.search_request.plan_digest,
+                "payload_sha256": search_request_payload_sha256(outcome.search_request),
+                "task_id": outcome.task_id,
+                "provider_id": tia_application.country_desk_search_provider_id,
+                "provider_version": tia_application.country_desk_search_provider_version,
+                "approval_request_id": outcome.approval_request_id,
+                "evidence_ref": outcome.evidence_ref,
+                "approval_status": outcome.approval_status,
+                "expires_at": outcome.expires_at,
+                "idempotent_replay": outcome.idempotent_replay,
+                "queries": [{
+                    "query_id": q.query_id, "query_text": q.query_text,
+                    "language": q.language, "country_code": q.country_code,
+                    "country_role": q.country_role, "country_text": q.country_text,
+                    "country_code_hint": q.country_code_hint, "country_role_hint": q.country_role_hint,
+                    "source_category": q.source_category, "reason_codes": list(q.reason_codes),
+                    "country_source_refs": list(q.country_source_refs),
+                    "language_source_refs": list(q.language_source_refs),
+                } for q in outcome.search_request.queries],
+            }
+        except Exception as exc:
+            translate_error(exc)
+
+    app.add_api_route(
+        "/api/v1/tia/requests/{request_id}/research-desk/disclosure",
+        prepare_research_desk_search_disclosure, methods=["POST"], tags=["tia-research"],
     )
 
     async def run_research_desk(

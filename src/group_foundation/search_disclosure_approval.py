@@ -28,14 +28,16 @@ def search_disclosure_approval_request_id(
     provider_id: str, provider_version: str, service_id: str,
     purpose: str = SEARCH_DISCLOSURE_PURPOSE,
 ) -> str:
-    """Derive one stable Foundation request ID from the exact approved payload identity."""
+    """Derive one stable locator from payload identity; task IDs cannot rotate its identity."""
     identity = {
-        "business_id": business_id, "actor_id": actor_id, "task_id": task_id,
+        "business_id": business_id, "actor_id": actor_id,
         "request_id": request_id, "request_version": request_version,
         "plan_digest": plan_digest, "payload_sha256": payload_sha256,
         "provider_id": provider_id, "provider_version": provider_version,
         "service_id": service_id, "purpose": purpose,
     }
+    if not isinstance(task_id, str) or not task_id.strip():
+        raise ValueError("task_id is required for deterministic disclosure request identity")
     for key, value in identity.items():
         if isinstance(value, bool) or value is None or not str(value).strip():
             raise ValueError(f"{key} is required for deterministic disclosure request identity")
@@ -68,6 +70,8 @@ class SearchDisclosureApprovalCase:
     source_lineage_refs: tuple[str, ...]
     created_at: str
     expires_at: str
+    idempotency_key_sha256: str | None = None
+    approved_query_payloads: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
         for field in (
@@ -105,6 +109,17 @@ class SearchDisclosureApprovalCase:
         expires = _utc(self.expires_at, "expires_at")
         if expires <= created:
             raise ValueError("search disclosure approval expiry must follow creation")
+        if self.idempotency_key_sha256 is not None and (
+            len(self.idempotency_key_sha256) != 64
+            or any(c not in "0123456789abcdef" for c in self.idempotency_key_sha256)
+        ):
+            raise ValueError("idempotency_key_sha256 must be a lowercase SHA-256 digest")
+        if not isinstance(self.approved_query_payloads, tuple) or len(self.approved_query_payloads) > 100:
+            raise ValueError("approved_query_payloads must be an immutable tuple of at most 100 entries")
+        if any(not isinstance(value, str) or not value.strip() for value in self.approved_query_payloads):
+            raise ValueError("approved query payloads must be non-empty canonical JSON strings")
+        if self.approved_query_payloads and len(self.approved_query_payloads) != len(self.approved_query_ids):
+            raise ValueError("approved query payloads must align one-to-one with approved query IDs")
 
 
 def _utc(value: str, field: str) -> datetime:
@@ -171,6 +186,26 @@ class FoundationSearchDisclosureApprovalWorkflow:
         )
         if case.approval_request_id != expected_request_id:
             raise InvalidRecordError("Foundation approval request ID is not bound to the exact disclosure payload")
+
+        existing = self._foundation.repository.get_approval_request(case.approval_request_id)
+        if existing is not None:
+            if not existing.evidence_refs:
+                raise InvalidRecordError("existing search disclosure approval has different payload evidence")
+            records = [
+                self._foundation.repository.get_evidence_record_by_ref(ref)
+                for ref in existing.evidence_refs if ref.startswith("evidence://")
+            ]
+            records = [
+                item for item in records
+                if item is not None and item.filename == "search-disclosure-approval.json"
+            ]
+            if len(records) != 1:
+                raise InvalidRecordError("existing search disclosure approval has different payload evidence")
+            evidence = records[0]
+            existing_content = self._foundation.evidence.read_verified_content(evidence.evidence_id)
+            if existing_content != search_disclosure_case_bytes(case):
+                raise InvalidRecordError("search disclosure approval locator is already bound to a different payload")
+            return existing, evidence
 
         workflow = self._foundation.access
         request = workflow.create_approval_request(

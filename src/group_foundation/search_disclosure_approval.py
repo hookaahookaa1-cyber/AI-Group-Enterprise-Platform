@@ -187,6 +187,26 @@ class FoundationSearchDisclosureApprovalWorkflow:
         if case.approval_request_id != expected_request_id:
             raise InvalidRecordError("Foundation approval request ID is not bound to the exact disclosure payload")
 
+        existing = self._foundation.repository.get_approval_request(case.approval_request_id)
+        if existing is not None:
+            if not existing.evidence_refs:
+                raise InvalidRecordError("existing search disclosure approval has different payload evidence")
+            records = [
+                self._foundation.repository.get_evidence_record_by_ref(ref)
+                for ref in existing.evidence_refs if ref.startswith("evidence://")
+            ]
+            records = [
+                item for item in records
+                if item is not None and item.filename == "search-disclosure-approval.json"
+            ]
+            if len(records) != 1:
+                raise InvalidRecordError("existing search disclosure approval has different payload evidence")
+            evidence = records[0]
+            existing_content = self._foundation.evidence.read_verified_content(evidence.evidence_id)
+            if existing_content != search_disclosure_case_bytes(case):
+                raise InvalidRecordError("search disclosure approval locator is already bound to a different payload")
+            return existing, evidence
+
         workflow = self._foundation.access
         request = workflow.create_approval_request(
             request_id=case.approval_request_id,

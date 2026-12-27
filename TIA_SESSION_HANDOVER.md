@@ -2997,3 +2997,14 @@ The consumer-side D03 receipt-binding and transfer-authorization conformance wor
   - Project Activity Ledger #52150401752 and #52150396337 — success.
 - PR #2237 merged; no branch-protection bypass or self-approval. No live provider activation, credentials, live search, paid usage, model transfer, target-site retrieval, supplier communication or deployment.
 - Next package: implement provider-specific governed search adapter and usage-evidence integration in test/sandbox mode, retaining Owner approval gates for live activation and any paid/external processing.
+
+
+## 2026-12-27 — PostgreSQL Search Usage & Audit Integration package (in progress)
+
+- Branch: `tia/postgres-search-usage-audit-integration`, based on main `a105f282608c0b16e4c127eab1e5ac7533bd5c92`.
+- Adds a TIA PostgreSQL composition path that builds `GovernedResearchSearchRuntime` with `PostgreSQLProviderUsageGuard` over the exact same caller-owned connection as Foundation and TIA.
+- Requires injected Group Search provider registry, exact provider/version, SearchUsageProfile, provider-specific usage receipt verifier and trusted classification resolver. It creates no usage policy, provider registration, credentials, activation, migration or worker.
+- Paid reservation profiles require an explicit Foundation Owner approval verifier; without it, paid composition fails closed. The actual PostgreSQL policy must already exist and match Business/provider/service.
+- Builds immutable D05 EC-09 audit metadata from the exact Foundation Business scope and a digest bound to request/version/plan/query payload/provider/version/service.
+- Exposes a provider-usage-only `ReconciliationOutboxRelay` on `PostgreSQLTIAComposition`. It relays reservation/settlement/pre-invocation-release events to Foundation and acknowledges only after append or exact event read-back confirmation. Relay execution remains an explicit worker operation; composition does not start it.
+- Acceptance is pending exact-head PostgreSQL, Research runtime, Operational Acceptance and Enterprise Batch checks. No provider activation, live search, paid use, external transfer or deployment.

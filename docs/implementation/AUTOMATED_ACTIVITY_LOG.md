@@ -16775,3 +16775,11 @@
 - `6bd7d6bc2237` Normalize PostgreSQL usage outbox timestamps for Foundation audit events
 
 <!-- activity-event:push:6bd7d6bc2237b5cee56e0aab025347bdff262c29 -->
+
+## 2026-12-27T18:23:57.319Z — Push to refs/heads/tia/postgres-search-usage-audit-integration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `312554353040` Expose PostgreSQL search usage guard for explicit outbox worker composition
+
+<!-- activity-event:push:31255435304028138236f85606ecab526d7372aa -->

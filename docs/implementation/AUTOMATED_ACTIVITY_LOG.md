@@ -17390,3 +17390,14 @@
 - `9a10c1a779a6` Keep Exa provider activation an explicit deployment action
 
 <!-- activity-event:push:9a10c1a779a6c179ac1caa87e3e54b9ca3298f96 -->
+
+## 2026-12-27T18:42:44.966Z — PR #2239 synchronize: Add disabled Exa Search Lite adapter for public TIA discovery
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 9a10c1a779a6c179ac1caa87e3e54b9ca3298f96
+- Base: main
+- Merged: false
+- Merge commit: c126f5e15ce833c2dcbe6af6dc0940e60ae23683
+
+<!-- activity-event:pull_request:synchronize:6083854725:9a10c1a779a6c179ac1caa87e3e54b9ca3298f96 -->

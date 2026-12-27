@@ -17195,3 +17195,11 @@
 - `eb6a048e9c23` Derive bounded Exa Lite per-request reserve from published per-1,000 rate
 
 <!-- activity-event:push:eb6a048e9c232973e2db7346896935042c6fa5f4 -->
+
+## 2026-12-27T18:39:34.731Z — Push to refs/heads/tia/exa-public-search-adapter-disabled: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `8223d5862960` Prove Exa adapter default activation state is disabled
+
+<!-- activity-event:push:8223d5862960a27f5f6d7e18f7b76a7c2399658f -->

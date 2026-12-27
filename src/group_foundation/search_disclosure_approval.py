@@ -68,6 +68,8 @@ class SearchDisclosureApprovalCase:
     source_lineage_refs: tuple[str, ...]
     created_at: str
     expires_at: str
+    idempotency_key_sha256: str | None = None
+    approved_query_payloads: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
         for field in (
@@ -105,6 +107,17 @@ class SearchDisclosureApprovalCase:
         expires = _utc(self.expires_at, "expires_at")
         if expires <= created:
             raise ValueError("search disclosure approval expiry must follow creation")
+        if self.idempotency_key_sha256 is not None and (
+            len(self.idempotency_key_sha256) != 64
+            or any(c not in "0123456789abcdef" for c in self.idempotency_key_sha256)
+        ):
+            raise ValueError("idempotency_key_sha256 must be a lowercase SHA-256 digest")
+        if not isinstance(self.approved_query_payloads, tuple) or len(self.approved_query_payloads) > 100:
+            raise ValueError("approved_query_payloads must be an immutable tuple of at most 100 entries")
+        if any(not isinstance(value, str) or not value.strip() for value in self.approved_query_payloads):
+            raise ValueError("approved query payloads must be non-empty canonical JSON strings")
+        if self.approved_query_payloads and len(self.approved_query_payloads) != len(self.approved_query_ids):
+            raise ValueError("approved query payloads must align one-to-one with approved query IDs")
 
 
 def _utc(value: str, field: str) -> datetime:

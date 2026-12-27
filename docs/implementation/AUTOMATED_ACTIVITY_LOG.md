@@ -17855,3 +17855,11 @@
 - `38151c36b0a2` Add You.com Primary search and governed Exa fallback routing (#2242)
 
 <!-- activity-event:push:38151c36b0a29072ec453a3efb26a48a48b9484d -->
+
+## 2026-12-27T19:15:45.493Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `c4dad62bd179` Record merged dual search provider batch and exact-head acceptance evidence
+
+<!-- activity-event:push:c4dad62bd179f62dcb958a43d5c31af815210bec -->

@@ -134,7 +134,7 @@ def test_postgres_search_composition_rejects_a_separate_foundation_connection():
 
 def test_postgres_search_composition_requires_owner_verifier_for_paid_usage():
     connection = FakeConnection()
-    with pytest.raises(ValueError, match="paid Search usage"):
+    with pytest.raises(ValueError, match="non-zero Search usage cost"):
         build_postgres_tia_research_search_runtime(
             connection,
             foundation_repository=FakeFoundationRepository(connection),

@@ -81,7 +81,7 @@ def authorization(req, **changes):
         reviewed_at=(NOW - timedelta(minutes=5)).isoformat(),
         expires_at=(NOW + timedelta(hours=1)).isoformat(),
         record_digest="a" * 64,
-        signature_ref="signature:search-disclosure:1",
+        authority_evidence_ref="evidence://search-disclosure:1",
     )
     values.update(changes)
     return SearchRequestDisclosureAuthorization(**values)
@@ -176,7 +176,7 @@ def test_authorization_must_include_every_query_source_lineage_reference():
 def test_signature_and_owner_authority_must_verify():
     req = request()
     service, _, verifier = resolver(req, valid=False)
-    with pytest.raises(ValueError, match="signature or Owner authority"):
+    with pytest.raises(ValueError, match="Owner authority or evidence integrity"):
         resolve(service, req)
     assert len(verifier.calls) == 1
 

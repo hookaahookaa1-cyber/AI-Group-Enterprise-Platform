@@ -162,6 +162,11 @@ def build_postgres_tia_research_search_runtime(
         raise TypeError("Foundation repository must resolve the exact Business scope")
     if not isinstance(registry, ResearchSearchProviderRegistry):
         raise TypeError("Group Research search provider registry is required")
+    if (
+        not isinstance(provider_id, str) or not provider_id.strip()
+        or not isinstance(provider_version, str) or not provider_version.strip()
+    ):
+        raise ValueError("exact search provider ID and version are required")
     if not any(
         item.provider_id == provider_id and item.provider_version == provider_version
         for item in registry.list_registrations()

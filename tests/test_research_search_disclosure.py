@@ -164,6 +164,15 @@ def test_business_actor_and_task_scope_are_exact():
     assert verifier.calls == []
 
 
+def test_authorization_must_include_every_query_source_lineage_reference():
+    req = request()
+    decision = authorization(req, source_lineage_refs=("trade-request:REQ-SEARCH-DISCLOSURE-1",))
+    service, _, verifier = resolver(req, decision=decision)
+    with pytest.raises(ValueError, match="omits query source lineage"):
+        resolve(service, req)
+    assert verifier.calls == []
+
+
 def test_signature_and_owner_authority_must_verify():
     req = request()
     service, _, verifier = resolver(req, valid=False)

@@ -16119,3 +16119,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:52139443420:1:success -->
+
+## 2026-12-27T16:44:07.248Z — PR #2236 closed: feat(group): connect search disclosure to Foundation Owner approvals
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: d4a5252b66c289cc6ed2ea5aa59686fd686f2f60
+- Base: main
+- Merged: true
+- Merge commit: b4b17429726ace3491ceb959e508c5a572db6ab5
+
+<!-- activity-event:pull_request:closed:6082393257:d4a5252b66c289cc6ed2ea5aa59686fd686f2f60 -->

@@ -17235,3 +17235,14 @@
 - `b268c929ceed` Test Exa preflight blocks disabled, uncredentialed and under-reserved provider use
 
 <!-- activity-event:push:b268c929ceeda0a05a8c3cfa8cb503006b0a1449 -->
+
+## 2026-12-27T18:40:46.920Z — PR #2239 opened: Add disabled Exa Search Lite adapter for public TIA discovery
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: b268c929ceeda0a05a8c3cfa8cb503006b0a1449
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6083854725:b268c929ceeda0a05a8c3cfa8cb503006b0a1449 -->

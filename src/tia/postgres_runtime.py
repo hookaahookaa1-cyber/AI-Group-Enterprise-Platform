@@ -8,12 +8,20 @@ owns connection lifetime, schema preparation, and authentication configuration.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from decimal import Decimal
 from types import MappingProxyType
-from typing import Mapping
+from typing import Callable, Mapping
 
 from ai_group_api.app import create_app
 from fastapi import FastAPI
 
+from ai_group_platform.postgres_usage import PostgreSQLProviderUsageGuard
+from ai_group_platform.provider_execution import GovernedProviderExecutor
+from group_operating_systems.research.search_provider_registry import ResearchSearchProviderRegistry
+from group_operating_systems.research.search_provider_runtime import (
+    GovernedResearchSearchRuntime, SearchInvocationAudit, SearchUsageProfile,
+)
+from tia.agents.reconciliation_outbox import ReconciliationOutboxRelay
 from tia.application import TIAApplication
 from tia.analysis.operational_postgres_repository import (
     PostgreSQLOperationalAssessmentRepository,
@@ -59,6 +67,137 @@ class PostgreSQLTIAComposition:
     api_app: FastAPI
     tia_application: TIAApplication
     repositories: Mapping[str, object]
+    provider_usage_audit_relay: ReconciliationOutboxRelay | None = None
+    provider_usage_guard: PostgreSQLProviderUsageGuard | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class PostgreSQLTIAResearchSearchRuntime:
+    """Search runtime, persistent usage guard and Foundation audit relay over one connection."""
+
+    runtime: GovernedResearchSearchRuntime
+    usage_guard: PostgreSQLProviderUsageGuard
+    audit_relay: ReconciliationOutboxRelay
+
+
+def _build_postgres_search_usage_audit(foundation_repository) -> SearchInvocationAudit:
+    """Build exact D05-approved usage outbox metadata from the immutable Business scope."""
+    def business_metadata(business_id: str) -> tuple[str, str]:
+        business = foundation_repository.get_business(business_id)
+        if business is None:
+            raise ValueError("provider usage audit requires the exact Foundation Business")
+        group_id = getattr(business, "group_id", None)
+        company_id = getattr(business, "company_id", None)
+        if not isinstance(group_id, str) or not group_id or not isinstance(company_id, str) or not company_id:
+            raise ValueError("Foundation Business is missing Group or Company scope")
+        return group_id, company_id
+
+    def reservation_event(**event) -> dict[str, str]:
+        group_id, company_id = business_metadata(event["business_id"])
+        reservation_id = event["reservation_id"]
+        return {
+            "event_id": f"provider-usage-reserved:{reservation_id}",
+            "group_id": group_id, "company_id": company_id,
+            "business_id": event["business_id"], "actor_id": event["actor_id"],
+            "task_id": event["task_id"], "correlation_id": event["correlation_id"],
+            "provider_id": event["provider_id"], "service_id": event["service_id"],
+            "tool_id": "tia.research.search", "idempotency_key": event["idempotency_key"],
+            "payload_digest": event["payload_digest"], "currency": event["currency"],
+        }
+
+    def settlement_event(**event) -> dict[str, str]:
+        reservation, receipt = event["reservation"], event["receipt"]
+        group_id, company_id = business_metadata(event["business_id"])
+        return {
+            "event_id": f"provider-usage-settled:{reservation.reservation_id}",
+            "group_id": group_id, "company_id": company_id,
+            "business_id": event["business_id"], "actor_id": event["actor_id"],
+            "task_id": event["task_id"], "correlation_id": event["correlation_id"],
+            "provider_id": event["provider_id"], "service_id": event["service_id"],
+            "tool_id": "tia.research.search", "idempotency_key": receipt.attempt_id,
+            "payload_digest": event["payload_digest"],
+            "provider_request_id": receipt.provider_request_id,
+            "provider_receipt_ref": receipt.provider_receipt_ref,
+            "actual_units": str(receipt.units), "actual_cost": str(receipt.actual_cost),
+            "currency": receipt.currency, "outcome": "usage_settled",
+        }
+
+    def release_event(**event) -> dict[str, str]:
+        reservation = event["reservation"]
+        group_id, company_id = business_metadata(event["business_id"])
+        return {
+            "event_id": f"provider-usage-not-invoked:{reservation.reservation_id}",
+            "group_id": group_id, "company_id": company_id,
+            "business_id": event["business_id"], "actor_id": event["actor_id"],
+            "task_id": event["task_id"], "correlation_id": event["correlation_id"],
+            "provider_id": event["provider_id"], "service_id": event["service_id"],
+            "tool_id": "tia.research.search", "idempotency_key": reservation.idempotency_key,
+            "payload_digest": event["payload_digest"], "currency": event["currency"],
+        }
+
+    return SearchInvocationAudit(
+        usage_event=lambda **event: None,
+        reservation_event=reservation_event,
+        settlement_event=settlement_event,
+        pre_invocation_release_event=release_event,
+    )
+
+
+def build_postgres_tia_research_search_runtime(
+    connection, *, foundation_repository, registry: ResearchSearchProviderRegistry,
+    provider_id: str, provider_version: str, usage_profile: SearchUsageProfile,
+    receipt_verifier, classification_resolver,
+    paid_usage_approval_verifier: Callable | None = None,
+) -> PostgreSQLTIAResearchSearchRuntime:
+    """Compose governed search over the exact Foundation/TIA PostgreSQL connection.
+
+    This creates no policy, provider registration, credential, activation or worker.
+    The provider-specific adapter and receipt verifier are injected by deployment;
+    an exact Business policy must already exist in the provider-usage tables.
+    """
+    if not callable(getattr(connection, "cursor", None)) or not callable(getattr(connection, "transaction", None)):
+        raise TypeError("caller-managed PostgreSQL connection is required")
+    if getattr(foundation_repository, "connection", None) is not connection:
+        raise ValueError("Foundation and Search Usage must share the exact PostgreSQL connection")
+    if not callable(getattr(foundation_repository, "get_business", None)):
+        raise TypeError("Foundation repository must resolve the exact Business scope")
+    if not isinstance(registry, ResearchSearchProviderRegistry):
+        raise TypeError("Group Research search provider registry is required")
+    if (
+        not isinstance(provider_id, str) or not provider_id.strip()
+        or not isinstance(provider_version, str) or not provider_version.strip()
+    ):
+        raise ValueError("exact search provider ID and version are required")
+    if not any(
+        item.provider_id == provider_id and item.provider_version == provider_version
+        for item in registry.list_registrations()
+    ):
+        raise ValueError("exact search provider/version must be registered before composition")
+    if not isinstance(usage_profile, SearchUsageProfile):
+        raise TypeError("exact SearchUsageProfile is required")
+    if usage_profile.reserved_cost > Decimal("0") and not callable(paid_usage_approval_verifier):
+        raise ValueError("paid Search usage requires an explicit Foundation Owner approval verifier")
+    if not callable(getattr(receipt_verifier, "verify", None)):
+        raise TypeError("provider-specific usage evidence verifier is required")
+    if not callable(getattr(classification_resolver, "resolve", None)):
+        raise TypeError("trusted SearchRequest classification resolver is required")
+    if not callable(getattr(foundation_repository, "append_audit", None)) or not callable(
+        getattr(foundation_repository, "list_audit_events", None)
+    ):
+        raise TypeError("Foundation repository must support exact audit append and read-back")
+    usage_guard = PostgreSQLProviderUsageGuard(
+        connection, approval_verifier=paid_usage_approval_verifier,
+    )
+    runtime = GovernedResearchSearchRuntime(
+        registry=registry, executor=GovernedProviderExecutor(usage_guard),
+        usage_profile=usage_profile, receipt_verifier=receipt_verifier,
+        audit=_build_postgres_search_usage_audit(foundation_repository),
+        classification_resolver=classification_resolver,
+    )
+    relay = ReconciliationOutboxRelay(
+        outbox_store=None, foundation_repository=foundation_repository,
+    )
+    return PostgreSQLTIAResearchSearchRuntime(runtime, usage_guard, relay)
 
 
 def build_postgres_tia_composition(
@@ -77,6 +216,11 @@ def build_postgres_tia_composition(
     country_desk_search_runtime=None,
     country_desk_search_provider_id: str | None = None,
     country_desk_search_provider_version: str | None = None,
+    country_desk_search_registry: ResearchSearchProviderRegistry | None = None,
+    country_desk_search_usage_profile: SearchUsageProfile | None = None,
+    country_desk_search_receipt_verifier=None,
+    country_desk_search_classification_resolver=None,
+    country_desk_search_paid_usage_approval_verifier: Callable | None = None,
     research_desk_service=None,
     research_desk_reference_data_provider=None,
 ) -> PostgreSQLTIAComposition:
@@ -97,6 +241,47 @@ def build_postgres_tia_composition(
         raise TypeError("A FoundationApplication with a PostgreSQL repository is required")
     if getattr(foundation_repository, "connection", None) is not connection:
         raise ValueError("Foundation and TIA must share the exact PostgreSQL connection")
+    search_audit_relay = None
+    search_usage_guard = None
+    search_config = (
+        country_desk_search_registry, country_desk_search_usage_profile,
+        country_desk_search_receipt_verifier, country_desk_search_classification_resolver,
+        country_desk_search_paid_usage_approval_verifier,
+    )
+    if country_desk_search_runtime is not None and any(value is not None for value in search_config):
+        raise ValueError("Supply either a precomposed governed search runtime or its PostgreSQL composition inputs")
+    if country_desk_search_runtime is None and any(value is not None for value in search_config):
+        if any(value is None for value in search_config[:4]):
+            raise ValueError("PostgreSQL search composition requires registry, usage profile, receipt verifier and classification resolver")
+        if not isinstance(country_desk_search_provider_id, str) or not country_desk_search_provider_id.strip():
+            raise ValueError("PostgreSQL search composition requires exact provider_id")
+        if not isinstance(country_desk_search_provider_version, str) or not country_desk_search_provider_version.strip():
+            raise ValueError("PostgreSQL search composition requires exact provider_version")
+        search_composition = build_postgres_tia_research_search_runtime(
+            connection, foundation_repository=foundation_repository,
+            registry=country_desk_search_registry,
+            provider_id=country_desk_search_provider_id,
+            provider_version=country_desk_search_provider_version,
+            usage_profile=country_desk_search_usage_profile,
+            receipt_verifier=country_desk_search_receipt_verifier,
+            classification_resolver=country_desk_search_classification_resolver,
+            paid_usage_approval_verifier=country_desk_search_paid_usage_approval_verifier,
+        )
+        country_desk_search_runtime = search_composition.runtime
+        search_audit_relay = search_composition.audit_relay
+        search_usage_guard = search_composition.usage_guard
+    elif country_desk_search_runtime is not None:
+        from group_operating_systems.research.search_provider_runtime import GovernedResearchSearchRuntime
+        if not isinstance(country_desk_search_runtime, GovernedResearchSearchRuntime):
+            raise TypeError("country_desk_search_runtime must be a Group governed Research runtime")
+        usage_guard = country_desk_search_runtime.usage_guard
+        if not isinstance(usage_guard, PostgreSQLProviderUsageGuard) or usage_guard.connection is not connection:
+            raise ValueError("PostgreSQL TIA Search requires the exact shared PostgreSQL provider-usage guard")
+        search_audit_relay = ReconciliationOutboxRelay(
+            outbox_store=None, foundation_repository=foundation_repository,
+        )
+        search_usage_guard = usage_guard
+
     if d03_research_application_service is not None:
         if research_read_port is not None:
             raise ValueError(
@@ -275,4 +460,6 @@ def build_postgres_tia_composition(
         api_app=api_app,
         tia_application=tia_application,
         repositories=MappingProxyType(repositories),
+        provider_usage_audit_relay=search_audit_relay,
+        provider_usage_guard=search_usage_guard,
     )

@@ -31,10 +31,10 @@ class ReconciliationOutboxRelay:
 
     RESOURCE_TYPE = "tia_provider_reconciliation"
 
-    def __init__(self, *, outbox_store, foundation_repository: RegistryRepository) -> None:
-        if not callable(getattr(outbox_store, "pending_audit_outbox", None)):
+    def __init__(self, *, outbox_store=None, foundation_repository: RegistryRepository) -> None:
+        if outbox_store is not None and not callable(getattr(outbox_store, "pending_audit_outbox", None)):
             raise TypeError("outbox_store must expose pending_audit_outbox")
-        if not callable(getattr(outbox_store, "acknowledge_audit_outbox", None)):
+        if outbox_store is not None and not callable(getattr(outbox_store, "acknowledge_audit_outbox", None)):
             raise TypeError("outbox_store must expose acknowledge_audit_outbox")
         if not callable(getattr(foundation_repository, "append_audit", None)):
             raise TypeError("Foundation repository must expose append_audit")
@@ -64,7 +64,7 @@ class ReconciliationOutboxRelay:
                 f"outbox_event_id={entry['event_id']};"
                 f"evidence_digest={entry['evidence_digest']}"
             ),
-            occurred_at=entry["created_at"],
+            occurred_at=ReconciliationOutboxRelay._provider_usage_created_at(entry),
             correlation_id=f"tia-reconciliation:{entry['case_id']}",
         )
 
@@ -87,6 +87,8 @@ class ReconciliationOutboxRelay:
 
     def relay_pending(self, *, limit: int = 100) -> int:
         """Relay a bounded batch and acknowledge only confirmed Foundation events."""
+        if self.outbox_store is None:
+            raise TypeError("reconciliation outbox relay requires an outbox_store")
         entries = self.outbox_store.pending_audit_outbox(limit=limit)
         delivered = 0
         for entry in entries:
@@ -100,6 +102,8 @@ class ReconciliationOutboxRelay:
 
     def relay_batch(self, *, limit: int = 100) -> AuditOutboxRelayBatchResult:
         """Attempt each reconciliation event independently; cancellation propagates."""
+        if self.outbox_store is None:
+            raise TypeError("reconciliation outbox relay requires an outbox_store")
         entries = self.outbox_store.pending_audit_outbox(limit=limit)
         delivered = 0
         failed: list[str] = []
@@ -121,6 +125,16 @@ class ReconciliationOutboxRelay:
             delivered_total=health[1],
             oldest_pending_at=health[2],
         )
+
+    @staticmethod
+    def _provider_usage_created_at(entry: dict[str, str]) -> str:
+        """Normalize SQLite text and PostgreSQL timestamptz without losing UTC offset."""
+        value = entry.get("created_at")
+        if isinstance(value, datetime):
+            return value.isoformat()
+        if isinstance(value, str) and value.strip():
+            return value
+        raise ValueError("provider usage outbox created_at must be a timestamp")
 
     @staticmethod
     def _provider_usage_event_legacy(entry: dict[str, str]) -> AuditEvent:

@@ -124,13 +124,29 @@ class TIAApplicationCountryDeskSearchTests(unittest.TestCase):
     def test_postgres_composition_injects_only_explicit_governed_provider_binding(self):
         from tia.postgres_runtime import build_postgres_tia_composition
 
+        from ai_group_platform.postgres_usage import PostgreSQLProviderUsageGuard
+        from ai_group_platform.provider_execution import GovernedProviderExecutor
+
         class Connection:
             def cursor(self):
                 return None
 
+            def transaction(self):
+                return None
+
         connection = Connection()
-        foundation = SimpleNamespace(repository=SimpleNamespace(connection=connection))
+        foundation_repository = SimpleNamespace(
+            connection=connection,
+            get_business=lambda business_id: SimpleNamespace(group_id="GRP-1", company_id="COMP-1"),
+            append_audit=lambda event: None,
+            list_audit_events=lambda **filters: (),
+        )
+        foundation = SimpleNamespace(repository=foundation_repository)
         runtime, _, _, _ = make_runtime()
+        pg_guard = PostgreSQLProviderUsageGuard.__new__(PostgreSQLProviderUsageGuard)
+        pg_guard._connection = connection
+        pg_guard._approval_verifier = None
+        runtime._executor = GovernedProviderExecutor(pg_guard)
         service = TIAResearchDeskService(SimpleNamespace(load=lambda request, *, now: None))
         composition = build_postgres_tia_composition(
             connection,

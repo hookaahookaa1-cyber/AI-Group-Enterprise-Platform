@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import asyncio
 import hashlib
+import json
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from decimal import Decimal
@@ -24,6 +25,7 @@ from .search_provider import (
     validate_search_response,
 )
 from .search_provider_registry import ResearchSearchProviderRegistry
+from .search_disclosure import search_request_payload_sha256
 
 
 class ResearchSearchInvocationError(RuntimeError):
@@ -147,6 +149,11 @@ class GovernedResearchSearchRuntime:
         """Public immutable service identity used for exact disclosure binding."""
         return self._usage_profile.service_id
 
+    @property
+    def usage_guard(self):
+        """Expose the exact usage guard for deployment composition verification."""
+        return self._executor.usage_guard
+
     async def execute(
         self, request: SearchRequest, *, provider_id: str, provider_version: str,
         business_id: str, actor_id: str, task_id: str, correlation_id: str,
@@ -190,6 +197,21 @@ class GovernedResearchSearchRuntime:
                 "provider adapter lacks governed search_with_usage(request, attempt_id)"
             )
         profile = self._usage_profile
+        request_payload_digest = search_request_payload_sha256(request)
+        invocation_identity = {
+            "request_id": request.request_id,
+            "request_version": request.request_version,
+            "plan_digest": request.plan_digest,
+            "request_payload_sha256": request_payload_digest,
+            "provider_id": provider_id,
+            "provider_version": provider_version,
+            "service_id": profile.service_id,
+        }
+        payload_digest = hashlib.sha256(
+            json.dumps(
+                invocation_identity, sort_keys=True, separators=(",", ":"),
+            ).encode("utf-8")
+        ).hexdigest()
         attempt_digest = hashlib.sha256(
             f"{business_id}|{provider_id}|{provider_version}|{idempotency_key}".encode("utf-8")
         ).hexdigest()
@@ -245,6 +267,7 @@ class GovernedResearchSearchRuntime:
                 business_id=business_id, actor_id=actor_id, task_id=task_id,
                 correlation_id=correlation_id, provider_id=provider_id,
                 provider_version=provider_version, service_id=profile.service_id,
+                payload_digest=payload_digest, currency=profile.currency,
             ),
             reservation_audit_event=lambda rid: self._audit.reservation_event(
                 reservation_id=rid, business_id=business_id, actor_id=actor_id,
@@ -252,20 +275,23 @@ class GovernedResearchSearchRuntime:
                 provider_id=provider_id, provider_version=provider_version,
                 service_id=profile.service_id, request_id=request.request_id,
                 plan_digest=request.plan_digest, idempotency_key=attempt_id,
+                payload_digest=payload_digest, currency=profile.currency,
             ),
             settlement_audit_event=lambda reservation, receipt: self._audit.settlement_event(
                 reservation=reservation, receipt=receipt, business_id=business_id,
                 actor_id=actor_id, task_id=task_id, correlation_id=correlation_id,
                 provider_id=provider_id, provider_version=provider_version,
                 service_id=profile.service_id, request_id=request.request_id,
-                plan_digest=request.plan_digest,
+                plan_digest=request.plan_digest, payload_digest=payload_digest,
+                idempotency_key=receipt.attempt_id, currency=receipt.currency,
             ),
             pre_invocation_release_audit_event=lambda reservation: self._audit.pre_invocation_release_event(
                 reservation=reservation, business_id=business_id, actor_id=actor_id,
                 task_id=task_id, correlation_id=correlation_id,
                 provider_id=provider_id, provider_version=provider_version,
                 service_id=profile.service_id, request_id=request.request_id,
-                plan_digest=request.plan_digest,
+                plan_digest=request.plan_digest, payload_digest=payload_digest,
+                idempotency_key=reservation.idempotency_key, currency=profile.currency,
             ),
         )
         # Validation is deliberately after accounting: malformed provider output

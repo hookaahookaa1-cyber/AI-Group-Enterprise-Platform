@@ -100,6 +100,11 @@ class ProviderExecutionReceipt(Generic[T]):
 class GovernedProviderExecutor:
     """Execute provider operations only after matching Business-scoped reservations."""
 
+    @property
+    def usage_guard(self) -> ProviderUsageGuard:
+        """Expose the exact injected guard for deployment composition verification."""
+        return self._usage_guard
+
     def __init__(self, usage_guard: ProviderUsageGuard) -> None:
         required = ("get_policy", "reserve", "settle")
         if any(not callable(getattr(usage_guard, name, None)) for name in required):

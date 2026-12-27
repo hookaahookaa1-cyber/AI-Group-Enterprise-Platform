@@ -18,6 +18,8 @@ from ai_group_platform.usage import (
     UsageSettlementExceeded, UsageIdempotencyConflict,
 )
 from ai_group_platform.postgres_usage import PostgreSQLProviderUsageGuard
+from group_foundation.repository import InMemoryRegistryRepository
+from tia.agents.reconciliation_outbox import ReconciliationOutboxRelay
 
 
 DSN = os.environ.get("AI_GROUP_POSTGRES_DSN") or os.environ.get("TIA_POSTGRES_DSN")
@@ -165,6 +167,34 @@ class PostgreSQLProviderUsageGuardTests(unittest.TestCase):
         self.assertEqual(self.guard.provider_usage_audit_outbox_health()[:2], (2, 0))
         self.guard.acknowledge_provider_usage_audit_outbox(pending[0]["event_id"])
         self.assertEqual(self.guard.provider_usage_audit_outbox_health()[:2], (1, 1))
+
+    def test_postgres_provider_usage_outbox_relays_exact_foundation_events(self):
+        reservation = self.reserve(
+            key="idem-RSV-RELAY", reservation="RSV-RELAY",
+            audit_event=self.audit("RSV-RELAY"),
+        )
+        self.guard.settle(
+            reservation.reservation_id, business_id="BUS-A", actual_units=1,
+            actual_cost=Decimal("0"), settled_at=self.now,
+            audit_event=self.audit("RSV-RELAY", event_kind="settled"),
+        )
+        foundation = InMemoryRegistryRepository()
+        relay = ReconciliationOutboxRelay(
+            outbox_store=None, foundation_repository=foundation,
+        )
+        result = relay.relay_provider_usage_batch(usage_outbox_store=self.guard)
+        self.assertEqual((result.attempted_count, result.delivered_count), (2, 2))
+        self.assertEqual((result.pending_count, result.delivered_total), (0, 2))
+        events = foundation.list_audit_events(
+            resource_type="tia_provider_usage", resource_id="RSV-RELAY",
+        )
+        self.assertEqual(
+            {event.action for event in events},
+            {"tia.provider_usage.reservation_recorded", "tia.provider_usage.settled"},
+        )
+        replay = relay.relay_provider_usage_batch(usage_outbox_store=self.guard)
+        self.assertEqual((replay.attempted_count, replay.delivered_count), (0, 0))
+        self.assertEqual(replay.delivered_total, 2)
 
     def test_pre_invocation_release_requires_original_audit_and_releases_quota(self):
         audit = self.audit("RSV-RELEASE")

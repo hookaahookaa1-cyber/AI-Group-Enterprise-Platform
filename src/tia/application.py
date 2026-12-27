@@ -317,9 +317,8 @@ class TIAApplication:
         self.research_desk_service = research_desk_service
         if not isinstance(search_disclosure_require_durable_store, bool):
             raise TypeError("search_disclosure_require_durable_store must be boolean")
-        self.search_disclosure_workflow = FoundationSearchDisclosureApprovalWorkflow(
-            foundation, require_durable_store=search_disclosure_require_durable_store,
-        )
+        self.search_disclosure_require_durable_store = search_disclosure_require_durable_store
+        self.search_disclosure_workflow = None
         self.clock = clock or (lambda: datetime.now(timezone.utc))
 
     def _require_shared_uow(self, *repositories) -> None:
@@ -837,6 +836,11 @@ class TIAApplication:
                 "language_source_refs": list(q.language_source_refs),
             }, ensure_ascii=False, sort_keys=True, separators=(",", ":")) for q in search_request.queries),
         )
+        if self.search_disclosure_workflow is None:
+            self.search_disclosure_workflow = FoundationSearchDisclosureApprovalWorkflow(
+                self.foundation,
+                require_durable_store=self.search_disclosure_require_durable_store,
+            )
         repository = self.foundation.repository
         existing = repository.get_approval_request(case.approval_request_id)
         if existing is not None:

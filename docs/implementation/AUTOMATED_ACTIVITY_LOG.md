@@ -17019,3 +17019,11 @@
 - `8ab05d3a0b8a` Run Exa provider conformance alongside PostgreSQL Search usage checks
 
 <!-- activity-event:push:8ab05d3a0b8a01bbe0a692b3fe5783b6453fb97c -->
+
+## 2026-12-27T18:35:44.597Z — Push to refs/heads/tia/exa-public-search-adapter-disabled: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `3e72ea7618bd` Record Exa Search Lite candidate, data-use risks and Owner approval gate
+
+<!-- activity-event:push:3e72ea7618bdfaab32a451e7dc9dbd4252f6f872 -->

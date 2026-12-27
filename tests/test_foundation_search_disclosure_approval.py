@@ -94,11 +94,11 @@ def approved_search_disclosure():
     )
     assert submitted.status.value == "submitted"
     app.review_approval_request(
-        "APR-SEARCH-1", reviewer_id="EMP-REVIEWER",
+        case.approval_request_id, reviewer_id="EMP-REVIEWER",
         approved=True, reason="Independent review of exact public search payload",
     )
     app.decide_approval_request(
-        "APR-SEARCH-1", approver_id="OWNER", approved=True,
+        case.approval_request_id, approver_id="OWNER", approved=True,
         reason="Owner approves this exact provider-bound search disclosure",
     )
     lookup = DeterministicSearchDisclosureApprovalRequestLookup()

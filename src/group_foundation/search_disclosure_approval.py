@@ -29,8 +29,11 @@ def search_disclosure_approval_request_id(
     purpose: str = SEARCH_DISCLOSURE_PURPOSE,
 ) -> str:
     """Derive one stable Foundation request ID from the exact approved payload identity."""
+    # task_id is validated and bound inside the immutable case, but excluded
+    # from the locator digest: rotating an Idempotency-Key must not create a
+    # fresh approval identity for an identical denied/expired payload.
     identity = {
-        "business_id": business_id, "actor_id": actor_id, "task_id": task_id,
+        "business_id": business_id, "actor_id": actor_id,
         "request_id": request_id, "request_version": request_version,
         "plan_digest": plan_digest, "payload_sha256": payload_sha256,
         "provider_id": provider_id, "provider_version": provider_version,

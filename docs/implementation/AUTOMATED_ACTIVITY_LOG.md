@@ -17806,3 +17806,11 @@
 - Merge commit: 89ebfcf1ea72f54c112bff99409c903046e6fba1
 
 <!-- activity-event:pull_request:synchronize:6084241146:b23c86cc4f58578d741d8d9a0b693b4b3568d73b -->
+
+## 2026-12-27T19:13:53.161Z — Push to refs/heads/tia/youcom-primary-exa-failover: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b23c86cc4f58` Correct failover-used flag when primary quota blocks invocation
+
+<!-- activity-event:push:b23c86cc4f58578d741d8d9a0b693b4b3568d73b -->

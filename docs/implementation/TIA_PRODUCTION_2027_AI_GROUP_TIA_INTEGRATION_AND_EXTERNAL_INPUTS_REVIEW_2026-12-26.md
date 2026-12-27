@@ -689,3 +689,26 @@ No live provider activation, credentials, source retrieval, model transfer, paid
 ## 8M. Integrated Foundation search-disclosure preparation package — 27 December 2026 (in progress)
 
 The implementation branch `tia/integrated-search-disclosure-research-desk` now composes TIA request-bound preparation with the existing Foundation approval workflow and Group governed search runtime. The package adds an authenticated preparation endpoint separate from execution, stores reviewer-readable canonical query text and provenance in immutable Foundation evidence, binds a stable task identity to Business/request/version/plan/payload, and records an idempotency-key digest to prevent key rotation from creating a second approval. Canonical and exploratory execution use the same stable task identity. Preparation does not invoke the provider or reserve usage. The package remains unaccepted pending exact-head tests, API contract coverage and full integration/enterprise checks. No live provider, credentials, outbound transfer, paid use, target retrieval, supplier communication or deployment is authorized.
+
+
+## 2026-12-27 — PR #2237 merged: TIA Foundation search-disclosure preparation
+
+- Merge commit: `8ceba4052d427aee8f0c0f86f9dff0ad2355440f`; PR #2237; implementation head: `65b75d8b10b11bcb63476d80d2af14c6e6d74d12`.
+- Delivered as one integrated package across TIA Application, Group Research runtime, Foundation approval evidence, authenticated TIA API, tests/CI and implementation documentation.
+- Added request-bound preparation of the exact canonical/exploratory Group SearchRequest. Preparation stores reviewer-readable canonical query text and source/user-origin lineage in immutable Foundation evidence, and does not invoke the provider or reserve usage.
+- Added authenticated CSRF-protected `POST /api/v1/tia/requests/{request_id}/research-desk/disclosure`, separate from `/run`, returning exact query text/provenance, provider/version, request/plan/payload identity and approval/evidence references.
+- Canonical and exploratory execution now use the same stable Business/request/version/plan/payload task identity as preparation. Foundation approval locators do not rotate with task IDs, while the immutable case still binds the exact task ID and content.
+- Idempotency-key digest is stored in Foundation evidence: same-key retries replay the same approval/evidence across clock changes; key rotation or payload drift conflicts rather than creating a second approval. Foundation workflow also rejects reuse of an existing locator for different evidence.
+- Acceptance evidence on exact PR head:
+  - TIA Foundation disclosure preparation: 4 passed in the dedicated module, included in D03 Research Integration run #52150401775.
+  - D03 Research Integration #52150401775 — success.
+  - Final Enterprise Batch #52150401734 — success.
+  - PostgreSQL Persistence Conformance #52150401856 — success.
+  - TIA Operational Acceptance #52150401729 — success, including API CSRF/idempotency/fail-closed tests.
+  - Trade Discovery Evidence Chain #52150401704 — success.
+  - D03 Evidence Capture #52150401720 — success.
+  - DB2-L AST Census #52150401712 — success.
+  - W1 D05 AST Audit Producer Census #52150401804 — success; reference-side census baseline updated for the added Foundation fixture.
+  - Project Activity Ledger #52150401752 and #52150396337 — success.
+- PR #2237 merged; no branch-protection bypass or self-approval. No live provider activation, credentials, live search, paid usage, model transfer, target-site retrieval, supplier communication or deployment.
+- Next package: implement provider-specific governed search adapter and usage-evidence integration in test/sandbox mode, retaining Owner approval gates for live activation and any paid/external processing.

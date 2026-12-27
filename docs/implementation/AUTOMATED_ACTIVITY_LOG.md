@@ -17147,3 +17147,11 @@
 - `7da2c0c6d4bd` Clarify Owner gate for non-zero metered cost and free-credit consumption
 
 <!-- activity-event:push:7da2c0c6d4bd6ea209f7d9a088c14783088e037e -->
+
+## 2026-12-27T18:38:07.428Z — Push to refs/heads/tia/exa-public-search-adapter-disabled: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a543ffc69c6f` Clarify Owner gate for non-zero metered cost and free-credit consumption
+
+<!-- activity-event:push:a543ffc69c6f54de83437fb97341eecd349efe33 -->

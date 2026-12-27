@@ -28,14 +28,16 @@ def search_disclosure_approval_request_id(
     provider_id: str, provider_version: str, service_id: str,
     purpose: str = SEARCH_DISCLOSURE_PURPOSE,
 ) -> str:
-    """Derive one stable Foundation request ID from the exact approved payload identity."""
+    """Derive one stable locator from payload identity; task IDs cannot rotate its identity."""
     identity = {
-        "business_id": business_id, "actor_id": actor_id, "task_id": task_id,
+        "business_id": business_id, "actor_id": actor_id,
         "request_id": request_id, "request_version": request_version,
         "plan_digest": plan_digest, "payload_sha256": payload_sha256,
         "provider_id": provider_id, "provider_version": provider_version,
         "service_id": service_id, "purpose": purpose,
     }
+    if not isinstance(task_id, str) or not task_id.strip():
+        raise ValueError("task_id is required for deterministic disclosure request identity")
     for key, value in identity.items():
         if isinstance(value, bool) or value is None or not str(value).strip():
             raise ValueError(f"{key} is required for deterministic disclosure request identity")

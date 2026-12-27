@@ -15209,3 +15209,11 @@
 - `ae893d70934c` feat(group): add exact search disclosure authorization contract
 
 <!-- activity-event:push:ae893d70934c42a4e01eebd0336083ca5a89cc0e -->
+
+## 2026-12-27T04:43:22.949Z — Push to refs/heads/group/search-disclosure-authorization-20261227: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `abc93829889e` feat(group): bind search classification to provider destination
+
+<!-- activity-event:push:abc93829889e523eb6e0d6cf71a8dfa43cc398fa -->

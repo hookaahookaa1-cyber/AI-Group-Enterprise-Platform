@@ -16194,3 +16194,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:tia/research-disclosure-preparation-20261227:78c4790954757fb48fe044a878d348d0f5701727 -->
+
+## 2026-12-27T16:49:36.894Z — Push to refs/heads/tia/research-disclosure-preparation-20261227: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `9529b111c944` feat(group): expose governed search service destination
+
+<!-- activity-event:push:9529b111c94408f9eaf673f0d1add9199311fa26 -->

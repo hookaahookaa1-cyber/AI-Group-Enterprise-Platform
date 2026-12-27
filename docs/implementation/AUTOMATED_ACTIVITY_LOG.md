@@ -16783,3 +16783,11 @@
 - `312554353040` Expose PostgreSQL search usage guard for explicit outbox worker composition
 
 <!-- activity-event:push:31255435304028138236f85606ecab526d7372aa -->
+
+## 2026-12-27T18:24:39.683Z — Push to refs/heads/tia/postgres-search-usage-audit-integration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ad5092c2d184` Run Group Search runtime and PostgreSQL composition in provider usage CI
+
+<!-- activity-event:push:ad5092c2d184b212d42f2e1d9f0a287072f29713 -->

@@ -58,6 +58,12 @@ from .search_provider_runtime import (
     SearchInvocationAudit, GovernedResearchSearchRuntime,
     SearchRequestClassificationResolver,
 )
+from .search_disclosure import (
+    SEARCH_DISCLOSURE_PURPOSE, SearchDisclosureDisposition,
+    SearchRequestDisclosureAuthorization, SearchRequestDisclosureAuthorizationReader,
+    SearchRequestDisclosureAuthorityVerifier, search_request_payload_sha256,
+    AuthorizedSearchRequestClassificationResolver,
+)
 
 __all__=[
     "ResearchStatus","ResearchSourceType","ResearchTrustTier","ResearchEvidenceStatus",
@@ -81,6 +87,10 @@ __all__=[
     "ResearchSearchInvocationError", "SearchUsageProfile", "SearchProviderInvocation",
     "SearchProviderWithUsageAdapter", "SearchUsageEvidenceVerifier",
     "SearchInvocationAudit", "GovernedResearchSearchRuntime", "SearchRequestClassificationResolver",
+    "SEARCH_DISCLOSURE_PURPOSE", "SearchDisclosureDisposition",
+    "SearchRequestDisclosureAuthorization", "SearchRequestDisclosureAuthorizationReader",
+    "SearchRequestDisclosureAuthorityVerifier", "search_request_payload_sha256",
+    "AuthorizedSearchRequestClassificationResolver",
     "ModelProcessingTransferAttestation", "ModelProcessingTransferAttestationVerifier",
     "TransferAttestationStatus",
     "ExperimentDesignStatus","ExperimentEnvironment","ExperimentOutcome",

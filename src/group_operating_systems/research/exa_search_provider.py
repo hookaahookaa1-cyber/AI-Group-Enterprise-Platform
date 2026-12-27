@@ -182,8 +182,8 @@ class ExaSearchProviderAdapter:
             raise TypeError("enabled must be boolean")
         if isinstance(max_queries_per_invocation, bool) or not isinstance(max_queries_per_invocation, int) or not 1 <= max_queries_per_invocation <= EXA_MAX_QUERIES_PER_INVOCATION:
             raise ValueError("max_queries_per_invocation must be between 1 and 25")
-        if isinstance(max_results_per_query, bool) or not isinstance(max_results_per_query, int) or not 1 <= max_results_per_query <= EXA_LITE_MAX_RESULTS:
-            raise ValueError("Exa Lite is bounded to 1-10 results per query")
+        if max_results_per_query != EXA_LITE_MAX_RESULTS:
+            raise ValueError("Exa Lite adapter uses a fixed 10-result ceiling to preserve its cost bound")
         if isinstance(requests_per_second, bool) or not isinstance(requests_per_second, (int, float)) or not math.isfinite(requests_per_second) or not 0 < requests_per_second <= 10:
             raise ValueError("Exa Starter rate must be greater than 0 and at most 10 QPS")
         if isinstance(timeout_seconds, bool) or not isinstance(timeout_seconds, (int, float)) or not 1 <= timeout_seconds <= 30:
@@ -414,6 +414,7 @@ class ExaSearchUsageEvidenceVerifier:
         actual_cost = Decimal("0")
         completed_ids: set[str] = set()
         failed_ids: set[str] = set()
+        response_payloads: dict[str, dict] = {}
         for record in evidence.responses:
             query = by_id[record.query_id]
             if not record.tls_verified:
@@ -423,8 +424,12 @@ class ExaSearchUsageEvidenceVerifier:
             if sha256(record.response_body).hexdigest() != record.response_body_sha256:
                 raise ValueError("Exa response body digest mismatch")
             request_body = json.loads(record.request_body.decode("utf-8"))
+            expected_request_keys = {"query", "type", "numResults", "contents", "moderation"}
+            if query.country_code is not None:
+                expected_request_keys.add("userLocation")
             if (
-                request_body.get("query") != query.query_text
+                set(request_body) != expected_request_keys
+                or request_body.get("query") != query.query_text
                 or request_body.get("type") != "lite"
                 or request_body.get("numResults") != min(query.max_results, EXA_LITE_MAX_RESULTS)
                 or request_body.get("contents") != {"highlights": True}
@@ -435,6 +440,7 @@ class ExaSearchUsageEvidenceVerifier:
             response_body = json.loads(record.response_body.decode("utf-8"))
             if not isinstance(response_body, dict):
                 raise ValueError("Exa response evidence must contain a JSON object")
+            response_payloads[record.query_id] = response_body
             provider_request_id = response_body.get("requestId")
             if not isinstance(provider_request_id, str) or not provider_request_id.strip():
                 raise ValueError("Exa response is missing its provider request ID")
@@ -477,6 +483,15 @@ class ExaSearchUsageEvidenceVerifier:
             or any(lead.query_id not in completed_ids for lead in search_response.results)
         ):
             raise ValueError("Exa provider usage evidence differs from normalized SearchResponse outcomes")
+        for lead in search_response.results:
+            raw_results = response_payloads[lead.query_id].get("results")
+            if not isinstance(raw_results, list) or not 1 <= lead.rank <= len(raw_results):
+                raise ValueError("Exa SearchLead rank is not backed by provider response evidence")
+            expected_lead = ExaSearchProviderAdapter._lead(
+                lead.query_id, lead.rank, raw_results[lead.rank - 1], lead.observed_at,
+            )
+            if expected_lead != lead:
+                raise ValueError("Exa SearchLead fields differ from raw provider response evidence")
         if len(request_ids) != len(set(request_ids)):
             raise ValueError("Exa provider request IDs must be unique within one attempt")
         aggregate = sha256("|".join(request_ids).encode("utf-8")).hexdigest()

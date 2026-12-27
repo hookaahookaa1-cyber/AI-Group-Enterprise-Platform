@@ -15271,3 +15271,11 @@
 - Merge commit: a3e8d2d79512f43c08d9bae9f4fe6757f8fa197b
 
 <!-- activity-event:pull_request:synchronize:6074708339:779ede0537fecfa9a6ce81d2a03ea8fbdff9284d -->
+
+## 2026-12-27T04:44:19.926Z — Push to refs/heads/group/search-disclosure-authorization-20261227: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `c30b990a112a` test(group): reject incomplete search disclosure lineage
+
+<!-- activity-event:push:c30b990a112ac06038186d5b06b6f1176ce1bd88 -->

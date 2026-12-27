@@ -15406,3 +15406,11 @@
 - `8719cd2daeae` feat(foundation): add evidence-bound search disclosure approval workflow
 
 <!-- activity-event:push:8719cd2daeae6d2d9d2a0605b76659c04f8cdd55 -->
+
+## 2026-12-27T16:25:33.305Z — Push to refs/heads/group/foundation-search-disclosure-approval-20261227: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `32f2e60d4efa` refactor(group): bind disclosure decision to Foundation authority evidence
+
+<!-- activity-event:push:32f2e60d4efa600d69a2c0a9b4de856bae1979d6 -->

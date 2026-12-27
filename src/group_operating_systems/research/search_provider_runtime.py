@@ -127,7 +127,8 @@ class SearchUsageEvidenceVerifier(Protocol):
     def verify(
         self, evidence: object, *, provider_id: str, provider_version: str,
         service_id: str, attempt_id: str, request_id: str, plan_digest: str,
-        search_request: SearchRequest, payload_sha256: str,
+        search_request: SearchRequest, search_response: SearchResponse,
+        payload_sha256: str,
     ) -> ProviderUsageReceipt: ...
 
 
@@ -274,6 +275,7 @@ class GovernedResearchSearchRuntime:
                 request_id=request.request_id,
                 plan_digest=request.plan_digest,
                 search_request=request,
+                search_response=result.response,
                 payload_sha256=request_payload_digest,
             )
             if not isinstance(receipt, ProviderUsageReceipt):

@@ -13,7 +13,7 @@ from hashlib import sha256
 import json
 from uuid import uuid4
 
-from .errors import InvalidRecordError
+from .errors import AccessDeniedError, InvalidRecordError
 from .models import ApprovalRequestStatus
 from .repository import AuditEvent
 
@@ -171,7 +171,7 @@ class FoundationSearchDisclosureApprovalWorkflow:
         """Owner-revoke one approved disclosure; every later lookup observes REJECTED."""
         workflow = self._foundation.access
         if actor_id != workflow.owner_id:
-            raise InvalidRecordError("only the configured Owner may revoke a search disclosure approval")
+            raise AccessDeniedError("only the configured Owner may revoke a search disclosure approval")
         if not isinstance(reason, str) or not reason.strip():
             raise InvalidRecordError("search disclosure revocation requires a reason")
         request = self._foundation.repository.get_approval_request(approval_request_id)

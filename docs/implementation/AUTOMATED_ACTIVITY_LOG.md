@@ -15422,3 +15422,11 @@
 - `a1dba439541d` feat(foundation): expose read-only verified evidence content
 
 <!-- activity-event:push:a1dba439541d1bc8bbdf418521b20fbe26695d3e -->
+
+## 2026-12-27T16:26:09.882Z — Push to refs/heads/group/foundation-search-disclosure-approval-20261227: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `4c270d6e5433` feat(group): bridge Foundation search disclosure approvals
+
+<!-- activity-event:push:4c270d6e5433c19eb6ffba42665ba54cd682c03e -->

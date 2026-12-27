@@ -16955,3 +16955,11 @@
 - `836a8a7c7b11` Mark fixture provider responses partial when queries remain unattempted
 
 <!-- activity-event:push:836a8a7c7b1152077c5ca4ed27be7607aa72b2ba -->
+
+## 2026-12-27T18:34:18.632Z — Push to refs/heads/tia/exa-public-search-adapter-disabled: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `da3344997e1e` Bind fixture SearchResponse usage units to its provider receipt
+
+<!-- activity-event:push:da3344997e1eacf08d63713d085c11edb3b63fed -->

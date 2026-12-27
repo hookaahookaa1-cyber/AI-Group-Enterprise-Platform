@@ -17219,3 +17219,11 @@
 - `3160edca21c8` Add Exa Lite preflight validation for exact query-scaled units and cost
 
 <!-- activity-event:push:3160edca21c8f85a5c162deefebf925be9693307 -->
+
+## 2026-12-27T18:40:16.561Z — Push to refs/heads/tia/exa-public-search-adapter-disabled: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `90c34eb62e05` Fail before usage reservation when Exa activation or secret is absent
+
+<!-- activity-event:push:90c34eb62e05d5cbfd9273fd832c642a1352bc2d -->

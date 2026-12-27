@@ -17027,3 +17027,11 @@
 - `3e72ea7618bd` Record Exa Search Lite candidate, data-use risks and Owner approval gate
 
 <!-- activity-event:push:3e72ea7618bdfaab32a451e7dc9dbd4252f6f872 -->
+
+## 2026-12-27T18:35:57.474Z — Push to refs/heads/tia/exa-public-search-adapter-disabled: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `033a31637248` Document disabled Exa Search Lite candidate and Owner approval boundary
+
+<!-- activity-event:push:033a316372480d80677e5ba40be948b121318fb6 -->

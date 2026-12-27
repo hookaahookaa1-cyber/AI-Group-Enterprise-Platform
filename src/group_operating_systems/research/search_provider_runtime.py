@@ -41,18 +41,42 @@ class SearchUsageProfile:
     reserved_units: int
     reserved_cost: Decimal
     currency: str
+    reserved_units_per_query: int = 0
+    reserved_cost_per_query: Decimal = Decimal("0")
 
     def __post_init__(self) -> None:
         if any(not isinstance(value, str) or not value.strip() for value in (self.policy_id, self.service_id)):
             raise ValueError("usage policy and service IDs are required")
-        if isinstance(self.reserved_units, bool) or not isinstance(self.reserved_units, int) or self.reserved_units < 1:
-            raise ValueError("reserved_units must be a positive integer")
+        if isinstance(self.reserved_units, bool) or not isinstance(self.reserved_units, int) or self.reserved_units < 0:
+            raise ValueError("reserved_units must be a non-negative integer")
+        if (
+            isinstance(self.reserved_units_per_query, bool)
+            or not isinstance(self.reserved_units_per_query, int)
+            or self.reserved_units_per_query < 0
+        ):
+            raise ValueError("reserved_units_per_query must be a non-negative integer")
+        if self.reserved_units < 1 and self.reserved_units_per_query < 1:
+            raise ValueError("usage profile must reserve at least one base or per-query unit")
         cost = self.reserved_cost if isinstance(self.reserved_cost, Decimal) else Decimal(str(self.reserved_cost))
-        if not cost.is_finite() or cost < 0:
-            raise ValueError("reserved_cost must be finite and non-negative")
+        per_query_cost = (
+            self.reserved_cost_per_query
+            if isinstance(self.reserved_cost_per_query, Decimal)
+            else Decimal(str(self.reserved_cost_per_query))
+        )
+        if not cost.is_finite() or cost < 0 or not per_query_cost.is_finite() or per_query_cost < 0:
+            raise ValueError("reserved costs must be finite and non-negative")
         if not isinstance(self.currency, str) or len(self.currency) != 3 or self.currency.upper() != self.currency:
             raise ValueError("currency must be a three-letter uppercase code")
         object.__setattr__(self, "reserved_cost", cost)
+        object.__setattr__(self, "reserved_cost_per_query", per_query_cost)
+
+    def reservation_for(self, query_count: int) -> tuple[int, Decimal]:
+        if isinstance(query_count, bool) or not isinstance(query_count, int) or not 1 <= query_count <= 100:
+            raise ValueError("query_count must be between 1 and 100")
+        return (
+            self.reserved_units + self.reserved_units_per_query * query_count,
+            self.reserved_cost + self.reserved_cost_per_query * query_count,
+        )
 
 
 @dataclass(frozen=True, slots=True)
@@ -92,6 +116,7 @@ class SearchUsageEvidenceVerifier(Protocol):
     def verify(
         self, evidence: object, *, provider_id: str, provider_version: str,
         service_id: str, attempt_id: str, request_id: str, plan_digest: str,
+        search_request: SearchRequest, payload_sha256: str,
     ) -> ProviderUsageReceipt: ...
 
 
@@ -237,6 +262,8 @@ class GovernedResearchSearchRuntime:
                 attempt_id=attempt_id,
                 request_id=request.request_id,
                 plan_digest=request.plan_digest,
+                search_request=request,
+                payload_sha256=request_payload_digest,
             )
             if not isinstance(receipt, ProviderUsageReceipt):
                 raise ResearchSearchInvocationError("usage verifier did not return ProviderUsageReceipt")
@@ -245,18 +272,20 @@ class GovernedResearchSearchRuntime:
                 or receipt.service_id != profile.service_id
                 or receipt.attempt_id != attempt_id
                 or receipt.currency != profile.currency
+                or receipt.units != result.response.usage_units
             ):
                 raise ResearchSearchInvocationError("verified usage receipt does not match exact invocation")
             return receipt
 
+        reserved_units, reserved_cost = profile.reservation_for(len(request.queries))
         execution = await self._executor.execute_async(
             policy_id=profile.policy_id,
             business_id=business_id,
             provider_id=provider_id,
             service_id=profile.service_id,
             idempotency_key=attempt_id,
-            units=profile.reserved_units,
-            reserved_cost=profile.reserved_cost,
+            units=reserved_units,
+            reserved_cost=reserved_cost,
             currency=profile.currency,
             occurred_at=occurred_at or datetime.now(timezone.utc),
             reservation_id=reservation_id,

@@ -108,7 +108,10 @@ def verify(invocation, request):
 def test_exa_adapter_is_disabled_by_default_and_does_not_read_secret_or_call_network():
     key_calls = []
     http = FakeHTTP([])
-    adapter = make_adapter(http, enabled=False, key_calls=key_calls)
+    adapter = ExaSearchProviderAdapter(
+        api_key_provider=lambda: key_calls.append("read-secret") or "test-exa-key",
+        http_client=http,
+    )
     with pytest.raises(ExaProviderNotEnabled):
         adapter.search_with_usage(make_request(1), attempt_id="attempt-exa-1")
     assert key_calls == []

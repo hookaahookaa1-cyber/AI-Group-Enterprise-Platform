@@ -15647,3 +15647,14 @@
 - `3b0c891888ef` test(foundation): verify Owner revocation and durable evidence requirement
 
 <!-- activity-event:push:3b0c891888ef793d9e1eb86afa9f55861cfabac7 -->
+
+## 2026-12-27T16:31:37.374Z — PR #2235 synchronize: feat(group): connect search disclosure to Foundation Owner approvals
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 3b0c891888ef793d9e1eb86afa9f55861cfabac7
+- Base: main
+- Merged: false
+- Merge commit: 9fb54b154945000b3a5d85b88918eca4b06f8cce
+
+<!-- activity-event:pull_request:synchronize:6082208084:3b0c891888ef793d9e1eb86afa9f55861cfabac7 -->

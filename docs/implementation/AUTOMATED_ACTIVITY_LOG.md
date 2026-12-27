@@ -17314,3 +17314,14 @@
 - `8f261d93ca70` Test that Exa leads cannot diverge from raw provider response evidence
 
 <!-- activity-event:push:8f261d93ca70bf19051183070175a657665eef2e -->
+
+## 2026-12-27T18:41:50.436Z — PR #2239 synchronize: Add disabled Exa Search Lite adapter for public TIA discovery
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 8f261d93ca70bf19051183070175a657665eef2e
+- Base: main
+- Merged: false
+- Merge commit: 993abebf73efdf3ba924216f7c5ced36b94aeabb
+
+<!-- activity-event:pull_request:synchronize:6083854725:8f261d93ca70bf19051183070175a657665eef2e -->

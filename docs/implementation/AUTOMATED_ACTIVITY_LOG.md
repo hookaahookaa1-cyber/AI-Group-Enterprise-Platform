@@ -15606,3 +15606,14 @@
 - `1a9ec87d7e80` fix(foundation): use access denial for non-Owner disclosure revocation
 
 <!-- activity-event:push:1a9ec87d7e806f745834def7da4a71c65f749ee4 -->
+
+## 2026-12-27T16:31:21.781Z — PR #2235 synchronize: feat(group): connect search disclosure to Foundation Owner approvals
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 1a9ec87d7e806f745834def7da4a71c65f749ee4
+- Base: main
+- Merged: false
+- Merge commit: 2be888dcd9ee3fc655ac4fbdb142b1c22b5fcb1b
+
+<!-- activity-event:pull_request:synchronize:6082208084:1a9ec87d7e806f745834def7da4a71c65f749ee4 -->

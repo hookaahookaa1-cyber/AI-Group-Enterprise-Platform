@@ -16419,3 +16419,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:52149812665:1:cancelled -->
+
+## 2026-12-27T18:08:22.974Z — Push to refs/heads/tia/integrated-search-disclosure-research-desk: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `27c333a9a5bc` Keep Foundation disclosure locator stable when task ID rotates
+
+<!-- activity-event:push:27c333a9a5bce4ea1aee95185b9a1bb07ee5d5e2 -->

@@ -16899,3 +16899,11 @@
 - `c3f6174dc2ff` Support query-scaled provider usage reservations and exact verifier request binding
 
 <!-- activity-event:push:c3f6174dc2ff8e0b4e454bdcdcfbacd14096600f -->
+
+## 2026-12-27T18:32:13.296Z — Push to refs/heads/tia/exa-public-search-adapter-disabled: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b17936958918` Require Owner verifier for query-scaled non-zero search usage reservations
+
+<!-- activity-event:push:b179369589188a3004a53d6434ebf5be9f9521e4 -->

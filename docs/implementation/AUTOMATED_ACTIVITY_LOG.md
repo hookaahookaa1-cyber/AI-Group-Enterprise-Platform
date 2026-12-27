@@ -15260,3 +15260,14 @@
 - `779ede0537fe` fix(group): require approved search lineage references
 
 <!-- activity-event:push:779ede0537fecfa9a6ce81d2a03ea8fbdff9284d -->
+
+## 2026-12-27T04:44:14.293Z — PR #2234 synchronize: feat(group): require exact Owner authorization for outbound search
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 779ede0537fecfa9a6ce81d2a03ea8fbdff9284d
+- Base: main
+- Merged: false
+- Merge commit: a3e8d2d79512f43c08d9bae9f4fe6757f8fa197b
+
+<!-- activity-event:pull_request:synchronize:6074708339:779ede0537fecfa9a6ce81d2a03ea8fbdff9284d -->

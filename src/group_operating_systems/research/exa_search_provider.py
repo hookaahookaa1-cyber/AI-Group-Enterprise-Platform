@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import datetime, timezone
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 from hashlib import sha256
 import json
 import math
@@ -22,6 +22,7 @@ from ai_group_platform.provider_execution import ProviderUsageReceipt
 from group_operating_systems.research.search_disclosure import search_request_payload_sha256
 from group_operating_systems.research.search_provider import (
     SearchLead, SearchProviderFailure, SearchRequest, SearchResponse,
+    validate_search_response,
 )
 from .search_provider_runtime import SearchProviderInvocation, SearchUsageProfile
 
@@ -380,7 +381,8 @@ class ExaSearchUsageEvidenceVerifier:
     def verify(
         self, evidence: object, *, provider_id: str, provider_version: str,
         service_id: str, attempt_id: str, request_id: str, plan_digest: str,
-        search_request: SearchRequest, payload_sha256: str,
+        search_request: SearchRequest, search_response: SearchResponse,
+        payload_sha256: str,
     ) -> ProviderUsageReceipt:
         if not isinstance(evidence, ExaUsageEvidence):
             raise TypeError("typed ExaUsageEvidence is required")
@@ -392,10 +394,14 @@ class ExaSearchUsageEvidenceVerifier:
             or evidence.plan_digest != plan_digest
             or evidence.request_payload_sha256 != payload_sha256
             or not isinstance(search_request, SearchRequest)
+            or not isinstance(search_response, SearchResponse)
             or search_request_payload_sha256(search_request) != payload_sha256
             or search_request.request_id != request_id or search_request.plan_digest != plan_digest
         ):
             raise ValueError("Exa usage evidence is not bound to the exact governed SearchRequest")
+        validate_search_response(search_request, search_response)
+        if search_response.attempted_query_ids != evidence.attempted_query_ids:
+            raise ValueError("Exa usage evidence attempted queries differ from normalized SearchResponse")
         by_id = {query.query_id: query for query in search_request.queries}
         if not evidence.responses or len(evidence.responses) != len(evidence.attempted_query_ids):
             raise ValueError("Exa usage evidence must cover each attempted query")
@@ -405,6 +411,8 @@ class ExaSearchUsageEvidenceVerifier:
         request_ids: list[str] = []
         units = 0
         actual_cost = Decimal("0")
+        completed_ids: set[str] = set()
+        failed_ids: set[str] = set()
         for record in evidence.responses:
             query = by_id[record.query_id]
             if not record.tls_verified:
@@ -434,20 +442,42 @@ class ExaSearchUsageEvidenceVerifier:
                 cost_data = response_body.get("costDollars")
                 if not isinstance(cost_data, dict):
                     raise ValueError("Exa successful response is missing provider cost evidence")
-                cost = Decimal(str(cost_data.get("total")))
+                try:
+                    cost = Decimal(str(cost_data.get("total")))
+                except (InvalidOperation, TypeError, ValueError) as exc:
+                    raise ValueError("Exa provider cost evidence is not a valid decimal") from exc
                 if not cost.is_finite() or cost < 0 or cost > EXA_LITE_MAX_COST_PER_REQUEST:
                     raise ValueError("Exa Lite cost exceeds the exact bounded 10-result price")
                 actual_cost += cost
                 units += 1
+                if isinstance(response_body.get("results"), list):
+                    completed_ids.add(record.query_id)
+                else:
+                    failed_ids.add(record.query_id)
             elif record.status_code in {400, 401, 402, 403, 429}:
                 cost_data = response_body.get("costDollars")
-                if isinstance(cost_data, dict) and Decimal(str(cost_data.get("total", "0"))) != 0:
-                    raise ValueError("Exa error response unexpectedly reports billable cost")
+                if isinstance(cost_data, dict):
+                    try:
+                        error_cost = Decimal(str(cost_data.get("total", "0")))
+                    except (InvalidOperation, TypeError, ValueError) as exc:
+                        raise ValueError("Exa error cost evidence is invalid") from exc
+                    if not error_cost.is_finite() or error_cost != 0:
+                        raise ValueError("Exa error response unexpectedly reports billable cost")
+                failed_ids.add(record.query_id)
             else:
                 raise ValueError("Exa response status is not a definitive billable/non-billable outcome")
 
         if tuple(record.query_id for record in evidence.responses) != evidence.attempted_query_ids:
             raise ValueError("Exa usage response ordering does not match attempted query ordering")
+        if (
+            completed_ids != set(search_response.completed_query_ids)
+            or failed_ids != {failure.query_id for failure in search_response.failures}
+            or search_response.usage_units != units
+            or any(lead.query_id not in completed_ids for lead in search_response.results)
+        ):
+            raise ValueError("Exa provider usage evidence differs from normalized SearchResponse outcomes")
+        if len(request_ids) != len(set(request_ids)):
+            raise ValueError("Exa provider request IDs must be unique within one attempt")
         aggregate = sha256("|".join(request_ids).encode("utf-8")).hexdigest()
         evidence_digest = sha256(
             json.dumps({

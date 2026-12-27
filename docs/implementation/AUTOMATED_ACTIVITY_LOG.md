@@ -15737,3 +15737,14 @@
 - Merge commit: b70c7ff80377fd0fdb87cbfba24ea26c8ca037eb
 
 <!-- activity-event:pull_request:synchronize:6082208084:02062bd99b1a7b33221b28b4c6863c2c5d8b45b4 -->
+
+## 2026-12-27T16:34:08.235Z — PR #2235 synchronize: feat(group): connect search disclosure to Foundation Owner approvals
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: abfa8e70dd4e068f511282a1221208e03676ae61
+- Base: main
+- Merged: false
+- Merge commit: ba7be0a45b1f9ec64e6b22acb4c5ee5639f27d2c
+
+<!-- activity-event:pull_request:synchronize:6082208084:abfa8e70dd4e068f511282a1221208e03676ae61 -->

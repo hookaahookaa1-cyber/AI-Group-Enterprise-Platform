@@ -3008,3 +3008,26 @@ The consumer-side D03 receipt-binding and transfer-authorization conformance wor
 - Builds immutable D05 EC-09 audit metadata from the exact Foundation Business scope and a digest bound to request/version/plan/query payload/provider/version/service.
 - Exposes a provider-usage-only `ReconciliationOutboxRelay` on `PostgreSQLTIAComposition`. It relays reservation/settlement/pre-invocation-release events to Foundation and acknowledges only after append or exact event read-back confirmation. Relay execution remains an explicit worker operation; composition does not start it.
 - Acceptance is pending exact-head PostgreSQL, Research runtime, Operational Acceptance and Enterprise Batch checks. No provider activation, live search, paid use, external transfer or deployment.
+
+
+## 2026-12-27 — PR #2238 merged: PostgreSQL TIA Search usage and audit integration
+
+- Merge commit: `da6435e730a5ae2907084fe5f00104f09349e67b`; PR #2238; tested head: `2f8c8487ba465b5cbe6f1be33923ba44f55508b2`.
+- Added `build_postgres_tia_research_search_runtime`, composing Group `GovernedResearchSearchRuntime` with `PostgreSQLProviderUsageGuard` over the exact caller-owned connection shared with Foundation/TIA.
+- PostgreSQL TIA composition now exposes both `provider_usage_guard` and a provider-usage-only `ReconciliationOutboxRelay`. A deployment-owned worker can explicitly call `provider_usage_audit_relay.relay_provider_usage_batch(usage_outbox_store=provider_usage_guard)`; no worker is started automatically.
+- Provider usage audit digest binds request ID/version, plan digest, canonical SearchRequest payload digest, provider ID/version and service ID. Reservation/settlement/pre-invocation-release event metadata is derived from the exact Foundation Business Group/Company scope.
+- Relay normalizes PostgreSQL timestamptz values, appends immutable Foundation audit events, confirms exact existing event on replay, and acknowledges the PostgreSQL outbox only after append/read-back success.
+- Paid usage profile composition requires an explicit Foundation Owner approval verifier. The factory does not create provider policy/registration, activate a provider, add credentials, run migrations, or perform external I/O.
+- Exact-head acceptance checks all passed:
+  - TIA PostgreSQL Persistence Conformance #52152208562 — success; includes PostgreSQL outbox-to-Foundation delivery and all 4 new composition contract tests.
+  - Final Enterprise Batch #52152208430 — success.
+  - TIA Operational Acceptance #52152208621 — success.
+  - D03 Research Integration #52152208427 — success.
+  - Async Provider Usage #52152208504 — success.
+  - Governed Provider Integration #52152208589 — success.
+  - Reconciliation Audit Outbox #52152208609 and Reconciliation Tests #52152208415 — success.
+  - D03 Evidence Capture #52152208357 and Trade Discovery Evidence Chain #52152208425 — success.
+  - W1 D05 Census #52152208558, DB2-L AST Census #52152208484, Agent Runtime #52152208703 — success.
+  - Project Activity Ledger #52152208555 and #52152202801 — success.
+- PR #2238 merged without self-approval or branch-protection bypass. No live provider, credentials, paid usage, external transfer, target-site retrieval, supplier communication or deployment.
+- Remaining production gap: provider-specific search adapter and provider-origin usage receipt authenticity verifier are still injected contracts; synthetic fixtures are not proof of a live provider. Provider selection/activation and credentials remain separate Owner/deployment gates.

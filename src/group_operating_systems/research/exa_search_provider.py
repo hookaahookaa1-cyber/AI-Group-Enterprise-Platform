@@ -205,9 +205,6 @@ class ExaSearchProviderAdapter:
             raise ExaProviderNotEnabled("Exa Search adapter is disabled pending Owner provider activation")
         if not isinstance(profile, SearchUsageProfile):
             raise TypeError("Exa requires a typed SearchUsageProfile")
-        api_key = self._api_key_provider()
-        if not isinstance(api_key, str) or not api_key.strip() or api_key != api_key.strip():
-            raise ValueError("Exa API key secret is absent or malformed")
         required_queries = min(query_count, self._max_queries)
         reserved_units, reserved_cost = profile.reservation_for(query_count)
         if (
@@ -217,6 +214,9 @@ class ExaSearchProviderAdapter:
             or reserved_cost < EXA_LITE_MAX_COST_PER_REQUEST * required_queries
         ):
             raise ValueError("SearchUsageProfile under-reserves Exa Lite units, cost, service or currency")
+        api_key = self._api_key_provider()
+        if not isinstance(api_key, str) or not api_key.strip() or api_key != api_key.strip():
+            raise ValueError("Exa API key secret is absent or malformed")
 
     def search(self, request: SearchRequest) -> SearchResponse:
         raise RuntimeError("Exa Search must run through Group's governed search_with_usage path")

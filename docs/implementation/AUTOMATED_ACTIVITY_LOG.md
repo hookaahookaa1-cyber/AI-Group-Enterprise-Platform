@@ -16655,3 +16655,11 @@
 - `52f48787ecb3` Bind exact SearchRequest digest and currency into usage audit factories
 
 <!-- activity-event:push:52f48787ecb38c5ee0ccfff26707473858cf5b69 -->
+
+## 2026-12-27T18:19:07.602Z — Push to refs/heads/tia/postgres-search-usage-audit-integration: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `498c2abfeb54` Allow provider-usage-only audit relay composition without reconciliation store
+
+<!-- activity-event:push:498c2abfeb542500dd11fa8290278f90ce157a04 -->

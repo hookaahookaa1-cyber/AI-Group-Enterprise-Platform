@@ -17469,3 +17469,14 @@
 - `05b6e60a066b` Add disabled Exa Search Lite adapter for public TIA discovery
 
 <!-- activity-event:push:05b6e60a066b18ef9942a65c0de01d3fe8e3645b -->
+
+## 2026-12-27T18:44:39.006Z — PR #2239 closed: Add disabled Exa Search Lite adapter for public TIA discovery
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 63a5208791e88640c754710bc358fe98661d74c7
+- Base: main
+- Merged: true
+- Merge commit: 05b6e60a066b18ef9942a65c0de01d3fe8e3645b
+
+<!-- activity-event:pull_request:closed:6083854725:63a5208791e88640c754710bc358fe98661d74c7 -->

@@ -59,6 +59,7 @@ class TransactionAwareCountryDeskAdapter(FakeAdapter):
             ),),
             attempted_query_ids=(query.query_id,),
             completed_query_ids=(query.query_id,),
+            usage_units=1,
             partial=True,
         )
         return SearchProviderInvocation(response=response, usage_evidence={"opaque": "proof"})
@@ -184,6 +185,7 @@ class TIAApplicationCountryDeskSearchTests(unittest.TestCase):
                     results=results,
                     attempted_query_ids=tuple(query.query_id for query in request.queries),
                     completed_query_ids=tuple(query.query_id for query in request.queries),
+                    usage_units=len(request.queries),
                     partial=False,
                 )
                 return SearchProviderInvocation(response=response, usage_evidence={"opaque": "proof"})
@@ -275,6 +277,7 @@ class TIAApplicationCountryDeskSearchTests(unittest.TestCase):
                     results=results,
                     attempted_query_ids=tuple(query.query_id for query in request.queries),
                     completed_query_ids=tuple(query.query_id for query in request.queries),
+                    usage_units=len(request.queries),
                     partial=False,
                 )
                 return SearchProviderInvocation(response=response, usage_evidence={"opaque": "proof"})

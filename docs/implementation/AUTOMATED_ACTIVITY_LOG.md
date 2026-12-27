@@ -15331,3 +15331,14 @@
 - `b45b8c596a7b` feat(group): authorize exact outbound search disclosure
 
 <!-- activity-event:push:b45b8c596a7b80fffe38c8bd8ddc2c0142d1a0a7 -->
+
+## 2026-12-27T04:45:54.398Z — PR #2234 closed: feat(group): require exact Owner authorization for outbound search
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: c30b990a112ac06038186d5b06b6f1176ce1bd88
+- Base: main
+- Merged: true
+- Merge commit: b45b8c596a7b80fffe38c8bd8ddc2c0142d1a0a7
+
+<!-- activity-event:pull_request:closed:6074708339:c30b990a112ac06038186d5b06b6f1176ce1bd88 -->

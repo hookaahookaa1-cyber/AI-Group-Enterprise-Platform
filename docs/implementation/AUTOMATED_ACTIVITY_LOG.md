@@ -17059,3 +17059,11 @@
 - `a4b8e88e70e3` Bind provider usage evidence verifier to exact normalized SearchResponse
 
 <!-- activity-event:push:a4b8e88e70e33913102220ac2354c97a9ffed26e -->
+
+## 2026-12-27T18:36:34.772Z — Push to refs/heads/tia/exa-public-search-adapter-disabled: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `bd3941bd0b2d` Pass normalized Exa SearchResponse into provider receipt verifier tests
+
+<!-- activity-event:push:bd3941bd0b2d13c770ea0b57738d7f31fe687121 -->

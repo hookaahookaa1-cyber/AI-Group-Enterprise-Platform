@@ -16226,3 +16226,11 @@
 - `c0892a463d14` feat(api): expose exact Research Desk disclosure approval preparation
 
 <!-- activity-event:push:c0892a463d1477d5bc90b820c68867f2ae452685 -->
+
+## 2026-12-27T16:51:09.190Z — Push to refs/heads/tia/research-disclosure-preparation-20261227: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `625f14be801c` refactor(api): import disclosure payload digest directly
+
+<!-- activity-event:push:625f14be801c54f10a0dfd8355c160d086d3cb8b -->

@@ -17171,3 +17171,11 @@
 - `6ba4edfedf57` Clarify Owner gate for non-zero metered cost and free-credit consumption
 
 <!-- activity-event:push:6ba4edfedf571f47681efa1637a7ebcfb7e7bc8d -->
+
+## 2026-12-27T18:38:59.396Z — Push to refs/heads/tia/exa-public-search-adapter-disabled: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f376fc1d5248` Enforce minimal public query payload and lead-to-provider-response provenance
+
+<!-- activity-event:push:f376fc1d5248f86e03a375f72292f64669d7776e -->

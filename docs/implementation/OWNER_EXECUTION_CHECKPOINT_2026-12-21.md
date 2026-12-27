@@ -3177,3 +3177,14 @@ Proceed with #2170 Intake Mapping implementation under the merged D05/D02/D01/D0
 - Exa remains a disabled fallback: $10 monthly Starter credits, $4/1,000 Lite requests, max 10 results, cache-only; but default Query Data terms allow service improvement/training and Starter has no ZDR.
 - Neither provider is selected or activated. No API key, account, external request, payment method, auto-recharge, paid plan or provider registration exists.
 - Owner decision is required on provider choice and exact public-query data terms before any adapter activation.
+
+
+## 2026-12-27 — PR #2241 merged: You.com vs Exa search provider selection packet
+
+- Merge commit: `c76704cc8c2c9617cfa69a4829217346aa42bfc7`; PR #2241.
+- Project Activity Ledger #52155325539 — success.
+- The decision packet ranks You.com Web Search API as preferred on data-handling posture (no model training; Web Search API ZDR per provider product page; $100 free credit without a card; country/language targeting and up to 100 results).
+- You.com `X-YDC-Usage` reports billed SKU counts and an explicitly estimated cost; it is not to be represented as a final charge. A future adapter requires an explicit PROVIDER_ESTIMATE cost basis and reconciliation.
+- You.com AUP limits storage of significant Search Content; proposed Research Lead persistence remains metadata/reference-only by default.
+- Exa remains a disabled fallback. No provider selection, account, API key, provider registration, activation, external request, credit consumption, payment method, auto-recharge, paid plan or deployment.
+- Owner decision required before any provider is selected or activated.

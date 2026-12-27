@@ -142,6 +142,11 @@ class GovernedResearchSearchRuntime:
         self._classification_resolver = classification_resolver
         self._required_capabilities = required_capabilities
 
+    @property
+    def service_id(self) -> str:
+        """Public immutable service identity used for exact disclosure binding."""
+        return self._usage_profile.service_id
+
     async def execute(
         self, request: SearchRequest, *, provider_id: str, provider_version: str,
         business_id: str, actor_id: str, task_id: str, correlation_id: str,

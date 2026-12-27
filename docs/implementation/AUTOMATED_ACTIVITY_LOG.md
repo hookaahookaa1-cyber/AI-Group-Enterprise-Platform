@@ -17765,3 +17765,14 @@
 - `21b0039897cc` Preserve existing provider runtime and project handover while recording dual-search decision
 
 <!-- activity-event:push:21b0039897ccf790967eb8708fa596aaab9f7f39 -->
+
+## 2026-12-27T19:13:03.831Z — PR #2242 synchronize: Add You.com Primary search and governed Exa fallback routing
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 1128141694097aadafe7a4fc9237b46ff5c67ca4
+- Base: main
+- Merged: false
+- Merge commit: c1a366a5588572c45a5c64a5212ab7133057f3a8
+
+<!-- activity-event:pull_request:synchronize:6084241146:1128141694097aadafe7a4fc9237b46ff5c67ca4 -->

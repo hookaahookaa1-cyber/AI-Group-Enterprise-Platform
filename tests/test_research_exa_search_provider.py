@@ -185,6 +185,11 @@ def test_exa_usage_verifier_rejects_outbound_query_drift_and_cost_overrun():
     with pytest.raises(ValueError, match="approved SearchQuery projection"):
         verify(replace(invocation, usage_evidence=changed_evidence), request)
 
+    tampered_lead = replace(invocation.response.results[0], title="Fabricated exporter")
+    tampered_response = replace(invocation.response, results=(tampered_lead,))
+    with pytest.raises(ValueError, match="SearchLead fields differ"):
+        verify(replace(invocation, response=tampered_response), request)
+
     expensive_body = json.dumps({
         "requestId": "exa-req-1",
         "costDollars": {"total": 0.01},

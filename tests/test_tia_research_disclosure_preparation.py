@@ -1,5 +1,4 @@
 from datetime import datetime, timezone
-from decimal import Decimal
 from types import SimpleNamespace
 
 import pytest
@@ -9,6 +8,7 @@ from group_foundation.evidence import InMemoryEvidenceContentStore
 from group_foundation.models import Scope
 from group_foundation.repository import InMemoryRegistryRepository
 from group_foundation.search_disclosure_approval import SEARCH_DISCLOSURE_APPROVAL_ACTION
+from group_operating_systems.research.search_disclosure import search_request_payload_sha256
 from group_operating_systems.research.foundation_search_disclosure import (
     DeterministicSearchDisclosureApprovalRequestLookup,
     FoundationSearchDisclosureAuthorizationAdapter,
@@ -19,7 +19,6 @@ from tia.application import TIAApplication
 from tia.discovery.country_map import ExplicitCountryConstraint
 from tia.discovery.query_planner import LocalizedQueryTerms
 from tia.discovery.research_desk import TIAResearchDeskInputs, TIAResearchDeskService
-from tia.requests.models import TradeRequestStatus
 
 
 NOW = datetime.now(timezone.utc)
@@ -151,10 +150,7 @@ def test_pending_foundation_review_blocks_provider_invocation_and_usage_reservat
         request_id=outcome.search_request.request_id,
         request_version=outcome.search_request.request_version,
         plan_digest=outcome.search_request.plan_digest,
-        payload_sha256=__import__(
-            "group_operating_systems.research.search_disclosure",
-            fromlist=["search_request_payload_sha256"],
-        ).search_request_payload_sha256(outcome.search_request),
+        payload_sha256=search_request_payload_sha256(outcome.search_request),
         provider_id="fixture-search", provider_version="1.0",
         service_id="search-api", purpose="tia.research.search",
     ) is None

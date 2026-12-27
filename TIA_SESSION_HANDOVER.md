@@ -3043,3 +3043,26 @@ The consumer-side D03 receipt-binding and transfer-authorization conformance wor
 - Only exact Owner-approved PUBLIC queries may ever be sent; no customer data or confidential trade terms. Exa Lite results remain LEAD_ONLY and are not current price/stock/availability evidence.
 - Candidate review: `docs/implementation/TIA_EXA_SEARCH_PROVIDER_CANDIDATE_REVIEW_2026-12-27.md`.
 - Owner approval required before provider selection/activation, acceptance of Exa's data-use terms, and API-key provisioning. Adapter remains disabled. Acceptance pending exact-head tests.
+
+
+## 2026-12-27 — PR #2239 merged: disabled Exa Search Lite candidate adapter
+
+- Merge commit: `05b6e60a066b18ef9942a65c0de01d3fe8e3645b`; PR #2239; exact tested head: `63a5208791e88640c754710bc358fe98661d74c7`.
+- Added `ExaSearchProviderAdapter` and `ExaSearchUsageEvidenceVerifier` in `src/group_operating_systems/research/exa_search_provider.py`. Adapter defaults to disabled, has no registry entry, API key, provider activation or external call.
+- Adapter is limited to Exa Search `type=lite`: exact approved query text, optional canonical country code, moderation and highlights only; HTTPS certificate verification, no redirects/proxies, 5 QPS, at most 25 queries per invocation and 10 results per query. It does not call Contents, request summaries or live-fetch target pages.
+- Usage evidence verifier binds exact SearchRequest and normalized SearchResponse, validates outbound request-body fields and hashes, TLS transport assertion, Exa request IDs, provider-reported `costDollars.total`, and each projected lead against raw provider response evidence. This is HTTPS response-backed evidence, not a cryptographically signed provider attestation.
+- Group `SearchUsageProfile` now supports query-scaled units/cost and a bounded reservation frontier. Exa Lite reserves one unit and USD 0.004 per query, capped at 25 queries. Runtime rejects under-reserved profiles before invocation; PostgreSQL composition requires the explicit Owner cost verifier for non-zero metered cost, including consumption of free credits.
+- Candidate review: `docs/implementation/TIA_EXA_SEARCH_PROVIDER_CANDIDATE_REVIEW_2026-12-27.md`. Material constraint: Exa default Query Data terms permit service improvement/training; Starter has no Zero Data Retention. Only exact Owner-approved PUBLIC queries may ever be sent. No customer/confidential data.
+- Exact-head checks all passed on `63a5208791e88640c754710bc358fe98661d74c7`:
+  - TIA Async Provider Usage #52154260398 — success.
+  - TIA PostgreSQL Persistence Conformance #52154260319 — success; new Exa adapter, usage profile and PostgreSQL Owner-cost gate tests passed.
+  - Final Enterprise Batch #52154260334 — success.
+  - D03 Research Integration #52154260328 — success.
+  - D03 Evidence Capture #52154260336 — success.
+  - TIA Operational Acceptance #52154260294 — success.
+  - TIA Discovery and Website Provider #52154260321 — success.
+  - Trade Discovery Evidence Chain #52154260522 — success.
+  - W1 D05 AST Census #52154260303 and DB2-L AST Census #52154260322 — success.
+  - Project Activity Ledger #52154260308 and #52154258560 — success.
+- PR #2239 merged without self-approval or branch-protection bypass. No API key, provider registration, live search, external transfer, paid plan, payment method, auto-recharge, target-site retrieval, supplier communication or deployment.
+- **Owner decision remains open:** accept or reject Exa Starter's query-use terms and approve use of its free monthly credits for PUBLIC queries, or nominate another provider. Until then, Exa remains disabled and no live search is possible.

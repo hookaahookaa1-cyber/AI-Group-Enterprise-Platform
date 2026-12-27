@@ -16525,3 +16525,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:52150059611:1:cancelled -->
+
+## 2026-12-27T18:10:13.100Z — Push to refs/heads/tia/integrated-search-disclosure-research-desk: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a58625597109` Compose the authoritative Foundation resolver in TIA disclosure tests
+
+<!-- activity-event:push:a58625597109aa7b31c6c5b7c374f75606c0dd7f -->

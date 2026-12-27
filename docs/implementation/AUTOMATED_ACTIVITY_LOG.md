@@ -15414,3 +15414,11 @@
 - `32f2e60d4efa` refactor(group): bind disclosure decision to Foundation authority evidence
 
 <!-- activity-event:push:32f2e60d4efa600d69a2c0a9b4de856bae1979d6 -->
+
+## 2026-12-27T16:25:40.216Z — Push to refs/heads/group/foundation-search-disclosure-approval-20261227: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a1dba439541d` feat(foundation): expose read-only verified evidence content
+
+<!-- activity-event:push:a1dba439541d1bc8bbdf418521b20fbe26695d3e -->

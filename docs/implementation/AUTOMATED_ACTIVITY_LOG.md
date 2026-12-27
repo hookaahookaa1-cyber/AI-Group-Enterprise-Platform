@@ -17091,3 +17091,11 @@
 - `a78da842004b` Make runtime fixture usage receipt match normalized provider response units
 
 <!-- activity-event:push:a78da842004b44ecd9e383945c3aea0595fc790f -->
+
+## 2026-12-27T18:37:05.895Z — Push to refs/heads/tia/exa-public-search-adapter-disabled: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f656fae3c1b1` Clarify Owner gate applies to any non-zero Search usage cost
+
+<!-- activity-event:push:f656fae3c1b1070e83431b90aab8dbdd40effa75 -->

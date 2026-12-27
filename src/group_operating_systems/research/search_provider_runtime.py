@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import asyncio
 import hashlib
+import json
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from decimal import Decimal
@@ -207,7 +208,7 @@ class GovernedResearchSearchRuntime:
             "service_id": profile.service_id,
         }
         payload_digest = hashlib.sha256(
-            __import__("json").dumps(
+            json.dumps(
                 invocation_identity, sort_keys=True, separators=(",", ":"),
             ).encode("utf-8")
         ).hexdigest()

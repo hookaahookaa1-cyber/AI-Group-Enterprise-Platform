@@ -2965,3 +2965,12 @@ The consumer-side D03 receipt-binding and transfer-authorization conformance wor
 1. Continue only provider-neutral conformance and evidence preparation. Distinguish synthetic CAS concurrency from real provider multi-process and failover guarantees.
 2. Keep CP-21 explicitly unmodeled while the checkpoint port has no transaction API; do not invent transaction ownership semantics.
 3. Keep independent anchor, production key custody, restore/failover, RPO/RTO targets, provider/spend, credentials, deployment and release behind explicit Owner authorization.
+
+
+## 2026-12-27 — Integrated Search Disclosure & Research Desk execution package (in progress)
+
+- Package branch: `tia/integrated-search-disclosure-research-desk`, based on main `e1dcc7a91c5140596f9da2b6568c8207768c5942`.
+- Adds authenticated TIA preparation of an exact Group SearchRequest, immutable Foundation evidence containing canonical query text and provenance, and a distinct HTTP preparation endpoint. The endpoint does not invoke a provider or reserve usage.
+- Disclosure task identity is stable over Business/request/version/plan/payload. The idempotency-key digest is stored in the immutable case: identical retries replay the same approval/evidence; a rotated key cannot create a second approval for the same payload.
+- Both canonical and exploratory Group execution paths now use the same stable task identity as preparation, so Foundation authorization is checked against the exact prepared payload.
+- Acceptance is pending exact-head integrated tests and enterprise checks. No provider activation, live search, paid usage, external transfer, target retrieval, supplier communication or deployment.

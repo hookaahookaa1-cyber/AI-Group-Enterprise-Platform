@@ -1,11 +1,11 @@
 # TIA Search Provider Candidate Review — Exa Search Lite
 
 **Date:** 27 December 2026  
-**Status:** Candidate implementation prepared; provider not selected/activated by Owner.
+**Status:** Disabled fallback candidate; provider not selected/activated by Owner. The current provider comparison prefers You.com Web Search API on data-handling posture.
 
 ## Executive decision
 
-Exa Search Lite is the current technical candidate for TIA's first external discovery provider. The adapter is implemented in a disabled-by-default state. No API key, account, provider registration, live query, paid plan, external data transfer or provider activation has been created.
+Exa Search Lite was the first technical candidate and its adapter is implemented in a disabled-by-default state. The later comparison ranks You.com Web Search API as the preferred candidate on data-handling posture; Exa remains a fallback if cache-only search and exact per-response cost/request IDs are prioritized. No API key, account, provider registration, live query, paid plan, external data transfer or provider activation has been created.
 
 Exa is separate from Gemini. Gemini remains an AI/model provider; Exa would be a web-search provider returning ranked source leads and excerpts.
 
@@ -55,3 +55,6 @@ https://exa.ai/privacy-policy
 5. Only after the above, activate the exact provider registration and run a small, bounded public-only canary with usage evidence and audit relay enabled.
 
 Until those decisions occur, the adapter remains disabled and all tests use mocked HTTPS responses.
+
+
+See also: `docs/implementation/TIA_SEARCH_PROVIDER_SELECTION_COMPARISON_2026-12-27.md` for the current side-by-side Owner decision packet.

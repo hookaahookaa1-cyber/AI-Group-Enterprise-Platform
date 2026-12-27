@@ -16362,3 +16362,11 @@
 - `892223b5000d` Record integrated search disclosure package checkpoint
 
 <!-- activity-event:push:892223b5000d7de3edf264f3bb068ead03837a65 -->
+
+## 2026-12-27T18:06:45.104Z — Push to refs/heads/tia/integrated-search-disclosure-research-desk: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ff87e262e943` Defer durable disclosure store requirement until preparation is requested
+
+<!-- activity-event:push:ff87e262e943a4b57bc4b1d278ab878917ca0d7f -->

@@ -16963,3 +16963,11 @@
 - `da3344997e1e` Bind fixture SearchResponse usage units to its provider receipt
 
 <!-- activity-event:push:da3344997e1eacf08d63713d085c11edb3b63fed -->
+
+## 2026-12-27T18:34:29.839Z — Push to refs/heads/tia/exa-public-search-adapter-disabled: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `887fd9d41ac8` Bind governed fixture response units to verified usage receipts
+
+<!-- activity-event:push:887fd9d41ac80f56fa70032393c7ab0b523b45c4 -->

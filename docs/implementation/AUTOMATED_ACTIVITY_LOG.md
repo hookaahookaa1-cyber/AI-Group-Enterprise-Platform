@@ -16995,3 +16995,11 @@
 - `1a346382ddd0` Correct Exa invocation query bound error message
 
 <!-- activity-event:push:1a346382ddd0f2de0302afef21df886f8ea30b46 -->
+
+## 2026-12-27T18:35:05.978Z — Push to refs/heads/tia/exa-public-search-adapter-disabled: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `882c756a7692` Run Exa adapter and query-scaled usage tests in provider usage CI
+
+<!-- activity-event:push:882c756a7692e64fe43164859b387937d4f91734 -->

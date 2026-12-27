@@ -15489,3 +15489,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:6082208084:2d38a700133c239e7f1858b8b0a8a41cf19adaf9 -->
+
+## 2026-12-27T16:28:48.436Z — Push to refs/heads/group/foundation-search-disclosure-approval-20261227: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `6dfba4355be8` fix(group): tighten Foundation disclosure scope and authority checks
+
+<!-- activity-event:push:6dfba4355be8bdbd3eccaa0e474b3fab4bc44efa -->

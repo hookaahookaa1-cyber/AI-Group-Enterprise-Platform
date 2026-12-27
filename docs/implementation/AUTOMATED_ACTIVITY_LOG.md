@@ -17203,3 +17203,11 @@
 - `8223d5862960` Prove Exa adapter default activation state is disabled
 
 <!-- activity-event:push:8223d5862960a27f5f6d7e18f7b76a7c2399658f -->
+
+## 2026-12-27T18:40:02.922Z — Push to refs/heads/tia/exa-public-search-adapter-disabled: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `22968ac5db6f` Validate provider-specific reservation bounds before usage reservation or invocation
+
+<!-- activity-event:push:22968ac5db6f7bfd8065266e597adb364f111f0c -->

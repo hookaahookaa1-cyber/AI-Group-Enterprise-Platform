@@ -425,8 +425,14 @@ class ExaSearchUsageEvidenceVerifier:
         by_id = {query.query_id: query for query in search_request.queries}
         if not evidence.responses or len(evidence.responses) != len(evidence.attempted_query_ids):
             raise ValueError("Exa usage evidence must cover each attempted query")
-        if any(query_id not in by_id for query_id in evidence.attempted_query_ids):
-            raise ValueError("Exa usage evidence references an unplanned query")
+        expected_attempted_prefix = tuple(
+            query.query_id for query in search_request.queries[:len(evidence.attempted_query_ids)]
+        )
+        if (
+            any(query_id not in by_id for query_id in evidence.attempted_query_ids)
+            or evidence.attempted_query_ids != expected_attempted_prefix
+        ):
+            raise ValueError("Exa usage evidence does not follow the planned query order")
 
         request_ids: list[str] = []
         units = 0

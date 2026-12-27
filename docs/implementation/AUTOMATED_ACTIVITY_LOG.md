@@ -15764,3 +15764,14 @@
 - `488763469a36` feat(group): export deterministic disclosure lookup
 
 <!-- activity-event:push:488763469a364f82660b1b2213e589f046eb1a93 -->
+
+## 2026-12-27T16:34:18.721Z — PR #2235 synchronize: feat(group): connect search disclosure to Foundation Owner approvals
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 488763469a364f82660b1b2213e589f046eb1a93
+- Base: main
+- Merged: false
+- Merge commit: 8ab408ac30537b9d861afacc938d65b30990989f
+
+<!-- activity-event:pull_request:synchronize:6082208084:488763469a364f82660b1b2213e589f046eb1a93 -->

@@ -17273,3 +17273,14 @@
 - `27a9884826e9` Require Exa query attempts to preserve exact planned order
 
 <!-- activity-event:push:27a9884826e9cf9d13d243393dbc963220c9f59b -->
+
+## 2026-12-27T18:41:27.461Z — PR #2239 synchronize: Add disabled Exa Search Lite adapter for public TIA discovery
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 27a9884826e9cf9d13d243393dbc963220c9f59b
+- Base: main
+- Merged: false
+- Merge commit: af885b2c0dbd5be07eb3bef12942ed398ab29f7d
+
+<!-- activity-event:pull_request:synchronize:6083854725:27a9884826e9cf9d13d243393dbc963220c9f59b -->

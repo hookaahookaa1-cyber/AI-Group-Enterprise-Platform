@@ -16907,3 +16907,11 @@
 - `b17936958918` Require Owner verifier for query-scaled non-zero search usage reservations
 
 <!-- activity-event:push:b179369589188a3004a53d6434ebf5be9f9521e4 -->
+
+## 2026-12-27T18:32:34.751Z — Push to refs/heads/tia/exa-public-search-adapter-disabled: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ba674669f60b` Add disabled-by-default Exa Search Lite adapter and usage verifier
+
+<!-- activity-event:push:ba674669f60b9820a2142d219c76512d7d778fa2 -->

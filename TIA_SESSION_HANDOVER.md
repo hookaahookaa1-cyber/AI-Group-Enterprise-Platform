@@ -3031,3 +3031,15 @@ The consumer-side D03 receipt-binding and transfer-authorization conformance wor
   - Project Activity Ledger #52152208555 and #52152202801 — success.
 - PR #2238 merged without self-approval or branch-protection bypass. No live provider, credentials, paid usage, external transfer, target-site retrieval, supplier communication or deployment.
 - Remaining production gap: provider-specific search adapter and provider-origin usage receipt authenticity verifier are still injected contracts; synthetic fixtures are not proof of a live provider. Provider selection/activation and credentials remain separate Owner/deployment gates.
+
+
+## 2026-12-27 — Exa Search Lite adapter candidate (disabled; acceptance pending)
+
+- Added `src/group_operating_systems/research/exa_search_provider.py`: a disabled-by-default HTTPS Search Lite adapter and provider-response usage verifier. No API key, account, registration, activation, or live external request was created.
+- The adapter is bounded to 25 queries per invocation, 10 results per query, 5 QPS, no redirects, TLS certificate verification, highlights only, and Exa's `lite` cached-index mode. It does not invoke Exa Contents or fetch target pages.
+- Exa's response `requestId` and `costDollars.total` are validated against raw response bytes, exact SearchRequest identity and exact outbound query bodies. This is HTTPS response-backed evidence, not a cryptographically signed provider attestation.
+- Added query-scaled SearchUsageProfile reservations. Exa Lite reserves one usage unit and USD 0.004 per query, capped at 25 queries; the PostgreSQL cost approval verifier remains mandatory for non-zero cost.
+- Material data-use risk: Exa default query terms allow query data to be used to improve its services, including model training/fine-tuning; Zero Data Retention is only on paid Growth/Enterprise plans. Starter is free with monthly credits and 10 QPS, but is not a confidential-data plan.
+- Only exact Owner-approved PUBLIC queries may ever be sent; no customer data or confidential trade terms. Exa Lite results remain LEAD_ONLY and are not current price/stock/availability evidence.
+- Candidate review: `docs/implementation/TIA_EXA_SEARCH_PROVIDER_CANDIDATE_REVIEW_2026-12-27.md`.
+- Owner approval required before provider selection/activation, acceptance of Exa's data-use terms, and API-key provisioning. Adapter remains disabled. Acceptance pending exact-head tests.

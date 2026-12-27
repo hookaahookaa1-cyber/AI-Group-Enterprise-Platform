@@ -15688,3 +15688,14 @@
 - `be0dd7f2508e` ci(tia): run Foundation search disclosure approval tests
 
 <!-- activity-event:push:be0dd7f2508eeeafa2bc53b96236cd3a13d62263 -->
+
+## 2026-12-27T16:33:23.059Z — PR #2235 synchronize: feat(group): connect search disclosure to Foundation Owner approvals
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: be0dd7f2508eeeafa2bc53b96236cd3a13d62263
+- Base: main
+- Merged: false
+- Merge commit: 19514a4fdec0f71328c2ded461641f191e8aa551
+
+<!-- activity-event:pull_request:synchronize:6082208084:be0dd7f2508eeeafa2bc53b96236cd3a13d62263 -->

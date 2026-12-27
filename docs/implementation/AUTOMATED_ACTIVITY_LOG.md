@@ -16258,3 +16258,11 @@
 - `dc99883a0406` ci(tia): test authenticated Research Desk disclosure preparation
 
 <!-- activity-event:push:dc99883a0406b5de94c2985f408aa570264ebb4c -->
+
+## 2026-12-27T16:53:57.834Z — Push to refs/heads/tia/research-disclosure-preparation-20261227: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `37b3bd3ff1c4` ci(tia): include disclosure preparation in feature branch trigger paths
+
+<!-- activity-event:push:37b3bd3ff1c416535bcad70db52868838922d7ab -->

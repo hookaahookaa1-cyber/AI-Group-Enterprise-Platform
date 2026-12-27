@@ -16979,3 +16979,11 @@
 - `71b578cee1ad` Bind governed fixture response units to verified usage receipts
 
 <!-- activity-event:push:71b578cee1ada949da8e7654eca5f3bc3439a133 -->
+
+## 2026-12-27T18:34:42.594Z — Push to refs/heads/tia/exa-public-search-adapter-disabled: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `4f222ada453c` Align Exa adapter query ceiling with its reserved usage cap
+
+<!-- activity-event:push:4f222ada453c81901956c3ca3f2e7839c4e6e8e9 -->

@@ -15,6 +15,7 @@ from tia.analysis.operational import (
 )
 from tia.analysis.operational_repository import OperationalAssessmentAlreadyExists
 from tia.application import TIARequestIdempotencyConflict, TIAResearchIntegrationError
+from group_operating_systems.research.search_disclosure import search_request_payload_sha256
 from tia.requests.models import (
     BuyerMode, OperationalModule, ProductRequirements, RequestCompleteness,
     RequestStage, TradeRequest, TradeRequestStatus, TradeType,
@@ -629,10 +630,7 @@ def register_tia_request_routes(app, tia_application) -> None:
                 "purpose": "tia.research.search",
                 "proposed_classification": "public",
                 "plan_digest": search_request.plan_digest,
-                "payload_sha256": __import__(
-                    "group_operating_systems.research.search_disclosure",
-                    fromlist=["search_request_payload_sha256"],
-                ).search_request_payload_sha256(search_request),
+                "payload_sha256": search_request_payload_sha256(search_request),
                 "queries": [{
                     "query_id": item.query_id,
                     "query_text": item.query_text,

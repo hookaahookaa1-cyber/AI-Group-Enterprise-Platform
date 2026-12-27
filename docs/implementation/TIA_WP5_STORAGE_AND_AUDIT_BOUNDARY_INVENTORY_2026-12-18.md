@@ -183,3 +183,15 @@ Observed details:
 - The corresponding migration verification queries assert expected column/index presence. These are source-level migration definitions, not live-schema inspection or proof a particular deployment has applied them.
 
 This extraction closes only the three previously uninspected business-table DDL rows in §2. It does not complete the Agent/Runtime DDL inventory, model/codec reconciliation, field classification, authorization mapping or production verification.
+
+
+## 2026-12-27 — Research Lead persistence boundary review (proposal only)
+
+- `CountryDeskSearchLead` / `CountryDeskSearchResult` are currently ephemeral projections from Group Search. `TIAApplication.run_research_desk_as` and `_run_group_search_request_as` return the execution and audit the business action; they do not persist the lead projection or run coverage.
+- `DiscoveryCandidate` is a structured pre-counterparty identity record requiring legal name, country, roles, source URL and source name. It is not an appropriate sink for raw SearchLead title/snippet results.
+- The current ownership register assigns Counterparty identity/roles/capability to the TIA Counterparty Registry and Source Evidence/Claim Assessments to the TIA Evidence Registry. Raw Research Leads are a distinct observation and must not be misrepresented as either verified identity or source evidence.
+- The WP5 inventory currently has `tia_discovery_candidates`, but no Research Desk Lead/Run persistent record family. The AD-023 full decision artifact was not found in this repository; the ownership register still marks Product/Service identity and cross-Business reuse boundary unresolved. No Product/Service master persistence is proposed.
+- The data-classification working matrix still has no approved classifications; retention/legal hold remains open; source freshness requires source/field-specific policy and no universal TTL is authorized. A lead linked to a TradeRequest can reveal commercial sourcing intent even when its URL is public.
+- Proposal only: create a separate TIA Research Lead observation store, LEAD_ONLY / identity UNRESOLVED / source policy UNKNOWN / no Counterparty link. Default persistence would omit raw query text, provider response bodies and snippet text (retain snippet digest/length only). No persistence without approved classification, retention and freshness policy references.
+- Discovery must remain productive: absent persistence policy, return leads and coverage normally as ephemeral results; persistence failure must not suppress successful leads. D03 source-policy unknown/denied only blocks the protected retrieval operation.
+- Design packet: `docs/implementation/TIA_RESEARCH_LEAD_PERSISTENCE_AND_DATA_OWNERSHIP_REVIEW_2026-12-27.md`. No schema, API, permission, runtime or production change is included in this review.

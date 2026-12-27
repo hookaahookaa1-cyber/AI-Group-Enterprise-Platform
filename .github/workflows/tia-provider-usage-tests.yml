@@ -9,11 +9,15 @@ on:
       - "src/ai_group_platform/usage.py"
       - "src/group_operating_systems/research/search_provider_runtime.py"
       - "src/group_operating_systems/research/exa_search_provider.py"
+      - "src/group_operating_systems/research/you_search_provider.py"
+      - "src/group_operating_systems/research/search_provider_failover.py"
       - "src/tia/postgres_runtime.py"
       - "src/tia/agents/reconciliation_outbox.py"
       - "tests/test_provider_execution.py"
       - "tests/test_research_search_provider_runtime.py"
       - "tests/test_research_exa_search_provider.py"
+      - "tests/test_research_you_search_provider.py"
+      - "tests/test_research_search_provider_failover.py"
       - "tests/test_tia_postgres_search_usage_composition.py"
       - ".github/workflows/tia-provider-usage-tests.yml"
   workflow_dispatch:
@@ -38,8 +42,7 @@ jobs:
           python-version: "3.12"
       - name: Install project and test dependencies
         run: python -m pip install -e ".[test]"
-      # Exa Lite and query-scaled usage receipt conformance are part of this batch.
-      - name: Run provider usage tests
+      - name: Run governed provider, failover and usage tests
         env:
           PYTHONPATH: src:tests
-        run: python -m pytest -q tests/test_provider_execution.py tests/test_research_search_provider_runtime.py tests/test_research_exa_search_provider.py tests/test_tia_postgres_search_usage_composition.py
+        run: python -m pytest -q tests/test_provider_execution.py tests/test_research_search_provider_runtime.py tests/test_research_exa_search_provider.py tests/test_research_you_search_provider.py tests/test_research_search_provider_failover.py tests/test_tia_postgres_search_usage_composition.py

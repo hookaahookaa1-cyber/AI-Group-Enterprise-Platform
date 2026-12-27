@@ -3188,3 +3188,12 @@ Proceed with #2170 Intake Mapping implementation under the merged D05/D02/D01/D0
 - You.com AUP limits storage of significant Search Content; proposed Research Lead persistence remains metadata/reference-only by default.
 - Exa remains a disabled fallback. No provider selection, account, API key, provider registration, activation, external request, credit consumption, payment method, auto-recharge, paid plan or deployment.
 - Owner decision required before any provider is selected or activated.
+
+
+## 2026-12-27 — Owner-approved dual search provider decision (PR #2242)
+
+Owner approved You.com Web Search API as default Primary and Exa Search Lite as default Fallback, with reversible order configuration, and accepted both providers' published terms for bounded PUBLIC-only search. This is not a blanket authorization for confidential or mixed commercial data, supplier communication, target-site retrieval, full-page extraction, model transfer, auto-recharge, paid upgrades or production activation.
+
+The implementation package is disabled by default. Every provider attempt must pass its own exact Search Disclosure authorization, trusted PUBLIC classification, provider-specific usage policy/reservation, provider receipt verification and immutable audit path. Fallback is limited to definitive quota/budget exhaustion before invocation or definitive rate-limit/credits-exhausted responses. Do not fall back on auth/scope/classification/disclosure/paid-usage denials, ambiguous outcomes or accounting failures.
+
+No provider accounts, credentials, registrations, activation, outbound search, free-credit consumption, paid billing or deployment are included in this approval/batch.

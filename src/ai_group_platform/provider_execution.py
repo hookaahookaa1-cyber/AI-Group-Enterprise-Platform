@@ -71,6 +71,7 @@ class ProviderUsageReceipt:
     actual_cost: Decimal
     currency: str
     provider_receipt_ref: str
+    cost_basis: str = "PROVIDER_REPORTED"
 
     def __post_init__(self) -> None:
         for name in ("provider_id", "service_id", "attempt_id", "provider_request_id", "currency", "provider_receipt_ref"):
@@ -79,6 +80,8 @@ class ProviderUsageReceipt:
                 raise ValueError(f"{name} is required in a provider usage receipt")
         if len(self.currency) != 3 or self.currency.upper() != self.currency:
             raise ValueError("receipt currency must be a three-letter uppercase code")
+        if self.cost_basis not in {"PROVIDER_REPORTED", "PROVIDER_ESTIMATE", "FIXED_RATE_ESTIMATE", "ZERO_COST"}:
+            raise ValueError("unsupported provider usage cost basis")
         if isinstance(self.units, bool) or not isinstance(self.units, int) or self.units < 0:
             raise ValueError("receipt units must be a non-negative integer")
         if isinstance(self.actual_cost, bool):

@@ -16923,3 +16923,11 @@
 - `294be8765fd7` Cap query-scaled reservations to the adapter's bounded invocation frontier
 
 <!-- activity-event:push:294be8765fd7defa7a65abc2bf5bd015f0541009 -->
+
+## 2026-12-27T18:33:09.146Z — Push to refs/heads/tia/exa-public-search-adapter-disabled: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `5ca9fd000b72` Align Exa receipt units and bounded reservation cap
+
+<!-- activity-event:push:5ca9fd000b722b6e36584a9b2ed0e0a20f470157 -->

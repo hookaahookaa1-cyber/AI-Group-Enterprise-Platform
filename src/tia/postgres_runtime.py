@@ -68,6 +68,7 @@ class PostgreSQLTIAComposition:
     tia_application: TIAApplication
     repositories: Mapping[str, object]
     provider_usage_audit_relay: ReconciliationOutboxRelay | None = None
+    provider_usage_guard: PostgreSQLProviderUsageGuard | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -241,6 +242,7 @@ def build_postgres_tia_composition(
     if getattr(foundation_repository, "connection", None) is not connection:
         raise ValueError("Foundation and TIA must share the exact PostgreSQL connection")
     search_audit_relay = None
+    search_usage_guard = None
     search_config = (
         country_desk_search_registry, country_desk_search_usage_profile,
         country_desk_search_receipt_verifier, country_desk_search_classification_resolver,
@@ -267,6 +269,7 @@ def build_postgres_tia_composition(
         )
         country_desk_search_runtime = search_composition.runtime
         search_audit_relay = search_composition.audit_relay
+        search_usage_guard = search_composition.usage_guard
     elif country_desk_search_runtime is not None:
         from group_operating_systems.research.search_provider_runtime import GovernedResearchSearchRuntime
         if not isinstance(country_desk_search_runtime, GovernedResearchSearchRuntime):
@@ -277,6 +280,7 @@ def build_postgres_tia_composition(
         search_audit_relay = ReconciliationOutboxRelay(
             outbox_store=None, foundation_repository=foundation_repository,
         )
+        search_usage_guard = usage_guard
 
     if d03_research_application_service is not None:
         if research_read_port is not None:
@@ -457,4 +461,5 @@ def build_postgres_tia_composition(
         tia_application=tia_application,
         repositories=MappingProxyType(repositories),
         provider_usage_audit_relay=search_audit_relay,
+        provider_usage_guard=search_usage_guard,
     )

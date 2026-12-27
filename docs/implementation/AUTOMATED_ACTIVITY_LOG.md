@@ -16250,3 +16250,11 @@
 - `f2fc8365db47` test(tia): use direct disclosure digest import
 
 <!-- activity-event:push:f2fc8365db47ee6c676850b8e208130c301049fd -->
+
+## 2026-12-27T16:53:26.143Z — Push to refs/heads/tia/research-disclosure-preparation-20261227: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `dc99883a0406` ci(tia): test authenticated Research Desk disclosure preparation
+
+<!-- activity-event:push:dc99883a0406b5de94c2985f408aa570264ebb4c -->

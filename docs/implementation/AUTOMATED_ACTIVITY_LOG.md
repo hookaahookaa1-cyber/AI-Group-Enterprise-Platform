@@ -15922,3 +15922,11 @@
 - `b6537ff95100` test(group): match exact query lineage references
 
 <!-- activity-event:push:b6537ff95100a88d003d98f675f45bfcb2ce2ac9 -->
+
+## 2026-12-27T16:37:18.047Z — Push to refs/heads/group/foundation-search-disclosure-approval-20261227: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `bf38f7ef4fee` fix(group): restore immutable tuples when reading disclosure evidence
+
+<!-- activity-event:push:bf38f7ef4feeb51146ab4a84ea883a79a322b09e -->

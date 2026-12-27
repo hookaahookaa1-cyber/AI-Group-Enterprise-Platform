@@ -17428,3 +17428,14 @@
 - `72220a3adea5` Clarify query-scaled usage and non-zero free-credit cost gates
 
 <!-- activity-event:push:72220a3adea57894e6fb19a197ac0e7aa3ad8119 -->
+
+## 2026-12-27T18:43:07.591Z — Workflow completed: Final Enterprise Batch Acceptance Tests — cancelled
+
+- Actor: hookaahookaa1-cyber
+- Event: workflow_run
+- Run: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/52154165394
+- Head SHA: 2f50ea9221785399dd1905a63103583b226bb6b7
+- Branch: tia/exa-public-search-adapter-disabled
+- Event: pull_request
+
+<!-- activity-event:workflow_run:52154165394:1:cancelled -->

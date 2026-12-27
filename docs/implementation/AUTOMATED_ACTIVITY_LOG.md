@@ -17847,3 +17847,11 @@
 - Merge commit: 38151c36b0a29072ec453a3efb26a48a48b9484d
 
 <!-- activity-event:pull_request:closed:6084241146:b23c86cc4f58578d741d8d9a0b693b4b3568d73b -->
+
+## 2026-12-27T19:15:06.233Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `38151c36b0a2` Add You.com Primary search and governed Exa fallback routing (#2242)
+
+<!-- activity-event:push:38151c36b0a29072ec453a3efb26a48a48b9484d -->

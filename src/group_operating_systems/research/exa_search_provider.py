@@ -31,6 +31,7 @@ EXA_PROVIDER_VERSION = "exa-search-lite-v1"
 EXA_SERVICE_ID = "exa.search"
 EXA_SEARCH_ENDPOINT = "https://api.exa.ai/search"
 EXA_LITE_MAX_RESULTS = 10
+EXA_MAX_QUERIES_PER_INVOCATION = 25
 EXA_LITE_MAX_COST_PER_REQUEST = Decimal("0.004")
 EXA_LITE_COST_PER_1000_REQUESTS = Decimal("4")
 MAX_RESPONSE_BYTES = 2_000_000
@@ -163,7 +164,7 @@ class ExaSearchProviderAdapter:
     def __init__(
         self, *, api_key_provider: Callable[[], str],
         http_client=None, enabled: bool = False,
-        max_queries_per_invocation: int = 25,
+        max_queries_per_invocation: int = EXA_MAX_QUERIES_PER_INVOCATION,
         max_results_per_query: int = EXA_LITE_MAX_RESULTS,
         requests_per_second: float = 5.0,
         timeout_seconds: float = 15.0,
@@ -177,7 +178,7 @@ class ExaSearchProviderAdapter:
             raise TypeError("Exa HTTP client must expose post")
         if not isinstance(enabled, bool):
             raise TypeError("enabled must be boolean")
-        if isinstance(max_queries_per_invocation, bool) or not isinstance(max_queries_per_invocation, int) or not 1 <= max_queries_per_invocation <= 100:
+        if isinstance(max_queries_per_invocation, bool) or not isinstance(max_queries_per_invocation, int) or not 1 <= max_queries_per_invocation <= EXA_MAX_QUERIES_PER_INVOCATION:
             raise ValueError("max_queries_per_invocation must be between 1 and 100")
         if isinstance(max_results_per_query, bool) or not isinstance(max_results_per_query, int) or not 1 <= max_results_per_query <= EXA_LITE_MAX_RESULTS:
             raise ValueError("Exa Lite is bounded to 1-10 results per query")
@@ -477,5 +478,5 @@ def exa_lite_search_usage_profile(*, policy_id: str) -> SearchUsageProfile:
         reserved_units=0, reserved_cost=Decimal("0"), currency="USD",
         reserved_units_per_query=1,
         reserved_cost_per_query=EXA_LITE_MAX_COST_PER_REQUEST,
-        max_queries_per_reservation=25,
+        max_queries_per_reservation=EXA_MAX_QUERIES_PER_INVOCATION,
     )

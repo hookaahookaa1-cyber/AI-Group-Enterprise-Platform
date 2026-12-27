@@ -1,13 +1,708 @@
-# TIA Session Handover
+## 2026-12-26 — PR #2218 merged: D03-backed Research Desk input composition
 
-## 2026-12-27 — Owner-approved dual search provider execution batch
+- PR #2218 merged by squash as `610c2fc0547f7100b62b0aa3b252405808c81d97`, from exact tested head `f01f848b884730eb92f336b7a9e4c503fcfc6283`.
+- Added `D03BackedTIAResearchDeskInputsProvider`: it reads TIA-owned exact request/project links, then obtains exact ACTIVE D03 project versions, REVIEWED findings, project evidence and REVIEWED/APPROVED source references only through the authorized D03 read port. No direct D03 repository/SQL access.
+- Enforces exact request ID/version, project ID/version, Foundation scope, evidence/finding/source linkage and versions, product key, current claim time window, evidence VERIFIED state, finding REVIEWED state, source lifecycle/type/trust tier.
+- Preserves valid country claims across linked projects when another project/read/page/source is stale, denied, missing or incomplete. Reason-coded `input_issues` flow into the Research Desk plan; partial pinned pages remain usable with explicit incompleteness.
+- Research Desk service now passes authenticated trusted context and correlation ID to D03 reads. TIAApplication uses a server-owned UTC clock, not caller-supplied time.
+- Introduced `TIAResearchDeskReferenceDataProvider` as a separate trusted port for product identity, canonical country resolution, local-language term packs and commodity taxonomy. It is intentionally not backed by guessed translations or arbitrary AI-generated country codes.
+- Catalogue profiles/source population remains empty in this composition; zero catalogue targets do not suppress the localized search query frontier.
+- Exact-head checks SUCCESS: D03/domain 269 tests; Country Desk 8; application Country Desk 6; Research Desk application 3; country evidence/planning 42; adaptive country intelligence 73; discovery provider contracts; PostgreSQL Conformance; Enterprise Batch; TIA Operational Acceptance; Trade Discovery Evidence Chain; both Census and append-event checks.
+- Next: implement the governed reference-data provider (country/ISO registry + official language map + product taxonomy/identity + approved localized lexicon), derive explicit roles from typed TradeRequest country fields without guessing ambiguous target countries, and connect catalogue profile reads separately. Then compose this provider into the PostgreSQL TIA application runtime. No target-site retrieval, provider activation, paid usage, model transfer, supplier communication or deployment occurred.
+
+## 2026-12-26 — PR #2217 merged: versioned country-market claim contract and D03 read DTO boundary
+
+- PR #2217 merged by squash as `0e39da977bdb7df3343b41b2fe5a92ad51b39968`, from exact tested head `0e3c2c5a9bc34e358f51d03914fc453dc1b1ce02`.
+- Added strict `tia.country-market-role.v1` JSON payload parsing for reviewed D03 `country_market_role` findings. Duplicate keys, unknown/missing fields and unsupported schema versions are rejected. Payloads may not supply authoritative D03 IDs/versions: exact finding, evidence and source identities/versions are derived from the authorized D03 read DTOs.
+- D03 now supports exact `read_research_source` for REVIEWED or APPROVED source identity/lifecycle metadata. This does not grant retrieval. TIA's D03 read port/adapter maps it to immutable `ResearchSourceReference`; evidence DTOs preserve optional verified-by/verified-at metadata.
+- Country-market projection and Research Desk evidence bundles now consume TIA-owned D03 read DTOs, not canonical D03 domain objects. This restores the cross-domain ownership boundary.
+- Evidence rules remain strict: SOURCE_VERIFIED requires Owner-approved Tier-1 official registry/regulator; SUPPLIER_CONFIRMED requires Tier-1/Tier-2 company-primary; both require exact VERIFIED evidence, exact REVIEWED finding, current time window, exact source/evidence/finding versions, and matching project/scope/evidence linkage.
+- Exact-head checks SUCCESS: D03/domain contract batch (269 tests), Country Desk direct/governed (8), TIA application (6), evidence-led country planning (35), adaptive country intelligence, discovery provider contracts, Trade Discovery Evidence Chain, D03 Evidence Capture, PostgreSQL Conformance, Enterprise Batch, both Census checks and append-event.
+- Next: implement the concrete trusted `TIAResearchDeskInputsProvider`: resolve immutable TIA project links for the exact TradeRequest version; read exact active D03 projects, reviewed findings, verified evidence and source references through the authorized D03 port; parse/project only valid current structured country claims; compose country/language/product taxonomy inputs from governed reference data. Preserve incomplete read outcomes and source-specific diagnostics rather than silently dropping records. No direct D03 repository access.
+- Still no automated target-site retrieval, model transfer, supplier communication, live provider activation, paid usage or deployment.
+
+## 2026-12-26 — PR #2214 merged: authorized D03 reviewed-finding reads
+
+- PR #2214 merged by squash as `14bb1085dd9b8ff3b8ec3a60afea0fd227afe505`, from exact tested head `ab9299023de10ab800971153f0d5a11629eec1dd`.
+- D03 now exposes `list_project_findings` through its authorized ResearchIntelligenceApplicationService. It requires trusted context, `research.read` permission, exact Foundation scope, exact ACTIVE project, purpose and correlation ID.
+- Only independently REVIEWED findings are visible. DRAFT and REJECTED findings remain hidden. Read pages retain pinned snapshot, deterministic ordering, signed keyset pagination, and explicit COMPLETE/INCOMPLETE/DENIED/NOT_FOUND outcomes. A 500-record repository cap returns INCOMPLETE with no misleading partial page.
+- TIA's D03 read port and application-service adapter now expose an immutable `ResearchFindingReference` DTO with finding ID/version, claim type/text, exact evidence refs, confidence, reviewer and timestamps. The adapter rejects non-reviewed findings and cross-project/scope records.
+- Exact-head checks SUCCESS: D03 Research Integration Contract Tests (267 tests in the D03/domain batch, 8 Country Desk tests, 6 authorized TIA application tests, 32 evidence-led country-map/planning tests); PostgreSQL Conformance; Enterprise Batch; Trade Discovery Evidence Chain; D03 Evidence Capture Integration; both Census checks and append-event checks.
+- This is a read seam only. It does not parse free-form claim text as a trusted TIA country-role claim and does not itself create a concrete `TIAResearchDeskInputsProvider`.
+- Next: define a versioned, typed country-market claim payload carried by reviewed D03 findings; resolve its exact source/evidence/finding references via the authorized D03 read port; then compose the concrete trusted TIA Research Desk inputs provider using TIA request/project links plus approved country/language/product taxonomy data. Keep D03 retrieval grants, external model transfer and AD-058 supplier communication separate.
+
+## 2026-12-26 — PR #2213 merged: trusted TIA Research Desk service and application workflow
+
+- PR #2213 merged to `main` by squash as `78649357fca1c308a3fd7a76ed8fc199b1d78a7d`, from exact tested head `e40671e415a6c506e8bb55876b2c22bf504a12da`.
+- Added `TIAResearchDeskInputsProvider` and `TIAResearchDeskService`. The trusted composite input port supplies request-scoped explicit country roles, canonical D03 country evidence bundles, exploratory hypotheses, localized query terms, trusted commodity categories and current descriptive catalogue metadata. The deterministic planner revalidates D03 source/evidence/finding identity, freshness, review status and exact Foundation scope.
+- TIAApplication now exposes authenticated `plan_country_desk_search_as` and `run_research_desk_as`. It plans against the exact current TradeRequest, audits the plan, and invokes governed search only when a selected country-role frontier exists. AI_INFERRED-only/no-role plans return without external invocation or usage reservation.
+- PostgreSQL composition can inject the trusted Research Desk service. Both service and runtime remain optional/unconfigured by default; no live provider was enabled.
+- Exact-head CI SUCCESS: D03 Research Integration (including new service/application tests), Discovery Provider Contracts, Adaptive Country Intelligence, Trade Discovery Evidence Chain, Operational Acceptance, Enterprise Batch, PostgreSQL Conformance, both Census checks and both append-event checks.
+- No public HTTP endpoint has been added yet. Next: provide a concrete trusted inputs adapter over current TIA request/country identity, D03 evidence and source catalogue, product taxonomy and localization ports; then expose a request-bound authenticated API that accepts no internal handoff or caller-asserted verified evidence. Keep provider activation and all external side effects Owner-gated.
+
+## 2026-12-26 — PR #2210 merged: authenticated TIA application Country Desk orchestration
+
+- PR #2210 merged as `92f391ea73ec5f85a3d78c41c313f4adb196c291` from exact tested head `bfcf97aa68d677abc5dd08881a9084370af8f1e8`.
+- `TIAApplication.run_country_desk_search_as` now provides the authorized application entrypoint for the governed Country Desk path. It requires Foundation `tia.discovery.run` authorization, a TradeRequest in `IN_DISCOVERY`, exact request ID/version binding, bounded idempotency and correlation identifiers, and deployment-composed Group runtime plus exact provider ID/version.
+- Provider identity is not caller-selected. The Group `GovernedResearchSearchRuntime` owns provider selection, reservation, invocation, usage receipt verification and settlement. The application does not hold the TIA/Foundation database transaction open during external provider I/O; it records the TIA action in a separate transaction after governed execution.
+- PostgreSQL TIA composition can receive the runtime/provider binding explicitly. Runtime is optional and fail-closed when not configured. This is not provider activation or production provider policy configuration.
+- Exact-head checks passed: D03 Research Integration Contract Tests (including 4 new application/composition tests), Enterprise Batch Acceptance, PostgreSQL Conformance, TIA Operational Acceptance, both Census checks and append-event checks. The Country Desk direct-registry/governed composition suite passed 8 tests; application suite passed 4 tests.
+- No credentials, live search, paid usage, target-site retrieval, evidence persistence, model transfer, supplier communication or deployment occurred.
+- Next engineering step: integrate adaptive country-map and localized query-plan construction into the authenticated request workflow so users invoke an actual trade-research desk, not an internally supplied handoff. Keep search leads visible as LEAD_ONLY; do not collapse source retrieval (D03), model processing authorization, or AD-058 supplier communications into the search permission.
+
+## 2026-12-26 — PR #2211 merged: evidence-led TIA Research Desk orchestrator
+
+- PR #2211 merged to `main` by squash as `118cf21d91034db51d8215606af429435da69b7b`, from exact tested head `3172d9965f39f283e85e9481aebe15559212a719`.
+- Added `src/tia/discovery/research_desk.py` with a pure TIA-owned planner composing current TradeRequest specification, explicit country-role constraints, exact D03-reviewed country claims, AI_INFERRED/UNKNOWN hypotheses, localized query terms, trusted commodity categories and descriptive D03 source-catalogue metadata.
+- Verified country roles are projected only by `project_country_market_claim` from exact source/evidence/finding records and versions, current freshness, approved source status and exact TradeRequest Foundation scope. Caller-asserted SOURCE_VERIFIED/SUPPLIER_CONFIRMED hypotheses are rejected.
+- AI_INFERRED/UNKNOWN hypotheses remain exploratory/deferred and cannot create selected country roles alone. No selected role returns an inspectable `NO_SELECTED_COUNTRY_ROLES` plan and no search handoff.
+- The orchestrator builds adaptive country map → D03 catalogue coverage → localized query handoff. Zero catalogue targets still produces the declared query frontier and visible uncovered denominator; catalogue metadata remains descriptive and does not grant target retrieval.
+- Product specification terms are projected from TradeRequest fields (grade/intended use, percentages and other requirements). Country identity, commodity categories and localized terms remain explicit trusted inputs; no aliases or translations are fabricated.
+- Exact-head CI SUCCESS: Adaptive Country Intelligence suite (62 tests), Discovery Provider Contracts, D03 Research Integration, Trade Discovery Evidence Chain, Enterprise Batch, PostgreSQL Conformance, both Census checks and both append-event checks.
+- Next: compose a TIA-owned Country Desk service around this planner and authorized `TIAApplication.run_country_desk_search_as`, supplying country identity resolution, D03 country-claim reads, commodity classification, localization and current catalogue metadata from trusted ports. Only then expose a public authenticated API; do not accept caller-fabricated verified claims or internal handoffs. Keep provider activation and all external side effects Owner-gated.
+
+## 2026-12-26 — PR #2210 merged: TIA application governed Country Desk orchestration
+
+- PR #2210 merged to `main` by squash as `92f391ea73ec5f85a3d78c41c313f4adb196c291`, from exact tested head `bfcf97aa68d677abc5dd08881a9084370af8f1e8`.
+- `TIAApplication` now accepts an optional Group-owned `GovernedResearchSearchRuntime` plus exact deployment-configured provider ID/version. Partial configuration is rejected; absent runtime fails closed.
+- Added authorized async `run_country_desk_search_as`: requires `tia.discovery.run`, a TradeRequest in `IN_DISCOVERY`, and a Country Desk handoff bound to the exact current request ID/version. Provider identity is not caller-selected. Idempotency and correlation inputs are bounded.
+- External provider invocation runs outside the TIA/Foundation DB transaction. The application reads and authorizes in a short UoW, invokes the governed Group runtime, then writes the TIA action audit in a separate UoW. Group remains responsible for Business-scoped usage reservation, provider receipt verification, settlement and provider usage audit.
+- PostgreSQL TIA composition can inject the exact runtime/provider binding only when explicitly configured; no runtime/provider is configured by default.
+- Exact-head CI SUCCESS: D03 Research contract tests (including 5 Group runtime tests, 8 Country Desk composition tests and 4 application/PostgreSQL composition tests), Operational Acceptance, Enterprise Batch, PostgreSQL Conformance, both Census checks and both append-event checks.
+- No HTTP endpoint was added. The next step is a TIA-owned research-desk orchestrator that derives the adaptive country map and localized query handoff from the current TradeRequest and evidence-backed country signals, then calls this authorized application method. Do not accept caller-fabricated internal handoffs as a public API payload.
+- No provider activation, credentials, live search, paid usage, target-site retrieval, evidence persistence, model transfer, supplier communication or deployment occurred.
+
+## 2026-12-26 — PR #2208 merged: TIA Country Desk governed search composition
+
+- PR #2208 merged to `main` by squash as `9082413cf6079f8cc31bdf351bef30095cb10a08`, from exact tested head `c86a6abd41bc9fc5455ec28123cc2ae9e8d7cc16`.
+- TIA `execute_country_desk_search_governed` now builds the exact Group SearchRequest and invokes `GovernedResearchSearchRuntime` with exact provider ID/version, Business, actor, task, correlation and idempotency context. It returns the projected lead-only search result, complete query coverage, verified usage receipt, reservation ID and settlement status.
+- The old synchronous direct adapter entrypoint remains explicitly documented as deterministic fixture/compatibility-only and non-metered. Its Group registry selection path now enforces exact provider ID/version, `web_search` capability and public classification; no implicit provider version.
+- Repaired a previously inconsistent Country Desk registry-selection seam and added direct-registry plus governed-runtime composition tests. The governed integration regression proves partial query success/failure survives composition, the lead remains `LEAD_ONLY`, and the usage receipt/reservation settles.
+- Wired the Country Desk tests into both D03 Research Integration and Discovery Provider CI. Exact-head checks SUCCESS: Country Desk direct-registry/governed integration tests (8 tests), Discovery and Website Provider Contracts, D03 Research Integration Contracts (including Group runtime tests), Adaptive Country Intelligence, Trade Discovery Evidence Chain, PostgreSQL Conformance, Enterprise Batch, both Census checks and both append-event checks.
+- No provider was activated; no credentials, live search, paid usage, target-site retrieval, evidence persistence, model transfer, supplier communication or deployment occurred.
+- Next: wire the governed Country Desk entrypoint into the authenticated TIA discovery application/workflow so actual request execution uses the Group runtime by default; resolve provider usage policy and audit factories from approved Business-scoped configuration, preserve the public-only search provider boundary, and keep D03 target-site retrieval, model transfer and AD-058 supplier communication separate. Do not switch the application to the unmetered synchronous compatibility path.
+
+## 2026-12-26 — PR #2207 merged: governed Group Research search runtime
+
+- PR #2207 merged to `main` by squash as `ae19d2b20e5d87f33f42468aa33dc5b5d647935c`, from exact tested head `43e363fbfccedd8b47fdd2f516c61aa5640c1cd9`.
+- Added `src/group_operating_systems/research/search_provider_runtime.py` and exported it from Group Research. `GovernedResearchSearchRuntime` resolves the exact provider/version/capability/public-classification registration, requires an adapter exposing `search_with_usage`, derives a stable Business/provider/version-scoped hashed attempt/reservation identity, and composes the existing `GovernedProviderExecutor`.
+- The adapter must return `SearchProviderInvocation` containing a normalized `SearchResponse` plus opaque raw provider usage evidence. A mandatory injected provider-specific verifier must bind evidence to provider/version/service/attempt/request/plan and return the exact typed `ProviderUsageReceipt`; no normalized receipt alone is treated as proof of provider origin.
+- Reservation, pre-invocation audit, release-before-invocation, ambiguous-outcome retention, receipt verification and settlement use existing governed execution contracts. Exact audit-event factories are mandatory injection points; production D05/Foundation action mapping is not supplied by this PR.
+- Search response validation intentionally occurs after accounting so an invalid result cannot turn a consumed provider call into unmetered usage. Valid partial query states remain governed by the existing SearchResponse contract.
+- Added five deterministic tests and wired them into `.github/workflows/tia-d03-research-integration.yml` using `asyncio.run` (no new pytest async plugin dependency). Exact-head CI SUCCESS: Research/D03 contract suite (261 tests, 16 skipped), the five new runtime tests, Evidence Capture Integration, Trade Discovery Evidence Chain, PostgreSQL Conformance, Enterprise Batch Acceptance, both Census checks and both append-event checks.
+- This remains a reference composition seam, not a production provider activation: no provider-specific cryptographic verifier/trust root, concrete search adapter, durable hosted usage guard, production D05/Foundation audit mapping, provider terms/retention profile, credentials, live search, paid usage, target-site retrieval, model transfer, supplier communication or deployment was activated or performed.
+- Next: add provider-specific terms/quota/retention/data-classification profiles and a real evidence verifier only for an Owner-authorized provider; bind the runtime to the exact approved D05 usage actions and durable outbox/read-back path; then integrate TIA Country Desk through this runtime without losing partial query outcomes or lead-only semantics. Keep target-source D03 retrieval, model transfer and AD-058 supplier communication separate.
+
+## 2026-12-26 — PR #2206 merged: governed Research Search invocation crosswalk
+
+- PR #2206 merged to `main` by squash as `86e0668e78de32a9ac9a63e0a2bb50a90232be7a`, from exact tested head `718665c638257cc0341248e2d7017d3d961e5b84`.
+- Added `docs/implementation/TIA_RESEARCH_SEARCH_GOVERNED_INVOCATION_CROSSWALK_2026-12-26.md`, documenting the current Group Research registry/Country Desk boundary and the existing `GovernedProviderExecutor`, Business-scoped usage guard, TIA provider usage audit/reconciliation pattern, exact D05 EC-09 action scope, and required provider-specific usage-evidence verification.
+- Exact-head checks completed SUCCESS: Enterprise Batch Tests and both append-event checks. No runtime/provider/policy/credential/external-call/paid-usage/deployment change was made.
+- Critical design constraint: current `SearchResponse.usage_units` is insufficient for financial settlement; no zero-cost assumption, invented cost, or unverified typed receipt may be accepted. Ambiguous invocation retains reservation and enters reconciliation. Search provider usage, target-site D03 retrieval, model transfer and supplier communication remain separate gates.
+- Next engineering task: implement a Group-owned Research Search invocation runtime that resolves exact registry identity, applies Business-scoped provider usage policy, reserves before invocation, verifies provider-specific receipt evidence before settlement, preserves query-level partial outcomes, and uses only exact approved D05 usage audit actions. Reuse existing governed execution contracts where their semantics fit; do not duplicate a TIA-local registry or confuse GroupToolBroker with an external provider broker.
+- Production provider activation, credentials, live external search, paid usage, model transfer, supplier communication, deployment and cutover remain Owner-gated.
+
+## 2026-12-26 — PR #2205 merged: Group Research search-provider registry
+
+- PR #2205 merged to `main` by squash as `f8fecc68b8cb8fa44803f069d24b10ae5cd0c245`, from exact PR head `134d7aebf14b1363f6d5c7f9f9d42d4baf4afb1c`.
+- Added a narrowly scoped Group-owned Research search-provider registry with immutable registrations, exact provider ID/version identity, capability and accepted-data-classification checks, and enabled/ready/healthy/conformance resolution gates. Registration metadata is not activation and does not provide credentials.
+- TIA Country Desk execution can resolve an exact provider ID/version through the Group registry; deterministic direct adapter injection remains available for tests and fixtures. This is a registry/selection seam only: no governed external invocation audit, usage settlement/receipt, production provider adapter or generic Group-wide provider lifecycle broker is implemented.
+- Repaired the #2204 early-stop/interrupted query tests so unittest discovers them as test-class methods.
+- Exact PR-head checks observed SUCCESS: TIA discovery provider contracts, Enterprise Batch Tests, Evidence Capture Integration, Contract Tests, both Census checks, Trade Discovery Evidence Chain, Adaptive Country Intelligence, PostgreSQL Conformance and the completed pre-merge append-event checks. The additional post-merge append-event job `160781918405` subsequently completed SUCCESS (all three steps, including repository-ledger append, completed); post-merge Census and append-event checks on merge commit `f8fecc68b8cb8fa44803f069d24b10ae5cd0c245` also completed SUCCESS.
+- The merge does not activate a provider, add credentials, perform external search calls, retrieve target pages, persist/verify evidence, transfer data to models, contact suppliers, incur paid usage or deploy production.
+- Next: verify the queued post-merge append-event check; then implement the separate Group-owned governed Search provider invocation/usage/audit runtime around the registry, preserving query-level partial outcomes and provider-level controls. Inspect and reuse existing governed execution contracts only where their exact semantics fit; do not equate GroupToolBroker with an external provider broker. Keep source-domain D03 retrieval policy scoped to target-site retrieval/capture, not lead discovery.
+- Production authority, source grants, model-processing authorization, supplier communication, paid usage and deployment gates remain unchanged.
+
+## 2026-12-26 — TIA progressive discovery / non-blocking source policy
+
+- Added `docs/architecture/TIA_PROGRESSIVE_DISCOVERY_AND_NON_BLOCKING_SOURCE_POLICY_2026-12-26.md` (commit `00018058b7897f24918f3b974707b7f903e0605b`).
+- Architectural direction: maximize useful discovery while preserving evidence integrity. D03 target-domain policy applies to the specific protected operation (automated target-site retrieval/evidence capture), not as a global kill switch for the research run.
+- Search-provider authorization is provider-level and separate from each discovered target website's D03 source decision. Provider terms/quotas/retention still apply. Query minimization must protect confidential trade data without silently suppressing useful country/product searches.
+- Unknown/denied target source remains visible as a lead with LEAD_ONLY / POLICY_UNKNOWN or MANUAL_REVIEW_AVAILABLE status; only that source's prohibited automated retrieval is blocked. Continue alternative sources, countries, languages, providers and query cells; preserve partial results and failures.
+- External model transfer (ModelProcessingSourceAuthorizer) and supplier communication (AD-058) remain independent gates.
+- Acceptance criteria include non-blocking per-source failures, preserving leads absent retrieval grants, partial-provider failure continuation, cross-country/source isolation, manual-vs-automated distinction, visible coverage denominators and no promotion of snippets/AI inference to verified claims.
+- This is an architecture policy direction, not a provider activation or source approval. Next code work should add tests and orchestration behavior proving that a target-source policy failure does not erase discovery leads or stop unrelated cells.
+## 2026-12-26 — PR #2201 merged: immutable D03 source-policy decision contract
+
+- PR #2201 merged to `main` as `2aad5134bfeada21c229e6e9453e25d8d2705b31`; this is the verified current main HEAD.
+- Added `src/group_operating_systems/research/source_policy_decisions.py`: immutable typed source-policy dimension decisions (TERMS, LICENSE, ACCESS, ROBOTS), exact-source/version/scope/locator/permitted-use/retrieval-mode/purpose decision records, reviewer and reviewer-authority references, record digest/signature references, an authoritative decision-reader port, an authority-verifier port and `D03SourcePolicyDecisionReceiptAdapter` to map an exact, current, authority-verified decision into the existing `SourcePolicyVerificationReceipt`.
+- Exported the contracts from the D03 research package. Added `tests/test_d03_source_policy_decision_records.py` for positive mapping and fail-closed missing-record, signature/reviewer-authority rejection, source-version mismatch, policy-reference mismatch, expiry and rejected-dimension cases.
+- Updated `.github/workflows/tia-d03-research-integration.yml` so the new test is included in the dedicated D03 contract batch and path filters.
+- Exact-head checks on branch head `489dc6e5ead752dcadcb2641ad7bd58c39d6122b`: D03 Research Integration Contract Tests run `51993485313` SUCCESS (261 tests, 16 skipped); Final Enterprise Batch run `51993485367` SUCCESS (1,082 tests, 16 skipped); PostgreSQL Persistence Conformance run `51993485296` SUCCESS; D03 Evidence Capture run `51993485347` SUCCESS; Trade Discovery Evidence Chain run `51993485307` SUCCESS; DB2-L AST Census run `51993485327` SUCCESS; W1 D05 Census run `51993485379` SUCCESS; Project Activity Ledger run `51993485300` SUCCESS.
+- Trust boundary remains explicit: this is a typed decision-record contract and adapter seam, not a production verifier. No cryptographic trust root/key implementation, reviewer-authority resolver, immutable decision-record repository, evidence-byte read-back verifier, source-specific policy conclusion, source grant, network fetch, model transfer, provider activation or deployment was added. The injected authority verifier must actually authenticate digest/signature, reviewer qualification and revocation/currentness; the evidence reader must verify the exact policy evidence bytes against their SHA-256.
+- D03 remains manual-only until authoritative production ports and Owner-authorized source-specific decisions/grants exist. `ModelProcessingSourceAuthorizer` remains a separate absent production authority. PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`; no production readiness or gate closure is implied.
+
+## 2026-12-26 — PR #2175 merged: typed Foundation audit and Intake outbox crosswalk
+
+- PR #2175 merged to `main` as `2fdb3e5f0dd7d5b2edd41b85623af3ccbac03260`; exact validated head `85ffbf56878684ec45a9ab6111aef8c45f67c91a`.
+- Updated the canonical Intake mapping-writer crosswalk and write-authority contract with current typed-audit/source-outbox findings.
+- Current code includes `FoundationAuditAppendPort` and `PostgreSQLFoundationAuditStore` on the existing authoritative `audit_events` table. Do not create a parallel Foundation audit store.
+- TIA ToolBroker has a source-owned outbox + post-commit typed Foundation relay + exact read-back pattern, but its code is fixed to `tia.tool.invoke` and is not a drop-in Intake adapter.
+- Direct staged append through generic `PostgresRepositoryUnitOfWorkFactory` is not established: its `postgres-uow:<uuid>` reference differs from Foundation's connection/XID-bound `pg-uow:<connection-id>:<xid>`.
+- Candidate Intake path for D02/W1 review: atomically persist mapping revision + immutable source audit intent in one TIA transaction, then relay via exact Foundation typed append/read-back; preserve PENDING/DELIVERED/QUARANTINED and UNKNOWN. This is a candidate only; no cross-store atomicity or W1 acceptance is claimed.
+- Exact-head Project Activity Ledger run `51868444123` succeeded. No code tests or Enterprise Batch Acceptance are claimed; documentation-only.
+- Issue #2170 remains OPEN/BLOCKED; proposed permission and producer action remain unregistered/unapproved. W0/W1, DB2-L, D03 and TIA Production gates unchanged; runtime remains `NON_ACTIVATABLE`.
+
+## 2026-12-26 — PR #2174 merged: separate mapping permission and producer event
+
+- PR #2174 merged to `main` as `cb7e574af33de7376261734a19cbd41636384349`; documentation-only amendment to `docs/implementation/TIA_INTAKE_PAYLOAD_MAPPING_PERMISSION_D05_DECISION_REQUEST_2026-12-26.md`.
+- Reconciled exact current D05 action lists: D05-W1-EC08-001 and D05-W1-FND062-001 enumerate bounded TIA actions only; unlisted actions remain UNKNOWN / NOT_PROVABLE.
+- Clarified that `tia.intake.payload_mapping.write` is the proposed permission capability, not an approved audit producer action. Recommended separate candidate business event `tia.intake.payload_mapping.create`, resource `tia_intake_payload_mapping_set`, for explicit D05 confirmation/amendment/rejection.
+- Authorization denial remains a Foundation EC-02 outcome; a TIA business producer event is only emitted after the canonical application's terminal write outcome, and only after exact D05 disposition.
+- Exact-head Project Activity Ledger run `51868309325` succeeded. No code tests or Enterprise Batch Acceptance are claimed; documentation-only.
+- Issue #2170 remains OPEN/BLOCKED. No permission catalogue registration, activation, role mapping, grant, audit producer, code/schema/API, persistent write, provider transfer or production activation occurred. W0/W1, DB2-L, D03 and TIA Production gates unchanged.
+
+## 2026-12-26 — PR #2173 merged: canonical Intake mapping-writer boundary
+
+- PR #2173 merged to `main` as `8d6e95c810c25efe07092c3173c9f5e3ea48c3fa`; documentation-only source crosswalk: `docs/implementation/TIA_INTAKE_MAPPING_WRITER_CANONICAL_APPLICATION_BOUNDARY_CROSSWALK_2026-12-26.md`.
+- Current-main source review identifies existing `TIAApplication` in `src/tia/application.py` as the canonical authenticated TIA facade. Extend it for narrowly scoped Intake operations; do not create a parallel TIA application service.
+- Intake signal and payload-mapping PostgreSQL repositories currently sit outside the facade. No production mapping writer was identified; `save_for_request` accepts caller-supplied classifications and does not authenticate the writer.
+- Existing `TIAApplication._audit` is legacy UUID-based audit and lacks typed append acknowledgement/read-back/correlation receipt. Do not claim same-UoW atomicity by reusing it. W1/D02 transaction-reference and typed-audit acceptance remain prerequisites.
+- Proposed mapping permission `tia.intake.payload_mapping.write` remains unregistered, inactive and ungranted. D05 must disposition exact EC-02 authorization action, EC-04 catalogue lifecycle and EC-08 mapping-set producer event. EC-03 Owner approval remains separate.
+- PR #2173 Project Activity Ledger passed on exact head `ea7f304951e189a813fa25200e5e2f15c3edb2d3`; no full Enterprise Batch Acceptance or code tests are claimed. Documentation-only merge; no code/schema/migration/API/permission/producer/persistent write changed.
+- Issue #2170 remains OPEN/BLOCKED pending D05 and independent W1/#521, DB2-L/#1358, D03 source-policy/transfer-authority and TIA Production/#455 prerequisites. Runtime remains `NON_ACTIVATABLE`.
+
+## 2026-12-26 — PR #2172 merged: D05 mapping permission decision request
+
+- PR #2172 merged to `main` as `e9747e959946759897c88eefb13b53d7479f6fee`; documentation-only decision request: `docs/implementation/TIA_INTAKE_PAYLOAD_MAPPING_PERMISSION_D05_DECISION_REQUEST_2026-12-26.md`.
+- It asks D05 to disposition proposed `tia.intake.payload_mapping.write`, exact Business scope/resource semantics, EC-02 authorization evaluation, EC-04 catalogue lifecycle, EC-08 mapping-set producer classification, Owner-reserved status, later role/grant prerequisites and audit/transaction behavior.
+- This is a prepared request, not a D05 decision. EC-02/EC-04 class boundaries do not approve the individual permission or a grant; EC-08 event classification remains explicitly open.
+- PR #2171 contract remains merged at `69cf5e57bddc3cc3ce91e68fa8744e05da2844d1`. The proposed action remains unregistered, inactive and ungranted. Existing `tia.intake.task.enqueue` remains unchanged and separate.
+- Issue #2170 updated with both merged artifacts and remains OPEN/BLOCKED pending formal D05 disposition. No source code, schema, migration, permission catalogue state, role mapping, grant, production write, provider call or external transfer changed.
+- Next: D05 decision on the exact action and audit mapping; then only the separately governed catalogue DRAFT/Owner activation/role mapping/grant sequence as applicable. After authority is resolved, resume canonical Intake writer implementation planning.
+- Production gates unchanged: W0 ACTIVE/NOT CLOSED; W1/#521 OPEN/BLOCKING W2; DB2-L/#1358 and TIA Production/#455 OPEN/GATED; PostgreSQL Agent Runtime `NON_ACTIVATABLE`.
+
+## 2026-12-26 — PR #2171 merged: dedicated Intake payload-mapping write-authority contract
+
+- Owner approved preparing a dedicated mapping-write permission design, separate from `tia.intake.task.enqueue`, with contract review before any activation or grant.
+- PR #2171 merged to `main` as `69cf5e57bddc3cc3ce91e68fa8744e05da2844d1`; documentation-only, one new contract: `docs/implementation/TIA_INTAKE_PAYLOAD_MAPPING_WRITE_AUTHORITY_CONTRACT_2026-12-26.md`.
+- Proposed identifier: `tia.intake.payload_mapping.write`. It is not registered, activated or granted. The PR does not change source code, schema, migration, API, permissions, runtime or production data.
+- Contract defines exact Business-scope authorization with fresh Foundation `TrustedRequestContext`, canonical Intake application ownership, parent/request/evidence readback, source-policy-derived per-leaf classification, immutable mapping-set versions, idempotency, caller-owned transaction + append-only audit, and verified task-host consumption.
+- Reconciled Foundation/D05 boundaries: permission catalogue definition lifecycle is EC-04; role-permission mapping and individual grants are EC-02; Owner approval evidence remains EC-03. Existing EC-02/EC-04 class decisions do not approve this individual permission or a grant. The proposed action requires exact D05 disposition before catalogue registration; Owner-only activation and later role/grant steps remain separate.
+- Existing `tia.intake.task.enqueue` permission remains unchanged and cannot substitute for mapping-write authority. Existing enqueue activation helper must not be copied to auto-activate the new action.
+- No tests were run for this documentation-only PR; PR #2171 was merged after mergeability confirmation. No production permission catalogue readback, registration, activation, grant, mapping writer, schema, migration, provider call, external transfer or production activation occurred.
+- Issue #2170 remains OPEN/BLOCKED pending formal Foundation/D05 action disposition and subsequent implementation gates. D03 production `SourcePolicyVerifier` and `ModelProcessingSourceAuthorizer` remain separate prerequisites.
+- W0 ACTIVE/NOT CLOSED; W1/#521 OPEN/BLOCKING W2; DB2-L/#1358 and TIA Production/#455 OPEN/GATED; PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`.
+
+## 2026-12-26 — Issue #2170 opened: trusted Intake mapping writer
+
+- Opened issue #2170: `https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/2170`.
+- Current repository search found `PostgreSQLIntakePayloadMappingRepository.save_for_request` called from tests only; no production application-service writer was identified in the search. The repository method accepts field classification without Foundation trusted context/permission, while the downstream planner carries that classification through.
+- Permission inventory: the only specific TIA Intake permission found is `tia.intake.task.enqueue`, which covers enqueueing an Intake request/task with D03 provenance; it does not explicitly cover mapping creation and expressly excludes model processing, evidence transfer, provider invocation and task execution. No dedicated mapping-write permission was found. Do not reuse enqueue permission by inference; #2170 requires a separate Owner/D05/Foundation decision if no existing action covers mapping writes.
+- #2170 scopes the next implementation: identify canonical Intake service, authenticate mapping writes under an explicitly approved action, re-read exact scoped parent/evidence records, derive classification from approved policy/trusted facts, preserve immutable mapping revisions and audit in caller-owned transaction, and bind mapping provenance to task manifest/runtime.
+- No new permission or schema is authorized by the issue. If no existing permission applies, stop for the required governance decision. D03 SourcePolicyVerifier and ModelProcessingSourceAuthorizer remain separate prerequisites.
+- No provider calls, external transfer, credentials, paid use, deployment or production activation. Runtime remains `NON_ACTIVATABLE`.
+
+## 2026-12-26 — PR #2169 merged: classification enforcement reconciliation
+
+- PR #2169 merged to `main`: `57eeb9f362966cc3f01112355a86e423af613fdd`; exact-head Enterprise Batch Acceptance and Project Activity Ledger succeeded.
+- Updated `docs/implementation/TIA_D03_PRODUCTION_AUTHORITY_GAP_INVENTORY_2026-12-26.md` to reflect Owner-approved classification policy `DEC-TIA-MVP-OPERATING-001` and WP-2/WP-3 application `DEC-TIA-WP2-WP3-CLASSIFICATION-001`.
+- Current TIA code includes field-level `TaskPayloadProvenanceManifest`, complete payload-leaf coverage, payload digest binding, most-restrictive classification resolver and model-runtime classification floor. PRs #2166/#2167 bind the exact same D03 resolver composition to the routed runtime and authenticated Intake host.
+- Remaining trust gap: `IntakeTaskPayloadFieldMapping.classification` is passed through by the planner; it is not independently derived there from source rights/D03 policy evidence. `PostgreSQLIntakePayloadMappingRepository.save_for_request` accepts mappings/classification without a `TrustedRequestContext` or permission check. A later scope-authorized read and immutable stored row do not authenticate the writer or prove classification correctness.
+- D03 `SourcePolicyVerifier` and `ModelProcessingSourceAuthorizer` still lack concrete production implementations. D03 transfer authorizer does not itself receive effective whole-payload class; end-to-end guarantee relies on exact task manifest/resolver, trusted mapping producer and runtime route floor. Composition identity is closed; policy authority is not.
+- No source-code change was made in PR #2169; documentation only. No live Gemini invocation, external data transfer, credentials, paid usage, deployment or production activation.
+- W0 ACTIVE/NOT CLOSED; W1/#521 OPEN/BLOCKING W2; DB2-L/#1358 and TIA Production/#455 OPEN/GATED; #417 remains OPEN.
+
+## 2026-12-26 — PR #2168 merged: D03 production authority gap inventory
+
+- PR #2168 documentation-only inventory merged to `main`: `07adec149d4e7e0c334893dc1ca3210892d23e4d`.
+- Canonical report: `docs/implementation/TIA_D03_PRODUCTION_AUTHORITY_GAP_INVENTORY_2026-12-26.md`.
+- It records that no concrete production `SourcePolicyVerifier` or `ModelProcessingSourceAuthorizer` was found; existing protocols/service paths and synthetic test doubles do not constitute production authority.
+- It separates Foundation identity/scope authorization, D03 source/evidence authority, D05 legal/source-policy ownership, Group classification/destination policy, evidence storage guarantees and audit durability.
+- It defines one synthetic acceptance matrix and required point-of-use freshness/revocation/destination checks. No policy implementation, runtime behavior, permission, schema, provider, credential, external transfer, paid use, deployment or production activation was added.
+- PR #2168 exact-head Project Activity Ledger and Final Enterprise Batch Acceptance both passed.
+- D03 remains manual-only; PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`. W0 ACTIVE/NOT CLOSED; W1/#521 OPEN/BLOCKING W2; DB2-L/#1358 and TIA Production/#455 OPEN/GATED.
+
+## 2026-12-26 — PR #2167 merged
+
+- PR #2167 merged to `main` via squash commit `3afd87b3d1bb2c58079fbd76891aa2bed7425731` from exact validated head `d9bffea6d888e53a058cfb9eb2e483fcfb8c0394`.
+- Exact-head CI passed all six workflows: TIA Agent Runtime Tests, TIA PostgreSQL Persistence Conformance, W1 D05 AST Audit Producer Census, TIA DB2-L AST Census, Project Activity Ledger and Final Enterprise Batch Acceptance.
+- `AuthenticatedIntakeTaskHost` now requires the exact same `PostgreSQLD03TaskProvenanceComposition` object held by the routed runtime; mismatched enqueue provenance vs execution resolver fails closed. Two missed positive/permission test fixtures were updated after CI exposed the missing runtime argument; rerun exact-head suite passed.
+- No D03 production SourcePolicyVerifier or ModelProcessingSourceAuthorizer was implemented. No live Gemini call, external transfer, credentials, paid use, deployment or production activation. Runtime remains `NON_ACTIVATABLE`.
+- Production gates remain separate: W0 ACTIVE/NOT CLOSED; W1/#521 OPEN/BLOCKING W2; DB2-L/#1358 and TIA Production/#455 OPEN/GATED.
+
+> **AUTHORITATIVE CONTINUATION OVERRIDE — 26 December 2026 (Intake/runtime D03 identity):** PR #2166 merged at `c19383e697758418e127390f1d2caa9fe6b950fe`; exact-head runtime, PostgreSQL conformance, Enterprise Batch, DB2-L census, W1 D05 census and Project Activity Ledger checks passed. Follow-up PR `feat/tia-intake-runtime-provenance-identity-guard-2026-12-26` requires AuthenticatedIntakeTaskHost to share the exact `PostgreSQLD03TaskProvenanceComposition` held by the routed runtime, closing the enqueue-plan vs execution-resolver composition seam. Runtime remains NON_ACTIVATABLE. D03 concrete SourcePolicyVerifier and model-processing transfer authorizer remain unimplemented/injected prerequisites; no live Gemini request or provider transfer. See `docs/implementation/TIA_INTAKE_RUNTIME_D03_PROVENANCE_IDENTITY_GUARD_2026-12-26.md`.
+
+> **AUTHORITATIVE CONTINUATION OVERRIDE — 26 December 2026 (D03 provenance/runtime composition):** PR #2165 merged at `d5322a6dc330b3022f90630f7d2f9c0199c42fe3`; Enterprise Batch Acceptance, Project Activity Ledger and append-event checks all succeeded on its exact head. Current-main source review found the authenticated Intake/D03 provenance pipeline already includes immutable PostgreSQL task provenance plans, D03 byte-readback and exact-task classification attestation, but PostgreSQL runtime composition did not enforce that the routed executor used the same provenance resolver. PR in progress: `feat/tia-postgres-d03-provenance-runtime-binding-2026-12-26`; it adds exact composition identity checks and focused tests, retaining NON_ACTIVATABLE. See `docs/implementation/TIA_D03_PROVENANCE_POSTGRES_RUNTIME_BINDING_2026-12-26.md`. Concrete production D03 SourcePolicyVerifier and production byte reader remain absent/gated; W0 ACTIVE, W1/#521 OPEN/BLOCKING W2, DB2-L/#1358 and TIA Production/#455 OPEN/GATED.
+
+> **AUTHORITATIVE CONTINUATION OVERRIDE — 26 December 2026 (RFQ transaction / approval / typed-audit design):** PR #2164 merged as `32b7a3e24594e56e04a02c0ddfe61a3e21614c96`. Exact-head Project Activity Ledger and Final Enterprise Batch Acceptance succeeded; the enterprise batch included the D01-D09 acceptance suite. New docs-only design proposal: `docs/implementation/TIA_RFQ_TRANSACTION_APPROVAL_TYPED_AUDIT_CONTRACT_2026-12-26.md`. It defines (a) an explicit canonical PostgreSQL UoW ↔ Foundation connection/XID transaction-reference binding, (b) EC-03 approval binding to exact RFQ version + lineage + digest, and (c) a stable TIA EC-08 typed RFQ audit producer with D04/D05 acceptance still open. No code/schema/API/permission/persistent write/audit producer/approval behavior/external dispatch/production activation was changed or authorized. W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; DB2-L/#1358 and TIA Production/#455 OPEN / GATED; PostgreSQL Agent Runtime NON_ACTIVATABLE.
+
+**Updated:** 2026-12-26, after RFQ lineage current-main compatibility crosswalk  
+**Current main baseline:** b09a0087dba4d26e9309a8920bfbfb64f713c99b  
+**Latest merged PR:** #2163 — handover/checkpoint refresh after PR #2162
+
+## 0. Latest continuation override — RFQ lineage crosswalk prepared
+
+- PR #2163 merged to main as `b09a0087dba4d26e9309a8920bfbfb64f713c99b`; its Project Activity Ledger and all Final Enterprise Batch Acceptance steps succeeded.
+- Added design/source review `docs/implementation/TIA_RFQ_MATCH_LINEAGE_CURRENT_MAIN_COMPATIBILITY_CROSSWALK_2026-12-26.md` on a documentation-only branch/PR.
+- Key correction to earlier review: PostgreSQL `FoundationAuditAppendPort` implementation now exists on the existing Foundation `audit_events` system-of-record table; do not rely on the stale 21-Dec gap review's statement that no PostgreSQL typed implementation exists.
+- New concrete integration gap: generic `PostgresRepositoryUnitOfWorkFactory` emits `postgres-uow:<uuid>`, while `PostgreSQLFoundationAuditStore.current_transaction_ref()` emits a connection/XID-bound `pg-uow:...` reference and validates it. A common transaction-reference bridge/owner contract is needed before typed audit can join the future RFQ UoW.
+- RFQ handoff still uses legacy `_audit`; no RFQ-specific typed envelope identity/field mapping is established. Current `APR-RFQ-{rfq_id}` approval request does not bind exact RFQ version + lineage ID + content digest. RFQ persistence remains a versioned current projection, not append-only revision history.
+- Crosswalk is design-only. No schema/repository/API/audit/approval changes or persistent writes. W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; DB2-L/#1358 and TIA Production/#455 OPEN / GATED; Agent Runtime NON_ACTIVATABLE.
+- Next: review the transaction-reference bridge and RFQ EC-03 approval binding as two explicit contracts; then update the bounded implementation plan only after D01/D04/D05/Foundation/Architecture-Security and DB2-L conditions are evidenced. No implementation before gates and separate Owner authorization.
+
+---
+
+**Updated:** 2026-12-26, after PR #2162 RFQ match-lineage contract proposal merged
+**Current main baseline:** f3db5bf12962a5bb13d7cdb7cf187ae55e3052ef
+**Latest merge:** PR #2162 — design-only RFQ match-lineage persistence contract
+
+## 0. Latest continuation override — PR #2162 merged
+
+- PR #2162 merged to main as `f3db5bf12962a5bb13d7cdb7cf187ae55e3052ef` from exact validated head `8417132d80f5a84e3b1f2ebc967bd6388a7d6153`.
+- Exact-head Project Activity Ledger run `51853621443` and Final Enterprise Batch Acceptance run `51853621536` completed successfully. The enterprise batch job completed all listed steps successfully.
+- Added `docs/implementation/TIA_RFQ_MATCH_LINEAGE_PERSISTENCE_CONTRACT_PROPOSAL_2026-12-25.md`: immutable RFQ-version lineage, exact match/evidence snapshots, approval binding to RFQ version + lineage + digest, one caller-owned transaction for RFQ/lineage/audit, CAS/idempotency/recovery, and explicit legacy no-fabrication handling.
+- Design only. No schema, migration, repository, persistent write, API, permission, audit producer, approval dispatch, supplier messaging, RFQ dispatch or production activation. W1/#521, DB2-L/#1358 and TIA Production/#455 remain blocking/gated; W0 remains ACTIVE / NOT CLOSED; PostgreSQL Agent Runtime remains NON_ACTIVATABLE.
+- Next: review the proposal against the actual current Group D05/W1 audit contract, Foundation identity/scope authorization, DB2-L transaction/migration conventions and existing approval binding before any implementation proposal. Build a bounded contract crosswalk with exact source references, confirmed reusable primitives, gaps, and acceptance evidence. Do not implement persistence until all gates are accepted and the Owner explicitly authorizes the scoped change.
+
+---
+
+**Updated:** 2026-12-25, after PR #2161 documentation sync  
+**Current main baseline:** 95943ca0c301c06688ce6c7364e049b32369528c  
+**Latest feature merge:** PR #2160 — exact match/evidence-preserving RFQ preparation composition
+
+## 0. Latest continuation override — PR #2161 and RFQ lineage proposal
+
+- PR #2161 merged to `main` as `95943ca0c301c06688ce6c7364e049b32369528c`; documentation-only sync after PR #2160. Exact-head Project Activity Ledger and Final Enterprise Batch Acceptance succeeded.
+- PR #2160 remains the latest feature implementation: pure `RFQDraftPreparationPacket` composition; deliberately non-persistable because existing RFQDraft storage drops match/evidence lineage.
+- New design proposal: `docs/implementation/TIA_RFQ_MATCH_LINEAGE_PERSISTENCE_CONTRACT_PROPOSAL_2026-12-25.md`. It specifies immutable RFQ-version-to-lineage binding, exact match/evidence snapshots, atomic RFQ+lineage+audit write, approval binding to exact version/digest, CAS/idempotency/recovery and legacy no-fabrication handling.
+- The proposal is DESIGN ONLY and authorizes no schema, repository, persistent write, API, permission, audit producer, approval dispatch or production activation. It closes no gate.
+- Continue with review against W1/D05, DB2-L and current approval/audit primitives; do not implement persistence until W1/#521, DB2-L/#1358 and TIA Production/#455 are accepted and Owner authorization is explicit.
+
+**Updated:** 2026-12-25, after PR #2160 (match-to-RFQ preparation composition)  
+**Current main baseline:** aa88924b9b7a5535b32e794999901a015ed6a604  
+**Latest feature merge:** PR #2160 — exact match/evidence-preserving internal RFQ preparation packet
+
+## 0. Latest continuation override — PR #2160 merged
+
+- PR #2160 merged to `main` as `aa88924b9b7a5535b32e794999901a015ed6a604`, from exact validated head `a1f51b8e11d1548acfd33bdddff5af1a20842c78`.
+- Added `RFQDraftPreparationPacket` / `build_rfq_draft_preparation_packet` as a pure composition of an exact-scope `TradeMatchPacket`, the matching `CounterpartyProfile`, a human-authored new `RFQDraft`, and all referenced evidence records.
+- Enforces exact request/scope/counterparty identity, request buyer/seller direction, potential-match state, active counterparty status, new unsubmitted draft state and complete same-scope evidence references. Preserves the full match packet, product identity reference, capability assertion IDs and evidence references.
+- Exact-head CI all succeeded: TIA Operational Acceptance, TIA PostgreSQL Persistence Conformance, Final Enterprise Batch Acceptance, W1 D05 AST Census, TIA DB2-L AST Census and Project Activity Ledger.
+- Important limit: packet is deliberately non-persistable. Existing `RFQDraft` storage does not retain match/evidence lineage; no repository/schema/API/permission/audit/UI integration, approval submission or dispatch was added. Human review remains mandatory. No commercial terms are inferred.
+- Next: prepare the bounded persistence/API/audit contract for durable RFQ match lineage only after W1/#521, DB2-L/#1358 and TIA Production/#455 gates are accepted. In parallel, continue the D07 association implementation contract and AD-058 gateway boundary design without runtime activation.
+
+**Updated:** 2026-12-25, after PR #2158 (negotiation proposal/event domain)  
+**Current main baseline:** 93c61b3d42c34340c7d5e6debea348e929e579f7  
+**Latest feature merge:** PR #2158 — non-binding NegotiationProposal / NegotiationEvent pure domain
+
+## 0. Latest continuation override — PR #2158 merged
+
+- PR #2158 merged to `main` as `93c61b3d42c34340c7d5e6debea348e929e579f7`, from exact validated head `453fc378d2c00eae70707ef37010b9fb8b7201c1`.
+- Added immutable `NegotiationProposal` / `NegotiationTerm`, append-only `NegotiationEvent` timeline, exact immutable OfferRevision ID linkage, and strict identity/scope, event-order, clarification/counterproposal linkage and lifecycle validation.
+- Supplier quote revisions remain distinct from buyer/TIA/supplier counterproposals. `PROPOSAL_ACCEPTED_FOR_NEXT_STEP` is workflow-only and is not legal acceptance, contract, order, payment or shipment authority.
+- Exact-head checks all succeeded: TIA Operational Acceptance, TIA PostgreSQL Persistence Conformance, Final Enterprise Batch Acceptance, W1 D05 AST Census, TIA DB2-L AST Census and Project Activity Ledger. PostgreSQL Conformance run #51851561122 completed successfully. This is code/test evidence, not production acceptance.
+- Scope remains pure non-persistent domain: no repository, schema/migration, authenticated API, permission/audit producer, UI, external message, RFQ dispatch, expiry enforcement or production write behavior.
+- Current main baseline is now `93c61b3d42c34340c7d5e6debea348e929e579f7`.
+
+**Updated:** 2026-12-25, after PR #2156  
+**Repository:** hookaahookaa1-cyber/AI-Group-Enterprise-Platform  
+**Current main baseline at handover:** 5bced0918bd775c848e28028e068aed2a0d54d71  
+**Latest feature merge:** PR #2156 — feat(tia): add immutable supplier offer revision domain  
+**Architecture authority:** AI Group is the shared enterprise intelligence/orchestration engine; TIA is the trade-domain application. Do not duplicate Group capabilities in TIA.
+
+## 1. Owner's outcome
+
+Deliver one operative import/export/cross-trade commercial journey:
+
+1. Create a request from buyer or seller perspective.
+2. Understand the request and clarify only what is needed at the current stage.
+3. Research approved sources through AI Group D03 and preserve evidence/provenance.
+4. Discover and assess the opposite commercial party.
+5. Match buyer and seller with transparent fit, evidence and open questions.
+6. Prepare RFQ/inquiry, obtain required approval, send only through an explicitly approved transport.
+7. Receive supplier/buyer responses and attachments, correlate them to the request/RFQ/counterparty, and capture offers and revisions.
+8. Compare offers and terms, support negotiation, and record the selected opportunity using canonical Group D07.
+9. Route legal, finance, customs, tax and operational reviews to their authoritative Group owners.
+10. Keep agreement, purchase/sale commitment, payment, shipment and fulfillment as separate authorized states.
+
+The three pilot archetypes remain:
+- Polish apples import into Egypt.
+- Egyptian coal export.
+- Crude fish oil cross-trade with a China buyer and supplier search in Peru, Morocco and Mauritania.
+
+Cross-trade geography must always keep supplier country, goods origin, buyer country, destination and transit countries separate. Never infer an Egypt transit leg.
+
+## 2. Current verified implementation
+
+### Merged PR #2153 — operating capability matrix
+- Added docs/implementation/AI_GROUP_TIA_OPERATIVE_TRADE_LIFECYCLE_GAP_MATRIX_2026-12-25.md.
+- Separates AI Group shared capabilities from TIA trade-domain ownership.
+- Records existing implementation, partial composition, missing capabilities and hard gates.
+- Corrected the audit after deeper source inspection: TIA↔D03 project linking, layered research planning, read-only coverage, receipt binding and synthetic evidence composition already exist. Do not rebuild them.
+
+### Merged PR #2154 — evidence-led buyer/seller matching
+- Added pure immutable match packets and a deterministic match assessment.
+- Buyer-first requests assess supplier-side capability signals.
+- Seller-first requests assess buyer-side market-gap signals with explicit buyer/importer/distributor role and evidence-backed demand/segment hypotheses.
+- Balanced mode evaluates both sides separately.
+- Uses exact product identity or explicitly confirmed aliases only.
+- Outputs POTENTIAL_MATCH, INSUFFICIENT_EVIDENCE or REJECTED, with rationale, evidence references, warnings and unresolved gaps.
+- No numeric score, ranking, qualification, verified availability, legal clearance, offer acceptance or deal commitment.
+- TIA workspace now allows buyer_first, seller_first and balanced request direction; backend already supported these values.
+
+### Merged PR #2155 — cross-repository conflict audit
+- Added `AI_GROUP_TIA_CROSS_REPOSITORY_CONFLICT_AND_MVP_READINESS_AUDIT_2026-12-25.md` and reconciled provider scope, current status records, TIA/D07 ownership and AD-037 vs AD-058 communication boundaries.
+- Updated DECISION_REGISTER, Master Execution Plan, Phase Tracker, README, data ownership register and historical TIA baseline labels.
+- Issue #1053 now records the pure-domain implementation status. Superseded draft PRs #1793 and #1825 were closed; their relevant decision/history is retained.
+
+### Merged PR #2156 — immutable supplier OfferRevision domain
+- DEC-TIA-OFR-003 resolves OFR-03 for pure domain semantics under DEC-AUTH-004.
+- Added immutable OfferRevision / OfferRevisionChain with explicit linear supersession, exact scope/identity, source evidence and timezone-aware capture metadata.
+- Supplier revision_number is independent of Offer.version (optimistic record version); existing OfferFactEvidenceLink.offer_version is a record-version reference, not a supplier revision ID.
+- Counter-offers remain separate future NegotiationProposal/NegotiationEvent records. No persistence, API, expiry enforcement, external communication or production write activation was added.
+
+### CI evidence at PR #2156 exact head
+- TIA Operational Acceptance: **355 passed, 14 skipped, 1 warning**.
+- TIA PostgreSQL Persistence Conformance: **797 passed, 1 warning**.
+- Final Enterprise Batch Acceptance: **1,082 passed, 0 failures, 0 errors, 16 skipped**.
+- W1 D05 AST Audit Producer Census, TIA DB2-L AST Census and Project Activity Ledger: success.
+- PR #2156 merged as `5bced0918bd775c848e28028e068aed2a0d54d71`.
+
+These are code/test results, not production acceptance.
+### Existing TIA commercial workflow
+The TIA workspace already connects:
+- request creation and progressive product-requirement assessment;
+- discovery candidate review and counterparty promotion;
+- evidence intake and verification;
+- RFQ draft and approval handoff;
+- manual structured offer intake;
+- commercial analysis, risk review and persisted reporting.
+
+Do not create a second commercial workflow or duplicate these engines. The match assessment from PR #2154 is currently pure/in-memory and is **not yet persisted, exposed through an authenticated API or surfaced in the workspace**.
+
+### CI evidence at PR #2154 exact head
+- TIA Operational Acceptance: **320 passed, 1 warning**; includes all 7 tests/test_tia_matching.py tests.
+- Final Enterprise Batch Acceptance: **1,082 passed, 0 failures, 0 errors, 16 skipped**.
+- Owner Dashboard Web Build: success.
+- Owner Dashboard Playwright E2E: success.
+- W1 D05 AST Audit Producer Census: success.
+- TIA DB2-L AST Census: success.
+- Project Activity Ledger: success.
+- PR #2154 merged as 26d2e77b0464c9ca84067028122cb51cbe6d4064.
+
+These are code/test results, not production acceptance.
+
+## 3. Current boundaries and blockers
+
+- W0 ACTIVE / NOT CLOSED; W1 / Issue #521 OPEN / BLOCKING W2; W2 BLOCKED / NOT ACCEPTED; W3–W7 NOT ACCEPTED.
+- DB2-L / Issue #1358 OPEN / GATED; full PostgreSQL Agent Runtime remains NON_ACTIVATABLE.
+- TIA Production / Issue #455 OPEN / GATED; parent program #510 OPEN; TIA model-provider adapter execution #417 OPEN; TIA DB3 resilience design #1529 OPEN.
+- D03 effective retrieval posture is MANUAL-ONLY. DEC-TIA-2026-12-20-04 permits contract implementation and synthetic conformance only; no live HTTP retrieval, source activation, external transfer or production release.
+- ProductServiceIdentity, CounterpartyCapabilityAssertion, TIAIntakeSignal, commercial-context records and the buyer/seller matcher are pure non-persistent domains. Persistence/API/integration and package acceptance remain open.
+- TIA RFQ drafts and approval handoff exist; external dispatch and automated inbound mailbox/attachment ingestion do not. AD-037 is internal collaboration; external supplier/customer interaction must respect the separate AD-058 boundary. Telegram is not a supplier messaging gateway.
+- Offer records have a version field and valid_until; current persistence still updates the same offer record. DEC-TIA-OFR-003 selects pure immutable supplier revision semantics, and PR #2156 merged the non-persistent OfferRevision/OfferRevisionChain domain. Offer.version is the optimistic record version, separate from supplier revision_number; current OfferFactEvidenceLink.offer_version is not a supplier revision ID. Persistent revision history, revision-aware evidence links, expiry evaluation and negotiation lifecycle remain unimplemented/gated.
+- DEC-TIA-D07-LINKAGE-001 selects a conceptual many-to-many, non-authorizing TIA signal ↔ D07 opportunity association. Runtime association, exact-scope authorization and immutable link history remain unimplemented.
+- Product/service identity has a TIA-scoped pure reference decision; AD-023 Group-wide product/service portfolio ownership and future shared identity/reuse remain an unresolved boundary before persistence or cross-Business reuse.
+- Provider decisions are scoped: Cloud Run is the approved initial runtime target; Supabase PostgreSQL is the first TIA MVP DB target; Gemini Free is PUBLIC-only under DEC-TIA-WPA-002. Neon secondary is design-only under #1529. None authorizes deployment, live migration, paid use or production cutover.
+
+## 4. Next execution sequence
+
+1. **Reconcile status/authority records** using `AI_GROUP_TIA_CROSS_REPOSITORY_CONFLICT_AND_MVP_READINESS_AUDIT_2026-12-25.md`. Keep historical evidence but ensure DECISION_REGISTER, Master Plan, Phase Tracker, README and Issue #1053 describe the current code and scoped provider decisions.
+2. **Complete the Offer revision package:** PR #2156 merged the pure immutable revision chain and tests. Next, design a separate non-binding NegotiationProposal/NegotiationEvent domain linked to exact offer revisions. Persistent revision history, expiry enforcement, repository/API and same-UoW current-projection updates remain gated; do not change the existing Offer persistence until W1/DB2-L/TIA Production acceptance.
+3. **Connect match assessment to existing candidate review and RFQ draft flow** using current TIA request, product, capability, counterparty and evidence records. Keep it non-binding and non-persistent until the exact persistence/API/audit authorization contract is accepted.
+4. **Prepare the D07 association implementation contract** from DEC-TIA-D07-LINKAGE-001; do not create a duplicate opportunity master, auto-promote a capability signal, or synchronize D07 lifecycle into TIA.
+5. **Define the AD-058 external interaction gateway boundary** as a shared Group capability, with TIA owning trade-specific RFQ/offer content and correlation. Draft and synthetic-test only; live send/receive requires separate Owner approval and transport activation.
+6. **Continue W1/#521, W2 entry, DB2-L/#1358, D03 authority and TIA Production/#455 closure in parallel.** Persistent/runtime production composition and external actions remain blocked until their respective gates and Owner approvals are satisfied.
+## 5. Architecture and execution rules
+
+- AI Group owns shared identity, authorization, audit, service catalogue, task/handoff/runtime, AI Gateway, ToolBroker, D03 research/evidence, communications gateway and shared decision primitives.
+- TIA owns trade request semantics, product specifications, counterparty/trade roles, buyer/supplier matching criteria, RFQ/offer/negotiation semantics, commercial analysis and trade-specific logistics/customs calculations.
+- Do not build a second Group task engine, source registry, evidence store, communications platform, audit store, Finance ledger or D07 opportunity master in TIA.
+- Preserve provenance and distinguish USER_PROVIDED, SOURCE_VERIFIED, AI_INFERRED, SUPPLIER_CONFIRMED and UNKNOWN.
+- Missing data may remain UNKNOWN while independent work continues. Never invent price, FX, freight, insurance, tariffs, taxes, customs or regulatory facts.
+- Run compatible tests together and batch related changes in one PR. Never claim tests or production readiness without exact workflow evidence.
+- Update this handover and docs/implementation/OWNER_EXECUTION_CHECKPOINT_2026-12-21.md after material merges.
+- Owner approval remains required for paid spend/providers, credentials/key custody, live external data retrieval/transfer, sensitive permission widening, external correspondence/commitments, contracts/ownership changes, deployment/cutover/release and formal production gate acceptance.
+
+## 6. Required resume procedure
+
+At the beginning of the next TIA session:
+1. Read this handover and the current OWNER_EXECUTION_CHECKPOINT_2026-12-21.md.
+2. Read docs/implementation/AI_GROUP_TIA_OPERATIVE_TRADE_LIFECYCLE_GAP_MATRIX_2026-12-25.md and the relevant DEC/issue records.
+3. Fetch live main, open PRs, issues #521/#1358/#455 and exact CI evidence; this handover is not a substitute for live state.
+4. Continue from the next execution sequence above. Do not restart the architecture discussion or rebuild already-implemented D03/TIA links.
+
+
+## 2026-12-26 — PR #2176 merged: Intake mapping D02/D01 audit-delivery decision packet
+
+- PR #2176 merged to `main` as `090d9f4043acee9501ac61e59e4409d0151cfd7c`.
+- Added `docs/implementation/TIA_INTAKE_MAPPING_D02_D01_AUDIT_DELIVERY_DECISION_PACKET_2026-12-26.md`.
+- The packet requests producer-specific D02 decisions for Intake event identity, immutable projection, typed Foundation append receipt, exact primary read-back, transaction ownership, retry/restart and producer isolation; it requests D01 decisions for UNKNOWN/quarantine/reconciliation, operational ownership and caller-visible PENDING/DELIVERED semantics.
+- It records the candidate source-owned mapping revision + immutable audit intent in one caller-owned TIA transaction, followed by a post-commit relay through the existing Foundation typed audit port. It does not claim cross-store atomicity or direct same-UoW Foundation append.
+- It explicitly does not reuse ToolBroker's fixed `tia.tool.invoke` adapter and does not create a parallel audit store.
+- Exact-head Final Enterprise Batch Acceptance passed (run `51868849212`); Project Activity Ledger passed (run `51868849220`); the additional append-event run `51868839416` passed. These are documentation/CI checks, not D02/D01/production acceptance.
+- No application code, schema, migration, outbox, relay, audit producer, permission registration/activation/grant, persistent write, provider call, external transfer, deployment or production activation was performed.
+- Issue #2170 remains OPEN/BLOCKED pending explicit D05/D02/D01/D04 and Foundation/Architecture-Security dispositions. PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`; D03 retrieval remains manual-only. W0 ACTIVE/NOT CLOSED; W1/#521 OPEN/BLOCKING W2; DB2-L/#1358 and TIA Production/#455 OPEN/GATED.
+
+### Next execution after PR #2176
+
+1. Capture exact D05 decisions for permission definition/lifecycle and the candidate EC-08 producer event/action/resource; do not treat the proposed permission as registered, active or granted.
+2. Obtain D02's exact Intake producer identity/projection/append/read-back/transaction decision and D01's operational/caller-visible pending/unknown/quarantine decision; obtain D04 and Foundation/Architecture-Security acceptance.
+3. Reconcile any formal decisions against the packet and #2170. If an authority is absent, keep the writer/outbox/relay unimplemented and raise the precise unresolved decision.
+4. Once all applicable authorities and Owner implementation scope are explicit, implement one integrated authenticated mapping-writer/outbox/relay/verified-read package and run the consolidated negative/positive acceptance matrix. Do not implement a permissive interim writer.
+
+
+## 2026-12-26 — PR #2177 merged: post-merge handover verification
+
+- PR #2177 merged to `main` as `85c912bd460210dd66a4f0f4545627955ac348b1`; the exact head was `369d68b7a3a04734e9e20cdda87869752adf0da1`.
+- Exact-head checks: Final Enterprise Batch Acceptance run `51869056372` SUCCESS; Project Activity Ledger run `51869056391` SUCCESS; append-event run `51869056391` SUCCESS. The earlier append-event run `51869048821` also succeeded.
+- PR #2177 changed only this handover and the Owner Execution Checkpoint; it records PR #2176 and its decisions. This post-merge section closes the documentation loop by recording #2177 itself.
+- Current-main D05 review confirms EC-08 approves only its enumerated TIA actions; `tia.intake.payload_mapping.create` is not among them and remains UNKNOWN / NOT_PROVABLE. The separate exact action `tia.request.requirements.update` has a bounded EC-08 / FOUNDATION_ONLY disposition, but it is a different operation and does not authorize Intake mapping writes.
+- The proposed permission `tia.intake.payload_mapping.write` remains design-only: not registered, activated, role-mapped or granted. EC-04 catalogue lifecycle and EC-02 authorization/grant controls remain distinct; no inference from `tia.intake.task.enqueue` is permitted.
+- Issue #2170 remains OPEN/BLOCKED. Intake-specific D02, D01, D04 and Foundation/Architecture-Security decisions remain prerequisites. No mapping writer, outbox, relay or producer event is authorized for implementation.
+- W0 ACTIVE/NOT CLOSED; W1/#521 OPEN/BLOCKING W2; DB2-L/#1358 and TIA Production/#455 OPEN/GATED; PostgreSQL Agent Runtime remains `NON_ACTIVATABLE`.
+
+### Next execution
+
+1. Obtain formal D05 disposition for the exact permission semantics and exact producer action/resource/event class; distinguish catalogue definition (EC-04), authorization/grant (EC-02), and any Owner-reserved lifecycle decision (EC-03).
+2. Obtain the producer-specific D02 decision for immutable identity/projection, typed append receipt, authoritative read-back, source transaction ownership and retry/restart behavior; obtain D01 caller-visible PENDING/DELIVERED/UNKNOWN/QUARANTINED and operational ownership decisions.
+3. Obtain D04 minimization/retention/lifecycle and Foundation/Architecture-Security trust-boundary acceptance. Until then, keep writer/outbox/relay and verified-consumption changes unimplemented.
+4. Once all authorities and implementation scope are explicit, deliver the integrated authenticated writer + immutable mapping revisions + source intent/outbox + Foundation relay/read-back + verified task-host consumption as one bounded package, with one consolidated positive/negative acceptance run.
+5. Continue W1/#521, DB2-L/#1358, TIA Production/#455 and D03 production-authority closure independently; preserve manual-only D03 retrieval and `NON_ACTIVATABLE` runtime posture.
+
+
+## 2026-12-26 delegated execution update — current authority and code status
+
+### Intake Mapping authority disposition
+
+- PR #2179 merged to main as 27b0ca64613244eb02e7897a662e5a6b8f59b6b7. Exact-head Project Activity Ledger run 51870671041 and Final Enterprise Batch Acceptance run 51870671072 succeeded; append-event checks 51870669033 and 51870671041 succeeded.
+- The canonical delegated decision is docs/implementation/TIA_INTAKE_MAPPING_DELEGATED_AUTHORITY_DECISIONS_2026-12-26.md. D05 approves only the exact Business-scoped tia.intake.payload_mapping.write capability and tia.intake.payload_mapping.create EC-08 action/resource. D02 approves the source-owned mapping+audit-intent transaction followed by post-commit typed Foundation append and exact primary read-back. D01 defines PENDING/DELIVERED/UNKNOWN/QUARANTINED semantics and DELIVERED-only verified consumption. D04 accepts the minimized projection without inventing retention or numeric bounds.
+- These decisions close the internal design-disposition blockers for #2170. Issue #2170 remains OPEN for implementation evidence: authenticated TIAApplication writer, trusted classification derivation from D03 evidence/policy (never caller-supplied labels), immutable mapping revisions + source outbox, dedicated Foundation relay/read-back and DELIVERED-only task-host consumption.
+- No permission catalogue registration, activation, role mapping or grant was performed. No production migration application, persistent production write, deployment, external transfer or provider invocation occurred.
+
+### FND-079 / Model Usage typed Foundation relay
+
+- PR #2180 is OPEN. It introduces a typed FoundationAuditEnvelopeV1 / FoundationAuditAppendPort relay for FND-079, using the stable source identity (tia.model_usage, outbox_id), frozen Foundation actor, exact Group/Company/Business scope, D04-minimized reason projection, typed append receipt, exact primary read-back and source ACK only after FOUND_MATCH.
+- The relay is deliberately limited to D05 FOUNDATION_ONLY actions reservation_created and released_before_invocation. D05 WITNESS_REQUIRED actions invocation_counted and invocation_outcome_uncertain remain PENDING, are exposed through a read-only witness_required inventory, and cannot be appended or ACKed by the Foundation-only relay. No EC-10 witness coverage is claimed.
+- The relay is opt-in in the PostgreSQL Agent Runtime composition. No hidden scheduler or worker is started. The legacy filtered-list adapter is compatibility-test-only and is not runtime-wired.
+- The SQLite reference SQLiteModelUsageAuditOutboxRelay now enforces the same D05 action boundary: only reservation_created/released_before_invocation enter its ordinary batch; invocation_counted/invocation_outcome_uncertain remain pending and are exposed via a payload-free witness-required inventory. It still uses the legacy local Foundation list/append interface and is not an EC-10 witness implementation or production audit path.
+- The FND-079 D02/D04 decision is docs/implementation/D02_D04_W1_EC09_FND079_TYPED_APPEND_DECISION_2026-12-26.md. It is bounded to the two FOUNDATION_ONLY outcomes and does not close global D02 or W1.
+
+### Gates and next execution
+
+- W0 remains ACTIVE / NOT CLOSED; W1/#521 remains OPEN / BLOCKING W2; DB2-L/#1358 and TIA Production/#455 remain OPEN/GATED. D03 concrete production SourcePolicyVerifier and ModelProcessingSourceAuthorizer remain absent. PostgreSQL Agent Runtime remains NON_ACTIVATABLE.
+- Next implementation package: complete #2170's non-production writer/outbox/relay/verified-consumption path under the merged authority decisions, with disposable PostgreSQL conformance tests. In parallel, close the missing EC-10 witness path for the two WITNESS_REQUIRED model-usage outcomes only after exact witness/history proof is available. Continue #521, #1358, #455 and D03 production-authority work independently.
+- Never infer production readiness from merged non-production code or successful CI. No paid usage, external communication, external transfer, live provider call, deployment or production activation is authorized by these updates.
+
+
+## 2026-12-26 PR #2180 merged — exact-head verification
+
+- PR #2180 merged to main as `575969d0798ed8db281bfb29bd8d146db689ee0a`; main HEAD was verified to equal the merge commit.
+- Exact PR-head checks all succeeded for head `17830184691cf59a23debf8729c035df6877f0bb`: Project Activity Ledger run `51873062680`; TIA DB2-L AST Census `51873062623`; W1 D05 AST Audit Producer Census `51873062707`; TIA Agent Runtime Tests `51873062703`; Final Enterprise Batch Acceptance Tests `51873062660`; TIA PostgreSQL Persistence Conformance `51873062691`; Audit Witness Conformance Tests `51873062664`. Required append-event, census and persistence check-runs were successful.
+- The PostgreSQL FND-079 relay uses typed FoundationAuditEnvelopeV1 / FoundationAuditAppendPort append and exact primary read-back, freezes the Foundation actor, preserves source identity `(tia.model_usage, outbox_id)`, and ACKs only after FOUND_MATCH. It is opt-in and caller-scheduled; no hidden worker exists.
+- Both SQLite reference and PostgreSQL typed model-usage relays enforce the D05 action boundary. Only `reservation_created` and `released_before_invocation` are eligible for Foundation-only relay. `invocation_counted` and `invocation_outcome_uncertain` remain PENDING, appear in a payload-free witness-required inventory and cannot be appended/ACKed without EC-10 witness coverage.
+- Issue #417 remains OPEN for EC-10 witness/commit-history coverage, independent production failure-domain and recovery evidence, D03 production SourcePolicyVerifier/ModelProcessingSourceAuthorizer, and W1/#521, DB2-L/#1358 and TIA Production/#455 gates. No production activation, deployment, paid use, external transfer or external communication is authorized.
+
+### Next integrated execution package
+
+Proceed with #2170 Intake Mapping implementation under the merged D05/D02/D01/D04 decisions: authenticated canonical TIAApplication writer; trusted D03 source-policy receipt port with fail-closed behavior while the concrete D03 verifier is absent; immutable mapping-set revisions and source-owned audit outbox in one caller-owned TIA transaction; post-commit typed Foundation relay; and DELIVERED-only task-host consumption bound to exact mapping-set identity/digest. Keep #2170 open until the trusted D03 source-policy dependency is available and the end-to-end non-production conformance evidence is complete.
+
+
+## 2026-12-26 — DEC-TIA-PROD-2027-001 approved: TIA Production 2027 operating posture
+
+- Owner explicitly directed that TIA be built as the actual operational, production-intended product from day one, not a mock-only/theoretical prototype. Canonical decision: `docs/implementation/DEC-TIA-PROD-2027-001_TIA_PRODUCTION_2027_OPERATIONAL_PRODUCT_FROM_DAY_ONE.md`.
+- Effective immediately for engineering: exercise real app/API/worker/PostgreSQL/provider-adapter paths, bounded read-only public-source retrieval, hosted free-tier services where already authorized, and Playwright against the real running application. Keep deterministic fixture tests separately labelled; they are not live integration evidence.
+- Owner states there are currently no customers or customer data. Use public-source information and synthetic/internal test records; do not send secrets, credentials or confidential internal content to public services.
+- DEC-ARCH-002 provider independence is mandatory: platform-owned contracts, adapters, dynamic provider selection/capability routing, data portability and controlled switching. A provider/tier replacement may require an adapter or data migration, not a rewrite of TIA business logic.
+- This changes the engineering posture but does not authorize paid services, billing, supplier outreach or other external side effects, production writes/migrations/deployment/cutover/activation, or changes to protected hosted resources. Public retrieval remains bounded/read-only with SSRF, redirect, private-network, response-size, timeout, rate and source-policy controls.
+- W0/W1, DB2-L, D03, TIA Production and other applicable acceptance/security/authorization gates remain in force; no gate is declared accepted. No production readiness or activation is claimed by this documentation decision.
+- Consolidate work into meaningful end-to-end increments; continue current implementation in parallel and use real runtime evidence to drive fixes. PR created for review; merge and CI status are not yet claimed.
+
+
+## 2026-12-26 — PR #2182 merged: TIA Production 2027 operating decision
+
+- PR #2182 merged to `main` as `7d9462e37f0d8015f60407e69bdf8ee90bbeec82` after Project Activity Ledger and Final Enterprise Batch Acceptance checks succeeded on exact head `63a1974365d4d4471e6b60436d51fe09a0a14fc2`.
+- Canonical decision: `docs/implementation/DEC-TIA-PROD-2027-001_TIA_PRODUCTION_2027_OPERATIONAL_PRODUCT_FROM_DAY_ONE.md`. TIA is to be built as the actual operational, production-intended product from day one, using real runtime paths, authorized free-tier services and bounded public read-only sources; provider-neutral adapters, dynamic configuration and data portability are mandatory.
+- Owner stated there are currently no customers or customer data. Use public information and synthetic/internal test records; secrets, credentials and confidential internal content remain protected.
+- This changes the development posture; it does not waive source-specific D03 grants, source terms, classification/transfer authorization, W0/W1/W2/W7, DB2-L/#1358, TIA Production/#455, or any protected production/paid/external-side-effect gate.
+- Next review uses the 2026-12-25 cross-repository conflict/MVP audit as the nearest baseline and refreshes it against current main, #417/#510/#455/#521/#1358/#1529/#1053/#2170/#2181 and the D03 source-retrieval contracts. Do not claim live search/browser provider activation or full PostgreSQL Agent Runtime acceptance.
+
+
+## 2026-12-26 — TIA trade discovery/evidence chain and adaptive country intelligence merged
+
+- PR #2198 merged to `main` as `76cd8f0ba757c99067df60ef5e5221458a63c309`. It consolidates the Group provider-neutral search contract, TIA request/lead projection, evidence-backed entity-resolution proposals, bounded source evidence acquisition planning, fetch-integrity validation, D03 evidence-capture adapter, and TIA claim-to-D03 finding adapter.
+- The integrated discovery/evidence workflow #51991677381 completed with 125 tests: 109 passed and 16 PostgreSQL-only tests were skipped in that first targeted batch because no disposable PostgreSQL DSN was configured. The full PR #2198 acceptance checks subsequently passed, including the dedicated PostgreSQL conformance job #51991956423, enterprise batch, portable runtime, provider contracts, audit witness, D03 capture integration and trade-claim integration.
+- PR #2186 merged to `main` as `356b06806455b0e8596cc3229f42b4bb74b1f9ad`. Its dedicated D03 source catalogue projection workflow #51992171621 passed 11 tests. Catalogue matching remains descriptive metadata only and does not grant retrieval.
+- PR #2199 merged to `main` as `8663696b2046aa6e9fab470acb5737b206f54319`. It consolidates the adaptive product-led country map, expanded country-role taxonomy, D03 reviewed country-evidence projection, map-to-query-planner handoff, D03 catalogue-driven country/source discovery, sparse localized query handoff, and coverage denominator.
+- PR #2199 adaptive country-intelligence workflow #51992363620 passed 56 tests. Its full PR acceptance checks also passed: enterprise batch, TIA discovery/provider contracts, PostgreSQL conformance, trade discovery/evidence chain, census and Project Activity Ledger.
+- The earlier stacked PRs #2184–#2197 were integrated through their dependency branches; #2198 and #2199 are the consolidated mainline integration points. No independent GitHub review was available; no self-approval was recorded.
+- Current implementation remains planning/projection and bounded adapter seams, not a live operational trade desk. Search responses remain LEAD_ONLY; D03 evidence capture remains CAPTURED until D03 verification; country/source catalogue matches do not authorize retrieval; entity-link proposals require review and are not auto-merged.
+- Remaining material gaps: production D03 SourcePolicyVerifier and qualified policy-review authority; source-specific approved retrieval grants and retention policy; live Group search-provider implementation/activation under an authorized source lane; live fetch and evidence verification composition; supplier capability/product read model integration and persisted product/offer/inventory workflows; actual UI/API/worker/PostgreSQL/browser vertical slice. No supplier outreach, paid provider use, model transfer, production deployment or activation is claimed.
+- Continue with a single authorized non-production vertical slice only after source-policy and provider permissions are real and evidenced. Keep public-source retrieval read-only and bounded; do not treat synthetic test verifiers/reviewers as real policy authority or human approval.
+
+
+## 2026-12-26 — TIA Production 2027 integration review refreshed
+
+- PR #2200 merged to `main` as `faefe02ef35941efbdf65e38d4365628854c2a14` after Final Enterprise Batch Acceptance and Project Activity Ledger checks succeeded.
+- The canonical review `docs/implementation/TIA_PRODUCTION_2027_AI_GROUP_TIA_INTEGRATION_AND_EXTERNAL_INPUTS_REVIEW_2026-12-26.md` now records sections 8A–8G, the accepted #2186/#2198/#2199 implementation seams, exact test evidence, trust boundaries and remaining prerequisites for live operation.
+- The former stacked PRs #2187–#2189 were closed as superseded by consolidated mainline PR #2199. No source-policy approvals, grants, provider activations or production permissions were created by closing them.
+
+
+## 2026-12-26 — PR #2202 merged: progressive discovery independent of D03 catalogue coverage
+
+- PR #2202 merged to `main` as `3bdc603c22b63fccb5af7bd41f1be52d2b70e166` (squash), from exact PR head `a72161659f8132af3b71f0f5d462fbf47638199d`.
+- The Country Intelligence query handoff no longer requires eligible D03 catalogue targets before creating search-provider queries. It plans across the request's explicitly declared country/role/language/source-category frontier and rejects cells outside that frontier.
+- D03 catalogue coverage is reported separately through `catalogue_covered_query_cell_count`; zero catalogue sources no longer means zero discoverability. Missing localized category terms remain explicit; the implementation does not fabricate translations.
+- Regression coverage proves that an uncovered discovery plan with zero eligible catalogue targets still produces the declared search query and reports zero catalogue-covered cells.
+- Exact-head checks all succeeded: TIA Discovery Provider Contracts (#51996685381), Adaptive Country Intelligence (#51996685219), Trade Discovery Evidence Chain (#51996685264), Enterprise Batch Tests (#51996685236), PostgreSQL Conformance (#51996685279), Census (#51996685374 and #51996685211), and append-event / activity-ledger checks (#51996685252 and #51996667279).
+- Scope remains query planning only: no target-site retrieval, source grant, D03 policy approval, model transfer, supplier communication, provider activation or production deployment was authorized or performed.
+- Next: inspect and integrate the live orchestration path so provider partial successes/failures and source-level enrichment remain independent; add run-level coverage accounting and end-to-end regression tests. Do not gate search-result lead visibility on target-site retrieval policy.
+
+
+## 2026-12-26 — PR #2203 merged: executable Country Desk search composition
+
+- PR #2203 merged to `main` as squash commit `d3c40c2e7a1090a7a3fa38a197d5b3603cd86883`, from exact tested head `5a42e1efb9ab60ed7b0ecaa6c34e64e1aaadb09a`.
+- Added `src/tia/discovery/country_desk_execution.py` with `execute_country_desk_search`, composing the adaptive Country Intelligence query handoff with the Group `SearchRequest` contract, an injected `SearchProviderAdapter`, and the existing TIA lead-only projection.
+- Execution coverage reports planned, attempted, successful, failed, completed-without-results and lead counts, plus partial completion. Partial query results and query failures remain represented together; provider-level exceptions propagate rather than being fabricated as query-level failures.
+- Provider identity is checked against the invoked adapter. Zero D03 catalogue targets do not prevent executing the already-declared discovery frontier.
+- Exact-head CI for `5a42e1e` passed: Project Activity Ledger (#51997536012), Adaptive Country Intelligence Integration Tests (#51997536005), Discovery and Website Provider Tests (#51997536002), Trade Discovery Evidence Chain Acceptance (#51997535985), DB2-L AST Census (#51997536021), W1 D05 AST Audit Producer Census (#51997536017), PostgreSQL Persistence Conformance (#51997535999), and Final Enterprise Batch Acceptance (#51997536000).
+- This is an injected-adapter execution seam, not a live provider registration or activation. No target-site fetch, evidence persistence/verification, external model transfer, supplier communication, paid provider use or production deployment was performed or authorized.
+- Next: inspect the existing Group provider registry/runtime and determine the narrowest authorized configuration seam; preserve broad discovery and partial successes while keeping target-site retrieval, model processing and supplier communication as separate operation-level gates. Do not activate a live provider or use credentials without Owner authorization.
+
+## 2026-12-26 — PR #2204 merged: explicit search query execution outcomes
+
+- PR #2204 merged to `main` as squash commit `ce9c154f378ce535b3a16596c3a124f50da6462f`, from exact tested head `bfa5946ee284a2a7aa4f17f72f207da0fcea5b7d`.
+- Group `SearchResponse` now carries explicit immutable query ID sets for attempted, completed and incomplete queries; failures are separately represented. Validation enforces that every attempted query has exactly one terminal state, status IDs belong to the request plan, results belong only to attempted queries, and incomplete/failed/not-started outcomes require partial completion.
+- TIA search projection preserves attempted/completed/incomplete/not-started states. Country Desk coverage no longer counts unattempted queries as successful empty results; it reports planned, attempted, successful, failed, completed-empty, incomplete and not-started counts and IDs.
+- Regression tests cover early stop, completed-empty, interrupted, overlapping terminal states, unattempted results and partial-flag consistency.
+- Exact-head checks all succeeded: enterprise-batch-tests, TIA discovery provider contracts, PostgreSQL conformance, both census checks, trade discovery evidence chain, contract tests, append-event checks, evidence-capture integration and adaptive-country intelligence.
+- No provider registration/activation, credentials, external search calls, target-page retrieval, evidence persistence, model transfer, supplier communication, paid usage or deployment was introduced.
+- Next: integrate the executable Country Desk path through the existing Group-owned provider runtime/broker boundary without creating a TIA-local duplicate registry. Keep provider activation and credentials separately authorized, and preserve query-level partial outcomes and coverage.
+
+
+## 2026-12-26 — PR #2220 merged: PostgreSQL Research Desk composition
+
+- PR #2220 merged to `main` by squash as `72b1feac74040a9b69be25a048be064a624ffd41`, from exact tested head `da648dedfd35bc0ec5354e9e49f52a3f279c3acc`.
+- Added the canonical `build_d03_backed_research_desk_service` composition helper and optional PostgreSQL runtime composition input. It joins the trusted TIA reference-data provider, TIA-owned exact request/project links and the authorized D03 read port into one `TIAResearchDeskService`; ambiguous injection and missing required dependencies fail closed.
+- All 11 exact-head checks succeeded: TIA discovery provider contracts, Enterprise Batch, contract tests, both Census checks, Trade Discovery Evidence Chain, Adaptive Country Intelligence, PostgreSQL Conformance, Operational Acceptance and both append-event checks.
+- This composes a service only. The reference-data provider is still a required deployment input with no concrete governed dataset/provider in main. The D03-backed inputs provider still returns empty catalogue profile/source tuples. No D03 reads happen during composition; no live search, target-site retrieval, provider activation, supplier communication, paid usage, model transfer or deployment occurred.
+- Added `docs/architecture/TIA_D03_SOURCE_CATALOGUE_PROFILE_LIFECYCLE_DESIGN_2026-12-26.md` (commit `bf573ef850a5c2e7ce5b915afce1975a2cdfcd93`). It records why approved source coverage assertions cannot be converted into catalogue profiles, and defines the D03-owned profile persistence/review/read lifecycle needed before TIA can consume real catalogue profiles.
+- Next: implement the D03 catalogue-profile lifecycle and read DTO through the D03 application service, with exact evidence/version/scope binding and real audit/review semantics; separately implement the versioned trusted TIA country/language/product reference-data provider. Preserve catalogue-independent query discovery and lead visibility. Do not invent reviewer approvals, country translations, taxonomy identifiers, or source profiles.
+
+
+## 2026-12-26 — PR #2221 merged: versioned TIA Research Desk reference-data provider
+
+- PR #2221 merged to `main` by squash as `c5b762658f23c0bbef0ce971f62733cbb8dd94d6`, from exact tested head `6bf95ebcbeece28bb815261a569145fb8b2a2d89`.
+- Added `SnapshotTIAResearchDeskReferenceDataProvider`, consuming an injected immutable local snapshot with snapshot ID/version, status, source references, approver/approval reference and review expiry. The adapter exact-matches product aliases and country codes/names after Unicode/whitespace normalization; it does not fuzzy-match, infer ISO codes, translate, or access the network.
+- Typed TradeRequest fields map only to their declared roles: origin, supplier market, buyer market, destination and transit. Generic `target_countries` remains a reason-coded ambiguity; unresolved country names and missing official-language term packs remain visible without suppressing other usable cells.
+- Reference snapshot ID/version and reference-resolution issues flow through the D03-backed input provider into the final Research Desk plan. A product without an exact approved alias fails closed.
+- Exact-head checks all succeeded (10/10): Enterprise Batch, TIA Discovery Provider Contracts, contract tests, Adaptive Country Intelligence, PostgreSQL Conformance, Trade Discovery Evidence Chain, both Census checks and both append-event checks.
+- Important trust limit: `approved_by` / `approval_ref` are deployment-supplied attestations in this adapter; the module does not cryptographically validate approval authority. No production country/product dataset is bundled. No live search, provider activation, source retrieval, model transfer, supplier communication, paid usage or deployment occurred.
+- Next: provision a real, Owner-approved, versioned reference snapshot from traceable authoritative country/language and product/commodity/lexicon sources; then design/implement the D03 source-catalogue profile lifecycle and read DTO described in `docs/architecture/TIA_D03_SOURCE_CATALOGUE_PROFILE_LIFECYCLE_DESIGN_2026-12-26.md`. Preserve broad catalogue-independent query discovery. Do not treat coverage assertions as catalogue profiles or profile metadata as retrieval grants.
+
+
+## 2026-12-26 — PR #2222 merged: authenticated Research Desk planning API
+
+- PR #2222 merged to `main` by squash as `fa9f3770e4afdb46582a790121fd9796b8bc8f90`, from exact tested head `09806fb682e922c3984e382b670086f0331405ac`.
+- Added authenticated `POST /api/v1/tia/requests/{request_id}/research-desk/plan`. The route accepts only request ID and Business scope; callers cannot submit country maps, query handoffs, evidence claims, or provider identities. It uses CSRF/session authorization, request correlation, the TIAApplication `tia.discovery.run` authorization, exact current request version/status and audit path.
+- Response serializes the adaptive country map, D03 catalogue coverage, localized query handoff, reference snapshot identity and reason-coded input issues. Unconfigured Research Desk service returns 503; the route performs planning only and makes no network call.
+- Exact-head checks all succeeded (6/6): Enterprise Batch (1,082 tests, 16 skipped, zero failures/errors), Operational Acceptance (373 passed, 14 skipped), both Census checks and both append-event checks. The two new HTTP tests passed in Operational Acceptance: authenticated request-bound plan response/audit and fail-closed unconfigured service.
+- No live search, target retrieval, evidence capture, supplier communication, model transfer, paid usage, provider activation or deployment occurred. The runtime remains optional and no production reference snapshot/provider credentials are installed.
+- Next: wire an actual Owner-approved versioned reference snapshot into the deployment composition, then continue the D03 source-catalogue profile lifecycle design/implementation. Once the Research Desk has trusted inputs and a Group search provider approved for invocation, add the separate authenticated search-execution route; do not merge planning and external execution into one implicit side effect.
+
+
+## 2026-12-26 — PR #2223 merged: explicit authenticated Research Desk run API
+
+- PR #2223 merged to `main` by squash as `bc9ed61d6a2c1738edb8dc42550c53ecccacbbb6`, from exact tested head `08406ba5fd3c181cb7a3559b29fd3c59f863b6b2`.
+- Added authenticated `POST /api/v1/tia/requests/{request_id}/research-desk/run`, requiring CSRF/session, exact Business scope and `Idempotency-Key`. The API accepts no caller-supplied country map, query handoff, evidence claims or provider ID. It delegates to `TIAApplication.run_research_desk_as` and the Group-governed runtime.
+- Response preserves lead-only search results, provider/query provenance, failures, attempted/completed/incomplete/not-started query coverage, partial status and usage status. It does not persist evidence or promote leads into verified suppliers. A no-frontier plan returns `execution: null`; unconfigured service/runtime fails closed.
+- Exact-head checks all succeeded (6/6): Enterprise Batch (1,082 tests, 16 skipped, zero failures/errors), Operational Acceptance (374 passed, 14 skipped), both Census checks and both append-event checks. New API test confirms missing idempotency is rejected and unconfigured runtime returns 503.
+- No live search was invoked, no provider was activated, no credentials or paid services were added, and no target-site retrieval, evidence capture, supplier communication, model transfer or deployment occurred.
+- The end-to-end HTTP surfaces now exist for authenticated Research Desk planning and explicit governed search execution, but the default PostgreSQL composition remains unconfigured until an Owner-approved reference snapshot and an authorized/activated Group search provider are supplied.
+- Next: populate the versioned reference snapshot from traceable authoritative country/language/product sources; continue D03 catalogue profile lifecycle design and implementation. After actual deployment configuration, test the complete authenticated request → plan → explicit search → lead projection path with provider fixtures and, only when authorized, controlled live validation. Preserve the separate retrieval, model-transfer and AD-058 communication gates.
+
+## 2026-12-26 — Dynamic Knowledge Acquisition architecture review
+
+- Mainline inspected at `a79d5ad51f371c629b714d1be6958bd533cfe22f`; new architecture direction documented in `docs/architecture/TIA_DYNAMIC_KNOWLEDGE_ACQUISITION_AND_NON_BLOCKING_REFERENCE_DATA_2026-12-26.md` on branch `tia/dynamic-knowledge-acquisition-20261226`.
+- Confirmed exact-match snapshot behavior: unknown product aliases raise `TIAResearchReferenceResolutionError`; unresolved typed country fields become issues without exploratory country-role cells; `target_countries` remains ambiguous and is not role-assigned; missing official-language packs are reason-coded; no approved source-category terms causes resolution failure.
+- Confirmed query planner requires typed country roles and explicit localized term sets; missing category terms skip cells and zero generated queries raises. This is safe for canonical planning but makes the snapshot/lexicon a prerequisite to the current only discovery path.
+- Confirmed Gemini adapter and registration helper exist, but registration is not composed by default. Readiness is deployment-supplied and requires exact project/model/quota and Business-scoped secret grant. No live Gemini request or active credential is evidenced. Default TIA prompts remain BUSINESS_CONFIDENTIAL and are not eligible for Gemini Free. No captured content may be transferred without the separate model-processing authorizer.
+- Decision direction: keep exact reference resolution strict, but make reference enrichment optional for exploratory discovery. Preserve raw request terms, add a distinct provenance-bearing exploratory query contract, and reuse Group Agent/Model Gateway only when classification and transfer authorization permit. No provider activation, credentials, model transfer, source retrieval, paid use, supplier contact or deployment.
+- Next code sequence: (A) non-blocking raw-request/reference composition, (B) exploratory query DTO/planner and reason-coded coverage, then (C) shared Group Dynamic Knowledge Acquisition task contract with deterministic conformance fixtures before any live model composition.
+
+## 2026-12-26 — PR #2224 merged: Dynamic Knowledge Acquisition direction
+
+- PR #2224 merged by squash as `789d301b597f3eea3d84b873695c6fab10949d64`, from exact tested head `5513b73fff2759655d27adfbcd8cd8832c04d4e3`.
+- Added `docs/architecture/TIA_DYNAMIC_KNOWLEDGE_ACQUISITION_AND_NON_BLOCKING_REFERENCE_DATA_2026-12-26.md`, recording optional reference enrichment, preservation of raw request terms, a separate exploratory query contract, provenance-bearing AI proposals, and non-blocking partial discovery.
+- Updated the TIA production integration review, session handover and Owner execution checkpoint with the verified current gaps and Gemini readiness boundary.
+- Exact-head checks SUCCESS: Final Enterprise Batch Acceptance, Project Activity Ledger (push and PR runs), and both append-event checks. Documentation-only; no runtime or production capability changed.
+- Next: implement non-blocking raw-request/reference composition and the separate bounded exploratory query planner (Increment A+B). Keep exact canonical resolution strict; do not assume Gemini is live or eligible for current business-confidential prompts.
+
+## 2026-12-26 — PR #2226 merged: provenance-aware exploratory query planner
+
+- PR #2226 merged by squash as `dccc10eca17166006d7ad26eac3d746fb4f0289c`, from exact tested head `a159d966211ad6724adcd52e39df3fe042743e2f`.
+- Added `src/tia/discovery/exploratory_query_planner.py` as a separate bounded text-first planner. It preserves unresolved raw country wording, optional non-authoritative country-code/role hints, optional language packs, generic source-category fallback, producer/confidence/source references and USER_PROVIDED/AI_INFERRED/UNKNOWN states.
+- The planner emits reason-coded exploratory cells, deterministic request-bound IDs/digests and explicit user-supplied / AI-inferred / unknown exploratory disposition. Empty country frontiers are reported rather than fabricated. The strict canonical planner is unchanged.
+- Exact-head checks SUCCESS: TIA Discovery and Website Provider Tests, TIA Adaptive Country Intelligence, PostgreSQL Persistence Conformance, Trade Discovery Evidence Chain, Final Enterprise Batch, both Census checks, Project Activity Ledger and both append-event checks.
+- A first test run exposed an incorrect test expectation: raw user country text without canonical resolution must remain `COUNTRY_IDENTITY_UNRESOLVED`. The assertion was corrected and the complete exact-head matrix passed on the final SHA.
+- This is a planning seam only; it is not yet composed into authenticated Research Desk execution or Group Search. No model invocation, source retrieval, provider activation, credentials, external transfer, paid use, supplier contact or deployment occurred.
+- Next: compose raw request/reference enrichment as optional input, then adapt exploratory query plans into the existing Group-governed search contract while preserving per-cell provenance and coverage.
+
+## 2026-12-26 — PR #2228 merged: raw TradeRequest exploratory bridge
+
+- PR #2228 merged by squash as `c0f8caf133648245e3ae4a0b264e491cf9a60666`, from exact tested head `b116ba4205b122ef0e41b9d73c747db6a25fa8f4`.
+- Added `exploratory_intent_from_trade_request`: original product text and request specification are retained without requiring a reference snapshot; typed origin/supplier/buyer/destination/transit fields retain their declared roles; generic `target_countries` remains role-ambiguous and is not silently assigned.
+- Exact-head checks SUCCESS: TIA Discovery and Website Provider Tests, PostgreSQL Conformance, Adaptive Country Intelligence, Trade Discovery Evidence Chain, Final Enterprise Batch, both Census checks, Project Activity Ledger and both append-event checks.
+- This remains a pure planning helper and is not yet wired into the authenticated Research Desk plan/run API. No live provider, model invocation, target retrieval, model transfer, credentials, paid usage, supplier communication or deployment occurred.
+- Next: compose exact reference enrichment as optional input and route unresolved requests through this exploratory path; then adapt the exploratory plan to the Group-governed search request while preserving provenance and query-level coverage.
+
+
+## 2026-12-27 — PR #2230 merged: non-blocking exploratory Research Desk composition
+
+- PR #2230 merged by squash as `3f27f8a21dca0524f726f2b06784a1f14fc803dc`, from exact tested head `d52a1a6294bd068a7ab5093434e8bd85f83b5093`.
+- `TIAResearchDeskService` now attaches a provenance-bearing exploratory query plan alongside the existing strict canonical plan. The strict path and its D03 claim validation remain unchanged.
+- If exact product/reference resolution raises the dedicated `TIAResearchReferenceResolutionError`, the desk returns `EXPLORATORY_ONLY` instead of failing: raw product wording, request specifications, typed country wording and ambiguous `target_countries` are retained with unresolved-language/role reason codes. Canonical product key/map/handoff remain null rather than being fabricated.
+- The authenticated Research Desk plan/run payload now exposes exploratory query text, country/role/language hints, provenance states, producers, confidence/source refs, dispositions and reason codes. Existing plan payload fakes remain backward compatible.
+- Exact-head checks SUCCESS: Enterprise Batch, TIA D03 Research Contract Tests, Discovery Provider Contracts, Trade Discovery Evidence Chain, Adaptive Country Intelligence, PostgreSQL Conformance, Operational Acceptance, both Census checks and both append-event checks.
+- Exploratory plans remain planning-only. Group `SearchRequest` currently requires resolved language and ISO country code; no fabricated placeholders were added. No unresolved exploratory text was sent to a search provider/model. Canonical governed search remains the only external invocation path, subject to provider/classification/usage controls.
+- No live Gemini invocation, model transfer, target-site retrieval, supplier communication, paid use, credentials, provider activation or deployment occurred.
+- Next: add a Group-owned provider-neutral exploratory search request contract that explicitly supports unresolved country/language metadata and preserves query-level provenance; then enforce PUBLIC-only classification and provider eligibility before any outbound invocation. Separately inspect/compose the already implemented Gemini adapter only for eligible public, minimized tasks; do not use it to send confidential request or source content.
+
+
+## 2026-12-27 — PR #2232 merged: Group exploratory SearchRequest and PUBLIC gate
+
+- PR #2232 merged by squash as `135f85d352bc5a957986d042c21344ec6315b15f`, from exact tested head `75bb72a67697c4479ed84acb28b1a13a0eb5521c`.
+- Group `SearchQuery` now supports unresolved country/language values without fabricating canonical ISO codes or language tags. It retains original country text, non-authoritative code/role hints, evidence states, query disposition, reason codes, producer identities, confidence values and source references.
+- TIA now adapts exploratory plans into the Group-owned `SearchRequest` contract and projects returned leads without promoting hints to canonical country/role/language. Producer/confidence/source-reference provenance survives the round trip; results remain `LEAD_ONLY`.
+- Authenticated Research Desk run composition now routes exploratory requests through the same Group governed search runtime as canonical requests. Empty frontiers remain no-ops; ambiguous user-supplied country text can produce exploratory queries without assigning a trade role.
+- Added `SearchRequestClassificationResolver` to Group's governed search runtime. Missing resolver, resolver error or any classification other than exact `public` is rejected before provider resolution, usage reservation or provider invocation. Classification is not caller-supplied.
+- Exact-head acceptance: TIA D03 Research Integration Contract Tests SUCCESS; TIA Discovery and Website Provider Tests SUCCESS; Adaptive Country Intelligence SUCCESS; Trade Discovery Evidence Chain SUCCESS; D03 Evidence Capture Integration SUCCESS; Operational Acceptance SUCCESS; PostgreSQL Conformance SUCCESS; Final Enterprise Batch SUCCESS; both Census checks SUCCESS; append-event SUCCESS. One duplicate Project Activity Ledger invocation returned a transient GitHub HTML/Unicorn response; the subsequent Project Activity Ledger run completed SUCCESS.
+- No production `SearchRequestClassificationResolver` implementation or live search provider is configured in this increment. The runtime therefore fails closed by default until a trusted deployment composition is supplied. No live provider invocation, target-site retrieval, Gemini invocation, model transfer, credentials, paid use, supplier communication or deployment occurred.
+- Next: implement and test the trusted classification resolver against authoritative source/request lineage; compose it only in an approved non-production PUBLIC-only lane with exact provider readiness and usage policy. Then run end-to-end public-source search and evidence capture, preserving partial successes and lead-only status.
+
+## 2026-12-27 — PR #2234 merged: exact outbound search disclosure authorization
+
+- PR #2234 merged by squash as `b45b8c596a7b80fffe38c8bd8ddc2c0142d1a0a7`, from exact tested head `c30b990a112ac06038186d5b06b6f1176ce1bd88`.
+- Added Group Research's typed `SearchRequestDisclosureAuthorization` contract and `AuthorizedSearchRequestClassificationResolver` adapter. The decision binds exact Business, actor, task, request/version, plan digest, SHA-256 digest of the complete immutable SearchRequest (including query provenance), exact approved query IDs, provider/version/service destination, purpose, source-lineage refs, reviewer/Owner authority refs, approval ref, validity interval, record digest and signature reference.
+- Resolver returns effective `public` classification only after an exact current authorization is read, query source-lineage refs are covered, and an injected authority verifier confirms signature/Owner authority/revocation/currentness. Missing, mismatched, altered, expired, denied, unknown or unverifiable decisions fail closed.
+- Governed Group search runtime now supplies exact provider ID/version and service ID to the classification resolver before provider resolution, usage reservation or invocation.
+- Exact-head checks all SUCCESS: Final Enterprise Batch Acceptance, TIA D03 Research Integration Contract Tests, TIA Trade Discovery Evidence Chain, TIA D03 Evidence Capture Integration, PostgreSQL Persistence Conformance, DB2-L AST Census, W1 D05 AST Census, both append-event checks and Project Activity Ledger.
+- **Trust boundary:** this is a typed contract/adapter seam only. No production append-only search-disclosure authorization repository, cryptographic signature/trust-root implementation, Owner-authority resolver, revocation service or production composition exists yet. Synthetic tests are not approvals. No actual Owner authorization was created; no provider was invoked; no external data was transferred; no credentials, paid use, supplier communication or deployment occurred.
+- **Next implementation:** establish the authoritative Foundation/Group decision repository and cryptographic/authority verifier; define the exact privacy-safe public query projection and lineage evidence; then request/record an explicit Owner-approved, provider-specific, bounded public-search pilot. Until all three are implemented and approved, governed search remains fail-closed. Do not equate this search-disclosure gate with D03 source-site retrieval grants or ModelProcessingSourceAuthorizer permissions.
+
+## 2026-12-27 — PR #2236 merged: Foundation-backed exact search disclosure approval
+
+- PR #2236 merged to `main` as squash commit `b4b17429726ace3491ceb959e508c5a572db6ab5`, exact tested head `d4a5252b66c289cc6ed2ea5aa59686fd686f2f60`. Superseded PR #2235 was closed after `main` advanced with a test-file commit and the original branch became merge-conflicted; PR #2236 reapplied the complete implementation on the current base.
+- Foundation now has `SearchDisclosureApprovalCase` and `FoundationSearchDisclosureApprovalWorkflow`. A case binds Group/Company/Business, requester actor, task, exact TIA request/version, plan digest, complete Group `SearchRequest` SHA-256 digest (including query lineage), provider/version/service, purpose, public classification, exact query IDs, source-lineage refs, creation and expiry.
+- The Foundation approval-request ID is deterministically derived from that exact identity. The ID is a locator only; the Group adapter still verifies the approval and evidence independently.
+- The workflow stores the immutable case JSON as Foundation evidence scoped to the approval request, requires integrity verification before attaching/submitting, and by default requires a durable Foundation evidence store. It reuses the existing Foundation permission/authority and approval workflow: independent reviewer followed by final Owner approval.
+- Foundation evidence now exposes `read_verified_content`, which re-reads scoped bytes and verifies exact size and SHA-256 before returning content.
+- Group's `FoundationSearchDisclosureAuthorizationAdapter` implements the disclosure reader/verifier boundary. On every search invocation it re-reads the Foundation approval snapshot and evidence bytes, checks the approved state, exact Business/Company/Group, requester, independent reviewer, final configured Owner, active owner-reserved permission, exactly one active OWNER_ONLY independent-review rule, evidence metadata and live digest, canonical case encoding, exact payload/provider/service/lineage bindings and expiry. Missing or invalid facts fail closed.
+- Owner can revoke an individual approved disclosure through the Foundation workflow. Revocation changes the request to REJECTED and appends a dedicated `search_disclosure_approval.revoke` audit event; subsequent runtime verification rejects the prior authorization. Retiring the authority rule or permission also invalidates it.
+- D03 Research Integration CI now explicitly runs the two pytest modules for the exact Group disclosure resolver and Foundation approval lifecycle. The exact-head acceptance checks all SUCCESS: Final Enterprise Batch Acceptance (1,082 passed, 0 failures, 0 errors, 16 skipped), TIA D03 Research Integration Contract Tests, PostgreSQL Persistence Conformance, TIA Trade Discovery Evidence Chain, TIA D03 Evidence Capture Integration, DB2-L AST Census, W1 D05 AST Census, both append-event checks and Project Activity Ledger.
+- **Trust/activation boundary:** no actual Owner approval case was created for a live request; no search provider was enabled or invoked; no outbound data was transferred; no credentials, paid usage, supplier communications or deployment occurred. Production use still requires the durable Foundation store and authenticated Foundation/TIA composition to be wired into the deployed Research Desk runtime, an explicit Owner-approved case for the exact query/provider/service, and an independently approved provider contract/usage setup. The deterministic ID is never an approval. This disclosure authorization remains separate from D03 target-site retrieval grants and ModelProcessingSourceAuthorizer model-transfer permissions.
+- **Next implementation:** wire the authenticated TIA Research Desk preparation/approval lifecycle to this Foundation workflow, expose the exact outbound query payload for independent review and Owner decision, and then implement a provider-specific adapter with governed usage evidence. Keep external invocation disabled until those production dependencies and Owner authorization exist.
+
+
+## 2026-12-27 — Owner-approved dual search provider execution batch (PR #2242)
 
 - Owner selected **You.com Web Search API as default Primary** and **Exa Search Lite as default Fallback**, with configuration allowing the order to be reversed without code changes.
-- Owner explicitly accepted both providers' published terms for the bounded PUBLIC-only search use case. This does not approve sending confidential/commercial request content, supplier outreach, target-site fetching, full-page extraction, model transfer, auto-recharge, paid plan upgrades, or deployment.
-- Implementation batch adds the You.com snippet-only adapter and provider-estimate usage receipt basis, plus a Group-owned failover router that delegates each provider attempt to its own separately governed runtime/callback.
-- Fallback is allowed only for definitive quota/budget exhaustion before invocation or definitive provider rate-limit/credit-exhaustion responses. Authentication/scope errors, classification/disclosure denial, paid-usage denial, ambiguous network/5xx outcomes, and accounting failures do not trigger fallback.
-- Both providers remain disabled by default; no API keys, accounts, registry activation, external request, credit consumption, billing action or deployment is performed by this code package.
-- Each provider callback must be composed with its own provider/version/service usage policy, exact disclosure authorization, classification resolver, verifier and audit/outbox path. A single-provider TIA runtime is not silently converted into dual-provider production composition by adding the router module.
+- Owner explicitly accepted both providers' published terms for the bounded PUBLIC-only search use case. This does not approve confidential/commercial request content, supplier outreach, target-site fetching, full-page extraction, model transfer, auto-recharge, paid plan upgrades or deployment.
+- Implementation adds the You.com snippet-only adapter and explicit usage receipt cost basis, plus a Group-owned failover router that delegates each provider attempt to its own separately governed runtime/callback.
+- Fallback is permitted only for definitive quota/budget exhaustion before invocation or definitive provider rate-limit/credit-exhaustion responses. Authentication/scope errors, classification/disclosure denial, paid-usage denial, ambiguous network/5xx outcomes and accounting failures do not trigger fallback.
+- Both providers remain disabled by default. No API keys, accounts, registry activation, external requests, free-credit consumption, billing action or deployment is performed by this package.
+- Each provider callback must be composed with its own provider/version/service usage policy, exact disclosure authorization, trusted PUBLIC classification resolver, verifier and audit/outbox path. The router module alone does not activate dual-provider production composition.
 - You.com uses snippets only (no extraction/full-page/knowledge), country/language targeting where supplied, at most 25 queries per invocation, 50 results per query and a local 5 QPS default. Its `X-YDC-Usage.estimated_cost_usd` is represented as `PROVIDER_ESTIMATE`, with a bounded $0.005 per-call reservation ceiling; separate invoice/balance reconciliation remains necessary.
 - Exa remains Lite-only, at most 25 queries, 10 results per query and its existing provider-reported request/cost evidence path.
-- Exact-head CI evidence must be recorded after PR checks complete. Do not claim live provider readiness from adapter tests.
+- PR #2242 exact-head CI evidence must be recorded after checks complete. Adapter tests do not prove live provider readiness.

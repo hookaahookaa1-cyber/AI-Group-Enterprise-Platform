@@ -16473,3 +16473,14 @@
 - `d53b4834291a` Expose governed search service identity for disclosure binding
 
 <!-- activity-event:push:d53b4834291a170558a94e3dd262f1e018cd7b3a -->
+
+## 2026-12-27T18:08:59.796Z — PR #2237 synchronize: Integrate TIA Foundation search disclosure preparation
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 26e2b34f04b3447f79d73fa4640b1da96f88edba
+- Base: main
+- Merged: false
+- Merge commit: fe669048eed8c115f859741aa7143bae23acd010
+
+<!-- activity-event:pull_request:synchronize:6083442034:26e2b34f04b3447f79d73fa4640b1da96f88edba -->

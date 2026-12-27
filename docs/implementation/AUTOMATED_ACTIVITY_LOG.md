@@ -17011,3 +17011,11 @@
 - `45ed60ca3544` Include Exa provider conformance in D03 Research integration checks
 
 <!-- activity-event:push:45ed60ca35441aa226e5f85897eabb5fb5f6d178 -->
+
+## 2026-12-27T18:35:17.260Z — Push to refs/heads/tia/exa-public-search-adapter-disabled: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `8ab05d3a0b8a` Run Exa provider conformance alongside PostgreSQL Search usage checks
+
+<!-- activity-event:push:8ab05d3a0b8a01bbe0a692b3fe5783b6453fb97c -->

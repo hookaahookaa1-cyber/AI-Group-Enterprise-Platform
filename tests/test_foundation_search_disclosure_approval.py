@@ -12,6 +12,7 @@ from group_foundation.search_disclosure_approval import (
     SearchDisclosureApprovalCase, search_disclosure_approval_request_id,
 )
 from group_operating_systems.research.foundation_search_disclosure import (
+    DeterministicSearchDisclosureApprovalRequestLookup,
     FoundationSearchDisclosureAuthorizationAdapter,
 )
 from group_operating_systems.research.search_disclosure import (
@@ -22,16 +23,6 @@ from group_operating_systems.research.search_provider import SearchQuery, Search
 
 
 NOW = datetime(2026, 12, 27, 16, 0, tzinfo=timezone.utc)
-
-
-class ApprovalLookup:
-    def __init__(self, request_id="APR-SEARCH-1"):
-        self.request_id = request_id
-        self.calls = []
-
-    def find_approval_request_id(self, **identity):
-        self.calls.append(identity)
-        return self.request_id
 
 
 @pytest.fixture
@@ -110,7 +101,7 @@ def approved_search_disclosure():
         "APR-SEARCH-1", approver_id="OWNER", approved=True,
         reason="Owner approves this exact provider-bound search disclosure",
     )
-    lookup = ApprovalLookup(approval_request_id)
+    lookup = DeterministicSearchDisclosureApprovalRequestLookup()
     adapter = FoundationSearchDisclosureAuthorizationAdapter(
         repository=repository, owner_id="OWNER",
         evidence_content_reader=app.evidence.read_verified_content,
@@ -130,8 +121,13 @@ def test_full_foundation_owner_workflow_resolves_only_the_exact_approved_search(
         task_id="TASK-SEARCH-1", provider_id="public-search",
         provider_version="2.1", service_id="search-api",
     ) == "public"
-    assert lookup.calls[-1]["payload_sha256"] == search_request_payload_sha256(request)
-    assert lookup.calls[-1]["purpose"] == "tia.research.search"
+    assert search_disclosure_approval_request_id(
+        business_id="B-1", actor_id="EMP-REQUESTER", task_id="TASK-SEARCH-1",
+        request_id=request.request_id, request_version=request.request_version,
+        plan_digest=request.plan_digest, payload_sha256=search_request_payload_sha256(request),
+        provider_id="public-search", provider_version="2.1",
+        service_id="search-api", purpose="tia.research.search",
+    ) == case.approval_request_id
 
 
 def test_changed_query_or_provider_cannot_reuse_foundation_approval(approved_search_disclosure):

@@ -15244,3 +15244,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:6074708339:cfc7c9e6efa88d998183b252753df10c69d831f0 -->
+
+## 2026-12-27T04:44:04.597Z — Push to refs/heads/group/search-disclosure-authorization-20261227: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `cfc7c9e6efa8` test(group): bind classification to exact search provider destination
+
+<!-- activity-event:push:cfc7c9e6efa88d998183b252753df10c69d831f0 -->

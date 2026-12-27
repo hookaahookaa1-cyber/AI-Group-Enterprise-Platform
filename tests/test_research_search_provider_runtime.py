@@ -104,7 +104,7 @@ class FakeAdapter:
             ),),
             attempted_query_ids=(query_id,),
             completed_query_ids=(query_id,),
-            partial=False,
+            partial=(len(request.queries) > 1),
         )
         return SearchProviderInvocation(response=response, usage_evidence={"signed": "opaque-proof"})
 

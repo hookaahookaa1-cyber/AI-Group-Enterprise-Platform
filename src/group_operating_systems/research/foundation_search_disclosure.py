@@ -9,7 +9,7 @@ from typing import Protocol
 from group_foundation.models import ApprovalRequestStatus, AuthorityRuleStatus, EvidenceStatus, PermissionStatus
 from group_foundation.search_disclosure_approval import (
     SEARCH_DISCLOSURE_APPROVAL_ACTION, SearchDisclosureApprovalCase,
-    search_disclosure_case_bytes,
+    search_disclosure_approval_request_id, search_disclosure_case_bytes,
 )
 
 from .search_disclosure import (
@@ -22,6 +22,13 @@ class SearchDisclosureApprovalRequestLookup(Protocol):
     """Trusted project/task index that maps one exact payload identity to its approval."""
 
     def find_approval_request_id(self, **identity) -> str | None: ...
+
+
+class DeterministicSearchDisclosureApprovalRequestLookup:
+    """Derive the Foundation request ID from the exact payload identity; no mutable index."""
+
+    def find_approval_request_id(self, **identity) -> str:
+        return search_disclosure_approval_request_id(**identity)
 
 
 class FoundationSearchDisclosureAuthorizationAdapter:

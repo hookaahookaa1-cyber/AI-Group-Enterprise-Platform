@@ -16495,3 +16495,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:52149994406:1:cancelled -->
+
+## 2026-12-27T18:09:27.578Z — Push to refs/heads/tia/integrated-search-disclosure-research-desk: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `54ff21f3a504` Make Foundation disclosure submission idempotent and reject locator payload drift
+
+<!-- activity-event:push:54ff21f3a504233faf3b6b94fdc38575c8a9e6b5 -->

@@ -297,6 +297,15 @@ class EvidenceRegistryService:
             and sha256(content).hexdigest() == record.sha256
         )
 
+    def read_verified_content(self, evidence_id: str) -> bytes:
+        """Return evidence bytes only after a fresh scope-bound size/SHA-256 check."""
+        record = self.get(evidence_id)
+        scope_key = self._scope_key(record.resource_type, record.resource_id)
+        content = self.content_store.get_scoped(scope_key, record.storage_key)
+        if len(content) != record.size_bytes or sha256(content).hexdigest() != record.sha256:
+            raise InvalidRecordError("Evidence content failed live size/SHA-256 verification")
+        return bytes(content)
+
     def verify_integrity(self, evidence_id: str, *, actor_id: str = "SYSTEM") -> EvidenceRecord:
         record = self.get(evidence_id)
         scope_key = self._scope_key(record.resource_type, record.resource_id)

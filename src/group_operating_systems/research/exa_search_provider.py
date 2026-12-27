@@ -199,6 +199,20 @@ class ExaSearchProviderAdapter:
         self._monotonic = monotonic
         self._sleep = sleeper
 
+    def validate_usage_profile(self, profile: SearchUsageProfile, *, query_count: int) -> None:
+        """Fail before reservation if the profile cannot cover every permitted Lite call."""
+        if not isinstance(profile, SearchUsageProfile):
+            raise TypeError("Exa requires a typed SearchUsageProfile")
+        required_queries = min(query_count, self._max_queries)
+        reserved_units, reserved_cost = profile.reservation_for(query_count)
+        if (
+            profile.service_id != self.service_id
+            or profile.currency != "USD"
+            or reserved_units < required_queries
+            or reserved_cost < EXA_LITE_MAX_COST_PER_REQUEST * required_queries
+        ):
+            raise ValueError("SearchUsageProfile under-reserves Exa Lite units, cost, service or currency")
+
     def search(self, request: SearchRequest) -> SearchResponse:
         raise RuntimeError("Exa Search must run through Group's governed search_with_usage path")
 

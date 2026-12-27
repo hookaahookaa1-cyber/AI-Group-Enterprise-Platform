@@ -851,8 +851,23 @@ class TIAApplication:
             if len(records) != 1:
                 raise TIARequestIdempotencyConflict("Existing disclosure approval has different payload evidence")
             evidence = records[0]
-            if self.foundation.evidence.read_verified_content(evidence.evidence_id) != search_disclosure_case_bytes(case):
+            stored_content = self.foundation.evidence.read_verified_content(evidence.evidence_id)
+            try:
+                stored_case = json.loads(stored_content.decode("utf-8"))
+                expected_case = json.loads(search_disclosure_case_bytes(case).decode("utf-8"))
+            except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+                raise TIARequestIdempotencyConflict("Existing disclosure evidence is not a valid canonical case") from exc
+            # Creation/expiry timestamps are immutable on first submission; a retry
+            # at a later wall-clock time must still replay that exact submitted case.
+            comparable = {key: value for key, value in expected_case.items()
+                          if key not in {"created_at", "expires_at"}}
+            if any(stored_case.get(key) != value for key, value in comparable.items()):
                 raise TIARequestIdempotencyConflict("Idempotency-Key is already bound to a different payload")
+            if stored_case.get("idempotency_key_sha256") != key_digest:
+                raise TIARequestIdempotencyConflict("Idempotency-Key is already bound to a different payload")
+            case_expiry = stored_case.get("expires_at")
+            if not isinstance(case_expiry, str) or not case_expiry:
+                raise TIARequestIdempotencyConflict("Existing disclosure evidence has no valid expiry")
             approval, replay = existing, True
         else:
             approval, evidence = self.search_disclosure_workflow.create_and_submit(
@@ -865,7 +880,8 @@ class TIAApplication:
         return TIAResearchDisclosurePreparationOutcome(
             search_request=search_request, task_id=task_id,
             approval_request_id=case.approval_request_id, evidence_ref=evidence.evidence_ref,
-            approval_status=approval.status.value, expires_at=case.expires_at,
+            approval_status=approval.status.value,
+            expires_at=case_expiry if replay else case.expires_at,
             idempotent_replay=replay,
         )
 

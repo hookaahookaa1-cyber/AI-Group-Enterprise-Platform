@@ -17099,3 +17099,11 @@
 - `f656fae3c1b1` Clarify Owner gate applies to any non-zero Search usage cost
 
 <!-- activity-event:push:f656fae3c1b1070e83431b90aab8dbdd40effa75 -->
+
+## 2026-12-27T18:37:19.751Z — Push to refs/heads/tia/exa-public-search-adapter-disabled: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `d7ba50eb4a29` Test Exa free-credit usage cost remains Owner-gated in PostgreSQL composition
+
+<!-- activity-event:push:d7ba50eb4a29b159e324e4d07c0b42367bdbaf6b -->

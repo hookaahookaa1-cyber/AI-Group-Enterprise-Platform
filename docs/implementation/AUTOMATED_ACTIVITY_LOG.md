@@ -16330,3 +16330,11 @@
 - `c5a1543b339f` Expose authenticated TIA search disclosure preparation endpoint
 
 <!-- activity-event:push:c5a1543b339ff86c73d14c57abae86f9d3868e6b -->
+
+## 2026-12-27T18:06:22.438Z — Push to refs/heads/tia/integrated-search-disclosure-research-desk: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `0afe12f7f469` Include integrated search disclosure tests in Research CI
+
+<!-- activity-event:push:0afe12f7f4691fe8cbed9feb42db086bfed3b451 -->

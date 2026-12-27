@@ -47,9 +47,13 @@ on:
       - "tests/test_tia_d03_trade_claim_finding_integration.py"
       - ".github/workflows/tia-d03-research-integration.yml"
   push:
-    branches: [feat/tia-d03-research-integration-contracts, feat/tia-capability-d03-evidence-provenance, "tia/**"]
+    branches: [feat/tia-d03-research-integration-contracts, feat/tia-capability-d03-evidence-provenance, "tia/**", "group/**"]
     paths:
       - "src/group_operating_systems/research/**"
+      - "src/group_foundation/search_disclosure_approval.py"
+      - "src/group_foundation/evidence.py"
+      - "tests/test_research_search_disclosure.py"
+      - "tests/test_foundation_search_disclosure_approval.py"
       - "tests/test_d03_retrieval_policy.py"
       - "tests/test_d03_source_policy_decision_records.py"
       - "src/tia/research_integration/**"

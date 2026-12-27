@@ -17003,3 +17003,11 @@
 - `882c756a7692` Run Exa adapter and query-scaled usage tests in provider usage CI
 
 <!-- activity-event:push:882c756a7692e64fe43164859b387937d4f91734 -->
+
+## 2026-12-27T18:35:12.130Z — Push to refs/heads/tia/exa-public-search-adapter-disabled: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `45ed60ca3544` Include Exa provider conformance in D03 Research integration checks
+
+<!-- activity-event:push:45ed60ca35441aa226e5f85897eabb5fb5f6d178 -->

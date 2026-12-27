@@ -16939,3 +16939,11 @@
 - `fcbbb23c8736` Test disabled Exa Search Lite adapter and usage evidence verifier
 
 <!-- activity-event:push:fcbbb23c8736432b83c983f38456ea2b360354af -->
+
+## 2026-12-27T18:33:51.370Z — Push to refs/heads/tia/exa-public-search-adapter-disabled: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `6016d026cd8d` Test query-scaled usage reservation before governed provider invocation
+
+<!-- activity-event:push:6016d026cd8d5d606735e87032e91dd958be8215 -->

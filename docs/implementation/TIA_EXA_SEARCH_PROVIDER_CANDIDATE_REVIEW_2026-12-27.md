@@ -20,7 +20,8 @@ Exa is separate from Gemini. Gemini remains an AI/model provider; Exa would be a
 Official references:
 - Search API / Lite behavior, response IDs and cost: https://exa.ai/docs/search/quickstart
 - Billing, Starter credits and rate limits: https://exa.ai/docs/admin/billing
-- Pricing: https://exa.ai/pricing/
+- Pricing and no-payment-method Starter plan: https://exa.ai/pricing/
+- Default Query Data collection and training terms: https://exa.ai/privacy-policy
 
 ## Data-use limitation — material Owner decision
 
@@ -35,7 +36,7 @@ Therefore:
 - Lite cached results are discovery evidence only; current facts require a separately authorized source retrieval or supplier confirmation.
 
 Reference on default query use and ZDR scope:
-https://tpc.exa.ai/blog/solution-recommendation/finding-a-search-api-with-contractual-data-controls-how-exa-handles-query
+https://exa.ai/privacy-policy
 
 ## Implementation prepared in this package
 

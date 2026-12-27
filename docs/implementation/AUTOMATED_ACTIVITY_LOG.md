@@ -16242,3 +16242,11 @@
 - `e8816a792454` test(tia): cover Foundation-backed search disclosure preparation
 
 <!-- activity-event:push:e8816a792454a578c450ee31b72d503cae8b74ea -->
+
+## 2026-12-27T16:52:53.994Z — Push to refs/heads/tia/research-disclosure-preparation-20261227: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f2fc8365db47` test(tia): use direct disclosure digest import
+
+<!-- activity-event:push:f2fc8365db47ee6c676850b8e208130c301049fd -->

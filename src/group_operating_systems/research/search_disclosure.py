@@ -53,7 +53,7 @@ class SearchRequestDisclosureAuthorization:
     reviewed_at: str
     expires_at: str
     record_digest: str
-    signature_ref: str
+    authority_evidence_ref: str
 
     def __post_init__(self) -> None:
         for name in (
@@ -61,7 +61,7 @@ class SearchRequestDisclosureAuthorization:
             "request_id", "plan_digest", "provider_id", "provider_version",
             "service_id", "purpose", "effective_classification", "reviewer_id",
             "reviewer_authority_ref", "approval_ref", "reviewed_at",
-            "expires_at", "record_digest", "signature_ref",
+            "expires_at", "record_digest", "authority_evidence_ref",
         ):
             value = getattr(self, name)
             if not isinstance(value, str) or not value.strip():
@@ -116,7 +116,7 @@ class SearchRequestDisclosureAuthorizationReader(Protocol):
 
 
 class SearchRequestDisclosureAuthorityVerifier(Protocol):
-    """Must verify signature, Owner authority, revocation and decision integrity."""
+    """Must verify Foundation Owner authority, evidence integrity, revocation and decision integrity."""
 
     def verify_authorization(
         self, authorization: SearchRequestDisclosureAuthorization,

@@ -179,7 +179,7 @@ class ExaSearchProviderAdapter:
         if not isinstance(enabled, bool):
             raise TypeError("enabled must be boolean")
         if isinstance(max_queries_per_invocation, bool) or not isinstance(max_queries_per_invocation, int) or not 1 <= max_queries_per_invocation <= EXA_MAX_QUERIES_PER_INVOCATION:
-            raise ValueError("max_queries_per_invocation must be between 1 and 100")
+            raise ValueError("max_queries_per_invocation must be between 1 and 25")
         if isinstance(max_results_per_query, bool) or not isinstance(max_results_per_query, int) or not 1 <= max_results_per_query <= EXA_LITE_MAX_RESULTS:
             raise ValueError("Exa Lite is bounded to 1-10 results per query")
         if isinstance(requests_per_second, bool) or not isinstance(requests_per_second, (int, float)) or not math.isfinite(requests_per_second) or not 0 < requests_per_second <= 10:

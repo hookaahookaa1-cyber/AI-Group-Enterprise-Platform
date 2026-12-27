@@ -15884,3 +15884,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:synchronize:6082208084:932b4620956c035830f3d6698a3ee224352071e7 -->
+
+## 2026-12-27T16:36:08.082Z — Push to refs/heads/group/foundation-search-disclosure-approval-20261227: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `918ce2f7f45a` test(group): align approved lineage refs with exact query provenance
+
+<!-- activity-event:push:918ce2f7f45a06c5dc52f03df650d22c1b1834ff -->

@@ -9,7 +9,7 @@ from group_foundation.repository import InMemoryRegistryRepository
 from group_foundation.search_disclosure_approval import (
     SEARCH_DISCLOSURE_APPROVAL_ACTION,
     FoundationSearchDisclosureApprovalWorkflow,
-    SearchDisclosureApprovalCase,
+    SearchDisclosureApprovalCase, search_disclosure_approval_request_id,
 )
 from group_operating_systems.research.foundation_search_disclosure import (
     FoundationSearchDisclosureAuthorizationAdapter,
@@ -74,9 +74,16 @@ def approved_search_disclosure():
         ),),
     )
     created = NOW - timedelta(minutes=10)
+    approval_request_id = search_disclosure_approval_request_id(
+        business_id="B-1", actor_id="EMP-REQUESTER", task_id="TASK-SEARCH-1",
+        request_id=request.request_id, request_version=request.request_version,
+        plan_digest=request.plan_digest, payload_sha256=search_request_payload_sha256(request),
+        provider_id="public-search", provider_version="2.1",
+        service_id="search-api", purpose="tia.research.search",
+    )
     case = SearchDisclosureApprovalCase(
         authorization_id="AUTH-SEARCH-1",
-        approval_request_id="APR-SEARCH-1",
+        approval_request_id=approval_request_id,
         group_id="G-1", company_id="C-1", business_id="B-1",
         actor_id="EMP-REQUESTER", task_id="TASK-SEARCH-1",
         request_id=request.request_id, request_version=request.request_version,
@@ -103,7 +110,7 @@ def approved_search_disclosure():
         "APR-SEARCH-1", approver_id="OWNER", approved=True,
         reason="Owner approves this exact provider-bound search disclosure",
     )
-    lookup = ApprovalLookup()
+    lookup = ApprovalLookup(approval_request_id)
     adapter = FoundationSearchDisclosureAuthorizationAdapter(
         repository=repository, owner_id="OWNER",
         evidence_content_reader=app.evidence.read_verified_content,
@@ -148,7 +155,7 @@ def test_changed_query_or_provider_cannot_reuse_foundation_approval(approved_sea
 
 def test_live_evidence_tampering_invalidates_authorization(approved_search_disclosure):
     app, repository, store, request, case, evidence, adapter, resolver, lookup = approved_search_disclosure
-    scope = "approval_request:APR-SEARCH-1"
+    scope = f"approval_request:{case.approval_request_id}"
     stored, created_at = store._objects[(scope, evidence.storage_key)]
     store._objects[(scope, evidence.storage_key)] = (b"tampered approved payload", created_at)
     assert adapter.find_current_authorization(
@@ -211,7 +218,7 @@ def test_approval_request_scope_and_independent_reviewer_are_revalidated(approve
         provider_id="public-search", provider_version="2.1", service_id="search-api",
         purpose="tia.research.search",
     )
-    live = repository.approval_requests["APR-SEARCH-1"]
+    live = repository.approval_requests[case.approval_request_id]
     repository.update_approval_request(replace(live, reviewer_id="EMP-REQUESTER"))
     assert adapter.verify_authorization(authorization) is False
 
@@ -229,15 +236,15 @@ def test_only_owner_can_revoke_exact_approved_disclosure_and_runtime_observes_re
     workflow = FoundationSearchDisclosureApprovalWorkflow(app, require_durable_store=False)
     from group_foundation.errors import AccessDeniedError
     with pytest.raises(AccessDeniedError, match="configured Owner"):
-        workflow.revoke("APR-SEARCH-1", actor_id="EMP-REVIEWER", reason="not Owner")
+        workflow.revoke(case.approval_request_id, actor_id="EMP-REVIEWER", reason="not Owner")
     revoked = workflow.revoke(
-        "APR-SEARCH-1", actor_id="OWNER", reason="Owner revoked this exact disclosure",
+        case.approval_request_id, actor_id="OWNER", reason="Owner revoked this exact disclosure",
     )
     assert revoked.status.value == "rejected"
     assert adapter.verify_authorization(authorization) is False
     assert any(
         event.action == "search_disclosure_approval.revoke"
-        and event.resource_id == "APR-SEARCH-1"
+        and event.resource_id == case.approval_request_id
         and event.outcome == "revoked"
         for event in repository.audit_events
     )

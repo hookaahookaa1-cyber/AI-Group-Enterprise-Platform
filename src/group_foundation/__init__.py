@@ -13,7 +13,8 @@ from .usage_approval import FoundationProviderUsageApprovalVerifier, provider_us
 from .search_disclosure_approval import (
     SEARCH_DISCLOSURE_APPROVAL_ACTION, SEARCH_DISCLOSURE_PURPOSE,
     SearchDisclosureApprovalCase, FoundationSearchDisclosureApprovalWorkflow,
-    search_disclosure_case_bytes, search_disclosure_case_sha256,
+    search_disclosure_approval_request_id, search_disclosure_case_bytes,
+    search_disclosure_case_sha256,
 )
 from .usage_overrun_approval import FoundationProviderUsageOverrunApprovalVerifier, ProviderUsageOverrunApproval, UsageOverrunApprovalState
 from .models import (
@@ -35,7 +36,8 @@ __all__ = [
     "FoundationProviderUsageApprovalVerifier", "provider_usage_approval_action",
     "SEARCH_DISCLOSURE_APPROVAL_ACTION", "SEARCH_DISCLOSURE_PURPOSE",
     "SearchDisclosureApprovalCase", "FoundationSearchDisclosureApprovalWorkflow",
-    "search_disclosure_case_bytes", "search_disclosure_case_sha256",
+    "search_disclosure_approval_request_id", "search_disclosure_case_bytes",
+    "search_disclosure_case_sha256",
     "FoundationProviderUsageOverrunApprovalVerifier", "ProviderUsageOverrunApproval",
     "UsageOverrunApprovalState", "PostgreSQLWorkloadCredentialReplayStore",
     "PostgreSQLIdentityBindingStore", "PostgreSQLIdentitySessionStore", "PostgreSQLFoundationAuditStore",

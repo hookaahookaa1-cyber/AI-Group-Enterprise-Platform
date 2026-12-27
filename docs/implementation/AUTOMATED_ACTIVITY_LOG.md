@@ -15873,3 +15873,14 @@
 - `932b4620956c` test(foundation): use deterministic approval request ID throughout workflow
 
 <!-- activity-event:push:932b4620956c035830f3d6698a3ee224352071e7 -->
+
+## 2026-12-27T16:36:07.363Z — PR #2235 synchronize: feat(group): connect search disclosure to Foundation Owner approvals
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 932b4620956c035830f3d6698a3ee224352071e7
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:synchronize:6082208084:932b4620956c035830f3d6698a3ee224352071e7 -->

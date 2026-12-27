@@ -1,8 +1,8 @@
 """Exact, Owner-authorized disclosure contract for outbound research search.
 
 This is a typed adapter seam, not an approval authority. A production
-composition must provide an append-only authorization reader and a verifier
-that authenticates the signature, Owner authority, revocation and currentness.
+composition must provide an authoritative Foundation approval reader and a
+verifier for Owner authority, evidence readback, revocation and currentness.
 No authorization is inferred from a query's apparent harmlessness.
 """
 from __future__ import annotations
@@ -207,7 +207,7 @@ class AuthorizedSearchRequestClassificationResolver:
         if not request_lineage_refs.issubset(set(authorization.source_lineage_refs)):
             raise ValueError("search disclosure authorization omits query source lineage")
         if not self._verifier.verify_authorization(authorization):
-            raise ValueError("search disclosure signature or Owner authority is not verified")
+            raise ValueError("search disclosure Owner authority or evidence integrity is not verified")
         current = self._clock()
         if not isinstance(current, datetime) or current.tzinfo is None or current.utcoffset() is None:
             raise ValueError("search disclosure validation clock must be timezone-aware")

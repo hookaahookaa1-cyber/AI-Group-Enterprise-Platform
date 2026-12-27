@@ -175,6 +175,7 @@ def build_postgres_tia_research_search_runtime(
         raise ValueError("exact search provider/version must be registered before composition")
     if not isinstance(usage_profile, SearchUsageProfile):
         raise TypeError("exact SearchUsageProfile is required")
+    # Non-zero metered cost includes consumption of a provider's free-credit allowance.
     if (
         usage_profile.reserved_cost > Decimal("0")
         or usage_profile.reserved_cost_per_query > Decimal("0")

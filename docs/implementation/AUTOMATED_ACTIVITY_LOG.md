@@ -17227,3 +17227,11 @@
 - `90c34eb62e05` Fail before usage reservation when Exa activation or secret is absent
 
 <!-- activity-event:push:90c34eb62e05d5cbfd9273fd832c642a1352bc2d -->
+
+## 2026-12-27T18:40:23.301Z — Push to refs/heads/tia/exa-public-search-adapter-disabled: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b268c929ceed` Test Exa preflight blocks disabled, uncredentialed and under-reserved provider use
+
+<!-- activity-event:push:b268c929ceeda0a05a8c3cfa8cb503006b0a1449 -->

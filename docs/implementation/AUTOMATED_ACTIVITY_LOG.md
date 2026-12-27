@@ -15462,3 +15462,11 @@
 - `fb51c6f6da48` test(group): align disclosure authority evidence contract
 
 <!-- activity-event:push:fb51c6f6da482f6e2472ebb5728f126bc1fc2336 -->
+
+## 2026-12-27T16:27:30.926Z — Push to refs/heads/group/foundation-search-disclosure-approval-20261227: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `28d119c5d7cd` docs(group): clarify Foundation evidence-backed disclosure trust
+
+<!-- activity-event:push:28d119c5d7cd176bda433cd256297116395a7398 -->

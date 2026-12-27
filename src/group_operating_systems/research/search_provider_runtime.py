@@ -43,6 +43,7 @@ class SearchUsageProfile:
     currency: str
     reserved_units_per_query: int = 0
     reserved_cost_per_query: Decimal = Decimal("0")
+    max_queries_per_reservation: int | None = None
 
     def __post_init__(self) -> None:
         if any(not isinstance(value, str) or not value.strip() for value in (self.policy_id, self.service_id)):
@@ -57,6 +58,12 @@ class SearchUsageProfile:
             raise ValueError("reserved_units_per_query must be a non-negative integer")
         if self.reserved_units < 1 and self.reserved_units_per_query < 1:
             raise ValueError("usage profile must reserve at least one base or per-query unit")
+        if self.max_queries_per_reservation is not None and (
+            isinstance(self.max_queries_per_reservation, bool)
+            or not isinstance(self.max_queries_per_reservation, int)
+            or not 1 <= self.max_queries_per_reservation <= 100
+        ):
+            raise ValueError("max_queries_per_reservation must be between 1 and 100")
         cost = self.reserved_cost if isinstance(self.reserved_cost, Decimal) else Decimal(str(self.reserved_cost))
         per_query_cost = (
             self.reserved_cost_per_query
@@ -73,9 +80,13 @@ class SearchUsageProfile:
     def reservation_for(self, query_count: int) -> tuple[int, Decimal]:
         if isinstance(query_count, bool) or not isinstance(query_count, int) or not 1 <= query_count <= 100:
             raise ValueError("query_count must be between 1 and 100")
+        billable_queries = (
+            min(query_count, self.max_queries_per_reservation)
+            if self.max_queries_per_reservation is not None else query_count
+        )
         return (
-            self.reserved_units + self.reserved_units_per_query * query_count,
-            self.reserved_cost + self.reserved_cost_per_query * query_count,
+            self.reserved_units + self.reserved_units_per_query * billable_queries,
+            self.reserved_cost + self.reserved_cost_per_query * billable_queries,
         )
 
 

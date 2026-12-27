@@ -19,6 +19,31 @@ from .repository import AuditEvent
 
 SEARCH_DISCLOSURE_APPROVAL_ACTION = "research.search.disclosure"
 SEARCH_DISCLOSURE_PURPOSE = "tia.research.search"
+SEARCH_DISCLOSURE_APPROVAL_REQUEST_PREFIX = "APR-SEARCH-DISCLOSURE-"
+
+
+def search_disclosure_approval_request_id(
+    *, business_id: str, actor_id: str, task_id: str, request_id: str,
+    request_version: int, plan_digest: str, payload_sha256: str,
+    provider_id: str, provider_version: str, service_id: str,
+    purpose: str = SEARCH_DISCLOSURE_PURPOSE,
+) -> str:
+    """Derive one stable Foundation request ID from the exact approved payload identity."""
+    identity = {
+        "business_id": business_id, "actor_id": actor_id, "task_id": task_id,
+        "request_id": request_id, "request_version": request_version,
+        "plan_digest": plan_digest, "payload_sha256": payload_sha256,
+        "provider_id": provider_id, "provider_version": provider_version,
+        "service_id": service_id, "purpose": purpose,
+    }
+    for key, value in identity.items():
+        if isinstance(value, bool) or value is None or not str(value).strip():
+            raise ValueError(f"{key} is required for deterministic disclosure request identity")
+    canonical = json.dumps(
+        identity, ensure_ascii=False, sort_keys=True,
+        separators=(",", ":"), allow_nan=False,
+    ).encode("utf-8")
+    return SEARCH_DISCLOSURE_APPROVAL_REQUEST_PREFIX + sha256(canonical).hexdigest()
 
 
 @dataclass(frozen=True, slots=True)
@@ -134,6 +159,16 @@ class FoundationSearchDisclosureApprovalWorkflow:
             raise InvalidRecordError("search disclosure actor must be the registered requester")
         if case.purpose != SEARCH_DISCLOSURE_PURPOSE:
             raise InvalidRecordError("search disclosure purpose mismatch")
+        expected_request_id = search_disclosure_approval_request_id(
+            business_id=case.business_id, actor_id=case.actor_id,
+            task_id=case.task_id, request_id=case.request_id,
+            request_version=case.request_version, plan_digest=case.plan_digest,
+            payload_sha256=case.payload_sha256, provider_id=case.provider_id,
+            provider_version=case.provider_version, service_id=case.service_id,
+            purpose=case.purpose,
+        )
+        if case.approval_request_id != expected_request_id:
+            raise InvalidRecordError("Foundation approval request ID is not bound to the exact disclosure payload")
 
         workflow = self._foundation.access
         request = workflow.create_approval_request(

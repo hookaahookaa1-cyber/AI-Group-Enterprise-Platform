@@ -21642,3 +21642,11 @@
 - `08b04e2d3ea2` Remove duplicate account quota guard composition block
 
 <!-- activity-event:push:08b04e2d3ea238b16d0a105b9990561bd162032d -->
+
+## 2026-12-28T19:36:45.378Z — Push to refs/heads/tia/provider-account-rate-limit-runtime-wiring: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `17dcb343292d` Import account quota exception in failover conformance tests
+
+<!-- activity-event:push:17dcb343292d8ba29c03b3fa0d28cba25f7a41d0 -->

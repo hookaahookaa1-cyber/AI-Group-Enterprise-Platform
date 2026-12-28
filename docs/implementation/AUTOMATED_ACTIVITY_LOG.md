@@ -21586,3 +21586,11 @@
 - `4196cd3e9048` Test account quota guard runs before provider adapter invocation
 
 <!-- activity-event:push:4196cd3e9048c21ae45025a02f6c71220b21df8b -->
+
+## 2026-12-28T19:35:54.697Z — Push to refs/heads/tia/provider-account-rate-limit-runtime-wiring: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b1fe1046c100` Supply opaque account references in all PostgreSQL search composition fixtures
+
+<!-- activity-event:push:b1fe1046c10077a2225474d8704ee6e4638df8b8 -->

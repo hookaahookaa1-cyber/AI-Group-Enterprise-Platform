@@ -23129,3 +23129,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:52378548773:1:cancelled -->
+
+## 2026-12-28T20:26:21.326Z — Push to refs/heads/platform/persist-provider-usage-cost-basis: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ab889233245b` Tests: explicitly bind provider-reported cost basis in audit fixture
+
+<!-- activity-event:push:ab889233245bf22257fd0da8aa1017bcdd3dc754 -->

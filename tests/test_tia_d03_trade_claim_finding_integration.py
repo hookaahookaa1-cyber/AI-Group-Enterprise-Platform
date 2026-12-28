@@ -2,8 +2,8 @@
 
 The shared D03 acceptance fixture exercises trusted context, authorization,
 project/scope checks, verified-evidence requirements, repository persistence,
-audit, and the separate reviewer lifecycle. No fake create_finding service is
-used in this module.
+audit, and Owner-governed functional assessment. No independent human reviewer
+is required. No fake create_finding service is used in this module.
 """
 import hashlib
 import unittest
@@ -33,7 +33,7 @@ class TIAClaimD03IntegrationTests(unittest.TestCase):
     def tearDown(self):
         self.fixture.tearDown()
 
-    def test_tia_claim_uses_real_d03_verified_evidence_and_review_lifecycle(self):
+    def test_tia_claim_uses_real_d03_verified_evidence_and_owner_governed_assessment(self):
         fixture = self.fixture
         fixture.prepare_report()
 
@@ -69,32 +69,19 @@ class TIAClaimD03IntegrationTests(unittest.TestCase):
         )
         self.assertEqual(create_event["correlation_id"], "tia-d03-claim-integration-001")
 
-        with self.assertRaises(ResearchServiceError):
-            fixture.service.review_finding(
-                _actor("EMP-RESEARCHER", "p-research"),
-                "FND-TIA-001",
-                correlation_id="tia-d03-self-review-denied-001",
-            )
-        with self.assertRaises(ResearchServiceError):
-            fixture.service.review_finding(
-                _actor("EMP-OTHER", "p-other"),
-                "FND-TIA-001",
-                correlation_id="tia-d03-unqualified-reviewer-denied-001",
-            )
-
         reviewed = fixture.service.review_finding(
-            _actor("EMP-REVIEWER", "p-reviewer"),
+            _actor("EMP-RESEARCHER", "p-research"),
             "FND-TIA-001",
-            correlation_id="tia-d03-claim-review-001",
+            correlation_id="tia-d03-claim-assessment-001",
         )
         self.assertEqual(reviewed.status, ResearchFindingStatus.REVIEWED)
-        self.assertEqual(reviewed.reviewed_by, "EMP-REVIEWER")
+        self.assertEqual(reviewed.reviewed_by, "EMP-RESEARCHER")
         review_event = next(
             event for event in fixture.audit.events
             if event.get("record_id") == "FND-TIA-001"
             and event.get("action") == "finding.reviewed"
         )
-        self.assertEqual(review_event["correlation_id"], "tia-d03-claim-review-001")
+        self.assertEqual(review_event["correlation_id"], "tia-d03-claim-assessment-001")
 
     def test_real_d03_service_rejects_tia_claim_with_unverified_evidence(self):
         fixture = self.fixture

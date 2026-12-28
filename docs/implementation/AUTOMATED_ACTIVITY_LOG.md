@@ -22391,3 +22391,11 @@
 - Merge commit: 32dfba7e843613dfcca9ec236daeda907eb5f56b
 
 <!-- activity-event:pull_request:synchronize:6105770761:35d55c47e6d7ed28b70d999c3374dd00973e3931 -->
+
+## 2026-12-28T19:58:33.196Z — Push to refs/heads/group/durable-search-provider-circuit-breaker: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `d30a25c0967b` feat(tia): compose PostgreSQL provider circuit breaker for configured accounts
+
+<!-- activity-event:push:d30a25c0967b78b389917f840456dc708b043e7f -->

@@ -22983,3 +22983,11 @@
 - `56e527af17b6` TIA provider tools: bind receipt cost basis to usage audit
 
 <!-- activity-event:push:56e527af17b67c68b0c0a74c3f948429d3332b54 -->
+
+## 2026-12-28T20:23:06.174Z — Push to refs/heads/platform/persist-provider-usage-cost-basis: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `5f214bc4e89d` Tests: include explicit cost basis in search usage receipt fixture
+
+<!-- activity-event:push:5f214bc4e89d41bb9833c0d57bd449ba01da1cf4 -->

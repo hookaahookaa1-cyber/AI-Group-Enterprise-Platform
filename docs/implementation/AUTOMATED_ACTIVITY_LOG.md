@@ -23251,3 +23251,14 @@
 - `4acd03390fa3` Fix PostgreSQL cost-basis migration conformance
 
 <!-- activity-event:push:4acd03390fa3110205daeab45eef64b39c0732ea -->
+
+## 2026-12-28T20:33:29.256Z — PR #2255 opened: Fix PostgreSQL provider usage cost-basis conformance
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 4acd03390fa3110205daeab45eef64b39c0732ea
+- Base: platform/persist-provider-usage-cost-basis
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6106372166:4acd03390fa3110205daeab45eef64b39c0732ea -->

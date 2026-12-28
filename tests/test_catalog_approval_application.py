@@ -79,7 +79,7 @@ class SQLiteCatalogApprovalRepositoryTests(unittest.TestCase):
                 actor="AGENT-PREPARER", occurred_at="2026-11-29T10:01:00Z",
             )
         self.assertEqual(2, version)
-        self.assertEqual(CatalogApprovalStatus.IN_REVIEW, saved.status)
+        self.assertEqual(CatalogApprovalStatus.AWAITING_APPROVALS, saved.status)
         with self.assertRaises(CatalogApprovalConcurrencyConflict):
             with self.connection:
                 self.repository.transition(

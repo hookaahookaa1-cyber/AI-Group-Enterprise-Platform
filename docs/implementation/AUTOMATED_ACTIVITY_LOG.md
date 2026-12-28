@@ -17989,3 +17989,14 @@
 - `303fa729e06b` Expose consolidated provider-attributed results and validate fallback composition
 
 <!-- activity-event:push:303fa729e06b40947185deb3154ccb87d01567bf -->
+
+## 2026-12-28T15:01:10.562Z — PR #2243 synchronize: Wire dual-provider governed failover into TIA Research Desk
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 303fa729e06b40947185deb3154ccb87d01567bf
+- Base: main
+- Merged: false
+- Merge commit: e256bc24d1720f698769b4685dd9fcbb816416b1
+
+<!-- activity-event:pull_request:synchronize:6100503723:303fa729e06b40947185deb3154ccb87d01567bf -->

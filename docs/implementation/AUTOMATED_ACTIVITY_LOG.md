@@ -18322,3 +18322,11 @@
 - `232a4df01fd5` Apply Owner-only decision model across governance and evidence assessments
 
 <!-- activity-event:push:232a4df01fd51528f5ffd7e9e7d204baacbd5f8b -->
+
+## 2026-12-28T16:33:22.634Z — Push to refs/heads/governance/owner-only-no-independent-review: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `6e29ff4c126f` Bind D03 source-policy decisions to Owner authority, not an independent reviewer
+
+<!-- activity-event:push:6e29ff4c126fc03975193a14864c41bd8ccb141e -->

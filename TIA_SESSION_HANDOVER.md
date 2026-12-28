@@ -3183,3 +3183,13 @@ The consumer-side D03 receipt-binding and transfer-authorization conformance wor
 - Exact-head 13/13 checks succeeded: governed provider integration, Enterprise Batch, TIA Agent Runtime, reconciliation, async provider usage, two census checks, reconciliation outbox, two append-event checks, contract tests, operational acceptance and PostgreSQL conformance.
 - This closes cost-basis provenance loss; it does **not** implement invoice/balance reconciliation. You.com `estimated_cost_usd` remains PROVIDER_ESTIMATE, not a final invoice. Authoritative account-period billing evidence must be a separate append-only evidence event; do not silently overwrite or arbitrarily allocate aggregate invoices to requests.
 - No provider account/credential provisioning, activation, live API request, balance/invoice retrieval, credit consumption, paid usage, auto-recharge or deployment occurred. Existing disclosure, quota, D03, model-transfer and production gates remain unchanged.
+
+
+## 2026-12-28 — PR #2256 merged: Research Run Coverage persistence decision packet
+
+- Merge commit: `aa584bab2c5d15cef3800291525628d964c432de`; exact tested head: `5912f53731ed3417dd6df7a488da0221101b44de`.
+- Added `docs/implementation/TIA_RESEARCH_RUN_COVERAGE_PERSISTENCE_DECISION_PACKET_2026-12-28.md` to define the minimum payload-free operational coverage record required before exact incomplete-query subset execution can be enabled.
+- The packet distinguishes Research Run Coverage from Research Lead history, Counterparty identity and D03 evidence. Proposed fields include exact Business/request/version scope, plan and payload digests, provider/disclosure lineage, query-ID coverage sets, reason-coded outcomes, usage references and timestamps; no query text, provider bodies, snippets, titles or URLs.
+- Owner decisions remain required for classification, audience/purpose, retention/legal hold, freshness and provider/source metadata-storage rights. Recommended starting class is BUSINESS_CONFIDENTIAL but is not approved by the packet. No retention period or deletion behavior is inferred.
+- Option A remains active: current ephemeral Research Desk discovery remains productive; durable run coverage and subset execution stay unavailable until policy decisions are recorded and D02 implements/tests the approved controls.
+- Exact-head Enterprise Batch and both Project Activity Ledger append-event checks passed. Documentation only; no schema/API/runtime/provider/production change.

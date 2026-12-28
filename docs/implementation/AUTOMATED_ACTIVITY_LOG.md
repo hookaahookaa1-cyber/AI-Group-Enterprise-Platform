@@ -21969,3 +21969,11 @@
 - Merge commit: 64e6123ea0fa85f78f716359446932c40a88e922
 
 <!-- activity-event:pull_request:synchronize:6105420684:7b19b44d616c5565cda2a80d56cf820cbbd809bd -->
+
+## 2026-12-28T19:40:34.470Z — Push to refs/heads/tia/wire-provider-account-limits-into-search-runtime: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `7b19b44d616c` Fix local exception shadowing in provider failover router
+
+<!-- activity-event:push:7b19b44d616c5565cda2a80d56cf820cbbd809bd -->

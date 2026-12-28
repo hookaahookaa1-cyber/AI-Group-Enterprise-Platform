@@ -22599,3 +22599,11 @@
 - `c50660bc87ef` Tests: exact fallback subset disclosure and invalid query rejection
 
 <!-- activity-event:push:c50660bc87ef60da537dc3ced44cc41bc6d35e27 -->
+
+## 2026-12-28T20:06:13.076Z — Push to refs/heads/tia/exact-subset-search-disclosure-retry: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `198815de7729` API tests: exact subset disclosure authorization boundaries
+
+<!-- activity-event:push:198815de7729966ff93d8373c4adf4469664efac -->

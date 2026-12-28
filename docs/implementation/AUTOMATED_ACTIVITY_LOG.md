@@ -23023,3 +23023,14 @@
 - `863ff04b1963` Docs: define immutable provider usage cost-basis semantics
 
 <!-- activity-event:push:863ff04b196387d1db142d4c196a15f600fcc66d -->
+
+## 2026-12-28T20:24:40.453Z — PR #2254 opened: Platform: persist provider usage cost basis end to end
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 863ff04b196387d1db142d4c196a15f600fcc66d
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6106228003:863ff04b196387d1db142d4c196a15f600fcc66d -->

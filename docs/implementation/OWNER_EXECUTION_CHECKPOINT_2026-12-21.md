@@ -3349,3 +3349,14 @@ PR #2254 merged at `8870bc7aca7fb9c224df2984aa93d771de238db3` from exact tested 
 - You.com request-time `estimated_cost_usd` remains PROVIDER_ESTIMATE. Invoice/balance reconciliation is not implemented and must use separate authoritative account-period evidence; never overwrite a request estimate or arbitrarily allocate an aggregate invoice.
 - Remaining pre-live engineering: durable Research Run Coverage sufficient to prove exact incomplete query IDs for subset retry; provider estimate-to-authoritative-billing reconciliation; end-to-end deployment configuration validation and bounded live smoke-test runbook. Research Lead persistence remains separately gated by classification, retention, freshness and source-rights decisions.
 - No account/credential provisioning, provider activation, live calls, balance/invoice retrieval, credit use, paid usage, auto-recharge or production deployment.
+
+
+## 2026-12-28 — PR #2256 merged: Research Run Coverage persistence decision packet
+
+PR #2256 merged at `aa584bab2c5d15cef3800291525628d964c432de` from exact tested head `5912f53731ed3417dd6df7a488da0221101b44de`.
+
+- Added a decision packet for a minimal payload-free `TIAResearchRunCoverage` record so a future subset retry can be based on server-verifiable prior-run incomplete query IDs, not a client-supplied failure list.
+- Separates operational coverage from Research Lead history and D03 evidence. Proposed lineage includes exact scope/request version, plan/payload digest, provider/service, disclosure evidence, query-ID state sets, bounded failure codes, usage references and timestamps. No raw query text, result content, snippets, titles or URLs.
+- Owner decisions remain open: classification, audience/purpose, retention/legal hold, freshness and provider/source metadata-storage rights. BUSINESS_CONFIDENTIAL is a proposal only. No TTL, retention or deletion rule is inferred.
+- Keep current ephemeral discovery active and productive. Durable coverage persistence and exact subset execution remain blocked pending the decisions and subsequent D02 implementation/acceptance.
+- Exact-head Enterprise Batch and both append-event checks passed. No runtime/schema/API/provider/production behavior changed.

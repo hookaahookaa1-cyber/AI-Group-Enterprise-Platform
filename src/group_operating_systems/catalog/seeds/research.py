@@ -19,8 +19,9 @@ from group_operating_systems.catalog.models import (
 
 DEPARTMENT_ID = "D03"
 VERSION = "1.0.0"
-# Explicit unresolved placeholder: no D03 task owner/independent reviewer has
-# been assigned in the catalog. Draft records must not be treated as approved.
+# Explicit unresolved placeholder: the task owner is not assigned in catalog
+# metadata. No independent human reviewer is a mandatory project gate under
+# DEC-AUTH-005; Owner-reserved actions still require authenticated Owner approval.
 OWNER_REF = "owner:unassigned"
 
 

@@ -96,14 +96,14 @@ class LegalGovernanceApplicationService:
         trusted = self._trusted(context)
         record = self.repository.get("entity", entity_ref)
         self._authorize(trusted, "entity.verify", record.scope)
-        if record.status != LegalEntityStatus.DRAFT or trusted.principal.employee_id == record.created_by:
-            raise LegalServiceError("Legal entity verification requires an independent reviewer")
+        if record.status != LegalEntityStatus.DRAFT:
+            raise LegalServiceError("Only Draft legal entities can be assessed")
         if not self.qualified_reviewer.is_qualified_reviewer(
             trusted.principal.employee_id,
             jurisdiction_code=record.jurisdiction_code,
             review_type="entity_registry",
         ):
-            raise LegalServiceError("Reviewer qualification is not verified for this jurisdiction")
+            raise LegalServiceError("Legal assessor qualification is not verified for this jurisdiction")
         verified = replace(
             record, status=LegalEntityStatus.VERIFIED,
             verified_by=trusted.principal.employee_id, verified_at=self.clock(),
@@ -119,7 +119,7 @@ class LegalGovernanceApplicationService:
         record = self.repository.get("entity", entity_ref)
         self._authorize(trusted, "entity.activate", record.scope)
         if record.status != LegalEntityStatus.VERIFIED:
-            raise LegalServiceError("Only independently verified entities may be activated")
+            raise LegalServiceError("Only verified legal entities may be activated")
         if not self.approval_verifier.verify_approved_request(
             approval_ref, task_id=entity_ref, scope=record.scope
         ):
@@ -166,8 +166,8 @@ class LegalGovernanceApplicationService:
         trusted = self._trusted(context)
         record = self.repository.get("contract", contract_id)
         self._authorize(trusted, "contract.review", record.scope)
-        if record.status != ContractStatus.UNDER_REVIEW or trusted.principal.employee_id == record.prepared_by:
-            raise LegalServiceError("Contract requires an independent qualified reviewer")
+        if record.status != ContractStatus.UNDER_REVIEW:
+            raise LegalServiceError("Only submitted contracts can receive a qualified legal assessment")
         if not self.qualified_reviewer.is_qualified_reviewer(
             trusted.principal.employee_id,
             jurisdiction_code=record.jurisdiction_code,
@@ -259,8 +259,8 @@ class LegalGovernanceApplicationService:
         trusted = self._trusted(context)
         record = self.repository.get("obligation", obligation_id)
         self._authorize(trusted, "obligation.review", record.scope)
-        if record.status != ObligationStatus.DRAFT or trusted.principal.employee_id == record.created_by:
-            raise LegalServiceError("Compliance obligation requires independent review")
+        if record.status != ObligationStatus.DRAFT:
+            raise LegalServiceError("Only Draft compliance obligations can be assessed")
         if not self.qualified_reviewer.is_qualified_reviewer(
             trusted.principal.employee_id,
             jurisdiction_code=record.jurisdiction_code,
@@ -283,7 +283,7 @@ class LegalGovernanceApplicationService:
         self._authorize(trusted, "obligation.activate", record.scope)
         entity = self.repository.get("entity", record.legal_entity_ref)
         if record.status != ObligationStatus.REVIEWED or entity.status != LegalEntityStatus.ACTIVE:
-            raise LegalServiceError("Obligation requires review and an active legal entity")
+            raise LegalServiceError("Obligation requires a completed legal assessment and an active legal entity")
         try:
             record.jurisdiction_context.require_determined()
         except JurisdictionContextError as exc:

@@ -876,3 +876,13 @@ PR #2249 merged at `3c236a7cccfde2925d3c03c0f790545f530ea2bf` from exact tested 
 - Exact-head Enterprise Batch, PostgreSQL Conformance, Operational Acceptance, Async Usage, Research Contract, D03 Evidence Capture, Trade Discovery Evidence Chain, DB2-L/W1 Census and Project Activity Ledger checks all succeeded.
 - The current provider registry accepts externally supplied health states and blocks known degraded/unhealthy providers before invocation. A durable adaptive circuit breaker with rolling-window thresholds, shared account/provider state, half-open recovery and atomic concurrent transitions remains outstanding. It must not count disclosure, classification, usage-budget, accounting or ambiguous post-invocation failures as provider-health failures.
 - No provider activation, credential provisioning, live API call, health probe, credit use, paid billing or deployment occurred.
+
+
+## 2026-12-28 — PR #2250 merged: You.com/Exa deployment factory
+
+PR #2250 merged at `34977b42eefd848170e89fd6c829fdbfd4d67f20` from exact tested head `aeb6317db9e57f8f174686046c89269065dd9467`.
+
+- Group now has an explicit deployment factory registering You.com Web Search as primary and Exa Lite as fallback. Default state is disabled, unready, health unknown and conformance false.
+- Enablement requires deployment-supplied lazy secret providers and positive ready/healthy/conformant state. PUBLIC-only classification remains enforced; disclosure, usage, account quota and provider receipt verifier are separately injected and governed.
+- Exact-head Enterprise Batch, Async Usage, Contract, PostgreSQL, Evidence Capture, Trade Discovery, Census and Activity Ledger checks passed.
+- No credentials, account setup, external API calls, credits, paid billing, provider activation or deployment.

@@ -21602,3 +21602,11 @@
 - `8fc039ee291b` Test safe fallback on definitive account-wide quota exhaustion
 
 <!-- activity-event:push:8fc039ee291bf71c7dade0523f306cfac08b980a -->
+
+## 2026-12-28T19:36:07.872Z — Push to refs/heads/tia/wire-provider-account-limits-into-search-runtime: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `cef9925d0b63` Require account-wide quota configuration before enabling PostgreSQL search providers
+
+<!-- activity-event:push:cef9925d0b635c6779fc91f90a826f0b1b1eab38 -->

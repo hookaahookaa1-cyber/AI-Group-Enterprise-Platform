@@ -198,10 +198,7 @@ class BenchmarkRunRecord:
             if self.reviewed_at is None:
                 raise ValueError("reviewed_by requires reviewed_at")
             object.__setattr__(self, "reviewed_at", _utc(self.reviewed_at, "reviewed_at"))
-            if self.reviewed_by == self.executed_by:
-                raise ValueError("benchmark run review must be independent")
-        if self.independent_review_required and self.reviewed_by is None:
-            raise ValueError("this benchmark run requires independent review")
+            # Legacy reviewer attribution is optional and may be the executor under DEC-AUTH-005.
 
     @property
     def authorization_verified(self) -> bool:

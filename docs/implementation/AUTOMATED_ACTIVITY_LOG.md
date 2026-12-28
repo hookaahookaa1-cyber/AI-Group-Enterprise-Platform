@@ -17903,3 +17903,11 @@
 - `3c9ff78d0ff8` Expose provider-attributed failover executions and per-provider disclosure preparations
 
 <!-- activity-event:push:3c9ff78d0ff831eb48bc3c9c36dd4104e49588af -->
+
+## 2026-12-28T14:58:52.891Z — Push to refs/heads/tia/research-desk-dual-provider-runtime: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `3c21d867741e` Test TIA Research Desk quota-triggered fallback through separate governed runtimes
+
+<!-- activity-event:push:3c21d867741e12dfe18a2f78c6d4b387d19d4176 -->

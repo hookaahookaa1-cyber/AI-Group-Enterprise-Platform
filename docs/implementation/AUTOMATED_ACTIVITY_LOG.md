@@ -20782,3 +20782,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:52349691950:1:cancelled -->
+
+## 2026-12-28T17:40:46.419Z — Push to refs/heads/governance/owner-only-no-independent-review: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `37dda9ec8e53` Test that a negative assistant assessment cannot block the Owner's final override
+
+<!-- activity-event:push:37dda9ec8e5329f1eed233049eb21a1ff73ad1b9 -->

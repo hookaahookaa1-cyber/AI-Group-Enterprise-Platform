@@ -18604,3 +18604,14 @@
 - `4bfbcdec9f20` Remove independent reviewer gates from D03 source, evidence, finding and report workflows
 
 <!-- activity-event:push:4bfbcdec9f200b1c193f79ed39acef96fb227bfa -->
+
+## 2026-12-28T16:45:16.357Z — PR #2244 synchronize: Adopt Group-wide Owner-only governance without mandatory independent reviewer
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 4bfbcdec9f200b1c193f79ed39acef96fb227bfa
+- Base: main
+- Merged: false
+- Merge commit: 1c6d429e7bc41313cd6c75f2323cb61eeab2a32a
+
+<!-- activity-event:pull_request:synchronize:6102287320:4bfbcdec9f200b1c193f79ed39acef96fb227bfa -->

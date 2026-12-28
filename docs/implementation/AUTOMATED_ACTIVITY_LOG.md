@@ -21064,3 +21064,11 @@
 - `e9ea668ca4d9` Expose safe pre-invocation provider health unavailability for governed failover
 
 <!-- activity-event:push:e9ea668ca4d99be941a68c44056a24209815f050 -->
+
+## 2026-12-28T17:53:24.616Z — Push to refs/heads/tia/health-aware-search-failover: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `3cdeef76bdd9` Test safe health-unavailable signal separately from disabled and unknown provider states
+
+<!-- activity-event:push:3cdeef76bdd9a82a9256e67242e98b79c4dac1fe -->

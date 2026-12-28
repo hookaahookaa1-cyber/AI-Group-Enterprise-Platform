@@ -22137,3 +22137,11 @@
 - `28aae4f452b1` Prevent duplicate full-request fallback after partial primary success
 
 <!-- activity-event:push:28aae4f452b183d2fd8bf61308f75442699357c2 -->
+
+## 2026-12-28T19:47:52.408Z — Push to refs/heads/tia/prevent-duplicate-partial-search-failover: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `7c1d1e56beea` Expose exact-disclosure blocker in Research Desk failover response
+
+<!-- activity-event:push:7c1d1e56beea41c95facf026cabc821a9e9e8c00 -->

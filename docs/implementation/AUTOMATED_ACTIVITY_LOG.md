@@ -21005,3 +21005,14 @@
 - `ce5aa4b335e5` Apply Owner-only governance without mandatory independent reviewers
 
 <!-- activity-event:push:ce5aa4b335e521f01ccc18076b7bc844acb7b160 -->
+
+## 2026-12-28T17:49:15.972Z — PR #2244 closed: Adopt Group-wide Owner-only governance without mandatory independent reviewer
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: e9def89677d98fc429ad18fabd3b5fb81af80051
+- Base: main
+- Merged: true
+- Merge commit: ce5aa4b335e521f01ccc18076b7bc844acb7b160
+
+<!-- activity-event:pull_request:closed:6102287320:e9def89677d98fc429ad18fabd3b5fb81af80051 -->

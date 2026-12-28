@@ -18566,3 +18566,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:52339070655:1:failure -->
+
+## 2026-12-28T16:41:56.534Z — Push to refs/heads/governance/owner-only-no-independent-review: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ccac9c1097f1` Treat legacy reviewer attribution as non-authoritative in SoD verification
+
+<!-- activity-event:push:ccac9c1097f1007178bfa11f9dddd101d58de64f -->

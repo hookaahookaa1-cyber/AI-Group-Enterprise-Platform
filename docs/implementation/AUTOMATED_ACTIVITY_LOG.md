@@ -22879,3 +22879,11 @@
 - `aa2490e0e96a` DB: keep additive cost-basis migration explicit
 
 <!-- activity-event:push:aa2490e0e96a6cdf827da9ee882ac9239eafddd2 -->
+
+## 2026-12-28T20:21:22.422Z — Push to refs/heads/platform/persist-provider-usage-cost-basis: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `79e6a756c60d` Usage: read PostgreSQL outbox with explicit cost-basis column order
+
+<!-- activity-event:push:79e6a756c60d5af94c59d25801b3b20efdb3090f -->

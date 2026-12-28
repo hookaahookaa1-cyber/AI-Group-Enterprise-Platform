@@ -22791,3 +22791,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:52377424660:1:success -->
+
+## 2026-12-28T20:19:43.233Z — Push to refs/heads/platform/persist-provider-usage-cost-basis: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `9d4bc3ee1fda` Usage: persist immutable provider cost basis in SQLite
+
+<!-- activity-event:push:9d4bc3ee1fda12070a20b5c25462f3511910d63e -->

@@ -128,7 +128,7 @@ class ContractRecord:
         object.__setattr__(self,"status",ContractStatus(self.status))
         if self.version<1: raise ValueError("Version must be positive")
         if self.status in {ContractStatus.REVIEWED,ContractStatus.APPROVED,ContractStatus.EXECUTED} and not all((self.reviewed_by,self.reviewed_at)):
-            raise ValueError("Reviewed contract requires independent reviewer evidence")
+            raise ValueError("Reviewed contract requires qualified legal assessment evidence")
         if self.status in {ContractStatus.APPROVED,ContractStatus.EXECUTED} and not self.approval_ref:
             raise ValueError("Approved contract requires Owner approval evidence")
         if self.status==ContractStatus.EXECUTED and not all((self.execution_evidence_ref,self.signatory_employee_ref,self.signed_at,self.execution_recorded_at)):

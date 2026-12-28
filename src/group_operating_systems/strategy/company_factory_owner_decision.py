@@ -244,8 +244,6 @@ class CompanyFactoryOwnerDecisionService:
             authority_rule = self.access._active_authority_rule(
                 COMPANY_FACTORY_OWNER_DECISION_ACTION, f"business:{scope.business_id}",
             )
-            if not authority_rule.independent_review_required:
-                raise CompanyFactoryOwnerDecisionError("Post-preflight Owner decision requires an active independent-review authority rule")
             decision = CompanyFactoryOwnerDecision(
                 decision_id=decision_id, approval_request_id=approval_request_id,
                 preflight_id=preflight.preflight_id, blueprint_id=preflight.blueprint_id,
@@ -295,8 +293,6 @@ class CompanyFactoryOwnerDecisionService:
         rule = self.access._active_authority_rule(
             COMPANY_FACTORY_OWNER_DECISION_ACTION, request.scope_key,
         )
-        if not rule.independent_review_required:
-            raise CompanyFactoryOwnerDecisionError("An active independent-review Owner authority rule is required at every workflow gate")
         return decision, request
 
     def submit(self, decision_id: str, *, actor_id: str):

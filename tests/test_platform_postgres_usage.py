@@ -177,7 +177,7 @@ class PostgreSQLProviderUsageGuardTests(unittest.TestCase):
         )
         self.guard.settle(
             reservation.reservation_id, business_id="BUS-A", actual_units=1,
-            actual_cost=Decimal("0"), settled_at=self.now,
+            actual_cost=Decimal("0"), settled_at=self.now, cost_basis="PROVIDER_REPORTED",
             audit_event=self.audit("RSV-AUDIT", event_kind="settled"),
         )
         pending = self.guard.pending_provider_usage_audit_outbox()
@@ -195,7 +195,7 @@ class PostgreSQLProviderUsageGuardTests(unittest.TestCase):
         )
         self.guard.settle(
             reservation.reservation_id, business_id="BUS-A", actual_units=1,
-            actual_cost=Decimal("0"), settled_at=self.now,
+            actual_cost=Decimal("0"), settled_at=self.now, cost_basis="PROVIDER_REPORTED",
             audit_event=self.audit("RSV-RELAY", event_kind="settled"),
         )
         foundation = InMemoryRegistryRepository()

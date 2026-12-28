@@ -19450,3 +19450,11 @@
 - Merge commit: 0d3e657580df5dd4277aa42e136439d84a62a61d
 
 <!-- activity-event:pull_request:synchronize:6102287320:79001d0df28dfe38b78b5103974b4f2cad8399c2 -->
+
+## 2026-12-28T17:13:38.125Z — Push to refs/heads/governance/owner-only-no-independent-review: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f5dae4116cce` Record current Group-wide DEC-AUTH-005 operating decision and supersede stale reviewer gate
+
+<!-- activity-event:push:f5dae4116cce98eff5aa07ced396daaec3589ba1 -->

@@ -20673,3 +20673,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:52348828641:1:failure -->
+
+## 2026-12-28T17:36:46.005Z — Push to refs/heads/governance/owner-only-no-independent-review: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `2d26e033107e` Keep inactive authority rule as a hard stop while testing legacy reviewer flag as non-authoritative
+
+<!-- activity-event:push:2d26e033107e2805e52a9d5f7cbb4fe228850b0e -->

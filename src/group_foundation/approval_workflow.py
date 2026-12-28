@@ -291,8 +291,6 @@ class ApprovalWorkflowMixin:
         allowed_statuses = {ApprovalRequestStatus.SUBMITTED, ApprovalRequestStatus.REVIEWED}
         if status not in allowed_statuses:
             raise InvalidRecordError("Only Submitted or Reviewed requests can receive a final decision")
-        if rule.independent_review_required and status != ApprovalRequestStatus.REVIEWED:
-            raise AccessDeniedError("An independent review is required before final Owner decision")
         if not approved and not reason.strip():
             raise InvalidRecordError("A final rejection requires a reason")
         from dataclasses import replace
@@ -420,18 +418,6 @@ class ApprovalWorkflowMixin:
             raise AccessDeniedError("No active Owner-approved authority rule covers this action and business scope")
         if authority_rule.approver_type != "OWNER_ONLY":
             raise AccessDeniedError("Configured approver type is not supported by this authorization adapter")
-        owner_employee_ids = self._owner_employee_ids()
-        if approval.preparer_id in owner_employee_ids or approval.reviewer_id in owner_employee_ids:
-            raise AccessDeniedError(
-                "The Owner's linked workforce employee cannot prepare or review an Owner-finalized action"
-            )
-        if authority_rule.independent_review_required:
-            if not approval.preparer_id or not approval.reviewer_id:
-                raise AccessDeniedError("Authority rule requires recorded preparer and independent reviewer")
-            if len({approval.preparer_id, approval.reviewer_id, approval.approver_id}) != 3:
-                raise AccessDeniedError("Preparer, reviewer and final approver must be three distinct principals")
-            if self.repository.get_employee(approval.preparer_id) is None or self.repository.get_employee(approval.reviewer_id) is None:
-                raise AccessDeniedError("Preparer and reviewer must be registered workforce principals")
         with self.repository.transaction():
             self.repository.add_approval(approval)
             self.repository.append_audit(AuditEvent(

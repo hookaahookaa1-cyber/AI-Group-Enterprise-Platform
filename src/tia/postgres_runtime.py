@@ -298,6 +298,14 @@ def build_postgres_tia_composition(
         search_usage_guard = usage_guard
         search_usage_guards.append(usage_guard)
 
+    fallback_requested = any(value is not None for value in (
+        country_desk_search_fallback_runtime, country_desk_search_fallback_provider_id,
+        country_desk_search_fallback_provider_version,
+        country_desk_search_fallback_registry, country_desk_search_fallback_usage_profile,
+        country_desk_search_fallback_receipt_verifier,
+        country_desk_search_fallback_classification_resolver,
+        country_desk_search_fallback_paid_usage_approval_verifier,
+    ))
     fallback_config = (
         country_desk_search_fallback_registry,
         country_desk_search_fallback_usage_profile,
@@ -305,6 +313,8 @@ def build_postgres_tia_composition(
         country_desk_search_fallback_classification_resolver,
         country_desk_search_fallback_paid_usage_approval_verifier,
     )
+    if fallback_requested and country_desk_search_fallback_runtime is None and not any(value is not None for value in fallback_config):
+        raise ValueError("fallback provider identity requires its governed runtime composition")
     if country_desk_search_fallback_runtime is not None and any(value is not None for value in fallback_config):
         raise ValueError("Supply either a precomposed fallback runtime or its PostgreSQL composition inputs")
     if country_desk_search_fallback_runtime is None and any(value is not None for value in fallback_config):

@@ -20164,3 +20164,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:52347214212:1:cancelled -->
+
+## 2026-12-28T17:27:11.200Z — Push to refs/heads/governance/owner-only-no-independent-review: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `0b37c10312f2` Remove independent-human eligibility from SLA case claims while preserving Foundation role authorization
+
+<!-- activity-event:push:0b37c10312f254f1ed88a0b9fbf7ef75c9da716b -->

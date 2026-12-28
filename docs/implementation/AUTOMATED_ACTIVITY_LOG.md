@@ -22361,3 +22361,14 @@
 - `fcf2de643f36` ci(platform): run durable circuit breaker tests
 
 <!-- activity-event:push:fcf2de643f368a588e978a6dd4ab89199e75d62f -->
+
+## 2026-12-28T19:58:11.488Z — PR #2251 opened: Group: add durable adaptive search provider circuit breaker
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: fcf2de643f368a588e978a6dd4ab89199e75d62f
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6105770761:fcf2de643f368a588e978a6dd4ab89199e75d62f -->

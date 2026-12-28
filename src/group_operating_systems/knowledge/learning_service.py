@@ -1,4 +1,9 @@
-"""Governed learning management for human and AI workforce members."""
+"""Governed learning management for human and AI workforce members.
+
+Review lifecycle methods record functional assessment by the acting principal;
+they do not require an independent human reviewer under DEC-AUTH-005. Owner
+approval remains required for publication where the workflow reserves it.
+"""
 from __future__ import annotations
 from dataclasses import replace
 from decimal import Decimal

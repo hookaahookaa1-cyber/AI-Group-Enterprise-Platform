@@ -21805,3 +21805,14 @@
 - Merge commit: 37396ac54323f9cac6f6a9301568d71089cd5848
 
 <!-- activity-event:pull_request:synchronize:6105420684:e015e6e018023b39d0682668b5bdde3acfe029b9 -->
+
+## 2026-12-28T19:38:25.433Z — PR #2248 synchronize: Wire shared provider-account rate limits into TIA search execution
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: aa9b870935ce545a0059a327b674ead3462264ed
+- Base: main
+- Merged: false
+- Merge commit: 4ba713aac54be0c5d4d0a70e323e825f08403fe1
+
+<!-- activity-event:pull_request:synchronize:6105420684:aa9b870935ce545a0059a327b674ead3462264ed -->

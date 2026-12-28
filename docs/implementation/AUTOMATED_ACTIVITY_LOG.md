@@ -23562,3 +23562,14 @@
 - `355e3f26aed7` docs: refresh provider billing decision records
 
 <!-- activity-event:push:355e3f26aed713d22e256922b4214001e1b09dec -->
+
+## 2026-12-28T20:50:29.414Z — PR #2258 opened: Docs: refresh selected provider and billing reconciliation records
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: c590b03541b144bf82e2bfa7de8773bdea6471bd
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6106644581:c590b03541b144bf82e2bfa7de8773bdea6471bd -->

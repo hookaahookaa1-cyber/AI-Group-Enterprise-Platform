@@ -158,6 +158,7 @@ class GovernedResearchSearchRuntime:
         receipt_verifier: SearchUsageEvidenceVerifier,
         audit: SearchInvocationAudit,
         classification_resolver: SearchRequestClassificationResolver | None = None,
+        invocation_guard: Callable[..., None] | None = None,
         required_capabilities: frozenset[str] = frozenset({"web_search"}),
     ) -> None:
         if not isinstance(registry, ResearchSearchProviderRegistry):
@@ -179,7 +180,10 @@ class GovernedResearchSearchRuntime:
         self._usage_profile = usage_profile
         self._receipt_verifier = receipt_verifier
         self._audit = audit
+        if invocation_guard is not None and not callable(invocation_guard):
+            raise TypeError("invocation_guard must be callable when configured")
         self._classification_resolver = classification_resolver
+        self._invocation_guard = invocation_guard
         self._required_capabilities = required_capabilities
 
     @property
@@ -191,6 +195,24 @@ class GovernedResearchSearchRuntime:
     def usage_guard(self):
         """Expose the exact usage guard for deployment composition verification."""
         return self._executor.usage_guard
+
+    @property
+    def account_rate_limit_enabled(self) -> bool:
+        """Whether account-wide quota is enforced immediately before adapter I/O."""
+        return self._invocation_guard is not None
+
+    def account_rate_limit_required_for(self, provider_id: str, provider_version: str) -> bool:
+        """Whether an enabled/ready exact registration lacks its account-wide guard."""
+        registration = next((
+            item for item in self._registry.list_registrations()
+            if item.provider_id == provider_id and item.provider_version == provider_version
+        ), None)
+        if registration is None:
+            raise ValueError("exact provider registration is required for account quota composition")
+        return bool(
+            registration.enabled and registration.ready
+            and self._invocation_guard is None
+        )
 
     async def execute(
         self, request: SearchRequest, *, provider_id: str, provider_version: str,
@@ -313,6 +335,15 @@ class GovernedResearchSearchRuntime:
             reservation_id=reservation_id,
             operation=lambda: invoke(attempt_id),
             usage_receipt=verify_receipt,
+            pre_invocation_guard=(
+                (lambda: asyncio.to_thread(
+                    self._invocation_guard,
+                    attempt_id=attempt_id, provider_id=provider_id,
+                    service_id=profile.service_id,
+                    occurred_at=datetime.now(timezone.utc),
+                ))
+                if self._invocation_guard is not None else None
+            ),
             usage_event=lambda outcome, reservation, receipt=None: self._audit.usage_event(
                 outcome=outcome, reservation=reservation, receipt=receipt,
                 business_id=business_id, actor_id=actor_id, task_id=task_id,

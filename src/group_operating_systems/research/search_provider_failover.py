@@ -11,11 +11,12 @@ from dataclasses import dataclass
 from typing import Awaitable, Callable
 
 from ai_group_platform.provider_execution import (
-    ProviderAccountingFailed, ProviderOperationFailed,
+    ProviderAccountingFailed, ProviderOperationFailed, ProviderInvocationNotStarted,
 )
 from ai_group_platform.usage import (
     PaidUsageNotApproved, UsageBudgetExceeded, UsageQuotaExceeded,
 )
+from ai_group_platform.provider_account_rate_limit import ProviderAccountRateLimitExceeded
 from .search_provider import SearchLead, SearchRequest, SearchResponse
 from .search_provider_runtime import ResearchSearchInvocationError
 from .search_provider_registry import SearchProviderTemporarilyUnavailable
@@ -81,13 +82,28 @@ class GovernedSearchFailoverRouter:
         fallback_reason = None
         try:
             primary_execution = await self._primary_call(request, idempotency_key + ":primary")
-        except (UsageQuotaExceeded, UsageBudgetExceeded) as exc:
+        except (UsageQuotaExceeded, UsageBudgetExceeded, ProviderAccountRateLimitExceeded) as exc:
             fallback_reason = type(exc).__name__
         except SearchProviderTemporarilyUnavailable:
             # Registry health is known before reservation/provider invocation, so
             # switching cannot duplicate an unknown billable operation.
             fallback_reason = "primary_provider_health_unavailable"
-        except (PaidUsageNotApproved, ProviderAccountingFailed, ProviderOperationFailed,
+        except ProviderOperationFailed as exc:
+            # The executor wraps operation exceptions. Only this exact typed
+            # pre-invocation quota failure is safe to fail over; all other
+            # provider-operation failures may have an unknown billable outcome.
+            if isinstance(exc.__cause__, ProviderAccountRateLimitExceeded):
+                fallback_reason = "provider_account_rate_limit_exhausted"
+            else:
+                raise
+        except ProviderInvocationNotStarted as exc:
+            # Executor released the Business usage reservation, proving that
+            # provider adapter I/O was never entered.
+            if isinstance(exc.__cause__, ProviderAccountRateLimitExceeded):
+                fallback_reason = "provider_account_rate_limit_exhausted"
+            else:
+                raise
+        except (PaidUsageNotApproved, ProviderAccountingFailed,
                 ResearchSearchInvocationError):
             raise
         if primary_execution is not None:

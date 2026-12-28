@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from decimal import Decimal
+import hashlib
 from types import MappingProxyType
 from typing import Callable, Mapping
 
@@ -16,6 +17,7 @@ from ai_group_api.app import create_app
 from fastapi import FastAPI
 
 from ai_group_platform.postgres_usage import PostgreSQLProviderUsageGuard
+from ai_group_platform.provider_account_rate_limit import PostgreSQLProviderAccountRateLimiter
 from ai_group_platform.provider_execution import GovernedProviderExecutor
 from group_operating_systems.research.search_provider_registry import ResearchSearchProviderRegistry
 from group_operating_systems.research.search_provider_runtime import (
@@ -70,6 +72,7 @@ class PostgreSQLTIAComposition:
     provider_usage_audit_relay: ReconciliationOutboxRelay | None = None
     provider_usage_guard: PostgreSQLProviderUsageGuard | None = None
     provider_usage_guards: tuple[PostgreSQLProviderUsageGuard, ...] = ()
+    provider_account_rate_limiters: tuple[PostgreSQLProviderAccountRateLimiter, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -79,6 +82,7 @@ class PostgreSQLTIAResearchSearchRuntime:
     runtime: GovernedResearchSearchRuntime
     usage_guard: PostgreSQLProviderUsageGuard
     audit_relay: ReconciliationOutboxRelay
+    account_rate_limiter: PostgreSQLProviderAccountRateLimiter | None = None
 
 
 def _build_postgres_search_usage_audit(foundation_repository) -> SearchInvocationAudit:
@@ -149,6 +153,7 @@ def build_postgres_tia_research_search_runtime(
     provider_id: str, provider_version: str, usage_profile: SearchUsageProfile,
     receipt_verifier, classification_resolver,
     paid_usage_approval_verifier: Callable | None = None,
+    provider_account_ref: str | None = None,
 ) -> PostgreSQLTIAResearchSearchRuntime:
     """Compose governed search over the exact Foundation/TIA PostgreSQL connection.
 
@@ -169,11 +174,14 @@ def build_postgres_tia_research_search_runtime(
         or not isinstance(provider_version, str) or not provider_version.strip()
     ):
         raise ValueError("exact search provider ID and version are required")
-    if not any(
-        item.provider_id == provider_id and item.provider_version == provider_version
-        for item in registry.list_registrations()
-    ):
+    matching_registration = next((
+        item for item in registry.list_registrations()
+        if item.provider_id == provider_id and item.provider_version == provider_version
+    ), None)
+    if matching_registration is None:
         raise ValueError("exact search provider/version must be registered before composition")
+    if matching_registration.enabled and matching_registration.ready and provider_account_ref is None:
+        raise ValueError("enabled PostgreSQL search providers require an account-wide rate-limit reference")
     if not isinstance(usage_profile, SearchUsageProfile):
         raise TypeError("exact SearchUsageProfile is required")
     # Non-zero metered cost includes consumption of a provider's free-credit allowance.
@@ -190,6 +198,28 @@ def build_postgres_tia_research_search_runtime(
         getattr(foundation_repository, "list_audit_events", None)
     ):
         raise TypeError("Foundation repository must support exact audit append and read-back")
+    account_rate_limiter = None
+    invocation_guard = None
+    if provider_account_ref is not None:
+        if not isinstance(provider_account_ref, str) or not provider_account_ref.strip():
+            raise ValueError("provider_account_ref must be non-empty opaque account reference")
+        account_rate_limiter = PostgreSQLProviderAccountRateLimiter(connection)
+        # Fail closed at composition if the account's deployment-supplied limits are absent.
+        account_rate_limiter.get_limit(
+            account_ref=provider_account_ref, provider_id=provider_id,
+            service_id=usage_profile.service_id,
+        )
+        def invocation_guard(*, attempt_id, provider_id, service_id, occurred_at):
+            digest = hashlib.sha256(attempt_id.encode("utf-8")).hexdigest()
+            reservation = account_rate_limiter.reserve(
+                account_ref=provider_account_ref, provider_id=provider_id,
+                service_id=service_id, idempotency_key=attempt_id,
+                reservation_id=f"search-account-rate:{digest}",
+                occurred_at=occurred_at,
+            )
+            account_rate_limiter.mark_invoked(
+                reservation.reservation_id, occurred_at=occurred_at,
+            )
     usage_guard = PostgreSQLProviderUsageGuard(
         connection, approval_verifier=paid_usage_approval_verifier,
     )
@@ -198,11 +228,12 @@ def build_postgres_tia_research_search_runtime(
         usage_profile=usage_profile, receipt_verifier=receipt_verifier,
         audit=_build_postgres_search_usage_audit(foundation_repository),
         classification_resolver=classification_resolver,
+        invocation_guard=invocation_guard,
     )
     relay = ReconciliationOutboxRelay(
         outbox_store=None, foundation_repository=foundation_repository,
     )
-    return PostgreSQLTIAResearchSearchRuntime(runtime, usage_guard, relay)
+    return PostgreSQLTIAResearchSearchRuntime(runtime, usage_guard, relay, account_rate_limiter)
 
 
 def build_postgres_tia_composition(
@@ -226,6 +257,7 @@ def build_postgres_tia_composition(
     country_desk_search_receipt_verifier=None,
     country_desk_search_classification_resolver=None,
     country_desk_search_paid_usage_approval_verifier: Callable | None = None,
+    country_desk_search_provider_account_ref: str | None = None,
     country_desk_search_fallback_runtime=None,
     country_desk_search_fallback_provider_id: str | None = None,
     country_desk_search_fallback_provider_version: str | None = None,
@@ -234,6 +266,7 @@ def build_postgres_tia_composition(
     country_desk_search_fallback_receipt_verifier=None,
     country_desk_search_fallback_classification_resolver=None,
     country_desk_search_fallback_paid_usage_approval_verifier: Callable | None = None,
+    country_desk_search_fallback_provider_account_ref: str | None = None,
     research_desk_service=None,
     research_desk_reference_data_provider=None,
 ) -> PostgreSQLTIAComposition:
@@ -257,6 +290,7 @@ def build_postgres_tia_composition(
     search_audit_relay = None
     search_usage_guard = None
     search_usage_guards = []
+    search_account_rate_limiters = []
     search_config = (
         country_desk_search_registry, country_desk_search_usage_profile,
         country_desk_search_receipt_verifier, country_desk_search_classification_resolver,
@@ -264,6 +298,8 @@ def build_postgres_tia_composition(
     )
     if country_desk_search_runtime is not None and any(value is not None for value in search_config):
         raise ValueError("Supply either a precomposed governed search runtime or its PostgreSQL composition inputs")
+    if country_desk_search_runtime is not None and country_desk_search_provider_account_ref is not None:
+        raise ValueError("provider_account_ref belongs in the precomposed runtime's invocation guard")
     if country_desk_search_runtime is None and any(value is not None for value in search_config):
         if any(value is None for value in search_config[:4]):
             raise ValueError("PostgreSQL search composition requires registry, usage profile, receipt verifier and classification resolver")
@@ -280,15 +316,22 @@ def build_postgres_tia_composition(
             receipt_verifier=country_desk_search_receipt_verifier,
             classification_resolver=country_desk_search_classification_resolver,
             paid_usage_approval_verifier=country_desk_search_paid_usage_approval_verifier,
+            provider_account_ref=country_desk_search_provider_account_ref,
         )
         country_desk_search_runtime = search_composition.runtime
         search_audit_relay = search_composition.audit_relay
         search_usage_guard = search_composition.usage_guard
         search_usage_guards.append(search_composition.usage_guard)
+        if search_composition.account_rate_limiter is not None:
+            search_account_rate_limiters.append(search_composition.account_rate_limiter)
     elif country_desk_search_runtime is not None:
         from group_operating_systems.research.search_provider_runtime import GovernedResearchSearchRuntime
         if not isinstance(country_desk_search_runtime, GovernedResearchSearchRuntime):
             raise TypeError("country_desk_search_runtime must be a Group governed Research runtime")
+        if country_desk_search_runtime.account_rate_limit_required_for(
+            country_desk_search_provider_id, country_desk_search_provider_version,
+        ):
+            raise ValueError("enabled precomposed PostgreSQL TIA Search runtime must enforce account-wide rate limits")
         usage_guard = country_desk_search_runtime.usage_guard
         if not isinstance(usage_guard, PostgreSQLProviderUsageGuard) or usage_guard.connection is not connection:
             raise ValueError("PostgreSQL TIA Search requires the exact shared PostgreSQL provider-usage guard")
@@ -305,6 +348,7 @@ def build_postgres_tia_composition(
         country_desk_search_fallback_receipt_verifier,
         country_desk_search_fallback_classification_resolver,
         country_desk_search_fallback_paid_usage_approval_verifier,
+        country_desk_search_fallback_provider_account_ref,
     ))
     fallback_config = (
         country_desk_search_fallback_registry,
@@ -317,6 +361,8 @@ def build_postgres_tia_composition(
         raise ValueError("fallback provider identity requires its governed runtime composition")
     if country_desk_search_fallback_runtime is not None and any(value is not None for value in fallback_config):
         raise ValueError("Supply either a precomposed fallback runtime or its PostgreSQL composition inputs")
+    if country_desk_search_fallback_runtime is not None and country_desk_search_fallback_provider_account_ref is not None:
+        raise ValueError("fallback provider_account_ref belongs in the precomposed runtime's invocation guard")
     if country_desk_search_fallback_runtime is None and any(value is not None for value in fallback_config):
         if any(value is None for value in fallback_config[:4]):
             raise ValueError("PostgreSQL fallback composition requires registry, usage profile, receipt verifier and classification resolver")
@@ -337,15 +383,22 @@ def build_postgres_tia_composition(
             receipt_verifier=country_desk_search_fallback_receipt_verifier,
             classification_resolver=country_desk_search_fallback_classification_resolver,
             paid_usage_approval_verifier=country_desk_search_fallback_paid_usage_approval_verifier,
+            provider_account_ref=country_desk_search_fallback_provider_account_ref,
         )
         country_desk_search_fallback_runtime = fallback_composition.runtime
         if country_desk_search_fallback_runtime is country_desk_search_runtime:
             raise ValueError("primary and fallback require separate governed runtime instances")
         search_usage_guards.append(fallback_composition.usage_guard)
+        if fallback_composition.account_rate_limiter is not None:
+            search_account_rate_limiters.append(fallback_composition.account_rate_limiter)
     elif country_desk_search_fallback_runtime is not None:
         from group_operating_systems.research.search_provider_runtime import GovernedResearchSearchRuntime
         if not isinstance(country_desk_search_fallback_runtime, GovernedResearchSearchRuntime):
             raise TypeError("fallback runtime must be a Group governed Research runtime")
+        if country_desk_search_fallback_runtime.account_rate_limit_required_for(
+            country_desk_search_fallback_provider_id, country_desk_search_fallback_provider_version,
+        ):
+            raise ValueError("enabled precomposed PostgreSQL TIA fallback runtime must enforce account-wide rate limits")
         fallback_guard = country_desk_search_fallback_runtime.usage_guard
         if not isinstance(fallback_guard, PostgreSQLProviderUsageGuard) or fallback_guard.connection is not connection:
             raise ValueError("PostgreSQL TIA fallback requires the exact shared PostgreSQL provider-usage guard")
@@ -543,4 +596,5 @@ def build_postgres_tia_composition(
         provider_usage_audit_relay=search_audit_relay,
         provider_usage_guard=search_usage_guard,
         provider_usage_guards=tuple(search_usage_guards),
+        provider_account_rate_limiters=tuple(search_account_rate_limiters),
     )

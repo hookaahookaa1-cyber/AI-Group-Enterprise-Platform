@@ -168,6 +168,7 @@ class GovernedProviderExecutor:
         occurred_at: datetime, reservation_id: str,
         operation: Callable[[], Awaitable[T]],
         usage_receipt: Callable[[T], ProviderUsageReceipt | Awaitable[ProviderUsageReceipt]],
+        pre_invocation_guard: Callable[[], None] | None = None,
         usage_event: Callable[[str, UsageReservation, ProviderUsageReceipt | None], None | Awaitable[None]] | None = None,
         reservation_audit_event: Callable[[str], Mapping[str, str]] | None = None,
         settlement_audit_event: Callable[[UsageReservation, ProviderUsageReceipt], Mapping[str, str]] | None = None,
@@ -181,6 +182,8 @@ class GovernedProviderExecutor:
         """
         if not callable(operation) or not callable(usage_receipt):
             raise TypeError("operation and usage_receipt must be callable")
+        if pre_invocation_guard is not None and not callable(pre_invocation_guard):
+            raise TypeError("pre_invocation_guard must be callable when configured")
         reservation = self._reserve(
             policy_id=policy_id, business_id=business_id, provider_id=provider_id,
             service_id=service_id, idempotency_key=idempotency_key, units=units,
@@ -209,6 +212,27 @@ class GovernedProviderExecutor:
             except Exception as release_error:
                 raise ProviderAccountingFailed(reservation.reservation_id) from release_error
             raise ProviderInvocationNotStarted(reservation.reservation_id) from exc
+
+        if pre_invocation_guard is not None:
+            try:
+                guard_result = pre_invocation_guard()
+                if inspect.isawaitable(guard_result):
+                    await guard_result
+            except Exception as exc:
+                # A pre-invocation guard failed before adapter I/O. Release the
+                # Business usage reservation; the guard owns its own conservative
+                # account-rate reservation semantics.
+                release = getattr(self._usage_guard, "release_before_invocation", None)
+                if not callable(release) or pre_invocation_release_audit_event is None:
+                    raise ProviderAccountingFailed(reservation.reservation_id) from exc
+                try:
+                    release(
+                        reservation.reservation_id, business_id=business_id,
+                        audit_event=pre_invocation_release_audit_event(reservation),
+                    )
+                except Exception as release_error:
+                    raise ProviderAccountingFailed(reservation.reservation_id) from release_error
+                raise ProviderInvocationNotStarted(reservation.reservation_id) from exc
 
         try:
             pending = operation()

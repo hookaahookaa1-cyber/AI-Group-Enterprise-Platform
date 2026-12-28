@@ -5,7 +5,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from ai_group_platform.provider_execution import ProviderAccountingFailed, ProviderExecutionReceipt
+from ai_group_platform.provider_execution import ProviderAccountingFailed, ProviderExecutionReceipt, ProviderInvocationNotStarted
+from ai_group_platform.provider_account_rate_limit import ProviderAccountRateLimitExceeded
 from ai_group_platform.usage import UsageBudgetExceeded, UsageQuotaExceeded, PaidUsageNotApproved
 from group_operating_systems.research.search_provider import SearchLead, SearchProviderFailure, SearchRequest, SearchResponse, SearchQuery
 from group_operating_systems.research.search_provider_runtime import SearchProviderInvocation
@@ -156,3 +157,22 @@ def test_router_can_reverse_primary_and_fallback_without_code_changes():
     assert result.primary_provider_id == "exa"
     assert result.fallback_provider_id == "you.com"
     assert result.fallback_used is False
+
+ 
+def test_router_falls_back_when_shared_account_quota_is_exhausted_before_provider_invocation():
+    async def primary(req, key):
+        try:
+            raise ProviderAccountRateLimitExceeded("account daily request limit exhausted")
+        except ProviderAccountRateLimitExceeded as cause:
+            raise ProviderInvocationNotStarted("primary-reservation") from cause
+
+    async def fallback(req, key):
+        return execution("exa")
+
+    result = asyncio.run(GovernedSearchFailoverRouter(
+        primary_provider_id="you.com", fallback_provider_id="exa",
+        primary_call=primary, fallback_call=fallback,
+    ).execute(request(), idempotency_key="account-quota"))
+    assert result.fallback_used is True
+    assert result.attempts[0].provider_id == "exa"
+    assert result.attempts[0].fallback_reason == "provider_account_rate_limit_exhausted"

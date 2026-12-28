@@ -21482,3 +21482,11 @@
 - `41c3e318aca4` Allow safe pre-invocation account-rate exhaustion to trigger governed fallback
 
 <!-- activity-event:push:41c3e318aca4e3335faa68bcb5bb93476dd1beb4 -->
+
+## 2026-12-28T19:33:50.421Z — Push to refs/heads/tia/provider-account-rate-limit-runtime-wiring: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `5e38690a25d7` Require shared PostgreSQL account limiter for primary and fallback search compositions
+
+<!-- activity-event:push:5e38690a25d7658ff7798a16ccb1a9ff871205b0 -->

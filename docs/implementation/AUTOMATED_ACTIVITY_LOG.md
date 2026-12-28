@@ -21756,3 +21756,14 @@
 - `33705d38917d` Handle account quota failover only after executor proves no invocation
 
 <!-- activity-event:push:33705d38917d41ef9ecbf6397957b8aecc25f8b8 -->
+
+## 2026-12-28T19:38:02.646Z — PR #2248 synchronize: Wire shared provider-account rate limits into TIA search execution
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 33705d38917d41ef9ecbf6397957b8aecc25f8b8
+- Base: main
+- Merged: false
+- Merge commit: fbc6b1d602a5220458fbcca2ceb19bfe514e2beb
+
+<!-- activity-event:pull_request:synchronize:6105420684:33705d38917d41ef9ecbf6397957b8aecc25f8b8 -->

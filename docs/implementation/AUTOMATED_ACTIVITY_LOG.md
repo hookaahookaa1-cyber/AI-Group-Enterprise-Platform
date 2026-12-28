@@ -19121,3 +19121,14 @@
 - `6f9c35cfff5c` Update catalog approval tests for optional assessment and same delegated actor
 
 <!-- activity-event:push:6f9c35cfff5caa7fce67f9a27c329293c477373e -->
+
+## 2026-12-28T16:55:49.893Z — PR #2244 synchronize: Adopt Group-wide Owner-only governance without mandatory independent reviewer
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 6f9c35cfff5caa7fce67f9a27c329293c477373e
+- Base: main
+- Merged: false
+- Merge commit: bb15db9fdf61a3bf2d463d5dd49c52edc7ab294f
+
+<!-- activity-event:pull_request:synchronize:6102287320:6f9c35cfff5caa7fce67f9a27c329293c477373e -->

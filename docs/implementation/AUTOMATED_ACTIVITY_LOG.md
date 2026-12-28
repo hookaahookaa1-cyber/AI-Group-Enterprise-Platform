@@ -19477,3 +19477,11 @@
 - `e99844c95d19` Update catalog approval tests for optional assessment and direct Owner-only workflow
 
 <!-- activity-event:push:e99844c95d19cb635b338f16229e840a1fe11513 -->
+
+## 2026-12-28T17:15:08.715Z — Push to refs/heads/governance/owner-only-no-independent-review: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `2e915123ece0` Keep Owner reserved for final approval while making functional assessment optional
+
+<!-- activity-event:push:2e915123ece08dd9f6430925eea34a55ab5b5e61 -->

@@ -18226,3 +18226,11 @@
 - `79b5f8f9aa71` Remove independent reviewer prerequisite from PostgreSQL usage-overrun verification
 
 <!-- activity-event:push:79b5f8f9aa719abcaaf37a2c7aeaf1e0b9cf759f -->
+
+## 2026-12-28T16:29:12.763Z — Push to refs/heads/governance/owner-only-no-independent-review: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `e81f25a6c919` Bind outbound search authorization directly to the Owner decision
+
+<!-- activity-event:push:e81f25a6c91965e7bea38aff50d9b654542c6bae -->

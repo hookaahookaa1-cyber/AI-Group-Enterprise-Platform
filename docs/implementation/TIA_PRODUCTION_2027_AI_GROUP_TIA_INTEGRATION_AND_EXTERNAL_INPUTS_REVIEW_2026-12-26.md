@@ -852,3 +852,16 @@ No provider credentials were added, no provider was activated, no live request o
 ## Governance correction — DEC-AUTH-005
 
 The earlier wording in the dual-provider section stating that an independent-review requirement was not met is superseded by the project-wide Owner-only governance decision DEC-AUTH-005 and its merged implementation PR #2244. No separate independent human reviewer is required. The Owner remains the sole human authority for reserved actions. This does not waive exact payload-bound Foundation disclosure authorization, evidence integrity, provider terms, data classification, usage guard, cost authorization, or the requirement to keep adapters disabled until all applicable controls and Owner decisions are actually present.
+
+
+## 2026-12-28 — PR #2248: provider-account quota runtime integration merged
+
+The shared PostgreSQL account limiter is now connected to the governed Group search executor and PostgreSQL TIA composition. Each primary/fallback runtime accepts a distinct opaque account reference, verifies that an exact provider/account/service minute/day limit row exists, and reserves the shared account request immediately before adapter I/O. Enabled/ready PostgreSQL-composed providers fail closed without this configuration.
+
+The account guard executes after the Business usage reservation but before provider I/O. A definitive minute/day account quota denial releases the Business usage reservation and is surfaced as `ProviderInvocationNotStarted` with the exact `ProviderAccountRateLimitExceeded` cause. The failover router switches only on that proven pre-invocation cause. It does not switch on missing/disabled configuration, policy or disclosure denial, cost approval failure, accounting failure, or ambiguous post-invocation outcomes. Account quota reservation is run off the async event loop.
+
+This closes the prior gap where the shared limiter existed only as a standalone PostgreSQL primitive. It does not provide live provider balance polling or infer actual account limits. Deployment must provision the exact account/provider/service limit rows from the selected account's actual terms and configure the separate primary/fallback references before enabling the adapters.
+
+Exact final-head checks passed on `91010e6ba9e425e2d0a220328cbd0f6b007149ed`: Enterprise Batch Acceptance, PostgreSQL Persistence Conformance, TIA Operational Acceptance, Governed Provider Integration, Async Provider Usage, Research Desk Contract Tests, Reconciliation, D03 Evidence Capture, Trade Discovery Evidence Chain, DB2-L/W1 D05 Census and Project Activity Ledger.
+
+No provider credentials or accounts were created, no provider was activated, no external requests or health probes were sent, no free credits were consumed, no paid billing or auto-recharge was initiated, and no production deployment occurred. You.com remains Primary and Exa Lite Fallback by default, with reversible order; both adapters remain disabled until their separate deployment and authorization prerequisites are met.

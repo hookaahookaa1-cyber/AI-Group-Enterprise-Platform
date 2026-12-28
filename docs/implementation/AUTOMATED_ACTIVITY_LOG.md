@@ -18362,3 +18362,11 @@
 - `29eb4e802847` Record Owner-approved Group-wide removal of mandatory independent human reviewer gates
 
 <!-- activity-event:push:29eb4e8028473eeac82f204a3e103dd3fa0ca423 -->
+
+## 2026-12-28T16:35:10.166Z — Push to refs/heads/governance/owner-only-no-independent-review: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `7bad9907d329` Align project governance and operating guidance with DEC-AUTH-005
+
+<!-- activity-event:push:7bad9907d329a177072c0466cef3219f91102cf7 -->

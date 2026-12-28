@@ -444,7 +444,7 @@ class SQLiteProviderUsageGuard:
                        VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
                     (audit_event["event_id"],reservation_id,audit_event["group_id"],audit_event["company_id"],business_id,
                      audit_event["actor_id"],audit_event["task_id"],audit_event["correlation_id"],policy.provider_id,policy.service_id,
-                     audit_event["tool_id"],idempotency_key,audit_event["payload_digest"],"not_started","not_available",0,"0",currency,
+                     audit_event["tool_id"],idempotency_key,audit_event["payload_digest"],"not_started","not_available",0,"0","UNKNOWN",currency,
                      "reservation_recorded",instant.isoformat()),
                 )
             self._connection.commit()
@@ -493,7 +493,7 @@ class SQLiteProviderUsageGuard:
                     "event_id", "group_id", "company_id", "business_id", "actor_id",
                     "task_id", "correlation_id", "provider_id", "service_id", "tool_id",
                     "idempotency_key", "payload_digest", "provider_request_id",
-                    "provider_receipt_ref", "currency", "outcome",
+                    "provider_receipt_ref", "cost_basis", "currency", "outcome",
                 )
                 missing = tuple(
                     key for key in required
@@ -508,6 +508,7 @@ class SQLiteProviderUsageGuard:
                     audit_event["business_id"] != business_id
                     or audit_event["idempotency_key"] != item.idempotency_key
                     or audit_event["currency"] != item.currency
+                    or audit_event["cost_basis"] != cost_basis
                     or audit_event["provider_id"] == ""
                 ):
                     raise UsageControlError("settlement audit event does not match the reserved attempt")
@@ -522,7 +523,7 @@ class SQLiteProviderUsageGuard:
                      correlation_id,provider_id,service_id,tool_id,idempotency_key,payload_digest,
                      provider_request_id,provider_receipt_ref,actual_units,actual_cost,cost_basis,currency,
                      outcome,created_at)
-                    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+                    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
                     """,
                     (
                         audit_event["event_id"], reservation_id, audit_event["group_id"],
@@ -601,12 +602,12 @@ class SQLiteProviderUsageGuard:
                 """INSERT INTO provider_usage_audit_outbox
                    (event_id,reservation_id,group_id,company_id,business_id,actor_id,task_id,correlation_id,
                     provider_id,service_id,tool_id,idempotency_key,payload_digest,provider_request_id,
-                    provider_receipt_ref,actual_units,actual_cost,currency,outcome,created_at)
-                   VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                    provider_receipt_ref,actual_units,actual_cost,cost_basis,currency,outcome,created_at)
+                   VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
                 (audit_event["event_id"],reservation_id,audit_event["group_id"],audit_event["company_id"],business_id,
                  audit_event["actor_id"],audit_event["task_id"],audit_event["correlation_id"],audit_event["provider_id"],
                  audit_event["service_id"],audit_event["tool_id"],audit_event["idempotency_key"],audit_event["payload_digest"],
-                 "not_invoked","not_applicable",0,"0",item.currency,"released_before_invocation",now.isoformat()),
+                 "not_invoked","not_applicable",0,"0","UNKNOWN",item.currency,"released_before_invocation",now.isoformat()),
             )
             updated=self._connection.execute("SELECT * FROM provider_usage_reservations WHERE reservation_id=? AND business_id=?",(reservation_id,business_id)).fetchone()
             self._connection.commit()

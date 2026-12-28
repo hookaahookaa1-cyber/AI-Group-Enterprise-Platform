@@ -22591,3 +22591,11 @@
 - `6fbce6efd31d` TIA API: defer subset execution pending durable prior-run proof
 
 <!-- activity-event:push:6fbce6efd31d4e5ca7b85ee071803617db2de78b -->
+
+## 2026-12-28T20:06:07.263Z — Push to refs/heads/tia/exact-subset-search-disclosure-retry: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `c50660bc87ef` Tests: exact fallback subset disclosure and invalid query rejection
+
+<!-- activity-event:push:c50660bc87ef60da537dc3ced44cc41bc6d35e27 -->

@@ -43,3 +43,14 @@ All listed checks passed on `5d4fda8826a14bbeb0448c17a3ed0dd334f99603`:
 - Project Activity Ledger #52321496899 — success.
 
 The PostgreSQL/D03 suites retain their documented skips for tests requiring external disposable PostgreSQL/DSN fixtures; passing CI does not establish provider activation or production deployment.
+
+
+## 2026-12-28 — Health-aware Primary/Fallback failover (PR #2245)
+
+PR #2245 is MERGED at `39c0abf37f875f42222afad4276f5294cee993f0` from exact tested head `b4ed8b113213ea9ee00f2687078c84dcd70efb74`. It adds a typed `SearchProviderTemporarilyUnavailable` registry outcome when a provider is enabled, ready and contract-conformant but its known health is `degraded` or `unhealthy`. The existing governed router now switches to the configured fallback on this definitive pre-invocation signal. Unknown health remains fail-closed; disabled, unready, non-conformant, authorization/disclosure/classification denial, accounting failure, paid-use denial and ambiguous post-invocation outcomes do not authorize fallback. This avoids retrying a request that may already have been billed.
+
+This is health-state-aware routing based on the registry's known health value; it does not add a live active-probing/health-monitor service. Quota/budget exhaustion and definitive provider 429/402 handling remain as previously implemented. Provider order remains configurable (You.com Primary / Exa Fallback by default; reversible).
+
+Exact-head checks all succeeded on `b4ed8b113213ea9ee00f2687078c84dcd70efb74`: Final Enterprise Batch #52361839222 (1,079 passed, 16 skipped, zero failures/errors); TIA PostgreSQL Persistence Conformance #52361839282; TIA D03 Research Integration #52361839218; TIA D03 Evidence Capture #52361839439; TIA Trade Discovery Evidence Chain #52361839169; TIA Async Provider Usage #52361839314; TIA DB2-L AST Census #52361839188; W1 D05 AST Census #52361839217; Project Activity Ledger #52361839171. All nine checks succeeded. The cleanup after the first green run removed a duplicate test/import; all nine checks were rerun and passed on the final exact head.
+
+No provider credentials were added, no provider was activated, no live request or health probe was sent, no credits were consumed, no paid billing or auto-recharge was initiated, and no production deployment occurred. Each exact outbound payload still requires its own current Foundation authorization and final Owner approval; acceptance of provider terms is not a blanket payload authorization. Research Lead persistence remains blocked on its separate classification/retention/freshness decision.

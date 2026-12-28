@@ -274,13 +274,6 @@ class GovernedResearchSearchRuntime:
         reservation_id = f"research-search-reservation:{attempt_digest}"
 
         async def invoke(attempt_id: str) -> SearchProviderInvocation:
-            # Account-wide quota is reserved and marked invoked before outbound I/O.
-            if self._invocation_guard is not None:
-                self._invocation_guard(
-                    attempt_id=attempt_id, provider_id=provider_id,
-                    service_id=profile.service_id,
-                    occurred_at=datetime.now(timezone.utc),
-                )
             result = await asyncio.to_thread(
                 adapter.search_with_usage, request, attempt_id=attempt_id,
             )
@@ -329,6 +322,14 @@ class GovernedResearchSearchRuntime:
             reservation_id=reservation_id,
             operation=lambda: invoke(attempt_id),
             usage_receipt=verify_receipt,
+            pre_invocation_guard=(
+                (lambda: self._invocation_guard(
+                    attempt_id=attempt_id, provider_id=provider_id,
+                    service_id=profile.service_id,
+                    occurred_at=datetime.now(timezone.utc),
+                ))
+                if self._invocation_guard is not None else None
+            ),
             usage_event=lambda outcome, reservation, receipt=None: self._audit.usage_event(
                 outcome=outcome, reservation=reservation, receipt=receipt,
                 business_id=business_id, actor_id=actor_id, task_id=task_id,

@@ -797,31 +797,6 @@ def register_tia_request_routes(app, tia_application) -> None:
         prepare_research_desk_subset_disclosure, methods=["POST"], tags=["tia-research"],
     )
 
-    async def run_research_desk_subset(
-        request_id: str, payload: TIAResearchDeskSubsetInput, request: Request,
-        business_id: str = Query(min_length=1, max_length=128),
-        idempotency_key: str = Header(alias="Idempotency-Key", min_length=1, max_length=256),
-        context=Depends(require_csrf),
-    ):
-        """Execute only the explicitly selected subset using the governed fallback provider."""
-        try:
-            correlation_id = getattr(request.state, "correlation_id", None)
-            if not isinstance(correlation_id, str) or not correlation_id:
-                correlation_id = "tia-research-subset:" + uuid4().hex
-            outcome = await tia_application.run_research_desk_fallback_subset_as(
-                context, request_id=request_id, business_id=business_id,
-                query_ids=tuple(payload.query_ids), idempotency_key=idempotency_key,
-                correlation_id=correlation_id,
-            )
-            return _research_desk_run_payload(outcome)
-        except Exception as exc:
-            translate_error(exc)
-
-    app.add_api_route(
-        "/api/v1/tia/requests/{request_id}/research-desk/subset-run",
-        run_research_desk_subset, methods=["POST"], tags=["tia-research"],
-    )
-
     async def run_research_desk(
         request_id: str,
         request: Request,

@@ -120,7 +120,7 @@ class PermissionCatalogueTests(unittest.TestCase):
             reason="Owner directly approved the exact scoped action",
         )
         self.assertEqual("approved", approved.status.value)
-        self.assertIsNone(approved.reviewer_id)
+        self.assertEqual("E-PREPARER", approved.reviewer_id)
         with self.assertRaises(AccessDeniedError):
             self.app.access.record_owner_approval(ApprovalRecord(
                 "DIRECT-BYPASS", "finance.commit", "business:B-1", "OWNER", True,

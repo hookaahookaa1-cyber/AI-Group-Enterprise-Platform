@@ -22999,3 +22999,11 @@
 - `b2bd002277a9` Usage: retain UNKNOWN basis for pre-invocation and reservation outbox events
 
 <!-- activity-event:push:b2bd002277a9ad6b12f90f376af851575f975c85 -->
+
+## 2026-12-28T20:24:00.421Z — Push to refs/heads/platform/persist-provider-usage-cost-basis: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `fb2cb673a246` Tests: use an explicitly approved budget for estimate persistence
+
+<!-- activity-event:push:fb2cb673a24618a57ef2480db99aaae70d4addf6 -->

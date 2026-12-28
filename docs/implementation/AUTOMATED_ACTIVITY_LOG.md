@@ -23584,3 +23584,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:52382888347:1:success -->
+
+## 2026-12-28T20:51:40.073Z — PR #2258 closed: Docs: refresh selected provider and billing reconciliation records
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: c590b03541b144bf82e2bfa7de8773bdea6471bd
+- Base: main
+- Merged: true
+- Merge commit: 2faea0c23b87bd7e0cead6d69a2d212d2a6c668e
+
+<!-- activity-event:pull_request:closed:6106644581:c590b03541b144bf82e2bfa7de8773bdea6471bd -->

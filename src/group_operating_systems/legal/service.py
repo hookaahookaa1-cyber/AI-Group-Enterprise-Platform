@@ -189,7 +189,7 @@ class LegalGovernanceApplicationService:
         record = self.repository.get("contract", contract_id)
         self._authorize(trusted, "contract.approve", record.scope)
         if record.status != ContractStatus.REVIEWED:
-            raise LegalServiceError("Only independently reviewed contracts may be approved")
+            raise LegalServiceError("Only contracts with a completed qualified legal assessment may be approved")
         try:
             record.jurisdiction_context.require_determined()
         except JurisdictionContextError as exc:

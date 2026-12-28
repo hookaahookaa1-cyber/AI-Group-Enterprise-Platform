@@ -221,3 +221,18 @@ def test_postgres_composition_requires_owner_cost_verifier_for_exa_starter_credi
     assert composed.usage_guard.connection is connection
     assert composed.audit_relay.outbox_store is None
 
+
+
+def test_enabled_postgres_search_provider_requires_account_wide_rate_limit_reference():
+    connection = FakeConnection()
+    with pytest.raises(ValueError, match="account-wide rate-limit reference"):
+        build_postgres_tia_research_search_runtime(
+            connection,
+            foundation_repository=FakeFoundationRepository(connection),
+            registry=make_registry(enabled=True),
+            provider_id="fixture-search",
+            provider_version="1.0",
+            usage_profile=make_profile(),
+            receipt_verifier=FakeReceiptVerifier(),
+            classification_resolver=FakeClassificationResolver(),
+        )

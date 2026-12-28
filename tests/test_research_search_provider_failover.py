@@ -176,3 +176,59 @@ def test_router_falls_back_when_shared_account_quota_is_exhausted_before_provide
     assert result.fallback_used is True
     assert result.attempts[0].provider_id == "exa"
     assert result.attempts[0].fallback_reason == "provider_account_rate_limit_exhausted"
+
+
+def test_router_preserves_partial_primary_success_without_replaying_completed_queries():
+    from group_operating_systems.research.search_provider import SearchQuery
+
+    supplied = SearchRequest(
+        request_id="REQ-ROUTER", request_version=1, plan_digest="plan-router",
+        queries=(
+            SearchQuery(
+                query_id="q1", query_text="public apples producer Poland",
+                language="en", country_code="PL", country_role="production",
+                source_category="producer", max_results=5,
+            ),
+            SearchQuery(
+                query_id="q2", query_text="public apples exporter Poland",
+                language="en", country_code="PL", country_role="production",
+                source_category="exporter", max_results=5,
+            ),
+        ),
+    )
+    primary_response = SearchResponse(
+        provider_id="you.com", provider_version="v1",
+        request_id="REQ-ROUTER", request_version=1, plan_digest="plan-router",
+        completed_at="2026-12-27T00:00:00Z",
+        results=(SearchLead(
+            query_id="q1", rank=1, url="https://example.com/producer",
+            title="Producer", snippet="Public producer result",
+            observed_at="2026-12-27T00:00:00Z",
+        ),),
+        failures=(SearchProviderFailure("q2", "provider_rate_limited", True),),
+        attempted_query_ids=("q1", "q2"),
+        completed_query_ids=("q1",),
+        usage_units=1, partial=True,
+    )
+    calls = []
+
+    async def primary(req, key):
+        calls.append(("primary", tuple(q.query_id for q in req.queries)))
+        return FakeExecution(SearchProviderInvocation(primary_response, {"usage": "verified"}))
+
+    async def fallback(req, key):
+        calls.append(("fallback", tuple(q.query_id for q in req.queries)))
+        pytest.fail("fallback must not replay already completed primary query cells")
+
+    result = asyncio.run(GovernedSearchFailoverRouter(
+        primary_provider_id="you.com", fallback_provider_id="exa",
+        primary_call=primary, fallback_call=fallback,
+    ).execute(supplied, idempotency_key="partial-primary"))
+
+    assert calls == [("primary", ("q1", "q2"))]
+    assert result.fallback_used is False
+    assert result.fallback_blocked_reason == "partial_primary_completion_requires_exact_subset_disclosure"
+    assert result.completed_query_ids == ("q1",)
+    assert result.failed_query_ids == ("q2",)
+    assert len(result.leads) == 1
+    assert result.leads[0].provider_id == "you.com"

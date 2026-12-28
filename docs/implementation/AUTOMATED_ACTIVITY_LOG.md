@@ -21618,3 +21618,11 @@
 - `88bc576e3815` Expose account-wide quota enforcement state on governed search runtime
 
 <!-- activity-event:push:88bc576e38152c2a67df5380434922db8c3de10e -->
+
+## 2026-12-28T19:36:20.575Z — Push to refs/heads/tia/wire-provider-account-limits-into-search-runtime: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `36e29bcf262d` Require account-wide quota guard on precomposed TIA search runtimes
+
+<!-- activity-event:push:36e29bcf262dfc08cf00a3b9a2bef8de969459b8 -->

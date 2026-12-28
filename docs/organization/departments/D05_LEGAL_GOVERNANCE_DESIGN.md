@@ -14,7 +14,7 @@ The D05 reference system manages evidence-backed legal entity records, contract 
 ## Contract lifecycle
 - Intake requires an Active legal entity in the same exact scope/jurisdiction and a verified counterparty.
 - Preserve source document reference and clause/page evidence references.
-- Preparer submits; independent qualified reviewer records review; Owner approval is a separate stage.
+- The assistant performs the functional legal assessment under its delegation; no independent human reviewer is a default prerequisite. Preserve any action-specific licensed-professional/statutory-signatory requirement imposed by applicable law, and retain explicit Owner approval for reserved legal decisions.
 - Executed status is a record of external human execution only: trusted signed-document metadata and authorized signatory verification are required. The platform does not sign, send or bind a party.
 - Original terms, source references and scope are immutable. Changes require a new version/record.
 

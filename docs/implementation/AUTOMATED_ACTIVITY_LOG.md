@@ -22607,3 +22607,14 @@
 - `198815de7729` API tests: exact subset disclosure authorization boundaries
 
 <!-- activity-event:push:198815de7729966ff93d8373c4adf4469664efac -->
+
+## 2026-12-28T20:06:19.341Z — PR #2252 opened: TIA: prepare exact fallback subset disclosures without replay
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 198815de7729966ff93d8373c4adf4469664efac
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6105905825:198815de7729966ff93d8373c4adf4469664efac -->

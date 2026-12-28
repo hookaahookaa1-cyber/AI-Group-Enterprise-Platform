@@ -16,6 +16,7 @@ from ai_group_platform.provider_execution import (
 from ai_group_platform.usage import (
     PaidUsageNotApproved, UsageBudgetExceeded, UsageQuotaExceeded,
 )
+from ai_group_platform.provider_account_rate_limit import ProviderAccountRateLimitExceeded
 from .search_provider import SearchLead, SearchRequest, SearchResponse
 from .search_provider_runtime import ResearchSearchInvocationError
 from .search_provider_registry import SearchProviderTemporarilyUnavailable
@@ -81,7 +82,7 @@ class GovernedSearchFailoverRouter:
         fallback_reason = None
         try:
             primary_execution = await self._primary_call(request, idempotency_key + ":primary")
-        except (UsageQuotaExceeded, UsageBudgetExceeded) as exc:
+        except (UsageQuotaExceeded, UsageBudgetExceeded, ProviderAccountRateLimitExceeded) as exc:
             fallback_reason = type(exc).__name__
         except SearchProviderTemporarilyUnavailable:
             # Registry health is known before reservation/provider invocation, so

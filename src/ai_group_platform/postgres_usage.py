@@ -392,8 +392,11 @@ class PostgreSQLProviderUsageGuard:
         with self._connection.transaction():
             with self._connection.cursor() as cur:
                 cur.execute(
-                    "SELECT * FROM provider_usage_audit_outbox WHERE delivered_at IS NULL "
-                    "ORDER BY created_at,event_id LIMIT %s",
+                    "SELECT event_id,reservation_id,group_id,company_id,business_id,actor_id,task_id,"
+                    "correlation_id,provider_id,service_id,tool_id,idempotency_key,payload_digest,"
+                    "provider_request_id,provider_receipt_ref,actual_units,actual_cost,cost_basis,"
+                    "currency,outcome,created_at,delivered_at FROM provider_usage_audit_outbox "
+                    "WHERE delivered_at IS NULL ORDER BY created_at,event_id LIMIT %s",
                     (limit,),
                 )
                 rows = cur.fetchall()

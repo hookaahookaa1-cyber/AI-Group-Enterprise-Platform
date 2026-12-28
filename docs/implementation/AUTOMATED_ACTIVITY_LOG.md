@@ -22863,3 +22863,11 @@
 - `ddb9d638a074` Usage: expose persisted cost basis in PostgreSQL outbox projections
 
 <!-- activity-event:push:ddb9d638a07473180e7ee5baa7dd25d24d78d8fe -->
+
+## 2026-12-28T20:20:45.461Z — Push to refs/heads/platform/persist-provider-usage-cost-basis: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `9ae09c09af3c` DB: persist provider usage cost basis
+
+<!-- activity-event:push:9ae09c09af3ca630b85ce2a6180ad269bd323701 -->

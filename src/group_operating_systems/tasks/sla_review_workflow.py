@@ -1,6 +1,6 @@
-"""Governed human review lifecycle for internally generated SLA review cases.
+"""Governed functional assessment lifecycle for internally generated SLA review cases.
 
-This module records reviewer assignment and evidence-backed dispositions only.
+This module records assessor assignment and evidence-backed dispositions only.
 It deliberately does not mutate TaskSLARecord, open incidents, pause clocks or
 send notifications. Those effects require separate governed workflows.
 """
@@ -98,27 +98,26 @@ class SQLiteSLAReviewWorkflowRepository:
 
 
 class FoundationGatedSLAReviewerVerifier:
-    """Require an active Foundation identity/role assignment before independence checks."""
+    """Require an active Foundation identity/role assignment for functional assessment."""
 
-    def __init__(self, *, foundation_assignment_verifier, independence_verifier,
+    def __init__(self, *, foundation_assignment_verifier,
                  allowed_role_ids: tuple[str, ...]):
-        if foundation_assignment_verifier is None or independence_verifier is None:
-            raise ValueError("Foundation assignment and independence verifiers are required")
+        if foundation_assignment_verifier is None:
+            raise ValueError("A Foundation assignment verifier is required")
         if (not isinstance(allowed_role_ids, tuple) or not allowed_role_ids
                 or any(not isinstance(role, str) or not role.strip() for role in allowed_role_ids)):
             raise ValueError("Explicit Foundation reviewer role IDs are required")
         self.foundation_assignment_verifier = foundation_assignment_verifier
-        self.independence_verifier = independence_verifier
         self.allowed_role_ids = tuple(dict.fromkeys(role.strip() for role in allowed_role_ids))
 
-    def verify_independent_reviewer(self, employee, *, task_id, scope):
-        if self.foundation_assignment_verifier.has_active_assignment(
+    def verify_assessor(self, employee, *, task_id, scope):
+        return self.foundation_assignment_verifier.has_active_assignment(
             employee, scope=scope, allowed_role_ids=self.allowed_role_ids,
-        ) is not True:
-            return False
-        return self.independence_verifier.verify_independent_reviewer(
-            employee, task_id=task_id, scope=scope,
         ) is True
+
+    # Compatibility alias; this no longer performs an independence check.
+    def verify_independent_reviewer(self, employee, *, task_id, scope):
+        return self.verify_assessor(employee, task_id=task_id, scope=scope)
 
 
 class SLAReviewCaseWorkflowService:
@@ -187,10 +186,10 @@ class SLAReviewCaseWorkflowService:
         self._authorize(trusted, "claim", scope)
         if not isinstance(idempotency_key, str) or not idempotency_key.strip():
             raise ValueError("A claim idempotency key is required")
-        if self.reviewer_verifier.verify_independent_reviewer(
+        if self.reviewer_verifier.verify_assessor(
             trusted.principal.employee_id, task_id=case.task_id, scope=scope
         ) is not True:
-            raise SLAReviewWorkflowError("Reviewer is not independently eligible for this task")
+            raise SLAReviewWorkflowError("Assessor does not hold an active authorized SLA review role")
         with self.transaction_context():
             current = self.workflow_repository.get(case_id)
             if current is None:

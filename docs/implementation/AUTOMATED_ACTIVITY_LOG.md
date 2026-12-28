@@ -22372,3 +22372,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:6105770761:fcf2de643f368a588e978a6dd4ab89199e75d62f -->
+
+## 2026-12-28T19:58:27.643Z — Push to refs/heads/group/durable-search-provider-circuit-breaker: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `35d55c47e6d7` feat(research): enforce adaptive circuit breaker around governed search
+
+<!-- activity-event:push:35d55c47e6d7ed28b70d999c3374dd00973e3931 -->

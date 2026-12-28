@@ -18474,3 +18474,11 @@
 - `6780ffe9b4f0` Remove independent-human language while preserving qualified legal assessment
 
 <!-- activity-event:push:6780ffe9b4f0dbc93dfb99b09cf1b58d5acb8556 -->
+
+## 2026-12-28T16:38:10.528Z — Push to refs/heads/governance/owner-only-no-independent-review: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `cca5281ab91e` Exercise usage-overrun and SoD approvals without reviewer stage
+
+<!-- activity-event:push:cca5281ab91e4baea06532784954ef1ba4f945be -->

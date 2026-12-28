@@ -23072,3 +23072,14 @@
 - `287b70ef59ca` Usage: default unverified direct settlements to UNKNOWN cost basis
 
 <!-- activity-event:push:287b70ef59cae2061c7fff7d7285304f65efe6b9 -->
+
+## 2026-12-28T20:26:01.344Z — PR #2254 synchronize: Platform: persist provider usage cost basis end to end
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: d3bb399cc7e4f9add5d143058f72ba7d06bfa52e
+- Base: main
+- Merged: false
+- Merge commit: 195c4c87e86a6298a17646413bbd07eff1826244
+
+<!-- activity-event:pull_request:synchronize:6106228003:d3bb399cc7e4f9add5d143058f72ba7d06bfa52e -->

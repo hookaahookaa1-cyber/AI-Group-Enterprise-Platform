@@ -57,14 +57,14 @@ class FakeUsageGuard:
         return item
 
     def settle(self, reservation_id, *, business_id, actual_units,
-               actual_cost, settled_at, audit_event=None):
+               actual_cost, settled_at, cost_basis="PROVIDER_REPORTED", audit_event=None):
         self.settle_calls += 1
         item = self.reservations[reservation_id]
         assert item.business_id == business_id
         settled = replace(
             item, status=UsageReservationStatus.SETTLED,
             actual_units=actual_units, actual_cost=actual_cost,
-            settled_at=settled_at,
+            settled_at=settled_at, actual_cost_basis=cost_basis,
         )
         self.reservations[reservation_id] = settled
         return settled

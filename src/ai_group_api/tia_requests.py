@@ -698,6 +698,7 @@ def register_tia_request_routes(app, tia_application) -> None:
                 "task_id": outcome.task_id,
                 "provider_id": tia_application.country_desk_search_provider_id,
                 "provider_version": tia_application.country_desk_search_provider_version,
+                "service_id": tia_application.country_desk_search_runtime.service_id,
                 "approval_request_id": outcome.approval_request_id,
                 "evidence_ref": outcome.evidence_ref,
                 "approval_status": outcome.approval_status,

@@ -109,8 +109,8 @@ class HRLifecycleApplicationService:
     def approve_onboarding(self,context,onboarding_id,*,approval_ref,correlation_id):
         trusted=self._trusted(context); record=self.records.get("onboarding",onboarding_id)
         self._authorize(trusted,"onboarding.approve",record.scope)
-        if record.status!=HRLifecycleStatus.PENDING_APPROVAL or trusted.principal.employee_id==record.created_by:
-            raise HRLifecycleServiceError("Onboarding requires independent Owner approval")
+        if record.status!=HRLifecycleStatus.PENDING_APPROVAL:
+            raise HRLifecycleServiceError("Only submitted onboarding can receive Owner approval")
         if record.approval_ref!=approval_ref or not self.approval_verifier.verify_approved_request(
             approval_ref,task_id=onboarding_id,scope=record.scope):
             raise HRLifecycleServiceError("Foundation Owner approval evidence is not verified")
@@ -311,8 +311,8 @@ class HRLifecycleApplicationService:
     def review_performance(self,context,review_id,*,correlation_id):
         trusted=self._trusted(context); record=self.records.get("performance_review",review_id)
         self._authorize(trusted,"performance.review",record.scope)
-        if record.status!=PerformanceReviewStatus.UNDER_REVIEW or trusted.principal.employee_id in {record.prepared_by,record.employee_id}:
-            raise HRLifecycleServiceError("Performance review requires independent reviewer and employee separation")
+        if record.status!=PerformanceReviewStatus.UNDER_REVIEW or trusted.principal.employee_id == record.employee_id:
+            raise HRLifecycleServiceError("Performance assessment requires an authorized assessor distinct from the employee being assessed")
         if not self.performance_reviewer.is_qualified_reviewer(trusted.principal.employee_id,scope=record.scope):
             raise HRLifecycleServiceError("Performance reviewer assignment is not verified")
         if not self.evidence_verifier.verify_performance_evidence(record.metric_evidence_refs,

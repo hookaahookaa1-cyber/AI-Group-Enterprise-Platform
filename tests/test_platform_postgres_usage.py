@@ -74,7 +74,7 @@ class PostgreSQLProviderUsageGuardTests(unittest.TestCase):
             "group_id": "GROUP-A", "company_id": "COMPANY-A", "business_id": "BUS-A",
             "actor_id": "actor-a", "task_id": "task-a", "correlation_id": "corr-a",
             "provider_id": "SEARCH", "service_id": "company-search", "tool_id": "search-tool",
-            "idempotency_key": f"idem-{reservation_id}", "payload_digest": "digest-a", "currency": "USD",
+            "idempotency_key": f"idem-{reservation_id}", "payload_digest": "digest-a", "currency": "USD", "cost_basis": "PROVIDER_REPORTED",
         }
         if event_kind == "reserved":
             return {"event_id": f"provider-usage-reserved:{reservation_id}", **base}

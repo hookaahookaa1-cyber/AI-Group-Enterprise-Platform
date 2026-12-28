@@ -17919,3 +17919,11 @@
 - `7ab4f14aec6f` Test exact independent Foundation disclosure cases for both search providers
 
 <!-- activity-event:push:7ab4f14aec6f3f451901ba893ffab39f75873e5e -->
+
+## 2026-12-28T14:59:28.299Z — Push to refs/heads/tia/research-desk-dual-provider-runtime: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ca6adc8e521b` Tighten dual-provider disclosure identity and integration tests
+
+<!-- activity-event:push:ca6adc8e521b5dfebb7544bd98e368b932168b3e -->

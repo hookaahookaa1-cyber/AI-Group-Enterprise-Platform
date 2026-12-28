@@ -22345,3 +22345,11 @@
 - `3e92d0425bbd` test(platform): cover adaptive provider circuit state transitions
 
 <!-- activity-event:push:3e92d0425bbdebd60ce86161b05879768afe0d21 -->
+
+## 2026-12-28T19:57:52.299Z — Push to refs/heads/group/durable-search-provider-circuit-breaker: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `67bfd7bb9ce1` db: add durable provider search circuit breaker state
+
+<!-- activity-event:push:67bfd7bb9ce1300b6d305803810459f17863de44 -->

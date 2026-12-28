@@ -214,23 +214,23 @@ class CatalogApprovalApplicationServiceTests(unittest.TestCase):
             context("READER"), case.case_id,
         )))
 
-    def test_wrong_reviewer_and_wrong_ceo_are_denied(self):
+    def test_same_authorized_actor_can_assess_and_make_its_functional_decision(self):
         case, version = self.create_case()
         case, version = self.service.submit(
             context("PREPARER"), case.case_id, expected_version=version,
         )
-        with self.assertRaises(CatalogApprovalPermissionDenied):
-            self.service.review(
-                context("CEO"), case.case_id, expected_version=version,
-                approved=True,
-            )
         case, version = self.service.review(
-            context("REVIEWER"), case.case_id, expected_version=version,
-            approved=True,
+            context("CEO"), case.case_id, expected_version=version,
+            approved=True, reason="Integrated functional assessment.",
         )
+        case, version = self.service.approve_as_ceo(
+            context("CEO"), case.case_id, expected_version=version,
+            approved=True, reason="CEO functional approval.",
+        )
+        self.assertEqual("awaiting_approvals", case.status.value)
         with self.assertRaises(CatalogApprovalPermissionDenied):
-            self.service.approve_as_ceo(
-                context("REVIEWER"), case.case_id, expected_version=version,
+            self.service.approve_as_department_director(
+                context("CEO"), case.case_id, expected_version=version,
                 approved=True,
             )
 
@@ -392,7 +392,7 @@ class CatalogApprovalApplicationServiceTests(unittest.TestCase):
             context("REVIEWER"), case.case_id, expected_version=version,
             approved=True, reason="Independent review",
         )
-        assert_mirror("catalog.approval.reviewed", "EMP-REVIEWER", case, case.status.value)
+        assert_mirror("catalog.approval.functional_assessment", "EMP-REVIEWER", case, case.status.value)
 
         case, version = self.service.approve_as_ceo(
             context("CEO"), case.case_id, expected_version=version,

@@ -3193,3 +3193,13 @@ The consumer-side D03 receipt-binding and transfer-authorization conformance wor
 - Owner decisions remain required for classification, audience/purpose, retention/legal hold, freshness and provider/source metadata-storage rights. Recommended starting class is BUSINESS_CONFIDENTIAL but is not approved by the packet. No retention period or deletion behavior is inferred.
 - Option A remains active: current ephemeral Research Desk discovery remains productive; durable run coverage and subset execution stay unavailable until policy decisions are recorded and D02 implements/tests the approved controls.
 - Exact-head Enterprise Batch and both Project Activity Ledger append-event checks passed. Documentation only; no schema/API/runtime/provider/production change.
+
+
+## 2026-12-28 — PR #2257 merged: provider billing reconciliation evidence review
+
+- Merge commit: `a3413c71814f280bccb2906715f82887cd72efeb`; exact tested head: `7fcd2bd36a46628e7580dd26ec8819087dc8227b`.
+- Added `docs/implementation/TIA_SEARCH_PROVIDER_BILLING_RECONCILIATION_EVIDENCE_REVIEW_2026-12-28.md` from current official You.com and Exa billing documentation.
+- You.com: `X-YDC-Usage.estimated_cost_usd` remains PROVIDER_ESTIMATE; documented Account Balance API is a billing-entity balance snapshot; Rate Card API supplies SKU/list-price/effective-date references but excludes contract rates, volume discounts and credits. Dashboard usage history is documented; no historical per-key usage or invoice-download API was found in the reviewed public docs.
+- Exa: request `costDollars.total` remains response-backed PROVIDER_REPORTED evidence, not a cryptographically signed invoice. Official Team Management Get API Key Usage provides key/period aggregate totals and cost breakdown, requires team enablement and a dedicated service key, and limits lookback to 180 days. The response's `api_key_id` is documented as the key secret and must be redacted; use stable public ID.
+- Reconciliation design separates request receipts, provider API-key period reports, account balance snapshots, rate cards and invoices. Period/account aggregates never overwrite or get allocated to individual requests without exact provider linkage or an approved deterministic rule.
+- Documentation only. No billing API call, account/dashboard access, credentials, Team Management enablement, provider activation, balance probe, credit use, paid usage, auto-recharge, plan upgrade or deployment.

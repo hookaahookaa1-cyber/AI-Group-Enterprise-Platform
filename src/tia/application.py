@@ -1043,55 +1043,6 @@ class TIAApplication:
             search_request_override=subset,
         )
 
-    async def run_research_desk_fallback_subset_as(
-        self, context: TrustedRequestContext, *, request_id: str, business_id: str,
-        query_ids: tuple[str, ...], idempotency_key: str, correlation_id: str,
-    ) -> TIAResearchDeskRunOutcome:
-        """Run only an explicitly selected subset through the separately governed fallback."""
-        if self.country_desk_search_fallback_runtime is None:
-            raise TIAResearchIntegrationError("Governed fallback search runtime is not configured")
-        key = _validate_tia_request_idempotency_key(idempotency_key)
-        plan = self.plan_country_desk_search_as(
-            context, request_id=request_id, business_id=business_id, correlation_id=correlation_id,
-        )
-        if plan.query_handoff is not None:
-            full_request = build_group_search_request(plan.query_handoff.query_plan)
-            audit_resource_type = "country_desk_search_subset"
-        elif plan.exploratory_plan is not None and plan.exploratory_plan.queries:
-            full_request = build_group_exploratory_search_request(plan.exploratory_plan)
-            audit_resource_type = "exploratory_country_desk_search_subset"
-        else:
-            raise TIAResearchIntegrationError("Research Desk plan contains no outbound search frontier")
-        search_request = _tia_exact_subset_search_request(full_request, query_ids)
-        actor = self._authorize_business(context, "tia.discovery.run", business_id)
-        with self.foundation.repository.transaction():
-            request = self.trade_requests.get_for_business(request_id, business_id=business_id)
-        if request.status != TradeRequestStatus.IN_DISCOVERY:
-            raise ValueError("Research Desk subset search requires a request in IN_DISCOVERY status")
-        if search_request.request_id != request.request_id or search_request.request_version != request.version:
-            raise ValueError("Subset SearchRequest does not bind the exact current TradeRequest version")
-        payload_digest = search_request_payload_sha256(search_request)
-        task_id = _tia_search_disclosure_task_id(
-            business_id=business_id, request_id=request.request_id, request_version=request.version,
-            plan_digest=search_request.plan_digest, payload_sha256=payload_digest,
-        )
-        execution = await execute_group_search_request_governed(
-            search_request,
-            runtime=self.country_desk_search_fallback_runtime,
-            provider_id=self.country_desk_search_fallback_provider_id,
-            provider_version=self.country_desk_search_fallback_provider_version,
-            business_id=business_id, actor_id=actor, task_id=task_id,
-            correlation_id=correlation_id, idempotency_key=key,
-        )
-        with self.foundation.repository.transaction():
-            self._audit(actor, "tia.discovery.run", audit_resource_type, request_id, business_id)
-        return TIAResearchDeskRunOutcome(
-            plan=plan, execution=execution,
-            provider_executions=((self.country_desk_search_fallback_provider_id,
-                                  self.country_desk_search_fallback_provider_version, execution),),
-            fallback_used=True, fallback_reason="explicit_exact_subset_retry",
-        )
-
     async def run_research_desk_as(
         self, context: TrustedRequestContext, *,
         request_id: str, business_id: str,

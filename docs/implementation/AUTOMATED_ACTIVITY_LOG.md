@@ -21514,3 +21514,11 @@
 - `7033e63af03f` Add pre-invocation guard hook to governed search runtime
 
 <!-- activity-event:push:7033e63af03f9a008e5701543e0856a07742d6b5 -->
+
+## 2026-12-28T19:34:36.876Z — Push to refs/heads/tia/wire-provider-account-limits-into-search-runtime: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `6a774230610b` Distinguish exhausted provider account quota for safe failover
+
+<!-- activity-event:push:6a774230610b0ac28e7b593d6069e6f0f0aa896c -->

@@ -767,3 +767,19 @@ This is health-state-aware routing based on the registry's known health value; i
 Exact-head checks all succeeded on `b4ed8b113213ea9ee00f2687078c84dcd70efb74`: Final Enterprise Batch #52361839222 (1,079 passed, 16 skipped, zero failures/errors); TIA PostgreSQL Persistence Conformance #52361839282; TIA D03 Research Integration #52361839218; TIA D03 Evidence Capture #52361839439; TIA Trade Discovery Evidence Chain #52361839169; TIA Async Provider Usage #52361839314; TIA DB2-L AST Census #52361839188; W1 D05 AST Census #52361839217; Project Activity Ledger #52361839171. All nine checks succeeded. The cleanup after the first green run removed a duplicate test/import; all nine checks were rerun and passed on the final exact head.
 
 No provider credentials were added, no provider was activated, no live request or health probe was sent, no credits were consumed, no paid billing or auto-recharge was initiated, and no production deployment occurred. Each exact outbound payload still requires its own current Foundation authorization and final Owner approval; acceptance of provider terms is not a blanket payload authorization. Research Lead persistence remains blocked on its separate classification/retention/freshness decision.
+
+
+## 2026-12-28 — PR #2246: TIA application-level dual-provider failover acceptance
+
+- PR #2246 merged by squash at `c7211529730bc72584ebe8eb8c86827e24412ed3` from exact tested head `5a0ed77516c5d0ccd451f2112851502cf533e34a`.
+- Added an application-level Research Desk acceptance test for a definitive primary HTTP 429/rate-limit response. It proves that the primary governed runtime is invoked once, the separately governed fallback runtime is invoked once, both provider-attributed executions remain available, the primary failure is preserved, the fallback lead is attributed to Exa, and the result remains LEAD_ONLY.
+- Exact-head CI checks all succeeded: Final Enterprise Batch #52363677800; TIA D03 Research Integration Contract Tests #52363677672; TIA DB2-L AST Census #52363677811; Project Activity Ledger #52363677690.
+- This is test-only; no runtime behavior changed. It verifies the TIA application boundary but does not establish a live provider request, external health probe, account-wide shared rate limit, provider balance polling, or production activation.
+- Both adapters remain disabled by default. No credentials, external calls, free-credit use, paid billing, auto-recharge, target retrieval, model transfer, supplier communication or deployment occurred.
+
+## Remaining account-level quota and health work
+
+- Current You.com/Exa adapter QPS controls are local to each adapter instance; they do not coordinate one provider account across multiple TIA worker processes/replicas.
+- Current provider usage reservations enforce configured Business-scoped unit/spend policies. They do not automatically aggregate consumption across multiple Businesses sharing one provider account.
+- Provider balance/free-credit exhaustion is discovered from definitive provider responses (e.g. HTTP 402) unless a separately documented account/balance API is integrated. No such live balance poller is currently configured.
+- Next implementation slice: a provider-account-scoped shared limiter/quota ledger (opaque account reference, not credential), atomically reserved across workers, with separate minute/day windows and conservative handling of unknown invocation outcomes. The configured limits must come from the actual account/provider contract and must not be invented. A live balance poller remains separate and must not be added unless provider API terms and Owner-approved account credentials permit it.

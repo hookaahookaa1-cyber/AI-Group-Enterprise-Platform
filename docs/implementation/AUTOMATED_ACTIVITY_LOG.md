@@ -21985,3 +21985,14 @@
 - `d9df82051aeb` Scope account quota requirement to enabled exact provider registrations
 
 <!-- activity-event:push:d9df82051aeb0be93406c724be599ca4fa6d2dfe -->
+
+## 2026-12-28T19:41:14.909Z — PR #2248 synchronize: Wire shared provider-account rate limits into TIA search execution
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: d9df82051aeb0be93406c724be599ca4fa6d2dfe
+- Base: main
+- Merged: false
+- Merge commit: 3a68b00afd7c3c471f8b5b866f6a31362bc29e8a
+
+<!-- activity-event:pull_request:synchronize:6105420684:d9df82051aeb0be93406c724be599ca4fa6d2dfe -->

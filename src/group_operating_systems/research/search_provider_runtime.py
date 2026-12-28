@@ -201,6 +201,19 @@ class GovernedResearchSearchRuntime:
         """Whether account-wide quota is enforced immediately before adapter I/O."""
         return self._invocation_guard is not None
 
+    def account_rate_limit_required_for(self, provider_id: str, provider_version: str) -> bool:
+        """Whether an enabled/ready exact registration lacks its account-wide guard."""
+        registration = next((
+            item for item in self._registry.list_registrations()
+            if item.provider_id == provider_id and item.provider_version == provider_version
+        ), None)
+        if registration is None:
+            raise ValueError("exact provider registration is required for account quota composition")
+        return bool(
+            registration.enabled and registration.ready
+            and self._invocation_guard is None
+        )
+
     async def execute(
         self, request: SearchRequest, *, provider_id: str, provider_version: str,
         business_id: str, actor_id: str, task_id: str, correlation_id: str,

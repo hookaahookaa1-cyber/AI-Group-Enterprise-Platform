@@ -20853,3 +20853,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:52350113103:1:failure -->
+
+## 2026-12-28T17:44:56.536Z — Push to refs/heads/governance/owner-only-no-independent-review: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `d6a8e152681a` Fix remaining readiness, venture report and cross-department assessment compatibility
+
+<!-- activity-event:push:d6a8e152681a42e46c7572efcfcfe54750b572df -->

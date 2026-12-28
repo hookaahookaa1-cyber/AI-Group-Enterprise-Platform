@@ -23099,3 +23099,14 @@
 - `d3bb399cc7e4` Usage: default unverified direct settlements to UNKNOWN cost basis
 
 <!-- activity-event:push:d3bb399cc7e4f9add5d143058f72ba7d06bfa52e -->
+
+## 2026-12-28T20:26:10.225Z — PR #2254 synchronize: Platform: persist provider usage cost basis end to end
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: a225dbbe6b24d5c9e91a04d46f0d456b4c6c2fd8
+- Base: main
+- Merged: false
+- Merge commit: 098c6099986c1b63d4d97ac54d568154cb0ca95e
+
+<!-- activity-event:pull_request:synchronize:6106228003:a225dbbe6b24d5c9e91a04d46f0d456b4c6c2fd8 -->

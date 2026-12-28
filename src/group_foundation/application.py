@@ -801,7 +801,7 @@ class FoundationApplication:
     ):
         employee_id = self._trusted_employee_id(context)
         if context.principal.principal_id == self.access.owner_id:
-            raise AccessDeniedError("The Owner cannot act as requester/preparer in a request requiring independent final approval")
+            raise AccessDeniedError("The Owner cannot act as requester/preparer in an Owner-reserved approval request")
         return self.access.create_approval_request(
             request_id=request_id, action=action, business_id=business_id,
             requester_id=employee_id, preparer_id=employee_id,

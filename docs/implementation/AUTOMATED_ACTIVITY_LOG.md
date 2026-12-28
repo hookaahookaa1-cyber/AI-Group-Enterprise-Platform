@@ -18242,3 +18242,11 @@
 - `1a1c0e2ba3ca` Bind outbound search authorization directly to the Owner decision
 
 <!-- activity-event:push:1a1c0e2ba3ca4f4cbed49ab2c732393ed8ab1f20 -->
+
+## 2026-12-28T16:30:11.731Z — Push to refs/heads/governance/owner-only-no-independent-review: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `991a17a22284` Update approval regressions for direct Owner decision model
+
+<!-- activity-event:push:991a17a222845e6cb9bb1dc366627cd62679db59 -->

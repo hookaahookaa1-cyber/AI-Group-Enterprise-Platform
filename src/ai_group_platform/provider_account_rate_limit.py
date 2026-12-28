@@ -16,6 +16,10 @@ class ProviderAccountRateLimitError(RuntimeError):
     """A configured provider-account rate limit prevents another request."""
 
 
+class ProviderAccountRateLimitExceeded(ProviderAccountRateLimitError):
+    """The configured minute/day request budget is definitively exhausted."""
+
+
 class ProviderAccountRateLimitNotConfigured(RuntimeError):
     """No trusted account-level rate configuration exists."""
 
@@ -172,9 +176,9 @@ class PostgreSQLProviderAccountRateLimiter:
                 day_start = row[8] if row[8] == day else day
                 day_count = int(row[9]) if row[8] == day else 0
                 if minute_count >= limit.requests_per_minute:
-                    raise ProviderAccountRateLimitError("provider account requests-per-minute limit is exhausted")
+                    raise ProviderAccountRateLimitExceeded("provider account requests-per-minute limit is exhausted")
                 if day_count >= limit.requests_per_day:
-                    raise ProviderAccountRateLimitError("provider account requests-per-day limit is exhausted")
+                    raise ProviderAccountRateLimitExceeded("provider account requests-per-day limit is exhausted")
                 cur.execute(
                     """UPDATE provider_account_rate_limits
                     SET minute_window_start=%s,minute_count=%s,

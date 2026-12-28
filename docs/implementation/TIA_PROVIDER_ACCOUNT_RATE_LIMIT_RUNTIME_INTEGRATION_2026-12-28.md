@@ -13,9 +13,9 @@ The account limiter is separate from the existing Business-scoped provider usage
 - PostgreSQL TIA search composition accepts an opaque `provider_account_ref` for each provider runtime.
 - Composition verifies that the corresponding account/provider/service minute/day limit row already exists.
 - An enabled and ready provider cannot be composed through the PostgreSQL runtime without this account-wide reference.
-- Immediately before adapter I/O, the governed runtime reserves one account request and marks that reservation `INVOKED`.
+- After the Business usage reservation is recorded but before adapter I/O, the governed executor reserves one account request and marks it `INVOKED` off the async event loop. If the account quota is definitively exhausted, the executor releases the Business usage reservation and proves the provider adapter was never entered.
 - A deterministic reservation identity is derived from the exact invocation attempt; the account reference is metadata only and is never a credential.
-- A definitive minute/day exhaustion is represented by `ProviderAccountRateLimitExceeded`. The provider executor wraps operation errors; the failover router recognizes this exact cause and may invoke the separately governed fallback.
+- A definitive minute/day exhaustion is represented by `ProviderAccountRateLimitExceeded`, wrapped as `ProviderInvocationNotStarted` after the Business reservation is released. The failover router recognizes this exact cause and may invoke the separately governed fallback.
 - Missing configuration, administrative disablement, accounting errors, authorization failures, and ambiguous provider outcomes do not become quota failover signals.
 - Invoked/uncertain attempts are never refunded. The limiter's counters are shared through PostgreSQL row locking across Businesses and connections.
 

@@ -18,6 +18,7 @@ from ai_group_platform.usage import (
 )
 from .search_provider import SearchLead, SearchRequest, SearchResponse
 from .search_provider_runtime import ResearchSearchInvocationError
+from .search_provider_registry import SearchProviderTemporarilyUnavailable
 
 SearchExecutionCall = Callable[[SearchRequest, str], Awaitable[object]]
 FALLBACK_FAILURES = frozenset({"provider_rate_limited", "provider_credits_exhausted"})
@@ -82,6 +83,10 @@ class GovernedSearchFailoverRouter:
             primary_execution = await self._primary_call(request, idempotency_key + ":primary")
         except (UsageQuotaExceeded, UsageBudgetExceeded) as exc:
             fallback_reason = type(exc).__name__
+        except SearchProviderTemporarilyUnavailable:
+            # Registry health is known before reservation/provider invocation, so
+            # switching cannot duplicate an unknown billable operation.
+            fallback_reason = "primary_provider_health_unavailable"
         except (PaidUsageNotApproved, ProviderAccountingFailed, ProviderOperationFailed,
                 ResearchSearchInvocationError):
             raise

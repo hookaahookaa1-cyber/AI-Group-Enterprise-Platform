@@ -22261,3 +22261,11 @@
 - `550248b6fda5` ci(research): run dual-provider registry configuration tests
 
 <!-- activity-event:push:550248b6fda595203ebcabf77fda4e7c8cb7714b -->
+
+## 2026-12-28T19:54:59.082Z — Push to refs/heads/tia/provider-runtime-deployment-factory: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `aeb6317db9e5` test(research): validate invalid provider states without import-time construction
+
+<!-- activity-event:push:aeb6317db9e57f8f174686046c89269065dd9467 -->

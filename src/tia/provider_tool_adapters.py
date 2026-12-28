@@ -425,7 +425,7 @@ class _ProviderUsageAdapter:
                     (
                         f"{reservation.reservation_id}|{receipt.provider_request_id}|"
                         f"{receipt.provider_receipt_ref}|{receipt.units}|"
-                        f"{receipt.actual_cost}|{receipt.currency}"
+                        f"{receipt.actual_cost}|{receipt.cost_basis}|{receipt.currency}"
                     ).encode()
                 ).hexdigest(),
                 "provider_request_id": receipt.provider_request_id,

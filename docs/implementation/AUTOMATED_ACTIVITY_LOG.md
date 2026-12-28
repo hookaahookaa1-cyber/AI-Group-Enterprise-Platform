@@ -21237,3 +21237,11 @@
 - `fd789a4b6046` Add TIA application acceptance for definitive HTTP 429 fallback and provider attribution
 
 <!-- activity-event:push:fd789a4b604686f5b695d867774ca54bc1851ea5 -->
+
+## 2026-12-28T18:59:37.891Z — Push to refs/heads/tia/provider-failover-application-acceptance: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `5a0ed77516c5` Keep failover assertions direct and remove placeholder assertion
+
+<!-- activity-event:push:5a0ed77516c5d0ccd451f2112851502cf533e34a -->

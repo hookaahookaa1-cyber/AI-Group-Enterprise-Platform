@@ -22129,3 +22129,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:tia/prevent-duplicate-partial-search-failover:87f0dd8eb5b9c6140d5252d7383e036779a148cb -->
+
+## 2026-12-28T19:47:39.691Z — Push to refs/heads/tia/prevent-duplicate-partial-search-failover: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `28aae4f452b1` Prevent duplicate full-request fallback after partial primary success
+
+<!-- activity-event:push:28aae4f452b183d2fd8bf61308f75442699357c2 -->

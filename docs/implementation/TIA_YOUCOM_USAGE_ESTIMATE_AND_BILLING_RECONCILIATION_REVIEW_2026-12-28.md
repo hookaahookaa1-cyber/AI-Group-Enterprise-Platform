@@ -83,3 +83,29 @@ This review does not create a You.com account, retrieve balances/invoices, add c
 - Authoritative provider billing evidence remains distinct from request-time estimates.
 - Duplicate, corrected, late, conflicting and aggregate billing records are handled without overwriting prior evidence or inventing per-request allocations.
 - No live billing integration is enabled until its exact source and trust profile are documented and Owner-authorized.
+
+
+## 2026-12-28 — Implementation and current provider billing source addendum
+
+### Cost-basis implementation closure — PR #2254
+
+The implementation sequence in §Implementation A is now complete. PR #2254 merged at `8870bc7aca7fb9c224df2984aa93d771de238db3` from exact tested head `63ec849c1fd3f095208839a6d34d118a4b91f88a`.
+
+- `ProviderUsageReceipt.cost_basis` now flows through governed settlement into SQLite/PostgreSQL reservation rows, provider-usage outbox and Foundation audit v3 projection/digest.
+- PostgreSQL migration `0004_add_provider_usage_cost_basis.sql` and SQLite additive initialization migration were added. Legacy rows remain NULL/UNKNOWN; historical amounts are not relabelled.
+- You.com `X-YDC-Usage.estimated_cost_usd` is preserved as `PROVIDER_ESTIMATE`. Exa response `costDollars.total` remains response-backed `PROVIDER_REPORTED` evidence under its current verifier, not a cryptographically signed invoice.
+- Exact-head acceptance passed 13/13 checks, including dedicated PostgreSQL conformance and Enterprise Batch.
+
+### Updated public billing-source review
+
+Official provider documentation reviewed on 28 December 2026 identifies these additional read-only evidence sources:
+
+- You.com `GET /v1/billing/account_balance` returns a remaining-credit snapshot for the billing entity associated with the API key, expressed in cents. It is not a usage statement or invoice and may represent an organization-wide shared pool.
+- You.com `GET /v1/billing/rate-card` returns SKU, invoice-line label, list price and effective date. The documented rate card excludes custom contract rates, volume discounts and credits. The billing dashboard exposes usage history; the reviewed public docs do not describe a historical per-key usage or invoice-download API.
+- Exa Team Management `GET /team-management/api-keys/{publicId}/usage` returns API-key period totals and cost breakdown. The feature must be enabled for the team and uses a dedicated service key; lookback is limited to 180 days. The response field `api_key_id` is documented as the API-key secret despite its name and MUST be redacted; use stable public ID.
+
+Detailed evidence model and provider-specific controls are in `docs/implementation/TIA_SEARCH_PROVIDER_BILLING_RECONCILIATION_EVIDENCE_REVIEW_2026-12-28.md`.
+
+The remaining sequence is §Implementation B: qualify and authorize an exact provider billing evidence source, then add a separate append-only provider-period evidence/reconciliation flow. Keep balance snapshots, period reports, rate cards and invoices distinct from request receipts. Do not allocate aggregate costs to individual requests or overwrite the immutable request-time estimate.
+
+No billing API call, account access, credentials, provider activation, balance probe, Team Management enablement, credit consumption, paid usage, auto-recharge or deployment occurred.

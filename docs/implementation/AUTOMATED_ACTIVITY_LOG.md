@@ -21594,3 +21594,11 @@
 - `b1fe1046c100` Supply opaque account references in all PostgreSQL search composition fixtures
 
 <!-- activity-event:push:b1fe1046c10077a2225474d8704ee6e4638df8b8 -->
+
+## 2026-12-28T19:35:55.768Z — Push to refs/heads/tia/wire-provider-account-limits-into-search-runtime: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `8fc039ee291b` Test safe fallback on definitive account-wide quota exhaustion
+
+<!-- activity-event:push:8fc039ee291bf71c7dade0523f306cfac08b980a -->

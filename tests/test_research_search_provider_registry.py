@@ -5,6 +5,7 @@ from group_operating_systems.research.search_provider_registry import (
     ResearchSearchProviderRegistry,
     SearchProviderRegistration,
     SearchProviderRegistryError,
+    SearchProviderTemporarilyUnavailable,
 )
 
 
@@ -44,13 +45,28 @@ def test_registration_is_metadata_and_does_not_imply_activation():
     [
         ({"ready": True, "health": "healthy", "conformance_passed": True}, "disabled"),
         ({"enabled": True, "health": "healthy", "conformance_passed": True}, "not positively ready"),
-        ({"enabled": True, "ready": True, "health": "degraded", "conformance_passed": True}, "not positively ready"),
         ({"enabled": True, "ready": True, "health": "healthy"}, "not passed contract"),
     ],
 )
 def test_resolve_fails_closed_for_non_active_lifecycle_states(changes, message):
     registry = ResearchSearchProviderRegistry((registration(**changes),))
     with pytest.raises(SearchProviderRegistryError, match=message):
+        registry.resolve(provider_id="fixture-search", provider_version="1.2")
+
+def test_enabled_ready_conformant_but_degraded_or_unhealthy_provider_is_temporarily_unavailable():
+    for health in ("degraded", "unhealthy"):
+        registry = ResearchSearchProviderRegistry((registration(
+            enabled=True, ready=True, health=health, conformance_passed=True,
+        ),))
+        with pytest.raises(SearchProviderTemporarilyUnavailable):
+            registry.resolve(provider_id="fixture-search", provider_version="1.2")
+
+
+def test_unknown_health_is_not_treated_as_a_safe_failover_signal():
+    registry = ResearchSearchProviderRegistry((registration(
+        enabled=True, ready=True, health="unknown", conformance_passed=True,
+    ),))
+    with pytest.raises(SearchProviderRegistryError, match="health is unknown"):
         registry.resolve(provider_id="fixture-search", provider_version="1.2")
 
 

@@ -3219,3 +3219,12 @@ TIA now executes the Group failover router through separate governed runtimes, u
 Exact-head acceptance: Enterprise Batch 1,082 passed/16 skipped; Operational Acceptance 375 passed/14 skipped; Async Provider Usage 53 passed; PostgreSQL Conformance, D03 Research, DB2-L Census, W1 D05 Census and Project Activity Ledger all SUCCESS.
 
 No live provider call, provider activation, credential/account creation, free-credit use, paid billing, auto-recharge, target-page retrieval, model transfer, supplier communication or deployment. Both adapters remain disabled by default. Each provider still requires a current exact disclosure case with independent reviewer and final Owner approval; no qualified independent reviewer is currently configured, so execution remains fail-closed. Research Lead persistence is still blocked on classification/retention/freshness decisions.
+
+
+## 2026-12-28 — Owner decision DEC-AUTH-005 (Group-wide)
+
+The Owner confirmed that no separate independent human reviewer, reviewer identity, committee or second human approval is a mandatory project-wide prerequisite across AI Group and TIA. The assistant performs integrated functional analysis, internal challenge and automated verification under the existing delegation. The Owner remains the sole human authority and gives final decisions for reserved actions.
+
+This supersedes older entries in this historical checkpoint that describe independent review as a mandatory gate. The implementation must preserve evidence integrity, provenance, qualification where an actual regulated/professional act requires it, exact scope, permissions, audit, security, non-self-certification by the subject, and explicit Owner approvals. It must not fabricate reviewers, signatures or independent assurance. See docs/governance/DEC-AUTH-005_OWNER_ONLY_NO_MANDATORY_INDEPENDENT_HUMAN_REVIEW.md.
+
+Implementation PR: #2244, branch governance/owner-only-no-independent-review. Exact-head test evidence and merge status are pending final CI verification; no production activation or external side effect is implied.

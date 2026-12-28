@@ -20300,3 +20300,11 @@
 - Merge commit: 3ab5900be1a4af02bfd326f1fd0875826ec60fcf
 
 <!-- activity-event:pull_request:synchronize:6102287320:da1a08b40619a47cf7b4b6704ef9724820fd869c -->
+
+## 2026-12-28T17:29:17.336Z — Push to refs/heads/governance/owner-only-no-independent-review: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `67b48487ff25` Align governance and department guidance with DEC-AUTH-005
+
+<!-- activity-event:push:67b48487ff25e1e160ddbc31f89842dd7f06d5b1 -->

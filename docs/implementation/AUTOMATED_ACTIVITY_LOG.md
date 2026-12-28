@@ -21264,3 +21264,14 @@
 - `c7211529730b` Test TIA dual-provider fallback end-to-end at application boundary
 
 <!-- activity-event:push:c7211529730bc72584ebe8eb8c86827e24412ed3 -->
+
+## 2026-12-28T19:01:25.686Z — PR #2246 closed: Verify dual-provider fallback through the TIA Research Desk application
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 5a0ed77516c5d0ccd451f2112851502cf533e34a
+- Base: main
+- Merged: true
+- Merge commit: c7211529730bc72584ebe8eb8c86827e24412ed3
+
+<!-- activity-event:pull_request:closed:6104775266:5a0ed77516c5d0ccd451f2112851502cf533e34a -->

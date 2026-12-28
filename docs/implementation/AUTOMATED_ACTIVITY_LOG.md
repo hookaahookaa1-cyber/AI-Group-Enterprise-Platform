@@ -18354,3 +18354,11 @@
 - `0a61912d06ae` Replace obsolete multi-person SoD tests with Owner-only approval tests
 
 <!-- activity-event:push:0a61912d06aee2ab90b5aa18f6c5e04f3f46fec9 -->
+
+## 2026-12-28T16:34:56.750Z — Push to refs/heads/governance/owner-only-no-independent-review: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `29eb4e802847` Record Owner-approved Group-wide removal of mandatory independent human reviewer gates
+
+<!-- activity-event:push:29eb4e8028473eeac82f204a3e103dd3fa0ca423 -->

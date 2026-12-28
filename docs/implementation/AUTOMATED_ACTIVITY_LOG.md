@@ -23118,3 +23118,14 @@
 - `a225dbbe6b24` DB: permit explicit UNKNOWN settlement cost basis
 
 <!-- activity-event:push:a225dbbe6b24d5c9e91a04d46f0d456b4c6c2fd8 -->
+
+## 2026-12-28T20:26:18.725Z — Workflow completed: Final Enterprise Batch Acceptance Tests — cancelled
+
+- Actor: hookaahookaa1-cyber
+- Event: workflow_run
+- Run: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/52378548773
+- Head SHA: 95ed3cbaba7131dd742b84446975a0ff7cc33521
+- Branch: platform/persist-provider-usage-cost-basis
+- Event: pull_request
+
+<!-- activity-event:workflow_run:52378548773:1:cancelled -->

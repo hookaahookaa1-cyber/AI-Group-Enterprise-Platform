@@ -19599,3 +19599,14 @@
 - `806d3f22d802` Remove residual independent-assessor wording while preserving subject non-self-certification
 
 <!-- activity-event:push:806d3f22d80203c4b07fd7a20384008b8f0353a8 -->
+
+## 2026-12-28T17:17:08.849Z — PR #2244 synchronize: Adopt Group-wide Owner-only governance without mandatory independent reviewer
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 806d3f22d80203c4b07fd7a20384008b8f0353a8
+- Base: main
+- Merged: false
+- Merge commit: c51901916630be56ef80722377f8da16712cf334
+
+<!-- activity-event:pull_request:synchronize:6102287320:806d3f22d80203c4b07fd7a20384008b8f0353a8 -->

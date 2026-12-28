@@ -22959,3 +22959,11 @@
 - `862659c7cf9d` Tests: retain SQLite cost-basis coverage
 
 <!-- activity-event:push:862659c7cf9dfb26e770f262de54efa19a77968d -->
+
+## 2026-12-28T20:22:42.151Z — Push to refs/heads/platform/persist-provider-usage-cost-basis: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `75a3d75ac5b4` Tests: prove SQLite estimate basis and prior v2 audit replay compatibility
+
+<!-- activity-event:push:75a3d75ac5b4586867e09646570df6c207666fa3 -->

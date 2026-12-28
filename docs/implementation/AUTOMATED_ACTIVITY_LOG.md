@@ -21080,3 +21080,11 @@
 - `f570038ff711` Test automatic fallback on definitive primary health failure before provider invocation
 
 <!-- activity-event:push:f570038ff711cc5e8a2a2bf63850a0ae4bad1442 -->
+
+## 2026-12-28T18:44:25.703Z — Push to refs/heads/tia/health-aware-search-failover: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `87b53037af2c` Cover degraded-primary automatic failover and unknown-health fail-closed behavior
+
+<!-- activity-event:push:87b53037af2ca46c348c3b39d3702280d5a8b0dd -->

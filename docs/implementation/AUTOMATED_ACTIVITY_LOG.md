@@ -18914,3 +18914,14 @@
 - `f7913608fe16` Update D03 trade-claim integration for preparer-led assessment without independent reviewer
 
 <!-- activity-event:push:f7913608fe1672ee96250480e10d438203a12660 -->
+
+## 2026-12-28T16:49:59.883Z — PR #2244 synchronize: Adopt Group-wide Owner-only governance without mandatory independent reviewer
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: f7913608fe1672ee96250480e10d438203a12660
+- Base: main
+- Merged: false
+- Merge commit: 92d5f3d498f8414cac0f02d166831ff93dabaed1
+
+<!-- activity-event:pull_request:synchronize:6102287320:f7913608fe1672ee96250480e10d438203a12660 -->

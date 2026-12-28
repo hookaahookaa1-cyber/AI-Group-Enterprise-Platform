@@ -21704,3 +21704,14 @@
 - `fdb4fa9a310c` Run account quota reservation as executor pre-invocation gate
 
 <!-- activity-event:push:fdb4fa9a310ce6107c14f74666c606de3fb7bbc1 -->
+
+## 2026-12-28T19:37:37.906Z — PR #2248 synchronize: Wire shared provider-account rate limits into TIA search execution
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: fdb4fa9a310ce6107c14f74666c606de3fb7bbc1
+- Base: main
+- Merged: false
+- Merge commit: c2840d5a50b9130f7dfe5dc77110a539910e796b
+
+<!-- activity-event:pull_request:synchronize:6105420684:fdb4fa9a310ce6107c14f74666c606de3fb7bbc1 -->

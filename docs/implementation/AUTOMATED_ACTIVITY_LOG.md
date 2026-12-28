@@ -20224,3 +20224,11 @@
 - `5545fec3a4d0` Update SLA review tests to enforce active functional role, not human independence
 
 <!-- activity-event:push:5545fec3a4d0785984f14af82f08e643865838e3 -->
+
+## 2026-12-28T17:28:09.962Z — Push to refs/heads/governance/owner-only-no-independent-review: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `86d12fe8c1cd` Make legacy venture reviewer metadata optional in domain and builder contracts
+
+<!-- activity-event:push:86d12fe8c1cd24a2ef299440c1a7339d4f008891 -->

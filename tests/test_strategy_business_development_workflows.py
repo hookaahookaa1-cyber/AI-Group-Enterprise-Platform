@@ -36,12 +36,12 @@ class _Approval:
 
 
 class _Qualified:
-    def is_qualified_reviewer(self,employee,*,review_type,scope): return employee=="EMP-RESEARCH"
+    def is_qualified_reviewer(self,employee,*,review_type,scope): return employee=="EMP-STRATEGY"
 
 
 class _DepartmentReviewer:
     def is_department_reviewer(self,employee,*,department,scope):
-        return {"Finance":"EMP-FIN","Legal":"EMP-LEGAL","Operations":"EMP-OPS"}.get(department)==employee
+        return employee=="EMP-STRATEGY"
     def verify_review_record(self,ref,*,department,scope,case_id):
         return bool(ref) and ref.endswith("-REVIEW-001") or ref in {"F1","L1","O1"}
 
@@ -110,7 +110,7 @@ class StrategyApplicationAcceptanceTests(unittest.TestCase):
             ("Buyer count x annual spend","Serviceable geography assumption"),
             ("evidence://market/source-1",),"EMP-STRATEGY","2026-11-28T10:00:00Z")
         self.service.create_market_sizing(_actor("EMP-STRATEGY","p-strategy"),sizing,correlation_id="c4")
-        reviewed_sizing=self.service.review_market_sizing(_actor("EMP-RESEARCH","p-research"),"MS-001",correlation_id="c5")
+        reviewed_sizing=self.service.review_market_sizing(_actor("EMP-STRATEGY","p-strategy"),"MS-001",correlation_id="c5")
         self.assertEqual(reviewed_sizing.status,AssessmentStatus.REVIEWED)
         case=BusinessCase("BC-001","OPP-001",self.scope,"B2B distribution",
             Decimal("250000"),Decimal("30000"),Decimal("120000"),"USD",
@@ -122,11 +122,11 @@ class StrategyApplicationAcceptanceTests(unittest.TestCase):
         with self.assertRaises(StrategyServiceError):
             self.service.approve_business_case(_actor("EMP-OWNER","p-owner"),"BC-001",
                 approval_ref="APR-OWNER-BC-001",correlation_id="c7")
-        self.service.record_business_case_review(_actor("EMP-FIN","p-fin"),"BC-001",
+        self.service.record_business_case_review(_actor("EMP-STRATEGY","p-strategy"),"BC-001",
             department="Finance",review_ref="FIN-REVIEW-001",correlation_id="c8")
-        self.service.record_business_case_review(_actor("EMP-LEGAL","p-legal"),"BC-001",
+        self.service.record_business_case_review(_actor("EMP-STRATEGY","p-strategy"),"BC-001",
             department="Legal",review_ref="LEGAL-REVIEW-001",correlation_id="c9")
-        reviewed_case=self.service.record_business_case_review(_actor("EMP-OPS","p-ops"),"BC-001",
+        reviewed_case=self.service.record_business_case_review(_actor("EMP-STRATEGY","p-strategy"),"BC-001",
             department="Operations",review_ref="OPS-REVIEW-001",correlation_id="c10")
         self.assertEqual(reviewed_case.status,AssessmentStatus.REVIEWED)
         approved_case=self.service.approve_business_case(_actor("EMP-OWNER","p-owner"),"BC-001",

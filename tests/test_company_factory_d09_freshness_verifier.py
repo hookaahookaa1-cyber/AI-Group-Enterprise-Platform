@@ -119,10 +119,10 @@ class CompanyFactoryWorkforceFitFreshnessTests(unittest.TestCase):
             request_id="REQ-1", action=COMPANY_FACTORY_OWNER_DECISION_ACTION,
             status="approved", scope_key="business:BUSINESS-1",
             requester_id="EMP-REQUESTER", preparer_id="EMP-PREPARER",
-            reviewer_id="EMP-REVIEWER", approver_id="EMP-OWNER",
+            reviewer_id=None, approver_id="EMP-OWNER",
         )
         self.approval = SimpleNamespace(
-            approved=True, approver_id="EMP-OWNER", reviewer_id="EMP-REVIEWER",
+            approved=True, approver_id="EMP-OWNER", reviewer_id=None,
         )
         self.profile = HumanTalentProfile(
             employee_id="EMP-CANDIDATE", scope=Scope("GROUP-1"),
@@ -194,8 +194,8 @@ class CompanyFactoryWorkforceFitFreshnessTests(unittest.TestCase):
         with self.assertRaises(WorkforceFitAssessmentError):
             self.verifier.assert_current(preparation=self.preparation, profile=self.profile)
 
-    def test_colliding_approval_participants_fail_closed(self):
-        self.request.approver_id = self.request.reviewer_id
+    def test_missing_owner_approval_fails_closed(self):
+        self.request.approver_id = None
         with self.assertRaises(WorkforceFitAssessmentError):
             self.verifier.assert_current(preparation=self.preparation, profile=self.profile)
 

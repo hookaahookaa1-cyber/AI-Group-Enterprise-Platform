@@ -21530,3 +21530,11 @@
 - `0ccd44ba7619` Allow fallback on definitive shared account quota exhaustion
 
 <!-- activity-event:push:0ccd44ba7619d497fc34069e1578c4da86b4630d -->
+
+## 2026-12-28T19:34:57.126Z — Push to refs/heads/tia/wire-provider-account-limits-into-search-runtime: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b35a214a8b49` Wire shared provider-account quotas into PostgreSQL TIA search composition
+
+<!-- activity-event:push:b35a214a8b498de16d94183936aa7f69a0ec1c4c -->

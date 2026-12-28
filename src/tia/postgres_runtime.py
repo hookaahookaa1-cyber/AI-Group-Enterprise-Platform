@@ -351,6 +351,8 @@ def build_postgres_tia_composition(
         from group_operating_systems.research.search_provider_runtime import GovernedResearchSearchRuntime
         if not isinstance(country_desk_search_runtime, GovernedResearchSearchRuntime):
             raise TypeError("country_desk_search_runtime must be a Group governed Research runtime")
+        if not country_desk_search_runtime.account_rate_limit_enabled:
+            raise ValueError("precomposed PostgreSQL TIA Search runtime must enforce account-wide rate limits")
         usage_guard = country_desk_search_runtime.usage_guard
         if not isinstance(usage_guard, PostgreSQLProviderUsageGuard) or usage_guard.connection is not connection:
             raise ValueError("PostgreSQL TIA Search requires the exact shared PostgreSQL provider-usage guard")
@@ -412,6 +414,8 @@ def build_postgres_tia_composition(
         from group_operating_systems.research.search_provider_runtime import GovernedResearchSearchRuntime
         if not isinstance(country_desk_search_fallback_runtime, GovernedResearchSearchRuntime):
             raise TypeError("fallback runtime must be a Group governed Research runtime")
+        if not country_desk_search_fallback_runtime.account_rate_limit_enabled:
+            raise ValueError("precomposed PostgreSQL TIA fallback runtime must enforce account-wide rate limits")
         fallback_guard = country_desk_search_fallback_runtime.usage_guard
         if not isinstance(fallback_guard, PostgreSQLProviderUsageGuard) or fallback_guard.connection is not connection:
             raise ValueError("PostgreSQL TIA fallback requires the exact shared PostgreSQL provider-usage guard")

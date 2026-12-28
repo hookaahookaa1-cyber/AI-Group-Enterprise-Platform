@@ -171,6 +171,21 @@ class ProviderUsageGuardTests(unittest.TestCase):
                 reservation_id="RSV-PAID-003",
             )
 
+    def test_provider_estimate_cost_basis_survives_sqlite_settlement_and_readback(self):
+        item = self.reserve(
+            key="search:estimated-cost", reservation_id="RSV-ESTIMATE-001",
+            cost="0.02",
+        )
+        settled = self.guard.settle(
+            item.reservation_id, business_id="BUS-001", actual_units=1,
+            actual_cost=Decimal("0.015"), settled_at=self.now,
+            cost_basis="PROVIDER_ESTIMATE",
+        )
+        self.assertEqual(settled.actual_cost, Decimal("0.015"))
+        self.assertEqual(settled.actual_cost_basis, "PROVIDER_ESTIMATE")
+        stored = self.guard.get_reservation(item.reservation_id, business_id="BUS-001")
+        self.assertEqual(stored.actual_cost_basis, "PROVIDER_ESTIMATE")
+
     def test_unit_quota_is_enforced_before_new_reservation(self):
         self.reserve(units=4, key="search:large", reservation_id="RSV-QUOTA-001")
         with self.assertRaises(UsageQuotaExceeded):

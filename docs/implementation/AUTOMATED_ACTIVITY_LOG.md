@@ -22399,3 +22399,14 @@
 - `d30a25c0967b` feat(tia): compose PostgreSQL provider circuit breaker for configured accounts
 
 <!-- activity-event:push:d30a25c0967b78b389917f840456dc708b043e7f -->
+
+## 2026-12-28T19:58:35.187Z — PR #2251 synchronize: Group: add durable adaptive search provider circuit breaker
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: d30a25c0967b78b389917f840456dc708b043e7f
+- Base: main
+- Merged: false
+- Merge commit: c5213785c2c9c8434329daad55113b140902cd68
+
+<!-- activity-event:pull_request:synchronize:6105770761:d30a25c0967b78b389917f840456dc708b043e7f -->

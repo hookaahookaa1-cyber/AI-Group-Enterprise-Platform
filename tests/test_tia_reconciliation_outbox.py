@@ -325,7 +325,7 @@ class ReconciliationOutboxRelayTests(unittest.TestCase):
             "service_id": "company-search", "tool_id": "tia.provider.discovery:search@1",
             "idempotency_key": "attempt-3", "payload_digest": "c" * 64,
             "provider_request_id": "request-3", "provider_receipt_ref": "receipt-3",
-            "currency": "USD", "outcome": "usage_settled",
+            "cost_basis": "PROVIDER_REPORTED", "currency": "USD", "outcome": "usage_settled",
         }
         guard.settle(
             "reservation-3", business_id="BUS-TIA", actual_units=1,
@@ -554,6 +554,7 @@ class ReconciliationOutboxRelayTests(unittest.TestCase):
             "provider_receipt_ref": "opaque-provider-receipt-token",
             "actual_units": "3",
             "actual_cost": "0.75",
+            "cost_basis": "PROVIDER_ESTIMATE",
             "currency": "USD",
             "outcome": "usage_settled",
             "created_at": "2026-12-12T12:00:00+00:00",
@@ -595,9 +596,10 @@ class ReconciliationOutboxRelayTests(unittest.TestCase):
         event = ReconciliationOutboxRelay._provider_usage_event(entry)
         reason = json.loads(event.reason)
 
-        self.assertEqual(reason["schema"], "tia.provider_usage.audit.v2")
+        self.assertEqual(reason["schema"], "tia.provider_usage.audit.v3")
         self.assertEqual(reason["source_event_id"], entry["event_id"])
         self.assertEqual(reason["attempt_id"], entry["idempotency_key"])
+        self.assertEqual(reason["cost_basis"], entry["cost_basis"])
         self.assertEqual(reason["receipt_evidence_digest"],
                          ReconciliationOutboxRelay._provider_usage_receipt_digest(entry))
         self.assertEqual(len(reason["receipt_evidence_digest"]), 64)
@@ -638,7 +640,7 @@ class ReconciliationOutboxRelayTests(unittest.TestCase):
         self.assertEqual(relay.relay_provider_usage_pending(usage_outbox_store=usage_outbox), 1)
         self.assertEqual(len(foundation.audit_events), 1)
         reason = json.loads(foundation.audit_events[0].reason)
-        self.assertEqual(reason["schema"], "tia.provider_usage.audit.v2")
+        self.assertEqual(reason["schema"], "tia.provider_usage.audit.v3")
         self.assertNotIn(entry["provider_request_id"], foundation.audit_events[0].reason)
         self.assertNotIn(entry["provider_receipt_ref"], foundation.audit_events[0].reason)
         self.assertEqual(usage_outbox.pending_provider_usage_audit_outbox(), ())

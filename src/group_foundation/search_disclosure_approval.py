@@ -2,8 +2,9 @@
 
 The case payload is immutable evidence attached to the ordinary Foundation
 approval request. This module creates no authority by itself: the active
-Owner-only rule, independent reviewer, final Owner decision and live evidence
-readback are all required by the verifier adapter.
+Owner-only rule, final authenticated Owner decision and live evidence
+readback are required by the verifier adapter. No independent reviewer is required
+under DEC-AUTH-005.
 """
 from __future__ import annotations
 

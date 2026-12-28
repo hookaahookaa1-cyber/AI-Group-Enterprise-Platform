@@ -21088,3 +21088,14 @@
 - `87b53037af2c` Cover degraded-primary automatic failover and unknown-health fail-closed behavior
 
 <!-- activity-event:push:87b53037af2ca46c348c3b39d3702280d5a8b0dd -->
+
+## 2026-12-28T18:44:35.490Z — PR #2245 opened: Route around known degraded research search providers
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 87b53037af2ca46c348c3b39d3702280d5a8b0dd
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6104510947:87b53037af2ca46c348c3b39d3702280d5a8b0dd -->

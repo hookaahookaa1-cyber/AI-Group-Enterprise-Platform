@@ -21626,3 +21626,11 @@
 - `36e29bcf262d` Require account-wide quota guard on precomposed TIA search runtimes
 
 <!-- activity-event:push:36e29bcf262dfc08cf00a3b9a2bef8de969459b8 -->
+
+## 2026-12-28T19:36:31.904Z — Push to refs/heads/tia/wire-provider-account-limits-into-search-runtime: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `036420c498b5` Clean PostgreSQL account quota composition declarations
+
+<!-- activity-event:push:036420c498b56e0e6651d9ab1287ef8c9e74cfaf -->

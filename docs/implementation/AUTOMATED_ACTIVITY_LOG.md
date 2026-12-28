@@ -21056,3 +21056,11 @@
 - `4115a63fc802` Route only definitive pre-invocation unhealthy-primary state to the governed fallback
 
 <!-- activity-event:push:4115a63fc802d2518d99f68911b6d6c51a66fa0b -->
+
+## 2026-12-28T17:53:03.147Z — Push to refs/heads/tia/health-aware-search-failover: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `e9ea668ca4d9` Expose safe pre-invocation provider health unavailability for governed failover
+
+<!-- activity-event:push:e9ea668ca4d99be941a68c44056a24209815f050 -->

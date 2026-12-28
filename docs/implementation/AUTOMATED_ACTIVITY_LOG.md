@@ -21546,3 +21546,11 @@
 - `c1502d7631ef` Test shared account quota reservation at runtime invocation boundary
 
 <!-- activity-event:push:c1502d7631efad9ce9adcd68689827a54133705d -->
+
+## 2026-12-28T19:35:11.094Z — Push to refs/heads/tia/provider-account-rate-limit-runtime-wiring: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f77ad66f4792` Verify safe failover on definitive account-level quota exhaustion
+
+<!-- activity-event:push:f77ad66f4792d636160f7ba615e69494c1959ab6 -->

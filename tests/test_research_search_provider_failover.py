@@ -124,6 +124,24 @@ def test_router_does_not_fallback_when_provider_health_is_unknown():
         ).execute(request(), idempotency_key="unknown-health"))
 
 
+def test_router_falls_back_on_account_rate_limit_before_any_provider_invocation():
+    calls = []
+    async def primary(req, key):
+        calls.append("primary")
+        raise ProviderAccountRateLimitError("primary account minute quota exhausted")
+    async def fallback(req, key):
+        calls.append("fallback")
+        return execution("exa")
+    result = asyncio.run(GovernedSearchFailoverRouter(
+        primary_provider_id="you.com", fallback_provider_id="exa",
+        primary_call=primary, fallback_call=fallback,
+    ).execute(request(), idempotency_key="account-rate"))
+    assert calls == ["primary", "fallback"]
+    assert result.fallback_used is True
+    assert result.attempts[0].provider_id == "exa"
+    assert result.attempts[0].fallback_reason == "ProviderAccountRateLimitError"
+
+
 def test_router_does_not_fallback_on_paid_usage_denial_or_unknown_outcome():
     async def primary(req, key):
         raise PaidUsageNotApproved("not approved")

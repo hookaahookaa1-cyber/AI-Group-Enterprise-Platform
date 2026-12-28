@@ -897,3 +897,14 @@ PR #2251 merged at `5c1195a17189512f8c92feeefdc125ca8fd9d890` from exact tested 
 - PostgreSQL TIA composition wires the circuit for configured provider account references. No health probes, provider activation, credentials, live calls, credit consumption or deployment.
 - All exact-head acceptance checks passed, including dedicated PostgreSQL conformance and Enterprise Batch.
 - Remaining pre-live: exact subset-bound disclosure/retry for partial primary results, usage estimate/invoice reconciliation, complete deployment configuration validation and a bounded live smoke-test runbook.
+
+
+## 2026-12-28 — PR #2252 merged: exact subset disclosure preparation; execution still gated
+
+PR #2252 merged at `dc57efdcba9b6d04f84c68d27b1c309b5cfaca47` from exact tested head `8341d03e24f09a3bfed86b7d572d938cc95466bc`.
+
+- TIA can prepare a Foundation disclosure for an exact subset of the current Research Desk query plan, bound to the fallback provider/service and a distinct digest over the original plan, selected query IDs and full selected query payloads.
+- The authenticated API rejects unknown/duplicate IDs and does not reserve usage or invoke a provider. The original full-request disclosure cannot authorize the subset.
+- Partial retry execution is still blocked because run/query coverage is not persisted or otherwise attested. The next prerequisite is an exact prior-run coverage record that proves completed/incomplete query cells and preserves provider response provenance and idempotency. Do not trust a client-supplied failed-query list.
+- All exact-head PR #2252 acceptance checks passed: Enterprise Batch, PostgreSQL Conformance, Operational Acceptance, D03 Research Integration, DB2-L Census, W1 D05 Census and Project Activity Ledger.
+- This does not activate You.com or Exa, create credentials/accounts, authorize live calls, consume free credits, create paid usage, or deploy production.

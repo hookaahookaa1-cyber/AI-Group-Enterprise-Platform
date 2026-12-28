@@ -22678,3 +22678,11 @@
 - Merge commit: dc57efdcba9b6d04f84c68d27b1c309b5cfaca47
 
 <!-- activity-event:pull_request:closed:6105905825:8341d03e24f09a3bfed86b7d572d938cc95466bc -->
+
+## 2026-12-28T20:16:47.376Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `e36b4e641254` Docs: record PR #2252 exact subset disclosure integration
+
+<!-- activity-event:push:e36b4e64125435e1e011c3fc9ac7cc253eed41ed -->

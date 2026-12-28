@@ -22018,3 +22018,11 @@
 - Merge commit: 6d0eeb6ac2de065a4e0166a7dba0c8b0533485cc
 
 <!-- activity-event:pull_request:synchronize:6105420684:345e763270095e8b1a1d2ab783c316b2b7ebc244 -->
+
+## 2026-12-28T19:41:16.390Z — Push to refs/heads/tia/wire-provider-account-limits-into-search-runtime: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `345e76327009` Permit disabled precomposed test providers while requiring quota guards for enabled providers
+
+<!-- activity-event:push:345e763270095e8b1a1d2ab783c316b2b7ebc244 -->

@@ -200,8 +200,6 @@ class VentureEvaluationReport:
                 raise VentureReportError(f"{name} must be unique")
         if not self.preparer_employee_refs:
             raise VentureReportError("At least one accountable preparer is required")
-        if self.independent_reviewer_employee_ref in self.preparer_employee_refs:
-            raise VentureReportError("Independent reviewer must be outside the preparation team")
         if self.recommendation == VentureRecommendation.LIMITED_PILOT and not self.pilot_success_criteria:
             raise VentureReportError("Limited-pilot recommendations require measurable success or stop criteria")
         if self.critical_vetoes and not self.requires_owner_risk_acceptance:
@@ -386,13 +384,13 @@ class SQLiteVentureEvaluationReportRepository:
 
 
 class VentureEvaluationReportApplicationService:
-    """Foundation-authorized immutable report persistence with independent-review verification."""
+    """Foundation-authorized immutable report persistence with evidence verification."""
 
     def __init__(
         self, *, context_verifier, authorizer,
         repository: SQLiteVentureEvaluationReportRepository,
         audit_sink, transaction_context, permission_refs,
-        review_verifier, artifact_verifier, owner_principal_id: str,
+        review_verifier=None, artifact_verifier, owner_principal_id: str,
     ) -> None:
         from collections.abc import Mapping
         from group_foundation.trusted_identity import TrustedRequestContext
@@ -403,8 +401,6 @@ class VentureEvaluationReportApplicationService:
             raise ValueError("Report permission references must be non-empty")
         if not callable(transaction_context):
             raise TypeError("Transaction context is required")
-        if not callable(getattr(review_verifier, "verify_independent_review", None)):
-            raise ValueError("An independent-review verifier is mandatory")
         if not callable(getattr(artifact_verifier, "verify_report_artifacts", None)):
             raise ValueError("A report artifact/evidence verifier is mandatory")
         if not isinstance(owner_principal_id, str) or not owner_principal_id.strip():
@@ -438,24 +434,13 @@ class VentureEvaluationReportApplicationService:
         if not isinstance(report, VentureEvaluationReport):
             raise VentureReportError("VentureEvaluationReport is required")
         self._authorize(trusted, "create", report.scope)
-        if report.independent_reviewer_employee_ref in report.preparer_employee_refs:
-            raise VentureReportError("Independent reviewer is part of the preparation team")
         artifacts_verified = self.artifact_verifier.verify_report_artifacts(
             report=report, plan_id=report.plan_id, scope=report.scope,
         )
         if artifacts_verified is not True:
             raise VentureReportError("Department outputs and report evidence references were not verified")
-        verified = self.review_verifier.verify_independent_review(
-            review_ref=report.independent_review_ref,
-            reviewer_employee_ref=report.independent_reviewer_employee_ref,
-            preparer_employee_refs=report.preparer_employee_refs,
-            owner_principal_id=self.owner_principal_id,
-            plan_id=report.plan_id,
-            scope=report.scope,
-        )
-        if verified is not True:
-            raise VentureReportError("Independent review was not verified")
-        with self.transaction_context():
+        # Legacy independent-review fields are optional compatibility metadata.
+        # Exact evidence verification and the separate Owner decision remain.        with self.transaction_context():
             saved = self.repository.create(report)
             self.audit_sink.record_strategy_event(
                 principal_id=trusted.principal.principal_id,

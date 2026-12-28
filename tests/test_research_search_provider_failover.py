@@ -10,6 +10,7 @@ from ai_group_platform.usage import UsageBudgetExceeded, UsageQuotaExceeded, Pai
 from group_operating_systems.research.search_provider import SearchLead, SearchProviderFailure, SearchRequest, SearchResponse, SearchQuery
 from group_operating_systems.research.search_provider_runtime import SearchProviderInvocation
 from group_operating_systems.research.search_provider_failover import GovernedSearchFailoverRouter
+from group_operating_systems.research.search_provider_registry import SearchProviderTemporarilyUnavailable
 
 
 @dataclass
@@ -77,6 +78,24 @@ def test_router_falls_back_only_for_definitive_rate_or_credit_exhaustion(failure
     assert calls == ["primary", "fallback"]
     assert result.fallback_used is True
     assert result.attempts[1].fallback_reason == failure
+
+
+def test_router_falls_back_when_primary_health_is_known_unavailable_before_invocation():
+    calls = []
+    async def primary(req, key):
+        calls.append("primary-preflight")
+        raise SearchProviderTemporarilyUnavailable("primary health is unhealthy")
+    async def fallback(req, key):
+        calls.append("fallback")
+        return execution("exa")
+    result = asyncio.run(GovernedSearchFailoverRouter(
+        primary_provider_id="you.com", fallback_provider_id="exa",
+        primary_call=primary, fallback_call=fallback,
+    ).execute(request(), idempotency_key="health"))
+    assert calls == ["primary-preflight", "fallback"]
+    assert result.fallback_used is True
+    assert result.attempts[0].provider_id == "exa"
+    assert result.attempts[0].fallback_reason == "primary_provider_health_unavailable"
 
 
 def test_router_falls_back_when_primary_usage_quota_is_exhausted_before_invocation():

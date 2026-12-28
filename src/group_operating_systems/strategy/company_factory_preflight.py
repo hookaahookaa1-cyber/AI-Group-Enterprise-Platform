@@ -232,7 +232,7 @@ def build_company_factory_preflight(
     require(
         ready_dimensions == set(ReadinessDimension),
         "four_dimensional_readiness",
-        "All four independent readiness dimensions must be READY with their evidence and independent review",
+        "All four readiness dimensions must be READY with evidence and explicit Owner approval",
     )
 
     no_side_effects = (

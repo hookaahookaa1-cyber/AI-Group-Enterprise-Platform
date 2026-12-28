@@ -75,10 +75,10 @@ def authorization(req, **changes):
         effective_classification="public",
         approved_query_ids=("query-1",),
         source_lineage_refs=("snapshot:country:PL", "snapshot:language:pl"),
-        reviewer_id="owner-1",
-        reviewer_authority_ref="foundation:owner-authority:v1",
+        decision_actor_id="owner-1",
+        decision_authority_ref="foundation:owner-authority:v1",
         approval_ref="owner-approval:search-disclosure:1",
-        reviewed_at=(NOW - timedelta(minutes=5)).isoformat(),
+        decided_at=(NOW - timedelta(minutes=5)).isoformat(),
         expires_at=(NOW + timedelta(hours=1)).isoformat(),
         record_digest="a" * 64,
         authority_evidence_ref="evidence://search-disclosure:1",
@@ -194,7 +194,7 @@ def test_expired_authorization_is_rejected():
     req = request()
     decision = authorization(
         req,
-        reviewed_at=(NOW - timedelta(hours=2)).isoformat(),
+        decided_at=(NOW - timedelta(hours=2)).isoformat(),
         expires_at=(NOW - timedelta(seconds=1)).isoformat(),
     )
     service, _, verifier = resolver(req, decision=decision)
@@ -221,4 +221,4 @@ def test_only_effective_public_projection_is_accepted_by_contract():
 def test_non_utc_or_naive_decision_timestamps_are_rejected():
     req = request()
     with pytest.raises(ValueError, match="UTC"):
-        authorization(req, reviewed_at="2026-12-27T05:00:00")
+        authorization(req, decided_at="2026-12-27T05:00:00")

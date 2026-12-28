@@ -139,7 +139,7 @@ class StrategyApplicationAcceptanceTests(unittest.TestCase):
             Decimal("1000000"),Decimal("400000"),Decimal("100000"),
             ("assumption A",),("evidence://market/source-1",),"EMP-STRATEGY","2026-11-28T10:00:00Z")
         self.service.create_market_sizing(_actor("EMP-STRATEGY","p-strategy"),sizing,correlation_id="c2")
-        self.service.review_market_sizing(_actor("EMP-RESEARCH","p-research"),"MS-001",correlation_id="c3")
+        self.service.review_market_sizing(_actor("EMP-STRATEGY","p-strategy"),"MS-001",correlation_id="c3")
         case=BusinessCase("BC-001","OPP-001",self.scope,"B2B",
             Decimal("250000"),Decimal("30000"),Decimal("120000"),"USD",
             ("assumption A",),("evidence://market/source-1",),"EMP-STRATEGY","2026-11-28T10:30:00Z")

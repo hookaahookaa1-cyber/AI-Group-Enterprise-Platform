@@ -70,16 +70,16 @@ def test_enabled_provider_requires_lazy_secret_provider():
 
 
 @pytest.mark.parametrize(
-    "state",
+    "ready,health,conformance_passed",
     [
-        SearchProviderDeploymentState(enabled=True, ready=False, health="healthy", conformance_passed=True),
-        SearchProviderDeploymentState(enabled=True, ready=True, health="unknown", conformance_passed=True),
-        SearchProviderDeploymentState(enabled=True, ready=True, health="healthy", conformance_passed=False),
+        (False, "healthy", True),
+        (True, "unknown", True),
+        (True, "healthy", False),
     ],
 )
-def test_enabled_provider_rejects_incomplete_readiness(state):
+def test_enabled_provider_rejects_incomplete_readiness(ready, health, conformance_passed):
     with pytest.raises(ValueError, match="positively ready"):
-        build_default_search_provider_registry(
-            you_api_key_provider=lambda: "secret",
-            you_state=state,
+        SearchProviderDeploymentState(
+            enabled=True, ready=ready, health=health,
+            conformance_passed=conformance_passed,
         )

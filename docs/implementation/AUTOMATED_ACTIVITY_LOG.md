@@ -22799,3 +22799,11 @@
 - `9d4bc3ee1fda` Usage: persist immutable provider cost basis in SQLite
 
 <!-- activity-event:push:9d4bc3ee1fda12070a20b5c25462f3511910d63e -->
+
+## 2026-12-28T20:19:45.687Z — Push to refs/heads/platform/persist-provider-usage-cost-basis: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `48659e20280e` Usage: persist provider cost basis in PostgreSQL settlements
+
+<!-- activity-event:push:48659e20280ee864d5fbc0033cca48400ecf735e -->

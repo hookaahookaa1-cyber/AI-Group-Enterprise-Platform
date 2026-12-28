@@ -48,7 +48,7 @@ The sequence is:
 Complete the operational contracts and integration for:
 - stable Group, Company, Business, agent/employee, role and assignment identity;
 - exact-scope authorization, permission catalogue, Owner-reserved authority and approval lifecycle;
-- separation of duties, reviewer independence and Owner-only reserved decisions;
+- authenticated Owner-only reserved decisions, scoped accountability and auditable control; no mandatory independent human reviewer under DEC-AUTH-005;
 - secret access boundaries, short-lived workload identity contracts and revocation;
 - durable evidence references, audit history, immutable event identity and correlation;
 - recovery, idempotency, transaction semantics and failure-closed behavior.
@@ -136,7 +136,7 @@ Before any separately governed activation decision, compose the exact planned re
 
 Prove the Group can operate as one enterprise, not nine disconnected department modules. Minimum scenarios:
 1. Venture intake → classification → research/finance/legal/operations evaluation → decision → blueprint → gated provisioning.
-2. New task → ownership → AI/human eligibility and capability/capacity match → shared human request publication → atomic claim → execution → evidence submission → independent review/approval where required → originating workflow resumption → audit/reporting.
+2. New task → ownership → AI/human eligibility and capability/capacity match → shared human request publication → atomic claim → execution → evidence submission → functional assessment and Owner approval where reserved → originating workflow resumption → audit/reporting.
 3. Agent onboarding/change/suspension/revocation → assignment and permission recalculation → active-session revocation → audit.
 4. Budget/usage request → authority check → approval → reservation/settlement or rejection → reconciliation → reporting.
 5. Incident → triage → containment → cross-department escalation → recovery → post-incident review.
@@ -153,7 +153,7 @@ Implement and test the runtime operations needed by the Group engine: configurat
 The Group engine is accepted only when:
 - required shared services and all nine departmental P0 capabilities are implemented and integrated;
 - Company Factory scenarios prove correct classification, blueprinting, approval boundaries and safe provisioning;
-- identity, scope isolation, least privilege, separation of duties, Owner authority and audit pass adversarial tests;
+- identity, scope isolation, least privilege, exact Owner authority, audit and applicable statutory controls pass adversarial tests;
 - persistence, concurrency, restart, backup/restore, outage and recovery tests pass against the selected acceptance environment;
 - cross-department scenarios pass end-to-end with evidence;
 - operational dashboards, runbooks, support/escalation and known-risk registers are available;
@@ -185,3 +185,8 @@ For every workstream, record separately:
 - **Production activated** — only when explicitly authorized.
 
 Never report a later state from evidence of an earlier state.
+
+
+## DEC-AUTH-005 operating rule
+
+No independent human reviewer is a mandatory project-wide gate. Use assistant-led functional assessment, evidence-backed verification, automated tests and authenticated Owner decisions for reserved matters. Preserve legal/statutory qualified-person requirements only where specifically applicable. See `docs/governance/DEC-AUTH-005_OWNER_ONLY_NO_MANDATORY_INDEPENDENT_HUMAN_REVIEW.md`.

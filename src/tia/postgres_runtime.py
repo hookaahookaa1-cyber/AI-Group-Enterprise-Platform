@@ -269,9 +269,8 @@ def build_postgres_tia_composition(
     search_usage_guard = None
     search_usage_guards = []
     search_config = (
-        country_desk_search_provider_account_ref, country_desk_search_registry,
-        country_desk_search_usage_profile, country_desk_search_receipt_verifier,
-        country_desk_search_classification_resolver,
+        country_desk_search_registry, country_desk_search_usage_profile,
+        country_desk_search_receipt_verifier, country_desk_search_classification_resolver,
         country_desk_search_paid_usage_approval_verifier,
     )
     if country_desk_search_runtime is not None and any(value is not None for value in search_config):
@@ -279,6 +278,8 @@ def build_postgres_tia_composition(
     if country_desk_search_runtime is None and any(value is not None for value in search_config):
         if any(value is None for value in search_config[:4]):
             raise ValueError("PostgreSQL search composition requires registry, usage profile, receipt verifier and classification resolver")
+        if not isinstance(country_desk_search_provider_account_ref, str) or not country_desk_search_provider_account_ref.strip():
+            raise ValueError("PostgreSQL search composition requires opaque provider_account_ref")
         if not isinstance(country_desk_search_provider_id, str) or not country_desk_search_provider_id.strip():
             raise ValueError("PostgreSQL search composition requires exact provider_id")
         if not isinstance(country_desk_search_provider_version, str) or not country_desk_search_provider_version.strip():
@@ -309,8 +310,12 @@ def build_postgres_tia_composition(
             raise ValueError("PostgreSQL TIA Search requires the exact shared PostgreSQL provider-usage guard")
         if not isinstance(account_limiter, PostgreSQLProviderAccountRateLimiter) or account_limiter.connection is not connection:
             raise ValueError("PostgreSQL TIA Search requires the exact shared PostgreSQL account-rate limiter")
-        if country_desk_search_runtime.provider_account_ref != country_desk_search_provider_account_ref:
+        if (
+            country_desk_search_provider_account_ref is not None
+            and country_desk_search_runtime.provider_account_ref != country_desk_search_provider_account_ref
+        ):
             raise ValueError("primary provider account reference must match the precomposed runtime")
+        country_desk_search_provider_account_ref = country_desk_search_runtime.provider_account_ref
         search_audit_relay = ReconciliationOutboxRelay(
             outbox_store=None, foundation_repository=foundation_repository,
         )
@@ -327,7 +332,6 @@ def build_postgres_tia_composition(
         country_desk_search_fallback_paid_usage_approval_verifier,
     ))
     fallback_config = (
-        country_desk_search_fallback_provider_account_ref,
         country_desk_search_fallback_registry, country_desk_search_fallback_usage_profile,
         country_desk_search_fallback_receipt_verifier,
         country_desk_search_fallback_classification_resolver,
@@ -340,6 +344,8 @@ def build_postgres_tia_composition(
     if country_desk_search_fallback_runtime is None and any(value is not None for value in fallback_config):
         if any(value is None for value in fallback_config[:4]):
             raise ValueError("PostgreSQL fallback composition requires registry, usage profile, receipt verifier and classification resolver")
+        if not isinstance(country_desk_search_fallback_provider_account_ref, str) or not country_desk_search_fallback_provider_account_ref.strip():
+            raise ValueError("PostgreSQL fallback composition requires opaque provider_account_ref")
         if country_desk_search_runtime is None:
             raise ValueError("PostgreSQL fallback requires a configured primary search runtime")
         if not isinstance(country_desk_search_fallback_provider_id, str) or not country_desk_search_fallback_provider_id.strip():
@@ -374,8 +380,12 @@ def build_postgres_tia_composition(
             raise ValueError("PostgreSQL TIA fallback requires the exact shared PostgreSQL provider-usage guard")
         if not isinstance(fallback_account_limiter, PostgreSQLProviderAccountRateLimiter) or fallback_account_limiter.connection is not connection:
             raise ValueError("PostgreSQL TIA fallback requires the exact shared PostgreSQL account-rate limiter")
-        if country_desk_search_fallback_runtime.provider_account_ref != country_desk_search_fallback_provider_account_ref:
+        if (
+            country_desk_search_fallback_provider_account_ref is not None
+            and country_desk_search_fallback_runtime.provider_account_ref != country_desk_search_fallback_provider_account_ref
+        ):
             raise ValueError("fallback provider account reference must match the precomposed runtime")
+        country_desk_search_fallback_provider_account_ref = country_desk_search_fallback_runtime.provider_account_ref
         if not isinstance(country_desk_search_fallback_provider_id, str) or not country_desk_search_fallback_provider_id.strip():
             raise ValueError("PostgreSQL fallback requires exact provider_id")
         if not isinstance(country_desk_search_fallback_provider_version, str) or not country_desk_search_fallback_provider_version.strip():

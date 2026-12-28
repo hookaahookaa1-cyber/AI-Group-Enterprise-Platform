@@ -128,13 +128,13 @@ class ChangeRequestRecord:
             raise ValueError("Change requires test evidence references")
         object.__setattr__(self,"status",ChangeStatus(self.status))
         if self.status in {ChangeStatus.REVIEWED,ChangeStatus.APPROVED,ChangeStatus.IMPLEMENTED,ChangeStatus.VERIFIED} and not all((self.reviewed_by,self.reviewed_at)):
-            raise ValueError("Change requires independent review")
+            raise ValueError("Change requires a functional assessment actor and timestamp")
         if self.status in {ChangeStatus.APPROVED,ChangeStatus.IMPLEMENTED,ChangeStatus.VERIFIED} and not self.owner_approval_ref:
             raise ValueError("Change implementation requires Owner approval")
         if self.status in {ChangeStatus.IMPLEMENTED,ChangeStatus.VERIFIED} and not self.implementation_evidence_ref:
             raise ValueError("Implemented change requires execution evidence")
         if self.status==ChangeStatus.VERIFIED and not self.verification_evidence_ref:
-            raise ValueError("Verified change requires independent verification evidence")
+            raise ValueError("Verified change requires outcome-verification evidence")
         if self.version<1: raise ValueError("Version must be positive")
 
 
@@ -169,7 +169,7 @@ class ReleaseRecord:
             raise ValueError("Release requires test evidence")
         object.__setattr__(self,"status",ReleaseStatus(self.status))
         if self.status in {ReleaseStatus.REVIEWED,ReleaseStatus.APPROVED,ReleaseStatus.DEPLOYED,ReleaseStatus.VERIFIED} and not all((self.reviewed_by,self.reviewed_at)):
-            raise ValueError("Release requires independent review")
+            raise ValueError("Release requires a functional assessment actor and timestamp")
         if self.status in {ReleaseStatus.APPROVED,ReleaseStatus.DEPLOYED,ReleaseStatus.VERIFIED} and not self.approval_ref:
             raise ValueError("Release requires Owner approval")
         if self.status in {ReleaseStatus.DEPLOYED,ReleaseStatus.VERIFIED} and not self.deployment_evidence_ref:

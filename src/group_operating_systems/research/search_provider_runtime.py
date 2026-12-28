@@ -196,6 +196,11 @@ class GovernedResearchSearchRuntime:
         """Expose the exact usage guard for deployment composition verification."""
         return self._executor.usage_guard
 
+    @property
+    def account_rate_limit_enabled(self) -> bool:
+        """Whether account-wide quota is enforced immediately before adapter I/O."""
+        return self._invocation_guard is not None
+
     async def execute(
         self, request: SearchRequest, *, provider_id: str, provider_version: str,
         business_id: str, actor_id: str, task_id: str, correlation_id: str,

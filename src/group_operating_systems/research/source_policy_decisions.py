@@ -30,7 +30,7 @@ class SourcePolicyDecision(StrEnum):
 
 @dataclass(frozen=True, slots=True)
 class SourcePolicyDimensionDecision:
-    """One human-reviewed policy dimension with a content-addressed evidence link."""
+    """One functionally assessed policy dimension with a content-addressed evidence link."""
 
     dimension: SourcePolicyDimension
     decision: SourcePolicyDecision
@@ -57,7 +57,7 @@ class SourcePolicyDimensionDecision:
 
 @dataclass(frozen=True, slots=True)
 class SourcePolicyDecisionRecord:
-    """Immutable, exact-source policy decision; it records human conclusions, not AI opinions."""
+    """Immutable, exact-source policy decision; it records an authorized decision and its evidence, not an ungrounded AI opinion."""
 
     decision_id: str
     source_id: str

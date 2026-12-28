@@ -18517,3 +18517,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:6102287320:ee777517c9c24c5a15252a8132b9d40b0abc90ff -->
+
+## 2026-12-28T16:38:46.539Z — Push to refs/heads/governance/owner-only-no-independent-review: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `0995f83ef2d3` Align Group operating model with Owner-only review policy
+
+<!-- activity-event:push:0995f83ef2d3698ee865f1bccaf1d4a344961c37 -->

@@ -22772,3 +22772,11 @@
 - `6258311f0127` Docs: record You.com cost-basis reconciliation finding
 
 <!-- activity-event:push:6258311f0127230fed4a5185c487610713577c7d -->
+
+## 2026-12-28T20:19:06.882Z — Git ref create: branch platform/persist-provider-usage-cost-basis
+
+- Actor: hookaahookaa1-cyber
+- Event: create
+- Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
+
+<!-- activity-event:create:branch:platform/persist-provider-usage-cost-basis:6258311f0127230fed4a5185c487610713577c7d -->

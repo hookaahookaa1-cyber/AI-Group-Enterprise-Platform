@@ -21578,3 +21578,11 @@
 - `0e9d301ff804` Wire shared provider-account quotas into PostgreSQL TIA search composition
 
 <!-- activity-event:push:0e9d301ff8045a9d1baefff95bfa26102eb3b5e7 -->
+
+## 2026-12-28T19:35:50.273Z — Push to refs/heads/tia/wire-provider-account-limits-into-search-runtime: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `4196cd3e9048` Test account quota guard runs before provider adapter invocation
+
+<!-- activity-event:push:4196cd3e9048c21ae45025a02f6c71220b21df8b -->

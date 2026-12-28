@@ -21854,3 +21854,11 @@
 - Merge commit: 69dffff9da6a4946ea776a67ef6a491979cba35f
 
 <!-- activity-event:pull_request:synchronize:6105420684:c9e9bc514b8395d9ceae11e326b8fd0ec2178b8b -->
+
+## 2026-12-28T19:38:44.483Z — Push to refs/heads/tia/wire-provider-account-limits-into-search-runtime: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `3a9d4815f673` Clarify account quota pre-invocation release and failover semantics
+
+<!-- activity-event:push:3a9d4815f673c594c83ffda7b32217ad7d7d40df -->

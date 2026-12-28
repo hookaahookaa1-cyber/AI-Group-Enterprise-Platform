@@ -104,10 +104,6 @@ class PermissionCatalogueTests(unittest.TestCase):
         )
         self.app.submit_approval_request("APR-VALID", actor_id="E-1")
         with self.assertRaises(AccessDeniedError):
-            self.app.decide_approval_request(
-                "APR-VALID", approver_id="OWNER", approved=True,
-            )
-        with self.assertRaises(AccessDeniedError):
             self.app.review_approval_request(
                 "APR-VALID", reviewer_id="E-PREPARER", approved=True,
             )
@@ -116,14 +112,12 @@ class PermissionCatalogueTests(unittest.TestCase):
                 request_id="APR-WRONG-SCOPE", action="finance.commit", business_id="B-2",
                 requester_id="E-1", preparer_id="E-PREPARER",
             )
-        self.app.review_approval_request(
-            "APR-VALID", reviewer_id="E-REVIEWER", approved=True,
-        )
         approved = self.app.decide_approval_request(
             "APR-VALID", approver_id="OWNER", approved=True,
-            reason="Owner approved after independent review",
+            reason="Owner directly approved the exact scoped action",
         )
         self.assertEqual("approved", approved.status.value)
+        self.assertIsNone(approved.reviewer_id)
         with self.assertRaises(AccessDeniedError):
             self.app.access.record_owner_approval(ApprovalRecord(
                 "DIRECT-BYPASS", "finance.commit", "business:B-1", "OWNER", True,

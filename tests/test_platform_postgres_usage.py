@@ -177,6 +177,8 @@ class PostgreSQLProviderUsageGuardTests(unittest.TestCase):
         )
         pending = self.guard.pending_provider_usage_audit_outbox()
         self.assertEqual(len(pending), 2)
+        settlement_row = next(row for row in pending if row["outcome"] == "usage_settled")
+        self.assertEqual(settlement_row["cost_basis"], "PROVIDER_REPORTED")
         self.assertEqual(self.guard.provider_usage_audit_outbox_health()[:2], (2, 0))
         self.guard.acknowledge_provider_usage_audit_outbox(pending[0]["event_id"])
         self.assertEqual(self.guard.provider_usage_audit_outbox_health()[:2], (1, 1))

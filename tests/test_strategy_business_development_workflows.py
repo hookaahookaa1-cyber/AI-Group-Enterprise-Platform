@@ -144,8 +144,8 @@ class StrategyApplicationAcceptanceTests(unittest.TestCase):
             Decimal("250000"),Decimal("30000"),Decimal("120000"),"USD",
             ("assumption A",),("evidence://market/source-1",),"EMP-STRATEGY","2026-11-28T10:30:00Z")
         self.service.create_business_case(_actor("EMP-STRATEGY","p-strategy"),case,market_sizing_ref="MS-001",correlation_id="c4")
-        for emp,dept,ref in (("EMP-FIN","Finance","F1"),("EMP-LEGAL","Legal","L1"),("EMP-OPS","Operations","O1")):
-            self.service.record_business_case_review(_actor(emp,"p-"+emp), "BC-001",department=dept,review_ref=ref,correlation_id="c5-"+dept)
+        for dept,ref in (("Finance","F1"),("Legal","L1"),("Operations","O1")):
+            self.service.record_business_case_review(_actor("EMP-STRATEGY","p-strategy"), "BC-001",department=dept,review_ref=ref,correlation_id="c5-"+dept)
         self.service.approve_business_case(_actor("EMP-OWNER","p-owner"),"BC-001",approval_ref="APR-OWNER-BC-001",correlation_id="c6")
         for stage,refs,kwargs in (
             (OpportunityStage.RESEARCH,("evidence://research/1",),{}),

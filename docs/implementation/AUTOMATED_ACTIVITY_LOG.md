@@ -23262,3 +23262,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:6106372166:4acd03390fa3110205daeab45eef64b39c0732ea -->
+
+## 2026-12-28T20:34:18.549Z — Push to refs/heads/platform/persist-provider-usage-cost-basis: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b568d70531f5` Fix PostgreSQL provider usage cost-basis conformance (#2255)
+
+<!-- activity-event:push:b568d70531f5ac82d4db12abe7f3917696084c94 -->

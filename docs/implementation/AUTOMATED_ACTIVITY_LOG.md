@@ -21677,3 +21677,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:6105420684:2d868eacf9182abeabb1960ce81967599c5ee824 -->
+
+## 2026-12-28T19:37:29.975Z — Push to refs/heads/tia/wire-provider-account-limits-into-search-runtime: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `e955a1014e04` Add safe pre-invocation guard with usage reservation release
+
+<!-- activity-event:push:e955a1014e0413e3c1e42acf11bf4e53be82eb73 -->

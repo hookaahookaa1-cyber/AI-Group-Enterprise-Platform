@@ -19431,3 +19431,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:52344911818:1:failure -->
+
+## 2026-12-28T17:13:31.246Z — Push to refs/heads/governance/owner-only-no-independent-review: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `79001d0df28d` Record current Group-wide DEC-AUTH-005 operating decision and supersede stale reviewer gate
+
+<!-- activity-event:push:79001d0df28dfe38b78b5103974b4f2cad8399c2 -->

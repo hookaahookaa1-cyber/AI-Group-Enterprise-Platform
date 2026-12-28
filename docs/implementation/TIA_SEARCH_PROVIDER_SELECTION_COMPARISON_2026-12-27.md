@@ -67,3 +67,22 @@ Neither candidate authorizes confidential procurement intent, customer data, non
 2. Approve the provider's query/response data terms for exact PUBLIC queries.
 3. If You.com is selected, approve treating `X-YDC-Usage.estimated_cost_usd` as a provisional estimate with separate reconciliation; do not call it final cost.
 4. Keep all provider activation, credentials, free-credit consumption and outbound requests disabled until the exact approval and deployment secret/config are present.
+
+
+## 2026-12-28 — Owner selection and billing-source update
+
+This addendum supersedes the earlier status line that no provider had been selected. The Owner subsequently approved both providers' published terms and selected the following reversible default order:
+
+- **Primary:** You.com Web Search API.
+- **Fallback:** Exa Search Lite.
+
+This is a provider selection and terms decision, not activation. Both adapters remain disabled by default. No account/credentials, live requests, credit consumption, paid usage, auto-recharge, or production deployment are authorized by this selection alone. Exact PUBLIC query payloads still require their own Foundation disclosure authorization.
+
+### Billing evidence update
+
+Official documentation review on 28 December 2026 found:
+- You.com exposes a per-request `X-YDC-Usage` estimate, an Account Balance API returning remaining credits, and a Rate Card API returning public SKU list prices/effective dates. The account balance is not a period usage statement; rate-card prices exclude custom contracts, discounts and credits. The reviewed public docs describe dashboard usage history but not a historical per-key usage or invoice-download API.
+- Exa documents a Team Management API for per-key period usage totals and cost breakdown, but it requires enablement for the team and a dedicated service key, with a 180-day lookback. The response field `api_key_id` contains the API-key secret and must be redacted; use the stable public key ID.
+- Request-level usage, period aggregates, balance snapshots, rate cards and invoices remain separate evidence types. No aggregate is allocated to individual requests without exact provider linkage or a documented deterministic allocation.
+
+See `docs/implementation/TIA_SEARCH_PROVIDER_BILLING_RECONCILIATION_EVIDENCE_REVIEW_2026-12-28.md` for the complete source review and implementation proposal. No billing API calls or account access occurred.

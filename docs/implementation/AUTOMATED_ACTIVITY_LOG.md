@@ -22242,3 +22242,14 @@
 - `403a4a498a14` test(research): cover disabled-by-default provider registry factory
 
 <!-- activity-event:push:403a4a498a14fe06d26b424737b32fc008a0d1c5 -->
+
+## 2026-12-28T19:54:44.094Z — PR #2250 opened: Group: add explicit You.com and Exa deployment registry factory
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 550248b6fda595203ebcabf77fda4e7c8cb7714b
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6105714802:550248b6fda595203ebcabf77fda4e7c8cb7714b -->

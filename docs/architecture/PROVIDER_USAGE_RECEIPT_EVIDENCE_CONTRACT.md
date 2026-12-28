@@ -33,14 +33,14 @@ The normalized envelope MUST bind, at minimum:
 | `provider_request_id` | Provider-issued request/operation identity, where available; absence must be explicit and policy-governed. |
 | `provider_receipt_id` | Provider-issued receipt/usage-record identity, where available; absence must be explicit and policy-governed. |
 | `usage_units` and `unit_type` | Non-negative integer quantity and its unambiguous unit (for example, requests, tokens, bytes, or seconds). |
-| `actual_cost` and `currency` | Exact decimal amount and explicit ISO-style currency code; no float conversion or inferred FX. |
+| `amount` / legacy `actual_cost`, `cost_basis` and `currency` | Exact decimal amount, explicit basis (`PROVIDER_REPORTED`, `PROVIDER_ESTIMATE`, `FIXED_RATE_ESTIMATE`, `ZERO_COST`, or legacy `UNKNOWN`) and ISO-style currency; no float conversion or inferred FX. An estimate MUST NOT be presented as a final provider charge or invoice amount. |
 | `occurred_at` and `observed_at` | Provider event time and platform observation time, both timezone-aware; preserve clock-source semantics. |
 | `request_digest` and `response_digest` | Digests binding the governed request and the permitted response/evidence representation, using a declared canonicalization and hash version. |
 | `provider_evidence_digest` | Digest of the exact provider evidence bytes or canonical provider record verified by the adapter. |
 | `authenticity_method` and `verification_reference` | Named verification method and durable reference to the verification result/key or trust configuration version, without exposing secrets. |
 | `evidence_status` | Explicit verified, rejected, unavailable, or unresolved state; only verified evidence can support normal settlement. |
 
-The envelope MUST also preserve the provider's original unit semantics and any rounding, aggregation, billing-period, minimum-charge, or adjustment rules relevant to interpreting the record. The adapter MUST NOT silently normalize materially different units or currencies.
+The envelope MUST also preserve the provider's original unit semantics and any rounding, aggregation, billing-period, minimum-charge, or adjustment rules relevant to interpreting the record. The cost basis is immutable provenance: a later invoice or authoritative account usage record is a separate evidence event and MUST NOT silently overwrite the request-time estimate. Aggregate billing records may be allocated to individual requests only under a documented deterministic allocation rule; otherwise the request-level final amount remains unknown. The adapter MUST NOT silently normalize materially different units or currencies.
 
 Fields unavailable from a provider must not be fabricated. The provider-specific acceptance profile must state whether each field is mandatory, optional, or supported only through a separate reconciliation source. A missing mandatory binding blocks settlement.
 

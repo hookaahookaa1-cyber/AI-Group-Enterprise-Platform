@@ -19,6 +19,9 @@ from fastapi import FastAPI
 from ai_group_platform.postgres_usage import PostgreSQLProviderUsageGuard
 from ai_group_platform.provider_account_rate_limit import PostgreSQLProviderAccountRateLimiter
 from ai_group_platform.provider_execution import GovernedProviderExecutor
+from ai_group_platform.provider_circuit_breaker import (
+    PostgreSQLProviderCircuitStore, ProviderCircuitPolicy,
+)
 from group_operating_systems.research.search_provider_registry import ResearchSearchProviderRegistry
 from group_operating_systems.research.search_provider_runtime import (
     GovernedResearchSearchRuntime, SearchInvocationAudit, SearchUsageProfile,
@@ -83,6 +86,7 @@ class PostgreSQLTIAResearchSearchRuntime:
     usage_guard: PostgreSQLProviderUsageGuard
     audit_relay: ReconciliationOutboxRelay
     account_rate_limiter: PostgreSQLProviderAccountRateLimiter | None = None
+    provider_circuit_store: PostgreSQLProviderCircuitStore | None = None
 
 
 def _build_postgres_search_usage_audit(foundation_repository) -> SearchInvocationAudit:
@@ -199,6 +203,7 @@ def build_postgres_tia_research_search_runtime(
     ):
         raise TypeError("Foundation repository must support exact audit append and read-back")
     account_rate_limiter = None
+    provider_circuit_store = None
     invocation_guard = None
     if provider_account_ref is not None:
         if not isinstance(provider_account_ref, str) or not provider_account_ref.strip():
@@ -209,6 +214,7 @@ def build_postgres_tia_research_search_runtime(
             account_ref=provider_account_ref, provider_id=provider_id,
             service_id=usage_profile.service_id,
         )
+        provider_circuit_store = PostgreSQLProviderCircuitStore(connection)
         def invocation_guard(*, attempt_id, provider_id, service_id, occurred_at):
             digest = hashlib.sha256(attempt_id.encode("utf-8")).hexdigest()
             reservation = account_rate_limiter.reserve(
@@ -229,11 +235,16 @@ def build_postgres_tia_research_search_runtime(
         audit=_build_postgres_search_usage_audit(foundation_repository),
         classification_resolver=classification_resolver,
         invocation_guard=invocation_guard,
+        circuit_store=provider_circuit_store,
+        circuit_account_ref=provider_account_ref,
+        circuit_policy=ProviderCircuitPolicy(),
     )
     relay = ReconciliationOutboxRelay(
         outbox_store=None, foundation_repository=foundation_repository,
     )
-    return PostgreSQLTIAResearchSearchRuntime(runtime, usage_guard, relay, account_rate_limiter)
+    return PostgreSQLTIAResearchSearchRuntime(
+        runtime, usage_guard, relay, account_rate_limiter, provider_circuit_store,
+    )
 
 
 def build_postgres_tia_composition(

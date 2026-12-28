@@ -19,12 +19,17 @@ from ai_group_platform.provider_execution import (
     ProviderExecutionReceipt,
     ProviderUsageReceipt,
 )
+from ai_group_platform.provider_circuit_breaker import (
+    ProviderCircuitPolicy, ProviderCircuitStore,
+)
 from .search_provider import (
     SearchRequest,
     SearchResponse,
     validate_search_response,
 )
-from .search_provider_registry import ResearchSearchProviderRegistry
+from .search_provider_registry import (
+    ResearchSearchProviderRegistry, SearchProviderTemporarilyUnavailable,
+)
 from .search_disclosure import search_request_payload_sha256
 
 
@@ -159,6 +164,9 @@ class GovernedResearchSearchRuntime:
         audit: SearchInvocationAudit,
         classification_resolver: SearchRequestClassificationResolver | None = None,
         invocation_guard: Callable[..., None] | None = None,
+        circuit_store: ProviderCircuitStore | None = None,
+        circuit_account_ref: str | None = None,
+        circuit_policy: ProviderCircuitPolicy = ProviderCircuitPolicy(),
         required_capabilities: frozenset[str] = frozenset({"web_search"}),
     ) -> None:
         if not isinstance(registry, ResearchSearchProviderRegistry):
@@ -182,8 +190,19 @@ class GovernedResearchSearchRuntime:
         self._audit = audit
         if invocation_guard is not None and not callable(invocation_guard):
             raise TypeError("invocation_guard must be callable when configured")
+        if circuit_store is not None and not callable(getattr(circuit_store, "try_acquire", None)):
+            raise TypeError("circuit_store must implement the provider circuit store port")
+        if circuit_store is not None and (
+            not isinstance(circuit_account_ref, str) or not circuit_account_ref.strip()
+        ):
+            raise ValueError("circuit_account_ref is required when circuit breaker is configured")
+        if not isinstance(circuit_policy, ProviderCircuitPolicy):
+            raise TypeError("circuit_policy must be ProviderCircuitPolicy")
         self._classification_resolver = classification_resolver
         self._invocation_guard = invocation_guard
+        self._circuit_store = circuit_store
+        self._circuit_account_ref = circuit_account_ref
+        self._circuit_policy = circuit_policy
         self._required_capabilities = required_capabilities
 
     @property
@@ -256,6 +275,22 @@ class GovernedResearchSearchRuntime:
             raise ResearchSearchInvocationError(
                 "provider adapter lacks governed search_with_usage(request, attempt_id)"
             )
+        invocation_time = occurred_at or datetime.now(timezone.utc)
+        if self._circuit_store is not None:
+            try:
+                permitted = self._circuit_store.try_acquire(
+                    account_ref=self._circuit_account_ref,
+                    provider_id=provider_id, service_id=self._usage_profile.service_id,
+                    now=invocation_time, policy=self._circuit_policy,
+                )
+            except Exception as exc:
+                raise ResearchSearchInvocationError(
+                    "provider circuit state could not be safely resolved"
+                ) from exc
+            if not permitted:
+                raise SearchProviderTemporarilyUnavailable(
+                    "provider circuit is open or a half-open recovery attempt is already in progress"
+                )
         profile = self._usage_profile
         validate_usage_profile = getattr(adapter, "validate_usage_profile", None)
         if callable(validate_usage_profile):
@@ -331,7 +366,7 @@ class GovernedResearchSearchRuntime:
             units=reserved_units,
             reserved_cost=reserved_cost,
             currency=profile.currency,
-            occurred_at=occurred_at or datetime.now(timezone.utc),
+            occurred_at=invocation_time,
             reservation_id=reservation_id,
             operation=lambda: invoke(attempt_id),
             usage_receipt=verify_receipt,
@@ -384,4 +419,28 @@ class GovernedResearchSearchRuntime:
             raise ResearchSearchInvocationError(
                 "provider response violated the exact planned query/coverage contract; usage was settled"
             ) from exc
+        if self._circuit_store is not None:
+            try:
+                rate_limited = any(
+                    failure.category == "provider_rate_limited"
+                    for failure in execution.result.response.failures
+                )
+                if rate_limited:
+                    self._circuit_store.record_failure(
+                        account_ref=self._circuit_account_ref,
+                        provider_id=provider_id, service_id=profile.service_id,
+                        now=datetime.now(timezone.utc), policy=self._circuit_policy,
+                    )
+                else:
+                    self._circuit_store.record_success(
+                        account_ref=self._circuit_account_ref,
+                        provider_id=provider_id, service_id=profile.service_id,
+                        now=datetime.now(timezone.utc),
+                    )
+            except Exception as exc:
+                # Provider usage is already settled. Do not retry or reclassify the
+                # invocation; surface the state-write failure for reconciliation.
+                raise ResearchSearchInvocationError(
+                    "provider circuit state update failed after usage settlement"
+                ) from exc
         return execution

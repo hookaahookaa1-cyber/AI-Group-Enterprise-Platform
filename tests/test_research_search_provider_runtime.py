@@ -7,6 +7,7 @@ from types import SimpleNamespace
 
 import pytest
 
+from ai_group_platform.provider_circuit_breaker import ProviderCircuitOpen, ProviderCircuitPolicy
 from ai_group_platform.provider_execution import (
     GovernedProviderExecutor, ProviderAccountingFailed, ProviderUsageReceipt, ProviderInvocationNotStarted,
 )
@@ -137,7 +138,23 @@ class FakeVerifier:
         )
 
 
-def make_runtime(*, adapter=None, verifier=None, guard=None, usage_profile=None, classification_resolver=FakeClassificationResolver(), invocation_guard=None):
+class FakeCircuitStore:
+    def __init__(self, *, permitted=True):
+        self.permitted = permitted
+        self.calls = []
+
+    def try_acquire(self, **identity):
+        self.calls.append(("acquire", identity))
+        return self.permitted
+
+    def record_success(self, **identity):
+        self.calls.append(("success", identity))
+
+    def record_failure(self, **identity):
+        self.calls.append(("failure", identity))
+
+
+def make_runtime(*, adapter=None, verifier=None, guard=None, usage_profile=None, classification_resolver=FakeClassificationResolver(), invocation_guard=None, circuit_store=None):
     adapter = adapter or FakeAdapter()
     verifier = verifier or FakeVerifier()
     guard = guard or FakeUsageGuard()
@@ -162,6 +179,9 @@ def make_runtime(*, adapter=None, verifier=None, guard=None, usage_profile=None,
         receipt_verifier=verifier, audit=audit,
         classification_resolver=classification_resolver,
         invocation_guard=invocation_guard,
+        circuit_store=circuit_store,
+        circuit_account_ref="opaque-account-1" if circuit_store is not None else None,
+        circuit_policy=ProviderCircuitPolicy(),
     )
     return runtime, adapter, verifier, guard
 
@@ -350,3 +370,36 @@ def test_account_quota_denial_releases_business_usage_before_any_provider_call()
     assert usage_guard.reserve_calls == 1
     assert usage_guard.release_calls == 1
     assert usage_guard.settle_calls == 0
+
+
+
+def test_runtime_acquires_account_scoped_circuit_before_usage_reservation_and_closes_on_success():
+    circuit = FakeCircuitStore()
+    runtime, adapter, _, usage_guard = make_runtime(circuit_store=circuit)
+    asyncio.run(runtime.execute(
+        request(), provider_id="fixture-search", provider_version="1.0",
+        business_id="business-1", actor_id="actor-1", task_id="task-1",
+        correlation_id="corr-circuit-success", idempotency_key="attempt-circuit-success",
+        occurred_at=NOW,
+    ))
+    assert [item[0] for item in circuit.calls] == ["acquire", "success"]
+    assert circuit.calls[0][1]["account_ref"] == "opaque-account-1"
+    assert circuit.calls[0][1]["provider_id"] == "fixture-search"
+    assert circuit.calls[0][1]["service_id"] == "search-api"
+    assert adapter.calls == 1 and usage_guard.reserve_calls == 1
+
+
+def test_open_circuit_blocks_before_business_reservation_or_provider_io():
+    circuit = FakeCircuitStore(permitted=False)
+    runtime, adapter, _, usage_guard = make_runtime(circuit_store=circuit)
+    from group_operating_systems.research.search_provider_registry import SearchProviderTemporarilyUnavailable
+    with pytest.raises(SearchProviderTemporarilyUnavailable, match="circuit is open"):
+        asyncio.run(runtime.execute(
+            request(), provider_id="fixture-search", provider_version="1.0",
+            business_id="business-1", actor_id="actor-1", task_id="task-1",
+            correlation_id="corr-circuit-open", idempotency_key="attempt-circuit-open",
+            occurred_at=NOW,
+        ))
+    assert adapter.calls == 0
+    assert usage_guard.reserve_calls == 0
+    assert [item[0] for item in circuit.calls] == ["acquire"]

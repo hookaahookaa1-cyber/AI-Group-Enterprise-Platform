@@ -3284,3 +3284,15 @@ Next implementation batch: inject the same connection-bound account limiter into
 - Exact final-head checks passed on `91010e6ba9e425e2d0a220328cbd0f6b007149ed`: Enterprise Batch, PostgreSQL Conformance, Operational Acceptance, Governed Provider Integration, Async Provider Usage, Research Desk Contract Tests, Reconciliation, D03 Evidence Capture, Trade Discovery Evidence Chain, both Census checks and Project Activity Ledger.
 - Supersedes the earlier “IMPORTANT SCOPE LIMIT” below stating that the limiter was not injected. The implementation is now wired. It is not yet active for any external provider until deployment provisions exact account refs and limits and separately enables the adapters under the existing Owner/disclosure/cost gates.
 - No account, API key, provider activation, external request, credit consumption, payment method, paid billing, auto-recharge or production deployment was performed. Adapter defaults remain disabled.
+
+
+## 2026-12-28 — PR #2249 merged: partial search failover safety
+
+PR #2249 merged at `3c236a7cccfde2925d3c03c0f790545f530ea2bf` from exact tested head `7c1d1e56beea41c95facf026cabc821a9e9e8c00`.
+
+- The Group search failover router preserves primary query cells that completed successfully and blocks full-request fallback when the same primary response reports rate-limit/credit exhaustion for other cells. The API exposes the exact blocked reason `partial_primary_completion_requires_exact_subset_disclosure`.
+- Full-request fallback is still allowed for a definitive primary exhaustion before any query completed. A future failed-cell retry must be a separately prepared exact subset request with its own exact disclosure authorization, usage reservation, idempotency and provider evidence; the original full-request approval cannot be reused.
+- All exact-head acceptance checks succeeded: Enterprise Batch #52372132791, PostgreSQL Persistence Conformance #52372132720, Operational Acceptance #52372132639, Async Provider Usage #52372132740, Research Integration Contract Tests #52372132645, D03 Evidence Capture #52372132634, Trade Discovery Evidence Chain #52372132702, both DB2-L/W1 census checks #52372132760/#52372132781, and Project Activity Ledger #52372132663.
+- Remaining pre-live engineering: durable adaptive circuit breaker (shared provider/account state, rolling failure windows, OPEN/HALF_OPEN/CLOSED transitions, bounded recovery and concurrency tests); exact subset disclosure workflow for partial retries; provider usage estimate/invoice reconciliation; end-to-end deployment configuration validation and live smoke-test runbook.
+- Registry health is currently a static/externally supplied readiness value, not a dynamic circuit breaker. No live health probes are authorized or required to implement the state machine and its deterministic tests.
+- No credentials/accounts were provisioned, no adapters enabled, no external requests or balance probes were sent, no credits consumed, no paid service activated and no production deployment occurred.

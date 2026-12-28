@@ -18218,3 +18218,11 @@
 - `81afdcf2fe11` Apply Owner-only approval without independent human reviewer gate
 
 <!-- activity-event:push:81afdcf2fe116cb1c42a7ae1dc3b26c6722f3493 -->
+
+## 2026-12-28T16:28:48.070Z — Push to refs/heads/governance/owner-only-no-independent-review: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `79b5f8f9aa71` Remove independent reviewer prerequisite from PostgreSQL usage-overrun verification
+
+<!-- activity-event:push:79b5f8f9aa719abcaaf37a2c7aeaf1e0b9cf759f -->

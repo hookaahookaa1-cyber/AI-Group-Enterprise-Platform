@@ -22935,3 +22935,11 @@
 - `44efaf1aada0` Tests: SQLite usage ledger retains provider estimate basis
 
 <!-- activity-event:push:44efaf1aada059bda028ffa8dd710afbec468b51 -->
+
+## 2026-12-28T20:22:08.509Z — Push to refs/heads/platform/persist-provider-usage-cost-basis: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `236dc85924f6` Tests: PostgreSQL usage ledger retains provider estimate basis
+
+<!-- activity-event:push:236dc85924f68f9d6246ee537cc380825c5c1ba9 -->

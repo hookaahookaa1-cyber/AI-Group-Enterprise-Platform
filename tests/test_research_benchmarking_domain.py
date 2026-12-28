@@ -135,16 +135,16 @@ class BenchmarkDomainReferenceTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.make_run(evidence_refs=["EVD-1"])
 
-    def test_required_independent_review_is_enforced(self):
-        with self.assertRaises(ValueError):
-            self.make_run(independent_review_required=True)
-        with self.assertRaises(ValueError):
-            self.make_run(reviewed_by="EMP-EXECUTOR", reviewed_at=self.completed)
-        reviewed = self.make_run(
-            independent_review_required=True, reviewed_by="EMP-REVIEWER",
+    def test_legacy_independent_review_flag_is_non_blocking_and_assessment_is_timestamped(self):
+        legacy = self.make_run(independent_review_required=True)
+        self.assertTrue(legacy.independent_review_required)
+        assessed = self.make_run(
+            independent_review_required=True, reviewed_by="EMP-EXECUTOR",
             reviewed_at=self.completed,
         )
-        self.assertEqual(reviewed.reviewed_by, "EMP-REVIEWER")
+        self.assertEqual(assessed.reviewed_by, "EMP-EXECUTOR")
+        with self.assertRaises(ValueError):
+            self.make_run(reviewed_by="EMP-REVIEWER")
 
 
 if __name__ == "__main__":

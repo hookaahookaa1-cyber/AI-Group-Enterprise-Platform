@@ -172,9 +172,11 @@ class ProviderUsageGuardTests(unittest.TestCase):
             )
 
     def test_provider_estimate_cost_basis_survives_sqlite_settlement_and_readback(self):
+        policy = self.paid_policy(policy_id="POLICY-ESTIMATE", spend_limit="1.00")
+        self.guard.add_policy(policy)
         item = self.reserve(
-            key="search:estimated-cost", reservation_id="RSV-ESTIMATE-001",
-            cost="0.02",
+            policy_id=policy.policy_id, key="search:estimated-cost",
+            reservation_id="RSV-ESTIMATE-001", cost="0.02",
         )
         settled = self.guard.settle(
             item.reservation_id, business_id="BUS-001", actual_units=1,

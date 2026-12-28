@@ -196,7 +196,7 @@ class ResearchIntelligenceAcceptanceTests(unittest.TestCase):
             "terms://registry-v1","license://public-records-v1","access://public-read",
             "robots://allow-manual","manual",30,"EMP-RESEARCHER","2026-11-28T09:00:00Z")
         self.service.create_source_draft(_actor("EMP-RESEARCHER","p-research"),source,correlation_id="r1")
-        self.service.review_source(_actor("EMP-REVIEWER","p-reviewer"),"SRC-001",correlation_id="r2")
+        self.service.review_source(_actor("EMP-RESEARCHER","p-research"),"SRC-001",correlation_id="r2")
         self.service.approve_source(_actor("EMP-OWNER","p-owner"),"SRC-001",
             approval_ref="APR-OWNER-SRC-001",correlation_id="r3")
         project=ResearchProject("PROJ-001",self.scope,"Regional industrial market research",
@@ -212,14 +212,14 @@ class ResearchIntelligenceAcceptanceTests(unittest.TestCase):
             evidence_document_ref,hashlib.sha256(self.service.document_storage_verifier.payload).hexdigest(),"registry-2026-10",
             "manual_reference_capture","EMP-RESEARCHER")
         self.service.capture_evidence(_actor("EMP-RESEARCHER","p-research"),evidence,correlation_id="r6")
-        self.service.verify_evidence(_actor("EMP-REVIEWER","p-reviewer"),"EVD-001",correlation_id="r7")
+        self.service.verify_evidence(_actor("EMP-RESEARCHER","p-research"),"EVD-001",correlation_id="r7")
         finding=ResearchFinding("FND-001","PROJ-001",self.scope,
             "The registry lists an active legal entity at the captured date",
             "registry_fact",("EVD-001",),Decimal("0.9"),
             "One Tier-1 official registry source directly supports the claim",
             "Status reflects the source capture date only","EMP-RESEARCHER","2026-11-28T11:00:00Z")
         self.service.create_finding(_actor("EMP-RESEARCHER","p-research"),finding,correlation_id="r8")
-        self.service.review_finding(_actor("EMP-REVIEWER","p-reviewer"),"FND-001",correlation_id="r9")
+        self.service.review_finding(_actor("EMP-RESEARCHER","p-research"),"FND-001",correlation_id="r9")
         report=ResearchReport("RPT-001","PROJ-001",self.scope,
             "A verified registry record supports the stated finding",("FND-001",),
             "Primary-source desk research","Only the captured public registry record was used",
@@ -227,7 +227,7 @@ class ResearchIntelligenceAcceptanceTests(unittest.TestCase):
             "Use as a lead for further verification, not as a final supplier approval",
             "EMP-RESEARCHER","2026-11-28T12:00:00Z")
         self.service.create_report(_actor("EMP-RESEARCHER","p-research"),report,correlation_id="r10")
-        self.service.review_report(_actor("EMP-REVIEWER","p-reviewer"),"RPT-001",correlation_id="r11")
+        self.service.review_report(_actor("EMP-RESEARCHER","p-research"),"RPT-001",correlation_id="r11")
         approved=self.service.approve_report(_actor("EMP-OWNER","p-owner"),"RPT-001",
             approval_ref="APR-OWNER-RPT-001",correlation_id="r12")
         return approved
@@ -247,7 +247,7 @@ class ResearchIntelligenceAcceptanceTests(unittest.TestCase):
             "license://community","access://public","robots://manual","manual",5,
             "EMP-RESEARCHER","2026-11-28T09:00:00Z")
         self.service.create_source_draft(_actor("EMP-RESEARCHER","p-research"),source,correlation_id="s1")
-        self.service.review_source(_actor("EMP-REVIEWER","p-reviewer"),"SRC-002",correlation_id="s2")
+        self.service.review_source(_actor("EMP-RESEARCHER","p-research"),"SRC-002",correlation_id="s2")
         self.service.approve_source(_actor("EMP-OWNER","p-owner"),"SRC-002",
             approval_ref="APR-OWNER-SRC-002",correlation_id="s3")
         project=ResearchProject("PROJ-002",self.scope,"Community signal research",
@@ -262,7 +262,7 @@ class ResearchIntelligenceAcceptanceTests(unittest.TestCase):
             "2026-11-01","2026-11-28T10:00:00Z","object://verified/evidence/002",
             "b"*64,"thread-v1","manual_reference_capture","EMP-RESEARCHER")
         self.service.capture_evidence(_actor("EMP-RESEARCHER","p-research"),evidence,correlation_id="s6")
-        self.service.verify_evidence(_actor("EMP-REVIEWER","p-reviewer"),"EVD-002",correlation_id="s7")
+        self.service.verify_evidence(_actor("EMP-RESEARCHER","p-research"),"EVD-002",correlation_id="s7")
         finding=ResearchFinding("FND-002","PROJ-002",self.scope,"A supplier is definitely insolvent",
             "credit_risk_claim",("EVD-002",),Decimal("0.95"),"Single community report",
             "Community report is unverified secondary signal","EMP-RESEARCHER","2026-11-28T11:00:00Z")

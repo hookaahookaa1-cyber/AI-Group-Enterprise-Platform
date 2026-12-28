@@ -20741,3 +20741,14 @@
 - `b2fd2cdf1023` Assert optional functional assessor attribution is preserved through Owner approval
 
 <!-- activity-event:push:b2fd2cdf10237697b0ded9897a939c3a4ea443ac -->
+
+## 2026-12-28T17:39:55.274Z — PR #2244 synchronize: Adopt Group-wide Owner-only governance without mandatory independent reviewer
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: b2fd2cdf10237697b0ded9897a939c3a4ea443ac
+- Base: main
+- Merged: false
+- Merge commit: 7cd44770a62115a6d90f862abf66d6839710a65f
+
+<!-- activity-event:pull_request:synchronize:6102287320:b2fd2cdf10237697b0ded9897a939c3a4ea443ac -->

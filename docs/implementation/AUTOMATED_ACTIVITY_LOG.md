@@ -22183,3 +22183,14 @@
 - `3c236a7cccfd` TIA: prevent duplicate search work on partial primary failover (#2249)
 
 <!-- activity-event:push:3c236a7cccfde2925d3c03c0f790545f530ea2bf -->
+
+## 2026-12-28T19:53:03.590Z — PR #2249 closed: TIA: prevent duplicate search work on partial primary failover
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 7c1d1e56beea41c95facf026cabc821a9e9e8c00
+- Base: main
+- Merged: true
+- Merge commit: 3c236a7cccfde2925d3c03c0f790545f530ea2bf
+
+<!-- activity-event:pull_request:closed:6105601909:7c1d1e56beea41c95facf026cabc821a9e9e8c00 -->

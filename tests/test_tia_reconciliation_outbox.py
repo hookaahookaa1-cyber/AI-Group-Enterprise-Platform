@@ -267,6 +267,8 @@ class ReconciliationOutboxRelayTests(unittest.TestCase):
             actual_cost=Decimal("0"), settled_at=now, cost_basis="PROVIDER_ESTIMATE", audit_event=audit_event,
         )
         self.assertEqual(settlement.status.value, "SETTLED")
+        self.assertEqual(settlement.actual_cost_basis, "PROVIDER_ESTIMATE")
+        self.assertEqual(guard.pending_provider_usage_audit_outbox()[0]["cost_basis"], "PROVIDER_ESTIMATE")
         self.assertEqual(len(guard.pending_provider_usage_audit_outbox()), 1)
         pending_count, delivered_count, oldest_pending = guard.provider_usage_audit_outbox_health()
         self.assertEqual((pending_count, delivered_count), (1, 0))
@@ -608,6 +610,20 @@ class ReconciliationOutboxRelayTests(unittest.TestCase):
         self.assertEqual(event.event_id, f"tia-provider-usage-outbox:{entry['event_id']}")
         self.assertEqual(event.resource_id, entry["reservation_id"])
         self.assertEqual(event.scope_key, f"business:{entry['business_id']}")
+
+    def test_provider_usage_relay_confirms_exact_prior_v2_event_after_basis_upgrade(self):
+        entry = self._provider_usage_fixture()
+        usage_outbox = self._provider_usage_store(entry)
+        foundation = InMemoryRegistryRepository()
+        prior_v2 = ReconciliationOutboxRelay._provider_usage_event_legacy_v2(entry)
+        foundation.append_audit(prior_v2)
+        relay = ReconciliationOutboxRelay(
+            outbox_store=MemoryOutbox(), foundation_repository=foundation,
+        )
+        self.assertEqual(relay.relay_provider_usage_pending(usage_outbox_store=usage_outbox), 1)
+        self.assertEqual(len(foundation.audit_events), 1)
+        self.assertEqual(foundation.audit_events[0], prior_v2)
+        self.assertEqual(usage_outbox.pending_provider_usage_audit_outbox(), ())
 
     def test_provider_usage_relay_confirms_exact_legacy_event_without_rewriting_it(self):
         entry = self._provider_usage_fixture()

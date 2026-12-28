@@ -21824,3 +21824,11 @@
 - `c9e9bc514b83` Support asynchronous pre-invocation guards in governed provider executor
 
 <!-- activity-event:push:c9e9bc514b8395d9ceae11e326b8fd0ec2178b8b -->
+
+## 2026-12-28T19:38:34.915Z — Push to refs/heads/tia/wire-provider-account-limits-into-search-runtime: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a02a6a9cf3c9` Run PostgreSQL account quota reservation off the async event loop
+
+<!-- activity-event:push:a02a6a9cf3c968265db5674e045ab147c0a3e3cd -->

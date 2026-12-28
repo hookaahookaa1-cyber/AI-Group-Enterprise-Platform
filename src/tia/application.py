@@ -221,6 +221,50 @@ def _tia_search_disclosure_task_id(*, business_id: str, request_id: str, request
     return "tia-research-disclosure:" + hashlib.sha256(canonical).hexdigest()
 
 
+def _tia_exact_subset_search_request(search_request: SearchRequest, query_ids: tuple[str, ...]) -> SearchRequest:
+    """Create a separately disclosed request containing only explicitly selected query cells."""
+    if not isinstance(search_request, SearchRequest):
+        raise TypeError("search_request must be a Group SearchRequest")
+    if not isinstance(query_ids, tuple) or not query_ids or any(
+        not isinstance(item, str) or not item or item != item.strip() for item in query_ids
+    ):
+        raise ValueError("query_ids must be a non-empty tuple of exact query IDs")
+    if len(query_ids) != len(set(query_ids)):
+        raise ValueError("query_ids must not contain duplicates")
+    by_id = {query.query_id: query for query in search_request.queries}
+    unknown = set(query_ids) - set(by_id)
+    if unknown:
+        raise ValueError("query_ids must be selected from the current Research Desk plan")
+    selected = tuple(by_id[query_id] for query_id in query_ids)
+    identity = {
+        "profile": "tia-exact-search-subset-v1",
+        "original_plan_digest": search_request.plan_digest,
+        "request_id": search_request.request_id,
+        "request_version": search_request.request_version,
+        "selected_query_ids": list(query_ids),
+        "selected_query_payloads": [{
+            "query_id": query.query_id, "query_text": query.query_text,
+            "language": query.language, "country_code": query.country_code,
+            "country_role": query.country_role, "country_name": query.country_name,
+            "country_text": query.country_text, "country_code_hint": query.country_code_hint,
+            "country_role_hint": query.country_role_hint, "source_category": query.source_category,
+            "max_results": query.max_results, "query_disposition": query.query_disposition,
+            "reason_codes": list(query.reason_codes),
+            "country_source_refs": list(query.country_source_refs),
+            "language_source_refs": list(query.language_source_refs),
+        } for query in selected],
+    }
+    canonical = json.dumps(identity, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    subset_digest = hashlib.sha256(canonical).hexdigest()
+    return SearchRequest(
+        request_id=search_request.request_id,
+        request_version=search_request.request_version,
+        plan_digest="tia-subset-v1:" + subset_digest,
+        queries=selected,
+        total_result_limit=min(search_request.total_result_limit, sum(q.max_results for q in selected)),
+    )
+
+
 def _tia_idempotent_request_id(actor_id: str, scope: Scope, key: str) -> str:
     identity = {
         "profile": "tia-request-create-id-v1",
@@ -837,6 +881,7 @@ class TIAApplication:
         business_id: str, idempotency_key: str, correlation_id: str,
         provider_runtime: GovernedResearchSearchRuntime,
         provider_id: str, provider_version: str,
+        search_request_override: SearchRequest | None = None,
     ) -> TIAResearchDisclosurePreparationOutcome:
         """Prepare exact provider-bound search disclosure evidence; never invoke or reserve."""
         _validate_tia_request_idempotency_key(idempotency_key)
@@ -845,7 +890,9 @@ class TIAApplication:
         plan = self.plan_country_desk_search_as(
             context, request_id=request_id, business_id=business_id, correlation_id=correlation_id,
         )
-        if plan.query_handoff is not None:
+        if search_request_override is not None:
+            search_request = search_request_override
+        elif plan.query_handoff is not None:
             search_request = build_group_search_request(plan.query_handoff.query_plan)
         elif plan.exploratory_plan is not None and plan.exploratory_plan.queries:
             search_request = build_group_exploratory_search_request(plan.exploratory_plan)
@@ -861,6 +908,16 @@ class TIAApplication:
             raise TIAAuthorizationError("Search disclosure Business scope is unavailable")
         if search_request.request_id != request.request_id or search_request.request_version != request.version:
             raise ValueError("SearchRequest does not bind the exact current TradeRequest version")
+        if search_request_override is not None:
+            planned_queries = {
+                query.query_id: query for query in (
+                    build_group_search_request(plan.query_handoff.query_plan).queries
+                    if plan.query_handoff is not None
+                    else build_group_exploratory_search_request(plan.exploratory_plan).queries
+                )
+            }
+            if any(planned_queries.get(query.query_id) != query for query in search_request.queries):
+                raise ValueError("Subset disclosure query payload differs from the current plan")
         service_id = provider_runtime.service_id
         payload_digest = search_request_payload_sha256(search_request)
         task_id = _tia_search_disclosure_task_id(
@@ -958,6 +1015,32 @@ class TIAApplication:
             approval_status=approval.status.value,
             expires_at=case_expiry if replay else case.expires_at,
             idempotent_replay=replay,
+        )
+
+    def prepare_research_desk_fallback_subset_disclosure_as(
+        self, context: TrustedRequestContext, *, request_id: str, business_id: str,
+        query_ids: tuple[str, ...], idempotency_key: str, correlation_id: str,
+    ) -> TIAResearchDisclosurePreparationOutcome:
+        """Prepare an exact, fallback-only disclosure for explicitly selected query IDs."""
+        if self.country_desk_search_fallback_runtime is None:
+            raise TIAResearchIntegrationError("Governed fallback search runtime is not configured")
+        plan = self.plan_country_desk_search_as(
+            context, request_id=request_id, business_id=business_id, correlation_id=correlation_id,
+        )
+        if plan.query_handoff is not None:
+            full_request = build_group_search_request(plan.query_handoff.query_plan)
+        elif plan.exploratory_plan is not None and plan.exploratory_plan.queries:
+            full_request = build_group_exploratory_search_request(plan.exploratory_plan)
+        else:
+            raise TIAResearchIntegrationError("Research Desk plan contains no outbound search frontier")
+        subset = _tia_exact_subset_search_request(full_request, query_ids)
+        return self._prepare_research_desk_search_disclosure_for_provider_as(
+            context, request_id=request_id, business_id=business_id,
+            idempotency_key=idempotency_key, correlation_id=correlation_id,
+            provider_runtime=self.country_desk_search_fallback_runtime,
+            provider_id=self.country_desk_search_fallback_provider_id,
+            provider_version=self.country_desk_search_fallback_provider_version,
+            search_request_override=subset,
         )
 
     async def run_research_desk_as(

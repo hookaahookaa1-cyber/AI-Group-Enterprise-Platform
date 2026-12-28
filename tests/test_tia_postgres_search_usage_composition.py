@@ -96,10 +96,15 @@ def test_postgres_search_runtime_binds_usage_guard_and_audit_relay_to_exact_foun
         usage_profile=make_profile(),
         receipt_verifier=FakeReceiptVerifier(),
         classification_resolver=FakeClassificationResolver(),
+        provider_account_ref="opaque-fixture-search-account",
     )
     assert composed.usage_guard.connection is connection
     assert composed.runtime.usage_guard is composed.usage_guard
     assert composed.runtime.service_id == "search-api"
+    assert composed.runtime.account_rate_limiter is composed.account_rate_limiter
+    assert composed.account_rate_limiter.connection is connection
+    assert composed.runtime.provider_account_ref == "opaque-fixture-search-account"
+    assert composed.runtime._require_account_rate_limit is True
     assert composed.audit_relay.foundation_repository is foundation
     assert composed.audit_relay.outbox_store is None
 
@@ -116,6 +121,7 @@ def test_postgres_search_composition_does_not_activate_registered_provider():
         usage_profile=make_profile(),
         receipt_verifier=FakeReceiptVerifier(),
         classification_resolver=FakeClassificationResolver(),
+        provider_account_ref="opaque-fixture-search-account",
     )
     assert composed.runtime.usage_guard.connection is connection
     with pytest.raises(ValueError, match="disabled"):

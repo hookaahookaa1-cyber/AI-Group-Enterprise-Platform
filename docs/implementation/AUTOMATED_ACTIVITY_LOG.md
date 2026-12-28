@@ -22535,3 +22535,11 @@
 - `5c1195a17189` Group: add durable adaptive search provider circuit breaker (#2251)
 
 <!-- activity-event:push:5c1195a17189512f8c92feeefdc125ca8fd9d890 -->
+
+## 2026-12-28T20:00:38.579Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `4ea331257339` docs: record durable provider circuit breaker integration
+
+<!-- activity-event:push:4ea331257339f1dfed0f4cc0fda6a08c9c762dc6 -->

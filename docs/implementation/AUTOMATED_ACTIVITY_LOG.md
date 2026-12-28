@@ -19773,3 +19773,11 @@
 - `3d952f2966ff` Remove legacy independent-review gates and preserve evidence plus Owner controls
 
 <!-- activity-event:push:3d952f2966ffe41ca075a0b5713dbb39aefdb679 -->
+
+## 2026-12-28T17:20:39.673Z — Push to refs/heads/governance/owner-only-no-independent-review: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `8cc9e05f56a6` Remove legacy independent-review gates and preserve evidence plus Owner controls
+
+<!-- activity-event:push:8cc9e05f56a6bcbcb10e1551d3b59fbc60ba93af -->

@@ -15,7 +15,9 @@ from group_operating_systems.research.foundation_search_disclosure import (
     DeterministicSearchDisclosureApprovalRequestLookup,
     FoundationSearchDisclosureAuthorizationAdapter,
 )
-from tests.test_research_search_provider_runtime import make_runtime
+from tests.test_research_search_provider_runtime import (
+    FakeAdapter, FakeClassificationResolver, make_runtime,
+)
 from tests.test_tia_research_desk_orchestrator import request as trade_request
 from tia.application import TIAApplication
 from tia.discovery.country_map import ExplicitCountryConstraint
@@ -200,3 +202,40 @@ def test_rotating_idempotency_key_cannot_reopen_identical_disclosure_payload(com
     assert repository.get_approval_request(first.approval_request_id).status.value == "submitted"
     assert provider.calls == 0
     assert guard.reserve_calls == 0
+
+
+def test_dual_provider_disclosure_preparation_creates_separate_exact_provider_cases(composed_tia_disclosure):
+    app, foundation, request, primary_provider, primary_guard, adapter, repository = composed_tia_disclosure
+
+    class FallbackAdapter(FakeAdapter):
+        provider_id = "fallback-search"
+
+    fallback_runtime, fallback_provider, _, fallback_guard = make_runtime(
+        adapter=FallbackAdapter(), classification_resolver=FakeClassificationResolver("public"),
+    )
+    app.country_desk_search_fallback_runtime = fallback_runtime
+    app.country_desk_search_fallback_provider_id = "fallback-search"
+    app.country_desk_search_fallback_provider_version = "1.0"
+
+    outcome = app.prepare_research_desk_search_disclosure_as(
+        object(), request_id=request.request_id, business_id=request.scope.business_id,
+        idempotency_key="dual-disclosure-prepare", correlation_id="corr-dual-disclosure",
+    )
+
+    assert outcome.approval_status == "submitted"
+    assert len(outcome.additional_provider_preparations) == 1
+    fallback_case = outcome.additional_provider_preparations[0]
+    assert fallback_case["provider_id"] == "fallback-search"
+    assert fallback_case["service_id"] == fallback_runtime.service_id
+    assert fallback_case["approval_status"] == "submitted"
+    assert fallback_provider.calls == 0
+    assert primary_provider.calls == 0
+    assert primary_guard.reserve_calls == 0
+    assert fallback_guard.reserve_calls == 0
+
+    fallback_approval = repository.get_approval_request(fallback_case["approval_request_id"])
+    assert fallback_approval.status.value == "submitted"
+    fallback_evidence = repository.get_evidence_record_by_ref(fallback_case["evidence_ref"])
+    payload = foundation.evidence.read_verified_content(fallback_evidence.evidence_id).decode("utf-8")
+    assert '"provider_id":"fallback-search"' in payload
+    assert outcome.search_request.queries

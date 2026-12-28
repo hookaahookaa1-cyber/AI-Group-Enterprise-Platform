@@ -23015,3 +23015,11 @@
 - `b8a933f9283c` Tests: apply cost-basis migration and use approved PostgreSQL estimate policy
 
 <!-- activity-event:push:b8a933f9283cb714c9fd35c210dab8541091ceb3 -->
+
+## 2026-12-28T20:24:16.664Z — Push to refs/heads/platform/persist-provider-usage-cost-basis: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `863ff04b1963` Docs: define immutable provider usage cost-basis semantics
+
+<!-- activity-event:push:863ff04b196387d1db142d4c196a15f600fcc66d -->

@@ -862,8 +862,6 @@ class FoundationApplication:
         if context.principal.principal_id != self.access.owner_id:
             raise AccessDeniedError("Final approval requires the authenticated enrolled Owner principal")
         request = self.access._approval_request(request_id)
-        if employee_id in {request.preparer_id, request.reviewer_id}:
-            raise AccessDeniedError("The Owner cannot finally approve a request they prepared or reviewed")
         return self.access.decide_approval_request(
             request_id, approver_id=self.access.owner_id, approved=approved, reason=reason,
         )
@@ -897,8 +895,6 @@ class FoundationApplication:
         if context.principal.principal_id == self.governance.owner_id:
             if target not in {"approved", "rejected"}:
                 raise AccessDeniedError("The Owner trusted entry point is reserved for final decision outcomes")
-            if employee_id in {record.preparer_id, record.reviewer_id}:
-                raise AccessDeniedError("The Owner cannot finally decide a decision they prepared or reviewed")
             actor_id = self.governance.owner_id
         else:
             actor_id = employee_id

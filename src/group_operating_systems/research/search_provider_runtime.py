@@ -19,6 +19,7 @@ from ai_group_platform.provider_execution import (
     ProviderExecutionReceipt,
     ProviderUsageReceipt,
 )
+from ai_group_platform.provider_account_rate_limit import ProviderAccountRateLimitError
 from .search_provider import (
     SearchRequest,
     SearchResponse,
@@ -159,6 +160,9 @@ class GovernedResearchSearchRuntime:
         audit: SearchInvocationAudit,
         classification_resolver: SearchRequestClassificationResolver | None = None,
         required_capabilities: frozenset[str] = frozenset({"web_search"}),
+        account_rate_limiter=None,
+        provider_account_ref: str | None = None,
+        require_account_rate_limit: bool = False,
     ) -> None:
         if not isinstance(registry, ResearchSearchProviderRegistry):
             raise TypeError("Group Research search registry is required")
@@ -181,6 +185,21 @@ class GovernedResearchSearchRuntime:
         self._audit = audit
         self._classification_resolver = classification_resolver
         self._required_capabilities = required_capabilities
+        if (account_rate_limiter is None) != (provider_account_ref is None):
+            raise ValueError("account_rate_limiter and provider_account_ref must be supplied together")
+        if account_rate_limiter is not None:
+            for method in ("reserve", "mark_invoked", "release_before_invocation"):
+                if not callable(getattr(account_rate_limiter, method, None)):
+                    raise TypeError("account_rate_limiter must implement reserve, mark_invoked and release_before_invocation")
+            if not isinstance(provider_account_ref, str) or not provider_account_ref.strip():
+                raise ValueError("provider_account_ref must be non-empty opaque text")
+        if not isinstance(require_account_rate_limit, bool):
+            raise TypeError("require_account_rate_limit must be boolean")
+        if require_account_rate_limit and account_rate_limiter is None:
+            raise ValueError("required provider-account rate limiter is not configured")
+        self._account_rate_limiter = account_rate_limiter
+        self._provider_account_ref = provider_account_ref
+        self._require_account_rate_limit = require_account_rate_limit
 
     @property
     def service_id(self) -> str:
@@ -191,6 +210,15 @@ class GovernedResearchSearchRuntime:
     def usage_guard(self):
         """Expose the exact usage guard for deployment composition verification."""
         return self._executor.usage_guard
+
+    @property
+    def account_rate_limiter(self):
+        """Expose the shared account limiter for deployment composition verification."""
+        return self._account_rate_limiter
+
+    @property
+    def provider_account_ref(self) -> str | None:
+        return self._provider_account_ref
 
     async def execute(
         self, request: SearchRequest, *, provider_id: str, provider_version: str,
@@ -300,7 +328,45 @@ class GovernedResearchSearchRuntime:
             return receipt
 
         reserved_units, reserved_cost = profile.reservation_for(len(request.queries))
-        execution = await self._executor.execute_async(
+        execution_time = occurred_at or datetime.now(timezone.utc)
+        account_reservation = None
+        if self._account_rate_limiter is None:
+            if self._require_account_rate_limit:
+                raise ResearchSearchInvocationError(
+                    "provider-account shared rate limit is required but not configured"
+                )
+        else:
+            try:
+                account_reservation = self._account_rate_limiter.reserve(
+                    account_ref=self._provider_account_ref,
+                    provider_id=provider_id,
+                    service_id=profile.service_id,
+                    idempotency_key=attempt_id,
+                    reservation_id=f"provider-account-rate:{attempt_digest}",
+                    occurred_at=execution_time,
+                )
+            except ProviderAccountRateLimitError:
+                raise
+            except Exception as exc:
+                raise ResearchSearchInvocationError(
+                    "provider-account shared rate reservation could not be established"
+                ) from exc
+
+        async def invoke_with_account_reservation(attempt_id: str) -> SearchProviderInvocation:
+            if account_reservation is not None:
+                try:
+                    self._account_rate_limiter.mark_invoked(
+                        account_reservation.reservation_id,
+                        occurred_at=datetime.now(timezone.utc),
+                    )
+                except Exception as exc:
+                    raise ResearchSearchInvocationError(
+                        "provider-account invocation state could not be committed"
+                    ) from exc
+            return await invoke(attempt_id)
+
+        try:
+            execution = await self._executor.execute_async(
             policy_id=profile.policy_id,
             business_id=business_id,
             provider_id=provider_id,
@@ -309,9 +375,9 @@ class GovernedResearchSearchRuntime:
             units=reserved_units,
             reserved_cost=reserved_cost,
             currency=profile.currency,
-            occurred_at=occurred_at or datetime.now(timezone.utc),
+            occurred_at=execution_time,
             reservation_id=reservation_id,
-            operation=lambda: invoke(attempt_id),
+            operation=lambda: invoke_with_account_reservation(attempt_id),
             usage_receipt=verify_receipt,
             usage_event=lambda outcome, reservation, receipt=None: self._audit.usage_event(
                 outcome=outcome, reservation=reservation, receipt=receipt,
@@ -344,7 +410,16 @@ class GovernedResearchSearchRuntime:
                 plan_digest=request.plan_digest, payload_digest=payload_digest,
                 idempotency_key=reservation.idempotency_key, currency=profile.currency,
             ),
-        )
+            )
+        except BaseException:
+            if account_reservation is not None:
+                try:
+                    self._account_rate_limiter.release_before_invocation(
+                        account_reservation.reservation_id,
+                    )
+                except Exception:
+                    pass
+            raise
         # Validation is deliberately after accounting: malformed provider output
         # must not turn an already-consumed provider call into unmetered usage.
         try:

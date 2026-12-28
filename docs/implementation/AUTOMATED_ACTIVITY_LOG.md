@@ -22855,3 +22855,11 @@
 - `86fbda7e3f23` Usage audit: preserve cost basis with backward-compatible v3 evidence
 
 <!-- activity-event:push:86fbda7e3f23acd566648d7db6911aa2d67e2478 -->
+
+## 2026-12-28T20:20:43.750Z — Push to refs/heads/platform/persist-provider-usage-cost-basis: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ddb9d638a074` Usage: expose persisted cost basis in PostgreSQL outbox projections
+
+<!-- activity-event:push:ddb9d638a07473180e7ee5baa7dd25d24d78d8fe -->

@@ -22737,3 +22737,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:6106120836:42025088df78ba016bf9d60416f9ac8b6f21b724 -->
+
+## 2026-12-28T20:18:37.339Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `5f059ef27fdd` Docs: record You.com cost-basis reconciliation finding
+
+<!-- activity-event:push:5f059ef27fddceffe186a2c356c20c3fe740621e -->

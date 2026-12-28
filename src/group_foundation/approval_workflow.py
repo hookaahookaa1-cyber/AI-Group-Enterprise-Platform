@@ -245,9 +245,13 @@ class ApprovalWorkflowMixin:
         self, request_id: str, *, reviewer_id: str, approved: bool, reason: str = "",
     ) -> ApprovalRequest:
         request = self._approval_request(request_id)
-        if self.repository.get_employee(reviewer_id) is None:
+        if (
+            self.repository.get_employee(reviewer_id) is None
+            or reviewer_id == self.owner_id
+            or reviewer_id in self._owner_employee_ids()
+        ):
             raise AccessDeniedError(
-                "Functional assessment actor must be a registered workforce principal"
+                "Owner acts through the final decision operation, not the optional functional-assessment operation"
             )
         if ApprovalRequestStatus(request.status) != ApprovalRequestStatus.SUBMITTED:
             raise InvalidRecordError("Only Submitted requests may receive optional functional assessment")

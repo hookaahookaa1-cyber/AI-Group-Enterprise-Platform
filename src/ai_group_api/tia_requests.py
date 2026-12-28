@@ -492,6 +492,7 @@ def _research_desk_run_payload(outcome) -> dict[str, object]:
                 "primary_provider_id": outcome.failover_summary.primary_provider_id,
                 "fallback_provider_id": outcome.failover_summary.fallback_provider_id,
                 "fallback_used": outcome.failover_summary.fallback_used,
+                "fallback_blocked_reason": outcome.failover_summary.fallback_blocked_reason,
                 "completed_query_ids": list(outcome.failover_summary.completed_query_ids),
                 "failed_query_ids": list(outcome.failover_summary.failed_query_ids),
                 "leads": [

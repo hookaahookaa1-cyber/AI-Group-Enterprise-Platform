@@ -177,11 +177,14 @@ def build_postgres_tia_research_search_runtime(
         or not isinstance(provider_version, str) or not provider_version.strip()
     ):
         raise ValueError("exact search provider ID and version are required")
-    if not any(
-        item.provider_id == provider_id and item.provider_version == provider_version
-        for item in registry.list_registrations()
-    ):
+    matching_registration = next((
+        item for item in registry.list_registrations()
+        if item.provider_id == provider_id and item.provider_version == provider_version
+    ), None)
+    if matching_registration is None:
         raise ValueError("exact search provider/version must be registered before composition")
+    if matching_registration.enabled and matching_registration.ready and provider_account_ref is None:
+        raise ValueError("enabled PostgreSQL search providers require an account-wide rate-limit reference")
     if not isinstance(usage_profile, SearchUsageProfile):
         raise TypeError("exact SearchUsageProfile is required")
     # Non-zero metered cost includes consumption of a provider's free-credit allowance.

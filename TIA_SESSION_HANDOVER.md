@@ -3172,3 +3172,14 @@ The consumer-side D03 receipt-binding and transfer-authorization conformance wor
 - Review defines the next implementation slice: preserve immutable cost basis through receipt → usage reservation → outbox → Foundation audit digest and internal reporting; keep later authenticated account-period invoice/billing evidence as separate append-only evidence. No aggregate invoice should be arbitrarily allocated to requests.
 - No You.com balance/invoice API is assumed to exist; exact provider source, granularity, authentication, terms and semantics must be verified before integration. No account access, credentials, live API, credit use, paid billing, auto-recharge or deployment occurred.
 - Project Activity Ledger for the docs PR #52377394839 — success.
+
+
+## 2026-12-28 — PR #2254 merged: provider usage cost-basis persistence
+
+- Merge commit: `8870bc7aca7fb9c224df2984aa93d771de238db3`; exact tested head: `63ec849c1fd3f095208839a6d34d118a4b91f88a`.
+- Carries the typed `ProviderUsageReceipt.cost_basis` through governed provider execution into SQLite/PostgreSQL usage settlement, reservation readback, provider-usage audit outbox, and Foundation audit v3 projection/digest.
+- Adds PostgreSQL migration `0004_add_provider_usage_cost_basis.sql` and SQLite additive initialization migration. Legacy reservation rows remain NULL/UNKNOWN; pre-invocation events use UNKNOWN. Supported bases: `PROVIDER_REPORTED`, `PROVIDER_ESTIMATE`, `FIXED_RATE_ESTIMATE`, `ZERO_COST`, `UNKNOWN`.
+- Preserves exact v1/v2 Foundation event compatibility. TIA provider-tool settlement audit metadata and digest now bind the cost basis.
+- Exact-head 13/13 checks succeeded: governed provider integration, Enterprise Batch, TIA Agent Runtime, reconciliation, async provider usage, two census checks, reconciliation outbox, two append-event checks, contract tests, operational acceptance and PostgreSQL conformance.
+- This closes cost-basis provenance loss; it does **not** implement invoice/balance reconciliation. You.com `estimated_cost_usd` remains PROVIDER_ESTIMATE, not a final invoice. Authoritative account-period billing evidence must be a separate append-only evidence event; do not silently overwrite or arbitrarily allocate aggregate invoices to requests.
+- No provider account/credential provisioning, activation, live API request, balance/invoice retrieval, credit consumption, paid usage, auto-recharge or deployment occurred. Existing disclosure, quota, D03, model-transfer and production gates remain unchanged.

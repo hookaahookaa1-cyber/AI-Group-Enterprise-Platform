@@ -22927,3 +22927,11 @@
 - `561dc780917f` Tests: assert cost-basis-aware provider usage audit v3
 
 <!-- activity-event:push:561dc780917f65deb01e660e9a3544960690008d -->
+
+## 2026-12-28T20:22:05.793Z — Push to refs/heads/platform/persist-provider-usage-cost-basis: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `44efaf1aada0` Tests: SQLite usage ledger retains provider estimate basis
+
+<!-- activity-event:push:44efaf1aada059bda028ffa8dd710afbec468b51 -->

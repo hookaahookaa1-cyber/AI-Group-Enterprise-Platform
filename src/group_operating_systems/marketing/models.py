@@ -114,7 +114,7 @@ class ProductMarketingBrief:
                 raise ValueError(f"{key} are required")
         object.__setattr__(self,"status",MarketingStatus(self.status))
         if self.status==MarketingStatus.REVIEWED and not all((self.reviewed_by,self.reviewed_at)):
-            raise ValueError("Reviewed product brief requires independent review")
+            raise ValueError("Reviewed product brief requires an assessment actor and timestamp")
         if self.version<1: raise ValueError("Version must be positive")
 
 
@@ -151,7 +151,7 @@ class CreativeAssetRecord:
         object.__setattr__(self,"rights_status",AssetRightsStatus(self.rights_status))
         object.__setattr__(self,"status",MarketingStatus(self.status))
         if self.status==MarketingStatus.REVIEWED and not all((self.reviewed_by,self.reviewed_at)):
-            raise ValueError("Reviewed asset requires independent review")
+            raise ValueError("Reviewed asset requires an assessment actor and timestamp")
         if self.status in {MarketingStatus.APPROVED,MarketingStatus.READY} and (
             self.rights_status!=AssetRightsStatus.VERIFIED or not self.rendered_asset_ref
         ):
@@ -243,7 +243,7 @@ class MarketplaceListing:
                 raise ValueError(f"{key} are required")
         object.__setattr__(self,"status",ListingStatus(self.status))
         if self.status in {ListingStatus.REVIEWED,ListingStatus.READY_FOR_OWNER,ListingStatus.PUBLISHED} and not self.review_ref:
-            raise ValueError("Reviewed listing requires independent review evidence")
+            raise ValueError("Reviewed listing requires an assessment reference")
         if self.status in {ListingStatus.READY_FOR_OWNER,ListingStatus.PUBLISHED} and not self.owner_approval_ref:
             raise ValueError("Ready/published listing requires Owner approval")
         if self.status==ListingStatus.PUBLISHED and not all((self.publication_evidence_ref,self.published_at,self.external_listing_ref)):

@@ -335,6 +335,8 @@ class TIAApplication:
                 raise ValueError("fallback search provider version is required")
             if country_desk_search_fallback_provider_id == country_desk_search_provider_id:
                 raise ValueError("primary and fallback search provider IDs must differ")
+            if country_desk_search_fallback_runtime is country_desk_search_runtime:
+                raise ValueError("primary and fallback require separate governed runtime instances")
             if country_desk_search_runtime is None:
                 raise ValueError("fallback search cannot be configured without a primary runtime")
         self.country_desk_search_fallback_runtime = country_desk_search_fallback_runtime
@@ -1017,6 +1019,12 @@ class TIAApplication:
         key = _validate_tia_request_idempotency_key(idempotency_key)
         if not isinstance(search_request, SearchRequest):
             raise TypeError("search_request must be a Group SearchRequest")
+        if (
+            not isinstance(correlation_id, str)
+            or not 1 <= len(correlation_id) <= 256
+            or any(not 0x21 <= ord(character) <= 0x7E for character in correlation_id)
+        ):
+            raise ValueError("correlation_id must contain 1–256 visible ASCII characters")
         actor = self._authorize_business(context, "tia.discovery.run", business_id)
         with self.foundation.repository.transaction():
             request = self.trade_requests.get_for_business(request_id, business_id=business_id)

@@ -143,7 +143,7 @@ class ReconciliationOutboxRelay:
             "event_id", "reservation_id", "group_id", "company_id", "business_id",
             "actor_id", "task_id", "correlation_id", "provider_id", "service_id",
             "tool_id", "idempotency_key", "payload_digest", "provider_request_id",
-            "provider_receipt_ref", "actual_units", "actual_cost", "currency",
+            "provider_receipt_ref", "actual_units", "actual_cost", "cost_basis", "currency",
             "outcome", "created_at",
         )
         if any(entry.get(key) is None or str(entry[key]).strip() == "" for key in required):
@@ -190,7 +190,9 @@ class ReconciliationOutboxRelay:
             "provider_receipt_ref": str(entry["provider_receipt_ref"]),
             "actual_units": str(entry["actual_units"]),
             "actual_cost": str(entry["actual_cost"]),
+            "cost_basis": str(entry["cost_basis"]),
             "currency": str(entry["currency"]),
+            "cost_basis": str(entry.get("cost_basis", "UNKNOWN")),
         }
         encoded = json.dumps(
             preimage, ensure_ascii=False, sort_keys=True, separators=(",", ":"),

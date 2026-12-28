@@ -35,6 +35,7 @@ class PostgreSQLProviderUsageGuardTests(unittest.TestCase):
             cur.execute("DROP TABLE IF EXISTS provider_usage_reservations CASCADE")
             cur.execute("DROP TABLE IF EXISTS provider_usage_policies CASCADE")
             cur.execute(Path("db/migrations/platform/0001_create_provider_usage.sql").read_text())
+            cur.execute(Path("db/migrations/platform/0004_add_provider_usage_cost_basis.sql").read_text())
         cls.connection.commit()
 
     @classmethod
@@ -106,16 +107,20 @@ class PostgreSQLProviderUsageGuardTests(unittest.TestCase):
         self.assertEqual(snapshot.spend_committed, Decimal("0"))
 
     def test_provider_estimate_cost_basis_survives_postgres_settlement_and_readback(self):
+        policy = self.paid_policy(policy_id="POLICY-ESTIMATE", spend_limit="1.00")
+        self.guard.add_policy(policy)
+        approved_guard = PostgreSQLProviderUsageGuard(self.connection, approval_verifier=lambda item: True)
         item = self.reserve(
             key="search-estimate", reservation="RSV-ESTIMATE", units=1, cost="0.02",
+            policy=policy.policy_id, guard=approved_guard,
         )
-        settled = self.guard.settle(
+        settled = approved_guard.settle(
             item.reservation_id, business_id="BUS-A", actual_units=1,
             actual_cost=Decimal("0.015"), settled_at=self.now,
             cost_basis="PROVIDER_ESTIMATE",
         )
         self.assertEqual(settled.actual_cost_basis, "PROVIDER_ESTIMATE")
-        stored = self.guard.get_reservation(item.reservation_id, business_id="BUS-A")
+        stored = approved_guard.get_reservation(item.reservation_id, business_id="BUS-A")
         self.assertEqual(stored.actual_cost_basis, "PROVIDER_ESTIMATE")
 
     def test_paid_usage_fails_closed_without_owner_verifier(self):

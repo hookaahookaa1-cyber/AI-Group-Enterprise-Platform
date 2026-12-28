@@ -264,7 +264,7 @@ class ReconciliationOutboxRelayTests(unittest.TestCase):
         }
         settlement = guard.settle(
             "reservation-1", business_id="BUS-TIA", actual_units=1,
-            actual_cost=Decimal("0"), settled_at=now, audit_event=audit_event,
+            actual_cost=Decimal("0"), settled_at=now, cost_basis="PROVIDER_ESTIMATE", audit_event=audit_event,
         )
         self.assertEqual(settlement.status.value, "SETTLED")
         self.assertEqual(len(guard.pending_provider_usage_audit_outbox()), 1)

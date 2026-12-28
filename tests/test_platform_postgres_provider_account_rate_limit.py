@@ -94,6 +94,7 @@ class PostgreSQLProviderAccountRateLimiterTests(unittest.TestCase):
         self.assertEqual(invoked.status, "INVOKED")
         with self.assertRaises(ProviderAccountRateReservationConflict):
             self.limiter.release_before_invocation(reserved.reservation_id)
+        self.reserve("second-capacity", "rate-second-capacity")
         with self.assertRaises(ProviderAccountRateLimitError):
             self.reserve("over-limit", "rate-over")
 

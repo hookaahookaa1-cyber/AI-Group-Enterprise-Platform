@@ -19757,3 +19757,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:52346217460:1:cancelled -->
+
+## 2026-12-28T17:20:38.467Z — Push to refs/heads/governance/owner-only-no-independent-review: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `17d47517b9c0` Remove legacy independent-review gates and preserve evidence plus Owner controls
+
+<!-- activity-event:push:17d47517b9c0c7c3af610670b25f6ee38b66c6b4 -->

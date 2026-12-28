@@ -220,6 +220,7 @@ class FoundationCatalogAuthorityResolver:
         return self._one(matches, "active department preparer principal")
 
     def resolve_independent_reviewer(self, preparer_principal_id: str, scope: Scope, department_id: str) -> str:
+        """Legacy compatibility helper; never called by the current approval workflow."""
         role_ids = {
             role.role_id for role in self.foundation.repository.roles.values()
             if role.department_id == department_id

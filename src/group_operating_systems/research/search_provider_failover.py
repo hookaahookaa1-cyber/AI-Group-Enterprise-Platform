@@ -11,7 +11,7 @@ from dataclasses import dataclass
 from typing import Awaitable, Callable
 
 from ai_group_platform.provider_execution import (
-    ProviderAccountingFailed, ProviderOperationFailed,
+    ProviderAccountingFailed, ProviderOperationFailed, ProviderInvocationNotStarted,
 )
 from ai_group_platform.usage import (
     PaidUsageNotApproved, UsageBudgetExceeded, UsageQuotaExceeded,
@@ -93,6 +93,13 @@ class GovernedSearchFailoverRouter:
             # pre-invocation quota failure is safe to fail over; all other
             # provider-operation failures may have an unknown billable outcome.
             from ai_group_platform.provider_account_rate_limit import ProviderAccountRateLimitExceeded
+            if isinstance(exc.__cause__, ProviderAccountRateLimitExceeded):
+                fallback_reason = "provider_account_rate_limit_exhausted"
+            else:
+                raise
+        except ProviderInvocationNotStarted as exc:
+            # Executor released the Business usage reservation, proving that
+            # provider adapter I/O was never entered.
             if isinstance(exc.__cause__, ProviderAccountRateLimitExceeded):
                 fallback_reason = "provider_account_rate_limit_exhausted"
             else:

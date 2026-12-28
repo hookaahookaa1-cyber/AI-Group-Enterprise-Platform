@@ -23178,3 +23178,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:52378775161:1:cancelled -->
+
+## 2026-12-28T20:26:43.089Z — Push to refs/heads/platform/persist-provider-usage-cost-basis: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `9e5b54387955` TIA provider tools: include cost basis in settlement payload digest
+
+<!-- activity-event:push:9e5b543879552c11115ecb8d95e625d15325c480 -->

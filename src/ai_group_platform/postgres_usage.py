@@ -251,11 +251,12 @@ class PostgreSQLProviderUsageGuard:
                     if audit_event is not None:
                         required = ("event_id","group_id","company_id","business_id","actor_id","task_id",
                                     "correlation_id","provider_id","service_id","tool_id","idempotency_key",
-                                    "payload_digest","provider_request_id","provider_receipt_ref","currency","outcome")
+                                    "payload_digest","provider_request_id","provider_receipt_ref","cost_basis","currency","outcome")
                         self._validate_audit_event(audit_event, required)
                         if (audit_event["business_id"] != business_id
                             or audit_event["idempotency_key"] != item.idempotency_key
                             or audit_event["currency"] != item.currency
+                            or audit_event["cost_basis"] != cost_basis
                             or audit_event["event_id"] != f"provider-usage-settled:{reservation_id}"):
                             raise UsageControlError("settlement audit event does not match the reserved attempt")
                         cur.execute(

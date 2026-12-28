@@ -23392,3 +23392,14 @@
 - `5912f53731ed` docs: add TIA research run coverage persistence decision packet
 
 <!-- activity-event:push:5912f53731ed3417dd6df7a488da0221101b44de -->
+
+## 2026-12-28T20:45:18.803Z — PR #2256 opened: TIA: define Owner gate for Research Run Coverage persistence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 5912f53731ed3417dd6df7a488da0221101b44de
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6106561318:5912f53731ed3417dd6df7a488da0221101b44de -->

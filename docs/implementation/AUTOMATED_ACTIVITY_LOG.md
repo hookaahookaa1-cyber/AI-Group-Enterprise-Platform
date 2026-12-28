@@ -20550,3 +20550,14 @@
 - `25bd226e9bd1` Update Foundation approval tests for preparer/requester functional assessment and Owner-only final authority
 
 <!-- activity-event:push:25bd226e9bd1fb253c20102430a1ae0462e2cae2 -->
+
+## 2026-12-28T17:33:08.645Z — PR #2244 synchronize: Adopt Group-wide Owner-only governance without mandatory independent reviewer
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 25bd226e9bd1fb253c20102430a1ae0462e2cae2
+- Base: main
+- Merged: false
+- Merge commit: 903b2f25232806cd993f7c5611e6fe44b8c2f72b
+
+<!-- activity-event:pull_request:synchronize:6102287320:25bd226e9bd1fb253c20102430a1ae0462e2cae2 -->

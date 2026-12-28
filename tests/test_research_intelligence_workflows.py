@@ -178,7 +178,7 @@ class ResearchIntelligenceAcceptanceTests(unittest.TestCase):
         self.service=ResearchIntelligenceApplicationService(
             context_verifier=_Context(),authorizer=_Authorizer(),source_policy_verifier=_SourcePolicy(),
             evidence_capture_verifier=_Capture(),document_storage_verifier=_DocumentStorage(),
-            qualified_reviewer=_Qualified(),finding_verifier=_FindingVerifier(),
+            qualified_reviewer=None,finding_verifier=_FindingVerifier(),
             report_verifier=_ReportVerifier(),approval_verifier=_Approval(),
             repository=self.repo,audit_sink=self.audit,transaction_context=lambda:self.db,
             permission_refs={key:"p."+key for key in (

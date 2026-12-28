@@ -22629,3 +22629,11 @@
 - Merge commit: a7d00a91255c2de82449f81d595bd1b1a23f753d
 
 <!-- activity-event:pull_request:synchronize:6105905825:8341d03e24f09a3bfed86b7d572d938cc95466bc -->
+
+## 2026-12-28T20:06:30.563Z — Push to refs/heads/tia/exact-subset-search-disclosure-retry: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `8341d03e24f0` TIA: bind subset disclosure to current exact query payloads
+
+<!-- activity-event:push:8341d03e24f09a3bfed86b7d572d938cc95466bc -->

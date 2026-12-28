@@ -22153,3 +22153,14 @@
 - `6701d44e1c75` Test partial search success is preserved without duplicate fallback work
 
 <!-- activity-event:push:6701d44e1c75bb4d034de366a8de53c56b7c1d0c -->
+
+## 2026-12-28T19:48:06.421Z — PR #2249 opened: TIA: prevent duplicate search work on partial primary failover
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 7c1d1e56beea41c95facf026cabc821a9e9e8c00
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6105601909:7c1d1e56beea41c95facf026cabc821a9e9e8c00 -->

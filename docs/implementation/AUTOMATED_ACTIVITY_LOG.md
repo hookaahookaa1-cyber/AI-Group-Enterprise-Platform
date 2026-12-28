@@ -18925,3 +18925,11 @@
 - Merge commit: 92d5f3d498f8414cac0f02d166831ff93dabaed1
 
 <!-- activity-event:pull_request:synchronize:6102287320:f7913608fe1672ee96250480e10d438203a12660 -->
+
+## 2026-12-28T16:51:11.223Z — Push to refs/heads/governance/owner-only-no-independent-review: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `8d385f9914f5` Use the learning content author for functional assessment and completion verification
+
+<!-- activity-event:push:8d385f9914f545a301a1e87de34f9f9fd628a179 -->

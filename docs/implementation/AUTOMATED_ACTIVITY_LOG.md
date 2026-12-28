@@ -17887,3 +17887,11 @@
 - `fb86658762f8` Compose reversible governed dual-provider failover in TIA Research Desk
 
 <!-- activity-event:push:fb86658762f818a3dd9182fe5f79dcf92f82ac9a -->
+
+## 2026-12-28T14:57:15.543Z — Push to refs/heads/tia/research-desk-dual-provider-runtime: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `6cc9df0c817b` Compose independent PostgreSQL usage guards and runtime for fallback provider
+
+<!-- activity-event:push:6cc9df0c817b47dd92cb765b8fa082ce60e57e60 -->

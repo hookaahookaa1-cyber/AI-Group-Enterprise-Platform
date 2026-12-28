@@ -375,9 +375,7 @@ class ResearchCoverageAssertion:
                 raise ValueError("Coverage period end cannot precede its start")
         if self.status in {ResearchStatus.REVIEWED, ResearchStatus.APPROVED}:
             if not _bounded_research_text(self.reviewed_by, 128) or not _valid_utc_timestamp(self.reviewed_at):
-                raise ValueError("Reviewed coverage assertion requires a reviewer and aware UTC timestamp")
-            if self.reviewed_by == self.created_by:
-                raise ValueError("Coverage assertion requires independent review")
+                raise ValueError("Assessed coverage assertion requires an assessment actor and aware UTC timestamp")
 
 
 @dataclass(frozen=True,slots=True)

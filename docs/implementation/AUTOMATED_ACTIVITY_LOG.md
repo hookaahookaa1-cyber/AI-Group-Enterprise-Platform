@@ -18011,3 +18011,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:52321101233:1:success -->
+
+## 2026-12-28T15:02:35.472Z — Push to refs/heads/tia/research-desk-dual-provider-runtime: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `728211df44cc` Reject provider disclosure preparation if the shared TradeRequest payload drifts
+
+<!-- activity-event:push:728211df44cc54549557783d074ad4bda59b21e4 -->

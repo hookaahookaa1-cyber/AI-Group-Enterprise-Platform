@@ -330,9 +330,6 @@ class TIAApplicationResearchDeskTests(unittest.TestCase):
         )
         self.assertEqual(outcome.execution.search_result.provider_id, "you.com")
         self.assertEqual(outcome.failover_summary.leads[0].provider_id, "exa")
-        self.assertEqual(outcome.failover_summary.completed_query_ids, tuple(
-            query.query_id for query in outcome.failover_summary.leads
-        ) if False else outcome.failover_summary.completed_query_ids)
         self.assertGreater(len(outcome.failover_summary.leads), 0)
         self.assertEqual(outcome.failover_summary.leads[0].lead.evidence_status, "lead_only")
 

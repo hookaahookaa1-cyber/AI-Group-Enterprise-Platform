@@ -17927,3 +17927,11 @@
 - `ca6adc8e521b` Tighten dual-provider disclosure identity and integration tests
 
 <!-- activity-event:push:ca6adc8e521b5dfebb7544bd98e368b932168b3e -->
+
+## 2026-12-28T14:59:30.633Z — Push to refs/heads/tia/research-desk-dual-provider-runtime: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `e72b1b4abf65` Tighten dual-provider disclosure identity and integration tests
+
+<!-- activity-event:push:e72b1b4abf65a285059ad8239d644bfc9bd7dc58 -->

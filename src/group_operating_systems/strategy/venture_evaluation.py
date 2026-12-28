@@ -81,6 +81,7 @@ class VentureWorkPackage:
 
 @dataclass(frozen=True, slots=True)
 class IndependentReviewGate:
+    """Legacy compatibility metadata; no independent-human gate under DEC-AUTH-005."""
     required: bool = False
     reviewer_must_be_distinct_from_preparers: bool = False
     reviewer_must_be_distinct_from_owner_decider: bool = False

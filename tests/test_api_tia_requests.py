@@ -2123,6 +2123,35 @@ class TIARequestApiTests(unittest.TestCase):
             "tia_research_integration_unavailable",
         )
 
+    def test_research_desk_subset_disclosure_requires_exact_body_csrf_and_fallback_runtime(self):
+        missing_key = self.client.post(
+            "/api/v1/tia/requests/REQ-NOT-IMPORTANT/research-desk/subset-disclosure",
+            params={"business_id": "BUS-TIA"},
+            headers=self.headers,
+            json={"query_ids": ["query-1"]},
+        )
+        self.assertEqual(missing_key.status_code, 422)
+
+        missing_csrf = self.client.post(
+            "/api/v1/tia/requests/REQ-NOT-IMPORTANT/research-desk/subset-disclosure",
+            params={"business_id": "BUS-TIA"},
+            headers={"Idempotency-Key": "subset-disclosure-api-1"},
+            json={"query_ids": ["query-1"]},
+        )
+        self.assertEqual(missing_csrf.status_code, 403)
+
+        unavailable = self.client.post(
+            "/api/v1/tia/requests/REQ-NOT-IMPORTANT/research-desk/subset-disclosure",
+            params={"business_id": "BUS-TIA"},
+            headers={**self.headers, "Idempotency-Key": "subset-disclosure-api-1"},
+            json={"query_ids": ["query-1"]},
+        )
+        self.assertEqual(unavailable.status_code, 503)
+        self.assertEqual(
+            unavailable.json()["detail"],
+            "tia_research_integration_unavailable",
+        )
+
     def test_wrong_business_scope_is_denied(self):
         response = self.client.post(
             "/api/v1/tia/requests",

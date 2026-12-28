@@ -136,7 +136,7 @@ class FakeVerifier:
         )
 
 
-def make_runtime(*, adapter=None, verifier=None, guard=None, usage_profile=None, classification_resolver=FakeClassificationResolver()):
+def make_runtime(*, adapter=None, verifier=None, guard=None, usage_profile=None, classification_resolver=FakeClassificationResolver(), invocation_guard=None):
     adapter = adapter or FakeAdapter()
     verifier = verifier or FakeVerifier()
     guard = guard or FakeUsageGuard()
@@ -160,6 +160,7 @@ def make_runtime(*, adapter=None, verifier=None, guard=None, usage_profile=None,
         ),
         receipt_verifier=verifier, audit=audit,
         classification_resolver=classification_resolver,
+        invocation_guard=invocation_guard,
     )
     return runtime, adapter, verifier, guard
 
@@ -305,3 +306,24 @@ def test_registry_rejection_occurs_before_reservation_or_provider_call():
             correlation_id="corr-1", idempotency_key="attempt-1",
         ))
     assert adapter.calls == 0 and guard.reserve_calls == 0
+
+ 
+def test_runtime_runs_account_rate_guard_before_adapter_outbound_call():
+    adapter = FakeAdapter()
+    guard_calls = []
+
+    def account_guard(**identity):
+        assert adapter.calls == 0
+        guard_calls.append(identity)
+
+    runtime, _, _, _ = make_runtime(adapter=adapter, invocation_guard=account_guard)
+    asyncio.run(runtime.execute(
+        request(), provider_id="fixture-search", provider_version="1.0",
+        business_id="business-1", actor_id="actor-1", task_id="task-1",
+        correlation_id="corr-1", idempotency_key="attempt-account-rate",
+    ))
+    assert adapter.calls == 1
+    assert len(guard_calls) == 1
+    assert guard_calls[0]["provider_id"] == "fixture-search"
+    assert guard_calls[0]["service_id"] == "search-api"
+    assert guard_calls[0]["attempt_id"].startswith("research-search-attempt:")

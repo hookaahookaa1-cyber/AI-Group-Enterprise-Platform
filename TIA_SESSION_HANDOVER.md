@@ -3203,3 +3203,12 @@ The consumer-side D03 receipt-binding and transfer-authorization conformance wor
 - Exa: request `costDollars.total` remains response-backed PROVIDER_REPORTED evidence, not a cryptographically signed invoice. Official Team Management Get API Key Usage provides key/period aggregate totals and cost breakdown, requires team enablement and a dedicated service key, and limits lookback to 180 days. The response's `api_key_id` is documented as the key secret and must be redacted; use stable public ID.
 - Reconciliation design separates request receipts, provider API-key period reports, account balance snapshots, rate cards and invoices. Period/account aggregates never overwrite or get allocated to individual requests without exact provider linkage or an approved deterministic rule.
 - Documentation only. No billing API call, account/dashboard access, credentials, Team Management enablement, provider activation, balance probe, credit use, paid usage, auto-recharge, plan upgrade or deployment.
+
+
+## 2026-12-28 — PR #2258 merged: provider decision-record refresh
+
+- Merge commit: `2faea0c23b87bd7e0cead6d69a2d212d2a6c668e`; exact tested head: `c590b03541b144bf82e2bfa7de8773bdea6471bd`.
+- Updated the earlier You.com cost-basis review to mark its implementation sequence complete under #2254 and link current billing-source findings.
+- Updated the provider comparison record: Owner-approved order is You.com Web Search Primary / Exa Search Lite Fallback, reversible; terms acceptance and selection do not activate either provider.
+- Added explicit current You.com account-balance/rate-card and Exa Team Management period-usage facts, including the Exa secret-bearing `api_key_id` redaction rule.
+- Exact-head Enterprise Batch and both Project Activity Ledger checks succeeded. Documentation only; no billing access, credentials, external calls, provider activation or deployment.

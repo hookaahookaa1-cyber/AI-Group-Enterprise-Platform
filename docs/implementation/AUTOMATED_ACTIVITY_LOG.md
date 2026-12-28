@@ -22310,3 +22310,14 @@
 - `34977b42eefd` Group: add explicit You.com and Exa deployment registry factory (#2250)
 
 <!-- activity-event:push:34977b42eefd848170e89fd6c829fdbfd4d67f20 -->
+
+## 2026-12-28T19:57:04.549Z — PR #2250 closed: Group: add explicit You.com and Exa deployment registry factory
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: aeb6317db9e57f8f174686046c89269065dd9467
+- Base: main
+- Merged: true
+- Merge commit: 34977b42eefd848170e89fd6c829fdbfd4d67f20
+
+<!-- activity-event:pull_request:closed:6105714802:aeb6317db9e57f8f174686046c89269065dd9467 -->

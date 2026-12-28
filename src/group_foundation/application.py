@@ -873,8 +873,6 @@ class FoundationApplication:
         supersedes_decision_id=None,
     ):
         employee_id = self._trusted_employee_id(context)
-        if context.principal.principal_id == self.governance.owner_id:
-            raise AccessDeniedError("The Owner cannot prepare a decision they may later finally approve")
         return self.governance.create_decision(
             decision_id=decision_id, decision_type=decision_type, scope_key=scope_key,
             requester_id=employee_id, preparer_id=employee_id, content=content,

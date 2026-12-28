@@ -3110,3 +3110,14 @@ The consumer-side D03 receipt-binding and transfer-authorization conformance wor
 - You.com AUP limits storage of significant Search Content; proposed Research Lead persistence remains metadata/reference-only by default.
 - Exa remains a disabled fallback. No provider selection, account, API key, provider registration, activation, external request, credit consumption, payment method, auto-recharge, paid plan or deployment.
 - Owner decision required before any provider is selected or activated.
+
+
+## 2026-12-28 — PR #2248 merged: PostgreSQL provider-account quotas wired into TIA search runtime
+
+- Merge commit: `c4a6919391b13a1a922e8feac6aae8c5269065c7`; PR #2248.
+- Connected the shared PostgreSQL minute/day account limiter to the Group governed search executor used by TIA. Primary and fallback have separate opaque `provider_account_ref` configuration and their own provider-account limit rows.
+- Enabled/ready providers cannot be composed through PostgreSQL without an existing exact account/provider/service limit row. No quotas are inferred; deployment must provision actual contract limits before enabling a provider.
+- Account quota reservation now runs after the Business usage reservation and before adapter I/O. A definitive account quota denial releases the Business usage reservation and produces a typed `ProviderInvocationNotStarted`; the failover router switches only on that exact account-quota cause. Unknown/disabled/missing configuration, authorization denials, accounting failures and ambiguous post-invocation outcomes do not trigger quota fallback.
+- Exact-head acceptance checks all succeeded on `91010e6ba9e425e2d0a220328cbd0f6b007149ed`: Enterprise Batch, PostgreSQL Persistence Conformance, TIA Operational Acceptance, Governed Provider Integration, Async Provider Usage, Research Desk Contract Tests, Reconciliation, D03 Evidence Capture, Trade Discovery Evidence Chain, DB2-L/W1 D05 Census and Project Activity Ledger.
+- This supersedes the prior checkpoint statement that the shared account limiter was not yet connected to the search runtime. The runtime guard is now wired; actual enforcement becomes active only when deployment supplies account refs and provisions exact provider/account/service limits for enabled providers.
+- No provider credentials, account provisioning, activation, external request, balance polling, free-credit consumption, paid billing, auto-recharge, target-site retrieval, model transfer, supplier communication or production deployment occurred. Adapters remain disabled by default.

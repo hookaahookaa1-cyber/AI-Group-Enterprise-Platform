@@ -22726,3 +22726,14 @@
 - `4d3e54889535` Docs: identify You.com estimate persistence and billing reconciliation boundary (#2253)
 
 <!-- activity-event:push:4d3e54889535007a0bad6735ea1f12b0b601aff2 -->
+
+## 2026-12-28T20:18:35.030Z — PR #2253 opened: Research: preserve You.com cost basis and define billing reconciliation
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 42025088df78ba016bf9d60416f9ac8b6f21b724
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6106120836:42025088df78ba016bf9d60416f9ac8b6f21b724 -->

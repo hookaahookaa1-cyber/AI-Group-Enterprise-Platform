@@ -105,6 +105,19 @@ class PostgreSQLProviderUsageGuardTests(unittest.TestCase):
         self.assertEqual((snapshot.units_committed, snapshot.units_remaining), (2, 3))
         self.assertEqual(snapshot.spend_committed, Decimal("0"))
 
+    def test_provider_estimate_cost_basis_survives_postgres_settlement_and_readback(self):
+        item = self.reserve(
+            key="search-estimate", reservation="RSV-ESTIMATE", units=1, cost="0.02",
+        )
+        settled = self.guard.settle(
+            item.reservation_id, business_id="BUS-A", actual_units=1,
+            actual_cost=Decimal("0.015"), settled_at=self.now,
+            cost_basis="PROVIDER_ESTIMATE",
+        )
+        self.assertEqual(settled.actual_cost_basis, "PROVIDER_ESTIMATE")
+        stored = self.guard.get_reservation(item.reservation_id, business_id="BUS-A")
+        self.assertEqual(stored.actual_cost_basis, "PROVIDER_ESTIMATE")
+
     def test_paid_usage_fails_closed_without_owner_verifier(self):
         self.guard.add_policy(self.paid_policy())
         with self.assertRaises(PaidUsageNotApproved):

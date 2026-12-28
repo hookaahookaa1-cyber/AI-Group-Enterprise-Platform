@@ -783,3 +783,19 @@ No provider credentials were added, no provider was activated, no live request o
 - Current provider usage reservations enforce configured Business-scoped unit/spend policies. They do not automatically aggregate consumption across multiple Businesses sharing one provider account.
 - Provider balance/free-credit exhaustion is discovered from definitive provider responses (e.g. HTTP 402) unless a separately documented account/balance API is integrated. No such live balance poller is currently configured.
 - Next implementation slice: a provider-account-scoped shared limiter/quota ledger (opaque account reference, not credential), atomically reserved across workers, with separate minute/day windows and conservative handling of unknown invocation outcomes. The configured limits must come from the actual account/provider contract and must not be invented. A live balance poller remains separate and must not be added unless provider API terms and Owner-approved account credentials permit it.
+
+
+## 2026-12-28 — PR #2247: shared provider-account rate limiter primitive
+
+PR #2247 merged at `a10625713ebe048cc9abc2a250141bfc3acfd982` from exact tested head `7dab9fca3e7d8ad297d5eae52571bdb4a36b9f6c`.
+
+- Added `PostgreSQLProviderAccountRateLimiter` and platform migration `0002_create_provider_account_rate_limits.sql`.
+- Scope is opaque provider account reference + provider ID + service ID, shared across Business contexts and worker processes using the same PostgreSQL database.
+- Configured fixed UTC minute and day request windows are atomically reserved under a PostgreSQL row lock. Limits must be explicitly supplied from the actual provider/account contract; no provider quotas are hard-coded or inferred.
+- Attempt lifecycle is RESERVED → INVOKED or RELEASED. Only a proven pre-invocation RESERVED attempt can release capacity. Invoked/uncertain attempts are never refunded. Missing/disabled configuration fails closed.
+- Disposable PostgreSQL tests cover cross-Business sharing, concurrent connections, minute/day rollover, idempotency, disabled/missing configuration, and pre-invocation release semantics.
+- Exact-head CI all succeeded: TIA PostgreSQL Persistence Conformance #52368828548; Final Enterprise Batch Acceptance #52368828885; TIA DB2-L AST Census #52368828481; W1 D05 AST Census #52368829067; Project Activity Ledger #52368828780.
+
+IMPORTANT SCOPE LIMIT: This PR delivers the durable shared limiter primitive and tests only. It is NOT yet injected into `GovernedResearchSearchRuntime`, the primary/fallback router, or TIA PostgreSQL search composition. Therefore account-wide RPM/day enforcement is not active on search invocations yet. Do not represent this as live quota protection until the runtime integration batch and its end-to-end tests merge. The provider adapters remain disabled by default; no credentials, provider activation, external calls, balance polling, credit consumption, paid billing, auto-recharge or production deployment occurred.
+
+Next implementation batch: inject the same connection-bound account limiter into both primary and fallback provider runtimes; reserve before any provider invocation; mark INVOKED immediately before network I/O; release only if execution is proven not to have started; route an account-limit denial to the alternate provider only if that alternate has its own valid account reservation and authorization. Add TIA API/application acceptance for minute/day exhaustion, concurrent Business requests and ambiguous post-invocation outcomes. Keep balance/credit polling separate until a documented provider account API and Owner-authorized credentials are available.

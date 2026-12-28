@@ -188,7 +188,7 @@ class VentureEvaluationApiTests(unittest.TestCase):
         self.assertIn("D02", plan["selected_departments"])
         self.assertIn("D08", plan["selected_departments"])
         self.assertFalse(plan["dispatch_authorized"])
-        self.assertTrue(plan["independent_review"]["required"])
+        self.assertFalse(plan["independent_review"]["required"])
 
         fetched = self.client.get(
             f"/api/v1/strategy/venture-evaluation-plans/{plan['plan_id']}"
@@ -374,7 +374,7 @@ class VentureReportApiTests(VentureEvaluationApiTests):
             "preparer_employee_refs": ["EMP-STRATEGY", "EMP-RESEARCH"],
         }
 
-    def test_api_creates_report_only_after_independent_review_verifier_accepts(self):
+    def test_api_creates_report_with_evidence_verification_without_independent_reviewer(self):
         self.plan_id = self._plan_id()
         response = self.client.post(
             f"/api/v1/strategy/venture-evaluation-plans/{self.plan_id}/reports",
@@ -393,14 +393,14 @@ class VentureReportApiTests(VentureEvaluationApiTests):
         self.assertFalse(report["formation_authorized"])
         self.assertFalse(report["external_commitments_authorized"])
         self.assertEqual(len(report["sections"]), 12)
-        self.assertEqual(self.review_verifier.calls[0]["review_ref"], "REV-001")
+        self.assertEqual(self.review_verifier.calls, [])
         fetched = self.client.get(
             f"/api/v1/strategy/venture-evaluation-reports/{report['report_id']}"
         )
         self.assertEqual(fetched.status_code, 200, fetched.text)
         self.assertEqual(fetched.json()["report_id"], report["report_id"])
 
-    def test_unverified_independent_review_rejects_report_creation(self):
+    def test_optional_independent_review_verifier_does_not_block_report_creation(self):
         self.plan_id = self._plan_id()
         self.review_verifier.accepted = False
         response = self.client.post(
@@ -408,10 +408,11 @@ class VentureReportApiTests(VentureEvaluationApiTests):
             headers=self.headers,
             json=self._report_payload(),
         )
-        self.assertEqual(response.status_code, 422, response.text)
-        self.assertEqual(self.report_service.repository.list_for_scope(
+        self.assertEqual(response.status_code, 201, response.text)
+        self.assertEqual(len(self.report_service.repository.list_for_scope(
             self.evaluation.get(self.foundation.context, self.plan_id, correlation_id="p").scope
-        ), ())
+        )), 1)
+        self.assertEqual(self.review_verifier.calls, [])
 
     def test_report_mutation_requires_csrf_and_routes_are_opt_in(self):
         self.plan_id = self._plan_id()

@@ -22637,3 +22637,14 @@
 - `8341d03e24f0` TIA: bind subset disclosure to current exact query payloads
 
 <!-- activity-event:push:8341d03e24f09a3bfed86b7d572d938cc95466bc -->
+
+## 2026-12-28T20:06:43.284Z — Workflow completed: Final Enterprise Batch Acceptance Tests — cancelled
+
+- Actor: hookaahookaa1-cyber
+- Event: workflow_run
+- Run: https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/actions/runs/52375304989
+- Head SHA: 198815de7729966ff93d8373c4adf4469664efac
+- Branch: tia/exact-subset-search-disclosure-retry
+- Event: pull_request
+
+<!-- activity-event:workflow_run:52375304989:1:cancelled -->

@@ -952,3 +952,13 @@ PR #2257 merged at `a3413c71814f280bccb2906715f82887cd72efeb` from exact tested 
 - Exa documentation: Team Management Get API Key Usage returns per-key period totals and cost breakdown, but requires team enablement and a dedicated service key, and supports at most 180 days of lookback. Its `api_key_id` response field is the key secret; future ingestion must redact it and use stable public ID. Exa Search response cost remains response-backed, not cryptographically signed invoice evidence.
 - Reconciliation must preserve separate immutable request receipts, period usage reports, balance snapshots, rate cards and invoices. Aggregate reports cannot be allocated to individual requests or overwrite their request-time basis absent exact provider linkage or a documented deterministic allocation rule.
 - Documentation only. No billing API calls, account access, credentials, provider activation, credit consumption, paid usage, auto-recharge or deployment.
+
+
+## 2026-12-28 — PR #2258 merged: provider decision-record refresh
+
+PR #2258 merged at `2faea0c23b87bd7e0cead6d69a2d212d2a6c668e` from exact tested head `c590b03541b144bf82e2bfa7de8773bdea6471bd`.
+
+- The earlier You.com cost-basis review now records its implementation closure in #2254 and points to the current provider-period billing evidence review.
+- Provider selection is recorded as You.com Web Search Primary / Exa Search Lite Fallback, reversible, with both terms accepted by the Owner. This is not activation, account access or permission for live calls.
+- The comparison record now includes You.com Account Balance/Rate Card API boundaries and Exa Team Management API key-period usage limits and secret-field redaction.
+- Exact-head Enterprise Batch and both append-event checks passed. No billing API calls, account access, credentials, provider activation, credits, paid usage or deployment.

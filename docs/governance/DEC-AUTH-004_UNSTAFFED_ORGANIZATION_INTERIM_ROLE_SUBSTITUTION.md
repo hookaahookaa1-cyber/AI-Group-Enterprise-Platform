@@ -62,3 +62,8 @@ This decision clarifies the **current-state execution model** and supersedes any
 The virtual-company organizational model and its future approval structure remain valid as a target design. Existing department mandates, identity and data-isolation invariants, genuinely independent controls, Owner-reserved decisions, professional/legal boundaries and W0–W7 / TIA production gates remain unchanged except for the current interim role-substitution interpretation expressly stated here.
 
 **Canonical operating rule:** The organization is designed for the future; current work is not blocked waiting for future role-holders. The assistant performs delegated internal decision-making now, records the true authority used, and the Owner remains the final authority.
+
+
+## DEC-AUTH-005 clarification — no mandatory independent human reviewer (28 December 2026)
+
+The Owner has now explicitly removed any project-wide requirement for a separate independent human reviewer, reviewer committee or second human approval. The assistant performs routine internal review/challenge as a functional responsibility; it is not independent assurance. The Owner remains the sole human authority and final decision-maker. No fictitious reviewer identity is created. Actual statutory/professional qualifications remain only when specifically required by law or binding obligation. See DEC-AUTH-005; it supersedes any earlier wording that made independent human review a mandatory internal project gate.

@@ -188,6 +188,81 @@ def test_tia_disclosure_preparation_replays_same_foundation_request_for_same_ide
 
 
 
+def test_fallback_subset_disclosure_binds_only_selected_queries_and_never_invokes_provider(composed_tia_disclosure):
+    app, foundation, request, primary_provider, primary_guard, adapter, repository = composed_tia_disclosure
+
+    class FallbackAdapter(FakeAdapter):
+        provider_id = "fallback-search"
+
+    fallback_runtime, fallback_provider, _, fallback_guard = make_runtime(
+        adapter=FallbackAdapter(), classification_resolver=FakeClassificationResolver("public"),
+    )
+    app.country_desk_search_fallback_runtime = fallback_runtime
+    app.country_desk_search_fallback_provider_id = "fallback-search"
+    app.country_desk_search_fallback_provider_version = "1.0"
+
+    full_plan = app.plan_country_desk_search_as(
+        object(), request_id=request.request_id, business_id=request.scope.business_id,
+        correlation_id="corr-subset-plan",
+    )
+    from tia.discovery.search_request import build_group_search_request
+    full_request = build_group_search_request(full_plan.query_handoff.query_plan)
+    selected_id = full_request.queries[0].query_id
+    outcome = app.prepare_research_desk_fallback_subset_disclosure_as(
+        object(), request_id=request.request_id, business_id=request.scope.business_id,
+        query_ids=(selected_id,), idempotency_key="fallback-subset-disclosure-1",
+        correlation_id="corr-subset-disclosure-1",
+    )
+
+    assert len(outcome.search_request.queries) == 1
+    assert outcome.search_request.queries[0].query_id == selected_id
+    assert outcome.search_request.plan_digest != full_request.plan_digest
+    assert outcome.approval_status == "submitted"
+    assert outcome.evidence_ref.startswith("evidence://")
+    approval = repository.get_approval_request(outcome.approval_request_id)
+    evidence = repository.get_evidence_record_by_ref(outcome.evidence_ref)
+    payload = foundation.evidence.read_verified_content(evidence.evidence_id).decode("utf-8")
+    assert approval.status.value == "submitted"
+    assert '"provider_id":"fallback-search"' in payload
+    assert selected_id in payload
+    assert primary_provider.calls == 0
+    assert fallback_provider.calls == 0
+    assert primary_guard.reserve_calls == 0
+    assert fallback_guard.reserve_calls == 0
+
+
+def test_fallback_subset_disclosure_rejects_unknown_or_duplicate_query_ids(composed_tia_disclosure):
+    app, foundation, request, primary_provider, primary_guard, adapter, repository = composed_tia_disclosure
+
+    class FallbackAdapter(FakeAdapter):
+        provider_id = "fallback-search"
+
+    fallback_runtime, fallback_provider, _, fallback_guard = make_runtime(
+        adapter=FallbackAdapter(), classification_resolver=FakeClassificationResolver("public"),
+    )
+    app.country_desk_search_fallback_runtime = fallback_runtime
+    app.country_desk_search_fallback_provider_id = "fallback-search"
+    app.country_desk_search_fallback_provider_version = "1.0"
+
+    with pytest.raises(ValueError, match="selected from the current Research Desk plan"):
+        app.prepare_research_desk_fallback_subset_disclosure_as(
+            object(), request_id=request.request_id, business_id=request.scope.business_id,
+            query_ids=("not-a-planned-query",), idempotency_key="fallback-subset-invalid-1",
+            correlation_id="corr-subset-invalid-1",
+        )
+    with pytest.raises(ValueError, match="must not contain duplicates"):
+        app.prepare_research_desk_fallback_subset_disclosure_as(
+            object(), request_id=request.request_id, business_id=request.scope.business_id,
+            query_ids=("same-query", "same-query"), idempotency_key="fallback-subset-invalid-2",
+            correlation_id="corr-subset-invalid-2",
+        )
+    assert not repository.approval_requests
+    assert primary_provider.calls == 0
+    assert fallback_provider.calls == 0
+    assert primary_guard.reserve_calls == 0
+    assert fallback_guard.reserve_calls == 0
+
+
 def test_rotating_idempotency_key_cannot_reopen_identical_disclosure_payload(composed_tia_disclosure):
     app, foundation, request, provider, guard, adapter, repository = composed_tia_disclosure
     first = app.prepare_research_desk_search_disclosure_as(

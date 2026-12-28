@@ -21506,3 +21506,11 @@
 - `04dfa9115277` Allow exact account reference derivation from precomposed runtimes while requiring it for fresh composition
 
 <!-- activity-event:push:04dfa91152770f74525e5e46140283d7d1e3abe6 -->
+
+## 2026-12-28T19:34:29.905Z — Push to refs/heads/tia/wire-provider-account-limits-into-search-runtime: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `7033e63af03f` Add pre-invocation guard hook to governed search runtime
+
+<!-- activity-event:push:7033e63af03f9a008e5701543e0856a07742d6b5 -->

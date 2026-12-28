@@ -23376,3 +23376,11 @@
 - `9f697e51d009` docs: record PR #2254 provider usage cost-basis merge
 
 <!-- activity-event:push:9f697e51d0090109291d2a1c5469ced04a5013d2 -->
+
+## 2026-12-28T20:44:57.904Z — Git ref create: branch docs/tia-research-run-coverage-decision
+
+- Actor: hookaahookaa1-cyber
+- Event: create
+- Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
+
+<!-- activity-event:create:branch:docs/tia-research-run-coverage-decision:9f697e51d0090109291d2a1c5469ced04a5013d2 -->

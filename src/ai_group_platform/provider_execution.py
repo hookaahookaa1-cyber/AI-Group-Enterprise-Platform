@@ -30,7 +30,7 @@ class ProviderUsageGuard(Protocol):
     ) -> UsageReservation: ...
     def settle(
         self, reservation_id: str, *, business_id: str, actual_units: int,
-        actual_cost: Decimal, settled_at: datetime,
+        actual_cost: Decimal, settled_at: datetime, cost_basis: str = "PROVIDER_REPORTED",
         audit_event: Mapping[str, str] | None = None,
     ) -> UsageReservation: ...
     def release_before_invocation(self, reservation_id: str, *, business_id: str,
@@ -272,7 +272,7 @@ class GovernedProviderExecutor:
             settlement = self._usage_guard.settle(
                 reservation.reservation_id, business_id=business_id,
                 actual_units=receipt.units, actual_cost=receipt.actual_cost,
-                settled_at=settled_at or datetime.now(timezone.utc),
+                settled_at=settled_at or datetime.now(timezone.utc), cost_basis=receipt.cost_basis,
                 audit_event=audit_event,
             )
             if settlement_audit_event is not None:

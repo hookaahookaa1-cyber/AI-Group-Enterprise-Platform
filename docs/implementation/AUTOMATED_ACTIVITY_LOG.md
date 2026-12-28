@@ -21610,3 +21610,11 @@
 - `cef9925d0b63` Require account-wide quota configuration before enabling PostgreSQL search providers
 
 <!-- activity-event:push:cef9925d0b635c6779fc91f90a826f0b1b1eab38 -->
+
+## 2026-12-28T19:36:14.341Z — Push to refs/heads/tia/wire-provider-account-limits-into-search-runtime: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `88bc576e3815` Expose account-wide quota enforcement state on governed search runtime
+
+<!-- activity-event:push:88bc576e38152c2a67df5380434922db8c3de10e -->

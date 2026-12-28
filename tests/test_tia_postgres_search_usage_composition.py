@@ -139,6 +139,7 @@ def test_postgres_search_composition_rejects_a_separate_foundation_connection():
             usage_profile=make_profile(),
             receipt_verifier=FakeReceiptVerifier(),
             classification_resolver=FakeClassificationResolver(),
+            provider_account_ref="opaque-fixture-search-account",
         )
 
 
@@ -168,6 +169,7 @@ def test_postgres_search_audit_factories_bind_business_attempt_payload_and_verif
         usage_profile=make_profile(),
         receipt_verifier=FakeReceiptVerifier(),
         classification_resolver=FakeClassificationResolver(),
+        provider_account_ref="opaque-fixture-search-account",
     )
     reservation = composed.runtime._audit.reservation_event(
         reservation_id="RSV-1", business_id="BUS-1", actor_id="EMP-1",
@@ -217,6 +219,7 @@ def test_postgres_composition_requires_owner_cost_verifier_for_exa_starter_credi
         usage_profile=exa_lite_search_usage_profile(policy_id="EXA-FREE-STARTER"),
         receipt_verifier=FakeReceiptVerifier(),
         classification_resolver=FakeClassificationResolver(),
+        provider_account_ref="opaque-fixture-search-account",
     )
     with pytest.raises(ValueError, match="non-zero Search usage cost"):
         build_postgres_tia_research_search_runtime(**args)

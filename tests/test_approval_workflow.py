@@ -224,20 +224,22 @@ class ApprovalWorkflowTests(unittest.TestCase):
         )
         self.assertEqual("withdrawn", withdrawn.status.value)
 
-    def test_requester_cannot_review_and_only_owner_can_make_final_decision(self):
+    def test_requester_may_assess_and_only_owner_can_make_final_decision(self):
         self._request()
         self.app.submit_approval_request("APR-REQ-1", actor_id="E-REQUESTER")
-        with self.assertRaises(AccessDeniedError):
-            self.app.review_approval_request(
-                "APR-REQ-1", reviewer_id="E-REQUESTER", approved=True,
-            )
-        self.app.review_approval_request(
-            "APR-REQ-1", reviewer_id="E-REVIEWER", approved=True,
+        assessed = self.app.review_approval_request(
+            "APR-REQ-1", reviewer_id="E-REQUESTER", approved=True,
         )
+        self.assertEqual("reviewed", assessed.status.value)
         with self.assertRaises(AccessDeniedError):
             self.app.decide_approval_request(
                 "APR-REQ-1", approver_id="E-REVIEWER", approved=True,
             )
+        approved = self.app.decide_approval_request(
+            "APR-REQ-1", approver_id="OWNER", approved=True,
+            reason="Owner makes the reserved decision.",
+        )
+        self.assertEqual("approved", approved.status.value)
 
     def test_request_and_evidence_survive_sqlite_reopen(self):
         self._request()

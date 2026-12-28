@@ -17895,3 +17895,11 @@
 - `6cc9df0c817b` Compose independent PostgreSQL usage guards and runtime for fallback provider
 
 <!-- activity-event:push:6cc9df0c817b47dd92cb765b8fa082ce60e57e60 -->
+
+## 2026-12-28T14:57:29.160Z — Push to refs/heads/tia/research-desk-dual-provider-runtime: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `3c9ff78d0ff8` Expose provider-attributed failover executions and per-provider disclosure preparations
+
+<!-- activity-event:push:3c9ff78d0ff831eb48bc3c9c36dd4104e49588af -->

@@ -20501,3 +20501,14 @@
 - `5af4a1ff870e` Update catalog approval tests for same-actor functional assessment and role-specific decisions
 
 <!-- activity-event:push:5af4a1ff870ed31012206e5fbbcd7f1d9122cddd -->
+
+## 2026-12-28T17:31:45.302Z — PR #2244 synchronize: Adopt Group-wide Owner-only governance without mandatory independent reviewer
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 5af4a1ff870ed31012206e5fbbcd7f1d9122cddd
+- Base: main
+- Merged: false
+- Merge commit: e7e75ce2ed8db27bb2a29390b90ada8a175df55d
+
+<!-- activity-event:pull_request:synchronize:6102287320:5af4a1ff870ed31012206e5fbbcd7f1d9122cddd -->

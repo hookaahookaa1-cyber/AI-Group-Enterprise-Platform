@@ -20602,3 +20602,11 @@
 - Merge commit: 0f094c590fb25cd8c21150dc018523d6dc5b444c
 
 <!-- activity-event:pull_request:synchronize:6102287320:3b14f690e367700cd0234643ba3ff7f7a89b50da -->
+
+## 2026-12-28T17:34:06.678Z — Push to refs/heads/governance/owner-only-no-independent-review: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ec9b59a8751a` Mark legacy reviewer flag and disclosure approval semantics as Owner-only
+
+<!-- activity-event:push:ec9b59a8751acd0d0d11050b626fdc4ca9dd5586 -->

@@ -1,3 +1,5 @@
+> **Current governance override — DEC-AUTH-005 (28 December 2026):** this document contains historical design increments that refer to independent reviewers. Those references are superseded as current operating requirements. No separate independent human reviewer is mandatory. The assistant performs functional assessment and internal challenge; the Owner retains final authority for reserved actions. Evidence, scope, access, audit, statutory qualification and explicit Owner approval requirements remain.
+
 # Enterprise Company Factory — Capability & Lifecycle Specification
 
 **Status:** Owner-approved design direction; classification, Owner-gated blueprint, approval-verified planned registry provisioning, non-activating preflight and exact post-preflight Owner decision linkage are merged; D09 workforce preparation is under implementation review; actual assignments/grants, system activation, full integration and operational acceptance remain future work.  
@@ -216,7 +218,7 @@ Implementation: `src/group_operating_systems/strategy/company_environment_plan.p
 
 ## 6.5 Independent evidence-backed readiness assessments
 
-Readiness is recorded as versioned, append-only snapshots covering exactly four independent dimensions: digital, operational, commercial and legal/regulatory. Each dimension can be not assessed, in progress, blocked or ready without implying the state of another dimension. An assessed gate requires explicit acceptance criteria and an accountable assessor; blocked gates require named blockers. A READY gate requires evidence references, an independent reviewer distinct from the assessor, review timestamp and approval evidence reference.
+Readiness is recorded as versioned, append-only snapshots covering exactly four independent dimensions: digital, operational, commercial and legal/regulatory. Each dimension can be not assessed, in progress, blocked or ready without implying the state of another dimension. An assessed gate requires explicit acceptance criteria and an accountable assessor; blocked gates require named blockers. A READY gate requires evidence references and explicit Owner approval evidence. Optional functional-assessment attribution may be recorded; no separate independent human reviewer is required.
 
 A later assessment version must identify the snapshot it supersedes. These records do not change the Operating Plan, activate systems or workflows, authorize legal formation, or authorize launch. Final launch remains a separate Owner-reserved decision.
 

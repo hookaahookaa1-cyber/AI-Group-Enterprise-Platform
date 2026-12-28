@@ -33,7 +33,7 @@ Learning & Knowledge owns knowledge lifecycle, taxonomy, learning paths, documen
 2. **Identify ownership:** assign domain owner, knowledge steward, scope and intended audience.
 3. **Classify:** record content type, confidentiality, business scope, jurisdiction/sector, source authority and retention class.
 4. **Validate provenance:** distinguish primary source, approved policy, reviewed analysis, draft, personal observation and generated content.
-5. **Review:** domain owner verifies factual/domain correctness; independent reviewer checks evidence and quality where required.
+5. **Functional assessment:** the delegated assistant/domain owner checks factual/domain correctness, evidence and quality. A separate independent human reviewer is not required under DEC-AUTH-005; record the actual assessor.
 6. **Approve:** policy or operational procedure is approved by the authority designated in governance; Knowledge does not self-approve the policy.
 7. **Publish:** assign stable ID/version, effective date, access policy and discoverability metadata.
 8. **Maintain:** schedule review, track source freshness, amendments and dependencies.
@@ -153,11 +153,11 @@ Inspected current-main files:
 
 A D04 reference operating system is being prepared on branch feature/d04-knowledge-learning-management-os:
 
-- **Knowledge classification and lifecycle:** Public/Internal/Confidential/Restricted classification, audience references, scanned document references, retention deadlines, independent review, separate Owner approval before publication, supersession and archive history.
+- **Knowledge classification and lifecycle:** Public/Internal/Confidential/Restricted classification, audience references, scanned document references, retention deadlines, functional assessment and separate Owner approval before publication, supersession and archive history.
 - **Document boundary:** knowledge repository stores metadata and object references only; document bytes remain in a separately controlled object-storage adapter. Source/document verification ports must confirm provenance, malware scan and classification.
 - **Access governance:** only Published knowledge is available through the read service; exact Group/Company/Business scope, classification/audience authorization and documented read purpose are checked and audited.
 - **Learning content:** modules reference Published knowledge records and competency targets; assessments carry exact evaluation-suite/version, rubric, passing threshold and maximum attempts.
-- **Learning paths:** published modules are assembled into role/competency-targeted paths; independent review and Owner approval precede publication.
+- **Learning paths:** published modules are assembled into role/competency-targeted paths; functional assessment and Owner approval precede publication.
 - **Human/AI assignment:** paths can be assigned to verified active human employees or AI agents; the assigned learner starts the path; evaluation-run evidence produces results; retries are bounded; completion requires passing all modules and independent verification.
 - **Version and evidence discipline:** source/evidence references, reviewer, evaluation run, score and result are preserved; a failed learner is not represented as competent.
 

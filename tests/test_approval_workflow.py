@@ -203,18 +203,20 @@ class ApprovalWorkflowTests(unittest.TestCase):
         )
         self.assertFalse(any(event.action == "approval_request.final_decision" for event in decision_events))
 
-    def test_reviewer_rejection_and_requester_withdrawal(self):
+    def test_negative_functional_assessment_is_advisory_and_owner_can_override(self):
         self._request()
         self.app.submit_approval_request("APR-REQ-1", actor_id="E-REQUESTER")
-        rejected = self.app.review_approval_request(
+        assessed = self.app.review_approval_request(
             "APR-REQ-1", reviewer_id="E-REVIEWER", approved=False,
-            reason="Missing supporting evidence",
+            reason="Assistant assessment: material risk remains; Owner decision required.",
         )
-        self.assertEqual("rejected", rejected.status.value)
-        with self.assertRaises(InvalidRecordError):
-            self.app.decide_approval_request(
-                "APR-REQ-1", approver_id="OWNER", approved=True,
-            )
+        self.assertEqual("reviewed", assessed.status.value)
+        self.assertEqual("rejected", assessed.reviewer_outcome)
+        approved = self.app.decide_approval_request(
+            "APR-REQ-1", approver_id="OWNER", approved=True,
+            reason="Owner accepts the disclosed risk and approves the exact scoped action.",
+        )
+        self.assertEqual("approved", approved.status.value)
         self.app.create_approval_request(
             request_id="APR-REQ-2", action="finance.commit", business_id="B-1",
             requester_id="E-REQUESTER", preparer_id="E-PREPARER",

@@ -24,7 +24,7 @@ class DecisionPolicyGovernanceTests(unittest.TestCase):
         self.repository.close()
         self.temp.cleanup()
 
-    def test_decision_lifecycle_is_separate_from_approval_workflow(self):
+    def test_owner_can_approve_submitted_decision_without_reviewer(self):
         record = self.app.create_decision(
             decision_id="DEC-1", decision_type="operating",
             scope_key="business:B-1", requester_id="EMP-1", preparer_id="EMP-2",
@@ -33,42 +33,32 @@ class DecisionPolicyGovernanceTests(unittest.TestCase):
         )
         self.assertEqual(DecisionStatus.DRAFT, record.status)
         submitted = self.app.transition_decision("DEC-1", target="submitted", actor_id="EMP-2")
-        reviewed = self.app.transition_decision("DEC-1", target="under_review", actor_id="EMP-3")
-        self.assertEqual("EMP-3", reviewed.reviewer_id)
-        with self.assertRaises(AccessDeniedError):
-            self.app.transition_decision("DEC-1", target="approved", actor_id="EMP-3")
+        self.assertEqual(DecisionStatus.SUBMITTED, submitted.status)
         approved = self.app.transition_decision(
-            "DEC-1", target="approved", actor_id="OWNER", rationale="Approved"
+            "DEC-1", target="approved", actor_id="OWNER", rationale="Owner approved",
         )
         self.assertEqual(DecisionStatus.APPROVED, approved.status)
+        self.assertIsNone(approved.reviewer_id)
         self.assertEqual("OWNER", approved.approver_id)
         self.assertEqual(1, approved.version)
 
-    def test_preparer_cannot_review_or_approve_own_decision(self):
+
+    def test_owner_can_prepare_and_approve_without_a_separate_reviewer(self):
         self.app.create_decision(
             decision_id="DEC-SOD-1", decision_type="operating",
-            scope_key="business:B-1", requester_id="REQUESTER",
-            preparer_id="PREPARER", content="Controlled decision", rationale="Test SoD",
+            scope_key="business:B-1", requester_id="OWNER",
+            preparer_id="OWNER", content="Controlled decision", rationale="Owner decision",
         )
         self.app.transition_decision(
-            "DEC-SOD-1", target="submitted", actor_id="PREPARER"
+            "DEC-SOD-1", target="submitted", actor_id="OWNER"
         )
-        with self.assertRaises(AccessDeniedError):
-            self.app.transition_decision(
-                "DEC-SOD-1", target="under_review", actor_id="PREPARER"
-            )
-        reviewed = self.app.transition_decision(
-            "DEC-SOD-1", target="under_review", actor_id="REVIEWER"
+        approved = self.app.transition_decision(
+            "DEC-SOD-1", target="approved", actor_id="OWNER",
+            rationale="Owner directly approves",
         )
-        self.assertEqual("REVIEWER", reviewed.reviewer_id)
-        with self.assertRaises(AccessDeniedError):
-            self.app.transition_decision(
-                "DEC-SOD-1", target="approved", actor_id="PREPARER"
-            )
-        with self.assertRaises(AccessDeniedError):
-            self.app.transition_decision(
-                "DEC-SOD-1", target="approved", actor_id="REVIEWER"
-            )
+        self.assertEqual(DecisionStatus.APPROVED, approved.status)
+        self.assertIsNone(approved.reviewer_id)
+
 
     def test_reviewer_identity_cannot_be_spoofed_by_caller_parameter(self):
         self.app.create_decision(
@@ -85,71 +75,25 @@ class DecisionPolicyGovernanceTests(unittest.TestCase):
                 reviewer_id="IMPERSONATED-REVIEWER",
             )
 
-    def test_owner_linked_workforce_employee_cannot_prepare_or_review_owner_final_decision(self):
+    def test_owner_linked_workforce_employee_can_prepare_and_owner_can_approve(self):
         self.app.create_employee("EMP-OWNER", "Owner Workforce Record")
         self.app.create_identity("OWNER", "EMP-OWNER", status="active")
-
         self.app.create_decision(
             decision_id="DEC-OWNER-PREPARER", decision_type="operating",
-            scope_key="business:B-1", requester_id="EMP-REQUESTER",
+            scope_key="business:B-1", requester_id="EMP-OWNER",
             preparer_id="EMP-OWNER", content="Owner-prepared decision",
-            rationale="Test Owner workforce SoD",
+            rationale="Owner-only governance",
         )
         self.app.transition_decision(
             "DEC-OWNER-PREPARER", target="submitted", actor_id="EMP-OWNER",
         )
-        self.app.transition_decision(
-            "DEC-OWNER-PREPARER", target="under_review", actor_id="EMP-REVIEWER",
+        approved = self.app.transition_decision(
+            "DEC-OWNER-PREPARER", target="approved", actor_id="OWNER",
+            rationale="Owner decision",
         )
-        with self.assertRaises(AccessDeniedError):
-            self.app.transition_decision(
-                "DEC-OWNER-PREPARER", target="approved", actor_id="OWNER",
-                rationale="Owner decision",
-            )
+        self.assertEqual(DecisionStatus.APPROVED, approved.status)
+        self.assertIsNone(approved.reviewer_id)
 
-        self.app.create_decision(
-            decision_id="DEC-OWNER-REVIEWER", decision_type="operating",
-            scope_key="business:B-1", requester_id="EMP-REQUESTER",
-            preparer_id="EMP-PREPARER", content="Owner-reviewed decision",
-            rationale="Test Owner workforce SoD",
-        )
-        self.app.transition_decision(
-            "DEC-OWNER-REVIEWER", target="submitted", actor_id="EMP-PREPARER",
-        )
-        self.app.transition_decision(
-            "DEC-OWNER-REVIEWER", target="under_review", actor_id="EMP-OWNER",
-        )
-        with self.assertRaises(AccessDeniedError):
-            self.app.transition_decision(
-                "DEC-OWNER-REVIEWER", target="approved", actor_id="OWNER",
-                rationale="Owner decision",
-            )
-
-        self.assertEqual(
-            DecisionStatus.UNDER_REVIEW,
-            self.repository.decisions["DEC-OWNER-PREPARER"].status,
-        )
-        self.assertEqual(
-            DecisionStatus.UNDER_REVIEW,
-            self.repository.decisions["DEC-OWNER-REVIEWER"].status,
-        )
-
-    def test_owner_cannot_review_and_then_approve_same_decision(self):
-        self.app.create_decision(
-            decision_id="DEC-SOD-3", decision_type="operating",
-            scope_key="business:B-1", requester_id="REQUESTER",
-            preparer_id="PREPARER", content="Controlled decision", rationale="Test SoD",
-        )
-        self.app.transition_decision(
-            "DEC-SOD-3", target="submitted", actor_id="PREPARER"
-        )
-        self.app.transition_decision(
-            "DEC-SOD-3", target="under_review", actor_id="OWNER"
-        )
-        with self.assertRaises(AccessDeniedError):
-            self.app.transition_decision(
-                "DEC-SOD-3", target="approved", actor_id="OWNER"
-            )
 
     def test_invalid_transition_and_missing_scope_are_rejected(self):
         with self.assertRaises(RecordNotFoundError):

@@ -31,7 +31,7 @@ The catalog approval policy has two operating modes:
 The Owner-delegated project assistant performs routine internal catalog decision functions that would otherwise belong to the unstaffed CEO, Department Director and reviewer roles. It evaluates the package from the relevant functional perspectives, records one truthful decision under **Owner-delegated interim decision-surrogate authority**, and proceeds within the existing delegation. It does not wait for nonexistent role-holders.
 
 - Do not fabricate separate CEO, Director or reviewer identities, signatures, votes, timestamps or approval events.
-- A documented internal challenge by the assistant is a decision-surrogate challenge, not independent review or independent assurance.
+- A documented internal challenge by the assistant is an internal quality assessment, not independent assurance; no separate independent human reviewer is mandatory under DEC-AUTH-005.
 - The decision record must bind the exact package ID/version, immutable content fingerprint, department and scope, evidence, decision, timestamp and authority basis, and must identify DEC-AUTH-004. It must not attribute the decision to a person or agent who did not perform it.
 - If an application workflow can only persist approvals by requiring distinct Foundation principals, do not impersonate the Owner or invent a surrogate principal/permission. Keep that runtime path inactive until an approved, truthful authority representation is implemented. This does not prevent the assistant from making and recording the internal decision in the project governance record.
 - This interim decision does not itself activate the catalog, grant permissions, create tasks, assign agents, dispatch tools, authorize spending or permit external commitments.

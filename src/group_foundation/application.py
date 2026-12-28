@@ -840,8 +840,6 @@ class FoundationApplication:
         approved: bool, reason: str = "",
     ):
         employee_id = self._trusted_employee_id(context)
-        if context.principal.principal_id == self.access.owner_id:
-            raise AccessDeniedError("The final Owner approver cannot also act as the independent reviewer")
         return self.access.review_approval_request(
             request_id, reviewer_id=employee_id,
             approved=approved, reason=reason,

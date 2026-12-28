@@ -23137,3 +23137,11 @@
 - `ab889233245b` Tests: explicitly bind provider-reported cost basis in audit fixture
 
 <!-- activity-event:push:ab889233245bf22257fd0da8aa1017bcdd3dc754 -->
+
+## 2026-12-28T20:26:21.022Z — Push to refs/heads/platform/persist-provider-usage-cost-basis: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `df6156924364` Tests: explicitly label provider-reported audit fixtures
+
+<!-- activity-event:push:df6156924364ea5ec0f55ed246e5b9d3249689a5 -->

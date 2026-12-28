@@ -23503,3 +23503,14 @@
 - `a3413c71814f` docs: review provider billing reconciliation evidence sources (#2257)
 
 <!-- activity-event:push:a3413c71814f280bccb2906715f82887cd72efeb -->
+
+## 2026-12-28T20:49:11.311Z — PR #2257 closed: TIA: map provider billing evidence for usage reconciliation
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 7fcd2bd36a46628e7580dd26ec8819087dc8227b
+- Base: main
+- Merged: true
+- Merge commit: a3413c71814f280bccb2906715f82887cd72efeb
+
+<!-- activity-event:pull_request:closed:6106601725:7fcd2bd36a46628e7580dd26ec8819087dc8227b -->

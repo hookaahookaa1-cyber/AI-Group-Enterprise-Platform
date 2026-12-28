@@ -3296,3 +3296,13 @@ PR #2249 merged at `3c236a7cccfde2925d3c03c0f790545f530ea2bf` from exact tested 
 - Remaining pre-live engineering: durable adaptive circuit breaker (shared provider/account state, rolling failure windows, OPEN/HALF_OPEN/CLOSED transitions, bounded recovery and concurrency tests); exact subset disclosure workflow for partial retries; provider usage estimate/invoice reconciliation; end-to-end deployment configuration validation and live smoke-test runbook.
 - Registry health is currently a static/externally supplied readiness value, not a dynamic circuit breaker. No live health probes are authorized or required to implement the state machine and its deterministic tests.
 - No credentials/accounts were provisioned, no adapters enabled, no external requests or balance probes were sent, no credits consumed, no paid service activated and no production deployment occurred.
+
+
+## 2026-12-28 — PR #2250 merged: provider deployment wiring
+
+PR #2250 merged at `34977b42eefd848170e89fd6c829fdbfd4d67f20` from exact tested head `aeb6317db9e57f8f174686046c89269065dd9467`.
+
+- Added a Group-owned default provider registry factory for You.com Primary and Exa Lite Fallback. Both stay disabled by default and require explicit deployment-injected secrets plus positive readiness/health/conformance to enable.
+- No account, secret, provider policy, disclosure, account quota, external request, credit use, paid billing or deployment was provisioned by this change.
+- Exact-head Enterprise Batch, Async Provider Usage, Contract Tests, PostgreSQL Conformance, D03 Evidence Capture, Trade Discovery Evidence Chain, Census and Project Activity Ledger checks succeeded.
+- This closes the missing adapter-to-registry deployment wiring seam; dynamic circuit breaker and partial-subset disclosure remain separate work.

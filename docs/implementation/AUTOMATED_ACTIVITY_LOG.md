@@ -19716,3 +19716,11 @@
 - Merge commit: 3ca51f4ecc5fba4982edb154abdeafc6aa48bed2
 
 <!-- activity-event:pull_request:synchronize:6102287320:3d952f2966ffe41ca075a0b5713dbb39aefdb679 -->
+
+## 2026-12-28T17:20:14.058Z — Push to refs/heads/governance/owner-only-no-independent-review: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `752c6d3cd96d` Remove legacy independent-review gates and preserve evidence plus Owner controls
+
+<!-- activity-event:push:752c6d3cd96d22b477aed6e0dbef9c00f87cba17 -->

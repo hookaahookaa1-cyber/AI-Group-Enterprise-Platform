@@ -57,9 +57,6 @@ class VentureTaskBindingPermissionDenied(VentureTaskBindingApplicationError):
 
 class VentureTaskBindingAuthorityResolver(Protocol):
     def resolve_preparer(self, employee_id: str, scope: Scope, department_id: str) -> str: ...
-    def resolve_independent_reviewer(
-        self, preparer_principal_id: str, scope: Scope, department_id: str,
-    ) -> str: ...
 
 
 class DepartmentCatalogBundleProvider(Protocol):

@@ -17943,3 +17943,14 @@
 - `061a552829c5` Tighten dual-provider disclosure identity and integration tests
 
 <!-- activity-event:push:061a552829c528dddaf6343c250432323c5bf31a -->
+
+## 2026-12-28T15:00:09.331Z — PR #2243 opened: Wire dual-provider governed failover into TIA Research Desk
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: e72b1b4abf65a285059ad8239d644bfc9bd7dc58
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6100503723:e72b1b4abf65a285059ad8239d644bfc9bd7dc58 -->

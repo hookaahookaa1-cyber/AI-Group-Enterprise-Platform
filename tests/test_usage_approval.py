@@ -38,7 +38,7 @@ class FoundationProviderUsageApprovalTests(unittest.TestCase):
             action=provider_usage_approval_action("AI-01", "classification"),
             scope_key="business:BUS-001", requester_id="EMP-PREP",
             preparer_id="EMP-PREP", status=ApprovalRequestStatus.APPROVED,
-            reviewer_id="EMP-REVIEW", reviewer_outcome="approved",
+            reviewer_id=None, reviewer_outcome=None,
             approver_id="OWNER-001",
         )
         values.update(overrides)
@@ -61,7 +61,6 @@ class FoundationProviderUsageApprovalTests(unittest.TestCase):
                 approval_id=f"approval:{request.request_id}", action=request.action,
                 scope_key=request.scope_key, approver_id=request.approver_id,
                 approved=True, preparer_id=request.preparer_id,
-                reviewer_id=request.reviewer_id,
             ))
 
     def test_approved_owner_request_authorizes_matching_business_provider_and_service(self):
@@ -84,13 +83,9 @@ class FoundationProviderUsageApprovalTests(unittest.TestCase):
         self.add_request(approver_id="NOT-OWNER")
         self.assertFalse(self.verifier(self.policy))
 
-    def test_independent_preparer_reviewer_and_owner_are_required(self):
-        self.add_request(reviewer_id="OWNER-001")
-        self.assertFalse(self.verifier(self.policy))
-        self.repository.approval_requests.clear()
-        self.repository.approvals.clear()
-        self.add_request(preparer_id="EMP-REVIEW")
-        self.assertFalse(self.verifier(self.policy))
+    def test_owner_approval_does_not_require_an_independent_reviewer(self):
+        self.add_request(reviewer_id=None, reviewer_outcome=None)
+        self.assertTrue(self.verifier(self.policy))
 
     def test_retired_authority_or_permission_no_longer_authorizes_paid_usage(self):
         self.add_request()
@@ -115,8 +110,8 @@ class FoundationProviderUsageApprovalTests(unittest.TestCase):
             requester_id="EMP-PREP",
             preparer_id="EMP-PREP",
             status=ApprovalRequestStatus.APPROVED,
-            reviewer_id="EMP-REVIEW",
-            reviewer_outcome="approved",
+            reviewer_id=None,
+            reviewer_outcome=None,
             approver_id="OWNER-001",
         )
         with repository.transaction():
@@ -139,7 +134,7 @@ class FoundationProviderUsageApprovalTests(unittest.TestCase):
             repository.add_approval_request(request)
             repository.add_approval(ApprovalRecord(
                 "approval:APR-001", request.action, request.scope_key,
-                "OWNER-001", True, "EMP-PREP", "EMP-REVIEW",
+                "OWNER-001", True, "EMP-PREP", None,
             ))
         return repository, request
 

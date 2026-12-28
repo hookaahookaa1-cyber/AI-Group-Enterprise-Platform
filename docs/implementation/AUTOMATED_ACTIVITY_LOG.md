@@ -22353,3 +22353,11 @@
 - `67bfd7bb9ce1` db: add durable provider search circuit breaker state
 
 <!-- activity-event:push:67bfd7bb9ce1300b6d305803810459f17863de44 -->
+
+## 2026-12-28T19:58:08.926Z — Push to refs/heads/group/durable-search-provider-circuit-breaker: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `fcf2de643f36` ci(platform): run durable circuit breaker tests
+
+<!-- activity-event:push:fcf2de643f368a588e978a6dd4ab89199e75d62f -->

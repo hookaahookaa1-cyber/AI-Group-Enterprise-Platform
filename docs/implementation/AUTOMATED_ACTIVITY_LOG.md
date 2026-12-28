@@ -23083,3 +23083,11 @@
 - Merge commit: 195c4c87e86a6298a17646413bbd07eff1826244
 
 <!-- activity-event:pull_request:synchronize:6106228003:d3bb399cc7e4f9add5d143058f72ba7d06bfa52e -->
+
+## 2026-12-28T20:26:06.502Z — Push to refs/heads/platform/persist-provider-usage-cost-basis: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `605f09156166` Usage: default unverified direct settlements to UNKNOWN cost basis
+
+<!-- activity-event:push:605f09156166afa65b5599515a5234fde39d639b -->

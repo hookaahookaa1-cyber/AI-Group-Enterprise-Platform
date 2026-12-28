@@ -19518,3 +19518,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:52345280334:1:cancelled -->
+
+## 2026-12-28T17:15:37.507Z — Push to refs/heads/governance/owner-only-no-independent-review: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `13c2d55b5538` Supersede stale independent-review instructions with DEC-AUTH-005
+
+<!-- activity-event:push:13c2d55b553840bd0d89576708c0613765ff7acf -->

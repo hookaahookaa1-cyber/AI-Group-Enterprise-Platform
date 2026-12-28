@@ -22380,3 +22380,14 @@
 - `35d55c47e6d7` feat(research): enforce adaptive circuit breaker around governed search
 
 <!-- activity-event:push:35d55c47e6d7ed28b70d999c3374dd00973e3931 -->
+
+## 2026-12-28T19:58:31.395Z — PR #2251 synchronize: Group: add durable adaptive search provider circuit breaker
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 35d55c47e6d7ed28b70d999c3374dd00973e3931
+- Base: main
+- Merged: false
+- Merge commit: 32dfba7e843613dfcca9ec236daeda907eb5f56b
+
+<!-- activity-event:pull_request:synchronize:6105770761:35d55c47e6d7ed28b70d999c3374dd00973e3931 -->

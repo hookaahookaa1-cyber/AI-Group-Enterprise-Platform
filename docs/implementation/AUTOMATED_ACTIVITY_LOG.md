@@ -22807,3 +22807,11 @@
 - `48659e20280e` Usage: persist provider cost basis in PostgreSQL settlements
 
 <!-- activity-event:push:48659e20280ee864d5fbc0033cca48400ecf735e -->
+
+## 2026-12-28T20:19:57.133Z — Push to refs/heads/platform/persist-provider-usage-cost-basis: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `17c5ecb802ce` Platform: pass provider receipt cost basis into usage settlement
+
+<!-- activity-event:push:17c5ecb802ce48b8a35b75416b5a565def35ea0a -->

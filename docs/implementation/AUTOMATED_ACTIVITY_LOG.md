@@ -23603,3 +23603,11 @@
 - `2faea0c23b87` Docs: refresh selected provider and billing reconciliation records (#2258)
 
 <!-- activity-event:push:2faea0c23b87bd7e0cead6d69a2d212d2a6c668e -->
+
+## 2026-12-28T20:51:50.232Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `d06da076bc7e` docs: record provider decision refresh
+
+<!-- activity-event:push:d06da076bc7eea50091b9c2575a8767fab3b727d -->

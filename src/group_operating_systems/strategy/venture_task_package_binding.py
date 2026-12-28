@@ -1,6 +1,6 @@
-"""Explicit, reviewable mapping from venture work packages to approved task packages.
+"""Explicitly assessed mapping from venture work packages to approved task packages.
 
-This module records a semantic mapping proposal and an independent review result.
+This module records a semantic mapping proposal and an optional functional assessment.
 It is deliberately non-persistent and non-authorizing: it cannot create tasks,
 assign agents, dispatch work, activate catalog entries, or spend funds.
 """
@@ -128,7 +128,7 @@ class VentureTaskPackageBindingProposal:
 
 @dataclass(frozen=True, slots=True)
 class VentureTaskPackageBindingReview:
-    """Independent review record bound to the exact immutable proposal fingerprint."""
+    """Functional assessment record bound to the exact immutable proposal fingerprint."""
 
     review_id: str
     binding_id: str
@@ -388,10 +388,11 @@ def review_venture_task_package_binding(
     dependency_catalogs: Mapping[str, DepartmentCapabilityCatalog] | None = None,
     dependency_package_resolvers: Mapping[str, PackageSnapshotResolver] | None = None,
 ) -> VentureTaskPackageBindingReview:
-    """Record an independent review of the exact, still-current proposal.
+    """Record a functional assessment of the exact, still-current proposal.
 
-    The caller must separately authenticate the reviewer and enforce Foundation
-    permissions. This pure policy rechecks the package digest and approval graph.
+    The caller authenticates the acting principal and enforces Foundation
+    permissions. The assessment may be performed by the proposer; this policy
+    rechecks the package digest and approval graph.
     """
     if not isinstance(proposal, VentureTaskPackageBindingProposal):
         raise VentureTaskBindingError("A binding proposal is required")
@@ -404,8 +405,6 @@ def review_venture_task_package_binding(
     if not isinstance(approved, bool):
         raise VentureTaskBindingError("Review outcome must be an explicit boolean")
     reviewer = _required_text(reviewer_principal_id, "reviewer_principal_id")
-    if reviewer == proposal.proposed_by_principal_id:
-        raise VentureTaskBindingError("The proposer cannot independently review their own mapping")
     task_id, version = proposal.task_package_ref.rsplit("@", 1)
     task = department_catalog.get_task(task_id, version)
     current = package_resolver.resolve(proposal.task_package_ref, proposal.scope)
@@ -436,12 +435,9 @@ def review_venture_task_package_binding(
             or not isinstance(review, VentureTaskPackageBindingReview)
             or review.binding_id != binding_ref
             or review.proposal_fingerprint != dependency.proposal_fingerprint
-            or review.reviewer_principal_id == dependency.proposed_by_principal_id
             or review.outcome != VentureTaskBindingReviewOutcome.APPROVED
         ):
-            raise VentureTaskBindingError("Every dependency binding must have an independent approved review first")
-        if reviewer == dependency.proposed_by_principal_id:
-            raise VentureTaskBindingError("Reviewer must be independent from every preparer in the dependency chain")
+            raise VentureTaskBindingError("Every dependency binding must have an approved functional assessment first")
 
         dependency_catalog = dependency_catalogs.get(dependency.department_id)
         dependency_resolver = dependency_package_resolvers.get(dependency.department_id)

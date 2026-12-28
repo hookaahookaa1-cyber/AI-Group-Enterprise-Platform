@@ -400,7 +400,7 @@ class PostgreSQLProviderUsageGuard:
         columns = (
             "event_id","reservation_id","group_id","company_id","business_id","actor_id","task_id",
             "correlation_id","provider_id","service_id","tool_id","idempotency_key","payload_digest",
-            "provider_request_id","provider_receipt_ref","actual_units","actual_cost","currency","outcome",
+            "provider_request_id","provider_receipt_ref","actual_units","actual_cost","cost_basis","currency","outcome",
             "created_at","delivered_at",
         )
         return tuple(dict(zip(columns, row)) for row in rows)

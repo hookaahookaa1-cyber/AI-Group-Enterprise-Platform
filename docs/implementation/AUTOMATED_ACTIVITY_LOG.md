@@ -21658,3 +21658,11 @@
 - `fd10ccad0658` Add provider account reference to remaining PostgreSQL runtime test
 
 <!-- activity-event:push:fd10ccad06585b05b972a8a567e1c62a0a2998e7 -->
+
+## 2026-12-28T19:37:02.997Z — Push to refs/heads/tia/wire-provider-account-limits-into-search-runtime: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `9e9246329068` Require shared account quota configuration for enabled PostgreSQL search providers
+
+<!-- activity-event:push:9e9246329068a9feb9d2bd7e49c1007fba154cf1 -->

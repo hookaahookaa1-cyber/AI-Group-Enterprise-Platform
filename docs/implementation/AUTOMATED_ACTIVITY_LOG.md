@@ -20376,3 +20376,11 @@
 - Merge commit: 28111e9c3bdca597bc01682e2029957bc1f565e6
 
 <!-- activity-event:pull_request:synchronize:6102287320:005f382932e67931dfd394811a09b9da2efd63eb -->
+
+## 2026-12-28T17:29:53.298Z — Push to refs/heads/governance/owner-only-no-independent-review: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `2778c000a906` Supersede department and Company Factory independent-review gates with DEC-AUTH-005
+
+<!-- activity-event:push:2778c000a9067386af372a00cc44b15498f5facf -->

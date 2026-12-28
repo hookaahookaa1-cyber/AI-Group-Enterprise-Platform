@@ -75,8 +75,8 @@ class MarketingApplicationService:
     def approve_brand(self,context,brand_id,*,approval_ref,correlation_id):
         trusted=self._trusted(context); brand=self.repository.get("brand",brand_id)
         self._authorize(trusted,"brand.approve",brand.scope)
-        if brand.status!=MarketingStatus.DRAFT or trusted.principal.employee_id==brand.created_by:
-            raise MarketingServiceError("Brand approval requires independent Owner authority")
+        if brand.status!=MarketingStatus.DRAFT:
+            raise MarketingServiceError("Brand approval requires the exact Owner approval evidence")
         if not self.approval_verifier.verify_approved_request(approval_ref,task_id=brand_id,scope=brand.scope):
             raise MarketingServiceError("Owner approval evidence is not verified")
         approved=replace(brand,status=MarketingStatus.APPROVED,approval_ref=approval_ref,version=brand.version+1)
@@ -104,8 +104,8 @@ class MarketingApplicationService:
     def review_product_brief(self,context,brief_id,*,correlation_id):
         trusted=self._trusted(context); brief=self.repository.get("product_brief",brief_id)
         self._authorize(trusted,"product_brief.review",brief.scope)
-        if brief.status!=MarketingStatus.DRAFT or trusted.principal.employee_id==brief.prepared_by:
-            raise MarketingServiceError("Product brief requires independent review")
+        if brief.status!=MarketingStatus.DRAFT:
+            raise MarketingServiceError("Only Draft product briefs may receive functional assessment")
         if not self.content_reviewer.is_marketing_reviewer(trusted.principal.employee_id,scope=brief.scope):
             raise MarketingServiceError("Marketing reviewer assignment is not verified")
         reviewed=replace(brief,status=MarketingStatus.REVIEWED,reviewed_by=trusted.principal.employee_id,
@@ -148,8 +148,8 @@ class MarketingApplicationService:
     def review_asset(self,context,asset_id,*,correlation_id):
         trusted=self._trusted(context); asset=self.repository.get("asset",asset_id)
         self._authorize(trusted,"asset.review",asset.scope)
-        if asset.status!=MarketingStatus.UNDER_REVIEW or trusted.principal.employee_id==asset.created_by:
-            raise MarketingServiceError("Creative asset requires independent review")
+        if asset.status!=MarketingStatus.UNDER_REVIEW:
+            raise MarketingServiceError("Only submitted creative assets may receive functional assessment")
         if not self.content_reviewer.is_marketing_reviewer(trusted.principal.employee_id,scope=asset.scope):
             raise MarketingServiceError("Marketing reviewer assignment is not verified")
         reviewed=replace(asset,status=MarketingStatus.REVIEWED,reviewed_by=trusted.principal.employee_id,
@@ -164,8 +164,6 @@ class MarketingApplicationService:
         self._authorize(trusted,"asset.approve",asset.scope)
         if asset.status!=MarketingStatus.REVIEWED or asset.rights_status!=AssetRightsStatus.VERIFIED or not asset.rendered_asset_ref:
             raise MarketingServiceError("Only reviewed assets with verified rights/output can be approved")
-        if trusted.principal.employee_id==asset.reviewed_by:
-            raise MarketingServiceError("Creative asset reviewer cannot approve their own review")
         approved=replace(asset,status=MarketingStatus.APPROVED,version=asset.version+1)
         with self.transaction_context():
             saved=self.repository.save("asset",approved,expected_version=asset.version)
@@ -194,8 +192,8 @@ class MarketingApplicationService:
     def review_campaign(self,context,campaign_id,*,finance_review_ref,correlation_id):
         trusted=self._trusted(context); campaign=self.repository.get("campaign",campaign_id)
         self._authorize(trusted,"campaign.review",campaign.scope)
-        if campaign.status!=MarketingStatus.DRAFT or trusted.principal.employee_id==campaign.created_by:
-            raise MarketingServiceError("Campaign requires independent Marketing/Finance review")
+        if campaign.status!=MarketingStatus.DRAFT:
+            raise MarketingServiceError("Campaign requires Marketing assessment and verified Finance budget evidence")
         if not self.content_reviewer.is_marketing_reviewer(trusted.principal.employee_id,scope=campaign.scope):
             raise MarketingServiceError("Marketing reviewer assignment is not verified")
         if not self.budget_verifier.verify_finance_review(finance_review_ref,
@@ -284,8 +282,8 @@ class MarketingApplicationService:
     def review_listing(self,context,listing_id,*,review_ref,correlation_id):
         trusted=self._trusted(context); listing=self.repository.get("listing",listing_id)
         self._authorize(trusted,"listing.review",listing.scope)
-        if listing.status!=ListingStatus.UNDER_REVIEW or trusted.principal.employee_id==listing.prepared_by:
-            raise MarketingServiceError("Marketplace listing requires independent review")
+        if listing.status!=ListingStatus.UNDER_REVIEW:
+            raise MarketingServiceError("Only submitted marketplace listings may receive functional assessment")
         if not self.content_reviewer.is_marketing_reviewer(trusted.principal.employee_id,scope=listing.scope):
             raise MarketingServiceError("Marketing reviewer assignment is not verified")
         if not isinstance(review_ref,str) or not review_ref.strip() or not self.content_reviewer.verify_listing_review_record(

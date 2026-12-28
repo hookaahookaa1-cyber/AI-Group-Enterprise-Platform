@@ -97,7 +97,7 @@ class LearningAssessment:
             raise ValueError("max_attempts must be a positive integer")
         object.__setattr__(self,"status",LearningStatus(self.status))
         if self.status in {LearningStatus.REVIEWED,LearningStatus.PUBLISHED} and not all((self.reviewed_by,self.reviewed_at)):
-            raise ValueError("Reviewed assessment requires independent reviewer")
+            raise ValueError("Reviewed assessment requires an assessment actor and timestamp")
         if self.status==LearningStatus.PUBLISHED and not self.approval_ref:
             raise ValueError("Published assessment requires Owner approval")
         if self.version<1: raise ValueError("Version must be positive")

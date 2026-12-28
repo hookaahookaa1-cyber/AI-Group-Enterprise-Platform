@@ -54,13 +54,13 @@ class ReadinessGateAssessment:
             raise ValueError("IN_PROGRESS gates use open work, not blocking findings")
         if self.state == ReadinessState.BLOCKED and not self.blockers:
             raise ValueError("BLOCKED gates must state at least one blocker")
+        if bool(self.independent_reviewer.strip()) != bool(self.reviewed_at.strip()):
+            raise ValueError("Optional functional-assessment actor and timestamp must be supplied together")
         if self.state == ReadinessState.READY:
             if not self.evidence_refs:
                 raise ValueError("READY gates require evidence references")
-            if not self.independent_reviewer.strip() or not self.reviewed_at.strip() or not self.approval_ref.strip():
-                raise ValueError("READY gates require independent review and an approval evidence reference")
-            if self.independent_reviewer == self.assessed_by:
-                raise ValueError("The assessor cannot independently review their own readiness decision")
+            if not self.approval_ref.strip():
+                raise ValueError("READY gates require explicit Owner approval evidence")
 
 
 @dataclass(frozen=True, slots=True)

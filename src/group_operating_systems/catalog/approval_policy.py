@@ -89,8 +89,10 @@ class CatalogApprovalCase:
                 raise CatalogApprovalError("Submitted cases require submitted_at")
         if self.status in {
             CatalogApprovalStatus.AWAITING_APPROVALS, CatalogApprovalStatus.APPROVED
-        } and self.reviewer_outcome != "approved":
-            raise CatalogApprovalError("CEO and Department Director approvals require an approved independent review")
+        } and self.status == CatalogApprovalStatus.APPROVED and (
+            self.ceo_outcome != "approved" or self.department_director_outcome != "approved"
+        ):
+            raise CatalogApprovalError("Approved cases require both functional approvals")
         if self.status == CatalogApprovalStatus.APPROVED:
             if self.ceo_outcome != "approved" or self.department_director_outcome != "approved":
                 raise CatalogApprovalError("Approved cases require both CEO and Department Director approvals")
@@ -100,18 +102,6 @@ class CatalogApprovalCase:
         if self.status == CatalogApprovalStatus.WITHDRAWN:
             if not self.withdrawn_by_principal_id or not self.withdrawal_reason.strip():
                 raise CatalogApprovalError("Withdrawn cases require an actor and reason")
-        if self.reviewer_principal_id == self.preparer_principal_id:
-            raise CatalogApprovalError("The independent reviewer must be distinct from the preparer")
-        if self.ceo_principal_id is not None and self.ceo_principal_id in {
-            self.preparer_principal_id, self.reviewer_principal_id,
-        }:
-            raise CatalogApprovalError("The CEO must be distinct from the preparer and independent reviewer")
-        if self.department_director_principal_id is not None and self.department_director_principal_id in {
-            self.reviewer_principal_id, self.ceo_principal_id,
-        }:
-            raise CatalogApprovalError(
-                "The Department Director must be distinct from the independent reviewer and CEO"
-            )
 
 
 def _actor(actor_principal_id: str) -> str:
@@ -131,7 +121,7 @@ def submit_catalog_approval(
     if not isinstance(occurred_at, str) or not occurred_at.strip():
         raise CatalogApprovalError("A submission timestamp is required")
     return replace(
-        case, status=CatalogApprovalStatus.IN_REVIEW,
+        case, status=CatalogApprovalStatus.AWAITING_APPROVALS,
         submitted_at=occurred_at, updated_at=occurred_at,
     )
 
@@ -140,11 +130,10 @@ def record_independent_catalog_review(
     case: CatalogApprovalCase, *, reviewer_principal_id: str,
     approved: bool, reason: str, occurred_at: str,
 ) -> CatalogApprovalCase:
+    """Legacy optional functional assessment; no independent reviewer is required."""
     reviewer = _actor(reviewer_principal_id)
-    if case.status != CatalogApprovalStatus.IN_REVIEW:
-        raise CatalogApprovalError("Only submitted cases awaiting review may be reviewed")
-    if reviewer == case.preparer_principal_id:
-        raise CatalogApprovalError("The preparer cannot independently review their own package")
+    if case.status != CatalogApprovalStatus.AWAITING_APPROVALS:
+        raise CatalogApprovalError("Only submitted cases may receive optional functional assessment")
     if not isinstance(approved, bool):
         raise CatalogApprovalError("Review outcome must be an explicit boolean")
     if not isinstance(occurred_at, str) or not occurred_at.strip():
@@ -166,13 +155,16 @@ def record_independent_catalog_review(
     )
 
 
+record_catalog_functional_assessment = record_independent_catalog_review
+
+
 def record_ceo_catalog_approval(
     case: CatalogApprovalCase, *, ceo_principal_id: str,
     approved: bool, reason: str, occurred_at: str,
 ) -> CatalogApprovalCase:
     ceo = _actor(ceo_principal_id)
     if case.status != CatalogApprovalStatus.AWAITING_APPROVALS:
-        raise CatalogApprovalError("CEO approval requires an approved independent review")
+        raise CatalogApprovalError("CEO functional approval requires a submitted package")
     if case.ceo_outcome is not None:
         raise CatalogApprovalError("CEO decision has already been recorded")
     if not isinstance(approved, bool):
@@ -181,11 +173,6 @@ def record_ceo_catalog_approval(
         raise CatalogApprovalError("CEO decision timestamp is required")
     if not approved and (not isinstance(reason, str) or not reason.strip()):
         raise CatalogApprovalError("CEO rejection requires a reason")
-    if ceo in {
-        case.preparer_principal_id, case.reviewer_principal_id,
-        case.department_director_principal_id,
-    }:
-        raise CatalogApprovalError("CEO must be a distinct active principal")
     if not approved:
         return replace(
             case, status=CatalogApprovalStatus.REJECTED,
@@ -211,7 +198,7 @@ def record_department_director_catalog_approval(
 ) -> CatalogApprovalCase:
     director = _actor(department_director_principal_id)
     if case.status != CatalogApprovalStatus.AWAITING_APPROVALS:
-        raise CatalogApprovalError("Department Director approval requires an approved independent review")
+        raise CatalogApprovalError("Department Director functional approval requires a submitted package")
     if case.department_director_outcome is not None:
         raise CatalogApprovalError("Department Director decision has already been recorded")
     if not isinstance(approved, bool):
@@ -220,10 +207,6 @@ def record_department_director_catalog_approval(
         raise CatalogApprovalError("Department Director decision timestamp is required")
     if not approved and (not isinstance(reason, str) or not reason.strip()):
         raise CatalogApprovalError("Department Director rejection requires a reason")
-    if director in {case.reviewer_principal_id, case.ceo_principal_id}:
-        raise CatalogApprovalError(
-            "Department Director must be distinct from the independent reviewer and CEO"
-        )
     if not approved:
         return replace(
             case, status=CatalogApprovalStatus.REJECTED,

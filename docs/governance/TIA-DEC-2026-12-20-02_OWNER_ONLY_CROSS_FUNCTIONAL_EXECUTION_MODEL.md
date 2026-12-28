@@ -92,3 +92,8 @@ If the Owner later appoints another human or activates a production agent to a d
 **Operational effect:** The assistant leads and executes across TIA's functional and departmental responsibilities; makes routine decisions within existing delegation; escalates only Owner-reserved matters directly to the Owner with options and a recommendation; and resumes implementation after the Owner's decision within the applicable constraints.
 
 **End of decision.**
+
+
+## 8. Group-wide removal of mandatory independent human reviewers — DEC-AUTH-005 (28 December 2026)
+
+The Owner subsequently extended the Owner-only human-authority rule to the entire AI Group Enterprise Platform, not only TIA. The Owner is the sole human authority and no independent human reviewer/committee/second human approval is a mandatory prerequisite to project execution or an Owner decision. The assistant performs cross-functional analysis, internal challenge, testing and evidence verification; it must not call its own work independent assurance or fabricate reviewer identities. Optional functional review is non-blocking. Owner-reserved decisions remain subject to authenticated Owner approval. Evidence, audit, access, exact-scope, law, genuine statutory/professional qualification, financial/external action and production safeguards remain. DEC-AUTH-005 controls any conflicting earlier wording in this TIA-specific decision. See `docs/governance/DEC-AUTH-005_OWNER_ONLY_NO_MANDATORY_INDEPENDENT_HUMAN_REVIEW.md`.

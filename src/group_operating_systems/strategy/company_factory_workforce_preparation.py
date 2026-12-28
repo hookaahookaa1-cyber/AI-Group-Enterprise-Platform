@@ -449,8 +449,6 @@ class CompanyFactoryWorkforcePreparationService:
             rule = self.foundation.access._active_authority_rule(
                 COMPANY_FACTORY_OWNER_DECISION_ACTION, request.scope_key,
             )
-            if not rule.independent_review_required:
-                raise CompanyFactoryWorkforcePreparationError("Active independent-review Owner authority is required")
             try:
                 preflight, readiness = self.source_chain.verify(decision.preflight_id)
             except CompanyFactoryOwnerDecisionError as exc:

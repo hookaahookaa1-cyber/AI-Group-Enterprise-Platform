@@ -534,19 +534,19 @@ class AuthorizedResearchReadTests(unittest.TestCase):
         with self.assertRaises(ResearchRecordConflict):
             self.repo.create("coverage_assertion", assertion)
 
-    def test_coverage_assertion_requires_independent_reviewer(self):
-        with self.assertRaisesRegex(ValueError, "independent review"):
-            ResearchCoverageAssertion(
-                assertion_id="COV-SELF", source_id="SRC-1", source_version=1,
-                assertion_version=1, scope=self.scope,
-                dimension=ResearchCoverageDimension.PRODUCT,
-                coverage_disposition=ResearchCoverageDisposition.SUPPORTED,
-                claim_label="Self reviewed", evidence_refs=("EVD-1",),
-                freshness_state=ResearchCoverageFreshness.FRESH,
-                created_by="EMP-1", created_at="2026-12-11T10:00:00Z",
-                status=ResearchStatus.APPROVED, reviewed_by="EMP-1",
-                reviewed_at="2026-12-12T10:00:00Z",
-            )
+    def test_coverage_assertion_does_not_require_an_independent_reviewer(self):
+        assertion = ResearchCoverageAssertion(
+            assertion_id="COV-SELF", source_id="SRC-1", source_version=1,
+            assertion_version=1, scope=self.scope,
+            dimension=ResearchCoverageDimension.PRODUCT,
+            coverage_disposition=ResearchCoverageDisposition.SUPPORTED,
+            claim_label="Functionally assessed", evidence_refs=("EVD-1",),
+            freshness_state=ResearchCoverageFreshness.FRESH,
+            created_by="EMP-1", created_at="2026-12-11T10:00:00Z",
+            status=ResearchStatus.APPROVED, reviewed_by="EMP-1",
+            reviewed_at="2026-12-12T10:00:00Z",
+        )
+        self.assertEqual("EMP-1", assertion.reviewed_by)
 
     def test_typed_coverage_audit_sink_requires_exact_committed_receipt(self):
         foundation = FoundationAppendFake()

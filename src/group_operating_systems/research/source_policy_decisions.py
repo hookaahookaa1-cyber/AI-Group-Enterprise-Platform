@@ -1,7 +1,7 @@
 """D03 source-policy decision record contract and fail-closed receipt adapter.
 
 This module supplies typed contracts only. A production deployment must compose
-an authoritative immutable decision reader and a cryptographic/reviewer-authority
+an authoritative immutable decision reader and a cryptographic/Owner-authority
 verifier. No local or synthetic implementation is an approval authority.
 """
 from __future__ import annotations
@@ -30,7 +30,7 @@ class SourcePolicyDecision(StrEnum):
 
 @dataclass(frozen=True, slots=True)
 class SourcePolicyDimensionDecision:
-    """One human-reviewed policy dimension with a content-addressed evidence link."""
+    """One functionally assessed policy dimension with a content-addressed evidence link."""
 
     dimension: SourcePolicyDimension
     decision: SourcePolicyDecision
@@ -57,7 +57,7 @@ class SourcePolicyDimensionDecision:
 
 @dataclass(frozen=True, slots=True)
 class SourcePolicyDecisionRecord:
-    """Immutable, exact-source policy decision; it records human conclusions, not AI opinions."""
+    """Immutable, exact-source policy decision; it records an authorized decision and its evidence, not an ungrounded AI opinion."""
 
     decision_id: str
     source_id: str
@@ -69,9 +69,9 @@ class SourcePolicyDecisionRecord:
     purpose: str
     dimensions: tuple[SourcePolicyDimensionDecision, ...]
     disposition: SourcePolicyDecision
-    reviewer_id: str
-    reviewer_authority_ref: str
-    reviewed_at: str
+    decision_actor_id: str
+    decision_authority_ref: str
+    decided_at: str
     expires_at: str
     record_digest: str
     signature_ref: str
@@ -79,8 +79,8 @@ class SourcePolicyDecisionRecord:
     def __post_init__(self) -> None:
         for name in (
             "decision_id", "source_id", "source_locator", "permitted_use",
-            "retrieval_mode", "purpose", "reviewer_id", "reviewer_authority_ref",
-            "reviewed_at", "expires_at", "signature_ref",
+            "retrieval_mode", "purpose", "decision_actor_id", "decision_authority_ref",
+            "decided_at", "expires_at", "signature_ref",
         ):
             value = getattr(self, name)
             if not isinstance(value, str) or not value.strip():
@@ -101,10 +101,10 @@ class SourcePolicyDecisionRecord:
         digest = self.record_digest.removeprefix("sha256:")
         if len(digest) != 64 or any(c not in "0123456789abcdef" for c in digest):
             raise ValueError("record_digest must be a SHA-256 digest")
-        reviewed = _utc(self.reviewed_at, "reviewed_at")
+        decided = _utc(self.decided_at, "decided_at")
         expires = _utc(self.expires_at, "expires_at")
-        if expires <= reviewed:
-            raise ValueError("decision expiry must follow review time")
+        if expires <= decided:
+            raise ValueError("decision expiry must follow Owner decision time")
         if self.disposition is SourcePolicyDecision.APPROVED and any(
             item.decision is not SourcePolicyDecision.APPROVED for item in self.dimensions
         ):
@@ -125,7 +125,7 @@ class SourcePolicyDecisionReader(Protocol):
 
 
 class SourcePolicyDecisionAuthorityVerifier(Protocol):
-    """Must verify record digest/signature and reviewer qualification for this decision."""
+    """Must verify record digest/signature and Owner authority for this decision."""
 
     def verify_record(self, record: SourcePolicyDecisionRecord) -> bool: ...
 
@@ -172,8 +172,8 @@ class D03SourcePolicyDecisionReceiptAdapter:
         if actual != expected:
             raise ValueError("D03 source-policy decision record binding mismatch")
         if not self.authority_verifier.verify_record(record):
-            raise ValueError("D03 decision signature or reviewer authority is not verified")
-        if not (_utc(record.reviewed_at, "reviewed_at") <= current < _utc(record.expires_at, "expires_at")):
+            raise ValueError("D03 decision signature or Owner authority is not verified")
+        if not (_utc(record.decided_at, "decided_at") <= current < _utc(record.expires_at, "expires_at")):
             raise ValueError("D03 source-policy decision is not current")
         by_dimension = {item.dimension: item for item in record.dimensions}
         expected_refs = {
@@ -212,7 +212,7 @@ class D03SourcePolicyDecisionReceiptAdapter:
             license_evidence_ref=evidence(SourcePolicyDimension.LICENSE),
             access_evidence_ref=evidence(SourcePolicyDimension.ACCESS),
             robots_evidence_ref=evidence(SourcePolicyDimension.ROBOTS),
-            verified_at=record.reviewed_at, expires_at=record.expires_at,
+            verified_at=record.decided_at, expires_at=record.expires_at,
         )
 
 

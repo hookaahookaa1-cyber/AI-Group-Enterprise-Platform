@@ -127,9 +127,11 @@ class VentureEvaluationReportTests(unittest.TestCase):
         with self.assertRaises(VentureReportError):
             self.build(pilot_success_criteria=())
 
-    def test_independent_reviewer_must_be_outside_preparation_team(self):
-        with self.assertRaises(VentureReportError):
-            self.build(independent_reviewer_employee_ref="EMP-STRATEGY")
+    def test_optional_reviewer_metadata_may_match_the_preparation_team(self):
+        report = self.build(
+            independent_review_ref="", independent_reviewer_employee_ref="EMP-STRATEGY",
+        )
+        self.assertEqual("EMP-STRATEGY", report.independent_reviewer_employee_ref)
 
     def test_sections_cannot_reference_unknown_claims(self):
         broken = list(self.sections)
@@ -244,7 +246,7 @@ class VentureEvaluationReportPersistenceTests(VentureEvaluationReportTests):
     def tearDown(self):
         self.db.close()
 
-    def test_persist_read_scope_and_audit_with_independent_review_verification(self):
+    def test_persist_read_scope_and_audit_with_evidence_verification_only(self):
         report = self.build()
         saved = self.report_service.create(
             self.report_actor, report, correlation_id="report-create",
@@ -256,10 +258,7 @@ class VentureEvaluationReportPersistenceTests(VentureEvaluationReportTests):
         self.assertEqual(loaded, report)
         self.assertEqual(self.report_audit.events[0]["action"], "venture_evaluation_report.created")
         self.assertEqual(self.report_audit.reads[0]["record_id"], report.report_id)
-        self.assertEqual(
-            self.review_verifier.calls[0]["reviewer_employee_ref"],
-            "EMP-INDEPENDENT",
-        )
+        self.assertEqual(self.review_verifier.calls, [])
         self.assertEqual(self.artifact_verifier.calls[0]["plan_id"], report.plan_id)
         self.assertEqual(
             self.report_service.list_for_scope(
@@ -276,13 +275,14 @@ class VentureEvaluationReportPersistenceTests(VentureEvaluationReportTests):
             )
         self.assertEqual(self.repo.list_for_scope(self.plan.scope), ())
 
-    def test_unverified_independent_review_prevents_persistence(self):
+    def test_optional_review_verifier_does_not_block_persistence(self):
         self.review_verifier.accepted = False
-        with self.assertRaises(VentureReportError):
-            self.report_service.create(
-                self.report_actor, self.build(), correlation_id="review-denied",
-            )
-        self.assertEqual(self.repo.list_for_scope(self.plan.scope), ())
+        saved = self.report_service.create(
+            self.report_actor, self.build(), correlation_id="optional-review-unverified",
+        )
+        self.assertEqual(saved.report_id, self.build().report_id)
+        self.assertEqual(self.repo.get(saved.report_id), saved)
+        self.assertEqual(self.review_verifier.calls, [])
 
     def test_report_authorization_denial_prevents_persistence(self):
         self.report_authorizer.deny = True

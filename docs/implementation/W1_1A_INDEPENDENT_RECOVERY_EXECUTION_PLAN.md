@@ -112,10 +112,10 @@ After a real independent adapter and approved policy exist:
 3. Validate application invariants after restore: audit sequence/high-water, witness lineage, outbox/inbox state, task leases/fencing, identity replay/revocation, evidence metadata/content references, migrations and duplicate-effect prevention.
 4. Exercise corruption, truncation, tampering, missing manifests, unavailable source, stale backup, credential loss, partial restore and conflicting recovery points.
 5. Measure actual recovery duration and data-loss window; compare results with approved RTO/RPO only after those values are approved.
-6. Record exact versions, environment, actor roles, test/run IDs, evidence, results, residual risks and independent reviewer disposition.
+6. Record exact versions, environment, actor roles, test/run IDs, evidence, results, residual risks and assistant-led assessment with Owner acceptance where reserved.
 7. Keep append/replay/restore fail-closed until the separately governed restore decision and required authorization are present.
 
-**Exit evidence:** independently reviewed restore-drill record, complete recovery evidence, operational runbook, accepted residual-risk disposition and Owner acceptance under the existing gates.
+**Exit evidence:** reproducible restore-drill record, complete recovery evidence, operational runbook, assistant-led verification, accepted residual-risk disposition and Owner acceptance under the existing gates.
 
 ## 4. Responsibility and authority boundaries
 
@@ -151,7 +151,7 @@ The three original requirements are considered satisfied only when all of the fo
 - [ ] Its administrators, credentials, recovery authority and backup/restore domain are demonstrably separate from the local application/database administration boundary.
 - [ ] Approved retention, backup, encryption/key-custody and restore policy is implemented and operationally enforced.
 - [ ] Complete cross-store recovery and fail-closed reconciliation are demonstrated.
-- [ ] Restore drills are measured, independently reviewed and meet approved objectives.
+- [ ] Restore drills are measured, evidence-verified and assessed against approved objectives; no separate independent human reviewer is required under DEC-AUTH-005.
 - [ ] Runbooks, monitoring, escalation, access logs and separation of duties are operationally accepted.
 - [ ] Issue #521, Issue #455, W1 1A/1B/1D and the applicable Group W7/Phase 6 gates are closed through their governed acceptance process.
 - [ ] Owner/CEO gives the separate production/launch authorization where required.

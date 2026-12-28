@@ -55,13 +55,18 @@ class CompanyReadinessAssessmentTests(unittest.TestCase):
         self.assertEqual(by_dimension[ReadinessDimension.COMMERCIAL], ReadinessState.BLOCKED)
         self.assertEqual(by_dimension[ReadinessDimension.LEGAL_REGULATORY], ReadinessState.NOT_ASSESSED)
 
-    def test_ready_requires_evidence_independent_review_and_approval(self):
+    def test_ready_requires_evidence_and_owner_approval_not_independent_review(self):
         with self.assertRaises(ValueError):
             ReadinessGateAssessment(ReadinessDimension.DIGITAL, ReadinessState.READY,
-                                    ("criteria",), (), (), "A", "time", "B", "time", "approval")
+                                    ("criteria",), (), (), "A", "time", "", "", "approval")
         with self.assertRaises(ValueError):
             ReadinessGateAssessment(ReadinessDimension.DIGITAL, ReadinessState.READY,
-                                    ("criteria",), ("evidence",), (), "A", "time", "A", "time", "approval")
+                                    ("criteria",), ("evidence",), (), "A", "time", "", "", "")
+        ready = ReadinessGateAssessment(
+            ReadinessDimension.DIGITAL, ReadinessState.READY,
+            ("criteria",), ("evidence",), (), "A", "time", "A", "time", "owner-approval",
+        )
+        self.assertEqual(ReadinessState.READY, ready.state)
 
     def test_blocked_requires_blocker_and_not_assessed_cannot_hide_evidence(self):
         with self.assertRaises(ValueError):

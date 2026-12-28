@@ -1,4 +1,6 @@
-# W1 D05 Sole-Reviewer Recommendations
+> **Superseded for current project execution by DEC-AUTH-005 (28 December 2026):** no separate independent human reviewer or reviewer committee is a mandatory Group-wide prerequisite. The assistant performs integrated functional assessment and automated challenge; the Owner remains the final human authority. Any narrow licensed/statutory qualification requirement remains action-specific and must be grounded in law or binding contract.
+
+# W1 D05 Sole-Reviewer Recommendations — Historical / Superseded
 
 **Document type:** Independent reviewer recommendation — not an approved policy decision  
 **Review date:** 2026-12-04  
@@ -95,3 +97,6 @@ This reviewer recommendation does not:
 - change GAP-06/GAP-07, W1/#521, Phase 6/#455, Group W7 or TIA-after-W7 gates.
 
 **Review conclusion:** proceed to a formal D05 disposition using the recommendations above. Until that disposition and any reserved approvals are recorded, the classes remain Proposed and D02 schema/runtime work remains gated.
+
+> **SUPERSEDED FOR CURRENT GOVERNANCE (28 December 2026):** This is a historical recommendation artifact, not a current operating requirement. Owner decision DEC-AUTH-005 removes mandatory independent human reviewers across AI Group/TIA. Any reviewer/AD-040 recommendations below remain historical context only and must not be used to block execution or Owner decisions. Current controls are assistant-led functional assessment, evidence integrity, automated verification and authenticated Owner approval where reserved. Genuine statutory/professional qualifications remain action-specific where legally required.
+

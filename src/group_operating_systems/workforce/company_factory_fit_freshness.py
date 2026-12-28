@@ -122,27 +122,18 @@ class CompanyFactoryWorkforceFitFreshnessVerifier:
                 or request.scope_key != f"business:{preparation.business_id}"
                 or request.requester_id != decision.requester_id
                 or request.preparer_id != decision.preparer_id
-                or not request.reviewer_id
                 or not request.approver_id
             ):
                 raise WorkforceFitAssessmentError("The exact Foundation Owner approval is not currently valid")
-            if len({
-                request.requester_id, request.preparer_id,
-                request.reviewer_id, request.approver_id,
-            }) != 4:
-                raise WorkforceFitAssessmentError("Owner approval participants violate separation of duties")
             approval = self.foundation.repository.approvals.get(f"approval:{request.request_id}")
             if (
                 approval is None or not approval.approved
                 or approval.approver_id != request.approver_id
-                or approval.reviewer_id != request.reviewer_id
             ):
                 raise WorkforceFitAssessmentError("The exact final Owner approval evidence is missing or mismatched")
             authority = self.foundation.access._active_authority_rule(
                 COMPANY_FACTORY_OWNER_DECISION_ACTION, request.scope_key,
             )
-            if not authority.independent_review_required:
-                raise WorkforceFitAssessmentError("The active Owner authority rule no longer requires independent review")
             business = self.foundation.repository.businesses.get(preparation.business_id)
             if (
                 business is None or business.group_id != preparation.group_id

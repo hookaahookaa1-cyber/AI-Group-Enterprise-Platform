@@ -177,7 +177,7 @@ class ResearchSource:
         if isinstance(self.rate_limit_per_minute,bool) or not isinstance(self.rate_limit_per_minute,int) or self.rate_limit_per_minute<1:
             raise ValueError("Source rate limit must be a positive integer")
         if self.status in {ResearchStatus.REVIEWED,ResearchStatus.APPROVED} and not all((self.reviewed_by,self.reviewed_at)):
-            raise ValueError("Reviewed source requires independent review")
+            raise ValueError("Assessed source requires an assessment actor and timestamp")
         if self.status==ResearchStatus.APPROVED and not self.owner_approval_ref:
             raise ValueError("Approved source requires Owner approval")
         if self.version<1: raise ValueError("Version must be positive")
@@ -251,7 +251,7 @@ class ResearchEvidence:
         if len(self.content_hash)<32: raise ValueError("Evidence content hash is too short")
         object.__setattr__(self,"status",ResearchEvidenceStatus(self.status))
         if self.status==ResearchEvidenceStatus.VERIFIED and not all((self.verified_by,self.verified_at)):
-            raise ValueError("Verified evidence requires independent verifier")
+            raise ValueError("Verified evidence requires an assessment actor and timestamp")
         if self.version<1: raise ValueError("Version must be positive")
 
 
@@ -375,9 +375,7 @@ class ResearchCoverageAssertion:
                 raise ValueError("Coverage period end cannot precede its start")
         if self.status in {ResearchStatus.REVIEWED, ResearchStatus.APPROVED}:
             if not _bounded_research_text(self.reviewed_by, 128) or not _valid_utc_timestamp(self.reviewed_at):
-                raise ValueError("Reviewed coverage assertion requires a reviewer and aware UTC timestamp")
-            if self.reviewed_by == self.created_by:
-                raise ValueError("Coverage assertion requires independent review")
+                raise ValueError("Assessed coverage assertion requires an assessment actor and aware UTC timestamp")
 
 
 @dataclass(frozen=True,slots=True)
@@ -411,7 +409,7 @@ class ResearchFinding:
             raise ValueError("Confidence must be a Decimal between 0 and 1")
         object.__setattr__(self,"status",ResearchFindingStatus(self.status))
         if self.status==ResearchFindingStatus.REVIEWED and not all((self.reviewed_by,self.reviewed_at)):
-            raise ValueError("Reviewed finding requires independent review")
+            raise ValueError("Assessed finding requires an assessment actor and timestamp")
         if self.version<1: raise ValueError("Version must be positive")
 
 
@@ -441,10 +439,10 @@ class ResearchReport:
             if not isinstance(value,str) or not value.strip(): raise ValueError(f"{key} is required")
         if not isinstance(self.scope,Scope): raise ValueError("Foundation scope required")
         if not isinstance(self.finding_refs,tuple) or not self.finding_refs or any(not isinstance(x,str) or not x.strip() for x in self.finding_refs):
-            raise ValueError("Research report requires reviewed findings")
+            raise ValueError("Research report requires assessed findings")
         object.__setattr__(self,"status",ResearchStatus(self.status))
         if self.status in {ResearchStatus.REVIEWED,ResearchStatus.APPROVED} and not all((self.reviewed_by,self.reviewed_at)):
-            raise ValueError("Reviewed report requires independent reviewer")
+            raise ValueError("Assessed report requires an assessment actor and timestamp")
         if self.status==ResearchStatus.APPROVED and not self.owner_approval_ref:
             raise ValueError("Approved report requires Owner approval")
         if self.version<1: raise ValueError("Version must be positive")

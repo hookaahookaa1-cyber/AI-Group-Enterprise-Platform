@@ -154,34 +154,27 @@ class ApprovalWorkflowTests(unittest.TestCase):
         finally:
             reopened.close()
 
-    def test_submit_review_owner_decision_and_audit_trace(self):
+    def test_owner_can_decide_directly_without_independent_reviewer(self):
         self._request()
         submitted = self.app.submit_approval_request(
             "APR-REQ-1", actor_id="E-REQUESTER",
         )
         self.assertEqual("submitted", submitted.status.value)
-        with self.assertRaises(AccessDeniedError):
-            self.app.decide_approval_request(
-                "APR-REQ-1", approver_id="OWNER", approved=True,
-            )
-        reviewed = self.app.review_approval_request(
-            "APR-REQ-1", reviewer_id="E-REVIEWER", approved=True,
-            reason="Evidence reviewed independently",
-        )
-        self.assertEqual("reviewed", reviewed.status.value)
         approved = self.app.decide_approval_request(
             "APR-REQ-1", approver_id="OWNER", approved=True,
-            reason="Owner approved after independent review",
+            reason="Owner directly approves the exact scoped action",
         )
         self.assertEqual("approved", approved.status.value)
+        self.assertIsNone(approved.reviewer_id)
         self.assertIn("approval:APR-REQ-1", self.repository.approvals)
         events = self.repository.list_audit_events(
             resource_type="approval_request", resource_id="APR-REQ-1",
         )
         self.assertEqual(
-            ["draft", "submitted", "reviewed", "approved"],
+            ["draft", "submitted", "approved"],
             [event.outcome for event in events],
         )
+
 
     def test_failed_final_request_update_rolls_back_owner_approval(self):
         from unittest.mock import patch
@@ -210,18 +203,20 @@ class ApprovalWorkflowTests(unittest.TestCase):
         )
         self.assertFalse(any(event.action == "approval_request.final_decision" for event in decision_events))
 
-    def test_reviewer_rejection_and_requester_withdrawal(self):
+    def test_negative_functional_assessment_is_advisory_and_owner_can_override(self):
         self._request()
         self.app.submit_approval_request("APR-REQ-1", actor_id="E-REQUESTER")
-        rejected = self.app.review_approval_request(
+        assessed = self.app.review_approval_request(
             "APR-REQ-1", reviewer_id="E-REVIEWER", approved=False,
-            reason="Missing supporting evidence",
+            reason="Assistant assessment: material risk remains; Owner decision required.",
         )
-        self.assertEqual("rejected", rejected.status.value)
-        with self.assertRaises(InvalidRecordError):
-            self.app.decide_approval_request(
-                "APR-REQ-1", approver_id="OWNER", approved=True,
-            )
+        self.assertEqual("reviewed", assessed.status.value)
+        self.assertEqual("rejected", assessed.reviewer_outcome)
+        approved = self.app.decide_approval_request(
+            "APR-REQ-1", approver_id="OWNER", approved=True,
+            reason="Owner accepts the disclosed risk and approves the exact scoped action.",
+        )
+        self.assertEqual("approved", approved.status.value)
         self.app.create_approval_request(
             request_id="APR-REQ-2", action="finance.commit", business_id="B-1",
             requester_id="E-REQUESTER", preparer_id="E-PREPARER",
@@ -231,20 +226,22 @@ class ApprovalWorkflowTests(unittest.TestCase):
         )
         self.assertEqual("withdrawn", withdrawn.status.value)
 
-    def test_requester_cannot_review_and_only_owner_can_make_final_decision(self):
+    def test_requester_may_assess_and_only_owner_can_make_final_decision(self):
         self._request()
         self.app.submit_approval_request("APR-REQ-1", actor_id="E-REQUESTER")
-        with self.assertRaises(AccessDeniedError):
-            self.app.review_approval_request(
-                "APR-REQ-1", reviewer_id="E-REQUESTER", approved=True,
-            )
-        self.app.review_approval_request(
-            "APR-REQ-1", reviewer_id="E-REVIEWER", approved=True,
+        assessed = self.app.review_approval_request(
+            "APR-REQ-1", reviewer_id="E-REQUESTER", approved=True,
         )
+        self.assertEqual("reviewed", assessed.status.value)
         with self.assertRaises(AccessDeniedError):
             self.app.decide_approval_request(
                 "APR-REQ-1", approver_id="E-REVIEWER", approved=True,
             )
+        approved = self.app.decide_approval_request(
+            "APR-REQ-1", approver_id="OWNER", approved=True,
+            reason="Owner makes the reserved decision.",
+        )
+        self.assertEqual("approved", approved.status.value)
 
     def test_request_and_evidence_survive_sqlite_reopen(self):
         self._request()

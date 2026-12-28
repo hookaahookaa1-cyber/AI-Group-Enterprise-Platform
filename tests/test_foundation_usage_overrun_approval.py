@@ -140,7 +140,7 @@ def _create_approved_foundation_artifact(repo, pending):
     app.create_group("group-1", "Group")
     app.create_company("company-1", "group-1", "Company")
     app.create_business("business-1", "group-1", "company-1", "Business")
-    for employee_id in ("requester-1", "preparer-1", "reviewer-1"):
+    for employee_id in ("requester-1", "preparer-1"):
         app.create_employee(employee_id, employee_id)
     app.create_role("role-1", "Role")
     app.create_assignment(
@@ -166,10 +166,6 @@ def _create_approved_foundation_artifact(repo, pending):
         requester_id="requester-1", preparer_id="preparer-1",
     )
     app.submit_approval_request(pending.approval_request_id, actor_id="requester-1")
-    app.review_approval_request(
-        pending.approval_request_id, reviewer_id="reviewer-1",
-        approved=True, reason="Independent review completed",
-    )
     return app, created_artifact
 
 

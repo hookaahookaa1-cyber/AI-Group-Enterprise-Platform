@@ -23,7 +23,7 @@ The merged code connects the Group `GovernedSearchFailoverRouter` to TIA's authe
 
 ## Governance and activation limits
 
-The Foundation authorization resolver still requires a current exact provider-bound disclosure case, integrity-verified evidence, a distinct independent reviewer, and final Owner approval. Owner acceptance of the providers' terms does not itself approve a concrete outbound query payload. The current project governance has no qualified independent reviewer identity configured; therefore newly prepared cases remain pending and the runtime fails closed. No synthetic test reviewer is a production approval.
+The Foundation authorization resolver requires a current exact provider-bound disclosure case, integrity-verified evidence and final authenticated Owner approval. Under DEC-AUTH-005 no separate independent human reviewer is required; the Owner decision binds the exact request, payload digest, provider/version/service, source lineage and expiry. Owner acceptance of the providers' terms does not itself approve a concrete outbound query payload.
 
 Both provider adapters remain disabled by default. This merge does not create provider accounts, credentials, enabled registrations, owner-approved usage policies, or any external provider call. No free credits were consumed, no paid usage or auto-recharge was initiated, no target pages were fetched, no model transfer or supplier communication occurred, and no deployment was performed.
 

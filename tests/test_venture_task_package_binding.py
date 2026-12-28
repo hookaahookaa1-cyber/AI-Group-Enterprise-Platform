@@ -156,7 +156,7 @@ class VentureTaskPackageBindingTests(unittest.TestCase):
             review_id="BIND-REV-BASE",
             reviewer_principal_id="INDEPENDENT-REVIEWER",
             approved=True,
-            rationale="The base binding is independently accepted.",
+            rationale="The base binding passed functional assessment.",
             reviewed_at="2026-11-29T10:05:00Z",
             department_catalog=self.catalog,
             package_resolver=self.resolver,
@@ -238,7 +238,7 @@ class VentureTaskPackageBindingTests(unittest.TestCase):
         with self.assertRaises(VentureTaskBindingError):
             replace(proposal, mapping_rationale="Altered after proposal")
 
-    def test_independent_review_binds_to_proposal_and_never_authorizes_execution(self):
+    def test_functional_assessment_binds_to_proposal_and_never_authorizes_execution(self):
         proposal = self.propose()
         review = review_venture_task_package_binding(
             proposal,
@@ -259,19 +259,19 @@ class VentureTaskPackageBindingTests(unittest.TestCase):
         with self.assertRaises(VentureTaskBindingError):
             replace(review, task_creation_authorized=True)
 
-    def test_proposer_cannot_review_own_mapping(self):
+    def test_proposer_can_assess_own_mapping(self):
         proposal = self.propose()
-        with self.assertRaises(VentureTaskBindingError):
-            review_venture_task_package_binding(
-                proposal,
-                review_id="BIND-REV-SELF",
-                reviewer_principal_id="PREPARER",
-                approved=True,
-                rationale="Self review",
-                reviewed_at="2026-11-29T10:05:00Z",
-                department_catalog=self.catalog,
-                package_resolver=self.resolver,
-            )
+        assessed = review_venture_task_package_binding(
+            proposal,
+            review_id="BIND-ASSESS-SELF",
+            reviewer_principal_id="PREPARER",
+            approved=True,
+            rationale="Owner-delegated functional assessment",
+            reviewed_at="2026-11-29T10:05:00Z",
+            department_catalog=self.catalog,
+            package_resolver=self.resolver,
+        )
+        self.assertEqual(VentureTaskBindingReviewOutcome.APPROVED, assessed.outcome)
 
     def test_review_rejects_package_changed_after_proposal(self):
         proposal = self.propose()

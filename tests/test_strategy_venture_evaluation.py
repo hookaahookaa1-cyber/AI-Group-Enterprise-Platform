@@ -63,13 +63,14 @@ class VentureEvaluationPlanTests(unittest.TestCase):
             {"D03-WORK", "D06-WORK", "D05-WORK", "D01-WORK", "D02-WORK", "D08-WORK"},
         )
 
-    def test_independent_review_is_mandatory_and_separate_from_preparers_and_owner(self):
+    def test_independent_review_compatibility_metadata_is_non_blocking(self):
         plan = build_venture_evaluation_plan(
             self.brief, VentureProfile("consulting"), plan_id="VEP-005"
         )
         self.assertEqual(plan.independent_review, IndependentReviewGate())
-        self.assertTrue(plan.independent_review.reviewer_must_be_distinct_from_preparers)
-        self.assertTrue(plan.independent_review.reviewer_must_be_distinct_from_owner_decider)
+        self.assertFalse(plan.independent_review.required)
+        self.assertFalse(plan.independent_review.reviewer_must_be_distinct_from_preparers)
+        self.assertFalse(plan.independent_review.reviewer_must_be_distinct_from_owner_decider)
 
     def test_non_ready_brief_is_rejected(self):
         draft = VentureIntakeBrief(

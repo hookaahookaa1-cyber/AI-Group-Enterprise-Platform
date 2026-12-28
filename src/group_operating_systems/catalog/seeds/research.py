@@ -19,8 +19,9 @@ from group_operating_systems.catalog.models import (
 
 DEPARTMENT_ID = "D03"
 VERSION = "1.0.0"
-# Explicit unresolved placeholder: no D03 task owner/independent reviewer has
-# been assigned in the catalog. Draft records must not be treated as approved.
+# Explicit unresolved placeholder: the task owner is not assigned in catalog
+# metadata. No independent human reviewer is a mandatory project gate under
+# DEC-AUTH-005; Owner-reserved actions still require authenticated Owner approval.
 OWNER_REF = "owner:unassigned"
 
 
@@ -153,14 +154,14 @@ _TASK_SPECS = (
             "lineage, version and review provenance. Distinguish findings, recommendations and "
             "decisions. Prepare a metadata-only D04 handoff proposal; do not create, review, approve "
             "or publish a Knowledge record. Do not bypass D04 source verification, category ownership, "
-            "independent review, Owner approval, classification, audience or retention controls."
+            "functional assessment, Owner approval, classification, audience or retention controls."
         ),
         "acceptance": (
             "Every material conclusion traces to approved report/evidence references",
             "Methodology, assumptions and limitations remain visible",
             "Research findings are not represented as policy or approval",
             "Handoff remains metadata-only and unpublished",
-            "D04 lifecycle and independent-review requirements are preserved",
+            "D04 functional assessment and Owner approval requirements are preserved",
         ),
     },
 )

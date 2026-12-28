@@ -47,7 +47,7 @@ class SQLiteSeparationOfDutiesPolicyRepositoryTests(unittest.TestCase):
         self.foundation.add_approval_request(ApprovalRequest(
             "APR-SOD", SOD_POLICY_APPROVAL_ACTION, "group:GROUP-1",
             "EMP-REQUESTER", "EMP-PREPARER", ApprovalRequestStatus.APPROVED,
-            reviewer_id="EMP-REVIEWER", reviewer_outcome="approved",
+            reviewer_id=None, reviewer_outcome=None,
             approver_id="OWNER", decision_reason="approved",
             evidence_refs=(POLICY_REF,),
             created_at="2026-12-01T00:00:00+00:00",

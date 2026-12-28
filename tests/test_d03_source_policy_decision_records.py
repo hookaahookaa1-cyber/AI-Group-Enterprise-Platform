@@ -59,9 +59,9 @@ class SourcePolicyDecisionAdapterTests(unittest.TestCase):
             purpose="TIA supplier verification",
             dimensions=dimensions,
             disposition=SourcePolicyDecision.APPROVED,
-            reviewer_id="EMP-QUALIFIED-REVIEWER",
-            reviewer_authority_ref="authority:source-policy-reviewer:v3",
-            reviewed_at="2026-12-20T10:00:00Z",
+            decision_actor_id="OWNER",
+            decision_authority_ref="authority:owner-source-policy:v1",
+            decided_at="2026-12-20T10:00:00Z",
             expires_at="2027-01-20T10:00:00Z",
             record_digest="b" * 64,
             signature_ref="signature:decision-1",
@@ -109,7 +109,7 @@ class SourcePolicyDecisionAdapterTests(unittest.TestCase):
 
     def test_authority_verifier_rejection_fails_closed(self):
         self.authority.accepted = False
-        with self.assertRaisesRegex(ValueError, "signature or reviewer authority"):
+        with self.assertRaisesRegex(ValueError, "signature or Owner authority"):
             self.verify()
 
     def test_source_version_mismatch_fails_closed(self):

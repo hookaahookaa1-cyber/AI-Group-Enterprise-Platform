@@ -38,8 +38,8 @@ _logger = logging.getLogger(__name__)
 
 class ResearchIntelligenceApplicationService:
     def __init__(self,*,context_verifier,authorizer,source_policy_verifier,
-                 evidence_capture_verifier,document_storage_verifier,qualified_reviewer,
-                 finding_verifier,report_verifier,approval_verifier,
+                 evidence_capture_verifier,document_storage_verifier,qualified_reviewer=None,
+                 finding_verifier=None,report_verifier=None,approval_verifier=None,
                  repository:ResearchRepository,audit_sink,
                  transaction_context:Callable[[],object],permission_refs:dict[str,str],
                  clock:Callable[[],str],read_cursor_signer=None,coverage_audit_sink=None,
@@ -547,11 +547,9 @@ class ResearchIntelligenceApplicationService:
     def review_source(self,context,source_id,*,correlation_id):
         trusted=self._trusted(context); source=self.repository.get("source",source_id)
         self._authorize(trusted,"source.review",source.scope)
-        if source.status!=ResearchStatus.DRAFT or trusted.principal.employee_id==source.created_by:
-            raise ResearchServiceError("Research source requires independent review")
-        if not self.qualified_reviewer.is_qualified_reviewer(
-            trusted.principal.employee_id,review_type="source_policy",scope=source.scope):
-            raise ResearchServiceError("Source policy reviewer qualification is not verified")
+        if source.status!=ResearchStatus.DRAFT:
+            raise ResearchServiceError("Only Draft research sources can be assessed")
+        self._verify_source_policy_receipt(source, purpose=source.permitted_use)
         reviewed=replace(source,status=ResearchStatus.REVIEWED,
             reviewed_by=trusted.principal.employee_id,reviewed_at=self.clock(),version=source.version+1)
         with self.transaction_context():
@@ -563,7 +561,7 @@ class ResearchIntelligenceApplicationService:
         trusted=self._trusted(context); source=self.repository.get("source",source_id)
         self._authorize(trusted,"source.approve",source.scope)
         if source.status!=ResearchStatus.REVIEWED:
-            raise ResearchServiceError("Only independently reviewed sources may be approved")
+            raise ResearchServiceError("Only source-policy-assessed sources may be approved")
         if not self.approval_verifier.verify_approved_request(approval_ref,task_id=source_id,scope=source.scope):
             raise ResearchServiceError("Owner approval evidence is not verified for source activation")
         approved=replace(source,status=ResearchStatus.APPROVED,owner_approval_ref=approval_ref,
@@ -655,11 +653,24 @@ class ResearchIntelligenceApplicationService:
     def verify_evidence(self,context,evidence_id,*,correlation_id):
         trusted=self._trusted(context); evidence=self.repository.get("evidence",evidence_id)
         self._authorize(trusted,"evidence.verify",evidence.scope)
-        if evidence.status!=ResearchEvidenceStatus.CAPTURED or trusted.principal.employee_id==evidence.prepared_by:
-            raise ResearchServiceError("Research evidence requires independent verification")
-        if not self.qualified_reviewer.is_qualified_reviewer(
-            trusted.principal.employee_id,review_type="evidence_verification",scope=evidence.scope):
-            raise ResearchServiceError("Evidence reviewer qualification is not verified")
+        if evidence.status!=ResearchEvidenceStatus.CAPTURED:
+            raise ResearchServiceError("Only Captured research evidence can be verified")
+        project=self.repository.get("project",evidence.project_id)
+        source=self.repository.get("source",evidence.source_id)
+        if (
+            project.scope!=evidence.scope or project.status!=ResearchStatus.ACTIVE
+            or evidence.source_id not in project.source_ids
+            or source.scope!=evidence.scope or source.status!=ResearchStatus.APPROVED
+        ):
+            raise ResearchServiceError("Evidence must remain bound to its exact active project and approved source")
+        if not self.evidence_capture_verifier.verify_capture(
+            evidence.source_url,source=source,project=project,published_at=evidence.published_at,
+            retrieved_at=evidence.retrieved_at,content_hash=evidence.content_hash,
+            extraction_method=evidence.extraction_method):
+            raise ResearchServiceError("Evidence provenance or permitted retrieval method is not verified")
+        if not self.document_storage_verifier.verify_evidence_object(
+            evidence.document_ref,content_hash=evidence.content_hash,scope=evidence.scope):
+            raise ResearchServiceError("Evidence object storage and integrity verification failed")
         verified=replace(evidence,status=ResearchEvidenceStatus.VERIFIED,
             verified_by=trusted.principal.employee_id,verified_at=self.clock(),version=evidence.version+1)
         with self.transaction_context():
@@ -696,18 +707,15 @@ class ResearchIntelligenceApplicationService:
     def review_finding(self,context,finding_id,*,correlation_id):
         trusted=self._trusted(context); finding=self.repository.get("finding",finding_id)
         self._authorize(trusted,"finding.review",finding.scope)
-        if finding.status!=ResearchFindingStatus.DRAFT or trusted.principal.employee_id==finding.prepared_by:
-            raise ResearchServiceError("Research finding requires independent review")
-        if not self.qualified_reviewer.is_qualified_reviewer(
-            trusted.principal.employee_id,review_type="finding_review",scope=finding.scope):
-            raise ResearchServiceError("Finding reviewer qualification is not verified")
+        if finding.status!=ResearchFindingStatus.DRAFT:
+            raise ResearchServiceError("Only Draft research findings can be assessed")
         evidence=tuple(self.repository.get("evidence",ref) for ref in finding.evidence_refs)
         if any(x.status!=ResearchEvidenceStatus.VERIFIED or x.scope!=finding.scope for x in evidence):
             raise ResearchServiceError("Finding evidence is no longer verified")
         if not self.finding_verifier.validate_claim(finding.claim,evidence=evidence,
             confidence=finding.confidence,confidence_rationale=finding.confidence_rationale,
             limitations=finding.limitations,scope=finding.scope):
-            raise ResearchServiceError("Finding could not be independently corroborated")
+            raise ResearchServiceError("Finding claim/evidence support validation failed")
         reviewed=replace(finding,status=ResearchFindingStatus.REVIEWED,
             reviewed_by=trusted.principal.employee_id,reviewed_at=self.clock(),version=finding.version+1)
         with self.transaction_context():
@@ -734,11 +742,8 @@ class ResearchIntelligenceApplicationService:
     def review_report(self,context,report_id,*,correlation_id):
         trusted=self._trusted(context); report=self.repository.get("report",report_id)
         self._authorize(trusted,"report.review",report.scope)
-        if report.status!=ResearchStatus.DRAFT or trusted.principal.employee_id==report.prepared_by:
-            raise ResearchServiceError("Research report requires independent review")
-        if not self.qualified_reviewer.is_qualified_reviewer(
-            trusted.principal.employee_id,review_type="report_review",scope=report.scope):
-            raise ResearchServiceError("Research report reviewer qualification is not verified")
+        if report.status!=ResearchStatus.DRAFT:
+            raise ResearchServiceError("Only Draft research reports can be assessed")
         if not self.report_verifier.verify_report_integrity(report,repository=self.repository):
             raise ResearchServiceError("Research report evidence, limitations or recommendation are incomplete")
         reviewed=replace(report,status=ResearchStatus.REVIEWED,reviewed_by=trusted.principal.employee_id,
@@ -752,7 +757,7 @@ class ResearchIntelligenceApplicationService:
         trusted=self._trusted(context); report=self.repository.get("report",report_id)
         self._authorize(trusted,"report.approve",report.scope)
         if report.status!=ResearchStatus.REVIEWED:
-            raise ResearchServiceError("Only independently reviewed research reports may be approved")
+            raise ResearchServiceError("Only assessed research reports may be approved")
         if not self.approval_verifier.verify_approved_request(approval_ref,task_id=report_id,scope=report.scope):
             raise ResearchServiceError("Owner approval evidence is not verified")
         approved=replace(report,status=ResearchStatus.APPROVED,owner_approval_ref=approval_ref,
@@ -1377,7 +1382,7 @@ class ResearchIntelligenceApplicationService:
 
     def list_project_findings(self, context, *, project_id, scope, purpose,
                               page_size=100, cursor=None, correlation_id):
-        """Read only independently reviewed findings from one exact active project."""
+        """Read only assessed findings from one exact active project."""
         trusted = self._trusted(context)
         self._validate_read_scope(scope)
         if not isinstance(project_id, str) or not project_id.strip():

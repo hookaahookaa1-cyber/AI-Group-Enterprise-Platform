@@ -64,7 +64,7 @@ class StrategyApplicationService:
         trusted=self._trusted(context); record=self.repository.get("objective",objective_id)
         self._authorize(trusted,"objective.approve",record.scope)
         if record.status!=ObjectiveStatus.DRAFT or trusted.principal.employee_id==record.created_by:
-            raise StrategyServiceError("Strategic objective approval requires independent Owner authority")
+            raise StrategyServiceError("Strategic objective approval requires authenticated Owner authority")
         if not self.approval_verifier.verify_approved_request(approval_ref,task_id=objective_id,scope=record.scope):
             raise StrategyServiceError("Owner approval evidence is not verified")
         approved=replace(record,status=ObjectiveStatus.APPROVED,approval_ref=approval_ref,version=record.version+1)
@@ -111,8 +111,8 @@ class StrategyApplicationService:
     def review_market_sizing(self,context,assessment_id,*,correlation_id):
         trusted=self._trusted(context); record=self.repository.get("market_sizing",assessment_id)
         self._authorize(trusted,"market_sizing.review",record.scope)
-        if record.status!=AssessmentStatus.DRAFT or trusted.principal.employee_id==record.prepared_by:
-            raise StrategyServiceError("Market sizing requires an independent reviewer")
+        if record.status!=AssessmentStatus.DRAFT:
+            raise StrategyServiceError("Only Draft market sizing can be assessed")
         if not self.qualified_reviewer.is_qualified_reviewer(trusted.principal.employee_id,review_type="market_sizing",scope=record.scope):
             raise StrategyServiceError("Market sizing reviewer qualification is not verified")
         reviewed=replace(record,status=AssessmentStatus.REVIEWED,reviewed_by=trusted.principal.employee_id,
@@ -133,7 +133,7 @@ class StrategyApplicationService:
         if opportunity.jurisdiction_context!=case.jurisdiction_context or sizing.jurisdiction_context!=case.jurisdiction_context:
             raise StrategyServiceError("Business case, opportunity and market sizing must share the same activity jurisdiction context")
         if sizing.status!=AssessmentStatus.REVIEWED:
-            raise StrategyServiceError("Business case requires independently reviewed market sizing")
+            raise StrategyServiceError("Business case requires assessed market sizing")
         if not self.evidence_verifier.verify_business_case_evidence(
             case.evidence_refs,scope=case.scope,opportunity_id=case.opportunity_id
         ):
@@ -146,8 +146,8 @@ class StrategyApplicationService:
     def record_business_case_review(self,context,case_id,*,department,review_ref,correlation_id):
         trusted=self._trusted(context); case=self.repository.get("business_case",case_id)
         self._authorize(trusted,"business_case.review",case.scope)
-        if case.status!=AssessmentStatus.DRAFT or trusted.principal.employee_id==case.prepared_by:
-            raise StrategyServiceError("Business case review requires an independent department reviewer")
+        if case.status!=AssessmentStatus.DRAFT:
+            raise StrategyServiceError("Only Draft business cases can receive functional department assessment")
         if department not in {"Finance","Legal","Operations"} or not isinstance(review_ref,str) or not review_ref.strip():
             raise StrategyServiceError("A valid Finance, Legal or Operations review reference is required")
         if not self.department_reviewer.is_department_reviewer(trusted.principal.employee_id,
@@ -160,10 +160,6 @@ class StrategyApplicationService:
         reviewer_field={"Finance":"finance_reviewed_by","Legal":"legal_reviewed_by","Operations":"operations_reviewed_by"}[department]
         if getattr(case,field):
             raise StrategyServiceError("This department review has already been recorded")
-        if trusted.principal.employee_id in {
-            case.finance_reviewed_by,case.legal_reviewed_by,case.operations_reviewed_by
-        }:
-            raise StrategyServiceError("Finance, Legal and Operations reviews require distinct reviewers")
         changes={field:review_ref,reviewer_field:trusted.principal.employee_id,"version":case.version+1}
         candidate=replace(case,**changes)
         if all((candidate.finance_review_ref,candidate.legal_review_ref,candidate.operations_review_ref)):
@@ -249,7 +245,7 @@ class StrategyApplicationService:
             sizing=self.repository.get("market_sizing",market_sizing_ref)
             case=self.repository.get("business_case",business_case_ref)
             if sizing.status!=AssessmentStatus.REVIEWED or case.status not in {AssessmentStatus.REVIEWED,AssessmentStatus.APPROVED}:
-                raise StrategyServiceError("Market sizing and business case must be independently reviewed")
+                raise StrategyServiceError("Market sizing and business case must be functionally assessed")
             if sizing.opportunity_id!=opportunity_id or case.opportunity_id!=opportunity_id:
                 raise StrategyServiceError("Linked assessments belong to a different opportunity")
             changes.update(market_sizing_ref=market_sizing_ref,business_case_ref=business_case_ref)

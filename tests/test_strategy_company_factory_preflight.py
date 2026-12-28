@@ -31,8 +31,7 @@ def ready_assessment_set():
             (f"{dimension.value}.criteria.v1",),
             (f"{dimension.value}.evidence.v1",), (),
             "ASSESSOR", "2026-11-30T12:00:00Z",
-            "INDEPENDENT-REVIEWER", "2026-11-30T12:05:00Z",
-            f"{dimension.value}.approval.v1",
+            "", "", f"{dimension.value}.approval.v1",
         )
         for dimension in ReadinessDimension
     )
@@ -139,7 +138,7 @@ class CompanyFactoryPreflightTests(unittest.TestCase):
         records[5] = replace(snapshot, assessments=changed)
         result = build_company_factory_preflight(*records, preflight_id="CFP-BLOCKED")
         self.assertEqual(result.state, CompanyFactoryPreflightState.BLOCKED)
-        self.assertTrue(any("four independent readiness" in item for item in result.blockers))
+        self.assertTrue(any("four readiness dimensions" in item for item in result.blockers))
 
     def test_workflow_cannot_reference_role_outside_company_scope(self):
         records = list(fixture_records())

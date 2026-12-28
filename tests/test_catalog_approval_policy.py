@@ -50,7 +50,7 @@ class CatalogApprovalPolicyTests(unittest.TestCase):
             self.case, actor_principal_id="AGENT-PREPARER",
             occurred_at="2026-11-29T10:01:00Z",
         )
-        self.assertEqual(submitted.status, CatalogApprovalStatus.IN_REVIEW)
+        self.assertEqual(submitted.status, CatalogApprovalStatus.AWAITING_APPROVALS)
         self.assertEqual(submitted.package_fingerprint, self.case.package_fingerprint)
         with self.assertRaises(CatalogApprovalError):
             submit_catalog_approval(
@@ -58,16 +58,18 @@ class CatalogApprovalPolicyTests(unittest.TestCase):
                 occurred_at="2026-11-29T10:02:00Z",
             )
 
-    def test_preparer_cannot_be_independent_reviewer(self):
+    def test_functional_assessment_is_optional_and_need_not_be_independent(self):
         submitted = submit_catalog_approval(
             self.case, actor_principal_id="AGENT-PREPARER",
             occurred_at="2026-11-29T10:01:00Z",
         )
-        with self.assertRaises(CatalogApprovalError):
-            record_independent_catalog_review(
-                submitted, reviewer_principal_id="AGENT-PREPARER",
-                approved=True, reason="", occurred_at="2026-11-29T10:02:00Z",
-            )
+        assessed = record_independent_catalog_review(
+            submitted, reviewer_principal_id="AGENT-PREPARER",
+            approved=True, reason="Self-check of package completeness",
+            occurred_at="2026-11-29T10:02:00Z",
+        )
+        self.assertEqual(assessed.status, CatalogApprovalStatus.AWAITING_APPROVALS)
+        self.assertEqual(assessed.reviewer_principal_id, "AGENT-PREPARER")
 
     def test_review_rejection_requires_reason_and_is_terminal(self):
         submitted = submit_catalog_approval(
@@ -118,32 +120,21 @@ class CatalogApprovalPolicyTests(unittest.TestCase):
         )
         self.assertEqual(final.status, CatalogApprovalStatus.APPROVED)
 
-    def test_ceo_and_department_director_must_be_distinct_from_each_other(self):
-        reviewed = self.submitted_and_reviewed()
-        ceo_approved = record_ceo_catalog_approval(
-            reviewed, ceo_principal_id="AGENT-SAME", approved=True,
-            reason="", occurred_at="2026-11-29T10:03:00Z",
+    def test_ceo_and_department_director_can_be_the_same_delegated_actor(self):
+        submitted = submit_catalog_approval(
+            self.case, actor_principal_id="AGENT-PREPARER",
+            occurred_at="2026-11-29T10:01:00Z",
         )
-        with self.assertRaises(CatalogApprovalError):
-            record_department_director_catalog_approval(
-                ceo_approved, department_director_principal_id="AGENT-SAME",
-                approved=True, reason="", occurred_at="2026-11-29T10:04:00Z",
-            )
-
-    def test_ceo_and_department_director_must_be_independent_of_review_and_each_other(self):
-        reviewed = self.submitted_and_reviewed()
-        for actor in ("AGENT-PREPARER", "AGENT-REVIEWER"):
-            with self.subTest(role="ceo", actor=actor), self.assertRaises(CatalogApprovalError):
-                record_ceo_catalog_approval(
-                    reviewed, ceo_principal_id=actor, approved=True,
-                    reason="", occurred_at="2026-11-29T10:03:00Z",
-                )
-        for actor in ("AGENT-REVIEWER",):
-            with self.subTest(role="director", actor=actor), self.assertRaises(CatalogApprovalError):
-                record_department_director_catalog_approval(
-                    reviewed, department_director_principal_id=actor,
-                    approved=True, reason="", occurred_at="2026-11-29T10:03:00Z",
-                )
+        ceo_approved = record_ceo_catalog_approval(
+            submitted, ceo_principal_id="AGENT-PREPARER", approved=True,
+            reason="Executive perspective", occurred_at="2026-11-29T10:03:00Z",
+        )
+        final = record_department_director_catalog_approval(
+            ceo_approved, department_director_principal_id="AGENT-PREPARER",
+            approved=True, reason="Department perspective",
+            occurred_at="2026-11-29T10:04:00Z",
+        )
+        self.assertEqual(final.status, CatalogApprovalStatus.APPROVED)
 
     def test_department_director_may_be_the_package_preparer(self):
         submitted = submit_catalog_approval(

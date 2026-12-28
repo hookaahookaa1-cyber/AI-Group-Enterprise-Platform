@@ -173,22 +173,17 @@ class PostgreSQLProviderUsageOverrunApprovalStore:
             or request[1] != f"business:{artifact.business_id}"
             or request[4] != ApprovalRequestStatus.APPROVED.value
             or not request[7]
-            or request[6] != "approved"
-            or not request[5]
-            or request[5] in {request[2], request[3], request[7]}
             or approval is None
             or approval[0] != request[0]
             or approval[1] != request[1]
             or approval[2] != request[7]
             or not bool(approval[3])
             or approval[4] != request[3]
-            or approval[5] != request[5]
             or permission is None
             or PermissionStatus(permission[0]) != PermissionStatus.ACTIVE
             or not bool(permission[1])
             or rule is None
             or rule[0] != "OWNER_ONLY"
-            or not bool(rule[1])
         ):
             raise InvalidRecordError(
                 "Artifact can only activate after a valid Foundation Owner approval"

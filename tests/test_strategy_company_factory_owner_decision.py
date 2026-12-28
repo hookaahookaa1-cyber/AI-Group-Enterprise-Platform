@@ -163,7 +163,7 @@ class CompanyFactoryOwnerDecisionTests(unittest.TestCase):
     def tearDown(self):
         self.foundation_repo.close()
 
-    def test_exact_preflight_requires_independent_review_and_owner_decision(self):
+    def test_exact_preflight_allows_direct_owner_decision_without_independent_reviewer(self):
         decision = self.service.create_request(
             decision_id="CFOD-1", approval_request_id="APR-CFOD-1",
             preflight_id="CFP-1", requester_id="EMP-REQUESTER",
@@ -173,24 +173,18 @@ class CompanyFactoryOwnerDecisionTests(unittest.TestCase):
         self.assertEqual(decision.readiness_assessment_set_id, "CRA-READY")
         submitted = self.service.submit(decision.decision_id, actor_id="EMP-REQUESTER")
         self.assertEqual(submitted.status.value, "submitted")
-        with self.assertRaises(AccessDeniedError):
-            self.service.decide(decision.decision_id, approver_id="OWNER", approved=True)
-        reviewed = self.service.review(
-            decision.decision_id, reviewer_id="EMP-REVIEWER",
-            approved=True, reason="Independent review of exact source chain",
-        )
-        self.assertEqual(reviewed.status.value, "reviewed")
         approved = self.service.decide(
             decision.decision_id, approver_id="OWNER", approved=True,
             reason="Owner approves only the named next Company Factory stage",
         )
         self.assertEqual(approved.status.value, "approved")
+        self.assertIsNone(approved.reviewer_id)
         self.assertIn("approval:APR-CFOD-1", self.foundation_repo.approvals)
         audit = self.foundation_repo.list_audit_events(
             resource_type="approval_request", resource_id="APR-CFOD-1",
         )
         self.assertEqual(
-            ["draft", "submitted", "reviewed", "approved"],
+            ["draft", "submitted", "approved"],
             [event.outcome for event in audit],
         )
         self.assertFalse(self.foundation_repo.grants)
@@ -230,10 +224,6 @@ class CompanyFactoryOwnerDecisionTests(unittest.TestCase):
             preparer_id="EMP-PREPARER",
         )
         self.service.submit(decision.decision_id, actor_id="EMP-REQUESTER")
-        self.service.review(
-            decision.decision_id, reviewer_id="EMP-REVIEWER", approved=True,
-            reason="Independent review",
-        )
         with self.assertRaises(AccessDeniedError):
             self.service.decide(
                 decision.decision_id, approver_id="EMP-REVIEWER", approved=True,

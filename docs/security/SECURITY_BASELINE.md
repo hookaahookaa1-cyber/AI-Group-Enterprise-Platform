@@ -5,7 +5,7 @@
 - Never commit API keys, access tokens, passwords, private keys, session cookies, or production credentials.
 - Use environment variables or an approved secrets/configuration service when runtime implementation begins.
 - Separate development, test, and production credentials and data.
-- Apply least privilege, role-based access, business/tenant isolation, and separation of duties.
+- Apply least privilege, role-based access, business/tenant isolation and traceable accountability. Do not require multiple human actors where the Owner-only operating model has no such participants.
 - Log sensitive administrative actions without logging secret values.
 - Do not place personal or commercially confidential production data in test fixtures.
 - Rotate and revoke exposed credentials immediately; record the incident and remediation.
@@ -16,22 +16,23 @@
 - Review staged changes before every commit.
 - Keep local environment files out of version control.
 - Use non-sensitive examples in `.env.example`; never include real values.
-- Require review for changes to access control, secrets handling, approval rules, and tenant boundaries.
+- Require controlled change, automated verification and Owner approval where reserved for changes to access control, secrets handling, approval rules and tenant boundaries; no independent human reviewer is a project prerequisite.
 
 ## Current Status
 
 This document is a policy baseline only. No secrets manager, identity provider, production environment, or security control has yet been deployed or tested.
 
 
-## Decision Workflow Separation of Duties — Implemented Development Control
+## Owner-Only Decision Workflow — DEC-AUTH-005
 
-- The decision preparer cannot perform the independent review of the same decision.
-- The final approver must be distinct from both preparer and reviewer.
-- Final approval/rejection remains Owner-reserved.
-- A caller-supplied reviewer identity must match the acting principal; reviewer identity cannot be asserted on behalf of another principal through the application argument.
-- A decision cannot reach final Owner approval until an independent reviewer has been recorded.
-- Automated tests cover preparer self-review, preparer self-approval, reviewer self-approval, Owner acting as both reviewer and approver, and reviewer identity spoofing.
-- These controls are enforced in the domain workflow, but the acting principal is still supplied as an application-level identifier. Production authentication, trusted principal derivation, session security and identity-provider integration remain unimplemented; therefore this is not yet a production identity boundary.
+- The Owner is the sole human authority and final decision-maker. No independent human reviewer, reviewer committee or second human approval is a mandatory project-wide prerequisite.
+- Foundation approval requests may proceed from Submitted directly to an authenticated Owner decision, even when legacy authority-rule records retain `independent_review_required=true`.
+- Optional functional review/challenge records may be retained when useful, but they are not independent assurance and their absence does not block Owner decision.
+- Preserve exact scope, authenticated actor derivation, active Owner-reserved permission and authority, evidence integrity/readback, audit transactionality, expiry/revocation, least privilege and tenant isolation.
+- Never fabricate reviewer identities, signatures, qualifications or approvals. The assistant may perform cross-functional analysis and internal challenge under the Owner delegation; it must not describe this as independent assurance.
+- Legal/statutory qualified-person or signatory requirements remain only where an applicable law, binding contract or regulator actually requires them; scope any such hold to the affected act.
+- Repository branch protection and required automated checks remain binding; no bypass, fake review or self-approval.
+- See `docs/governance/DEC-AUTH-005_OWNER_ONLY_NO_MANDATORY_INDEPENDENT_HUMAN_REVIEW.md`.
 
 
 ## Workforce Identity Lifecycle — Development Control
@@ -85,7 +86,7 @@ This document is a policy baseline only. No secrets manager, identity provider, 
 - Rules carry an explicit approver type, an independent-review requirement and Draft/Active/Retired lifecycle. Rule registration starts in Draft; only the Owner can activate or retire it, and retirement requires a reason.
 - This increment intentionally supports only `OWNER_ONLY` approver type. Role-based or delegated approver classes are rejected; no delegated authority or approval matrix has been inferred.
 - Recording an Owner approval now requires a matching Active authority rule for the exact permission and business scope.
-- Where the rule requires independent review, approval evidence must include registered preparer and reviewer identities, and preparer, reviewer and final Owner approver must be three distinct principals.
+- Legacy reviewer fields are optional compatibility metadata; no independent human reviewer is a prerequisite under DEC-AUTH-005. Evidence integrity and exact Owner decision binding remain mandatory.
 - Approval records now persist preparer/reviewer evidence. SQLite applies additive nullable-column migration for existing approval rows; rule records persist across reopen. Audit events cover rule creation and lifecycle transitions.
 - This is a development/reference enforcement layer. The acting Owner ID and workforce identities are still supplied at application level; production authentication and trusted-principal derivation remain outstanding.
 
@@ -95,7 +96,7 @@ This document is a policy baseline only. No secrets manager, identity provider, 
 - A request is created only for an Active Owner-reserved permission with an Active authority rule matching the exact business scope. Requester and preparer must be registered workforce principals.
 - Only the registered requester may submit or withdraw their request. Withdrawal requires a reason and is limited to pre-final states.
 - Review is performed by a registered principal distinct from requester, preparer and Owner. Reviewer rejection requires a reason and ends the request in Rejected.
-- Final approval or rejection is Owner-only. If the authority rule requires independent review, the request must first reach Reviewed; preparer, reviewer and final approver remain distinct.
+- Final approval or rejection is Owner-only and may occur directly from Submitted. Optional functional assessment does not block the Owner decision.
 - Final approval creates the linked approval record and moves the request to Approved. A final rejection requires a reason. Evidence references are immutable request data and are retained with the request; this increment stores references, not the referenced files themselves.
 - Direct approval-record writes are blocked. All successful approvals must pass through the request workflow, preventing a bypass of the authority lifecycle.
 - Request creation, submission, review, final decision and withdrawal create audit events. Requests, evidence references and approval records persist across SQLite reopen.
@@ -118,7 +119,7 @@ This document is a policy baseline only. No secrets manager, identity provider, 
 
 - Added context-derived entry points for decision creation/transitions, policy lifecycle, permission catalogue administration, approval-authority rules, role-permission mappings and individual business grants/revocations.
 - Owner-only operations derive Owner authority from an already authenticated principal whose internal principal ID is the registered Owner ID; no caller-supplied actor/approver/owner string is accepted by these entry points.
-- Trusted Owner principals are prevented from creating/preparing approval requests or acting as independent reviewers. Final approval additionally checks that the Owner's linked employee did not prepare or review the request.
+- Trusted Owner principals may prepare and directly decide their own reserved requests; the exact action, scope, evidence, authority, actor and audit trail must remain bound. No reviewer identity may be fabricated.
 - Decision finalization similarly checks the linked Owner employee against preparer/reviewer records before invoking the Owner-reserved transition.
 - Legacy actor-string methods remain compatibility/development methods and must not be exposed as production API routes. The trusted facade remains an in-process development boundary until provider verification, durable session management, middleware, and Owner enrollment are implemented.
 - Tests covering Owner self-approval and the new trusted governance entry points were added but intentionally not run.
@@ -206,7 +207,7 @@ This document is a policy baseline only. No secrets manager, identity provider, 
 
 - Registered `evidence://` references may be attached only by the approval requester while the request is Draft.
 - Attachment requires a registered evidence record whose uploader is the requester, whose target is the exact approval request, and whose integrity status is `INTEGRITY_VERIFIED`.
-- Submission, independent review and final Owner decision re-check registered evidence status and target binding. Missing, failed or unverified registered evidence blocks progression.
+- Submission and final Owner decision re-check registered evidence status and target binding. Optional functional assessment may also re-check it. Missing, failed or unverified registered evidence blocks progression.
 - Legacy external references remain opaque and backward-compatible; they are not treated as verified files.
 - This control checks registry metadata and the most recently recorded integrity result. It does not make underlying storage immutable or re-hash content automatically at each workflow transition; production storage immutability/versioning remains a separate control.
 

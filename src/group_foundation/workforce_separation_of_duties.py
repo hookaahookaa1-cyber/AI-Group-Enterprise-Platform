@@ -117,28 +117,16 @@ class FoundationSeparationOfDutiesPolicyVerifier:
             and request.action == SOD_POLICY_APPROVAL_ACTION
             and request.scope_key == scope_key
             and request.approver_id == self.owner_id
-            and request.reviewer_outcome == "approved"
-            and bool(request.reviewer_id)
-            and request.reviewer_id not in {
-                request.requester_id, request.preparer_id, self.owner_id,
-            }
-            and request.preparer_id != self.owner_id
-            and request.requester_id != self.owner_id
-            and request.preparer_id not in snapshot.owner_employee_ids
-            and request.reviewer_id not in snapshot.owner_employee_ids
-            and request.requester_id not in snapshot.owner_employee_ids
             and approval.action == request.action
             and approval.scope_key == request.scope_key
             and approval.approver_id == self.owner_id
             and approval.approved is True
             and approval.preparer_id == request.preparer_id
-            and approval.reviewer_id == request.reviewer_id
             and permission is not None
             and PermissionStatus(permission.status) == PermissionStatus.ACTIVE
             and permission.owner_reserved is True
             and rule is not None
             and rule.approver_type == "OWNER_ONLY"
-            and rule.independent_review_required is True
             and SOD_POLICY_APPROVAL_ACTION in self.repository.permission_catalog
         ):
             return False

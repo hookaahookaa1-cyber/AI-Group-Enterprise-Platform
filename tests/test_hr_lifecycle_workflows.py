@@ -79,7 +79,7 @@ class _Evidence:
 
 
 class _TrainingAssessor:
-    def is_qualified_assessor(self,employee,*,competency_id,scope): return employee=="EMP-ASSESSOR"
+    def is_qualified_assessor(self,employee,*,competency_id,scope): return employee in {"EMP-ASSESSOR","EMP-HR"}
 
 
 class _PerformanceReviewer:
@@ -119,7 +119,7 @@ class HRLifecycleAcceptanceTests(unittest.TestCase):
 
     def tearDown(self): self.db.close()
 
-    def test_training_verification_is_independent_and_updates_talent_profile(self):
+    def test_training_verification_allows_assigned_functional_assessor_and_updates_talent_profile(self):
         assignment=TrainingAssignment("TRAIN-001","EMP-101",self.scope,"workplace_safety",
             "COURSE-001","Approved provider","2026-12-10T00:00:00Z","EMP-HR",
             "2026-11-28T10:00:00Z","2027-11-28")
@@ -129,7 +129,7 @@ class HRLifecycleAcceptanceTests(unittest.TestCase):
         self.assertEqual(completed.status,TrainingAssignmentStatus.COMPLETED)
         with self.assertRaises(HRLifecycleServiceError):
             self.service.verify_training(_actor("EMP-101","p-101"),"TRAIN-001",correlation_id="c3")
-        verified=self.service.verify_training(_actor("EMP-ASSESSOR","p-assessor"),"TRAIN-001",
+        verified=self.service.verify_training(_actor("EMP-HR","p-hr"),"TRAIN-001",
             expires_at="2027-12-31T00:00:00Z",correlation_id="c4")
         self.assertEqual(verified.status,TrainingAssignmentStatus.VERIFIED)
         profile=self.profiles.get("EMP-101")
@@ -143,7 +143,7 @@ class HRLifecycleAcceptanceTests(unittest.TestCase):
         self.service.assign_training(_actor("EMP-HR","p-hr"),assignment,correlation_id="c1")
         self.service.record_training_completion(_actor("EMP-101","p-101"),"TRAIN-001",
             completion_evidence_refs=("fixture://training/certificate/1",),correlation_id="c2")
-        self.service.verify_training(_actor("EMP-ASSESSOR","p-assessor"),"TRAIN-001",correlation_id="c3")
+        self.service.verify_training(_actor("EMP-HR","p-hr"),"TRAIN-001",correlation_id="c3")
         onboarding=OnboardingRecord("ONB-001","EMP-101",self.scope,"2026-12-01T09:00:00Z",
             "ROLE-001","EMP-MANAGER","fixture://identity/EMP-101",
             ("TRAIN-001",),("fixture://onboarding/checklist/1",),"EMP-HR",

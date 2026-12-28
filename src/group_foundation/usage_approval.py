@@ -54,7 +54,6 @@ class FoundationProviderUsageApprovalVerifier:
             rule for rule in snapshot.authority_rules
             if AuthorityRuleStatus(rule.status) == AuthorityRuleStatus.ACTIVE
         ), None)
-        owner_employee_ids = snapshot.owner_employee_ids
         if request is None or approval is None:
             return False
         return (
@@ -62,24 +61,15 @@ class FoundationProviderUsageApprovalVerifier:
             and request.approver_id == self._owner_id
             and request.scope_key == scope_key
             and request.action == action
-            and request.reviewer_outcome == "approved"
-            and bool(request.reviewer_id)
-            and request.reviewer_id != self._owner_id
-            and request.preparer_id != self._owner_id
-            and request.preparer_id != request.reviewer_id
-            and request.preparer_id not in owner_employee_ids
-            and request.reviewer_id not in owner_employee_ids
             and approval.action == request.action
             and approval.scope_key == request.scope_key
             and approval.approver_id == self._owner_id
             and approval.approved is True
             and approval.preparer_id == request.preparer_id
-            and approval.reviewer_id == request.reviewer_id
             and permission is not None
             and PermissionStatus(permission.status) == PermissionStatus.ACTIVE
             and permission.owner_reserved is True
             and authority_rule is not None
             and AuthorityRuleStatus(authority_rule.status) == AuthorityRuleStatus.ACTIVE
             and authority_rule.approver_type == "OWNER_ONLY"
-            and authority_rule.independent_review_required is True
         )

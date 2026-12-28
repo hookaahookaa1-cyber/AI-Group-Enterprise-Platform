@@ -31,7 +31,7 @@ The catalog approval policy has two operating modes:
 The Owner-delegated project assistant performs routine internal catalog decision functions that would otherwise belong to the unstaffed CEO, Department Director and reviewer roles. It evaluates the package from the relevant functional perspectives, records one truthful decision under **Owner-delegated interim decision-surrogate authority**, and proceeds within the existing delegation. It does not wait for nonexistent role-holders.
 
 - Do not fabricate separate CEO, Director or reviewer identities, signatures, votes, timestamps or approval events.
-- A documented internal challenge by the assistant is a decision-surrogate challenge, not independent review or independent assurance.
+- A documented internal challenge by the assistant is an internal quality assessment, not independent assurance; no separate independent human reviewer is mandatory under DEC-AUTH-005.
 - The decision record must bind the exact package ID/version, immutable content fingerprint, department and scope, evidence, decision, timestamp and authority basis, and must identify DEC-AUTH-004. It must not attribute the decision to a person or agent who did not perform it.
 - If an application workflow can only persist approvals by requiring distinct Foundation principals, do not impersonate the Owner or invent a surrogate principal/permission. Keep that runtime path inactive until an approved, truthful authority representation is implemented. This does not prevent the assistant from making and recording the internal decision in the project governance record.
 - This interim decision does not itself activate the catalog, grant permissions, create tasks, assign agents, dispatch tools, authorize spending or permit external commitments.
@@ -41,7 +41,7 @@ The Owner-delegated project assistant performs routine internal catalog decision
 When distinct human or production-agent role-holders are explicitly appointed and activated, the following multi-actor policy applies where the relevant control requires it:
 
 1. The relevant Department Director is the accountable owner of the department task definition/capability package. The Director may prepare it directly or delegate drafting to a department specialist/agent. The package must include the task contract, required competencies, evidence, prompt, tools, evaluation suite, acceptance criteria, and version history.
-2. A genuinely distinct reviewer performs the required independent quality, security, scope and policy review. The reviewer must not be the same principal as the preparer.
+2. The assistant performs the integrated functional quality, security, scope and policy challenge. This is an internal assessment, not independent assurance, and no separate human reviewer is required.
 3. The active AI Group CEO and relevant Department Director provide separate internal approval acts where the future role model and configured policy require them.
 4. Each approval record binds the exact package ID/version, immutable fingerprint, scope, review evidence, actual approver principal ID, decision, timestamp and audit correlation.
 5. Missing or stale appointments, grants, permissions or required evidence fail closed for the affected runtime action. No implied approval is accepted.
@@ -66,8 +66,8 @@ This decision defines the approval policy, not an automatic permission grant.
 
 - In future staffed/agent-enabled operation, implement the approval workflow using stable principal IDs, active role assignments, exact scope, versioned artifacts, and Foundation permission checks. In the current unstaffed mode, do not simulate multiple role identities; use the truthful DEC-AUTH-004 decision record, and do not activate a Foundation runtime path that cannot represent its authority without impersonation.
 - Future CEO and Department Director permissions must be composition-configured and explicitly granted through Foundation. Do not hardcode display names, role labels, or agent IDs into authorization logic.
-- Where the future staffed policy requires CEO and Department Director approval, record them as separate acts by the actual appointed principals. The Director may also be the preparer, but cannot be the independent reviewer.
-- Genuine independent review remains separate from management approval; the assistant's current internal challenge is not independent assurance.
+- Where the Owner explicitly adopts CEO and Department Director functional perspectives, the assistant may perform both analyses as one integrated assessment. The Owner remains the final human authority; no separate independent human reviewer is required.
+- The assistant's internal challenge is quality work, not independent assurance.
 - Preserve audit history and immutable approval evidence.
 - Do not automatically seed or grant new Foundation permissions at startup.
 - Keep runtime catalog activation fail-closed until the current authority can be represented truthfully, required permissions/assignments and persistence/audit adapters are configured and tested. Do not block internal design decisions solely because future role-holders do not yet exist.
@@ -95,11 +95,11 @@ Before treating an internal catalog decision as complete:
 ### Future staffed/agent-enabled mode
 
 Before enabling the multi-actor catalog approval workflow in a deployed environment, prove that:
-- The preparer cannot approve their own package as independent reviewer.
-- A genuinely independent reviewer is distinct from the preparer where independent review is required.
+- No separate reviewer identity is required; the Owner provides the final human decision where reserved.
+- Optional functional assessment may be recorded, but independent human review is not a prerequisite.
 - CEO and Department Director approval acts are separately performed by actual appointed principals where the future policy requires them, and are bound to the same exact package version and scope.
 - One agent identity cannot satisfy distinct approver roles when the applicable control requires distinct actors.
-- The Department Director may prepare the package but cannot act as its independent reviewer.
+- Department Director and reviewer labels are functional roles unless actual separate principals are appointed; no independent human reviewer is required.
 - Revoked, inactive, stale, or out-of-scope assignments fail closed.
 - Missing Foundation grants or approval evidence fail closed.
 - Every approval and rejection is auditable and immutable.
@@ -113,11 +113,11 @@ This document establishes the current interim and future target governance modes
 
 Approval requests may be bound to an exact Group, Company or Business scope. The request scope key is respectively `group:{group_id}`, `company:{company_id}` or `business:{business_id}`; the Foundation validates the Group/Company/Business parent-child hierarchy before accepting the request. Existing Business-scoped request behavior remains unchanged.
 
-The trusted request entry point derives requester/preparer identity from the authenticated context and prevents the Owner from preparing a request they may later approve. Final decisions remain Owner-only; where the active exact-scope authority rule requires independent review, the reviewer must remain separate from requester, preparer and Owner. The action still requires an active Owner-reserved permission definition and active `OWNER_ONLY` authority rule for the exact scope. Adding scoped request support does not activate a permission or authority rule.
+The trusted request entry point derives requester/preparer identity from the authenticated context and prevents the Owner from preparing a request they may later approve. Final decisions remain Owner-only; the authenticated Owner may decide directly from Submitted; legacy independent_review_required metadata is non-authoritative. The action still requires an active Owner-reserved permission definition and active `OWNER_ONLY` authority rule for the exact scope. Adding scoped request support does not activate a permission or authority rule.
 
 For Company Factory, this enables (but does not authorize by itself) a Group-scoped approval for creating a platform Company record and a Company-scoped approval for provisioning a Business within an existing Company. The approved request must bind the exact versioned Company Blueprint evidence reference before provisioning is attempted. Legal Entity formation remains a separate legal/evidence/Owner decision.
 
 
 ## Company Factory provisioning control
 
-Platform Company/Business registry creation is an Owner-reserved action. The Company Factory must submit the exact versioned Company Blueprint as evidence on an exact Group-scoped or Company-scoped `company.registry.create` approval request. The Foundation must have an active Owner-reserved permission definition and an active exact-scope `OWNER_ONLY` authority rule requiring independent review. The requester/preparer, independent reviewer and Owner final approver remain distinct. A live Owner-authenticated action revalidates the approval and blueprint version in the registry transaction. This only creates planned platform Company/Business records; legal incorporation, permissions, workforce, systems, external commitments and launch remain separate decisions and gates.
+Platform Company/Business registry creation is an Owner-reserved action. The Company Factory must submit the exact versioned Company Blueprint as evidence on an exact Group-scoped or Company-scoped `company.registry.create` approval request. The Foundation must have an active Owner-reserved permission definition and an active exact-scope `OWNER_ONLY` authority rule. The Owner may approve directly without an independent reviewer. A live Owner-authenticated action revalidates the approval and blueprint version in the registry transaction. This only creates planned platform Company/Business records; legal incorporation, permissions, workforce, systems, external commitments and launch remain separate decisions and gates.

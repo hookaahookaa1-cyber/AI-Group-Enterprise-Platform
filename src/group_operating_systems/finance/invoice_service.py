@@ -92,8 +92,8 @@ class InvoiceApplicationService:
     def review(self,context,invoice_id,*,correlation_id):
         trusted=self._trusted(context); invoice=self.repository.get_invoice(invoice_id)
         self._authorize(trusted,"invoice.review",invoice.scope)
-        if invoice.status!=InvoiceStatus.TAX_READY or trusted.principal.employee_id==invoice.prepared_by:
-            raise InvoiceServiceError("Invoice requires independent Finance review after tax calculation")
+        if invoice.status!=InvoiceStatus.TAX_READY:
+            raise InvoiceServiceError("Invoice requires a Finance functional assessment after tax calculation")
         if not self.qualified_reviewer.is_invoice_reviewer(trusted.principal.employee_id,
             kind=invoice.kind,scope=invoice.scope):
             raise InvoiceServiceError("Finance reviewer qualification is not verified")
@@ -108,7 +108,7 @@ class InvoiceApplicationService:
         trusted=self._trusted(context); invoice=self.repository.get_invoice(invoice_id)
         self._authorize(trusted,"invoice.approve",invoice.scope)
         if invoice.status!=InvoiceStatus.REVIEWED:
-            raise InvoiceServiceError("Only independently reviewed invoices may be approved")
+            raise InvoiceServiceError("Only functionally assessed invoices may be approved")
         if not self.approval_verifier.verify_approved_request(approval_ref,task_id=invoice_id,scope=invoice.scope):
             raise InvoiceServiceError("Owner approval evidence is not verified")
         approved=replace(invoice,status=InvoiceStatus.APPROVED,approval_ref=approval_ref,version=invoice.version+1)
@@ -151,8 +151,8 @@ class InvoiceApplicationService:
     def verify_settlement(self,context,settlement_id,*,correlation_id):
         trusted=self._trusted(context); settlement=self.repository.get_settlement(settlement_id)
         self._authorize(trusted,"settlement.verify",settlement.scope)
-        if settlement.status!=SettlementStatus.RECORDED or trusted.principal.employee_id==settlement.recorded_by:
-            raise InvoiceServiceError("Settlement requires independent verification")
+        if settlement.status!=SettlementStatus.RECORDED:
+            raise InvoiceServiceError("Settlement requires evidence-backed verification")
         if not self.qualified_reviewer.is_invoice_reviewer(trusted.principal.employee_id,
             kind="settlement",scope=settlement.scope):
             raise InvoiceServiceError("Settlement reviewer qualification is not verified")

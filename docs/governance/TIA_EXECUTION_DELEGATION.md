@@ -80,3 +80,8 @@ Within the existing project boundary, the execution lead may select, configure a
 A nominally free service still requires Owner escalation if it needs a new third-party account or credential, transfers protected/sensitive data outside approved boundaries, creates binding terms or legal obligations, requires paid upgrades, or introduces material external production exposure. Present the alternatives and recommendation; continue local/self-hosted preparation that does not depend on the reserved action.
 
 Adopt tools incrementally: first identify the operational gap, prefer existing platform capabilities and free/local options, integrate at the correct architectural boundary, test failure and recovery behavior, and document what the tool does and does not prove. Tool installation alone is not production readiness.
+
+
+## 9. Group-wide Owner-only human authority — DEC-AUTH-005
+
+The 28 December 2026 Owner decision applies to the entire AI Group and TIA: no separate independent human reviewer or committee is a mandatory prerequisite. The assistant performs the integrated functional analysis, internal challenge, quality checks, tests, implementation and documentation within delegation. The Owner alone provides final human approval for reserved matters. Do not create or assert synthetic reviewer identities or approvals. Preserve exact-payload disclosure, evidence integrity, authentication, scope, permissions, audit, paid-usage and production gates. Actual statutory/licensed professional sign-off requirements remain narrow exceptions where law/contract requires them. Repository branch protections remain binding. DEC-AUTH-005 supersedes conflicting internal reviewer-gate wording.

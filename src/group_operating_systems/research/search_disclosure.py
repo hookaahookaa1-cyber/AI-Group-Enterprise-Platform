@@ -47,10 +47,10 @@ class SearchRequestDisclosureAuthorization:
     effective_classification: str
     approved_query_ids: tuple[str, ...]
     source_lineage_refs: tuple[str, ...]
-    reviewer_id: str
-    reviewer_authority_ref: str
+    decision_actor_id: str
+    decision_authority_ref: str
     approval_ref: str
-    reviewed_at: str
+    decided_at: str
     expires_at: str
     record_digest: str
     authority_evidence_ref: str
@@ -59,8 +59,8 @@ class SearchRequestDisclosureAuthorization:
         for name in (
             "authorization_id", "business_id", "actor_id", "task_id",
             "request_id", "plan_digest", "provider_id", "provider_version",
-            "service_id", "purpose", "effective_classification", "reviewer_id",
-            "reviewer_authority_ref", "approval_ref", "reviewed_at",
+            "service_id", "purpose", "effective_classification", "decision_actor_id",
+            "decision_authority_ref", "approval_ref", "decided_at",
             "expires_at", "record_digest", "authority_evidence_ref",
         ):
             value = getattr(self, name)
@@ -98,10 +98,10 @@ class SearchRequestDisclosureAuthorization:
             raise ValueError("source_lineage_refs must be a non-empty immutable tuple of at most 256 entries")
         if len(set(self.source_lineage_refs)) != len(self.source_lineage_refs):
             raise ValueError("source_lineage_refs must be unique")
-        reviewed = _utc(self.reviewed_at, "reviewed_at")
+        decided = _utc(self.decided_at, "decided_at")
         expires = _utc(self.expires_at, "expires_at")
-        if expires <= reviewed:
-            raise ValueError("authorization expiry must follow review time")
+        if expires <= decided:
+            raise ValueError("authorization expiry must follow Owner decision time")
 
 
 class SearchRequestDisclosureAuthorizationReader(Protocol):
@@ -212,7 +212,7 @@ class AuthorizedSearchRequestClassificationResolver:
         if not isinstance(current, datetime) or current.tzinfo is None or current.utcoffset() is None:
             raise ValueError("search disclosure validation clock must be timezone-aware")
         current = current.astimezone(timezone.utc)
-        if not (_utc(authorization.reviewed_at, "reviewed_at") <= current < _utc(authorization.expires_at, "expires_at")):
+        if not (_utc(authorization.decided_at, "decided_at") <= current < _utc(authorization.expires_at, "expires_at")):
             raise ValueError("search disclosure authorization is not current")
         if authorization.disposition is not SearchDisclosureDisposition.ALLOW:
             raise ValueError("search disclosure decision does not allow this outbound request")

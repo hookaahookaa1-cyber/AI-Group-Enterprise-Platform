@@ -16,7 +16,7 @@ A department Agent is not given an unrestricted natural-language objective and e
 - Allowed tools and permission requirements.
 - Structured output contract.
 - Quality and acceptance criteria.
-- Human review/approval points.
+- Functional assessment and Owner approval points; no independent human reviewer is a default prerequisite.
 - Exception, refusal and escalation behavior.
 - Evaluation cases and performance measures.
 
@@ -48,7 +48,7 @@ The following is the target logical contract. Field names and serialization must
 | dependencies | Optional | Predecessor tasks/services |
 | acceptance_criteria | Required | Observable completion conditions |
 | output_contract_id/version | Required | Structured output schema |
-| reviewer_ref | Conditional | Independent reviewer when policy requires |
+| assessor_ref | Optional | Actual functional assessor, when useful; not an independent-human gate |
 | approval_policy_ref | Conditional | Approval policy for reserved/side-effect actions |
 | idempotency_key | Required for retryable intake | Prevents duplicate business effects |
 | correlation_id | Required | End-to-end trace |
@@ -74,7 +74,7 @@ Each registered task type must have a definition containing:
 10. Permission IDs and approval policy.
 11. Ordered playbook and decision rules.
 12. Output schema and artifact persistence requirements.
-13. Acceptance criteria and reviewer role.
+13. Acceptance criteria and optional functional assessor role.
 14. Failure taxonomy, retry policy and escalation.
 15. Cost/quota budget class, if approved.
 16. Evaluation dataset/cases and release threshold.
@@ -133,7 +133,7 @@ Every task output should contain:
 - Validation checks and results.
 - Warnings, risks and policy limitations.
 - Actions proposed but not executed.
-- Human review/approval state and reference.
+- Functional assessment and Owner approval state/reference; no fabricated reviewer identity.
 - Reproducibility metadata: agent role, prompt version, model/provider version where safe, tool IDs and run ID.
 - Next action and accountable recipient.
 
@@ -186,7 +186,7 @@ For every important task type, maintain:
 - Normal, incomplete, ambiguous, conflicting and adversarial cases.
 - Permission-denial and cross-scope cases.
 - Tool outage, timeout, duplicate and recovery cases.
-- Human reviewer rubric and disagreement handling.
+- Internal assessment rubric, automated evaluation and disagreement/uncertainty handling; no mandatory independent human reviewer.
 - Quality, factuality, evidence discipline, structured output, latency and cost metrics.
 - Baseline and regression threshold.
 - Evaluation report and release decision.
@@ -215,7 +215,7 @@ No self-learning loop may silently change authority, permissions, tools, model, 
 - [ ] Workflow/playbook version known.
 - [ ] Output conforms to schema.
 - [ ] Evidence, assumptions and unknowns preserved.
-- [ ] Reviewer acceptance recorded where required.
+- [ ] Functional assessment and any Owner-reserved approval recorded; no independent reviewer prerequisite.
 - [ ] Audit, idempotency and correlation metadata persisted.
 - [ ] Cost/quota constraints respected.
 - [ ] Next action and accountable owner clear.

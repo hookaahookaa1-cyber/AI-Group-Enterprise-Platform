@@ -67,11 +67,11 @@ class KnowledgeApplicationService:
     def review(self,context,record_id,*,correlation_id):
         trusted=self._trusted(context); record=self.repository.get(record_id)
         self._authorize(trusted,"knowledge.review",record.scope)
-        if record.status!=KnowledgeStatus.DRAFT or trusted.principal.employee_id==record.owner_id:
-            raise KnowledgeServiceError("Knowledge review requires an independent reviewer")
+        if record.status!=KnowledgeStatus.DRAFT:
+            raise KnowledgeServiceError("Only Draft knowledge records can be assessed")
         if not self.qualified_reviewer.is_qualified_reviewer(trusted.principal.employee_id,
             category=record.category,scope=record.scope):
-            raise KnowledgeServiceError("Knowledge reviewer qualification is not verified")
+            raise KnowledgeServiceError("Knowledge assessor qualification is not verified")
         if not self.source_evidence_verifier.verify_sources(record.source_refs,record.evidence_refs,
             scope=record.scope,category=record.category):
             raise KnowledgeServiceError("Knowledge evidence could not be revalidated")

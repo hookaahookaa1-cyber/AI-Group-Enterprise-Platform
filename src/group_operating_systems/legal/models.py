@@ -63,7 +63,7 @@ class LegalEntityRecord:
         object.__setattr__(self,"status",LegalEntityStatus(self.status))
         if self.version<1: raise ValueError("Version must be positive")
         if self.status in {LegalEntityStatus.VERIFIED,LegalEntityStatus.ACTIVE} and not all((self.verified_by,self.verified_at)):
-            raise ValueError("Verified entity requires independent verification evidence")
+            raise ValueError("Verified entity requires an assessor and verification timestamp")
         if self.status==LegalEntityStatus.ACTIVE and not self.owner_approval_ref:
             raise ValueError("Active legal entity requires Owner approval evidence")
 
@@ -128,7 +128,7 @@ class ContractRecord:
         object.__setattr__(self,"status",ContractStatus(self.status))
         if self.version<1: raise ValueError("Version must be positive")
         if self.status in {ContractStatus.REVIEWED,ContractStatus.APPROVED,ContractStatus.EXECUTED} and not all((self.reviewed_by,self.reviewed_at)):
-            raise ValueError("Reviewed contract requires independent reviewer evidence")
+            raise ValueError("Reviewed contract requires qualified legal assessment evidence")
         if self.status in {ContractStatus.APPROVED,ContractStatus.EXECUTED} and not self.approval_ref:
             raise ValueError("Approved contract requires Owner approval evidence")
         if self.status==ContractStatus.EXECUTED and not all((self.execution_evidence_ref,self.signatory_employee_ref,self.signed_at,self.execution_recorded_at)):
@@ -174,7 +174,7 @@ class ComplianceObligation:
         object.__setattr__(self,"status",ObligationStatus(self.status))
         if self.version<1: raise ValueError("Version must be positive")
         if self.status in {ObligationStatus.REVIEWED,ObligationStatus.ACTIVE} and not all((self.reviewed_by,self.reviewed_at)):
-            raise ValueError("Reviewed obligation requires independent reviewer evidence")
+            raise ValueError("Reviewed obligation requires an assessment actor and timestamp")
         if self.status==ObligationStatus.ACTIVE and not self.owner_approval_ref:
             raise ValueError("Active obligation requires Owner approval evidence")
         if self.status==ObligationStatus.COMPLETED and not all((self.completed_at,self.completion_evidence_ref)):

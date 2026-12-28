@@ -22943,3 +22943,11 @@
 - `236dc85924f6` Tests: PostgreSQL usage ledger retains provider estimate basis
 
 <!-- activity-event:push:236dc85924f68f9d6246ee537cc380825c5c1ba9 -->
+
+## 2026-12-28T20:22:20.453Z — Push to refs/heads/platform/persist-provider-usage-cost-basis: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `691f02543f42` Tests: align settlement basis with provider estimate evidence
+
+<!-- activity-event:push:691f02543f4264c9882efc794fe9ceab572bf8ce -->

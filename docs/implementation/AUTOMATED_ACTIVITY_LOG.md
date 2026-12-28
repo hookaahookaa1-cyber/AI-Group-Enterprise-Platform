@@ -18030,3 +18030,14 @@
 - Merge commit: 110c75cf312a807412ff715db1b747bec95780e3
 
 <!-- activity-event:pull_request:synchronize:6100503723:728211df44cc54549557783d074ad4bda59b21e4 -->
+
+## 2026-12-28T15:03:20.581Z — PR #2243 synchronize: Wire dual-provider governed failover into TIA Research Desk
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 5d4fda8826a14bbeb0448c17a3ed0dd334f99603
+- Base: main
+- Merged: false
+- Merge commit: ae886241a9abb31bcdab3eb5fccdc035f71b28e8
+
+<!-- activity-event:pull_request:synchronize:6100503723:5d4fda8826a14bbeb0448c17a3ed0dd334f99603 -->

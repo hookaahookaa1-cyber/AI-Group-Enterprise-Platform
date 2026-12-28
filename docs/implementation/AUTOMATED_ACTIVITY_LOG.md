@@ -21245,3 +21245,14 @@
 - `5a0ed77516c5` Keep failover assertions direct and remove placeholder assertion
 
 <!-- activity-event:push:5a0ed77516c5d0ccd451f2112851502cf533e34a -->
+
+## 2026-12-28T18:59:43.809Z — PR #2246 opened: Verify dual-provider fallback through the TIA Research Desk application
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 5a0ed77516c5d0ccd451f2112851502cf533e34a
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6104775266:5a0ed77516c5d0ccd451f2112851502cf533e34a -->

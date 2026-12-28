@@ -23053,3 +23053,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:52378496061:1:cancelled -->
+
+## 2026-12-28T20:25:05.325Z — PR #2254 synchronize: Platform: persist provider usage cost basis end to end
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 95ed3cbaba7131dd742b84446975a0ff7cc33521
+- Base: main
+- Merged: false
+- Merge commit: d874d401a53aeef9496f5847b80a17e49b692a12
+
+<!-- activity-event:pull_request:synchronize:6106228003:95ed3cbaba7131dd742b84446975a0ff7cc33521 -->

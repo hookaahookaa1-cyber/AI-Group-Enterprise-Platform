@@ -20752,3 +20752,11 @@
 - Merge commit: 7cd44770a62115a6d90f862abf66d6839710a65f
 
 <!-- activity-event:pull_request:synchronize:6102287320:b2fd2cdf10237697b0ded9897a939c3a4ea443ac -->
+
+## 2026-12-28T17:40:35.555Z — Push to refs/heads/governance/owner-only-no-independent-review: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `77893b57f46a` Keep negative functional assessment advisory so Owner can override with explicit rationale
+
+<!-- activity-event:push:77893b57f46a749ac40db3fb93c0ab96c146412e -->

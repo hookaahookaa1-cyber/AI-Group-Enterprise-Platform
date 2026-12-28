@@ -18596,3 +18596,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:52339381469:1:success -->
+
+## 2026-12-28T16:45:13.143Z — Push to refs/heads/governance/owner-only-no-independent-review: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `4bfbcdec9f20` Remove independent reviewer gates from D03 source, evidence, finding and report workflows
+
+<!-- activity-event:push:4bfbcdec9f200b1c193f79ed39acef96fb227bfa -->

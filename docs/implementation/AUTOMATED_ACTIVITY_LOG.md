@@ -23186,3 +23186,14 @@
 - `9e5b54387955` TIA provider tools: include cost basis in settlement payload digest
 
 <!-- activity-event:push:9e5b543879552c11115ecb8d95e625d15325c480 -->
+
+## 2026-12-28T20:26:45.584Z — PR #2254 synchronize: Platform: persist provider usage cost basis end to end
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 9e5b543879552c11115ecb8d95e625d15325c480
+- Base: main
+- Merged: false
+- Merge commit: 44b39e0e2558f9dfa2108150f6d512bbd54c87e9
+
+<!-- activity-event:pull_request:synchronize:6106228003:9e5b543879552c11115ecb8d95e625d15325c480 -->

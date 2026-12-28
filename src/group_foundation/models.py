@@ -152,7 +152,7 @@ class ApprovalAuthorityRule:
     action: str
     scope_key: str
     approver_type: str
-    independent_review_required: bool
+    independent_review_required: bool  # Legacy compatibility metadata; non-authoritative under DEC-AUTH-005.
     status: AuthorityRuleStatus
     approved_by: str
 

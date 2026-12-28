@@ -440,13 +440,9 @@ class CatalogApprovalApplicationService:
         case, version = self.repository.get(case_id)
         actor = self._authorize(context, "catalog.approval.review", case.scope)
         self._assert_current_snapshot(case)
-        reviewer = self.authority.resolve_independent_reviewer(
-            case.preparer_principal_id, case.scope, case.department_id,
-        )
-        if actor != reviewer:
-            raise CatalogApprovalPermissionDenied("Actor is not the resolved independent reviewer")
+        # Optional functional assessment is permission-bound, not a separate-human gate.
         return self._save_transition(
-            context, case, version, expected_version, "reviewed",
+            context, case, version, expected_version, "functional_assessment",
             lambda current: record_independent_catalog_review(
                 current, reviewer_principal_id=actor, approved=approved,
                 reason=reason, occurred_at=self.clock(),

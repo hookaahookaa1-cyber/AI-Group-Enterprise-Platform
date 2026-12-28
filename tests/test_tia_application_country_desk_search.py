@@ -143,7 +143,7 @@ class TIAApplicationCountryDeskSearchTests(unittest.TestCase):
             list_audit_events=lambda **filters: (),
         )
         foundation = SimpleNamespace(repository=foundation_repository)
-        runtime, _, _, _ = make_runtime()
+        runtime, _, _, _ = make_runtime(invocation_guard=lambda **identity: None)
         pg_guard = PostgreSQLProviderUsageGuard.__new__(PostgreSQLProviderUsageGuard)
         pg_guard._connection = connection
         pg_guard._approval_verifier = None

@@ -92,7 +92,6 @@ class GovernedSearchFailoverRouter:
             # The executor wraps operation exceptions. Only this exact typed
             # pre-invocation quota failure is safe to fail over; all other
             # provider-operation failures may have an unknown billable outcome.
-            from ai_group_platform.provider_account_rate_limit import ProviderAccountRateLimitExceeded
             if isinstance(exc.__cause__, ProviderAccountRateLimitExceeded):
                 fallback_reason = "provider_account_rate_limit_exhausted"
             else:

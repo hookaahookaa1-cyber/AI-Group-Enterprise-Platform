@@ -22583,3 +22583,11 @@
 - `62b0b63e8b9a` TIA: defer subset execution until prior run coverage is attestable
 
 <!-- activity-event:push:62b0b63e8b9a2358bf97c8f8c6b038d6b2e51c74 -->
+
+## 2026-12-28T20:05:59.817Z — Push to refs/heads/tia/exact-subset-search-disclosure-retry: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `6fbce6efd31d` TIA API: defer subset execution pending durable prior-run proof
+
+<!-- activity-event:push:6fbce6efd31d4e5ca7b85ee071803617db2de78b -->

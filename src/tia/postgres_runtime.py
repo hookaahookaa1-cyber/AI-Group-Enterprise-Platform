@@ -220,28 +220,6 @@ def build_postgres_tia_research_search_runtime(
             account_rate_limiter.mark_invoked(
                 reservation.reservation_id, occurred_at=occurred_at,
             )
-    account_rate_limiter = None
-    invocation_guard = None
-    if provider_account_ref is not None:
-        if not isinstance(provider_account_ref, str) or not provider_account_ref.strip():
-            raise ValueError("provider_account_ref must be non-empty opaque account reference")
-        account_rate_limiter = PostgreSQLProviderAccountRateLimiter(connection)
-        # Fail closed at composition if the account's deployment-supplied limits are absent.
-        account_rate_limiter.get_limit(
-            account_ref=provider_account_ref, provider_id=provider_id,
-            service_id=usage_profile.service_id,
-        )
-        def invocation_guard(*, attempt_id, provider_id, service_id, occurred_at):
-            digest = hashlib.sha256(attempt_id.encode("utf-8")).hexdigest()
-            reservation = account_rate_limiter.reserve(
-                account_ref=provider_account_ref, provider_id=provider_id,
-                service_id=service_id, idempotency_key=attempt_id,
-                reservation_id=f"search-account-rate:{digest}",
-                occurred_at=occurred_at,
-            )
-            account_rate_limiter.mark_invoked(
-                reservation.reservation_id, occurred_at=occurred_at,
-            )
     usage_guard = PostgreSQLProviderUsageGuard(
         connection, approval_verifier=paid_usage_approval_verifier,
     )

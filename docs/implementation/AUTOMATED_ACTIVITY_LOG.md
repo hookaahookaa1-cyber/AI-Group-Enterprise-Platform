@@ -23270,3 +23270,14 @@
 - `b568d70531f5` Fix PostgreSQL provider usage cost-basis conformance (#2255)
 
 <!-- activity-event:push:b568d70531f5ac82d4db12abe7f3917696084c94 -->
+
+## 2026-12-28T20:34:19.093Z — PR #2255 closed: Fix PostgreSQL provider usage cost-basis conformance
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 4acd03390fa3110205daeab45eef64b39c0732ea
+- Base: platform/persist-provider-usage-cost-basis
+- Merged: true
+- Merge commit: b568d70531f5ac82d4db12abe7f3917696084c94
+
+<!-- activity-event:pull_request:closed:6106372166:4acd03390fa3110205daeab45eef64b39c0732ea -->

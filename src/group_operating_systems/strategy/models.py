@@ -227,10 +227,6 @@ class BusinessCase:
             self.finance_reviewed_by,self.legal_reviewed_by,self.operations_reviewed_by
         )):
             raise ValueError("Business case review requires Finance, Legal and Operations sign-offs")
-        if self.status==AssessmentStatus.REVIEWED and len({
-            self.finance_reviewed_by,self.legal_reviewed_by,self.operations_reviewed_by
-        })!=3:
-            raise ValueError("Finance, Legal and Operations reviews require three distinct reviewers")
         if self.status==AssessmentStatus.APPROVED and not self.owner_approval_ref:
             raise ValueError("Approved business case requires Owner approval")
         if self.version<1: raise ValueError("Version must be positive")

@@ -188,7 +188,7 @@ class PostgreSQLProviderUsageGuard:
                     raise UsageBudgetExceeded("provider spend limit would be exceeded")
                 cur.execute(
                     f"INSERT INTO provider_usage_reservations ({self._RESERVATION}) "
-                    "VALUES (%s,%s,%s,%s,%s,%s,%s,'RESERVED',%s,NULL,NULL,NULL) "
+                    "VALUES (%s,%s,%s,%s,%s,%s,%s,'RESERVED',%s,NULL,NULL,NULL,NULL) "
                     f"RETURNING {self._RESERVATION}",
                     (reservation_id, policy_id, business_id, idempotency_key, units,
                      cost, currency, instant),
@@ -206,7 +206,7 @@ class PostgreSQLProviderUsageGuard:
                         raise UsageControlError("reservation audit event does not match the exact policy and attempt")
                     cur.execute(
                         f"INSERT INTO provider_usage_audit_outbox ({self._OUTBOX}) "
-                        "VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,0,0,%s,'reservation_recorded',%s)",
+                        "VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,0,0,'UNKNOWN',%s,'reservation_recorded',%s)",
                         (audit_event["event_id"], reservation_id, audit_event["group_id"], audit_event["company_id"],
                          business_id, audit_event["actor_id"], audit_event["task_id"], audit_event["correlation_id"],
                          policy.provider_id, policy.service_id, audit_event["tool_id"], idempotency_key,
@@ -341,7 +341,7 @@ class PostgreSQLProviderUsageGuard:
                     raise UsageControlError("pre-invocation release compare-and-set failed")
                 cur.execute(
                     f"INSERT INTO provider_usage_audit_outbox ({self._OUTBOX}) "
-                    "VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,'not_invoked','not_applicable',0,0,%s,'released_before_invocation',%s)",
+                    "VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,'not_invoked','not_applicable',0,0,'UNKNOWN',%s,'released_before_invocation',%s)",
                     (audit_event["event_id"], reservation_id, audit_event["group_id"], audit_event["company_id"],
                      business_id, audit_event["actor_id"], audit_event["task_id"], audit_event["correlation_id"],
                      audit_event["provider_id"], audit_event["service_id"], audit_event["tool_id"],

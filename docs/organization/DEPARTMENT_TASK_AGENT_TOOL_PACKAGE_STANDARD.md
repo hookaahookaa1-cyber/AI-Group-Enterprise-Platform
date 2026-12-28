@@ -74,7 +74,7 @@ Each registered task type must have a definition containing:
 10. Permission IDs and approval policy.
 11. Ordered playbook and decision rules.
 12. Output schema and artifact persistence requirements.
-13. Acceptance criteria and reviewer role.
+13. Acceptance criteria and optional functional assessor role.
 14. Failure taxonomy, retry policy and escalation.
 15. Cost/quota budget class, if approved.
 16. Evaluation dataset/cases and release threshold.

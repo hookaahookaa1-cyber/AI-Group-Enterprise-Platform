@@ -21355,3 +21355,11 @@
 - `4e9eaf3982c7` Test shared provider-account rate limits across workers and windows
 
 <!-- activity-event:push:4e9eaf3982c7da5c0cb5ab04dd354c20a31df67f -->
+
+## 2026-12-28T19:26:19.872Z — Push to refs/heads/tia/provider-account-shared-rate-limiter: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `485b48d0b1bc` Wire shared account rate limiter conformance into PostgreSQL CI
+
+<!-- activity-event:push:485b48d0b1bc98109371104ed21bcbfde334280d -->

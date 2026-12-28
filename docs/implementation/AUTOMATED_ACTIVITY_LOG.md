@@ -23341,3 +23341,14 @@
 - `8870bc7aca7f` Platform: persist provider usage cost basis end to end (#2254)
 
 <!-- activity-event:push:8870bc7aca7fb9c224df2984aa93d771de238db3 -->
+
+## 2026-12-28T20:42:28.932Z — PR #2254 closed: Platform: persist provider usage cost basis end to end
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 63ec849c1fd3f095208839a6d34d118a4b91f88a
+- Base: main
+- Merged: true
+- Merge commit: 8870bc7aca7fb9c224df2984aa93d771de238db3
+
+<!-- activity-event:pull_request:closed:6106228003:63ec849c1fd3f095208839a6d34d118a4b91f88a -->

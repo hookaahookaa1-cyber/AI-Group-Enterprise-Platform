@@ -17911,3 +17911,11 @@
 - `3c21d867741e` Test TIA Research Desk quota-triggered fallback through separate governed runtimes
 
 <!-- activity-event:push:3c21d867741e12dfe18a2f78c6d4b387d19d4176 -->
+
+## 2026-12-28T14:59:03.264Z — Push to refs/heads/tia/research-desk-dual-provider-runtime: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `7ab4f14aec6f` Test exact independent Foundation disclosure cases for both search providers
+
+<!-- activity-event:push:7ab4f14aec6f3f451901ba893ffab39f75873e5e -->

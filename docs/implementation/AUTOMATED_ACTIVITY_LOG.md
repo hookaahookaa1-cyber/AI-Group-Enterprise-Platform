@@ -21895,3 +21895,11 @@
 - Merge commit: 3e908b2a31a9dac83663a5d9a28a78eeb59652dc
 
 <!-- activity-event:pull_request:synchronize:6105420684:3a9d4815f673c594c83ffda7b32217ad7d7d40df -->
+
+## 2026-12-28T19:38:54.900Z — Push to refs/heads/tia/wire-provider-account-limits-into-search-runtime: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `c662811c0a8e` Reject unused account references with precomposed search runtimes
+
+<!-- activity-event:push:c662811c0a8e44451052d28e8137f65240ff2db0 -->

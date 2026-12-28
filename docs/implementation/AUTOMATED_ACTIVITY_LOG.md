@@ -22839,3 +22839,11 @@
 - `9f81a3f7726b` Usage: bind cost basis to durable provider usage evidence
 
 <!-- activity-event:push:9f81a3f7726b3c2d92fcec201e4893aa4b83790d -->
+
+## 2026-12-28T20:20:22.525Z — Push to refs/heads/platform/persist-provider-usage-cost-basis: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `fa4e593592e2` Usage: bind cost basis to durable provider usage evidence
+
+<!-- activity-event:push:fa4e593592e2b872eb3002893217a99bb0231a2e -->

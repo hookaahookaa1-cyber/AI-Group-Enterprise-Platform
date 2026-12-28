@@ -5,8 +5,6 @@ import unittest
 from contextlib import contextmanager
 from datetime import datetime, timezone
 from types import SimpleNamespace
-from decimal import Decimal
-
 from ai_group_platform.usage import UsageQuotaExceeded
 from group_operating_systems.research.search_provider import SearchLead, SearchResponse
 from group_operating_systems.research.search_provider_runtime import SearchProviderInvocation
@@ -190,8 +188,8 @@ class TIAApplicationResearchDeskTests(unittest.TestCase):
                 )
 
             def reserve(self, **kwargs):
-                self.reserve_calls += 1
                 if self.quota_exhausted:
+                    self.reserve_calls += 1
                     raise UsageQuotaExceeded("provider quota exhausted before invocation")
                 return super().reserve(**kwargs)
 

@@ -1,3 +1,5 @@
+> **Current governance override — DEC-AUTH-005 (28 December 2026):** this handoff remains historical/technical assurance material. No separate independent human reviewer or AD-040 reviewer disposition is a mandatory prerequisite for routine project execution or Owner decisions. The assistant performs internal challenge and automated verification; the Owner retains final authority. A legally or contractually mandated external assurance requirement must be identified narrowly and approved by the Owner.
+
 # AD-040 Independent Assurance Handoff — W1 EC-12
 
 **Handoff ID:** AD040-HANDOFF-W1-EC12-001  
@@ -102,7 +104,7 @@ A reviewer must not treat an existing unit test as proof of a control that the t
 - F-01 ambiguity is quarantined; no blind mutation retry; same-identity read-only status resolution only after provider guarantees and fresh authorization.
 - F-02 denial is preserved if evidence append fails; separate exception path is observable and failure-isolated.
 - Existing incident/outbox/internal-notification systems remain their own systems of record; no parallel exception queue.
-- Coordinator, executor, evidence custodian and independent reviewer remain separate.
+- Coordinator, executor, evidence custodian and Owner decision are truthfully attributed. No independent human reviewer is required by default.
 - No invented severity, paging, response-time, retry, retention, RTO or RPO values.
 
 ### D04 records conditions

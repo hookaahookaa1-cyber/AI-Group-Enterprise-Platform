@@ -23110,3 +23110,11 @@
 - Merge commit: 098c6099986c1b63d4d97ac54d568154cb0ca95e
 
 <!-- activity-event:pull_request:synchronize:6106228003:a225dbbe6b24d5c9e91a04d46f0d456b4c6c2fd8 -->
+
+## 2026-12-28T20:26:13.947Z — Push to refs/heads/platform/persist-provider-usage-cost-basis: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a225dbbe6b24` DB: permit explicit UNKNOWN settlement cost basis
+
+<!-- activity-event:push:a225dbbe6b24d5c9e91a04d46f0d456b4c6c2fd8 -->

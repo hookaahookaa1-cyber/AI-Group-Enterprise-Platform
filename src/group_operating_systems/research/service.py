@@ -1382,7 +1382,7 @@ class ResearchIntelligenceApplicationService:
 
     def list_project_findings(self, context, *, project_id, scope, purpose,
                               page_size=100, cursor=None, correlation_id):
-        """Read only independently reviewed findings from one exact active project."""
+        """Read only assessed findings from one exact active project."""
         trusted = self._trusted(context)
         self._validate_read_scope(scope)
         if not isinstance(project_id, str) or not project_id.strip():

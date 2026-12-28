@@ -22991,3 +22991,11 @@
 - `5f214bc4e89d` Tests: include explicit cost basis in search usage receipt fixture
 
 <!-- activity-event:push:5f214bc4e89d41bb9833c0d57bd449ba01da1cf4 -->
+
+## 2026-12-28T20:23:29.177Z — Push to refs/heads/platform/persist-provider-usage-cost-basis: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b2bd002277a9` Usage: retain UNKNOWN basis for pre-invocation and reservation outbox events
+
+<!-- activity-event:push:b2bd002277a9ad6b12f90f376af851575f975c85 -->

@@ -21775,3 +21775,11 @@
 - `e015e6e01802` Verify account quota denial releases Business usage before provider invocation
 
 <!-- activity-event:push:e015e6e018023b39d0682668b5bdde3acfe029b9 -->
+
+## 2026-12-28T19:38:04.905Z — Push to refs/heads/tia/wire-provider-account-limits-into-search-runtime: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `aa9b870935ce` Test failover from proven pre-invocation account quota rejection
+
+<!-- activity-event:push:aa9b870935ce545a0059a327b674ead3462264ed -->

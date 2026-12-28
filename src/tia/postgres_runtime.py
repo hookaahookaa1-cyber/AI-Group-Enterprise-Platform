@@ -339,6 +339,8 @@ def build_postgres_tia_composition(
             paid_usage_approval_verifier=country_desk_search_fallback_paid_usage_approval_verifier,
         )
         country_desk_search_fallback_runtime = fallback_composition.runtime
+        if country_desk_search_fallback_runtime is country_desk_search_runtime:
+            raise ValueError("primary and fallback require separate governed runtime instances")
         search_usage_guards.append(fallback_composition.usage_guard)
     elif country_desk_search_fallback_runtime is not None:
         from group_operating_systems.research.search_provider_runtime import GovernedResearchSearchRuntime
@@ -353,6 +355,8 @@ def build_postgres_tia_composition(
             raise ValueError("PostgreSQL fallback requires exact provider_version")
         if country_desk_search_fallback_provider_id == country_desk_search_provider_id:
             raise ValueError("primary and fallback provider IDs must differ")
+        if country_desk_search_fallback_runtime is country_desk_search_runtime:
+            raise ValueError("primary and fallback require separate governed runtime instances")
         search_usage_guards.append(fallback_guard)
 
     if d03_research_application_service is not None:

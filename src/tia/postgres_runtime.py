@@ -69,6 +69,7 @@ class PostgreSQLTIAComposition:
     repositories: Mapping[str, object]
     provider_usage_audit_relay: ReconciliationOutboxRelay | None = None
     provider_usage_guard: PostgreSQLProviderUsageGuard | None = None
+    provider_usage_guards: tuple[PostgreSQLProviderUsageGuard, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -225,6 +226,14 @@ def build_postgres_tia_composition(
     country_desk_search_receipt_verifier=None,
     country_desk_search_classification_resolver=None,
     country_desk_search_paid_usage_approval_verifier: Callable | None = None,
+    country_desk_search_fallback_runtime=None,
+    country_desk_search_fallback_provider_id: str | None = None,
+    country_desk_search_fallback_provider_version: str | None = None,
+    country_desk_search_fallback_registry: ResearchSearchProviderRegistry | None = None,
+    country_desk_search_fallback_usage_profile: SearchUsageProfile | None = None,
+    country_desk_search_fallback_receipt_verifier=None,
+    country_desk_search_fallback_classification_resolver=None,
+    country_desk_search_fallback_paid_usage_approval_verifier: Callable | None = None,
     research_desk_service=None,
     research_desk_reference_data_provider=None,
 ) -> PostgreSQLTIAComposition:
@@ -247,6 +256,7 @@ def build_postgres_tia_composition(
         raise ValueError("Foundation and TIA must share the exact PostgreSQL connection")
     search_audit_relay = None
     search_usage_guard = None
+    search_usage_guards = []
     search_config = (
         country_desk_search_registry, country_desk_search_usage_profile,
         country_desk_search_receipt_verifier, country_desk_search_classification_resolver,
@@ -274,6 +284,7 @@ def build_postgres_tia_composition(
         country_desk_search_runtime = search_composition.runtime
         search_audit_relay = search_composition.audit_relay
         search_usage_guard = search_composition.usage_guard
+        search_usage_guards.append(search_composition.usage_guard)
     elif country_desk_search_runtime is not None:
         from group_operating_systems.research.search_provider_runtime import GovernedResearchSearchRuntime
         if not isinstance(country_desk_search_runtime, GovernedResearchSearchRuntime):
@@ -285,6 +296,54 @@ def build_postgres_tia_composition(
             outbox_store=None, foundation_repository=foundation_repository,
         )
         search_usage_guard = usage_guard
+        search_usage_guards.append(usage_guard)
+
+    fallback_config = (
+        country_desk_search_fallback_registry,
+        country_desk_search_fallback_usage_profile,
+        country_desk_search_fallback_receipt_verifier,
+        country_desk_search_fallback_classification_resolver,
+        country_desk_search_fallback_paid_usage_approval_verifier,
+    )
+    if country_desk_search_fallback_runtime is not None and any(value is not None for value in fallback_config):
+        raise ValueError("Supply either a precomposed fallback runtime or its PostgreSQL composition inputs")
+    if country_desk_search_fallback_runtime is None and any(value is not None for value in fallback_config):
+        if any(value is None for value in fallback_config[:4]):
+            raise ValueError("PostgreSQL fallback composition requires registry, usage profile, receipt verifier and classification resolver")
+        if country_desk_search_runtime is None:
+            raise ValueError("PostgreSQL fallback requires a configured primary search runtime")
+        if not isinstance(country_desk_search_fallback_provider_id, str) or not country_desk_search_fallback_provider_id.strip():
+            raise ValueError("PostgreSQL fallback requires exact provider_id")
+        if not isinstance(country_desk_search_fallback_provider_version, str) or not country_desk_search_fallback_provider_version.strip():
+            raise ValueError("PostgreSQL fallback requires exact provider_version")
+        if country_desk_search_fallback_provider_id == country_desk_search_provider_id:
+            raise ValueError("primary and fallback provider IDs must differ")
+        fallback_composition = build_postgres_tia_research_search_runtime(
+            connection, foundation_repository=foundation_repository,
+            registry=country_desk_search_fallback_registry,
+            provider_id=country_desk_search_fallback_provider_id,
+            provider_version=country_desk_search_fallback_provider_version,
+            usage_profile=country_desk_search_fallback_usage_profile,
+            receipt_verifier=country_desk_search_fallback_receipt_verifier,
+            classification_resolver=country_desk_search_fallback_classification_resolver,
+            paid_usage_approval_verifier=country_desk_search_fallback_paid_usage_approval_verifier,
+        )
+        country_desk_search_fallback_runtime = fallback_composition.runtime
+        search_usage_guards.append(fallback_composition.usage_guard)
+    elif country_desk_search_fallback_runtime is not None:
+        from group_operating_systems.research.search_provider_runtime import GovernedResearchSearchRuntime
+        if not isinstance(country_desk_search_fallback_runtime, GovernedResearchSearchRuntime):
+            raise TypeError("fallback runtime must be a Group governed Research runtime")
+        fallback_guard = country_desk_search_fallback_runtime.usage_guard
+        if not isinstance(fallback_guard, PostgreSQLProviderUsageGuard) or fallback_guard.connection is not connection:
+            raise ValueError("PostgreSQL TIA fallback requires the exact shared PostgreSQL provider-usage guard")
+        if not isinstance(country_desk_search_fallback_provider_id, str) or not country_desk_search_fallback_provider_id.strip():
+            raise ValueError("PostgreSQL fallback requires exact provider_id")
+        if not isinstance(country_desk_search_fallback_provider_version, str) or not country_desk_search_fallback_provider_version.strip():
+            raise ValueError("PostgreSQL fallback requires exact provider_version")
+        if country_desk_search_fallback_provider_id == country_desk_search_provider_id:
+            raise ValueError("primary and fallback provider IDs must differ")
+        search_usage_guards.append(fallback_guard)
 
     if d03_research_application_service is not None:
         if research_read_port is not None:
@@ -452,6 +511,9 @@ def build_postgres_tia_composition(
         country_desk_search_runtime=country_desk_search_runtime,
         country_desk_search_provider_id=country_desk_search_provider_id,
         country_desk_search_provider_version=country_desk_search_provider_version,
+        country_desk_search_fallback_runtime=country_desk_search_fallback_runtime,
+        country_desk_search_fallback_provider_id=country_desk_search_fallback_provider_id,
+        country_desk_search_fallback_provider_version=country_desk_search_fallback_provider_version,
         research_desk_service=research_desk_service,
     )
     api_app = create_app(
@@ -466,4 +528,5 @@ def build_postgres_tia_composition(
         repositories=MappingProxyType(repositories),
         provider_usage_audit_relay=search_audit_relay,
         provider_usage_guard=search_usage_guard,
+        provider_usage_guards=tuple(search_usage_guards),
     )

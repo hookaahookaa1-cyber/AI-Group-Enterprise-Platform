@@ -18346,3 +18346,11 @@
 - `fa482f8368b0` Update governance tests for Owner-only direct decision authority
 
 <!-- activity-event:push:fa482f8368b0d03bf158e8daf8b4d70a87f62513 -->
+
+## 2026-12-28T16:34:06.908Z — Push to refs/heads/governance/owner-only-no-independent-review: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `0a61912d06ae` Replace obsolete multi-person SoD tests with Owner-only approval tests
+
+<!-- activity-event:push:0a61912d06aee2ab90b5aa18f6c5e04f3f46fec9 -->

@@ -323,7 +323,8 @@ class GovernedResearchSearchRuntime:
             operation=lambda: invoke(attempt_id),
             usage_receipt=verify_receipt,
             pre_invocation_guard=(
-                (lambda: self._invocation_guard(
+                (lambda: asyncio.to_thread(
+                    self._invocation_guard,
                     attempt_id=attempt_id, provider_id=provider_id,
                     service_id=profile.service_id,
                     occurred_at=datetime.now(timezone.utc),

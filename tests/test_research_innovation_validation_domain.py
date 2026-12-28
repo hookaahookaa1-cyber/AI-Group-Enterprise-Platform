@@ -135,18 +135,16 @@ class InnovationValidationDomainTests(unittest.TestCase):
         self.assertFalse(evaluation.production_readiness_proven)
         self.assertFalse(evaluation.approved_product_or_service)
 
-    def test_required_review_must_be_independent_and_timestamped(self):
-        with self.assertRaises(ValueError):
-            self.evaluation(independent_review_required=True)
-        with self.assertRaises(ValueError):
-            self.evaluation(reviewed_by="EMP-RESEARCHER", reviewed_at=self.completed)
-        with self.assertRaises(ValueError):
-            self.evaluation(reviewed_by="EMP-REVIEWER")
-        reviewed = self.evaluation(
-            independent_review_required=True, reviewed_by="EMP-REVIEWER",
+    def test_legacy_independent_review_flag_is_non_blocking_and_assessment_is_timestamped(self):
+        legacy = self.evaluation(independent_review_required=True)
+        self.assertTrue(legacy.independent_review_required)
+        assessed = self.evaluation(
+            independent_review_required=True, reviewed_by="EMP-RESEARCHER",
             reviewed_at=self.completed,
         )
-        self.assertEqual(reviewed.reviewed_by, "EMP-REVIEWER")
+        self.assertEqual(assessed.reviewed_by, "EMP-RESEARCHER")
+        with self.assertRaises(ValueError):
+            self.evaluation(reviewed_by="EMP-REVIEWER")
 
 
     def solution_criterion(self, **changes):
@@ -203,16 +201,16 @@ class InnovationValidationDomainTests(unittest.TestCase):
         self.assertFalse(record.production_readiness_proven)
         self.assertFalse(record.adoption_approved)
 
-    def test_solution_validation_invalidation_and_independent_review(self):
+    def test_solution_validation_invalidation_and_optional_assessment(self):
         with self.assertRaises(ValueError):
             self.solution_validation(outcome=ExperimentOutcome.INVALIDATED)
-        with self.assertRaises(ValueError):
-            self.solution_validation(independent_review_required=True)
-        reviewed = self.solution_validation(
-            independent_review_required=True, reviewed_by="EMP-REVIEWER",
+        legacy = self.solution_validation(independent_review_required=True)
+        self.assertTrue(legacy.independent_review_required)
+        assessed = self.solution_validation(
+            independent_review_required=True, reviewed_by="EMP-RESEARCHER",
             reviewed_at=self.completed,
         )
-        self.assertEqual(reviewed.reviewed_by, "EMP-REVIEWER")
+        self.assertEqual(assessed.reviewed_by, "EMP-RESEARCHER")
 
 
 if __name__ == "__main__":

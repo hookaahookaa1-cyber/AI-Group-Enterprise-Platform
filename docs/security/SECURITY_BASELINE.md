@@ -5,7 +5,7 @@
 - Never commit API keys, access tokens, passwords, private keys, session cookies, or production credentials.
 - Use environment variables or an approved secrets/configuration service when runtime implementation begins.
 - Separate development, test, and production credentials and data.
-- Apply least privilege, role-based access, business/tenant isolation, and separation of duties.
+- Apply least privilege, role-based access, business/tenant isolation and traceable accountability. Do not require multiple human actors where the Owner-only operating model has no such participants.
 - Log sensitive administrative actions without logging secret values.
 - Do not place personal or commercially confidential production data in test fixtures.
 - Rotate and revoke exposed credentials immediately; record the incident and remediation.
@@ -16,22 +16,23 @@
 - Review staged changes before every commit.
 - Keep local environment files out of version control.
 - Use non-sensitive examples in `.env.example`; never include real values.
-- Require review for changes to access control, secrets handling, approval rules, and tenant boundaries.
+- Require controlled change, automated verification and Owner approval where reserved for changes to access control, secrets handling, approval rules and tenant boundaries; no independent human reviewer is a project prerequisite.
 
 ## Current Status
 
 This document is a policy baseline only. No secrets manager, identity provider, production environment, or security control has yet been deployed or tested.
 
 
-## Decision Workflow Separation of Duties — Implemented Development Control
+## Owner-Only Decision Workflow — DEC-AUTH-005
 
-- The decision preparer cannot perform the independent review of the same decision.
-- The final approver must be distinct from both preparer and reviewer.
-- Final approval/rejection remains Owner-reserved.
-- A caller-supplied reviewer identity must match the acting principal; reviewer identity cannot be asserted on behalf of another principal through the application argument.
-- A decision cannot reach final Owner approval until an independent reviewer has been recorded.
-- Automated tests cover preparer self-review, preparer self-approval, reviewer self-approval, Owner acting as both reviewer and approver, and reviewer identity spoofing.
-- These controls are enforced in the domain workflow, but the acting principal is still supplied as an application-level identifier. Production authentication, trusted principal derivation, session security and identity-provider integration remain unimplemented; therefore this is not yet a production identity boundary.
+- The Owner is the sole human authority and final decision-maker. No independent human reviewer, reviewer committee or second human approval is a mandatory project-wide prerequisite.
+- Foundation approval requests may proceed from Submitted directly to an authenticated Owner decision, even when legacy authority-rule records retain `independent_review_required=true`.
+- Optional functional review/challenge records may be retained when useful, but they are not independent assurance and their absence does not block Owner decision.
+- Preserve exact scope, authenticated actor derivation, active Owner-reserved permission and authority, evidence integrity/readback, audit transactionality, expiry/revocation, least privilege and tenant isolation.
+- Never fabricate reviewer identities, signatures, qualifications or approvals. The assistant may perform cross-functional analysis and internal challenge under the Owner delegation; it must not describe this as independent assurance.
+- Legal/statutory qualified-person or signatory requirements remain only where an applicable law, binding contract or regulator actually requires them; scope any such hold to the affected act.
+- Repository branch protection and required automated checks remain binding; no bypass, fake review or self-approval.
+- See `docs/governance/DEC-AUTH-005_OWNER_ONLY_NO_MANDATORY_INDEPENDENT_HUMAN_REVIEW.md`.
 
 
 ## Workforce Identity Lifecycle — Development Control

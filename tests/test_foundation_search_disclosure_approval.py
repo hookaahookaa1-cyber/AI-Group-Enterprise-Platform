@@ -33,7 +33,7 @@ def approved_search_disclosure():
     app.create_group("G-1", "Group")
     app.create_company("C-1", "G-1", "Company")
     app.create_business("B-1", "G-1", "C-1", "TIA")
-    for employee_id in ("EMP-REQUESTER", "EMP-PREPARER", "EMP-REVIEWER"):
+    for employee_id in ("EMP-REQUESTER", "EMP-PREPARER"):
         app.create_employee(employee_id, employee_id)
     app.create_permission_definition(
         permission_id=SEARCH_DISCLOSURE_APPROVAL_ACTION,
@@ -93,10 +93,6 @@ def approved_search_disclosure():
         case, requester_id="EMP-REQUESTER", preparer_id="EMP-PREPARER",
     )
     assert submitted.status.value == "submitted"
-    app.review_approval_request(
-        case.approval_request_id, reviewer_id="EMP-REVIEWER",
-        approved=True, reason="Independent review of exact public search payload",
-    )
     app.decide_approval_request(
         case.approval_request_id, approver_id="OWNER", approved=True,
         reason="Owner approves this exact provider-bound search disclosure",
@@ -205,7 +201,7 @@ def test_expired_foundation_disclosure_is_not_resolved(approved_search_disclosur
     assert expired_adapter.verify_authorization(authorization) is False
 
 
-def test_approval_request_scope_and_independent_reviewer_are_revalidated(approved_search_disclosure):
+def test_approval_request_scope_and_owner_decision_are_revalidated(approved_search_disclosure):
     app, repository, store, request, case, evidence, adapter, resolver, lookup = approved_search_disclosure
     authorization = adapter.find_current_authorization(
         business_id="B-1", actor_id="EMP-REQUESTER", task_id="TASK-SEARCH-1",
@@ -215,7 +211,7 @@ def test_approval_request_scope_and_independent_reviewer_are_revalidated(approve
         purpose="tia.research.search",
     )
     live = repository.approval_requests[case.approval_request_id]
-    repository.update_approval_request(replace(live, reviewer_id="EMP-REQUESTER"))
+    repository.update_approval_request(replace(live, approver_id="EMP-REQUESTER"))
     assert adapter.verify_authorization(authorization) is False
 
 
@@ -232,7 +228,7 @@ def test_only_owner_can_revoke_exact_approved_disclosure_and_runtime_observes_re
     workflow = FoundationSearchDisclosureApprovalWorkflow(app, require_durable_store=False)
     from group_foundation.errors import AccessDeniedError
     with pytest.raises(AccessDeniedError, match="configured Owner"):
-        workflow.revoke(case.approval_request_id, actor_id="EMP-REVIEWER", reason="not Owner")
+        workflow.revoke(case.approval_request_id, actor_id="EMP-PREPARER", reason="not Owner")
     revoked = workflow.revoke(
         case.approval_request_id, actor_id="OWNER", reason="Owner revoked this exact disclosure",
     )

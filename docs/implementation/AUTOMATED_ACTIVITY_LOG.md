@@ -21767,3 +21767,11 @@
 - Merge commit: fbc6b1d602a5220458fbcca2ceb19bfe514e2beb
 
 <!-- activity-event:pull_request:synchronize:6105420684:33705d38917d41ef9ecbf6397957b8aecc25f8b8 -->
+
+## 2026-12-28T19:38:04.549Z — Push to refs/heads/tia/wire-provider-account-limits-into-search-runtime: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `e015e6e01802` Verify account quota denial releases Business usage before provider invocation
+
+<!-- activity-event:push:e015e6e018023b39d0682668b5bdde3acfe029b9 -->

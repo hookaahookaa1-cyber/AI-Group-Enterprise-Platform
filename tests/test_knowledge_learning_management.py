@@ -182,7 +182,7 @@ class KnowledgeAndLearningAcceptanceTests(unittest.TestCase):
         passed=self.learning_service.record_assessment_result(_actor("EMP-LEARNER","EMP-LEARNER"),
             "ASSIGN-001","MOD-001",evaluation_run_ref="RUN-PASS",correlation_id="l13")
         self.assertTrue(passed.passed)
-        verified=self.learning_service.verify_assignment(_actor("EMP-LEARNING-DESIGNER","p-designer"),
+        verified=self.learning_service.verify_assignment(_actor("EMP-LEARNING-REVIEWER","p-reviewer"),
             "ASSIGN-001",correlation_id="l14")
         self.assertEqual(verified.status,LearningAssignmentStatus.VERIFIED)
 

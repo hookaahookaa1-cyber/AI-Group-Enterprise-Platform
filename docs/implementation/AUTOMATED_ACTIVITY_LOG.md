@@ -22975,3 +22975,11 @@
 - `2072bcab5bd9` Tests: assert PostgreSQL outbox persists cost basis
 
 <!-- activity-event:push:2072bcab5bd9fbdd00276a238e52659b9f06c73a -->
+
+## 2026-12-28T20:23:01.506Z — Push to refs/heads/platform/persist-provider-usage-cost-basis: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `56e527af17b6` TIA provider tools: bind receipt cost basis to usage audit
+
+<!-- activity-event:push:56e527af17b67c68b0c0a74c3f948429d3332b54 -->

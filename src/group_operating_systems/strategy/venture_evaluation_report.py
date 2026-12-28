@@ -439,7 +439,8 @@ class VentureEvaluationReportApplicationService:
         if artifacts_verified is not True:
             raise VentureReportError("Department outputs and report evidence references were not verified")
         # Legacy independent-review fields are optional compatibility metadata.
-        # Exact evidence verification and the separate Owner decision remain.        with self.transaction_context():
+        # Exact evidence verification and the separate Owner decision remain.
+        with self.transaction_context():
             saved = self.repository.create(report)
             self.audit_sink.record_strategy_event(
                 principal_id=trusted.principal.principal_id,

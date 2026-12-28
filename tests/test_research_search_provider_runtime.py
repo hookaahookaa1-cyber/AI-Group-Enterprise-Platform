@@ -8,9 +8,10 @@ from types import SimpleNamespace
 import pytest
 
 from ai_group_platform.provider_execution import (
-    GovernedProviderExecutor, ProviderAccountingFailed, ProviderUsageReceipt,
+    GovernedProviderExecutor, ProviderAccountingFailed, ProviderUsageReceipt, ProviderInvocationNotStarted,
 )
 from ai_group_platform.usage import UsageReservation, UsageReservationStatus
+from ai_group_platform.provider_account_rate_limit import ProviderAccountRateLimitExceeded
 from group_operating_systems.research.search_provider import (
     SearchLead, SearchQuery, SearchRequest, SearchResponse,
 )
@@ -327,3 +328,25 @@ def test_runtime_runs_account_rate_guard_before_adapter_outbound_call():
     assert guard_calls[0]["provider_id"] == "fixture-search"
     assert guard_calls[0]["service_id"] == "search-api"
     assert guard_calls[0]["attempt_id"].startswith("research-search-attempt:")
+
+ 
+def test_account_quota_denial_releases_business_usage_before_any_provider_call():
+    adapter = FakeAdapter()
+
+    def account_guard(**identity):
+        raise ProviderAccountRateLimitExceeded("account daily request limit exhausted")
+
+    runtime, _, _, usage_guard = make_runtime(
+        adapter=adapter, invocation_guard=account_guard,
+    )
+    with pytest.raises(ProviderInvocationNotStarted) as raised:
+        asyncio.run(runtime.execute(
+            request(), provider_id="fixture-search", provider_version="1.0",
+            business_id="business-1", actor_id="actor-1", task_id="task-1",
+            correlation_id="corr-1", idempotency_key="attempt-account-limit-denied",
+        ))
+    assert isinstance(raised.value.__cause__, ProviderAccountRateLimitExceeded)
+    assert adapter.calls == 0
+    assert usage_guard.reserve_calls == 1
+    assert usage_guard.release_calls == 1
+    assert usage_guard.settle_calls == 0

@@ -22659,3 +22659,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:52375338659:1:success -->
+
+## 2026-12-28T20:16:27.016Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `dc57efdcba9b` TIA: prepare exact fallback subset disclosures without replay (#2252)
+
+<!-- activity-event:push:dc57efdcba9b6d04f84c68d27b1c309b5cfaca47 -->

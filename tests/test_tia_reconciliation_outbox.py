@@ -331,7 +331,7 @@ class ReconciliationOutboxRelayTests(unittest.TestCase):
         }
         guard.settle(
             "reservation-3", business_id="BUS-TIA", actual_units=1,
-            actual_cost=Decimal("0"), settled_at=now, audit_event=event,
+            actual_cost=Decimal("0"), settled_at=now, cost_basis="PROVIDER_REPORTED", audit_event=event,
         )
         class FailsOnce:
             def __init__(self):

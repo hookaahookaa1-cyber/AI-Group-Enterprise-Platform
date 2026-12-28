@@ -22575,3 +22575,11 @@
 - `92e26ffa03b9` TIA API: expose exact subset disclosure and fallback run
 
 <!-- activity-event:push:92e26ffa03b9421836d5a897c12e7026eed6c685 -->
+
+## 2026-12-28T20:05:54.701Z — Push to refs/heads/tia/exact-subset-search-disclosure-retry: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `62b0b63e8b9a` TIA: defer subset execution until prior run coverage is attestable
+
+<!-- activity-event:push:62b0b63e8b9a2358bf97c8f8c6b038d6b2e51c74 -->

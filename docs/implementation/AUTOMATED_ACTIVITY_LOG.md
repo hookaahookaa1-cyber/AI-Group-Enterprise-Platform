@@ -22269,3 +22269,14 @@
 - `aeb6317db9e5` test(research): validate invalid provider states without import-time construction
 
 <!-- activity-event:push:aeb6317db9e57f8f174686046c89269065dd9467 -->
+
+## 2026-12-28T19:55:02.220Z — PR #2250 synchronize: Group: add explicit You.com and Exa deployment registry factory
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: aeb6317db9e57f8f174686046c89269065dd9467
+- Base: main
+- Merged: false
+- Merge commit: 05865df1b89a158f1e69b3c626dafd29bbac3150
+
+<!-- activity-event:pull_request:synchronize:6105714802:aeb6317db9e57f8f174686046c89269065dd9467 -->

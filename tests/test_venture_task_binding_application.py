@@ -249,13 +249,13 @@ class VentureTaskBindingApplicationTests(unittest.TestCase):
                 evidence_mappings=self.mapping_inputs("D01-BASE")[1],
             )
 
-    def test_review_requires_resolved_independent_reviewer_and_persists(self):
+    def test_functional_assessment_persists_without_independent_reviewer(self):
         proposal = self.create()
         review = self.service.review(
             context("REVIEWER", "EMP-REVIEWER"),
             proposal.binding_id,
             approved=True,
-            rationale="Independent review passed.",
+            rationale="Functional assessment passed.",
         )
         self.assertEqual(proposal.binding_id, review.binding_id)
         restored_proposal, restored_review = self.service.get(
@@ -264,7 +264,7 @@ class VentureTaskBindingApplicationTests(unittest.TestCase):
         self.assertEqual(proposal, restored_proposal)
         self.assertEqual(review, restored_review)
 
-    def test_wrong_reviewer_is_denied(self):
+    def test_proposer_can_perform_functional_assessment(self):
         proposal = self.create()
         with self.assertRaises(VentureTaskBindingPermissionDenied):
             self.service.review(

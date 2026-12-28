@@ -131,7 +131,7 @@ class SLAReviewCaseWorkflowTests(unittest.TestCase):
         self.foundation_registry.identities["IDENTITY-REVIEWER"] = PrincipalIdentity(
             "IDENTITY-REVIEWER", "EMP-REVIEWER", "human", IdentityStatus.SUSPENDED,
         )
-        with self.assertRaisesRegex(SLAReviewWorkflowError, "not independently eligible"):
+        with self.assertRaisesRegex(SLAReviewWorkflowError, "authorized SLA review role"):
             self.service.claim(actor(), self.case.case_id, expected_version=1,
                                idempotency_key="claim-suspended", correlation_id="corr")
         self.assertIsNone(self.workflows.get(self.case.case_id))
@@ -142,7 +142,7 @@ class SLAReviewCaseWorkflowTests(unittest.TestCase):
             "ASSIGN-REVIEWER", "EMP-REVIEWER", "ROLE-OTHER", self.scope,
             FoundationAssignmentStatus.ASSIGNED,
         )
-        with self.assertRaisesRegex(SLAReviewWorkflowError, "not independently eligible"):
+        with self.assertRaisesRegex(SLAReviewWorkflowError, "authorized SLA review role"):
             self.service.claim(actor(), self.case.case_id, expected_version=1,
                                idempotency_key="claim-wrong-role", correlation_id="corr")
         self.assertIsNone(self.workflows.get(self.case.case_id))

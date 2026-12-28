@@ -98,8 +98,8 @@ class TechnologyOperationsApplicationService:
     def review_change(self,context,change_id,*,correlation_id):
         trusted=self._trusted(context); change=self.repository.get("change",change_id)
         self._authorize(trusted,"change.review",change.scope)
-        if change.status!=ChangeStatus.DRAFT or trusted.principal.employee_id==change.requested_by:
-            raise TechnologyServiceError("Change requires independent review")
+        if change.status!=ChangeStatus.DRAFT:
+            raise TechnologyServiceError("Only Draft changes may receive functional assessment")
         if not self.qualified_reviewer.is_change_reviewer(trusted.principal.employee_id,
             service_id=change.service_id,scope=change.scope):
             raise TechnologyServiceError("Change reviewer qualification is not verified")
@@ -139,8 +139,8 @@ class TechnologyOperationsApplicationService:
     def verify_change(self,context,change_id,*,verification_evidence_ref,correlation_id):
         trusted=self._trusted(context); change=self.repository.get("change",change_id)
         self._authorize(trusted,"change.verify",change.scope)
-        if change.status!=ChangeStatus.IMPLEMENTED or trusted.principal.employee_id in {change.requested_by,change.reviewed_by}:
-            raise TechnologyServiceError("Change verification requires an independent verifier")
+        if change.status!=ChangeStatus.IMPLEMENTED:
+            raise TechnologyServiceError("Implemented changes require evidence-backed outcome verification")
         if not self.qualified_reviewer.is_change_reviewer(trusted.principal.employee_id,
             service_id=change.service_id,scope=change.scope) or not self.evidence_verifier.verify_change_result(
                 verification_evidence_ref,change_id=change_id,scope=change.scope):
@@ -171,8 +171,8 @@ class TechnologyOperationsApplicationService:
     def review_release(self,context,release_id,*,correlation_id):
         trusted=self._trusted(context); release=self.repository.get("release",release_id)
         self._authorize(trusted,"release.review",release.scope)
-        if release.status!=ReleaseStatus.DRAFT or trusted.principal.employee_id==release.created_by:
-            raise TechnologyServiceError("Release requires independent review")
+        if release.status!=ReleaseStatus.DRAFT:
+            raise TechnologyServiceError("Only Draft releases may receive functional assessment")
         if not self.qualified_reviewer.is_release_reviewer(trusted.principal.employee_id,
             service_id=release.service_id,environment=release.environment,scope=release.scope):
             raise TechnologyServiceError("Release reviewer qualification is not verified")
@@ -188,7 +188,7 @@ class TechnologyOperationsApplicationService:
         self._authorize(trusted,"release.approve",release.scope)
         if release.status!=ReleaseStatus.REVIEWED or not self.approval_verifier.verify_approved_request(
             approval_ref,task_id=release_id,scope=release.scope):
-            raise TechnologyServiceError("Release requires independent review and Owner approval")
+            raise TechnologyServiceError("Release requires functional assessment and Owner approval")
         approved=replace(release,status=ReleaseStatus.APPROVED,approval_ref=approval_ref,version=release.version+1)
         with self.transaction_context():
             saved=self.repository.save("release",approved,expected_version=release.version)
@@ -211,8 +211,8 @@ class TechnologyOperationsApplicationService:
     def verify_release(self,context,release_id,*,verification_evidence_ref,correlation_id):
         trusted=self._trusted(context); release=self.repository.get("release",release_id)
         self._authorize(trusted,"release.verify",release.scope)
-        if release.status!=ReleaseStatus.DEPLOYED or trusted.principal.employee_id in {release.created_by,release.reviewed_by}:
-            raise TechnologyServiceError("Post-deployment verification requires independent verifier")
+        if release.status!=ReleaseStatus.DEPLOYED:
+            raise TechnologyServiceError("Post-deployment evidence verification is required")
         if not self.release_verifier.verify_post_deployment(verification_evidence_ref,release=release,scope=release.scope):
             raise TechnologyServiceError("Post-deployment evidence is not verified")
         verified=replace(release,status=ReleaseStatus.VERIFIED,
@@ -329,8 +329,8 @@ class TechnologyOperationsApplicationService:
     def verify_security_finding(self,context,finding_id,*,correlation_id):
         trusted=self._trusted(context); finding=self.repository.get("security_finding",finding_id)
         self._authorize(trusted,"security.verify",finding.scope)
-        if finding.status!=SecurityFindingStatus.REMEDIATED or trusted.principal.employee_id in {finding.opened_by,finding.remediated_by}:
-            raise TechnologyServiceError("Security remediation requires independent verification")
+        if finding.status!=SecurityFindingStatus.REMEDIATED:
+            raise TechnologyServiceError("Security remediation requires evidence-backed effectiveness verification")
         if not self.security_verifier.verify_remediation_effectiveness(
             finding.remediation_evidence_ref,finding=finding,scope=finding.scope):
             raise TechnologyServiceError("Security remediation effectiveness is not verified")

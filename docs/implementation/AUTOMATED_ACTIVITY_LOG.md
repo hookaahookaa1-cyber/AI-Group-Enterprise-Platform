@@ -22887,3 +22887,11 @@
 - `79e6a756c60d` Usage: read PostgreSQL outbox with explicit cost-basis column order
 
 <!-- activity-event:push:79e6a756c60d5af94c59d25801b3b20efdb3090f -->
+
+## 2026-12-28T20:21:29.967Z — Push to refs/heads/platform/persist-provider-usage-cost-basis: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `321f734a5a36` Usage audit: correct cost-basis digest and event projection
+
+<!-- activity-event:push:321f734a5a36cdd3520aede80517d54e2f6d22e7 -->

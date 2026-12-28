@@ -369,8 +369,6 @@ class VentureReportApiTests(VentureEvaluationApiTests):
                 {"department_id": department, "output_refs": ["OUT-" + department]}
                 for department in plan.selected_departments
             ],
-            "independent_review_ref": "REV-001",
-            "independent_reviewer_employee_ref": "EMP-INDEPENDENT",
             "preparer_employee_refs": ["EMP-STRATEGY", "EMP-RESEARCH"],
         }
 

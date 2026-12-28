@@ -22815,3 +22815,11 @@
 - `17c5ecb802ce` Platform: pass provider receipt cost basis into usage settlement
 
 <!-- activity-event:push:17c5ecb802ce48b8a35b75416b5a565def35ea0a -->
+
+## 2026-12-28T20:20:04.387Z — Push to refs/heads/platform/persist-provider-usage-cost-basis: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `d6b009227ece` Usage: bind cost basis to durable provider usage evidence
+
+<!-- activity-event:push:d6b009227ece1fb46a139034d97cc7e796ecab3f -->

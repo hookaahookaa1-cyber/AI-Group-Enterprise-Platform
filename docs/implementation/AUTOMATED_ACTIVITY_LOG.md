@@ -20058,3 +20058,11 @@
 - Merge commit: fc425cc1a706f62a4a11f2f44b736e04f95f22e3
 
 <!-- activity-event:pull_request:synchronize:6102287320:496270a5a1e5c1263d4b3449b1e88375796f1361 -->
+
+## 2026-12-28T17:25:38.582Z — Push to refs/heads/governance/owner-only-no-independent-review: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `62ba090d8149` Update venture workflow tests for Owner-only governance and non-blocking functional assessment
+
+<!-- activity-event:push:62ba090d81491a09c4d64313da9f7d2dbafb62e4 -->

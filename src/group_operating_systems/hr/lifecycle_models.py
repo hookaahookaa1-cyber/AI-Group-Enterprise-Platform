@@ -138,7 +138,7 @@ class TrainingAssignment:
         if self.status in {TrainingAssignmentStatus.COMPLETED,TrainingAssignmentStatus.VERIFIED} and not all((self.completion_evidence_refs,self.completed_at)):
             raise ValueError("Completed training requires evidence and completion time")
         if self.status==TrainingAssignmentStatus.VERIFIED and not self.verified_by:
-            raise ValueError("Verified training requires independent verifier")
+            raise ValueError("Verified training requires an assessor identity")
         if self.retention_until < self.created_at[:10]: raise ValueError("Retention deadline cannot predate record creation")
         if self.version<1: raise ValueError("Version must be positive")
 
@@ -177,7 +177,7 @@ class PerformanceReviewRecord:
                 raise ValueError(f"{key} are required")
         object.__setattr__(self,"status",PerformanceReviewStatus(self.status))
         if self.status in {PerformanceReviewStatus.REVIEWED,PerformanceReviewStatus.ACKNOWLEDGED,PerformanceReviewStatus.DISPUTED} and not all((self.reviewer_ref,self.reviewed_at)):
-            raise ValueError("Reviewed performance requires an independent reviewer")
+            raise ValueError("Reviewed performance requires an assessor identity and timestamp")
         if self.status==PerformanceReviewStatus.DISPUTED and not self.employee_response_ref:
             raise ValueError("Disputed review requires employee response evidence")
         if self.retention_until < self.created_at[:10]: raise ValueError("Retention deadline cannot predate record creation")

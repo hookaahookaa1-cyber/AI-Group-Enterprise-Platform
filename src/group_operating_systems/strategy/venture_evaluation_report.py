@@ -131,9 +131,9 @@ class VentureEvaluationReport:
     sections: tuple[VentureReportSection, ...]
     claims: tuple[VentureEvaluationClaim, ...]
     department_output_refs: tuple[tuple[str, tuple[str, ...]], ...]
-    independent_review_ref: str
-    independent_reviewer_employee_ref: str
     preparer_employee_refs: tuple[str, ...]
+    independent_review_ref: str = ""
+    independent_reviewer_employee_ref: str = ""
     critical_vetoes: tuple[str, ...] = ()
     pilot_success_criteria: tuple[str, ...] = ()
     owner_decision_required: bool = True
@@ -218,9 +218,9 @@ def build_venture_evaluation_report(
     sections: tuple[VentureReportSection, ...],
     claims: tuple[VentureEvaluationClaim, ...],
     department_output_refs: tuple[tuple[str, tuple[str, ...]], ...],
-    independent_review_ref: str,
-    independent_reviewer_employee_ref: str,
     preparer_employee_refs: tuple[str, ...],
+    independent_review_ref: str = "",
+    independent_reviewer_employee_ref: str = "",
     critical_vetoes: tuple[str, ...] = (),
     pilot_success_criteria: tuple[str, ...] = (),
 ) -> VentureEvaluationReport:

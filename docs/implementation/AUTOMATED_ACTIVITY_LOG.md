@@ -22951,3 +22951,11 @@
 - `691f02543f42` Tests: align settlement basis with provider estimate evidence
 
 <!-- activity-event:push:691f02543f4264c9882efc794fe9ceab572bf8ce -->
+
+## 2026-12-28T20:22:25.114Z — Push to refs/heads/platform/persist-provider-usage-cost-basis: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `862659c7cf9d` Tests: retain SQLite cost-basis coverage
+
+<!-- activity-event:push:862659c7cf9dfb26e770f262de54efa19a77968d -->

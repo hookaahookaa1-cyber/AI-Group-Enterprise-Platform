@@ -88,7 +88,16 @@ class GovernedSearchFailoverRouter:
             # Registry health is known before reservation/provider invocation, so
             # switching cannot duplicate an unknown billable operation.
             fallback_reason = "primary_provider_health_unavailable"
-        except (PaidUsageNotApproved, ProviderAccountingFailed, ProviderOperationFailed,
+        except ProviderOperationFailed as exc:
+            # The executor wraps operation exceptions. Only this exact typed
+            # pre-invocation quota failure is safe to fail over; all other
+            # provider-operation failures may have an unknown billable outcome.
+            from ai_group_platform.provider_account_rate_limit import ProviderAccountRateLimitExceeded
+            if isinstance(exc.__cause__, ProviderAccountRateLimitExceeded):
+                fallback_reason = "provider_account_rate_limit_exhausted"
+            else:
+                raise
+        except (PaidUsageNotApproved, ProviderAccountingFailed,
                 ResearchSearchInvocationError):
             raise
         if primary_execution is not None:

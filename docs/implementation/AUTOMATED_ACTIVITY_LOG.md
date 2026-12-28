@@ -20023,3 +20023,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:52347019396:1:failure -->
+
+## 2026-12-28T17:25:27.650Z — Push to refs/heads/governance/owner-only-no-independent-review: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `df33b92c93f5` Update venture workflow tests for Owner-only governance and non-blocking functional assessment
+
+<!-- activity-event:push:df33b92c93f53a3a0a2cd028377005fc5e43c25e -->

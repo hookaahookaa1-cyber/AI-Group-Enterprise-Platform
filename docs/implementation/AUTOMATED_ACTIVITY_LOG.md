@@ -21696,3 +21696,11 @@
 - Merge commit: 0bd68fd04a36a6ea99837a00a455768243559ea3
 
 <!-- activity-event:pull_request:synchronize:6105420684:e955a1014e0413e3c1e42acf11bf4e53be82eb73 -->
+
+## 2026-12-28T19:37:38.139Z — Push to refs/heads/tia/wire-provider-account-limits-into-search-runtime: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `fdb4fa9a310c` Run account quota reservation as executor pre-invocation gate
+
+<!-- activity-event:push:fdb4fa9a310ce6107c14f74666c606de3fb7bbc1 -->

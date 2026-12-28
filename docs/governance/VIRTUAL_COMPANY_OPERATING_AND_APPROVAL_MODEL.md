@@ -66,8 +66,8 @@ This decision defines the approval policy, not an automatic permission grant.
 
 - In future staffed/agent-enabled operation, implement the approval workflow using stable principal IDs, active role assignments, exact scope, versioned artifacts, and Foundation permission checks. In the current unstaffed mode, do not simulate multiple role identities; use the truthful DEC-AUTH-004 decision record, and do not activate a Foundation runtime path that cannot represent its authority without impersonation.
 - Future CEO and Department Director permissions must be composition-configured and explicitly granted through Foundation. Do not hardcode display names, role labels, or agent IDs into authorization logic.
-- Where the future staffed policy requires CEO and Department Director approval, record them as separate acts by the actual appointed principals. The Director may also be the preparer, but cannot be the independent reviewer.
-- Genuine independent review remains separate from management approval; the assistant's current internal challenge is not independent assurance.
+- Where the Owner explicitly adopts CEO and Department Director functional perspectives, the assistant may perform both analyses as one integrated assessment. The Owner remains the final human authority; no separate independent human reviewer is required.
+- The assistant's internal challenge is quality work, not independent assurance.
 - Preserve audit history and immutable approval evidence.
 - Do not automatically seed or grant new Foundation permissions at startup.
 - Keep runtime catalog activation fail-closed until the current authority can be represented truthfully, required permissions/assignments and persistence/audit adapters are configured and tested. Do not block internal design decisions solely because future role-holders do not yet exist.

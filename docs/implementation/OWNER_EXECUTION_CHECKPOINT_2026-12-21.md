@@ -3337,3 +3337,15 @@ PR #2252 merged at `dc57efdcba9b6d04f84c68d27b1c309b5cfaca47` from exact tested 
 - Review defines the next implementation slice: preserve immutable cost basis through receipt → usage reservation → outbox → Foundation audit digest and internal reporting; keep later authenticated account-period invoice/billing evidence as separate append-only evidence. No aggregate invoice should be arbitrarily allocated to requests.
 - No You.com balance/invoice API is assumed to exist; exact provider source, granularity, authentication, terms and semantics must be verified before integration. No account access, credentials, live API, credit use, paid billing, auto-recharge or deployment occurred.
 - Project Activity Ledger for the docs PR #52377394839 — success.
+
+
+## 2026-12-28 — PR #2254 merged: provider usage cost-basis persistence
+
+PR #2254 merged at `8870bc7aca7fb9c224df2984aa93d771de238db3` from exact tested head `63ec849c1fd3f095208839a6d34d118a4b91f88a`.
+
+- Preserved `ProviderUsageReceipt.cost_basis` through governed settlement, SQLite/PostgreSQL reservation persistence, provider-usage audit outbox and Foundation audit v3 digest/projection; TIA provider-tool settlement audit also binds the basis.
+- Added PostgreSQL migration `0004_add_provider_usage_cost_basis.sql` and SQLite additive initialization migration. Legacy records remain NULL/UNKNOWN; no historical cost is relabelled. Supported values: PROVIDER_REPORTED, PROVIDER_ESTIMATE, FIXED_RATE_ESTIMATE, ZERO_COST, UNKNOWN.
+- Exact-head 13/13 checks passed, including dedicated PostgreSQL conformance, Enterprise Batch, Operational Acceptance, provider integration, async usage, reconciliation/outbox, contract tests, both censuses and both append-event checks.
+- You.com request-time `estimated_cost_usd` remains PROVIDER_ESTIMATE. Invoice/balance reconciliation is not implemented and must use separate authoritative account-period evidence; never overwrite a request estimate or arbitrarily allocate an aggregate invoice.
+- Remaining pre-live engineering: durable Research Run Coverage sufficient to prove exact incomplete query IDs for subset retry; provider estimate-to-authoritative-billing reconciliation; end-to-end deployment configuration validation and bounded live smoke-test runbook. Research Lead persistence remains separately gated by classification, retention, freshness and source-rights decisions.
+- No account/credential provisioning, provider activation, live calls, balance/invoice retrieval, credit use, paid usage, auto-recharge or production deployment.

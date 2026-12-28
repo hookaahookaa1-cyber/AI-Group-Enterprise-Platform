@@ -22753,3 +22753,14 @@
 - `366555708ada` Docs: record You.com cost-basis reconciliation finding
 
 <!-- activity-event:push:366555708ada9dd833665e63357e8e6dc19e9765 -->
+
+## 2026-12-28T20:18:46.497Z — PR #2253 closed: Research: preserve You.com cost basis and define billing reconciliation
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 42025088df78ba016bf9d60416f9ac8b6f21b724
+- Base: main
+- Merged: true
+- Merge commit: 4d3e54889535007a0bad6735ea1f12b0b601aff2
+
+<!-- activity-event:pull_request:closed:6106120836:42025088df78ba016bf9d60416f9ac8b6f21b724 -->

@@ -22702,3 +22702,11 @@
 - `d60a68555d17` Docs: record PR #2252 exact subset disclosure integration
 
 <!-- activity-event:push:d60a68555d17084c08b3848f1ac3792f64418484 -->
+
+## 2026-12-28T20:17:51.365Z — Git ref create: branch research/youcom-usage-cost-basis-reconciliation
+
+- Actor: hookaahookaa1-cyber
+- Event: create
+- Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
+
+<!-- activity-event:create:branch:research/youcom-usage-cost-basis-reconciliation:d60a68555d17084c08b3848f1ac3792f64418484 -->

@@ -21977,3 +21977,11 @@
 - `7b19b44d616c` Fix local exception shadowing in provider failover router
 
 <!-- activity-event:push:7b19b44d616c5565cda2a80d56cf820cbbd809bd -->
+
+## 2026-12-28T19:41:13.746Z — Push to refs/heads/tia/wire-provider-account-limits-into-search-runtime: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `d9df82051aeb` Scope account quota requirement to enabled exact provider registrations
+
+<!-- activity-event:push:d9df82051aeb0be93406c724be599ca4fa6d2dfe -->

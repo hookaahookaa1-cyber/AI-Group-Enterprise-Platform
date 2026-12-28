@@ -22618,3 +22618,14 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:6105905825:198815de7729966ff93d8373c4adf4469664efac -->
+
+## 2026-12-28T20:06:31.167Z — PR #2252 synchronize: TIA: prepare exact fallback subset disclosures without replay
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 8341d03e24f09a3bfed86b7d572d938cc95466bc
+- Base: main
+- Merged: false
+- Merge commit: a7d00a91255c2de82449f81d595bd1b1a23f753d
+
+<!-- activity-event:pull_request:synchronize:6105905825:8341d03e24f09a3bfed86b7d572d938cc95466bc -->

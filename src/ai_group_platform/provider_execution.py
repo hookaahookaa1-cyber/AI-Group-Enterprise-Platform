@@ -215,7 +215,9 @@ class GovernedProviderExecutor:
 
         if pre_invocation_guard is not None:
             try:
-                pre_invocation_guard()
+                guard_result = pre_invocation_guard()
+                if inspect.isawaitable(guard_result):
+                    await guard_result
             except Exception as exc:
                 # A pre-invocation guard failed before adapter I/O. Release the
                 # Business usage reservation; the guard owns its own conservative

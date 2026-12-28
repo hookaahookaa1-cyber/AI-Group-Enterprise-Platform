@@ -18955,3 +18955,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:52340787611:1:cancelled -->
+
+## 2026-12-28T16:51:55.216Z — Push to refs/heads/governance/owner-only-no-independent-review: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `645c46b590db` Document non-independent functional assessment semantics in learning workflows
+
+<!-- activity-event:push:645c46b590dbdb71bd37c9b8621ffa623fa871c3 -->

@@ -139,6 +139,7 @@ class UsageReservation:
     actual_units: int | None = None
     actual_cost: Decimal | None = None
     settled_at: datetime | None = None
+    actual_cost_basis: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -209,6 +210,7 @@ class SQLiteProviderUsageGuard:
                 actual_units INTEGER,
                 actual_cost TEXT,
                 settled_at TEXT,
+                actual_cost_basis TEXT,
                 UNIQUE(business_id, idempotency_key),
                 FOREIGN KEY(policy_id) REFERENCES provider_usage_policies(policy_id)
             )
@@ -240,6 +242,7 @@ class SQLiteProviderUsageGuard:
                 provider_receipt_ref TEXT NOT NULL,
                 actual_units INTEGER NOT NULL,
                 actual_cost TEXT NOT NULL,
+                cost_basis TEXT NOT NULL DEFAULT 'UNKNOWN',
                 currency TEXT NOT NULL,
                 outcome TEXT NOT NULL,
                 created_at TEXT NOT NULL,
@@ -247,6 +250,12 @@ class SQLiteProviderUsageGuard:
             )
             """
         )
+        reservation_columns = {row["name"] for row in self._connection.execute("PRAGMA table_info(provider_usage_reservations)")}
+        if "actual_cost_basis" not in reservation_columns:
+            self._connection.execute("ALTER TABLE provider_usage_reservations ADD COLUMN actual_cost_basis TEXT")
+        outbox_columns = {row["name"] for row in self._connection.execute("PRAGMA table_info(provider_usage_audit_outbox)")}
+        if "cost_basis" not in outbox_columns:
+            self._connection.execute("ALTER TABLE provider_usage_audit_outbox ADD COLUMN cost_basis TEXT NOT NULL DEFAULT 'UNKNOWN'")
 
     @staticmethod
     def _policy(row: sqlite3.Row) -> ProviderUsagePolicy:
@@ -280,6 +289,7 @@ class SQLiteProviderUsageGuard:
             actual_units=row["actual_units"],
             actual_cost=Decimal(row["actual_cost"]) if row["actual_cost"] is not None else None,
             settled_at=datetime.fromisoformat(row["settled_at"]) if row["settled_at"] else None,
+            actual_cost_basis=row["actual_cost_basis"] if "actual_cost_basis" in row.keys() else None,
         )
 
     def add_policy(self, policy: ProviderUsagePolicy) -> ProviderUsagePolicy:
@@ -430,11 +440,11 @@ class SQLiteProviderUsageGuard:
                     """INSERT INTO provider_usage_audit_outbox
                        (event_id,reservation_id,group_id,company_id,business_id,actor_id,task_id,correlation_id,
                         provider_id,service_id,tool_id,idempotency_key,payload_digest,provider_request_id,
-                        provider_receipt_ref,actual_units,actual_cost,currency,outcome,created_at)
-                       VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                        provider_receipt_ref,actual_units,actual_cost,cost_basis,currency,outcome,created_at)
+                       VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
                     (audit_event["event_id"],reservation_id,audit_event["group_id"],audit_event["company_id"],business_id,
                      audit_event["actor_id"],audit_event["task_id"],audit_event["correlation_id"],policy.provider_id,policy.service_id,
-                     audit_event["tool_id"],idempotency_key,audit_event["payload_digest"],"not_started","not_available",0,"0",currency,
+                     audit_event["tool_id"],idempotency_key,audit_event["payload_digest"],"not_started","not_available",0,"0","UNKNOWN",currency,
                      "reservation_recorded",instant.isoformat()),
                 )
             self._connection.commit()
@@ -445,12 +455,14 @@ class SQLiteProviderUsageGuard:
 
     def settle(
         self, reservation_id: str, *, business_id: str, actual_units: int,
-        actual_cost: Decimal, settled_at: datetime,
+        actual_cost: Decimal, settled_at: datetime, cost_basis: str = "UNKNOWN",
         audit_event: Mapping[str, str] | None = None,
     ) -> UsageReservation:
         if isinstance(actual_units, bool) or not isinstance(actual_units, int) or actual_units < 0:
             raise ValueError("actual_units must be a non-negative integer")
         cost = _decimal(actual_cost, "actual_cost")
+        if cost_basis not in {"PROVIDER_REPORTED", "PROVIDER_ESTIMATE", "FIXED_RATE_ESTIMATE", "ZERO_COST", "UNKNOWN"}:
+            raise ValueError("unsupported provider usage cost basis")
         instant = _aware(settled_at, "settled_at")
         if self._connection.in_transaction:
             raise RuntimeError("usage settlement cannot start inside an active transaction")
@@ -468,10 +480,10 @@ class SQLiteProviderUsageGuard:
             if actual_units > item.units or cost > item.reserved_cost:
                 self._connection.execute(
                     """UPDATE provider_usage_reservations
-                       SET status=?,actual_units=?,actual_cost=?,settled_at=?
+                       SET status=?,actual_units=?,actual_cost=?,settled_at=?,actual_cost_basis=?
                        WHERE reservation_id=? AND business_id=? AND status=?""",
                     (UsageReservationStatus.RECONCILIATION_REQUIRED.value,
-                     actual_units, str(cost), instant.isoformat(), reservation_id,
+                     actual_units, str(cost), instant.isoformat(), cost_basis, reservation_id,
                      business_id, UsageReservationStatus.RESERVED.value),
                 )
                 self._connection.commit()
@@ -481,7 +493,7 @@ class SQLiteProviderUsageGuard:
                     "event_id", "group_id", "company_id", "business_id", "actor_id",
                     "task_id", "correlation_id", "provider_id", "service_id", "tool_id",
                     "idempotency_key", "payload_digest", "provider_request_id",
-                    "provider_receipt_ref", "currency", "outcome",
+                    "provider_receipt_ref", "cost_basis", "currency", "outcome",
                 )
                 missing = tuple(
                     key for key in required
@@ -496,6 +508,7 @@ class SQLiteProviderUsageGuard:
                     audit_event["business_id"] != business_id
                     or audit_event["idempotency_key"] != item.idempotency_key
                     or audit_event["currency"] != item.currency
+                    or audit_event["cost_basis"] != cost_basis
                     or audit_event["provider_id"] == ""
                 ):
                     raise UsageControlError("settlement audit event does not match the reserved attempt")
@@ -508,9 +521,9 @@ class SQLiteProviderUsageGuard:
                     INSERT INTO provider_usage_audit_outbox
                     (event_id,reservation_id,group_id,company_id,business_id,actor_id,task_id,
                      correlation_id,provider_id,service_id,tool_id,idempotency_key,payload_digest,
-                     provider_request_id,provider_receipt_ref,actual_units,actual_cost,currency,
+                     provider_request_id,provider_receipt_ref,actual_units,actual_cost,cost_basis,currency,
                      outcome,created_at)
-                    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+                    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
                     """,
                     (
                         audit_event["event_id"], reservation_id, audit_event["group_id"],
@@ -519,19 +532,19 @@ class SQLiteProviderUsageGuard:
                         audit_event["provider_id"], audit_event["service_id"],
                         audit_event["tool_id"], audit_event["idempotency_key"],
                         audit_event["payload_digest"], audit_event["provider_request_id"],
-                        audit_event["provider_receipt_ref"], actual_units, str(cost),
+                        audit_event["provider_receipt_ref"], actual_units, str(cost), cost_basis,
                         item.currency, audit_event["outcome"], instant.isoformat(),
                     ),
                 )
             self._connection.execute(
                 """
                 UPDATE provider_usage_reservations
-                SET status=?,actual_units=?,actual_cost=?,settled_at=?
+                SET status=?,actual_units=?,actual_cost=?,settled_at=?,actual_cost_basis=?
                 WHERE reservation_id=? AND business_id=? AND status=?
                 """,
                 (
                     UsageReservationStatus.SETTLED.value, actual_units, str(cost),
-                    instant.isoformat(), reservation_id, business_id,
+                    instant.isoformat(), cost_basis, reservation_id, business_id,
                     UsageReservationStatus.RESERVED.value,
                 ),
             )
@@ -589,12 +602,12 @@ class SQLiteProviderUsageGuard:
                 """INSERT INTO provider_usage_audit_outbox
                    (event_id,reservation_id,group_id,company_id,business_id,actor_id,task_id,correlation_id,
                     provider_id,service_id,tool_id,idempotency_key,payload_digest,provider_request_id,
-                    provider_receipt_ref,actual_units,actual_cost,currency,outcome,created_at)
-                   VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                    provider_receipt_ref,actual_units,actual_cost,cost_basis,currency,outcome,created_at)
+                   VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
                 (audit_event["event_id"],reservation_id,audit_event["group_id"],audit_event["company_id"],business_id,
                  audit_event["actor_id"],audit_event["task_id"],audit_event["correlation_id"],audit_event["provider_id"],
                  audit_event["service_id"],audit_event["tool_id"],audit_event["idempotency_key"],audit_event["payload_digest"],
-                 "not_invoked","not_applicable",0,"0",item.currency,"released_before_invocation",now.isoformat()),
+                 "not_invoked","not_applicable",0,"0","UNKNOWN",item.currency,"released_before_invocation",now.isoformat()),
             )
             updated=self._connection.execute("SELECT * FROM provider_usage_reservations WHERE reservation_id=? AND business_id=?",(reservation_id,business_id)).fetchone()
             self._connection.commit()

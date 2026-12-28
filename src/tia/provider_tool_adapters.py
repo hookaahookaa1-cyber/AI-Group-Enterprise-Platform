@@ -288,7 +288,7 @@ class _ProviderUsageAdapter:
             evidence_digest = hashlib.sha256(
                 f"{payload_digest}|{receipt.provider_id}|{receipt.service_id}|{receipt.attempt_id}|"
                 f"{receipt.provider_request_id}|{receipt.provider_receipt_ref}|{receipt.units}|"
-                f"{receipt.actual_cost}|{receipt.currency}".encode()
+                f"{receipt.actual_cost}|{receipt.cost_basis}|{receipt.currency}".encode()
             ).hexdigest()
             overrun = ProviderUsageOverrunCase(
                 case_id=f"tia-usage-overrun:{case_digest}",
@@ -425,11 +425,12 @@ class _ProviderUsageAdapter:
                     (
                         f"{reservation.reservation_id}|{receipt.provider_request_id}|"
                         f"{receipt.provider_receipt_ref}|{receipt.units}|"
-                        f"{receipt.actual_cost}|{receipt.currency}"
+                        f"{receipt.actual_cost}|{receipt.cost_basis}|{receipt.currency}"
                     ).encode()
                 ).hexdigest(),
                 "provider_request_id": receipt.provider_request_id,
                 "provider_receipt_ref": receipt.provider_receipt_ref,
+                "cost_basis": receipt.cost_basis,
                 "currency": receipt.currency,
                 "outcome": "usage_settled",
             },

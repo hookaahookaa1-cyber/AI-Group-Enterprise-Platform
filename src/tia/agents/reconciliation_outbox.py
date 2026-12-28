@@ -143,7 +143,7 @@ class ReconciliationOutboxRelay:
             "event_id", "reservation_id", "group_id", "company_id", "business_id",
             "actor_id", "task_id", "correlation_id", "provider_id", "service_id",
             "tool_id", "idempotency_key", "payload_digest", "provider_request_id",
-            "provider_receipt_ref", "actual_units", "actual_cost", "currency",
+            "provider_receipt_ref", "actual_units", "actual_cost", "cost_basis", "currency",
             "outcome", "created_at",
         )
         if any(entry.get(key) is None or str(entry[key]).strip() == "" for key in required):
@@ -180,7 +180,24 @@ class ReconciliationOutboxRelay:
 
     @staticmethod
     def _provider_usage_receipt_digest(entry: dict[str, str]) -> str:
-        """Hash exact provider receipt/accounting facts without copying raw tokens."""
+        """Hash exact provider receipt/accounting facts, including cost semantics."""
+        preimage = {
+            "schema": "tia.provider_usage.receipt-evidence.v2",
+            "provider_id": str(entry["provider_id"]),
+            "service_id": str(entry["service_id"]),
+            "attempt_id": str(entry["idempotency_key"]),
+            "provider_request_id": str(entry["provider_request_id"]),
+            "provider_receipt_ref": str(entry["provider_receipt_ref"]),
+            "actual_units": str(entry["actual_units"]),
+            "actual_cost": str(entry["actual_cost"]),
+            "cost_basis": str(entry["cost_basis"]),
+            "currency": str(entry["currency"]),
+        }
+        encoded = json.dumps(preimage, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
+        return hashlib.sha256(encoded).hexdigest()
+
+    @staticmethod
+    def _provider_usage_receipt_digest_v1(entry: dict[str, str]) -> str:
         preimage = {
             "schema": "tia.provider_usage.receipt-evidence.v1",
             "provider_id": str(entry["provider_id"]),
@@ -192,19 +209,50 @@ class ReconciliationOutboxRelay:
             "actual_cost": str(entry["actual_cost"]),
             "currency": str(entry["currency"]),
         }
-        encoded = json.dumps(
-            preimage, ensure_ascii=False, sort_keys=True, separators=(",", ":"),
-        ).encode("utf-8")
+        encoded = json.dumps(preimage, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
         return hashlib.sha256(encoded).hexdigest()
 
     @staticmethod
+    def _provider_usage_event_legacy_v2(entry: dict[str, str]) -> AuditEvent:
+        """Reconstruct the prior v2 event for append-ack compatibility."""
+        reason = {
+            "schema": "tia.provider_usage.audit.v2",
+            "source_event_id": str(entry["event_id"]),
+            "task_id": str(entry["task_id"]),
+            "provider_id": str(entry["provider_id"]),
+            "service_id": str(entry["service_id"]),
+            "tool_id": str(entry["tool_id"]),
+            "attempt_id": str(entry["idempotency_key"]),
+            "payload_digest": str(entry["payload_digest"]),
+            "receipt_evidence_digest": ReconciliationOutboxRelay._provider_usage_receipt_digest_v1(entry),
+            "actual_units": str(entry["actual_units"]),
+            "actual_cost": str(entry["actual_cost"]),
+            "currency": str(entry["currency"]),
+        }
+        usage_actions = {
+            "usage_settled": "tia.provider_usage.settled",
+            "reservation_recorded": "tia.provider_usage.reservation_recorded",
+            "released_before_invocation": "tia.provider_usage.released_before_invocation",
+        }
+        action = usage_actions.get(entry["outcome"])
+        if action is None:
+            raise ValueError("unsupported provider usage audit outbox outcome")
+        return AuditEvent(
+            event_id=f"tia-provider-usage-outbox:{entry['event_id']}", actor_id=entry["actor_id"],
+            action=action, resource_type="tia_provider_usage", resource_id=entry["reservation_id"],
+            scope_key=f"business:{entry['business_id']}", outcome=entry["outcome"],
+            reason=json.dumps(reason, ensure_ascii=False, sort_keys=True, separators=(",", ":")),
+            occurred_at=entry["created_at"], correlation_id=entry["correlation_id"],
+        )
+
+    @staticmethod
     def _provider_usage_event(entry: dict[str, str]) -> AuditEvent:
-        """Build the minimized v2 Foundation copy; raw provider tokens stay source-side."""
+        """Build minimized cost-basis-aware Foundation event; raw provider tokens stay source-side."""
         required = (
             "event_id", "reservation_id", "group_id", "company_id", "business_id",
             "actor_id", "task_id", "correlation_id", "provider_id", "service_id",
             "tool_id", "idempotency_key", "payload_digest", "provider_request_id",
-            "provider_receipt_ref", "actual_units", "actual_cost", "currency",
+            "provider_receipt_ref", "actual_units", "actual_cost", "cost_basis", "currency",
             "outcome", "created_at",
         )
         if any(entry.get(key) is None or str(entry[key]).strip() == "" for key in required):
@@ -218,7 +266,7 @@ class ReconciliationOutboxRelay:
         if action is None:
             raise ValueError("unsupported provider usage audit outbox outcome")
         reason = {
-            "schema": "tia.provider_usage.audit.v2",
+            "schema": "tia.provider_usage.audit.v3",
             "source_event_id": str(entry["event_id"]),
             "task_id": str(entry["task_id"]),
             "provider_id": str(entry["provider_id"]),
@@ -229,25 +277,22 @@ class ReconciliationOutboxRelay:
             "receipt_evidence_digest": ReconciliationOutboxRelay._provider_usage_receipt_digest(entry),
             "actual_units": str(entry["actual_units"]),
             "actual_cost": str(entry["actual_cost"]),
+            "cost_basis": str(entry["cost_basis"]),
             "currency": str(entry["currency"]),
         }
         return AuditEvent(
-            event_id=f"tia-provider-usage-outbox:{entry['event_id']}",
-            actor_id=entry["actor_id"],
-            action=action,
-            resource_type="tia_provider_usage",
-            resource_id=entry["reservation_id"],
-            scope_key=f"business:{entry['business_id']}",
-            outcome=entry["outcome"],
+            event_id=f"tia-provider-usage-outbox:{entry['event_id']}", actor_id=entry["actor_id"],
+            action=action, resource_type="tia_provider_usage", resource_id=entry["reservation_id"],
+            scope_key=f"business:{entry['business_id']}", outcome=entry["outcome"],
             reason=json.dumps(reason, ensure_ascii=False, sort_keys=True, separators=(",", ":")),
-            occurred_at=entry["created_at"],
-            correlation_id=entry["correlation_id"],
+            occurred_at=entry["created_at"], correlation_id=entry["correlation_id"],
         )
 
     def _append_or_confirm_provider_usage_event(self, entry: dict[str, str]) -> None:
-        """Append v2, while accepting an exact pre-v2 event already committed."""
+        """Append cost-basis-aware v3, while confirming exact prior v2/v1 events on replay."""
         event = self._provider_usage_event(entry)
-        legacy_event = self._provider_usage_event_legacy(entry)
+        legacy_v2 = self._provider_usage_event_legacy_v2(entry)
+        legacy_v1 = self._provider_usage_event_legacy(entry)
         try:
             self.foundation_repository.append_audit(event)
             return
@@ -256,7 +301,7 @@ class ReconciliationOutboxRelay:
                 resource_type=event.resource_type, resource_id=event.resource_id,
             )
             matches = [item for item in existing if item.event_id == event.event_id]
-            if len(matches) == 1 and matches[0] in (event, legacy_event):
+            if len(matches) == 1 and matches[0] in (event, legacy_v2, legacy_v1):
                 return
             raise RuntimeError(
                 "Foundation provider-usage append was not confirmed; source outbox remains pending"

@@ -92,6 +92,7 @@ class PostgreSQLTIAReconciliationTests(unittest.TestCase):
             cur.execute("DROP TABLE IF EXISTS provider_usage_policies CASCADE")
             cur.execute(Path("db/migrations/tia/0012_create_tia_tool_invocations.sql").read_text())
             cur.execute(Path("db/migrations/platform/0001_create_provider_usage.sql").read_text())
+            cur.execute(Path("db/migrations/platform/0004_add_provider_usage_cost_basis.sql").read_text())
             cur.execute(Path("db/migrations/tia/0016_create_tia_reconciliation.sql").read_text())
             cur.execute(Path("db/migrations/tia/0019_add_reconciliation_execution_identity.sql").read_text())
             cur.execute(Path("db/migrations/platform/0002_create_incident_notification_stores.sql").read_text())

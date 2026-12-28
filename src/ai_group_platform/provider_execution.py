@@ -30,7 +30,7 @@ class ProviderUsageGuard(Protocol):
     ) -> UsageReservation: ...
     def settle(
         self, reservation_id: str, *, business_id: str, actual_units: int,
-        actual_cost: Decimal, settled_at: datetime,
+        actual_cost: Decimal, settled_at: datetime, cost_basis: str = "UNKNOWN",
         audit_event: Mapping[str, str] | None = None,
     ) -> UsageReservation: ...
     def release_before_invocation(self, reservation_id: str, *, business_id: str,
@@ -80,7 +80,7 @@ class ProviderUsageReceipt:
                 raise ValueError(f"{name} is required in a provider usage receipt")
         if len(self.currency) != 3 or self.currency.upper() != self.currency:
             raise ValueError("receipt currency must be a three-letter uppercase code")
-        if self.cost_basis not in {"PROVIDER_REPORTED", "PROVIDER_ESTIMATE", "FIXED_RATE_ESTIMATE", "ZERO_COST"}:
+        if self.cost_basis not in {"PROVIDER_REPORTED", "PROVIDER_ESTIMATE", "FIXED_RATE_ESTIMATE", "ZERO_COST", "UNKNOWN"}:
             raise ValueError("unsupported provider usage cost basis")
         if isinstance(self.units, bool) or not isinstance(self.units, int) or self.units < 0:
             raise ValueError("receipt units must be a non-negative integer")
@@ -272,7 +272,7 @@ class GovernedProviderExecutor:
             settlement = self._usage_guard.settle(
                 reservation.reservation_id, business_id=business_id,
                 actual_units=receipt.units, actual_cost=receipt.actual_cost,
-                settled_at=settled_at or datetime.now(timezone.utc),
+                settled_at=settled_at or datetime.now(timezone.utc), cost_basis=receipt.cost_basis,
                 audit_event=audit_event,
             )
             if settlement_audit_event is not None:

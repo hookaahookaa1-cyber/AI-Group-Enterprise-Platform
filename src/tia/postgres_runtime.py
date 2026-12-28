@@ -128,7 +128,7 @@ def _build_postgres_search_usage_audit(foundation_repository) -> SearchInvocatio
             "provider_request_id": receipt.provider_request_id,
             "provider_receipt_ref": receipt.provider_receipt_ref,
             "actual_units": str(receipt.units), "actual_cost": str(receipt.actual_cost),
-            "currency": receipt.currency, "outcome": "usage_settled",
+            "cost_basis": receipt.cost_basis, "currency": receipt.currency, "outcome": "usage_settled",
         }
 
     def release_event(**event) -> dict[str, str]:

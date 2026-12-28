@@ -26,10 +26,10 @@ class PostgreSQLProviderUsageGuard:
     _POLICY = ("policy_id,business_id,provider_id,service_id,window_start,window_end,"
                "unit_limit,spend_limit,currency,paid_usage_approved,approval_reference,active")
     _RESERVATION = ("reservation_id,policy_id,business_id,idempotency_key,units,reserved_cost,"
-                    "currency,status,created_at,actual_units,actual_cost,settled_at")
+                    "currency,status,created_at,actual_units,actual_cost,settled_at,actual_cost_basis")
     _OUTBOX = ("event_id,reservation_id,group_id,company_id,business_id,actor_id,task_id,correlation_id,"
                "provider_id,service_id,tool_id,idempotency_key,payload_digest,provider_request_id,"
-               "provider_receipt_ref,actual_units,actual_cost,currency,outcome,created_at")
+               "provider_receipt_ref,actual_units,actual_cost,cost_basis,currency,outcome,created_at")
 
     def __init__(self, connection: Any, *,
                  approval_verifier: Callable[[ProviderUsagePolicy], bool] | None = None) -> None:
@@ -62,7 +62,7 @@ class PostgreSQLProviderUsageGuard:
             idempotency_key=row[3], units=row[4], reserved_cost=Decimal(row[5]),
             currency=row[6], status=UsageReservationStatus(row[7]), created_at=row[8],
             actual_units=row[9], actual_cost=Decimal(row[10]) if row[10] is not None else None,
-            settled_at=row[11],
+            settled_at=row[11], actual_cost_basis=row[12],
         )
 
     def add_policy(self, policy: ProviderUsagePolicy) -> ProviderUsagePolicy:
@@ -188,7 +188,7 @@ class PostgreSQLProviderUsageGuard:
                     raise UsageBudgetExceeded("provider spend limit would be exceeded")
                 cur.execute(
                     f"INSERT INTO provider_usage_reservations ({self._RESERVATION}) "
-                    "VALUES (%s,%s,%s,%s,%s,%s,%s,'RESERVED',%s,NULL,NULL,NULL) "
+                    "VALUES (%s,%s,%s,%s,%s,%s,%s,'RESERVED',%s,NULL,NULL,NULL,NULL) "
                     f"RETURNING {self._RESERVATION}",
                     (reservation_id, policy_id, business_id, idempotency_key, units,
                      cost, currency, instant),
@@ -206,7 +206,7 @@ class PostgreSQLProviderUsageGuard:
                         raise UsageControlError("reservation audit event does not match the exact policy and attempt")
                     cur.execute(
                         f"INSERT INTO provider_usage_audit_outbox ({self._OUTBOX}) "
-                        "VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,0,0,%s,'reservation_recorded',%s)",
+                        "VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,0,0,'UNKNOWN',%s,'reservation_recorded',%s)",
                         (audit_event["event_id"], reservation_id, audit_event["group_id"], audit_event["company_id"],
                          business_id, audit_event["actor_id"], audit_event["task_id"], audit_event["correlation_id"],
                          policy.provider_id, policy.service_id, audit_event["tool_id"], idempotency_key,
@@ -216,11 +216,13 @@ class PostgreSQLProviderUsageGuard:
 
     def settle(
         self, reservation_id: str, *, business_id: str, actual_units: int,
-        actual_cost: Decimal, settled_at: datetime, audit_event: Mapping[str, str] | None = None,
+        actual_cost: Decimal, settled_at: datetime, cost_basis: str = "UNKNOWN", audit_event: Mapping[str, str] | None = None,
     ) -> UsageReservation:
         if isinstance(actual_units, bool) or not isinstance(actual_units, int) or actual_units < 0:
             raise ValueError("actual_units must be a non-negative integer")
         cost = _decimal(actual_cost, "actual_cost")
+        if cost_basis not in {"PROVIDER_REPORTED", "PROVIDER_ESTIMATE", "FIXED_RATE_ESTIMATE", "ZERO_COST", "UNKNOWN"}:
+            raise ValueError("unsupported provider usage cost basis")
         instant = _aware(settled_at, "settled_at")
         overrun = False
         result = None
@@ -240,37 +242,38 @@ class PostgreSQLProviderUsageGuard:
                 if actual_units > item.units or cost > item.reserved_cost:
                     cur.execute(
                         """UPDATE provider_usage_reservations
-                        SET status='RECONCILIATION_REQUIRED',actual_units=%s,actual_cost=%s,settled_at=%s
+                        SET status='RECONCILIATION_REQUIRED',actual_units=%s,actual_cost=%s,settled_at=%s,actual_cost_basis=%s
                         WHERE reservation_id=%s AND business_id=%s AND status='RESERVED'""",
-                        (actual_units, cost, instant, reservation_id, business_id),
+                        (actual_units, cost, instant, cost_basis, reservation_id, business_id),
                     )
                     overrun = True
                 else:
                     if audit_event is not None:
                         required = ("event_id","group_id","company_id","business_id","actor_id","task_id",
                                     "correlation_id","provider_id","service_id","tool_id","idempotency_key",
-                                    "payload_digest","provider_request_id","provider_receipt_ref","currency","outcome")
+                                    "payload_digest","provider_request_id","provider_receipt_ref","cost_basis","currency","outcome")
                         self._validate_audit_event(audit_event, required)
                         if (audit_event["business_id"] != business_id
                             or audit_event["idempotency_key"] != item.idempotency_key
                             or audit_event["currency"] != item.currency
+                            or audit_event["cost_basis"] != cost_basis
                             or audit_event["event_id"] != f"provider-usage-settled:{reservation_id}"):
                             raise UsageControlError("settlement audit event does not match the reserved attempt")
                         cur.execute(
                             f"INSERT INTO provider_usage_audit_outbox ({self._OUTBOX}) "
-                            "VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)",
+                            "VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)",
                             (audit_event["event_id"], reservation_id, audit_event["group_id"], audit_event["company_id"],
                              business_id, audit_event["actor_id"], audit_event["task_id"], audit_event["correlation_id"],
                              audit_event["provider_id"], audit_event["service_id"], audit_event["tool_id"],
                              audit_event["idempotency_key"], audit_event["payload_digest"],
                              audit_event["provider_request_id"], audit_event["provider_receipt_ref"],
-                             actual_units, cost, item.currency, audit_event["outcome"], instant),
+                             actual_units, cost, cost_basis, item.currency, audit_event["outcome"], instant),
                         )
                     cur.execute(
                         """UPDATE provider_usage_reservations
-                        SET status='SETTLED',actual_units=%s,actual_cost=%s,settled_at=%s
+                        SET status='SETTLED',actual_units=%s,actual_cost=%s,settled_at=%s,actual_cost_basis=%s
                         WHERE reservation_id=%s AND business_id=%s AND status='RESERVED'""",
-                        (actual_units, cost, instant, reservation_id, business_id),
+                        (actual_units, cost, instant, cost_basis, reservation_id, business_id),
                     )
                     if cur.rowcount != 1:
                         raise UsageControlError("usage settlement compare-and-set failed")
@@ -305,8 +308,8 @@ class PostgreSQLProviderUsageGuard:
                 row = cur.fetchone()
                 if row is None:
                     raise UsageReservationNotFound(reservation_id)
-                item = self._reservation(row[:12])
-                provider_id, service_id = row[12], row[13]
+                item = self._reservation(row[:13])
+                provider_id, service_id = row[13], row[14]
                 if item.status != UsageReservationStatus.RESERVED:
                     raise UsageControlError("only RESERVED usage can be released before provider invocation")
                 if (item.idempotency_key != audit_event["idempotency_key"] or item.currency != audit_event["currency"]
@@ -338,7 +341,7 @@ class PostgreSQLProviderUsageGuard:
                     raise UsageControlError("pre-invocation release compare-and-set failed")
                 cur.execute(
                     f"INSERT INTO provider_usage_audit_outbox ({self._OUTBOX}) "
-                    "VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,'not_invoked','not_applicable',0,0,%s,'released_before_invocation',%s)",
+                    "VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,'not_invoked','not_applicable',0,0,'UNKNOWN',%s,'released_before_invocation',%s)",
                     (audit_event["event_id"], reservation_id, audit_event["group_id"], audit_event["company_id"],
                      business_id, audit_event["actor_id"], audit_event["task_id"], audit_event["correlation_id"],
                      audit_event["provider_id"], audit_event["service_id"], audit_event["tool_id"],
@@ -389,15 +392,18 @@ class PostgreSQLProviderUsageGuard:
         with self._connection.transaction():
             with self._connection.cursor() as cur:
                 cur.execute(
-                    "SELECT * FROM provider_usage_audit_outbox WHERE delivered_at IS NULL "
-                    "ORDER BY created_at,event_id LIMIT %s",
+                    "SELECT event_id,reservation_id,group_id,company_id,business_id,actor_id,task_id,"
+                    "correlation_id,provider_id,service_id,tool_id,idempotency_key,payload_digest,"
+                    "provider_request_id,provider_receipt_ref,actual_units,actual_cost,cost_basis,"
+                    "currency,outcome,created_at,delivered_at FROM provider_usage_audit_outbox "
+                    "WHERE delivered_at IS NULL ORDER BY created_at,event_id LIMIT %s",
                     (limit,),
                 )
                 rows = cur.fetchall()
         columns = (
             "event_id","reservation_id","group_id","company_id","business_id","actor_id","task_id",
             "correlation_id","provider_id","service_id","tool_id","idempotency_key","payload_digest",
-            "provider_request_id","provider_receipt_ref","actual_units","actual_cost","currency","outcome",
+            "provider_request_id","provider_receipt_ref","actual_units","actual_cost","cost_basis","currency","outcome",
             "created_at","delivered_at",
         )
         return tuple(dict(zip(columns, row)) for row in rows)

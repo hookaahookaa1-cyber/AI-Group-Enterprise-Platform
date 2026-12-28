@@ -35,6 +35,7 @@ class PostgreSQLProviderUsageGuardTests(unittest.TestCase):
             cur.execute("DROP TABLE IF EXISTS provider_usage_reservations CASCADE")
             cur.execute("DROP TABLE IF EXISTS provider_usage_policies CASCADE")
             cur.execute(Path("db/migrations/platform/0001_create_provider_usage.sql").read_text())
+            cur.execute(Path("db/migrations/platform/0004_add_provider_usage_cost_basis.sql").read_text())
         cls.connection.commit()
 
     @classmethod
@@ -74,7 +75,7 @@ class PostgreSQLProviderUsageGuardTests(unittest.TestCase):
             "group_id": "GROUP-A", "company_id": "COMPANY-A", "business_id": "BUS-A",
             "actor_id": "actor-a", "task_id": "task-a", "correlation_id": "corr-a",
             "provider_id": "SEARCH", "service_id": "company-search", "tool_id": "search-tool",
-            "idempotency_key": f"idem-{reservation_id}", "payload_digest": "digest-a", "currency": "USD",
+            "idempotency_key": f"idem-{reservation_id}", "payload_digest": "digest-a", "currency": "USD", "cost_basis": "PROVIDER_REPORTED",
         }
         if event_kind == "reserved":
             return {"event_id": f"provider-usage-reserved:{reservation_id}", **base}
@@ -104,6 +105,23 @@ class PostgreSQLProviderUsageGuardTests(unittest.TestCase):
         snapshot = self.guard.snapshot("POLICY-FREE", business_id="BUS-A")
         self.assertEqual((snapshot.units_committed, snapshot.units_remaining), (2, 3))
         self.assertEqual(snapshot.spend_committed, Decimal("0"))
+
+    def test_provider_estimate_cost_basis_survives_postgres_settlement_and_readback(self):
+        policy = self.paid_policy(policy_id="POLICY-ESTIMATE", spend_limit="1.00")
+        self.guard.add_policy(policy)
+        approved_guard = PostgreSQLProviderUsageGuard(self.connection, approval_verifier=lambda item: True)
+        item = self.reserve(
+            key="search-estimate", reservation="RSV-ESTIMATE", units=1, cost="0.02",
+            policy=policy.policy_id, guard=approved_guard,
+        )
+        settled = approved_guard.settle(
+            item.reservation_id, business_id="BUS-A", actual_units=1,
+            actual_cost=Decimal("0.015"), settled_at=self.now,
+            cost_basis="PROVIDER_ESTIMATE",
+        )
+        self.assertEqual(settled.actual_cost_basis, "PROVIDER_ESTIMATE")
+        stored = approved_guard.get_reservation(item.reservation_id, business_id="BUS-A")
+        self.assertEqual(stored.actual_cost_basis, "PROVIDER_ESTIMATE")
 
     def test_paid_usage_fails_closed_without_owner_verifier(self):
         self.guard.add_policy(self.paid_policy())
@@ -159,11 +177,13 @@ class PostgreSQLProviderUsageGuardTests(unittest.TestCase):
         )
         self.guard.settle(
             reservation.reservation_id, business_id="BUS-A", actual_units=1,
-            actual_cost=Decimal("0"), settled_at=self.now,
+            actual_cost=Decimal("0"), settled_at=self.now, cost_basis="PROVIDER_REPORTED",
             audit_event=self.audit("RSV-AUDIT", event_kind="settled"),
         )
         pending = self.guard.pending_provider_usage_audit_outbox()
         self.assertEqual(len(pending), 2)
+        settlement_row = next(row for row in pending if row["outcome"] == "usage_settled")
+        self.assertEqual(settlement_row["cost_basis"], "PROVIDER_REPORTED")
         self.assertEqual(self.guard.provider_usage_audit_outbox_health()[:2], (2, 0))
         self.guard.acknowledge_provider_usage_audit_outbox(pending[0]["event_id"])
         self.assertEqual(self.guard.provider_usage_audit_outbox_health()[:2], (1, 1))
@@ -175,7 +195,7 @@ class PostgreSQLProviderUsageGuardTests(unittest.TestCase):
         )
         self.guard.settle(
             reservation.reservation_id, business_id="BUS-A", actual_units=1,
-            actual_cost=Decimal("0"), settled_at=self.now,
+            actual_cost=Decimal("0"), settled_at=self.now, cost_basis="PROVIDER_REPORTED",
             audit_event=self.audit("RSV-RELAY", event_kind="settled"),
         )
         foundation = InMemoryRegistryRepository()

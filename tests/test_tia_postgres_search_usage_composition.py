@@ -181,7 +181,7 @@ def test_postgres_search_audit_factories_bind_business_attempt_payload_and_verif
         receipt=SimpleNamespace(
             attempt_id="attempt-1", provider_request_id="PROVIDER-REQ-1",
             provider_receipt_ref="RECEIPT-1", units=1,
-            actual_cost=Decimal("0"), currency="USD",
+            actual_cost=Decimal("0"), cost_basis="PROVIDER_ESTIMATE", currency="USD",
         ),
         business_id="BUS-1", actor_id="EMP-1", task_id="TASK-1",
         correlation_id="CORR-1", provider_id="fixture-search",

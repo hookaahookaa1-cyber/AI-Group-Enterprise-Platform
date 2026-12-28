@@ -162,7 +162,7 @@ class ReconciliationOutboxRelayTests(unittest.TestCase):
             "service_id": "company-search", "tool_id": "tia.provider.discovery:search@1",
             "idempotency_key": "attempt-batch", "payload_digest": "e" * 64,
             "provider_request_id": "request-batch", "provider_receipt_ref": "receipt-batch",
-            "actual_units": "1", "actual_cost": "0", "currency": "USD",
+            "actual_units": "1", "actual_cost": "0", "cost_basis": "PROVIDER_ESTIMATE", "currency": "USD",
             "outcome": "usage_settled", "created_at": "2026-11-29T20:00:00+00:00",
         }
         class UsageOutbox:
@@ -260,13 +260,15 @@ class ReconciliationOutboxRelayTests(unittest.TestCase):
             "service_id": "company-search", "tool_id": "tia.provider.discovery:search@1",
             "idempotency_key": "attempt-1", "payload_digest": "b" * 64,
             "provider_request_id": "request-1", "provider_receipt_ref": "receipt-1",
-            "currency": "USD", "outcome": "usage_settled",
+            "cost_basis": "PROVIDER_ESTIMATE", "currency": "USD", "outcome": "usage_settled",
         }
         settlement = guard.settle(
             "reservation-1", business_id="BUS-TIA", actual_units=1,
-            actual_cost=Decimal("0"), settled_at=now, audit_event=audit_event,
+            actual_cost=Decimal("0"), settled_at=now, cost_basis="PROVIDER_ESTIMATE", audit_event=audit_event,
         )
         self.assertEqual(settlement.status.value, "SETTLED")
+        self.assertEqual(settlement.actual_cost_basis, "PROVIDER_ESTIMATE")
+        self.assertEqual(guard.pending_provider_usage_audit_outbox()[0]["cost_basis"], "PROVIDER_ESTIMATE")
         self.assertEqual(len(guard.pending_provider_usage_audit_outbox()), 1)
         pending_count, delivered_count, oldest_pending = guard.provider_usage_audit_outbox_health()
         self.assertEqual((pending_count, delivered_count), (1, 0))
@@ -325,11 +327,11 @@ class ReconciliationOutboxRelayTests(unittest.TestCase):
             "service_id": "company-search", "tool_id": "tia.provider.discovery:search@1",
             "idempotency_key": "attempt-3", "payload_digest": "c" * 64,
             "provider_request_id": "request-3", "provider_receipt_ref": "receipt-3",
-            "currency": "USD", "outcome": "usage_settled",
+            "cost_basis": "PROVIDER_REPORTED", "currency": "USD", "outcome": "usage_settled",
         }
         guard.settle(
             "reservation-3", business_id="BUS-TIA", actual_units=1,
-            actual_cost=Decimal("0"), settled_at=now, audit_event=event,
+            actual_cost=Decimal("0"), settled_at=now, cost_basis="PROVIDER_REPORTED", audit_event=event,
         )
         class FailsOnce:
             def __init__(self):
@@ -554,6 +556,7 @@ class ReconciliationOutboxRelayTests(unittest.TestCase):
             "provider_receipt_ref": "opaque-provider-receipt-token",
             "actual_units": "3",
             "actual_cost": "0.75",
+            "cost_basis": "PROVIDER_ESTIMATE",
             "currency": "USD",
             "outcome": "usage_settled",
             "created_at": "2026-12-12T12:00:00+00:00",
@@ -595,9 +598,10 @@ class ReconciliationOutboxRelayTests(unittest.TestCase):
         event = ReconciliationOutboxRelay._provider_usage_event(entry)
         reason = json.loads(event.reason)
 
-        self.assertEqual(reason["schema"], "tia.provider_usage.audit.v2")
+        self.assertEqual(reason["schema"], "tia.provider_usage.audit.v3")
         self.assertEqual(reason["source_event_id"], entry["event_id"])
         self.assertEqual(reason["attempt_id"], entry["idempotency_key"])
+        self.assertEqual(reason["cost_basis"], entry["cost_basis"])
         self.assertEqual(reason["receipt_evidence_digest"],
                          ReconciliationOutboxRelay._provider_usage_receipt_digest(entry))
         self.assertEqual(len(reason["receipt_evidence_digest"]), 64)
@@ -606,6 +610,20 @@ class ReconciliationOutboxRelayTests(unittest.TestCase):
         self.assertEqual(event.event_id, f"tia-provider-usage-outbox:{entry['event_id']}")
         self.assertEqual(event.resource_id, entry["reservation_id"])
         self.assertEqual(event.scope_key, f"business:{entry['business_id']}")
+
+    def test_provider_usage_relay_confirms_exact_prior_v2_event_after_basis_upgrade(self):
+        entry = self._provider_usage_fixture()
+        usage_outbox = self._provider_usage_store(entry)
+        foundation = InMemoryRegistryRepository()
+        prior_v2 = ReconciliationOutboxRelay._provider_usage_event_legacy_v2(entry)
+        foundation.append_audit(prior_v2)
+        relay = ReconciliationOutboxRelay(
+            outbox_store=MemoryOutbox(), foundation_repository=foundation,
+        )
+        self.assertEqual(relay.relay_provider_usage_pending(usage_outbox_store=usage_outbox), 1)
+        self.assertEqual(len(foundation.audit_events), 1)
+        self.assertEqual(foundation.audit_events[0], prior_v2)
+        self.assertEqual(usage_outbox.pending_provider_usage_audit_outbox(), ())
 
     def test_provider_usage_relay_confirms_exact_legacy_event_without_rewriting_it(self):
         entry = self._provider_usage_fixture()
@@ -638,7 +656,7 @@ class ReconciliationOutboxRelayTests(unittest.TestCase):
         self.assertEqual(relay.relay_provider_usage_pending(usage_outbox_store=usage_outbox), 1)
         self.assertEqual(len(foundation.audit_events), 1)
         reason = json.loads(foundation.audit_events[0].reason)
-        self.assertEqual(reason["schema"], "tia.provider_usage.audit.v2")
+        self.assertEqual(reason["schema"], "tia.provider_usage.audit.v3")
         self.assertNotIn(entry["provider_request_id"], foundation.audit_events[0].reason)
         self.assertNotIn(entry["provider_receipt_ref"], foundation.audit_events[0].reason)
         self.assertEqual(usage_outbox.pending_provider_usage_audit_outbox(), ())

@@ -23311,3 +23311,14 @@
 - `63ec849c1fd3` Correct PostgreSQL reservation policy column offsets
 
 <!-- activity-event:push:63ec849c1fd3f095208839a6d34d118a4b91f88a -->
+
+## 2026-12-28T20:38:18.967Z — PR #2254 synchronize: Platform: persist provider usage cost basis end to end
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 63ec849c1fd3f095208839a6d34d118a4b91f88a
+- Base: main
+- Merged: false
+- Merge commit: 2627ca29b39033e26924b454feb760ef6eb0cf09
+
+<!-- activity-event:pull_request:synchronize:6106228003:63ec849c1fd3f095208839a6d34d118a4b91f88a -->

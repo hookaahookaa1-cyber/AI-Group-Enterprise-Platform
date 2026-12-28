@@ -19200,3 +19200,14 @@
 - `2c9823084bff` Align acceptance tests with Owner-only governance and optional assessment
 
 <!-- activity-event:push:2c9823084bff482a60bd3bea67db5ce81f4c776e -->
+
+## 2026-12-28T17:08:11.676Z — PR #2244 synchronize: Adopt Group-wide Owner-only governance without mandatory independent reviewer
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 2c9823084bff482a60bd3bea67db5ce81f4c776e
+- Base: main
+- Merged: false
+- Merge commit: a55e83c9af2632fab64330056087a3c6aecf0937
+
+<!-- activity-event:pull_request:synchronize:6102287320:2c9823084bff482a60bd3bea67db5ce81f4c776e -->

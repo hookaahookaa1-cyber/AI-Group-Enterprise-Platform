@@ -318,10 +318,82 @@ def _research_desk_plan_payload(plan) -> dict[str, object]:
 
 
 def _research_desk_run_payload(outcome) -> dict[str, object]:
-    """Serialize the plan and lead-only search execution without exposing internal receipts."""
+    """Serialize provider-attributed lead-only executions without exposing internal receipts."""
+    def provider_execution_payload(execution):
+        result = execution.search_result
+        coverage = execution.coverage
+        return {
+            "provider_id": result.provider_id,
+            "provider_version": result.provider_version,
+            "search_result": {
+                "request_id": result.request_id,
+                "request_version": result.request_version,
+                "plan_digest": result.plan_digest,
+                "completed_at": result.completed_at,
+                "usage_units": result.usage_units,
+                "partial": result.partial,
+                "attempted_query_ids": list(result.attempted_query_ids),
+                "completed_query_ids": list(result.completed_query_ids),
+                "incomplete_query_ids": list(result.incomplete_query_ids),
+                "not_started_query_ids": list(result.not_started_query_ids),
+                "failures": [
+                    {"query_id": item.query_id, "category": item.category, "retryable": item.retryable}
+                    for item in result.failures
+                ],
+                "leads": [
+                    {
+                        "lead_id": item.lead_id, "request_id": item.request_id,
+                        "request_version": item.request_version, "plan_digest": item.plan_digest,
+                        "query_id": item.query_id, "rank": item.rank, "url": item.url,
+                        "title": item.title, "snippet": item.snippet, "observed_at": item.observed_at,
+                        "language": item.language, "country_code": item.country_code,
+                        "country_role": item.country_role, "source_category": item.source_category,
+                        "country_text": item.country_text, "country_code_hint": item.country_code_hint,
+                        "country_role_hint": item.country_role_hint,
+                        "country_evidence_state": item.country_evidence_state,
+                        "language_evidence_state": getattr(item, "language_evidence_state", "UNKNOWN"),
+                        "query_disposition": getattr(item, "query_disposition", "CANONICAL"),
+                        "reason_codes": list(item.reason_codes),
+                        "country_producer": item.country_producer,
+                        "language_producer": getattr(item, "language_producer", None),
+                        "country_confidence": item.country_confidence,
+                        "language_confidence": getattr(item, "language_confidence", None),
+                        "country_source_refs": list(item.country_source_refs),
+                        "language_source_refs": list(getattr(item, "language_source_refs", ())),
+                        "provider_id": item.provider_id, "provider_version": item.provider_version,
+                        "evidence_status": item.evidence_status,
+                    }
+                    for item in result.leads
+                ],
+            },
+            "coverage": {
+                "planned_query_count": coverage.planned_query_count,
+                "attempted_query_count": coverage.attempted_query_count,
+                "successful_query_count": coverage.successful_query_count,
+                "failed_query_count": coverage.failed_query_count,
+                "completed_without_results_count": coverage.completed_without_results_count,
+                "incomplete_query_count": coverage.incomplete_query_count,
+                "not_started_query_count": coverage.not_started_query_count,
+                "lead_count": coverage.lead_count,
+                "attempted_query_ids": list(coverage.attempted_query_ids),
+                "successful_query_ids": list(coverage.successful_query_ids),
+                "failed_query_ids": list(coverage.failed_query_ids),
+                "incomplete_query_ids": list(coverage.incomplete_query_ids),
+                "not_started_query_ids": list(coverage.not_started_query_ids),
+                "partial": coverage.partial,
+            },
+            "usage_status": execution.usage_status,
+            "usage_receipt_present": execution.usage_receipt is not None,
+        }
+
     execution = outcome.execution
     if execution is None:
-        return {"plan": _research_desk_plan_payload(outcome.plan), "execution": None}
+        return {
+            "plan": _research_desk_plan_payload(outcome.plan), "execution": None,
+            "provider_executions": [],
+            "fallback_used": bool(getattr(outcome, "fallback_used", False)),
+            "fallback_reason": getattr(outcome, "fallback_reason", None),
+        }
     result = execution.search_result
     coverage = execution.coverage
     return {
@@ -403,6 +475,17 @@ def _research_desk_run_payload(outcome) -> dict[str, object]:
             "usage_status": execution.usage_status,
             "usage_receipt_present": execution.usage_receipt is not None,
         },
+        "provider_executions": [
+            {
+                "provider_id": provider_id,
+                "provider_version": provider_version,
+                **provider_execution_payload(provider_run),
+            }
+            for provider_id, provider_version, provider_run
+            in getattr(outcome, "provider_executions", ())
+        ],
+        "fallback_used": bool(getattr(outcome, "fallback_used", False)),
+        "fallback_reason": getattr(outcome, "fallback_reason", None),
     }
 
 
@@ -620,6 +703,7 @@ def register_tia_request_routes(app, tia_application) -> None:
                 "approval_status": outcome.approval_status,
                 "expires_at": outcome.expires_at,
                 "idempotent_replay": outcome.idempotent_replay,
+                "additional_provider_preparations": list(outcome.additional_provider_preparations),
                 "queries": [{
                     "query_id": q.query_id, "query_text": q.query_text,
                     "language": q.language, "country_code": q.country_code,

@@ -744,3 +744,12 @@ Proceed with #2170 Intake Mapping implementation under the merged D05/D02/D01/D0
 - Governance remains fail-closed: each provider requires an exact approved disclosure case, independent reviewer and final Owner approval. The project currently has no qualified independent reviewer configured, so pending disclosure cases do not authorize outbound calls. Owner acceptance of both providers' published terms is not a per-payload disclosure approval.
 - Both adapters remain disabled by default. No credentials, provider registrations/activation, external requests, free-credit use, paid usage, auto-recharge, target retrieval, model transfer, supplier contact or deployment occurred.
 - Research Lead persistence remains unresolved pending approved classification/retention/freshness policy.
+
+
+## 2026-12-28 — DEC-AUTH-005: Group-wide removal of mandatory independent-human review
+
+- Owner decision DEC-AUTH-005 applies across AI Group, all nine departments, Foundation and TIA. No separate independent human reviewer or reviewer committee is a mandatory project gate. The assistant performs delegated cross-functional assessment and internal challenge; the Owner remains the final human authority for reserved decisions.
+- Replaced mandatory separation gates in Research/D03, Strategy, HR performance, Knowledge/Learning, Legal, Tax, Finance invoice/settlement, Technology change/release/security verification, Marketing and Foundation approval assessment. Functional role qualification, evidence verification, exact scope, audit, access control, non-self-certification by the subject, and Owner approval remain where applicable.
+- Foundation approval requests can receive direct Owner decisions from Submitted; optional functional assessment is not a prerequisite. Search Disclosure authorization binds the exact provider/request/payload/source-lineage evidence and final Owner decision. Provider terms acceptance alone still does not authorize any specific outbound payload.
+- Legacy reviewer fields/statuses remain for compatibility and historical traceability. They must not be fabricated or treated as proof of independent assurance. Current operational guidance is DEC-AUTH-005; older checkpoint entries describing mandatory independent review are superseded.
+- This PR is the implementation batch; exact-head CI results and merge state must be recorded here only after verification. No branch protection bypass, self-approval or fabricated review is permitted.

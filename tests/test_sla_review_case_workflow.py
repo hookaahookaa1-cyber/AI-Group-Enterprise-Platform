@@ -37,12 +37,6 @@ class Authorizer:
         if self.denied: raise PermissionError("denied")
 
 
-class ReviewerVerifier:
-    def __init__(self, eligible=True): self.eligible = eligible
-    def verify_independent_reviewer(self, employee, *, task_id, scope):
-        return self.eligible and employee != "EMP-ASSIGNEE"
-
-
 class EvidenceVerifier:
     def __init__(self, valid=True): self.valid = valid; self.calls = []
     def verify_sla_review_evidence(self, refs, *, case_id, task_id, scope):
@@ -68,7 +62,6 @@ class SLAReviewCaseWorkflowTests(unittest.TestCase):
             source_event_id="scan-001",
         )
         self.authorizer = Authorizer()
-        self.reviewer = ReviewerVerifier()
         self.foundation_registry = InMemoryRegistryRepository()
         self.foundation_registry.add_group(Group("GROUP-001", "AI Group"))
         self.foundation_registry.add_company(Company("COMP-001", "GROUP-001", "Operating Company"))
@@ -87,7 +80,6 @@ class SLAReviewCaseWorkflowTests(unittest.TestCase):
         )
         self.gated_reviewer = FoundationGatedSLAReviewerVerifier(
             foundation_assignment_verifier=self.foundation_assignment_verifier,
-            independence_verifier=self.reviewer,
             allowed_role_ids=("ROLE-OPS-REVIEW",),
         )
         self.evidence = EvidenceVerifier()
@@ -126,9 +118,8 @@ class SLAReviewCaseWorkflowTests(unittest.TestCase):
         self.assertEqual([e["action"] for e in self.audit.events],
                          ["sla.review_case.claimed", "sla.review_case.dispositioned"])
 
-    def test_independent_reviewer_and_exact_scope_authorization_are_required(self):
-        self.reviewer.eligible = False
-        with self.assertRaisesRegex(SLAReviewWorkflowError, "not independently eligible"):
+    def test_active_foundation_assessor_role_and_exact_scope_authorization_are_required(self):
+        with self.assertRaisesRegex(SLAReviewWorkflowError, "authorized SLA review role"):
             self.service.claim(actor("EMP-ASSIGNEE", "principal:assignee"),
                                self.case.case_id, expected_version=1,
                                idempotency_key="claim-bad", correlation_id="corr")

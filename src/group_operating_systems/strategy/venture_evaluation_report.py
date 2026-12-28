@@ -145,8 +145,7 @@ class VentureEvaluationReport:
     def __post_init__(self) -> None:
         for name in (
             "report_id", "plan_id", "venture_brief_id",
-            "recommendation_rationale", "independent_review_ref",
-            "independent_reviewer_employee_ref",
+            "recommendation_rationale",
         ):
             value = getattr(self, name)
             if not isinstance(value, str) or not value.strip():
@@ -390,7 +389,7 @@ class VentureEvaluationReportApplicationService:
         self, *, context_verifier, authorizer,
         repository: SQLiteVentureEvaluationReportRepository,
         audit_sink, transaction_context, permission_refs,
-        review_verifier=None, artifact_verifier, owner_principal_id: str,
+        artifact_verifier, owner_principal_id: str, review_verifier=None,
     ) -> None:
         from collections.abc import Mapping
         from group_foundation.trusted_identity import TrustedRequestContext

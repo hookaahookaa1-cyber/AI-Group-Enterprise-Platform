@@ -179,7 +179,7 @@ class HRLifecycleApplicationService:
         trusted=self._trusted(context); record=self.records.get("offboarding",offboarding_id)
         self._authorize(trusted,"offboarding.approve",record.scope)
         if record.status!=HRLifecycleStatus.PENDING_APPROVAL or trusted.principal.employee_id==record.initiated_by:
-            raise HRLifecycleServiceError("Offboarding requires independent Owner approval")
+            raise HRLifecycleServiceError("Offboarding requires explicit Owner approval")
         if record.approval_ref!=approval_ref or not self.approval_verifier.verify_approved_request(
             approval_ref,task_id=offboarding_id,scope=record.scope):
             raise HRLifecycleServiceError("Foundation Owner approval evidence is not verified")

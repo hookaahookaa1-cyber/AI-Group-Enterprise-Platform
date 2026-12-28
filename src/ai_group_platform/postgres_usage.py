@@ -308,7 +308,7 @@ class PostgreSQLProviderUsageGuard:
                 row = cur.fetchone()
                 if row is None:
                     raise UsageReservationNotFound(reservation_id)
-                item = self._reservation(row[:12])
+                item = self._reservation(row[:13])
                 provider_id, service_id = row[12], row[13]
                 if item.status != UsageReservationStatus.RESERVED:
                     raise UsageControlError("only RESERVED usage can be released before provider invocation")

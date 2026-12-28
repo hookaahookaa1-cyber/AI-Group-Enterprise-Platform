@@ -84,7 +84,7 @@ class FoundationSearchDisclosureAuthorizationAdapter:
                 item for item in snapshot.authority_rules
                 if AuthorityRuleStatus(item.status) == AuthorityRuleStatus.ACTIVE
             ]
-            if len(active_rules) != 1 or request.reviewer_id is None:
+            if len(active_rules) != 1 or request.approver_id != self._owner_id:
                 return None
             rule = active_rules[0]
             business = self._repository.get_business(case.business_id)
@@ -111,10 +111,10 @@ class FoundationSearchDisclosureAuthorizationAdapter:
                 effective_classification=case.effective_classification,
                 approved_query_ids=case.approved_query_ids,
                 source_lineage_refs=case.source_lineage_refs,
-                reviewer_id=request.reviewer_id,
-                reviewer_authority_ref=rule.rule_id,
+                decision_actor_id=request.approver_id,
+                decision_authority_ref=rule.rule_id,
                 approval_ref=approval_request_id,
-                reviewed_at=request.updated_at,
+                decided_at=request.updated_at,
                 expires_at=case.expires_at,
                 record_digest=sha256(content).hexdigest(),
                 authority_evidence_ref=evidence.evidence_ref,
@@ -129,8 +129,8 @@ class FoundationSearchDisclosureAuthorizationAdapter:
                 return False
             now = now.astimezone(timezone.utc)
             expiry = datetime.fromisoformat(authorization.expires_at.replace("Z", "+00:00"))
-            reviewed = datetime.fromisoformat(authorization.reviewed_at.replace("Z", "+00:00"))
-            if not (reviewed <= now < expiry):
+            decided = datetime.fromisoformat(authorization.decided_at.replace("Z", "+00:00"))
+            if not (decided <= now < expiry):
                 return False
             snapshot = self._snapshot(
                 authorization.approval_ref, authorization.business_id,
@@ -145,19 +145,14 @@ class FoundationSearchDisclosureAuthorizationAdapter:
                 request.action != SEARCH_DISCLOSURE_APPROVAL_ACTION
                 or request.scope_key != f"business:{authorization.business_id}"
                 or request.approver_id != self._owner_id
-                or request.reviewer_id != authorization.reviewer_id
-                or request.reviewer_outcome != "approved"
-                or not request.reviewer_id
-                or request.reviewer_id in {request.requester_id, request.preparer_id, self._owner_id}
-                or request.preparer_id == self._owner_id
-                or request.updated_at != authorization.reviewed_at
+                or request.approver_id != authorization.decision_actor_id
+                or request.updated_at != authorization.decided_at
             ):
                 return False
             if (
                 approval.action != request.action or approval.scope_key != request.scope_key
                 or approval.approver_id != self._owner_id or approval.approved is not True
                 or approval.preparer_id != request.preparer_id
-                or approval.reviewer_id != request.reviewer_id
             ):
                 return False
             permission = snapshot.permission
@@ -171,12 +166,9 @@ class FoundationSearchDisclosureAuthorizationAdapter:
                 return False
             rule = active_rules[0]
             if (
-                rule.rule_id != authorization.reviewer_authority_ref
+                rule.rule_id != authorization.decision_authority_ref
                 or rule.approver_type != "OWNER_ONLY"
-                or not rule.independent_review_required
             ):
-                return False
-            if request.preparer_id in snapshot.owner_employee_ids or request.reviewer_id in snapshot.owner_employee_ids:
                 return False
             evidence, case, content = self._case_evidence(request)
             if evidence.evidence_ref != authorization.authority_evidence_ref:

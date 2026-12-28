@@ -3306,3 +3306,14 @@ PR #2250 merged at `34977b42eefd848170e89fd6c829fdbfd4d67f20` from exact tested 
 - No account, secret, provider policy, disclosure, account quota, external request, credit use, paid billing or deployment was provisioned by this change.
 - Exact-head Enterprise Batch, Async Provider Usage, Contract Tests, PostgreSQL Conformance, D03 Evidence Capture, Trade Discovery Evidence Chain, Census and Project Activity Ledger checks succeeded.
 - This closes the missing adapter-to-registry deployment wiring seam; dynamic circuit breaker and partial-subset disclosure remain separate work.
+
+
+## 2026-12-28 — PR #2251 merged: durable adaptive provider circuit breaker
+
+PR #2251 merged at `5c1195a17189512f8c92feeefdc125ca8fd9d890` from exact tested head `1f1e5fb10305cbeb2fefe480e8a000c4f110318a`.
+
+- Added durable account/provider/service-scoped CLOSED/OPEN/HALF_OPEN state with PostgreSQL row locks and migration `0003_create_provider_search_circuit_states.sql`.
+- Governed Search blocks an open circuit before usage reservation/provider I/O, increments only on verified provider rate-limit responses, and resets on successful verified responses. Half-open recovery is a single bounded lease on a real authorized request; no health probes.
+- TIA PostgreSQL Search composition wires the circuit store for configured provider account references. No provider credentials, activation, external calls, credits, paid usage or deployment.
+- Exact-head Async Provider Usage, Enterprise Batch, PostgreSQL Conformance, Contract, Operational Acceptance, D03 Evidence, Trade Discovery, Census and Activity Ledger checks passed.
+- Remaining pre-live: exact subset disclosure/retry, usage estimate/invoice reconciliation, deployment configuration validation and smoke-test runbook.

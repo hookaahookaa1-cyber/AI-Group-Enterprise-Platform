@@ -19925,3 +19925,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:52346626353:1:failure -->
+
+## 2026-12-28T17:24:28.381Z — Push to refs/heads/governance/owner-only-no-independent-review: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a63bf4600bd6` Remove venture task-binding independent reviewer gates and make report review metadata optional
+
+<!-- activity-event:push:a63bf4600bd6c408199f7add11a02c79f9713649 -->

@@ -31,8 +31,7 @@ def ready_assessment_set():
             (f"{dimension.value}.criteria.v1",),
             (f"{dimension.value}.evidence.v1",), (),
             "ASSESSOR", "2026-11-30T12:00:00Z",
-            "INDEPENDENT-REVIEWER", "2026-11-30T12:05:00Z",
-            f"{dimension.value}.approval.v1",
+            "", "", f"{dimension.value}.approval.v1",
         )
         for dimension in ReadinessDimension
     )

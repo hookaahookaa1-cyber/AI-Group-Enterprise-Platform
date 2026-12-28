@@ -23352,3 +23352,11 @@
 - Merge commit: 8870bc7aca7fb9c224df2984aa93d771de238db3
 
 <!-- activity-event:pull_request:closed:6106228003:63ec849c1fd3f095208839a6d34d118a4b91f88a -->
+
+## 2026-12-28T20:42:58.044Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `851e742c5ce2` docs: record PR #2254 provider usage cost-basis merge
+
+<!-- activity-event:push:851e742c5ce241ef44e3676b13d8302ba09049e4 -->

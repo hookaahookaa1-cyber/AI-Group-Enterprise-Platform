@@ -154,34 +154,27 @@ class ApprovalWorkflowTests(unittest.TestCase):
         finally:
             reopened.close()
 
-    def test_submit_review_owner_decision_and_audit_trace(self):
+    def test_owner_can_decide_directly_without_independent_reviewer(self):
         self._request()
         submitted = self.app.submit_approval_request(
             "APR-REQ-1", actor_id="E-REQUESTER",
         )
         self.assertEqual("submitted", submitted.status.value)
-        with self.assertRaises(AccessDeniedError):
-            self.app.decide_approval_request(
-                "APR-REQ-1", approver_id="OWNER", approved=True,
-            )
-        reviewed = self.app.review_approval_request(
-            "APR-REQ-1", reviewer_id="E-REVIEWER", approved=True,
-            reason="Evidence reviewed independently",
-        )
-        self.assertEqual("reviewed", reviewed.status.value)
         approved = self.app.decide_approval_request(
             "APR-REQ-1", approver_id="OWNER", approved=True,
-            reason="Owner approved after independent review",
+            reason="Owner directly approves the exact scoped action",
         )
         self.assertEqual("approved", approved.status.value)
+        self.assertIsNone(approved.reviewer_id)
         self.assertIn("approval:APR-REQ-1", self.repository.approvals)
         events = self.repository.list_audit_events(
             resource_type="approval_request", resource_id="APR-REQ-1",
         )
         self.assertEqual(
-            ["draft", "submitted", "reviewed", "approved"],
+            ["draft", "submitted", "approved"],
             [event.outcome for event in events],
         )
+
 
     def test_failed_final_request_update_rolls_back_owner_approval(self):
         from unittest.mock import patch

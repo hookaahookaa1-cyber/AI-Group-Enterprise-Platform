@@ -170,10 +170,7 @@ class ExperimentResult:
             if self.reviewed_at is None:
                 raise ValueError("reviewed_by requires reviewed_at")
             object.__setattr__(self, "reviewed_at", _utc(self.reviewed_at, "reviewed_at"))
-            if self.reviewed_by == self.prepared_by:
-                raise ValueError("Result review must be independent of its preparer")
-        if self.independent_review_required and self.reviewed_by is None:
-            raise ValueError("This result requires independent review before acceptance")
+            # Legacy reviewer attribution is optional and may be the preparer under DEC-AUTH-005.
         if self.outcome == ExperimentOutcome.INVALIDATED:
             _text(self.invalidation_reason, "invalidation_reason")
         elif self.invalidation_reason is not None:

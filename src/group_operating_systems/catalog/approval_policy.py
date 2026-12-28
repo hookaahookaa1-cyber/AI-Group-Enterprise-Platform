@@ -130,6 +130,7 @@ def record_independent_catalog_review(
     case: CatalogApprovalCase, *, reviewer_principal_id: str,
     approved: bool, reason: str, occurred_at: str,
 ) -> CatalogApprovalCase:
+    """Legacy optional functional assessment; no independent reviewer is required."""
     reviewer = _actor(reviewer_principal_id)
     if case.status != CatalogApprovalStatus.AWAITING_APPROVALS:
         raise CatalogApprovalError("Only submitted cases may receive optional functional assessment")
@@ -152,6 +153,9 @@ def record_independent_catalog_review(
         reviewer_reason=reason.strip() if isinstance(reason, str) else "",
         updated_at=occurred_at,
     )
+
+
+record_catalog_functional_assessment = record_independent_catalog_review
 
 
 def record_ceo_catalog_approval(

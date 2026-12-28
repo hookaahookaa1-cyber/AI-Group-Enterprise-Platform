@@ -23281,3 +23281,14 @@
 - Merge commit: b568d70531f5ac82d4db12abe7f3917696084c94
 
 <!-- activity-event:pull_request:closed:6106372166:4acd03390fa3110205daeab45eef64b39c0732ea -->
+
+## 2026-12-28T20:34:21.851Z — PR #2254 synchronize: Platform: persist provider usage cost basis end to end
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: b568d70531f5ac82d4db12abe7f3917696084c94
+- Base: main
+- Merged: false
+- Merge commit: cd3a5fb9852d9f1dc5a05901bd79dc46921dee15
+
+<!-- activity-event:pull_request:synchronize:6106228003:b568d70531f5ac82d4db12abe7f3917696084c94 -->

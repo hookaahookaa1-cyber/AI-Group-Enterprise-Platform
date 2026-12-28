@@ -533,9 +533,6 @@ class InMemoryRegistryRepository:
                 or ApprovalRequestStatus(request.status) != ApprovalRequestStatus.APPROVED
                 or request.action != USAGE_OVERRUN_APPROVAL_ACTION
                 or request.approver_id is None
-                or request.reviewer_outcome != "approved"
-                or not request.reviewer_id
-                or request.reviewer_id in {request.requester_id, request.preparer_id, request.approver_id}
                 or approval is None
                 or approval.approved is not True
                 or approval.action != request.action
@@ -546,7 +543,6 @@ class InMemoryRegistryRepository:
                 or permission.owner_reserved is not True
                 or rule is None
                 or rule.approver_type != "OWNER_ONLY"
-                or not rule.independent_review_required
             ):
                 raise InvalidRecordError("Artifact can only activate after a valid Foundation Owner approval")
         self.provider_usage_overrun_approvals[artifact.artifact_id] = artifact

@@ -126,20 +126,16 @@ class ExperimentDomainReferenceTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.result(invalidation_reason="not invalidated")
 
-    def test_required_review_must_be_independent_and_timestamped(self):
-        with self.assertRaises(ValueError):
-            self.result(independent_review_required=True)
-        with self.assertRaises(ValueError):
-            self.result(reviewed_by="EMP-RESEARCHER",
-                        reviewed_at=datetime(2026, 12, 23, 9, tzinfo=timezone.utc))
-        with self.assertRaises(ValueError):
-            self.result(reviewed_by="EMP-REVIEWER")
-        reviewed = self.result(
-            independent_review_required=True,
-            reviewed_by="EMP-REVIEWER",
+    def test_legacy_independent_review_flag_is_non_blocking_and_assessment_is_timestamped(self):
+        legacy = self.result(independent_review_required=True)
+        self.assertTrue(legacy.independent_review_required)
+        assessed = self.result(
+            independent_review_required=True, reviewed_by="EMP-RESEARCHER",
             reviewed_at=datetime(2026, 12, 23, 9, tzinfo=timezone.utc),
         )
-        self.assertEqual(reviewed.reviewed_by, "EMP-REVIEWER")
+        self.assertEqual(assessed.reviewed_by, "EMP-RESEARCHER")
+        with self.assertRaises(ValueError):
+            self.result(reviewed_by="EMP-REVIEWER")
 
     def test_result_rejects_naive_timestamp_and_mutable_reference_list(self):
         with self.assertRaises(ValueError):

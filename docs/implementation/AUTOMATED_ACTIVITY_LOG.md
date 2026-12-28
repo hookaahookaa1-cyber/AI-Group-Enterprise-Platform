@@ -21072,3 +21072,11 @@
 - `3cdeef76bdd9` Test safe health-unavailable signal separately from disabled and unknown provider states
 
 <!-- activity-event:push:3cdeef76bdd9a82a9256e67242e98b79c4dac1fe -->
+
+## 2026-12-28T17:53:23.980Z — Push to refs/heads/tia/health-aware-search-failover: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f570038ff711` Test automatic fallback on definitive primary health failure before provider invocation
+
+<!-- activity-event:push:f570038ff711cc5e8a2a2bf63850a0ae4bad1442 -->

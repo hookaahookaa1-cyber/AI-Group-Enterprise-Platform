@@ -21570,3 +21570,11 @@
 - `bea2a5e578a8` Update PostgreSQL search composition tests for mandatory shared account rate limiter
 
 <!-- activity-event:push:bea2a5e578a8cae7ab73a42e18f046f7b422e509 -->
+
+## 2026-12-28T19:35:28.372Z — Push to refs/heads/tia/wire-provider-account-limits-into-search-runtime: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `0e9d301ff804` Wire shared provider-account quotas into PostgreSQL TIA search composition
+
+<!-- activity-event:push:0e9d301ff8045a9d1baefff95bfa26102eb3b5e7 -->

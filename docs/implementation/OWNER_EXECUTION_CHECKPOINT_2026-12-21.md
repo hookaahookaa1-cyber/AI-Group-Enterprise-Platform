@@ -3317,3 +3317,14 @@ PR #2251 merged at `5c1195a17189512f8c92feeefdc125ca8fd9d890` from exact tested 
 - TIA PostgreSQL Search composition wires the circuit store for configured provider account references. No provider credentials, activation, external calls, credits, paid usage or deployment.
 - Exact-head Async Provider Usage, Enterprise Batch, PostgreSQL Conformance, Contract, Operational Acceptance, D03 Evidence, Trade Discovery, Census and Activity Ledger checks passed.
 - Remaining pre-live: exact subset disclosure/retry, usage estimate/invoice reconciliation, deployment configuration validation and smoke-test runbook.
+
+
+## 2026-12-28 — PR #2252 merged: exact fallback subset disclosure preparation
+
+PR #2252 merged at `dc57efdcba9b6d04f84c68d27b1c309b5cfaca47` from exact tested head `8341d03e24f09a3bfed86b7d572d938cc95466bc`.
+
+- Added a fallback-only exact subset disclosure preparation path and authenticated API endpoint. Its distinct plan digest binds original plan identity plus exact selected query IDs and complete query payloads; unknown/duplicate IDs and changed query content are rejected.
+- Foundation approval and evidence are prepared for the exact fallback provider/service and subset task. Preparation itself performs no provider invocation and no usage reservation.
+- The subset run endpoint is deliberately not implemented: the prior run/query coverage is ephemeral, so there is no server-verifiable evidence that client-selected query IDs are incomplete. A future execution path must bind to an attested prior-run coverage record and its exact incomplete query IDs.
+- Exact-head Enterprise Batch, PostgreSQL Conformance, Operational Acceptance, D03 Research Integration, DB2-L Census, W1 D05 Census and Project Activity Ledger checks all succeeded (#52375338659, #52375338793, #52375338712, #52375338745, #52375338663, #52375338634, #52375338703 and #52375329537).
+- No credentials, provider activation, external calls, usage reservation, credit consumption, paid usage or production deployment occurred.

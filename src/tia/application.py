@@ -138,7 +138,7 @@ class TIAResearchDisclosurePreparationOutcome:
     approval_status: str
     expires_at: str
     idempotent_replay: bool
-    additional_provider_preparations: tuple[dict[str, str], ...] = ()
+    additional_provider_preparations: tuple[dict[str, object], ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -817,7 +817,7 @@ class TIAApplication:
             "evidence_ref": fallback.evidence_ref,
             "approval_status": fallback.approval_status,
             "expires_at": fallback.expires_at,
-            "idempotent_replay": str(fallback.idempotent_replay).lower(),
+            "idempotent_replay": fallback.idempotent_replay,
         },))
 
     def _prepare_research_desk_search_disclosure_for_provider_as(
@@ -868,7 +868,9 @@ class TIAApplication:
         lineage.add(f"tia-trade-request://{request.request_id}/versions/{request.version}")
         key_digest = hashlib.sha256(idempotency_key.encode("ascii")).hexdigest()
         case = SearchDisclosureApprovalCase(
-            authorization_id="search-disclosure-auth:" + payload_digest,
+            authorization_id="search-disclosure-auth:" + hashlib.sha256(
+                f"{payload_digest}|{provider_id}|{provider_version}|{service_id}".encode("utf-8"),
+            ).hexdigest(),
             approval_request_id=search_disclosure_approval_request_id(
                 business_id=business_id, actor_id=actor, task_id=task_id,
                 request_id=search_request.request_id, request_version=search_request.request_version,

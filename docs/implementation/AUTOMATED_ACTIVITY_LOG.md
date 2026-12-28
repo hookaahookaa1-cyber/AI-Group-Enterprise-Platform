@@ -19583,3 +19583,11 @@
 - `b157d59d1703` Remove residual independent-assessor wording while preserving subject non-self-certification
 
 <!-- activity-event:push:b157d59d170359ca737eb7284a56b0cf017993f8 -->
+
+## 2026-12-28T17:17:04.921Z — Push to refs/heads/governance/owner-only-no-independent-review: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `d2ec23491764` Remove residual independent-assessor wording while preserving subject non-self-certification
+
+<!-- activity-event:push:d2ec23491764de89a35782e70f9a3e5213e0ef31 -->

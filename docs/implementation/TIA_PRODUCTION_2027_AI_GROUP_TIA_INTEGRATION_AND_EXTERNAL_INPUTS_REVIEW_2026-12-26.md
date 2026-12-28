@@ -917,3 +917,15 @@ PR #2252 merged at `dc57efdcba9b6d04f84c68d27b1c309b5cfaca47` from exact tested 
 - Review defines the next implementation slice: preserve immutable cost basis through receipt → usage reservation → outbox → Foundation audit digest and internal reporting; keep later authenticated account-period invoice/billing evidence as separate append-only evidence. No aggregate invoice should be arbitrarily allocated to requests.
 - No You.com balance/invoice API is assumed to exist; exact provider source, granularity, authentication, terms and semantics must be verified before integration. No account access, credentials, live API, credit use, paid billing, auto-recharge or deployment occurred.
 - Project Activity Ledger for the docs PR #52377394839 — success.
+
+
+## 2026-12-28 — PR #2254 merged: provider usage cost-basis persistence
+
+PR #2254 merged at `8870bc7aca7fb9c224df2984aa93d771de238db3` from exact tested head `63ec849c1fd3f095208839a6d34d118a4b91f88a`.
+
+- The governed provider receipt cost basis now survives executor settlement, SQLite/PostgreSQL reservation persistence, provider usage outbox and Foundation audit v3 evidence digest/projection. TIA provider-tool settlement audit binds the same basis.
+- PostgreSQL migration `0004_add_provider_usage_cost_basis.sql` and SQLite additive initialization migration preserve legacy ambiguity: existing records remain NULL/UNKNOWN rather than being relabelled. Accepted bases are PROVIDER_REPORTED, PROVIDER_ESTIMATE, FIXED_RATE_ESTIMATE, ZERO_COST and UNKNOWN. Exact v1/v2 Foundation event compatibility is retained.
+- All 13 exact-head checks passed, including dedicated PostgreSQL conformance, Enterprise Batch, Operational Acceptance, async usage, provider integration, reconciliation/outbox, contract tests, censuses and append-event checks.
+- You.com `estimated_cost_usd` is still a request-time PROVIDER_ESTIMATE, not a final charge. This PR does not implement invoice/balance reconciliation. Any authoritative account-period billing record must be captured as separate append-only evidence with its own source, period and semantics; do not overwrite request estimates or allocate aggregate charges to requests without a documented deterministic rule.
+- Pre-live work remains: server-verifiable Research Run Coverage and exact incomplete-subset execution; authoritative provider billing reconciliation; deployment configuration validation and bounded live smoke-test runbook. Existing source-policy, model-transfer, supplier-communication, classification/retention and production gates remain intact.
+- No accounts or credentials provisioned, no provider activation, live request, balance/invoice retrieval, credit use, paid usage, auto-recharge or deployment.

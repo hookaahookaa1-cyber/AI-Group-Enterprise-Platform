@@ -393,6 +393,7 @@ def _research_desk_run_payload(outcome) -> dict[str, object]:
             "provider_executions": [],
             "fallback_used": bool(getattr(outcome, "fallback_used", False)),
             "fallback_reason": getattr(outcome, "fallback_reason", None),
+            "failover_summary": None,
         }
     result = execution.search_result
     coverage = execution.coverage
@@ -486,6 +487,25 @@ def _research_desk_run_payload(outcome) -> dict[str, object]:
         ],
         "fallback_used": bool(getattr(outcome, "fallback_used", False)),
         "fallback_reason": getattr(outcome, "fallback_reason", None),
+        "failover_summary": (
+            {
+                "primary_provider_id": outcome.failover_summary.primary_provider_id,
+                "fallback_provider_id": outcome.failover_summary.fallback_provider_id,
+                "fallback_used": outcome.failover_summary.fallback_used,
+                "completed_query_ids": list(outcome.failover_summary.completed_query_ids),
+                "failed_query_ids": list(outcome.failover_summary.failed_query_ids),
+                "leads": [
+                    {
+                        "provider_id": item.provider_id, "query_id": item.lead.query_id,
+                        "rank": item.lead.rank, "url": item.lead.url,
+                        "title": item.lead.title, "snippet": item.lead.snippet,
+                        "observed_at": item.lead.observed_at,
+                    }
+                    for item in outcome.failover_summary.leads
+                ],
+            }
+            if getattr(outcome, "failover_summary", None) is not None else None
+        ),
     }
 
 

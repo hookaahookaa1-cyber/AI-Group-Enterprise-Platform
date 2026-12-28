@@ -908,3 +908,12 @@ PR #2252 merged at `dc57efdcba9b6d04f84c68d27b1c309b5cfaca47` from exact tested 
 - Partial retry execution is still blocked because run/query coverage is not persisted or otherwise attested. The next prerequisite is an exact prior-run coverage record that proves completed/incomplete query cells and preserves provider response provenance and idempotency. Do not trust a client-supplied failed-query list.
 - All exact-head PR #2252 acceptance checks passed: Enterprise Batch, PostgreSQL Conformance, Operational Acceptance, D03 Research Integration, DB2-L Census, W1 D05 Census and Project Activity Ledger.
 - This does not activate You.com or Exa, create credentials/accounts, authorize live calls, consume free credits, create paid usage, or deploy production.
+
+## 2026-12-28 — PR #2253 merged: You.com cost-basis persistence and billing reconciliation review
+
+- Merge commit: `4d3e54889535007a0bad6735ea1f12b0b601aff2`; documentation-only review.
+- Identified an end-to-end provenance gap: You.com adapter/verifier labels X-YDC-Usage estimated_cost_usd as `PROVIDER_ESTIMATE`, but the governed executor passes only amount/units to usage settlement. PostgreSQL/SQLite reservation records and provider-usage outbox store `actual_cost` without preserving `cost_basis`; Foundation usage projection/digest likewise omits the basis.
+- Consequence: after persistence/restart/reporting, a consumer cannot reliably distinguish a provider estimate from provider-reported final cost. This does not establish any actual overcharge or final invoice amount.
+- Review defines the next implementation slice: preserve immutable cost basis through receipt → usage reservation → outbox → Foundation audit digest and internal reporting; keep later authenticated account-period invoice/billing evidence as separate append-only evidence. No aggregate invoice should be arbitrarily allocated to requests.
+- No You.com balance/invoice API is assumed to exist; exact provider source, granularity, authentication, terms and semantics must be verified before integration. No account access, credentials, live API, credit use, paid billing, auto-recharge or deployment occurred.
+- Project Activity Ledger for the docs PR #52377394839 — success.

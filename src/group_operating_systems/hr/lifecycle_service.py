@@ -254,8 +254,8 @@ class HRLifecycleApplicationService:
     def verify_training(self,context,assignment_id,*,expires_at=None,correlation_id):
         trusted=self._trusted(context); record=self.records.get("training",assignment_id)
         self._authorize(trusted,"training.verify",record.scope)
-        if record.status!=TrainingAssignmentStatus.COMPLETED or trusted.principal.employee_id in {record.employee_id,record.assigned_by}:
-            raise HRLifecycleServiceError("Training verification requires an independent assessor")
+        if record.status!=TrainingAssignmentStatus.COMPLETED or trusted.principal.employee_id == record.employee_id:
+            raise HRLifecycleServiceError("Training completion must be verified by an authorized assessor, not self-certified by the learner")
         if not self.training_assessor.is_qualified_assessor(trusted.principal.employee_id,
             competency_id=record.competency_id,scope=record.scope):
             raise HRLifecycleServiceError("Training assessor qualification is not verified")

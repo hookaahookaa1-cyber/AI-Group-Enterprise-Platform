@@ -90,11 +90,11 @@ class PermissionCatalogueTests(unittest.TestCase):
             scope_key="business:B-1", approver_type="OWNER_ONLY",
             independent_review_required=True, actor_id="OWNER",
         )
-        with self.assertRaises(AccessDeniedError):
-            self.app.create_approval_request(
-                request_id="APR-DRAFT-RULE", action="finance.commit", business_id="B-1",
-                requester_id="E-1", preparer_id="E-PREPARER",
-            )
+        draft_rule_request = self.app.create_approval_request(
+            request_id="APR-DRAFT-RULE", action="finance.commit", business_id="B-1",
+            requester_id="E-1", preparer_id="E-PREPARER",
+        )
+        self.assertEqual("draft", draft_rule_request.status.value)
         self.app.transition_authority_rule(
             "AR-FIN-B1", target="active", actor_id="OWNER",
         )

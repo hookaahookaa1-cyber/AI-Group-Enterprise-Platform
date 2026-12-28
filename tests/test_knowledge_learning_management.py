@@ -45,7 +45,7 @@ class _Documents:
 
 
 class _Qualified:
-    def is_qualified_reviewer(self,employee,*,category,scope): return employee=="EMP-KNOWLEDGE-REVIEWER"
+    def is_qualified_reviewer(self,employee,*,category,scope): return employee=="EMP-KNOWLEDGE-OWNER"
 
 
 class _Approval:
@@ -74,7 +74,7 @@ class _LearnerDirectory:
 
 
 class _LearningReviewer:
-    def is_learning_reviewer(self,employee,*,scope): return employee=="EMP-LEARNING-REVIEWER"
+    def is_learning_reviewer(self,employee,*,scope): return employee=="EMP-LEARNING-DESIGNER"
 
 
 class _AssessmentRunner:
@@ -128,7 +128,7 @@ class KnowledgeAndLearningAcceptanceTests(unittest.TestCase):
             document_refs=("object://scanned/procedure-001",),retention_until="2028-11-28",
             created_at="2026-11-28T09:00:00Z")
         self.knowledge_service.create_draft(_actor("EMP-KNOWLEDGE-OWNER","p-owner"),record,correlation_id="k1")
-        reviewed=self.knowledge_service.review(_actor("EMP-KNOWLEDGE-REVIEWER","p-reviewer"),"KNOW-001",correlation_id="k2")
+        reviewed=self.knowledge_service.review(_actor("EMP-KNOWLEDGE-OWNER","p-owner"),"KNOW-001",correlation_id="k2")
         self.assertEqual(reviewed.status,KnowledgeStatus.REVIEWED)
         published=self.knowledge_service.publish(_actor("EMP-OWNER","p-owner"),"KNOW-001",
             approval_ref="APR-OWNER-KNOW-001",correlation_id="k3")
@@ -154,7 +154,7 @@ class KnowledgeAndLearningAcceptanceTests(unittest.TestCase):
             "suite://evidence-assessment","1.0.0",Decimal("80"),2,"assessor-policy://v1",
             "EMP-LEARNING-DESIGNER","2026-11-28T10:10:00Z")
         self.learning_service.create_assessment(_actor("EMP-LEARNING-DESIGNER","p-designer"),assessment,correlation_id="l2")
-        self.learning_service.review_assessment(_actor("EMP-LEARNING-REVIEWER","p-reviewer"),"ASSESS-001",correlation_id="l3")
+        self.learning_service.review_assessment(_actor("EMP-LEARNING-DESIGNER","p-designer"),"ASSESS-001",correlation_id="l3")
         self.learning_service.publish_assessment(_actor("EMP-OWNER","p-owner"),"ASSESS-001",
             approval_ref="APR-OWNER-ASSESS-001",correlation_id="l4")
         self.learning_service.review_module(_actor("EMP-LEARNING-REVIEWER","p-reviewer"),"MOD-001",

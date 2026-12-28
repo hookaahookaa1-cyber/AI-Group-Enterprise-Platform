@@ -20240,3 +20240,14 @@
 - `4a1fec82483d` Make legacy venture reviewer metadata optional in domain and builder contracts
 
 <!-- activity-event:push:4a1fec82483d55299c2c6dd958e3185a1ecdbbe1 -->
+
+## 2026-12-28T17:28:17.932Z — PR #2244 synchronize: Adopt Group-wide Owner-only governance without mandatory independent reviewer
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 4a1fec82483d55299c2c6dd958e3185a1ecdbbe1
+- Base: main
+- Merged: false
+- Merge commit: 331c4ad4a540240bf2cc09c5fc6b9b3ad300bffc
+
+<!-- activity-event:pull_request:synchronize:6102287320:4a1fec82483d55299c2c6dd958e3185a1ecdbbe1 -->

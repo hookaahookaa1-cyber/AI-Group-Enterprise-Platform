@@ -21554,3 +21554,11 @@
 - `f77ad66f4792` Verify safe failover on definitive account-level quota exhaustion
 
 <!-- activity-event:push:f77ad66f4792d636160f7ba615e69494c1959ab6 -->
+
+## 2026-12-28T19:35:17.632Z — Push to refs/heads/tia/wire-provider-account-limits-into-search-runtime: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `4c159947482d` Permit failover only for typed pre-invocation account quota exhaustion
+
+<!-- activity-event:push:4c159947482d3d1441a90772fd669973891ffa7d -->

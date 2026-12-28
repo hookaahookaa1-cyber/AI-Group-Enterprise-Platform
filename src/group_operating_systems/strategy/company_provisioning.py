@@ -201,33 +201,21 @@ class FoundationCompanyProvisioningApprovalVerifier:
             item for item in snapshot.authority_rules
             if AuthorityRuleStatus(item.status) == AuthorityRuleStatus.ACTIVE
         ), None)
-        owner_employee_ids = snapshot.owner_employee_ids
         if request is None or approval is None:
             return False
         return (
             ApprovalRequestStatus(request.status) == ApprovalRequestStatus.APPROVED
             and request.action == action and request.scope_key == scope_key
             and request.approver_id == self.owner_id
-            and request.reviewer_outcome == "approved"
-            and bool(request.reviewer_id)
-            and request.preparer_id != request.reviewer_id
-            and request.requester_id != request.reviewer_id
-            and request.reviewer_id != self.owner_id
-            and request.preparer_id != self.owner_id
-            and request.requester_id not in owner_employee_ids
-            and request.preparer_id not in owner_employee_ids
-            and request.reviewer_id not in owner_employee_ids
             and evidence_ref in request.evidence_refs
             and approval.action == action and approval.scope_key == scope_key
             and approval.approver_id == self.owner_id and approval.approved is True
             and approval.preparer_id == request.preparer_id
-            and approval.reviewer_id == request.reviewer_id
             and permission is not None and permission.permission_id == action
             and PermissionStatus(permission.status) == PermissionStatus.ACTIVE
             and permission.owner_reserved is True
             and rule is not None and rule.action == action and rule.scope_key == scope_key
             and rule.approver_type == "OWNER_ONLY"
-            and rule.independent_review_required is True
         )
 
 

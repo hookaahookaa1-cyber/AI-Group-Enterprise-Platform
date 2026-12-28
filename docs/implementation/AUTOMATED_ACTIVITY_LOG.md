@@ -17981,3 +17981,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:52320905893:1:success -->
+
+## 2026-12-28T15:01:08.521Z — Push to refs/heads/tia/research-desk-dual-provider-runtime: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `303fa729e06b` Expose consolidated provider-attributed results and validate fallback composition
+
+<!-- activity-event:push:303fa729e06b40947185deb3154ccb87d01567bf -->

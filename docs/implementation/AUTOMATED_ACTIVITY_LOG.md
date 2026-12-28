@@ -22919,3 +22919,11 @@
 - `4cdc24272d18` Tests: preserve provider usage cost-basis semantics
 
 <!-- activity-event:push:4cdc24272d182342638e044b5224e5842468cf13 -->
+
+## 2026-12-28T20:22:02.622Z — Push to refs/heads/platform/persist-provider-usage-cost-basis: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `561dc780917f` Tests: assert cost-basis-aware provider usage audit v3
+
+<!-- activity-event:push:561dc780917f65deb01e660e9a3544960690008d -->

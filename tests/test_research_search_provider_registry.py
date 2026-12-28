@@ -53,9 +53,6 @@ def test_resolve_fails_closed_for_non_active_lifecycle_states(changes, message):
     with pytest.raises(SearchProviderRegistryError, match=message):
         registry.resolve(provider_id="fixture-search", provider_version="1.2")
 
-
-
-
 def test_enabled_ready_conformant_but_degraded_or_unhealthy_provider_is_temporarily_unavailable():
     for health in ("degraded", "unhealthy"):
         registry = ResearchSearchProviderRegistry((registration(

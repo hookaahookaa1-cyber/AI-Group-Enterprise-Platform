@@ -171,7 +171,7 @@ class DecisionPolicyService:
                 raise AccessDeniedError("Final decision approval/rejection requires explicit Owner authority")
         if target == DecisionStatus.UNDER_REVIEW:
             if not actor_id.strip():
-                raise InvalidRecordError("A reviewer must be identified before review")
+                raise InvalidRecordError("An acting principal must be identified for optional functional assessment")
             if reviewer_id is not None and reviewer_id != actor_id:
                 raise AccessDeniedError("Reviewer identity must match the authenticated acting principal")
         if target in {DecisionStatus.REJECTED, DecisionStatus.DEFERRED, DecisionStatus.WITHDRAWN} and not rationale.strip():

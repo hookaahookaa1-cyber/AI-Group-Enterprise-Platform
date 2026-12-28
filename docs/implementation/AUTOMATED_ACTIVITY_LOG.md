@@ -20975,3 +20975,14 @@
 - `e9def89677d9` Prove one delegated actor can record all three cross-functional business-case assessments
 
 <!-- activity-event:push:e9def89677d98fc429ad18fabd3b5fb81af80051 -->
+
+## 2026-12-28T17:46:49.582Z — PR #2244 synchronize: Adopt Group-wide Owner-only governance without mandatory independent reviewer
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: e9def89677d98fc429ad18fabd3b5fb81af80051
+- Base: main
+- Merged: false
+- Merge commit: da239d7c6631944598e8e67cf946346151f9c920
+
+<!-- activity-event:pull_request:synchronize:6102287320:e9def89677d98fc429ad18fabd3b5fb81af80051 -->

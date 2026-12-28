@@ -18330,3 +18330,11 @@
 - `6e29ff4c126f` Bind D03 source-policy decisions to Owner authority, not an independent reviewer
 
 <!-- activity-event:push:6e29ff4c126fc03975193a14864c41bd8ccb141e -->
+
+## 2026-12-28T16:33:50.781Z — Push to refs/heads/governance/owner-only-no-independent-review: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a4090d20ef62` Update governance tests for Owner-only direct decision authority
+
+<!-- activity-event:push:a4090d20ef6204ad8b5d8781d9dd0b7d5fa05cd8 -->

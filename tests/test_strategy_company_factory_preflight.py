@@ -138,7 +138,7 @@ class CompanyFactoryPreflightTests(unittest.TestCase):
         records[5] = replace(snapshot, assessments=changed)
         result = build_company_factory_preflight(*records, preflight_id="CFP-BLOCKED")
         self.assertEqual(result.state, CompanyFactoryPreflightState.BLOCKED)
-        self.assertTrue(any("four independent readiness" in item for item in result.blockers))
+        self.assertTrue(any("four readiness dimensions" in item for item in result.blockers))
 
     def test_workflow_cannot_reference_role_outside_company_scope(self):
         records = list(fixture_records())

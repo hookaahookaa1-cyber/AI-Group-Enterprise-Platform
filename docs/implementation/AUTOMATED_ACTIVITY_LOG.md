@@ -22234,3 +22234,11 @@
 - `0014850edd74` feat(research): add explicit dual-provider deployment registry factory
 
 <!-- activity-event:push:0014850edd746aec6fb892f660caa1105b590181 -->
+
+## 2026-12-28T19:54:35.712Z — Push to refs/heads/tia/provider-runtime-deployment-factory: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `403a4a498a14` test(research): cover disabled-by-default provider registry factory
+
+<!-- activity-event:push:403a4a498a14fe06d26b424737b32fc008a0d1c5 -->

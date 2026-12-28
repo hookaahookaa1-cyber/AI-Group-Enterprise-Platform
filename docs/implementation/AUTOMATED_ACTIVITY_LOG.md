@@ -20047,3 +20047,14 @@
 - `ba5b9a999141` Update venture workflow tests for Owner-only governance and non-blocking functional assessment
 
 <!-- activity-event:push:ba5b9a999141339318a130ea4ac66db313ba75be -->
+
+## 2026-12-28T17:25:33.151Z — PR #2244 synchronize: Adopt Group-wide Owner-only governance without mandatory independent reviewer
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 496270a5a1e5c1263d4b3449b1e88375796f1361
+- Base: main
+- Merged: false
+- Merge commit: fc425cc1a706f62a4a11f2f44b736e04f95f22e3
+
+<!-- activity-event:pull_request:synchronize:6102287320:496270a5a1e5c1263d4b3449b1e88375796f1361 -->

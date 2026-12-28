@@ -22764,3 +22764,11 @@
 - Merge commit: 4d3e54889535007a0bad6735ea1f12b0b601aff2
 
 <!-- activity-event:pull_request:closed:6106120836:42025088df78ba016bf9d60416f9ac8b6f21b724 -->
+
+## 2026-12-28T20:18:48.813Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `6258311f0127` Docs: record You.com cost-basis reconciliation finding
+
+<!-- activity-event:push:6258311f0127230fed4a5185c487610713577c7d -->

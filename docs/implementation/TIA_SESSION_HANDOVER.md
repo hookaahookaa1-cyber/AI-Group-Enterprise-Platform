@@ -729,3 +729,18 @@ Proceed with #2170 Intake Mapping implementation under the merged D05/D02/D01/D0
 - The first provider-usage run exposed one router-result flag defect; it was corrected and the exact final head above passed the rerun.
 - PR #2242 merged without self-approval or branch-protection bypass.
 - **Important implementation boundary:** this merge adds the adapter and reusable Group failover orchestration contract; it does not yet compose the dual-provider router into the deployed TIA Research Desk runtime. Each callback still requires its own exact disclosure authorization and runtime configuration. Both adapters remain disabled by default. No accounts, credentials, provider registration/activation, external search, free-credit consumption, paid billing, auto-recharge, model transfer, target-site retrieval, supplier communication or deployment occurred.
+
+
+## 2026-12-28 — PR #2243 merged: TIA dual-provider Research Desk runtime
+
+- Merge commit `f4b49a0b74a8e5307f5880e5fc25c7734960ae5c`; exact tested head `5d4fda8826a14bbeb0448c17a3ed0dd334f99603`.
+- TIA now composes two distinct Group governed search runtimes. Default configuration is You.com Primary / Exa Search Lite Fallback; swapping the configured provider identities/runtimes reverses the order.
+- Each runtime retains its own provider/service identity, usage profile, quota/budget guard, classification and exact disclosure resolver, receipt verifier and audit path. PostgreSQL composition supports a separate fallback runtime and exposes both usage guards over the same caller-owned connection.
+- Authenticated Research Desk disclosure preparation creates provider-specific Foundation approval cases for the same exact SearchRequest payload. Each case binds provider ID/version/service. Preparation does not call providers or reserve usage.
+- Research Desk run now routes through Group GovernedSearchFailoverRouter. Only definitive pre-invocation quota/budget exhaustion or definitive 429/402 provider responses permit fallback. Auth/scope/classification/disclosure/paid-usage/accounting/unknown-outcome failures fail closed.
+- TIA exposes provider-attributed execution records and a consolidated deduplicated lead summary while retaining separate provider coverage/usage/provenance.
+- Fallback currently replays the full approved SearchRequest, so completed primary queries may be repeated and incur additional usage. Query-subset retry would require a new exact provider-bound disclosure case.
+- Exact-head checks on `5d4fda8826a14bbeb0448c17a3ed0dd334f99603` all succeeded: Enterprise Batch #52321496709 (1,082 passed, 16 skipped, zero failures/errors); Operational Acceptance #52321496812 (375 passed, 14 skipped); Async Provider Usage #52321496769 (53 passed); PostgreSQL Conformance #52321496766; D03 Research #52321496772; DB2-L #52321496779; W1 D05 #52321496718; Project Activity Ledger #52321496899.
+- Governance remains fail-closed: each provider requires an exact approved disclosure case, independent reviewer and final Owner approval. The project currently has no qualified independent reviewer configured, so pending disclosure cases do not authorize outbound calls. Owner acceptance of both providers' published terms is not a per-payload disclosure approval.
+- Both adapters remain disabled by default. No credentials, provider registrations/activation, external requests, free-credit use, paid usage, auto-recharge, target retrieval, model transfer, supplier contact or deployment occurred.
+- Research Lead persistence remains unresolved pending approved classification/retention/freshness policy.

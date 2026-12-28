@@ -79,7 +79,7 @@ class PolicyRecord:
 
 _DECISION_TRANSITIONS = {
     DecisionStatus.DRAFT: {DecisionStatus.SUBMITTED, DecisionStatus.WITHDRAWN},
-    DecisionStatus.SUBMITTED: {DecisionStatus.UNDER_REVIEW, DecisionStatus.WITHDRAWN},
+    DecisionStatus.SUBMITTED: {DecisionStatus.UNDER_REVIEW, DecisionStatus.APPROVED, DecisionStatus.REJECTED, DecisionStatus.DEFERRED, DecisionStatus.WITHDRAWN},
     DecisionStatus.UNDER_REVIEW: {DecisionStatus.APPROVED, DecisionStatus.REJECTED, DecisionStatus.DEFERRED, DecisionStatus.WITHDRAWN},
     DecisionStatus.APPROVED: {DecisionStatus.SUPERSEDED},
     DecisionStatus.REJECTED: set(),
@@ -169,23 +169,11 @@ class DecisionPolicyService:
         if target in {DecisionStatus.APPROVED, DecisionStatus.REJECTED}:
             if actor_id != self.owner_id:
                 raise AccessDeniedError("Final decision approval/rejection requires explicit Owner authority")
-            owner_employee_ids = self._owner_employee_ids()
-            if record.preparer_id in owner_employee_ids or record.reviewer_id in owner_employee_ids:
-                raise AccessDeniedError(
-                    "The Owner-linked workforce employee cannot prepare or review a decision finalized by the Owner"
-                )
         if target == DecisionStatus.UNDER_REVIEW:
             if not actor_id.strip():
                 raise InvalidRecordError("A reviewer must be identified before review")
             if reviewer_id is not None and reviewer_id != actor_id:
                 raise AccessDeniedError("Reviewer identity must match the authenticated acting principal")
-            if actor_id == record.preparer_id:
-                raise AccessDeniedError("The decision preparer cannot review the same decision")
-        if target == DecisionStatus.APPROVED:
-            if actor_id in {record.preparer_id, record.reviewer_id}:
-                raise AccessDeniedError("The decision approver must be independent from preparer and reviewer")
-            if not record.reviewer_id:
-                raise InvalidRecordError("A decision must complete independent review before Owner approval")
         if target in {DecisionStatus.REJECTED, DecisionStatus.DEFERRED, DecisionStatus.WITHDRAWN} and not rationale.strip():
             raise InvalidRecordError("A reason is required for rejection, deferral or withdrawal")
         from dataclasses import replace

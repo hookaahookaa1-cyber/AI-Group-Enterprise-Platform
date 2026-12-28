@@ -3152,3 +3152,14 @@ The consumer-side D03 receipt-binding and transfer-authorization conformance wor
 - Exact-head Async Provider Usage, Enterprise Batch, PostgreSQL Conformance, Contract Tests, Operational Acceptance, D03 Evidence Capture, Trade Discovery Evidence Chain, Census and Project Activity Ledger checks all succeeded.
 - No credentials, provider activation, external API calls, credit consumption, paid usage or deployment.
 - Remaining before live API calls: exact failed-subset disclosure/retry, provider usage estimate-to-invoice reconciliation, end-to-end deployment configuration and live smoke-test runbook. Research lead persistence and D03 source/model-transfer/AD-058 boundaries remain separate gates.
+
+
+## 2026-12-28 — PR #2252 merged: exact fallback subset disclosure preparation
+
+- Merge commit: `dc57efdcba9b6d04f84c68d27b1c309b5cfaca47`; exact tested head `8341d03e24f09a3bfed86b7d572d938cc95466bc`.
+- Added a fallback-provider-only disclosure preparation method for an explicitly selected non-empty set of exact query IDs from the current Research Desk plan. The derived subset plan digest binds the original plan digest, request/version, selected IDs and complete selected query payloads.
+- Added authenticated `POST /api/v1/tia/requests/{request_id}/research-desk/subset-disclosure`. The response identifies the fallback provider/service, exact subset payload digest, task ID, Foundation approval request/evidence reference and selected queries.
+- Subset preparation rejects unknown/duplicate IDs and verifies selected query payloads match the current plan exactly. It performs no provider invocation or usage reservation; the full-request approval cannot authorize this changed payload.
+- **Execution of a subset retry remains intentionally unavailable.** Prior Research Desk run/query coverage is ephemeral, so the service cannot yet prove that selected cells were actually incomplete in a prior run. Do not accept client-supplied query IDs as proof and do not replay completed cells. Next engineering slice: establish an attested prior-run coverage record with exact completed/incomplete query IDs, response provenance and idempotent run identity; then bind subset execution to that record and its separately approved disclosure.
+- Exact-head checks all succeeded on #2252 head: Final Enterprise Batch #52375338659; PostgreSQL Persistence Conformance #52375338793; TIA Operational Acceptance #52375338712; TIA D03 Research Integration Contract Tests #52375338745; DB2-L AST Census #52375338663; W1 D05 AST Census #52375338634; Project Activity Ledger #52375338703 and #52375329537.
+- No credentials, provider activation, external calls, usage reservation, credits, paid usage or production deployment occurred.

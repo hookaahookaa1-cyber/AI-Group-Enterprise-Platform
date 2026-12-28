@@ -21650,3 +21650,11 @@
 - `17dcb343292d` Import account quota exception in failover conformance tests
 
 <!-- activity-event:push:17dcb343292d8ba29c03b3fa0d28cba25f7a41d0 -->
+
+## 2026-12-28T19:36:48.736Z — Push to refs/heads/tia/provider-account-rate-limit-runtime-wiring: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `fd10ccad0658` Add provider account reference to remaining PostgreSQL runtime test
+
+<!-- activity-event:push:fd10ccad06585b05b972a8a567e1c62a0a2998e7 -->

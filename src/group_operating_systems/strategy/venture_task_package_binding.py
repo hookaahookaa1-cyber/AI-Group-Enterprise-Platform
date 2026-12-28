@@ -236,7 +236,7 @@ def propose_venture_task_package_binding(
     """Create a reviewable proposal only when every source and target is exact.
 
     This function does not decide semantic suitability. The proposer supplies
-    explicit deliverable/evidence mappings and a rationale for independent review.
+    explicit deliverable/evidence mappings and a rationale for functional assessment.
     """
     if not isinstance(plan, VentureEvaluationPlan):
         raise VentureTaskBindingError("A VentureEvaluationPlan is required")

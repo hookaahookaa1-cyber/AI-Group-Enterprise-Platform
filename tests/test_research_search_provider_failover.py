@@ -6,6 +6,7 @@ from types import SimpleNamespace
 import pytest
 
 from ai_group_platform.provider_execution import ProviderAccountingFailed, ProviderExecutionReceipt
+from ai_group_platform.provider_account_rate_limit import ProviderAccountRateLimitError
 from ai_group_platform.usage import UsageBudgetExceeded, UsageQuotaExceeded, PaidUsageNotApproved
 from group_operating_systems.research.search_provider import SearchLead, SearchProviderFailure, SearchRequest, SearchResponse, SearchQuery
 from group_operating_systems.research.search_provider_runtime import SearchProviderInvocation

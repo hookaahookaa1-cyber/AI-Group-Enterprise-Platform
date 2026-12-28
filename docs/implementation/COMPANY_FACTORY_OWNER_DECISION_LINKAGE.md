@@ -34,7 +34,7 @@ The service rebuilds the preflight from those current persisted records and requ
 - Exact Group/Company/Business scope is retained in the immutable decision artifact and rechecked against the Foundation registry.
 - The new action must have an active `OWNER_ONLY` authority rule with independent review required.
 - Requester and preparer must be registered workforce employees.
-- The existing Foundation workflow enforces an independent reviewer distinct from requester, preparer and Owner.
+- The existing Foundation workflow accepts direct authenticated Owner decisions from Submitted; optional functional assessment is not a prerequisite.
 - Only the reserved Owner principal can make the final decision.
 - Rejection requires a reason; Foundation workflow audit captures each transition and outcome.
 

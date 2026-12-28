@@ -22895,3 +22895,11 @@
 - `321f734a5a36` Usage audit: correct cost-basis digest and event projection
 
 <!-- activity-event:push:321f734a5a36cdd3520aede80517d54e2f6d22e7 -->
+
+## 2026-12-28T20:21:33.033Z — Push to refs/heads/platform/persist-provider-usage-cost-basis: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ff0b9016563b` Tests: preserve provider usage cost-basis semantics
+
+<!-- activity-event:push:ff0b9016563ba32ca97069a8fd2e6244eaa0ac75 -->

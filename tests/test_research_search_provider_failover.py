@@ -5,7 +5,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from ai_group_platform.provider_execution import ProviderAccountingFailed, ProviderExecutionReceipt, ProviderOperationFailed
+from ai_group_platform.provider_execution import ProviderAccountingFailed, ProviderExecutionReceipt, ProviderInvocationNotStarted
 from ai_group_platform.provider_account_rate_limit import ProviderAccountRateLimitExceeded
 from ai_group_platform.usage import UsageBudgetExceeded, UsageQuotaExceeded, PaidUsageNotApproved
 from group_operating_systems.research.search_provider import SearchLead, SearchProviderFailure, SearchRequest, SearchResponse, SearchQuery
@@ -164,7 +164,7 @@ def test_router_falls_back_when_shared_account_quota_is_exhausted_before_provide
         try:
             raise ProviderAccountRateLimitExceeded("account daily request limit exhausted")
         except ProviderAccountRateLimitExceeded as cause:
-            raise ProviderOperationFailed("primary-reservation") from cause
+            raise ProviderInvocationNotStarted("primary-reservation") from cause
 
     async def fallback(req, key):
         return execution("exa")

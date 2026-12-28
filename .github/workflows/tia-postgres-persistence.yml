@@ -35,6 +35,9 @@ on:
       - "src/tia/agents/postgres_tool_audit_outbox.py"
       - "src/tia/agents/postgres_reconciliation.py"
       - "src/ai_group_platform/postgres_usage.py"
+      - "src/ai_group_platform/provider_account_rate_limit.py"
+      - "db/migrations/platform/0002_create_provider_account_rate_limits.sql"
+      - "tests/test_platform_postgres_provider_account_rate_limit.py"
       - "src/tia/agents/__init__.py"
       - "src/tia/agents/task_store.py"
       - "src/tia/agents/postgres_task_store.py"
@@ -266,6 +269,7 @@ jobs:
             tests/test_tia_counterparties.py \
             tests/test_platform_postgres_unit_of_work.py \
             tests/test_platform_postgres_usage.py \
+            tests/test_platform_postgres_provider_account_rate_limit.py \
             tests/test_tia_postgres_search_usage_composition.py \
             tests/test_research_exa_search_provider.py \
             tests/test_postgres_platform_incident_notification_stores.py \

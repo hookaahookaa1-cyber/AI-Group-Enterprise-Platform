@@ -909,15 +909,15 @@ class TIAApplication:
         if search_request.request_id != request.request_id or search_request.request_version != request.version:
             raise ValueError("SearchRequest does not bind the exact current TradeRequest version")
         if search_request_override is not None:
-            planned_ids = {
-                query.query_id for query in (
+            planned_queries = {
+                query.query_id: query for query in (
                     build_group_search_request(plan.query_handoff.query_plan).queries
                     if plan.query_handoff is not None
                     else build_group_exploratory_search_request(plan.exploratory_plan).queries
                 )
             }
-            if not set(query.query_id for query in search_request.queries).issubset(planned_ids):
-                raise ValueError("Subset disclosure contains a query outside the current plan")
+            if any(planned_queries.get(query.query_id) != query for query in search_request.queries):
+                raise ValueError("Subset disclosure query payload differs from the current plan")
         service_id = provider_runtime.service_id
         payload_digest = search_request_payload_sha256(search_request)
         task_id = _tia_search_disclosure_task_id(

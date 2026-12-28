@@ -865,3 +865,14 @@ This closes the prior gap where the shared limiter existed only as a standalone 
 Exact final-head checks passed on `91010e6ba9e425e2d0a220328cbd0f6b007149ed`: Enterprise Batch Acceptance, PostgreSQL Persistence Conformance, TIA Operational Acceptance, Governed Provider Integration, Async Provider Usage, Research Desk Contract Tests, Reconciliation, D03 Evidence Capture, Trade Discovery Evidence Chain, DB2-L/W1 D05 Census and Project Activity Ledger.
 
 No provider credentials or accounts were created, no provider was activated, no external requests or health probes were sent, no free credits were consumed, no paid billing or auto-recharge was initiated, and no production deployment occurred. You.com remains Primary and Exa Lite Fallback by default, with reversible order; both adapters remain disabled until their separate deployment and authorization prerequisites are met.
+
+
+## 2026-12-28 — PR #2249 merged: safe partial-primary handling
+
+PR #2249 merged at `3c236a7cccfde2925d3c03c0f790545f530ea2bf` from exact tested head `7c1d1e56beea41c95facf026cabc821a9e9e8c00`.
+
+- Partial primary results are retained. If one or more primary query cells completed and remaining cells report definitive rate-limit/credit exhaustion, the router blocks full-request fallback and reports `partial_primary_completion_requires_exact_subset_disclosure`; it no longer replays already completed work to the fallback provider.
+- Full-request fallback remains possible only when no primary query cell completed and the primary failure is definitive. Retrying only failed cells requires a separately prepared, exact subset-bound Foundation disclosure, its own usage reservation/idempotency and provider-specific evidence verification. This is not yet implemented.
+- Exact-head Enterprise Batch, PostgreSQL Conformance, Operational Acceptance, Async Usage, Research Contract, D03 Evidence Capture, Trade Discovery Evidence Chain, DB2-L/W1 Census and Project Activity Ledger checks all succeeded.
+- The current provider registry accepts externally supplied health states and blocks known degraded/unhealthy providers before invocation. A durable adaptive circuit breaker with rolling-window thresholds, shared account/provider state, half-open recovery and atomic concurrent transitions remains outstanding. It must not count disclosure, classification, usage-budget, accounting or ambiguous post-invocation failures as provider-health failures.
+- No provider activation, credential provisioning, live API call, health probe, credit use, paid billing or deployment occurred.

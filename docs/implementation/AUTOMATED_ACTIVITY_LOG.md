@@ -20711,3 +20711,14 @@
 - `8a21d9aa3a6b` Allow the preparer to record optional functional assessment under Owner-only governance
 
 <!-- activity-event:push:8a21d9aa3a6b1d1f75a56b4c1e2fe1aeac2b0c8a -->
+
+## 2026-12-28T17:38:34.638Z — PR #2244 synchronize: Adopt Group-wide Owner-only governance without mandatory independent reviewer
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 8a21d9aa3a6b1d1f75a56b4c1e2fe1aeac2b0c8a
+- Base: main
+- Merged: false
+- Merge commit: 1e2ce3cda130f0dcc8ae624e4607632de5ff7360
+
+<!-- activity-event:pull_request:synchronize:6102287320:8a21d9aa3a6b1d1f75a56b4c1e2fe1aeac2b0c8a -->

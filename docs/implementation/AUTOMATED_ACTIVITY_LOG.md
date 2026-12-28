@@ -22871,3 +22871,11 @@
 - `9ae09c09af3c` DB: persist provider usage cost basis
 
 <!-- activity-event:push:9ae09c09af3ca630b85ce2a6180ad269bd323701 -->
+
+## 2026-12-28T20:21:19.558Z — Push to refs/heads/platform/persist-provider-usage-cost-basis: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `aa2490e0e96a` DB: keep additive cost-basis migration explicit
+
+<!-- activity-event:push:aa2490e0e96a6cdf827da9ee882ac9239eafddd2 -->

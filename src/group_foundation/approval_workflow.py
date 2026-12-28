@@ -259,10 +259,9 @@ class ApprovalWorkflowMixin:
         self._validate_registered_evidence_refs(request)
         if not approved and not reason.strip():
             raise InvalidRecordError("A review rejection requires a reason")
-        if not approved:
-            target = ApprovalRequestStatus.REJECTED
-        else:
-            target = ApprovalRequestStatus.REVIEWED
+        # Functional assessment is advisory: even a negative outcome must not
+        # prevent the authenticated Owner from making the final reserved decision.
+        target = ApprovalRequestStatus.REVIEWED
         from dataclasses import replace
         updated = replace(request, status=target, reviewer_id=reviewer_id,
                           reviewer_outcome="approved" if approved else "rejected",

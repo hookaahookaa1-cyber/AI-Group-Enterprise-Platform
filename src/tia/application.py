@@ -127,6 +127,7 @@ class TIAResearchDeskRunOutcome:
     provider_executions: tuple[tuple[str, str, CountryDeskSearchExecution], ...] = ()
     fallback_used: bool = False
     fallback_reason: str | None = None
+    failover_summary: object | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -1068,6 +1069,7 @@ class TIAApplication:
             fallback_used=routed.fallback_used, fallback_reason=(
                 routed.attempts[-1].fallback_reason if routed.fallback_used and routed.attempts else None
             ),
+            failover_summary=routed,
         )
 
     async def _run_group_search_request_as(

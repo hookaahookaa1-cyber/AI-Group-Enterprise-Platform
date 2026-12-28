@@ -16,6 +16,10 @@ class SearchProviderRegistryError(ValueError):
     """A search adapter is absent, incompatible or not eligible for resolution."""
 
 
+class SearchProviderTemporarilyUnavailable(SearchProviderRegistryError):
+    """An enabled, ready and conformant provider is known degraded/unhealthy before invocation."""
+
+
 @dataclass(frozen=True, slots=True)
 class SearchProviderRegistration:
     provider_id: str
@@ -92,8 +96,14 @@ class ResearchSearchProviderRegistry:
             raise SearchProviderRegistryError("search provider is not approved for this data classification")
         if not registration.enabled:
             raise SearchProviderRegistryError("search provider is disabled")
-        if not registration.ready or registration.health != "healthy":
-            raise SearchProviderRegistryError("search provider is not positively ready and healthy")
+        if not registration.ready:
+            raise SearchProviderRegistryError("search provider is not positively ready")
         if not registration.conformance_passed:
             raise SearchProviderRegistryError("search provider has not passed contract conformance")
+        if registration.health in {"degraded", "unhealthy"}:
+            raise SearchProviderTemporarilyUnavailable(
+                "search provider is enabled and conformant but its current health is degraded/unhealthy"
+            )
+        if registration.health != "healthy":
+            raise SearchProviderRegistryError("search provider health is unknown; failover is not authorized")
         return registration.adapter

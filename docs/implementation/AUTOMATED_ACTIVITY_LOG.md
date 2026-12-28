@@ -18490,3 +18490,11 @@
 - `73e65695dd52` Exercise usage-overrun and SoD approvals without reviewer stage
 
 <!-- activity-event:push:73e65695dd523d3d5480a1419b503ea9ea126127 -->
+
+## 2026-12-28T16:38:25.907Z — Push to refs/heads/governance/owner-only-no-independent-review: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `d51b40c7d0d9` Align Group operating model with Owner-only review policy
+
+<!-- activity-event:push:d51b40c7d0d913f2e2db927ba4fd2f28a2165a52 -->

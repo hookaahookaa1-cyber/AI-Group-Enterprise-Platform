@@ -10,7 +10,6 @@ from __future__ import annotations
 from dataclasses import dataclass
 from decimal import Decimal
 import hashlib
-import hashlib
 from types import MappingProxyType
 from typing import Callable, Mapping
 
@@ -18,7 +17,6 @@ from ai_group_api.app import create_app
 from fastapi import FastAPI
 
 from ai_group_platform.postgres_usage import PostgreSQLProviderUsageGuard
-from ai_group_platform.provider_account_rate_limit import PostgreSQLProviderAccountRateLimiter
 from ai_group_platform.provider_account_rate_limit import PostgreSQLProviderAccountRateLimiter
 from ai_group_platform.provider_execution import GovernedProviderExecutor
 from group_operating_systems.research.search_provider_registry import ResearchSearchProviderRegistry
@@ -74,7 +72,6 @@ class PostgreSQLTIAComposition:
     provider_usage_audit_relay: ReconciliationOutboxRelay | None = None
     provider_usage_guard: PostgreSQLProviderUsageGuard | None = None
     provider_usage_guards: tuple[PostgreSQLProviderUsageGuard, ...] = ()
-    provider_account_rate_limiters: tuple[PostgreSQLProviderAccountRateLimiter, ...] = ()
     provider_account_rate_limiters: tuple[PostgreSQLProviderAccountRateLimiter, ...] = ()
 
 

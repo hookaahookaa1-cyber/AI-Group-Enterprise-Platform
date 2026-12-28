@@ -56,11 +56,11 @@ class TaxEvidenceApplicationService:
     def review(self,context,rule_id:str,*,correlation_id:str):
         trusted=self._trusted(context); record=self.repository.get(rule_id)
         self._authorize(trusted,"tax.evidence.review",record.scope)
-        if record.status!=TaxRuleStatus.DRAFT or trusted.principal.employee_id==record.created_by:
-            raise TaxEvidenceServiceError("Tax evidence requires an independent reviewer")
+        if record.status!=TaxRuleStatus.DRAFT:
+            raise TaxEvidenceServiceError("Only Draft tax evidence can be assessed")
         if not self.qualified_reviewer.is_qualified_reviewer(trusted.principal.employee_id,
             jurisdiction_code=record.jurisdiction_code,tax_type=record.tax_type):
-            raise TaxEvidenceServiceError("Reviewer qualification is not verified for this jurisdiction/tax type")
+            raise TaxEvidenceServiceError("Assessor qualification is not verified for this jurisdiction/tax type")
         reviewed=replace(record,status=TaxRuleStatus.REVIEWED,reviewed_by=trusted.principal.employee_id,
             reviewed_at=self.clock(),version=record.version+1)
         with self.transaction_context():
@@ -72,7 +72,7 @@ class TaxEvidenceApplicationService:
         trusted=self._trusted(context); record=self.repository.get(rule_id)
         self._authorize(trusted,"tax.evidence.activate",record.scope)
         if record.status!=TaxRuleStatus.REVIEWED:
-            raise TaxEvidenceServiceError("Only independently reviewed tax evidence can be activated")
+            raise TaxEvidenceServiceError("Only assessed tax evidence can be activated")
         try:
             record.jurisdiction_context.require_determined()
         except JurisdictionContextError as exc:

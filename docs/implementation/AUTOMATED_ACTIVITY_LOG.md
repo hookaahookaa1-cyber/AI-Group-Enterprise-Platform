@@ -22145,3 +22145,11 @@
 - `7c1d1e56beea` Expose exact-disclosure blocker in Research Desk failover response
 
 <!-- activity-event:push:7c1d1e56beea41c95facf026cabc821a9e9e8c00 -->
+
+## 2026-12-28T19:47:59.291Z — Push to refs/heads/tia/prevent-duplicate-partial-search-failover: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `6701d44e1c75` Test partial search success is preserved without duplicate fallback work
+
+<!-- activity-event:push:6701d44e1c75bb4d034de366a8de53c56b7c1d0c -->

@@ -21666,3 +21666,14 @@
 - `9e9246329068` Require shared account quota configuration for enabled PostgreSQL search providers
 
 <!-- activity-event:push:9e9246329068a9feb9d2bd7e49c1007fba154cf1 -->
+
+## 2026-12-28T19:37:11.808Z — PR #2248 opened: Wire shared provider-account rate limits into TIA search execution
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 2d868eacf9182abeabb1960ce81967599c5ee824
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6105420684:2d868eacf9182abeabb1960ce81967599c5ee824 -->

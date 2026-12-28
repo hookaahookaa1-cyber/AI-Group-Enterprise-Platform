@@ -156,7 +156,7 @@ class VentureTaskPackageBindingTests(unittest.TestCase):
             review_id="BIND-REV-BASE",
             reviewer_principal_id="INDEPENDENT-REVIEWER",
             approved=True,
-            rationale="The base binding is independently accepted.",
+            rationale="The base binding passed functional assessment.",
             reviewed_at="2026-11-29T10:05:00Z",
             department_catalog=self.catalog,
             package_resolver=self.resolver,

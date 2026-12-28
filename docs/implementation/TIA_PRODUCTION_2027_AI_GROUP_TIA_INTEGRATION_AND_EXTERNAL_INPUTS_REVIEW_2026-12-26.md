@@ -825,3 +825,14 @@ The implementation branch `tia/integrated-search-disclosure-research-desk` now c
 - You.com AUP limits storage of significant Search Content; proposed Research Lead persistence remains metadata/reference-only by default.
 - Exa remains a disabled fallback. No provider selection, account, API key, provider registration, activation, external request, credit consumption, payment method, auto-recharge, paid plan or deployment.
 - Owner decision required before any provider is selected or activated.
+
+
+## 2026-12-28 — Dual-provider runtime integration (PR #2243)
+
+TIA's authenticated Research Desk now supports two independently governed provider runtimes and the Group Primary/Fallback router. You.com is default Primary; Exa Lite is default Fallback; configuration can reverse the order. Per-provider exact Foundation disclosure cases are prepared independently, and each runtime retains its own PUBLIC classification, disclosure authorization, usage quota/budget, receipt verification and audit path. API output retains provider-attributed runs and exposes a consolidated deduplicated lead summary.
+
+Fallback is allowed only for definitive quota/budget exhaustion before invocation or definitive provider 429/402 responses. Unknown outcomes, accounting failures, authorization/classification/disclosure denials and paid-usage denials do not trigger fallback. The complete approved SearchRequest is replayed on fallback; duplicate successful queries can consume additional usage.
+
+Exact tested head `5d4fda8826a14bbeb0448c17a3ed0dd334f99603`; all acceptance checks passed (Enterprise 1,082/16 skipped; Operational 375/14 skipped; Async Provider Usage 53; PostgreSQL, D03, DB2-L, W1 D05 and Activity Ledger success). See `TIA_DUAL_PROVIDER_RESEARCH_DESK_RUNTIME_INTEGRATION_2026-12-28.md`.
+
+Owner accepted both provider terms for bounded PUBLIC-only search, but each exact outbound payload still requires the current Foundation approval lifecycle. Its independent-review requirement is not met by the current sole-Owner governance setup, so both adapters remain disabled and no live provider call is authorized. No credentials, free-credit use, paid billing, auto-recharge, target-site retrieval, model transfer, supplier communication or deployment occurred.

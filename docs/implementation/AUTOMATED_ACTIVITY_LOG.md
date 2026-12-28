@@ -17954,3 +17954,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:6100503723:e72b1b4abf65a285059ad8239d644bfc9bd7dc58 -->
+
+## 2026-12-28T15:01:00.974Z — Push to refs/heads/tia/research-desk-dual-provider-runtime: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `828d259d050c` Expose consolidated provider-attributed results and validate fallback composition
+
+<!-- activity-event:push:828d259d050cfe7b8f0b7851242e08367a5c324f -->

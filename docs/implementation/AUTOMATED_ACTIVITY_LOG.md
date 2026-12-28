@@ -20142,3 +20142,14 @@
 - `fa330668f5d2` Prove Company Factory readiness and venture report API work without independent reviewer fields
 
 <!-- activity-event:push:fa330668f5d26f8243c798b16471bd110eba9636 -->
+
+## 2026-12-28T17:26:38.619Z — PR #2244 synchronize: Adopt Group-wide Owner-only governance without mandatory independent reviewer
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: fa330668f5d26f8243c798b16471bd110eba9636
+- Base: main
+- Merged: false
+- Merge commit: d082224d50f7c8c219af2c7c96af1e570998de62
+
+<!-- activity-event:pull_request:synchronize:6102287320:fa330668f5d26f8243c798b16471bd110eba9636 -->

@@ -298,6 +298,8 @@ def build_postgres_tia_composition(
     )
     if country_desk_search_runtime is not None and any(value is not None for value in search_config):
         raise ValueError("Supply either a precomposed governed search runtime or its PostgreSQL composition inputs")
+    if country_desk_search_runtime is not None and country_desk_search_provider_account_ref is not None:
+        raise ValueError("provider_account_ref belongs in the precomposed runtime's invocation guard")
     if country_desk_search_runtime is None and any(value is not None for value in search_config):
         if any(value is None for value in search_config[:4]):
             raise ValueError("PostgreSQL search composition requires registry, usage profile, receipt verifier and classification resolver")
@@ -357,6 +359,8 @@ def build_postgres_tia_composition(
         raise ValueError("fallback provider identity requires its governed runtime composition")
     if country_desk_search_fallback_runtime is not None and any(value is not None for value in fallback_config):
         raise ValueError("Supply either a precomposed fallback runtime or its PostgreSQL composition inputs")
+    if country_desk_search_fallback_runtime is not None and country_desk_search_fallback_provider_account_ref is not None:
+        raise ValueError("fallback provider_account_ref belongs in the precomposed runtime's invocation guard")
     if country_desk_search_fallback_runtime is None and any(value is not None for value in fallback_config):
         if any(value is None for value in fallback_config[:4]):
             raise ValueError("PostgreSQL fallback composition requires registry, usage profile, receipt verifier and classification resolver")

@@ -51,6 +51,7 @@ class SearchFailoverResult:
     completed_query_ids: tuple[str, ...]
     failed_query_ids: tuple[str, ...]
     fallback_used: bool
+    fallback_blocked_reason: str | None = None
 
 
 class GovernedSearchFailoverRouter:
@@ -80,6 +81,7 @@ class GovernedSearchFailoverRouter:
         attempts: list[ProviderAttempt] = []
         primary_execution = None
         fallback_reason = None
+        fallback_blocked_reason = None
         try:
             primary_execution = await self._primary_call(request, idempotency_key + ":primary")
         except (UsageQuotaExceeded, UsageBudgetExceeded, ProviderAccountRateLimitExceeded) as exc:
@@ -114,9 +116,17 @@ class GovernedSearchFailoverRouter:
                 raise TypeError("primary governed callback did not return a ProviderExecutionReceipt[SearchProviderInvocation]")
             exhausted = {failure.category for failure in response.failures} & FALLBACK_FAILURES
             if exhausted:
-                fallback_reason = ",".join(sorted(exhausted))
+                if response.completed_query_ids:
+                    # A provider-specific disclosure is bound to the complete request
+                    # digest. Replaying only failed cells requires a separately prepared
+                    # exact subset disclosure; replaying the whole request duplicates
+                    # already completed billable work. Preserve partial results instead.
+                    fallback_blocked_reason = "partial_primary_completion_requires_exact_subset_disclosure"
+                    fallback_reason = None
+                else:
+                    fallback_reason = ",".join(sorted(exhausted))
         if fallback_reason is None:
-            return self._result(request, attempts, None)
+            return self._result(request, attempts, None, fallback_blocked_reason)
         try:
             fallback_execution = await self._fallback_call(request, idempotency_key + ":fallback")
         except (PaidUsageNotApproved, ProviderAccountingFailed, ProviderOperationFailed,
@@ -125,7 +135,10 @@ class GovernedSearchFailoverRouter:
         attempts.append(ProviderAttempt(self.fallback_provider_id, fallback_execution, fallback_reason))
         return self._result(request, attempts, fallback_reason)
 
-    def _result(self, request: SearchRequest, attempts: list[ProviderAttempt], reason: str | None) -> SearchFailoverResult:
+    def _result(
+        self, request: SearchRequest, attempts: list[ProviderAttempt],
+        reason: str | None, blocked_reason: str | None = None,
+    ) -> SearchFailoverResult:
         attributed: list[AttributedSearchLead] = []
         completed: set[str] = set()
         failed: set[str] = {query.query_id for query in request.queries}
@@ -150,4 +163,5 @@ class GovernedSearchFailoverRouter:
             completed_query_ids=tuple(sorted(completed)),
             failed_query_ids=tuple(sorted(failed)),
             fallback_used=reason is not None,
+            fallback_blocked_reason=blocked_reason,
         )

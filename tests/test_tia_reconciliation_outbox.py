@@ -162,7 +162,7 @@ class ReconciliationOutboxRelayTests(unittest.TestCase):
             "service_id": "company-search", "tool_id": "tia.provider.discovery:search@1",
             "idempotency_key": "attempt-batch", "payload_digest": "e" * 64,
             "provider_request_id": "request-batch", "provider_receipt_ref": "receipt-batch",
-            "actual_units": "1", "actual_cost": "0", "currency": "USD",
+            "actual_units": "1", "actual_cost": "0", "cost_basis": "PROVIDER_ESTIMATE", "currency": "USD",
             "outcome": "usage_settled", "created_at": "2026-11-29T20:00:00+00:00",
         }
         class UsageOutbox:
@@ -260,7 +260,7 @@ class ReconciliationOutboxRelayTests(unittest.TestCase):
             "service_id": "company-search", "tool_id": "tia.provider.discovery:search@1",
             "idempotency_key": "attempt-1", "payload_digest": "b" * 64,
             "provider_request_id": "request-1", "provider_receipt_ref": "receipt-1",
-            "currency": "USD", "outcome": "usage_settled",
+            "cost_basis": "PROVIDER_ESTIMATE", "currency": "USD", "outcome": "usage_settled",
         }
         settlement = guard.settle(
             "reservation-1", business_id="BUS-TIA", actual_units=1,

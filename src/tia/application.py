@@ -810,6 +810,15 @@ class TIAApplication:
             provider_id=self.country_desk_search_fallback_provider_id,
             provider_version=self.country_desk_search_fallback_provider_version,
         )
+        if (
+            primary.task_id != fallback.task_id
+            or primary.search_request != fallback.search_request
+            or search_request_payload_sha256(primary.search_request)
+                != search_request_payload_sha256(fallback.search_request)
+        ):
+            raise TIARequestIdempotencyConflict(
+                "TradeRequest or planned query payload changed while preparing provider-specific disclosures",
+            )
         return replace(primary, additional_provider_preparations=({
             "provider_id": self.country_desk_search_fallback_provider_id,
             "provider_version": self.country_desk_search_fallback_provider_version,

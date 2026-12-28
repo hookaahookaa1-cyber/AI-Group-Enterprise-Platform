@@ -18019,3 +18019,14 @@
 - `728211df44cc` Reject provider disclosure preparation if the shared TradeRequest payload drifts
 
 <!-- activity-event:push:728211df44cc54549557783d074ad4bda59b21e4 -->
+
+## 2026-12-28T15:02:37.007Z — PR #2243 synchronize: Wire dual-provider governed failover into TIA Research Desk
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 728211df44cc54549557783d074ad4bda59b21e4
+- Base: main
+- Merged: false
+- Merge commit: 110c75cf312a807412ff715db1b747bec95780e3
+
+<!-- activity-event:pull_request:synchronize:6100503723:728211df44cc54549557783d074ad4bda59b21e4 -->

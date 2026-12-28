@@ -3208,3 +3208,14 @@ Delivered a disabled-by-default You.com snippet-only adapter, provider-estimate 
 Exact-head CI: Async Provider Usage #52158018377 (53 passed); PostgreSQL Conformance #52158018404; Enterprise Batch #52158018350 (1,082 passed, 16 skipped, zero failures/errors); D03 Research #52158018375; D03 Evidence Capture #52158018360; Trade Discovery Evidence Chain #52158018373; Governed Provider Integration #52158018365; Reconciliation #52158018548; DB2-L #52158018407; W1 D05 #52158018432; Project Activity Ledger #52158018357 — all SUCCESS.
 
 The reusable dual-provider core is merged, but the TIA Research Desk deployment composition is not yet wired. Both adapters remain disabled by default. No credentials, provider registration/activation, outbound calls, free-credit consumption, paid billing, auto-recharge or deployment occurred.
+
+
+## 2026-12-28 — PR #2243 merged: dual-provider Research Desk integration
+
+Merge commit `f4b49a0b74a8e5307f5880e5fc25c7734960ae5c`; exact tested head `5d4fda8826a14bbeb0448c17a3ed0dd334f99603`. Owner-approved default is You.com Primary / Exa Lite Fallback, reversible by configuration; both providers' published terms accepted for bounded PUBLIC-only search.
+
+TIA now executes the Group failover router through separate governed runtimes, usage guards, provider-specific disclosure resolvers and receipt verifiers. It prepares two distinct exact-payload Foundation disclosure cases and returns provider-attributed executions plus a consolidated deduplicated lead summary. Fallback is permitted only on definitive pre-invocation quota/budget exhaustion or definitive 429/402 provider responses. Fallback replays the full approved SearchRequest and can repeat successful primary queries.
+
+Exact-head acceptance: Enterprise Batch 1,082 passed/16 skipped; Operational Acceptance 375 passed/14 skipped; Async Provider Usage 53 passed; PostgreSQL Conformance, D03 Research, DB2-L Census, W1 D05 Census and Project Activity Ledger all SUCCESS.
+
+No live provider call, provider activation, credential/account creation, free-credit use, paid billing, auto-recharge, target-page retrieval, model transfer, supplier communication or deployment. Both adapters remain disabled by default. Each provider still requires a current exact disclosure case with independent reviewer and final Owner approval; no qualified independent reviewer is currently configured, so execution remains fail-closed. Research Lead persistence is still blocked on classification/retention/freshness decisions.

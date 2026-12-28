@@ -21474,3 +21474,11 @@
 - `ce68f85932f3` Reserve shared provider-account quota before governed invocation and mark at network boundary
 
 <!-- activity-event:push:ce68f85932f36966ac145b25726845aca155622d -->
+
+## 2026-12-28T19:33:31.857Z — Push to refs/heads/tia/provider-account-rate-limit-runtime-wiring: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `41c3e318aca4` Allow safe pre-invocation account-rate exhaustion to trigger governed fallback
+
+<!-- activity-event:push:41c3e318aca4e3335faa68bcb5bb93476dd1beb4 -->

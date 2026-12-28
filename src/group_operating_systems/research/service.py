@@ -38,8 +38,8 @@ _logger = logging.getLogger(__name__)
 
 class ResearchIntelligenceApplicationService:
     def __init__(self,*,context_verifier,authorizer,source_policy_verifier,
-                 evidence_capture_verifier,document_storage_verifier,qualified_reviewer,
-                 finding_verifier,report_verifier,approval_verifier,
+                 evidence_capture_verifier,document_storage_verifier,qualified_reviewer=None,
+                 finding_verifier=None,report_verifier=None,approval_verifier=None,
                  repository:ResearchRepository,audit_sink,
                  transaction_context:Callable[[],object],permission_refs:dict[str,str],
                  clock:Callable[[],str],read_cursor_signer=None,coverage_audit_sink=None,

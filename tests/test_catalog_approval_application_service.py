@@ -188,7 +188,7 @@ class CatalogApprovalApplicationServiceTests(unittest.TestCase):
             "SELECT COUNT(*) FROM catalog_approval_cases"
         ).fetchone()[0])
 
-    def test_full_independent_review_and_joint_approval_lifecycle(self):
+    def test_optional_functional_assessment_and_joint_approval_lifecycle(self):
         case, version = self.create_case()
         case, version = self.service.submit(
             context("PREPARER"), case.case_id, expected_version=version,
@@ -247,7 +247,7 @@ class CatalogApprovalApplicationServiceTests(unittest.TestCase):
             )
         restored, restored_version = self.service.repository.get(case.case_id)
         self.assertEqual(2, restored_version)
-        self.assertEqual("in_review", restored.status.value)
+        self.assertEqual("awaiting_approvals", restored.status.value)
 
     def test_stale_expected_version_is_rejected(self):
         case, _ = self.create_case()

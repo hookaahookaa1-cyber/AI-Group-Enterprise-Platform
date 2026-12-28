@@ -19192,3 +19192,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:52341911104:1:failure -->
+
+## 2026-12-28T17:08:09.848Z — Push to refs/heads/governance/owner-only-no-independent-review: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `2c9823084bff` Align acceptance tests with Owner-only governance and optional assessment
+
+<!-- activity-event:push:2c9823084bff482a60bd3bea67db5ce81f4c776e -->

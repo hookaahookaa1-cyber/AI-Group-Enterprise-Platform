@@ -185,7 +185,7 @@ class FoundationSeparationOfDutiesEvaluatorTests(unittest.TestCase):
                 evidence_integrity_verifier=lambda _evidence_id: True,
             )
 
-    def test_policy_requires_actual_owner_approved_request_and_independent_review(self):
+    def test_policy_requires_actual_owner_approved_request(self):
         request = self.repository.approval_requests["APR-SOD"]
         self.repository.update_approval_request(replace(
             request, status=ApprovalRequestStatus.SUBMITTED,
@@ -197,17 +197,20 @@ class FoundationSeparationOfDutiesEvaluatorTests(unittest.TestCase):
                 evidence_integrity_verifier=lambda _evidence_id: True,
             )
 
-    def test_owner_linked_employee_cannot_be_preparer_or_reviewer(self):
+    def test_legacy_reviewer_field_is_non_authoritative_for_owner_approval(self):
         request = self.repository.approval_requests["APR-SOD"]
         self.repository.update_approval_request(replace(
-            request, reviewer_id="EMP-OWNER",
+            request, reviewer_id="EMP-OWNER", reviewer_outcome="approved",
         ))
-        with self.assertRaises(FoundationSeparationOfDutiesError):
-            FoundationSeparationOfDutiesEvaluator(
-                repository=self.repository, policy_repository=self.policy_repository,
-                policy_id="POLICY-SOD", group_id="GROUP-1", owner_id="OWNER",
-                evidence_integrity_verifier=lambda _evidence_id: True,
-            )
+        evaluator = FoundationSeparationOfDutiesEvaluator(
+            repository=self.repository, policy_repository=self.policy_repository,
+            policy_id="POLICY-SOD", group_id="GROUP-1", owner_id="OWNER",
+            evidence_integrity_verifier=lambda _evidence_id: True,
+        )
+        result = evaluator.verify(
+            employee_id="EMP-1", role_id="ROLE-PAYMENT-PREPARER", scope=SCOPE,
+        )
+        self.assertTrue(result.clear)
 
     def test_live_integrity_verifier_failure_blocks_policy_and_employee_evidence(self):
         with self.assertRaises(FoundationSeparationOfDutiesError):

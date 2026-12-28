@@ -22302,3 +22302,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:52373329274:1:success -->
+
+## 2026-12-28T19:57:03.371Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `34977b42eefd` Group: add explicit You.com and Exa deployment registry factory (#2250)
+
+<!-- activity-event:push:34977b42eefd848170e89fd6c829fdbfd4d67f20 -->

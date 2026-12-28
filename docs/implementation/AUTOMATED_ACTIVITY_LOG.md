@@ -23007,3 +23007,11 @@
 - `fb2cb673a246` Tests: use an explicitly approved budget for estimate persistence
 
 <!-- activity-event:push:fb2cb673a24618a57ef2480db99aaae70d4addf6 -->
+
+## 2026-12-28T20:24:05.243Z — Push to refs/heads/platform/persist-provider-usage-cost-basis: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b8a933f9283c` Tests: apply cost-basis migration and use approved PostgreSQL estimate policy
+
+<!-- activity-event:push:b8a933f9283cb714c9fd35c210dab8541091ceb3 -->

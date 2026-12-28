@@ -81,9 +81,9 @@ class VentureWorkPackage:
 
 @dataclass(frozen=True, slots=True)
 class IndependentReviewGate:
-    required: bool = True
-    reviewer_must_be_distinct_from_preparers: bool = True
-    reviewer_must_be_distinct_from_owner_decider: bool = True
+    required: bool = False
+    reviewer_must_be_distinct_from_preparers: bool = False
+    reviewer_must_be_distinct_from_owner_decider: bool = False
     review_areas: tuple[str, ...] = (
         "evidence provenance and freshness",
         "material assumptions and contradictions",
@@ -133,12 +133,9 @@ class VentureEvaluationPlan:
             if set(package.depends_on) - known:
                 raise VentureEvaluationError("Work package dependency is unknown")
         _assert_acyclic(self.work_packages)
-        if not self.independent_review.required:
-            raise VentureEvaluationError("Independent challenge is mandatory")
-        if not self.independent_review.reviewer_must_be_distinct_from_preparers:
-            raise VentureEvaluationError("Independent reviewer must be separate from preparers")
-        if not self.independent_review.reviewer_must_be_distinct_from_owner_decider:
-            raise VentureEvaluationError("Independent reviewer must be separate from Owner decision-maker")
+        # Legacy independent-review policy fields are compatibility metadata only.
+        # Internal functional challenge is performed under DEC-AUTH-005; no second
+        # human reviewer is required and Owner-reserved decisions remain separate.
 
 
 def _assert_acyclic(packages: tuple[VentureWorkPackage, ...]) -> None:

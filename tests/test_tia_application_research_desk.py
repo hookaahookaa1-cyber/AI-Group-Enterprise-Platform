@@ -6,7 +6,7 @@ from contextlib import contextmanager
 from datetime import datetime, timezone
 from types import SimpleNamespace
 from ai_group_platform.usage import UsageQuotaExceeded
-from group_operating_systems.research.search_provider import SearchLead, SearchResponse
+from group_operating_systems.research.search_provider import SearchLead, SearchProviderFailure, SearchResponse
 from group_operating_systems.research.search_provider_runtime import SearchProviderInvocation
 from tests.test_research_search_provider_runtime import (
     FakeUsageGuard, FakeVerifier, FakeClassificationResolver, make_runtime,
@@ -231,6 +231,107 @@ class TIAApplicationResearchDeskTests(unittest.TestCase):
         self.assertEqual(outcome.provider_executions[0][0], "exa")
         self.assertEqual(outcome.execution.search_result.provider_id, "exa")
         self.assertGreater(outcome.execution.coverage.successful_query_count, 0)
+
+
+    def test_research_desk_falls_back_after_definitive_provider_rate_limit_and_preserves_attribution(self):
+        now = datetime(2026, 12, 28, 12, 0, tzinfo=timezone.utc)
+
+        class MultiQueryAdapter:
+            def __init__(self, provider_id):
+                self.provider_id = provider_id
+                self.provider_version = "1.0"
+                self.calls = 0
+
+            def search(self, request):
+                raise AssertionError("governed runtime must call search_with_usage")
+
+            def search_with_usage(self, request, *, attempt_id):
+                self.calls += 1
+                query_ids = tuple(query.query_id for query in request.queries)
+                response = SearchResponse(
+                    provider_id=self.provider_id, provider_version=self.provider_version,
+                    request_id=request.request_id, request_version=request.request_version,
+                    plan_digest=request.plan_digest, completed_at=now.isoformat(),
+                    results=tuple(SearchLead(
+                        query_id=query.query_id, rank=1,
+                        url=f"https://{self.provider_id}.example/{query.query_id}",
+                        title=f"{self.provider_id} result", snippet="Public result snippet",
+                        observed_at=now.isoformat(),
+                    ) for query in request.queries),
+                    attempted_query_ids=query_ids, completed_query_ids=query_ids,
+                    usage_units=len(query_ids), partial=False,
+                )
+                return SearchProviderInvocation(response=response, usage_evidence={"test": attempt_id})
+
+        class RateLimitedAdapter(MultiQueryAdapter):
+            def search_with_usage(self, request, *, attempt_id):
+                self.calls += 1
+                query_ids = tuple(query.query_id for query in request.queries)
+                response = SearchResponse(
+                    provider_id=self.provider_id, provider_version=self.provider_version,
+                    request_id=request.request_id, request_version=request.request_version,
+                    plan_digest=request.plan_digest, completed_at=now.isoformat(),
+                    results=(),
+                    failures=tuple(SearchProviderFailure(
+                        query_id=query_id, category="provider_rate_limited", retryable=True,
+                    ) for query_id in query_ids),
+                    attempted_query_ids=query_ids, completed_query_ids=(),
+                    usage_units=0, partial=True,
+                )
+                return SearchProviderInvocation(response=response, usage_evidence={"test": attempt_id})
+
+        class ProviderGuard(FakeUsageGuard):
+            def __init__(self, provider_id):
+                super().__init__()
+                self.provider_id = provider_id
+
+            def get_policy(self, policy_id, *, business_id):
+                return SimpleNamespace(
+                    provider_id=self.provider_id, service_id="search-api", business_id=business_id,
+                )
+
+        primary_adapter = RateLimitedAdapter("you.com")
+        fallback_adapter = MultiQueryAdapter("exa")
+        resolver = FakeClassificationResolver("public")
+        primary_runtime, _, _, _ = make_runtime(
+            adapter=primary_adapter, verifier=FakeVerifier(), guard=ProviderGuard("you.com"),
+            classification_resolver=resolver,
+        )
+        fallback_runtime, _, _, _ = make_runtime(
+            adapter=fallback_adapter, verifier=FakeVerifier(), guard=ProviderGuard("exa"),
+            classification_resolver=resolver,
+        )
+        app, current_request, provider, repository, audit = self.build_app(clock=lambda: now)
+        app.country_desk_search_runtime = primary_runtime
+        app.country_desk_search_provider_id = "you.com"
+        app.country_desk_search_provider_version = "1.0"
+        app.country_desk_search_fallback_runtime = fallback_runtime
+        app.country_desk_search_fallback_provider_id = "exa"
+        app.country_desk_search_fallback_provider_version = "1.0"
+
+        outcome = asyncio.run(app.run_research_desk_as(
+            object(), request_id=current_request.request_id,
+            business_id=current_request.scope.business_id,
+            idempotency_key="dual-provider-rate-limit-fallback",
+            correlation_id="corr-dual-provider-rate-limit-fallback",
+        ))
+
+        self.assertTrue(outcome.fallback_used)
+        self.assertEqual(outcome.fallback_reason, "provider_rate_limited")
+        self.assertEqual(primary_adapter.calls, 1)
+        self.assertEqual(fallback_adapter.calls, 1)
+        self.assertEqual(
+            tuple((item[0], item[1]) for item in outcome.provider_executions),
+            (("you.com", "1.0"), ("exa", "1.0")),
+        )
+        self.assertEqual(
+            outcome.provider_executions[0][2].search_result.failures[0].category,
+            "provider_rate_limited",
+        )
+        self.assertEqual(outcome.execution.search_result.provider_id, "you.com")
+        self.assertEqual(outcome.failover_summary.leads[0].provider_id, "exa")
+        self.assertGreater(len(outcome.failover_summary.leads), 0)
+        self.assertEqual(outcome.failover_summary.leads[0].lead.evidence_status, "lead_only")
 
 
 if __name__ == "__main__":

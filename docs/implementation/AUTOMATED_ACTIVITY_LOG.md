@@ -18702,3 +18702,14 @@
 - `e9c1d3d0312b` Remove independent reviewer gates from strategy, HR and learning workflows
 
 <!-- activity-event:push:e9c1d3d0312b429f569677da2b6ecec3c2a69a43 -->
+
+## 2026-12-28T16:46:47.329Z — PR #2244 synchronize: Adopt Group-wide Owner-only governance without mandatory independent reviewer
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 72ead86074a694a80481f2f423c266593b047134
+- Base: main
+- Merged: false
+- Merge commit: 4306faf2dfdae37aeeae8b78470bda78b8c51f92
+
+<!-- activity-event:pull_request:synchronize:6102287320:72ead86074a694a80481f2f423c266593b047134 -->

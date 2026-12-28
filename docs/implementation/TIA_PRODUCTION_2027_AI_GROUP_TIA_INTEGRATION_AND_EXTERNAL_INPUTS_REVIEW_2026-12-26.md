@@ -941,3 +941,14 @@ PR #2256 merged at `aa584bab2c5d15cef3800291525628d964c432de` from exact tested 
 - Owner decisions remain open for classification, audience/purpose, retention/legal hold, freshness and provider/source terms. BUSINESS_CONFIDENTIAL is only a proposed classification; no TTL or deletion behavior is selected.
 - Option A remains in force: ephemeral discovery stays productive, while durable coverage and subset execution remain gated. No schema, API, runtime, provider, data transfer or production change was made.
 - Exact-head Enterprise Batch and both append-event checks passed.
+
+
+## 2026-12-28 — PR #2257 merged: provider billing reconciliation evidence review
+
+PR #2257 merged at `a3413c71814f280bccb2906715f82887cd72efeb` from exact tested head `7fcd2bd36a46628e7580dd26ec8819087dc8227b`.
+
+- Provider-period evidence review distinguishes request-level usage from account/key aggregates and financial statements.
+- You.com documentation: per-request `X-YDC-Usage.estimated_cost_usd` is an estimate; Account Balance API returns remaining billing-entity credits in cents; Rate Card API returns SKU/list-price/effective-date references and excludes contract rates, discounts and credits. Dashboard usage history is documented, but the reviewed public docs do not expose a historical per-key usage or invoice-download API.
+- Exa documentation: Team Management Get API Key Usage returns per-key period totals and cost breakdown, but requires team enablement and a dedicated service key, and supports at most 180 days of lookback. Its `api_key_id` response field is the key secret; future ingestion must redact it and use stable public ID. Exa Search response cost remains response-backed, not cryptographically signed invoice evidence.
+- Reconciliation must preserve separate immutable request receipts, period usage reports, balance snapshots, rate cards and invoices. Aggregate reports cannot be allocated to individual requests or overwrite their request-time basis absent exact provider linkage or a documented deterministic allocation rule.
+- Documentation only. No billing API calls, account access, credentials, provider activation, credit consumption, paid usage, auto-recharge or deployment.

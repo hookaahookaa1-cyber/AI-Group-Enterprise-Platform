@@ -21178,3 +21178,14 @@
 - `39c0abf37f87` Enable safe health-aware search provider failover
 
 <!-- activity-event:push:39c0abf37f875f42222afad4276f5294cee993f0 -->
+
+## 2026-12-28T18:51:10.922Z — PR #2245 closed: Route around known degraded research search providers
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: b4ed8b113213ea9ee00f2687078c84dcd70efb74
+- Base: main
+- Merged: true
+- Merge commit: 39c0abf37f875f42222afad4276f5294cee993f0
+
+<!-- activity-event:pull_request:closed:6104510947:b4ed8b113213ea9ee00f2687078c84dcd70efb74 -->

@@ -20474,3 +20474,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:52347935829:1:cancelled -->
+
+## 2026-12-28T17:30:49.639Z — Push to refs/heads/governance/owner-only-no-independent-review: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a41368b525f6` Align historical assurance and recovery guidance with Owner-only DEC-AUTH-005
+
+<!-- activity-event:push:a41368b525f60c71baef36619588ada4596607d2 -->

@@ -886,3 +886,14 @@ PR #2250 merged at `34977b42eefd848170e89fd6c829fdbfd4d67f20` from exact tested 
 - Enablement requires deployment-supplied lazy secret providers and positive ready/healthy/conformant state. PUBLIC-only classification remains enforced; disclosure, usage, account quota and provider receipt verifier are separately injected and governed.
 - Exact-head Enterprise Batch, Async Usage, Contract, PostgreSQL, Evidence Capture, Trade Discovery, Census and Activity Ledger checks passed.
 - No credentials, account setup, external API calls, credits, paid billing, provider activation or deployment.
+
+
+## 2026-12-28 — PR #2251 merged: adaptive search circuit breaker
+
+PR #2251 merged at `5c1195a17189512f8c92feeefdc125ca8fd9d890` from exact tested head `1f1e5fb10305cbeb2fefe480e8a000c4f110318a`.
+
+- Group Research Search now has a durable account/provider/service scoped circuit breaker with CLOSED/OPEN/HALF_OPEN states, rolling failure window, cooldown and a single half-open recovery lease. PostgreSQL transitions use row locks across workers.
+- Runtime checks the circuit before reserving usage or making provider calls; only verified `provider_rate_limited` results count as provider-health failures. Authorization, disclosure, budget, accounting and uncertain transport outcomes do not count. Success resets the circuit.
+- PostgreSQL TIA composition wires the circuit for configured provider account references. No health probes, provider activation, credentials, live calls, credit consumption or deployment.
+- All exact-head acceptance checks passed, including dedicated PostgreSQL conformance and Enterprise Batch.
+- Remaining pre-live: exact subset-bound disclosure/retry for partial primary results, usage estimate/invoice reconciliation, complete deployment configuration validation and a bounded live smoke-test runbook.

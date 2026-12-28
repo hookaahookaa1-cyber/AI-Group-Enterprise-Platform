@@ -3360,3 +3360,14 @@ PR #2256 merged at `aa584bab2c5d15cef3800291525628d964c432de` from exact tested 
 - Owner decisions remain open: classification, audience/purpose, retention/legal hold, freshness and provider/source metadata-storage rights. BUSINESS_CONFIDENTIAL is a proposal only. No TTL, retention or deletion rule is inferred.
 - Keep current ephemeral discovery active and productive. Durable coverage persistence and exact subset execution remain blocked pending the decisions and subsequent D02 implementation/acceptance.
 - Exact-head Enterprise Batch and both append-event checks passed. No runtime/schema/API/provider/production behavior changed.
+
+
+## 2026-12-28 — PR #2257 merged: provider billing reconciliation evidence review
+
+PR #2257 merged at `a3413c71814f280bccb2906715f82887cd72efeb` from exact tested head `7fcd2bd36a46628e7580dd26ec8819087dc8227b`.
+
+- Added current official-doc review for provider-period billing evidence. You.com exposes per-request estimated SKU usage, account balance snapshots and rate-card list prices; the reviewed public docs do not document historical per-key usage/invoice retrieval APIs. Exa documents a gated Team Management API for per-key period usage totals and breakdown, with a 180-day lookback and dedicated service key.
+- Exa's Team Management response field `api_key_id` is the API key secret despite its name; future ingestion must redact it and use the stable public ID.
+- Keep evidence types separate: per-request receipt, provider-key period report, account balance snapshot, rate card and invoice/statement. Aggregates do not settle or overwrite individual requests.
+- Exact-head Enterprise Batch and both append-event checks passed. Documentation only; no provider/account access or billing call occurred.
+- Next implementation requires approved read-only billing source/access and policy for account/key metadata. No credentials, Team Management enablement, billing API calls, credit consumption, paid usage or production change.

@@ -21118,3 +21118,14 @@
 - `5a2ee0c952c8` Remove duplicate health failover regression test and duplicate import
 
 <!-- activity-event:push:5a2ee0c952c84a271075161ef6280e65c8f88b82 -->
+
+## 2026-12-28T18:48:57.890Z — PR #2245 synchronize: Route around known degraded research search providers
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 5a2ee0c952c84a271075161ef6280e65c8f88b82
+- Base: main
+- Merged: false
+- Merge commit: 51b5671e43179057046e3a29061693f01366a5d6
+
+<!-- activity-event:pull_request:synchronize:6104510947:5a2ee0c952c84a271075161ef6280e65c8f88b82 -->

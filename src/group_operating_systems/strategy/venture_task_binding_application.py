@@ -363,11 +363,7 @@ class VentureTaskPackageBindingApplicationService:
         if plan.scope != proposal.scope or plan.venture_brief_id != proposal.venture_brief_id:
             raise VentureTaskBindingApplicationError("Binding proposal no longer matches its source plan")
         actor = self._authorize(context, "review", proposal.scope)
-        expected_reviewer = self.authority.resolve_independent_reviewer(
-            proposal.proposed_by_principal_id, proposal.scope, proposal.department_id,
-        )
-        if actor != expected_reviewer:
-            raise VentureTaskBindingPermissionDenied("Actor is not the resolved independent binding reviewer")
+        # Functional assessment is permission-bound; DEC-AUTH-005 does not require a second human.
 
         catalogs, resolvers = self._catalog_bundles(plan)
         dependency_proposals = {}

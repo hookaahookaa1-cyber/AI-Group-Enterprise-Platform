@@ -25,9 +25,10 @@ from tia.companies.repository import CounterpartyRepository
 from tia.discovery.ingestion import DiscoveryIngestionService, DiscoveryRunResult
 from tia.discovery.country_intelligence import CountryIntelligenceQueryHandoff
 from tia.discovery.country_desk_execution import (
-    CountryDeskSearchExecution, execute_country_desk_search_governed,
-    execute_group_search_request_governed,
+    CountryDeskSearchExecution, _compose_country_desk_execution,
+    execute_country_desk_search_governed, execute_group_search_request_governed,
 )
+from group_operating_systems.research.search_provider_failover import GovernedSearchFailoverRouter
 from tia.discovery.research_desk import (
     TIAResearchDeskPlan, TIAResearchDeskService,
 )
@@ -123,6 +124,9 @@ class TradeRequestCreationOutcome:
 class TIAResearchDeskRunOutcome:
     plan: TIAResearchDeskPlan
     execution: CountryDeskSearchExecution | None
+    provider_executions: tuple[tuple[str, str, CountryDeskSearchExecution], ...] = ()
+    fallback_used: bool = False
+    fallback_reason: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -134,6 +138,7 @@ class TIAResearchDisclosurePreparationOutcome:
     approval_status: str
     expires_at: str
     idempotent_replay: bool
+    additional_provider_preparations: tuple[dict[str, str], ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -267,6 +272,9 @@ class TIAApplication:
         country_desk_search_runtime: GovernedResearchSearchRuntime | None = None,
         country_desk_search_provider_id: str | None = None,
         country_desk_search_provider_version: str | None = None,
+        country_desk_search_fallback_runtime: GovernedResearchSearchRuntime | None = None,
+        country_desk_search_fallback_provider_id: str | None = None,
+        country_desk_search_fallback_provider_version: str | None = None,
         research_desk_service: TIAResearchDeskService | None = None,
         search_disclosure_require_durable_store: bool = True,
         clock: Callable[[], datetime] | None = None,
@@ -310,6 +318,27 @@ class TIAApplication:
         self.country_desk_search_runtime = country_desk_search_runtime
         self.country_desk_search_provider_id = country_desk_search_provider_id
         self.country_desk_search_provider_version = country_desk_search_provider_version
+        fallback_values = (
+            country_desk_search_fallback_runtime,
+            country_desk_search_fallback_provider_id,
+            country_desk_search_fallback_provider_version,
+        )
+        if any(value is not None for value in fallback_values):
+            if not all(value is not None for value in fallback_values):
+                raise ValueError("fallback search runtime requires exact provider ID and version")
+            if not isinstance(country_desk_search_fallback_runtime, GovernedResearchSearchRuntime):
+                raise TypeError("fallback search runtime must be a Group governed Research runtime")
+            if not isinstance(country_desk_search_fallback_provider_id, str) or not country_desk_search_fallback_provider_id.strip():
+                raise ValueError("fallback search provider ID is required")
+            if not isinstance(country_desk_search_fallback_provider_version, str) or not country_desk_search_fallback_provider_version.strip():
+                raise ValueError("fallback search provider version is required")
+            if country_desk_search_fallback_provider_id == country_desk_search_provider_id:
+                raise ValueError("primary and fallback search provider IDs must differ")
+            if country_desk_search_runtime is None:
+                raise ValueError("fallback search cannot be configured without a primary runtime")
+        self.country_desk_search_fallback_runtime = country_desk_search_fallback_runtime
+        self.country_desk_search_fallback_provider_id = country_desk_search_fallback_provider_id
+        self.country_desk_search_fallback_provider_version = country_desk_search_fallback_provider_version
         if research_desk_service is not None and not isinstance(
             research_desk_service, TIAResearchDeskService,
         ):
@@ -763,9 +792,43 @@ class TIAApplication:
         self, context: TrustedRequestContext, *, request_id: str,
         business_id: str, idempotency_key: str, correlation_id: str,
     ) -> TIAResearchDisclosurePreparationOutcome:
+        """Prepare a separate exact-payload disclosure case for each configured provider."""
+        primary = self._prepare_research_desk_search_disclosure_for_provider_as(
+            context, request_id=request_id, business_id=business_id,
+            idempotency_key=idempotency_key, correlation_id=correlation_id,
+            provider_runtime=self.country_desk_search_runtime,
+            provider_id=self.country_desk_search_provider_id,
+            provider_version=self.country_desk_search_provider_version,
+        )
+        if self.country_desk_search_fallback_runtime is None:
+            return primary
+        fallback = self._prepare_research_desk_search_disclosure_for_provider_as(
+            context, request_id=request_id, business_id=business_id,
+            idempotency_key=idempotency_key, correlation_id=correlation_id,
+            provider_runtime=self.country_desk_search_fallback_runtime,
+            provider_id=self.country_desk_search_fallback_provider_id,
+            provider_version=self.country_desk_search_fallback_provider_version,
+        )
+        return replace(primary, additional_provider_preparations=({
+            "provider_id": self.country_desk_search_fallback_provider_id,
+            "provider_version": self.country_desk_search_fallback_provider_version,
+            "service_id": self.country_desk_search_fallback_runtime.service_id,
+            "approval_request_id": fallback.approval_request_id,
+            "evidence_ref": fallback.evidence_ref,
+            "approval_status": fallback.approval_status,
+            "expires_at": fallback.expires_at,
+            "idempotent_replay": str(fallback.idempotent_replay).lower(),
+        },))
+
+    def _prepare_research_desk_search_disclosure_for_provider_as(
+        self, context: TrustedRequestContext, *, request_id: str,
+        business_id: str, idempotency_key: str, correlation_id: str,
+        provider_runtime: GovernedResearchSearchRuntime,
+        provider_id: str, provider_version: str,
+    ) -> TIAResearchDisclosurePreparationOutcome:
         """Prepare exact provider-bound search disclosure evidence; never invoke or reserve."""
         _validate_tia_request_idempotency_key(idempotency_key)
-        if self.country_desk_search_runtime is None:
+        if provider_runtime is None:
             raise TIAResearchIntegrationError("Governed Country Desk search runtime is not configured")
         plan = self.plan_country_desk_search_as(
             context, request_id=request_id, business_id=business_id, correlation_id=correlation_id,
@@ -786,9 +849,7 @@ class TIAApplication:
             raise TIAAuthorizationError("Search disclosure Business scope is unavailable")
         if search_request.request_id != request.request_id or search_request.request_version != request.version:
             raise ValueError("SearchRequest does not bind the exact current TradeRequest version")
-        provider_id = self.country_desk_search_provider_id
-        provider_version = self.country_desk_search_provider_version
-        service_id = self.country_desk_search_runtime.service_id
+        service_id = provider_runtime.service_id
         payload_digest = search_request_payload_sha256(search_request)
         task_id = _tia_search_disclosure_task_id(
             business_id=business_id, request_id=request.request_id, request_version=request.version,
@@ -896,6 +957,13 @@ class TIAApplication:
             correlation_id=correlation_id,
         )
         if plan.query_handoff is not None:
+            if self.country_desk_search_fallback_runtime is not None:
+                request = build_group_search_request(plan.query_handoff.query_plan)
+                return await self._run_group_search_request_with_failover_as(
+                    context, request_id=request_id, business_id=business_id,
+                    search_request=request, plan=plan, idempotency_key=idempotency_key,
+                    correlation_id=correlation_id, audit_resource_type="country_desk_search",
+                )
             execution = await self.run_country_desk_search_as(
                 context,
                 request_id=request_id,
@@ -907,6 +975,13 @@ class TIAApplication:
             return TIAResearchDeskRunOutcome(plan=plan, execution=execution)
         if plan.exploratory_plan is not None and plan.exploratory_plan.queries:
             exploratory_request = build_group_exploratory_search_request(plan.exploratory_plan)
+            if self.country_desk_search_fallback_runtime is not None:
+                return await self._run_group_search_request_with_failover_as(
+                    context, request_id=request_id, business_id=business_id,
+                    search_request=exploratory_request, plan=plan,
+                    idempotency_key=idempotency_key, correlation_id=correlation_id,
+                    audit_resource_type="exploratory_country_desk_search",
+                )
             execution = await self._run_group_search_request_as(
                 context,
                 request_id=request_id,
@@ -918,6 +993,80 @@ class TIAApplication:
             )
             return TIAResearchDeskRunOutcome(plan=plan, execution=execution)
         return TIAResearchDeskRunOutcome(plan=plan, execution=None)
+
+    async def _run_group_search_request_with_failover_as(
+        self, context: TrustedRequestContext, *, request_id: str, business_id: str,
+        search_request: SearchRequest, plan: TIAResearchDeskPlan,
+        idempotency_key: str, correlation_id: str, audit_resource_type: str,
+    ) -> TIAResearchDeskRunOutcome:
+        """Execute reversible provider order through two independent governed runtimes."""
+        if self.country_desk_search_runtime is None or self.country_desk_search_fallback_runtime is None:
+            raise TIAResearchIntegrationError("Both governed search runtimes are required for failover")
+        key = _validate_tia_request_idempotency_key(idempotency_key)
+        if not isinstance(search_request, SearchRequest):
+            raise TypeError("search_request must be a Group SearchRequest")
+        actor = self._authorize_business(context, "tia.discovery.run", business_id)
+        with self.foundation.repository.transaction():
+            request = self.trade_requests.get_for_business(request_id, business_id=business_id)
+        if request.status != TradeRequestStatus.IN_DISCOVERY:
+            raise ValueError("Research Desk search requires a request in IN_DISCOVERY status")
+        if search_request.request_id != request.request_id or search_request.request_version != request.version:
+            raise ValueError("Group SearchRequest does not bind the exact current TradeRequest version")
+        task_id = _tia_search_disclosure_task_id(
+            business_id=business_id, request_id=request.request_id, request_version=request.version,
+            plan_digest=search_request.plan_digest,
+            payload_sha256=search_request_payload_sha256(search_request),
+        )
+
+        async def invoke(runtime, provider_id, provider_version, key_suffix):
+            return await runtime.execute(
+                search_request, provider_id=provider_id, provider_version=provider_version,
+                business_id=business_id, actor_id=actor, task_id=task_id,
+                correlation_id=correlation_id, idempotency_key=key_suffix,
+            )
+
+        router = GovernedSearchFailoverRouter(
+            primary_provider_id=self.country_desk_search_provider_id,
+            fallback_provider_id=self.country_desk_search_fallback_provider_id,
+            primary_call=lambda supplied, key_suffix: invoke(
+                self.country_desk_search_runtime, self.country_desk_search_provider_id,
+                self.country_desk_search_provider_version, key_suffix,
+            ),
+            fallback_call=lambda supplied, key_suffix: invoke(
+                self.country_desk_search_fallback_runtime, self.country_desk_search_fallback_provider_id,
+                self.country_desk_search_fallback_provider_version, key_suffix,
+            ),
+        )
+        routed = await router.execute(search_request, idempotency_key=key)
+        provider_executions = []
+        for attempt in routed.attempts:
+            provider_id = attempt.provider_id
+            if provider_id == self.country_desk_search_provider_id:
+                provider_version = self.country_desk_search_provider_version
+            else:
+                provider_version = self.country_desk_search_fallback_provider_version
+            receipt = attempt.execution
+            response = receipt.result.response
+            composed = _compose_country_desk_execution(
+                search_request, response, provider_id=provider_id, provider_version=provider_version,
+                usage_receipt=receipt.usage_receipt,
+                usage_reservation_id=receipt.reservation.reservation_id,
+                usage_status=getattr(receipt.settlement.status, "value", str(receipt.settlement.status)),
+            )
+            provider_executions.append((provider_id, provider_version, composed))
+        primary_execution = next(
+            (item[2] for item in provider_executions if item[0] == self.country_desk_search_provider_id),
+            provider_executions[0][2] if provider_executions else None,
+        )
+        with self.foundation.repository.transaction():
+            self._audit(actor, "tia.discovery.run", audit_resource_type, request_id, business_id)
+        return TIAResearchDeskRunOutcome(
+            plan=plan, execution=primary_execution,
+            provider_executions=tuple(provider_executions),
+            fallback_used=routed.fallback_used, fallback_reason=(
+                routed.attempts[-1].fallback_reason if routed.fallback_used and routed.attempts else None
+            ),
+        )
 
     async def _run_group_search_request_as(
         self, context: TrustedRequestContext, *,

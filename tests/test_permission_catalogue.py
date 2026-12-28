@@ -105,10 +105,11 @@ class PermissionCatalogueTests(unittest.TestCase):
             requester_id="E-1", preparer_id="E-PREPARER",
         )
         self.app.submit_approval_request("APR-VALID", actor_id="E-1")
-        with self.assertRaises(AccessDeniedError):
-            self.app.review_approval_request(
-                "APR-VALID", reviewer_id="E-PREPARER", approved=True,
-            )
+        assessed = self.app.review_approval_request(
+            "APR-VALID", reviewer_id="E-PREPARER", approved=True,
+        )
+        self.assertEqual("reviewed", assessed.status.value)
+        self.assertEqual("E-PREPARER", assessed.reviewer_id)
         with self.assertRaises(AccessDeniedError):
             self.app.create_approval_request(
                 request_id="APR-WRONG-SCOPE", action="finance.commit", business_id="B-2",

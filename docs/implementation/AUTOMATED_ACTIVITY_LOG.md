@@ -22667,3 +22667,14 @@
 - `dc57efdcba9b` TIA: prepare exact fallback subset disclosures without replay (#2252)
 
 <!-- activity-event:push:dc57efdcba9b6d04f84c68d27b1c309b5cfaca47 -->
+
+## 2026-12-28T20:16:30.198Z — PR #2252 closed: TIA: prepare exact fallback subset disclosures without replay
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 8341d03e24f09a3bfed86b7d572d938cc95466bc
+- Base: main
+- Merged: true
+- Merge commit: dc57efdcba9b6d04f84c68d27b1c309b5cfaca47
+
+<!-- activity-event:pull_request:closed:6105905825:8341d03e24f09a3bfed86b7d572d938cc95466bc -->

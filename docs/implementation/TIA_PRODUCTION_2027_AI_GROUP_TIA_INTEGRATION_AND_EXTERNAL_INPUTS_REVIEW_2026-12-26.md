@@ -929,3 +929,15 @@ PR #2254 merged at `8870bc7aca7fb9c224df2984aa93d771de238db3` from exact tested 
 - You.com `estimated_cost_usd` is still a request-time PROVIDER_ESTIMATE, not a final charge. This PR does not implement invoice/balance reconciliation. Any authoritative account-period billing record must be captured as separate append-only evidence with its own source, period and semantics; do not overwrite request estimates or allocate aggregate charges to requests without a documented deterministic rule.
 - Pre-live work remains: server-verifiable Research Run Coverage and exact incomplete-subset execution; authoritative provider billing reconciliation; deployment configuration validation and bounded live smoke-test runbook. Existing source-policy, model-transfer, supplier-communication, classification/retention and production gates remain intact.
 - No accounts or credentials provisioned, no provider activation, live request, balance/invoice retrieval, credit use, paid usage, auto-recharge or deployment.
+
+
+## 2026-12-28 — PR #2256 merged: Research Run Coverage persistence decision packet
+
+PR #2256 merged at `aa584bab2c5d15cef3800291525628d964c432de` from exact tested head `5912f53731ed3417dd6df7a488da0221101b44de`.
+
+- The fallback subset-disclosure preparation endpoint already binds selected query IDs and the exact subset payload, but subset execution remains unavailable because the server cannot prove those IDs were incomplete in a prior run.
+- Added a decision packet for a minimal payload-free, TIA-owned Research Run Coverage record. It binds exact Group/Company/Business/request/version, plan/payload digests, provider/service, Foundation disclosure, planned/attempted/completed/incomplete/not-started query IDs, bounded outcome codes, usage references and timestamps.
+- No query text, provider request/response body, snippets, titles, URLs, or Research Lead/Counterparty/D03 evidence is included. Ambiguous outcomes remain unresolved and are not eligible for automatic retry.
+- Owner decisions remain open for classification, audience/purpose, retention/legal hold, freshness and provider/source terms. BUSINESS_CONFIDENTIAL is only a proposed classification; no TTL or deletion behavior is selected.
+- Option A remains in force: ephemeral discovery stays productive, while durable coverage and subset execution remain gated. No schema, API, runtime, provider, data transfer or production change was made.
+- Exact-head Enterprise Batch and both append-event checks passed.

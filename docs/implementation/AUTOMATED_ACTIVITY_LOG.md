@@ -21816,3 +21816,11 @@
 - Merge commit: 4ba713aac54be0c5d4d0a70e323e825f08403fe1
 
 <!-- activity-event:pull_request:synchronize:6105420684:aa9b870935ce545a0059a327b674ead3462264ed -->
+
+## 2026-12-28T19:38:32.756Z — Push to refs/heads/tia/wire-provider-account-limits-into-search-runtime: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `c9e9bc514b83` Support asynchronous pre-invocation guards in governed provider executor
+
+<!-- activity-event:push:c9e9bc514b8395d9ceae11e326b8fd0ec2178b8b -->

@@ -157,7 +157,7 @@ class KnowledgeAndLearningAcceptanceTests(unittest.TestCase):
         self.learning_service.review_assessment(_actor("EMP-LEARNING-DESIGNER","p-designer"),"ASSESS-001",correlation_id="l3")
         self.learning_service.publish_assessment(_actor("EMP-OWNER","p-owner"),"ASSESS-001",
             approval_ref="APR-OWNER-ASSESS-001",correlation_id="l4")
-        self.learning_service.review_module(_actor("EMP-LEARNING-REVIEWER","p-reviewer"),"MOD-001",
+        self.learning_service.review_module(_actor("EMP-LEARNING-DESIGNER","p-designer"),"MOD-001",
             assessment_ref="ASSESS-001",correlation_id="l5")
         self.learning_service.publish_module(_actor("EMP-OWNER","p-owner"),"MOD-001",
             approval_ref="APR-OWNER-MOD-001",correlation_id="l6")
@@ -166,7 +166,7 @@ class KnowledgeAndLearningAcceptanceTests(unittest.TestCase):
             (("evidence_assessment","proficient"),),("MOD-001",),
             "EMP-LEARNING-DESIGNER","2026-11-28T11:00:00Z")
         self.learning_service.create_path(_actor("EMP-LEARNING-DESIGNER","p-designer"),path,correlation_id="l7")
-        self.learning_service.review_path(_actor("EMP-LEARNING-REVIEWER","p-reviewer"),"PATH-001",correlation_id="l8")
+        self.learning_service.review_path(_actor("EMP-LEARNING-DESIGNER","p-designer"),"PATH-001",correlation_id="l8")
         self.learning_service.publish_path(_actor("EMP-OWNER","p-owner"),"PATH-001",
             approval_ref="APR-OWNER-PATH-001",correlation_id="l9")
 
@@ -182,7 +182,7 @@ class KnowledgeAndLearningAcceptanceTests(unittest.TestCase):
         passed=self.learning_service.record_assessment_result(_actor("EMP-LEARNER","EMP-LEARNER"),
             "ASSIGN-001","MOD-001",evaluation_run_ref="RUN-PASS",correlation_id="l13")
         self.assertTrue(passed.passed)
-        verified=self.learning_service.verify_assignment(_actor("EMP-LEARNING-REVIEWER","p-reviewer"),
+        verified=self.learning_service.verify_assignment(_actor("EMP-LEARNING-DESIGNER","p-designer"),
             "ASSIGN-001",correlation_id="l14")
         self.assertEqual(verified.status,LearningAssignmentStatus.VERIFIED)
 

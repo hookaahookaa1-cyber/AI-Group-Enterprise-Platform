@@ -3131,3 +3131,13 @@ The consumer-side D03 receipt-binding and transfer-authorization conformance wor
 - Exact-head checks all succeeded: Enterprise Batch #52372132791; PostgreSQL Persistence Conformance #52372132720; TIA Operational Acceptance #52372132639; Async Provider Usage #52372132740; Research Integration Contract Tests #52372132645; D03 Evidence Capture #52372132634; Trade Discovery Evidence Chain #52372132702; DB2-L/W1 D05 Census #52372132760 and #52372132781; Project Activity Ledger #52372132663.
 - Current search health handling is registry-state-aware (known healthy/degraded/unhealthy) but is not a dynamic, durable circuit breaker with rolling failure windows, half-open recovery probes or concurrency-safe shared transitions. That remains an engineering gap before live provider activation.
 - No credentials, provider activation, live external calls, credit consumption, paid billing, target-site fetch, model transfer, supplier communication or production deployment occurred.
+
+
+## 2026-12-28 — PR #2250 merged: explicit dual-provider deployment registry
+
+- Merge commit: `34977b42eefd848170e89fd6c829fdbfd4d67f20`; exact tested head `aeb6317db9e57f8f174686046c89269065dd9467`.
+- Added Group-owned `build_default_search_provider_registry`: You.com Web Search is the default primary and Exa Search Lite the fallback, both registered disabled/unready/unknown/non-conformant by default.
+- Activation requires deployment-injected lazy secret providers plus explicit enabled, ready, healthy and conformance-passed state. The factory does not read/invoke secrets, create accounts, set usage/disclosure policy, perform network calls or activate providers.
+- Both registrations are restricted to PUBLIC-classified web search. Provider-specific runtime, Foundation disclosure, provider/account/service quota and usage receipt verification remain independently required.
+- Exact-head Enterprise Batch, Async Provider Usage, Contract Tests, PostgreSQL Conformance, D03 Evidence Capture, Trade Discovery Evidence Chain, both Census checks and Project Activity Ledger succeeded.
+- No provider credentials/accounts, activation, live calls, credit consumption, paid usage or deployment.

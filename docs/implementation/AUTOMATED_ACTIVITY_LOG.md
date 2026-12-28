@@ -22226,3 +22226,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:tia/provider-runtime-deployment-factory:af49a1421a55e39db6392b6a63308e74e22800bd -->
+
+## 2026-12-28T19:54:29.277Z — Push to refs/heads/tia/provider-runtime-deployment-factory: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `0014850edd74` feat(research): add explicit dual-provider deployment registry factory
+
+<!-- activity-event:push:0014850edd746aec6fb892f660caa1105b590181 -->

@@ -69,3 +69,8 @@ A field named `reviewer_id`, a workflow state named `REVIEWED`, or an old docume
 ## 7. Effective status
 
 Effective immediately upon Owner approval on 28 December 2026. This decision is the controlling Group-wide policy for all future AI Group and TIA execution. The implementation PR and its exact-head test evidence record the code paths updated in this increment; any remaining legacy code or document conflict must be handled as a migration task, not treated as authority to reinstate the removed reviewer prerequisite.
+
+
+## 8. Verified implementation record
+
+Implementation PR #2244 was merged at ce5aa4b335e521f01ccc18076b7bc844acb7b160 from exact tested head e9def89677d98fc429ad18fabd3b5fb81af80051. Final Enterprise Batch passed 1,079 tests with 16 skips and zero failures/errors. Exact-head TIA D03 Research Integration, PostgreSQL Persistence Conformance, Trade Claim D03 Integration, Trade Discovery Evidence Chain, D03 Evidence Capture, Group Operating Systems Reference Persistence, W1 EC-06, W1 EC-07, W1 FND-039-042, W1 D05 Census, DB2-L Census and Project Activity Ledger all succeeded. No independent reviewer was fabricated; no self-approval or branch-protection bypass occurred. This records governance/workflow implementation only, not provider activation, external transfer, payment, credential creation or production deployment.

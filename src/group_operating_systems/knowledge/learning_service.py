@@ -84,8 +84,8 @@ class LearningManagementApplicationService:
     def review_assessment(self,context,assessment_id,*,correlation_id):
         trusted=self._trusted(context); assessment=self.repository.get("assessment",assessment_id)
         self._authorize(trusted,"assessment.review",assessment.scope)
-        if assessment.status!=LearningStatus.DRAFT or trusted.principal.employee_id==assessment.created_by:
-            raise LearningServiceError("Assessment requires independent review")
+        if assessment.status!=LearningStatus.DRAFT:
+            raise LearningServiceError("Only Draft assessments can be functionally assessed")
         if not self.content_reviewer.is_learning_reviewer(trusted.principal.employee_id,scope=assessment.scope):
             raise LearningServiceError("Assessment reviewer assignment is not verified")
         reviewed=replace(assessment,status=LearningStatus.REVIEWED,
@@ -99,7 +99,7 @@ class LearningManagementApplicationService:
         trusted=self._trusted(context); assessment=self.repository.get("assessment",assessment_id)
         self._authorize(trusted,"assessment.publish",assessment.scope)
         if assessment.status!=LearningStatus.REVIEWED:
-            raise LearningServiceError("Only independently reviewed assessment can be published")
+            raise LearningServiceError("Only assessed learning assessments can be published")
         if not self.approval_verifier.verify_approved_request(approval_ref,task_id=assessment_id,scope=assessment.scope):
             raise LearningServiceError("Owner approval evidence is not verified for assessment publication")
         published=replace(assessment,status=LearningStatus.PUBLISHED,approval_ref=approval_ref,
@@ -112,8 +112,8 @@ class LearningManagementApplicationService:
     def review_module(self,context,module_id,*,assessment_ref,correlation_id):
         trusted=self._trusted(context); module=self.repository.get("module",module_id)
         self._authorize(trusted,"module.review",module.scope)
-        if module.status!=LearningStatus.DRAFT or trusted.principal.employee_id==module.owner_ref:
-            raise LearningServiceError("Learning module requires independent review")
+        if module.status!=LearningStatus.DRAFT:
+            raise LearningServiceError("Only Draft learning modules can be functionally assessed")
         if not self.content_reviewer.is_learning_reviewer(trusted.principal.employee_id,scope=module.scope):
             raise LearningServiceError("Learning reviewer assignment is not verified")
         assessment=self.repository.get("assessment",assessment_ref)
@@ -130,7 +130,7 @@ class LearningManagementApplicationService:
         trusted=self._trusted(context); module=self.repository.get("module",module_id)
         self._authorize(trusted,"module.publish",module.scope)
         if module.status!=LearningStatus.REVIEWED:
-            raise LearningServiceError("Only independently reviewed modules may be published")
+            raise LearningServiceError("Only assessed learning modules may be published")
         if not self.approval_verifier.verify_approved_request(approval_ref,task_id=module_id,scope=module.scope):
             raise LearningServiceError("Owner approval evidence is not verified for module publication")
         published=replace(module,status=LearningStatus.PUBLISHED,approval_ref=approval_ref,version=module.version+1)
@@ -155,8 +155,8 @@ class LearningManagementApplicationService:
     def review_path(self,context,path_id,*,correlation_id):
         trusted=self._trusted(context); path=self.repository.get("path",path_id)
         self._authorize(trusted,"path.review",path.scope)
-        if path.status!=LearningStatus.DRAFT or trusted.principal.employee_id==path.owner_ref:
-            raise LearningServiceError("Learning path requires independent review")
+        if path.status!=LearningStatus.DRAFT:
+            raise LearningServiceError("Only Draft learning paths can be functionally assessed")
         if not self.content_reviewer.is_learning_reviewer(trusted.principal.employee_id,scope=path.scope):
             raise LearningServiceError("Learning reviewer assignment is not verified")
         reviewed=replace(path,status=LearningStatus.REVIEWED,reviewed_by=trusted.principal.employee_id,
@@ -170,7 +170,7 @@ class LearningManagementApplicationService:
         trusted=self._trusted(context); path=self.repository.get("path",path_id)
         self._authorize(trusted,"path.publish",path.scope)
         if path.status!=LearningStatus.REVIEWED:
-            raise LearningServiceError("Only independently reviewed learning paths may be published")
+            raise LearningServiceError("Only assessed learning paths may be published")
         if not self.approval_verifier.verify_approved_request(approval_ref,task_id=path_id,scope=path.scope):
             raise LearningServiceError("Owner approval evidence is not verified for learning path")
         published=replace(path,status=LearningStatus.PUBLISHED,approval_ref=approval_ref,version=path.version+1)
@@ -276,8 +276,8 @@ class LearningManagementApplicationService:
     def verify_assignment(self,context,assignment_id,*,correlation_id):
         trusted=self._trusted(context); assignment=self.repository.get("assignment",assignment_id)
         self._authorize(trusted,"assignment.verify",assignment.scope)
-        if assignment.status!=LearningAssignmentStatus.COMPLETED or trusted.principal.employee_id in {assignment.learner_ref,assignment.assigned_by}:
-            raise LearningServiceError("Learning completion requires independent reviewer")
+        if assignment.status!=LearningAssignmentStatus.COMPLETED or trusted.principal.employee_id == assignment.learner_ref:
+            raise LearningServiceError("Learning completion must be verified by an authorized assessor, not self-certified by the learner")
         if not self.assignment_reviewer.is_qualified_reviewer(trusted.principal.employee_id,scope=assignment.scope):
             raise LearningServiceError("Learning completion reviewer is not qualified")
         if not self.assignment_reviewer.verify_completion(assignment.completion_result_refs,

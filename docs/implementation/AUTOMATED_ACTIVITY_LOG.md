@@ -18290,3 +18290,11 @@
 - `813eb453ae44` Assert direct Owner approval without reviewer stage
 
 <!-- activity-event:push:813eb453ae445eeca6cdeb324488bfcddc509510 -->
+
+## 2026-12-28T16:32:58.916Z — Push to refs/heads/governance/owner-only-no-independent-review: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `cf69758f8b3d` Apply Owner-only decision model across governance and evidence assessments
+
+<!-- activity-event:push:cf69758f8b3d38785d99b0713a2251649aae69ab -->

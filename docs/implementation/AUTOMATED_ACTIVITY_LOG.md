@@ -22508,3 +22508,14 @@
 - `d97baa9e81aa` docs: record dual-provider deployment factory integration
 
 <!-- activity-event:push:d97baa9e81aacc53e1f66d5b36fc6d91b6b5675f -->
+
+## 2026-12-28T20:00:24.364Z — PR #2251 closed: Group: add durable adaptive search provider circuit breaker
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 1f1e5fb10305cbeb2fefe480e8a000c4f110318a
+- Base: main
+- Merged: true
+- Merge commit: 5c1195a17189512f8c92feeefdc125ca8fd9d890
+
+<!-- activity-event:pull_request:closed:6105770761:1f1e5fb10305cbeb2fefe480e8a000c4f110318a -->

@@ -64,7 +64,7 @@ class StrategyApplicationService:
         trusted=self._trusted(context); record=self.repository.get("objective",objective_id)
         self._authorize(trusted,"objective.approve",record.scope)
         if record.status!=ObjectiveStatus.DRAFT or trusted.principal.employee_id==record.created_by:
-            raise StrategyServiceError("Strategic objective approval requires independent Owner authority")
+            raise StrategyServiceError("Strategic objective approval requires authenticated Owner authority")
         if not self.approval_verifier.verify_approved_request(approval_ref,task_id=objective_id,scope=record.scope):
             raise StrategyServiceError("Owner approval evidence is not verified")
         approved=replace(record,status=ObjectiveStatus.APPROVED,approval_ref=approval_ref,version=record.version+1)
@@ -245,7 +245,7 @@ class StrategyApplicationService:
             sizing=self.repository.get("market_sizing",market_sizing_ref)
             case=self.repository.get("business_case",business_case_ref)
             if sizing.status!=AssessmentStatus.REVIEWED or case.status not in {AssessmentStatus.REVIEWED,AssessmentStatus.APPROVED}:
-                raise StrategyServiceError("Market sizing and business case must be independently reviewed")
+                raise StrategyServiceError("Market sizing and business case must be functionally assessed")
             if sizing.opportunity_id!=opportunity_id or case.opportunity_id!=opportunity_id:
                 raise StrategyServiceError("Linked assessments belong to a different opportunity")
             changes.update(market_sizing_ref=market_sizing_ref,business_case_ref=business_case_ref)

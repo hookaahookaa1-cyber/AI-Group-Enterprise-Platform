@@ -22440,3 +22440,14 @@
 - `1f1e5fb10305` test(research): verify circuit breaker preflight and success recovery wiring
 
 <!-- activity-event:push:1f1e5fb10305cbeb2fefe480e8a000c4f110318a -->
+
+## 2026-12-28T19:58:50.185Z — PR #2251 synchronize: Group: add durable adaptive search provider circuit breaker
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 1f1e5fb10305cbeb2fefe480e8a000c4f110318a
+- Base: main
+- Merged: false
+- Merge commit: f0e21a61ce18e2a5d7f5c62d3a054922e42a7af9
+
+<!-- activity-event:pull_request:synchronize:6105770761:1f1e5fb10305cbeb2fefe480e8a000c4f110318a -->

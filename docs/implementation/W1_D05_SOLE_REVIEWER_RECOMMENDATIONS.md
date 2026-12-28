@@ -1,3 +1,5 @@
+> **Superseded for current project execution by DEC-AUTH-005 (28 December 2026):** no separate independent human reviewer or reviewer committee is a mandatory Group-wide prerequisite. The assistant performs integrated functional assessment and automated challenge; the Owner remains the final human authority. Any narrow licensed/statutory qualification requirement remains action-specific and must be grounded in law or binding contract.
+
 # W1 D05 Sole-Reviewer Recommendations — Historical / Superseded
 
 **Document type:** Independent reviewer recommendation — not an approved policy decision  

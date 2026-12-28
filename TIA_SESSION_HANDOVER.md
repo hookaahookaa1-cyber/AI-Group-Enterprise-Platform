@@ -3141,3 +3141,14 @@ The consumer-side D03 receipt-binding and transfer-authorization conformance wor
 - Both registrations are restricted to PUBLIC-classified web search. Provider-specific runtime, Foundation disclosure, provider/account/service quota and usage receipt verification remain independently required.
 - Exact-head Enterprise Batch, Async Provider Usage, Contract Tests, PostgreSQL Conformance, D03 Evidence Capture, Trade Discovery Evidence Chain, both Census checks and Project Activity Ledger succeeded.
 - No provider credentials/accounts, activation, live calls, credit consumption, paid usage or deployment.
+
+
+## 2026-12-28 — PR #2251 merged: durable adaptive provider circuit breaker
+
+- Merge commit: `5c1195a17189512f8c92feeefdc125ca8fd9d890`; exact tested head `1f1e5fb10305cbeb2fefe480e8a000c4f110318a`.
+- Added Group-owned CLOSED/OPEN/HALF_OPEN provider circuit state, in-memory reference implementation, and PostgreSQL row-lock implementation scoped by opaque account reference + provider + service. Migration: `0003_create_provider_search_circuit_states.sql`.
+- Governed search acquires the circuit before Business usage reservation and provider I/O. Only verified `provider_rate_limited` response failures increment the breaker; successful verified responses close/reset it. Open circuits block pre-invocation and existing failover can use the separately governed fallback. No health probes.
+- PostgreSQL TIA Search composition wires the durable circuit store when an exact provider account reference is configured. Default policy is conservative application configuration, not provider quota.
+- Exact-head Async Provider Usage, Enterprise Batch, PostgreSQL Conformance, Contract Tests, Operational Acceptance, D03 Evidence Capture, Trade Discovery Evidence Chain, Census and Project Activity Ledger checks all succeeded.
+- No credentials, provider activation, external API calls, credit consumption, paid usage or deployment.
+- Remaining before live API calls: exact failed-subset disclosure/retry, provider usage estimate-to-invoice reconciliation, end-to-end deployment configuration and live smoke-test runbook. Research lead persistence and D03 source/model-transfer/AD-058 boundaries remain separate gates.

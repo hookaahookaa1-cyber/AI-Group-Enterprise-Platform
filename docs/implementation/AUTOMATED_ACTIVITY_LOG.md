@@ -18675,3 +18675,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:52339976460:1:cancelled -->
+
+## 2026-12-28T16:46:30.173Z — Push to refs/heads/governance/owner-only-no-independent-review: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f2d33ed9cc70` Remove independent reviewer gates from strategy, HR and learning workflows
+
+<!-- activity-event:push:f2d33ed9cc70bf9f52756aed35fe02ed30e81649 -->

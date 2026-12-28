@@ -19390,3 +19390,11 @@
 - Merge commit: 2e6cb86093b2151b9a8cb2da388aa6236f6bd724
 
 <!-- activity-event:pull_request:synchronize:6102287320:3365f0b9868723aef33f4a5c15cf99d8383a02ae -->
+
+## 2026-12-28T17:12:54.797Z — Push to refs/heads/governance/owner-only-no-independent-review: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `4337e592674e` Correct dual-provider governance to use direct Owner approval without independent reviewer
+
+<!-- activity-event:push:4337e592674e7e7df045c12a272608a21684aedf -->

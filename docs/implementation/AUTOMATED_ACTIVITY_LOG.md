@@ -23091,3 +23091,11 @@
 - `605f09156166` Usage: default unverified direct settlements to UNKNOWN cost basis
 
 <!-- activity-event:push:605f09156166afa65b5599515a5234fde39d639b -->
+
+## 2026-12-28T20:26:01.099Z — Push to refs/heads/platform/persist-provider-usage-cost-basis: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `d3bb399cc7e4` Usage: default unverified direct settlements to UNKNOWN cost basis
+
+<!-- activity-event:push:d3bb399cc7e4f9add5d143058f72ba7d06bfa52e -->

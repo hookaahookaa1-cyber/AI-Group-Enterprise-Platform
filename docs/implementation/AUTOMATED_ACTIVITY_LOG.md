@@ -21137,3 +21137,14 @@
 - `b4ed8b113213` Normalize spacing in provider health lifecycle tests
 
 <!-- activity-event:push:b4ed8b113213ea9ee00f2687078c84dcd70efb74 -->
+
+## 2026-12-28T18:49:07.927Z — PR #2245 synchronize: Route around known degraded research search providers
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: b4ed8b113213ea9ee00f2687078c84dcd70efb74
+- Base: main
+- Merged: false
+- Merge commit: b9527e5e4861cc137d65f198f8d4a33aa3dfa36f
+
+<!-- activity-event:pull_request:synchronize:6104510947:b4ed8b113213ea9ee00f2687078c84dcd70efb74 -->

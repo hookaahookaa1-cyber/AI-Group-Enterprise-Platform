@@ -176,7 +176,7 @@ class MarketSizingAssessment:
                 raise ValueError(f"{key} are required")
         object.__setattr__(self,"status",AssessmentStatus(self.status))
         if self.status==AssessmentStatus.REVIEWED and not all((self.reviewed_by,self.reviewed_at)):
-            raise ValueError("Reviewed assessment requires independent review evidence")
+            raise ValueError("Reviewed assessment requires an assessment actor and timestamp")
         if self.version<1: raise ValueError("Version must be positive")
 
 

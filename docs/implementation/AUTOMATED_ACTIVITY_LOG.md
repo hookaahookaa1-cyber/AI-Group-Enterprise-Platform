@@ -20583,3 +20583,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:52348512440:1:failure -->
+
+## 2026-12-28T17:34:02.418Z — Push to refs/heads/governance/owner-only-no-independent-review: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `3b14f690e367` Mark legacy reviewer flag and disclosure approval semantics as Owner-only
+
+<!-- activity-event:push:3b14f690e367700cd0234643ba3ff7f7a89b50da -->

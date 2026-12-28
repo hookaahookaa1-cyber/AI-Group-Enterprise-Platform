@@ -10,6 +10,7 @@ import pytest
 from ai_group_platform.provider_execution import (
     GovernedProviderExecutor, ProviderAccountingFailed, ProviderUsageReceipt,
 )
+from ai_group_platform.provider_account_rate_limit import ProviderAccountRateLimitError
 from ai_group_platform.usage import UsageReservation, UsageReservationStatus
 from group_operating_systems.research.search_provider import (
     SearchLead, SearchQuery, SearchRequest, SearchResponse,
@@ -75,6 +76,40 @@ class FakeUsageGuard:
         return released
 
 
+class FakeAccountRateLimiter:
+    def __init__(self, *, deny=False):
+        self.deny = deny
+        self.reservations = {}
+        self.reserve_calls = 0
+        self.invoke_calls = 0
+        self.release_calls = 0
+
+    def reserve(self, **identity):
+        self.reserve_calls += 1
+        if self.deny:
+            raise ProviderAccountRateLimitError("account minute quota exhausted")
+        item = SimpleNamespace(
+            reservation_id=identity["reservation_id"],
+            status="RESERVED",
+        )
+        self.reservations[item.reservation_id] = item
+        return item
+
+    def mark_invoked(self, reservation_id, *, occurred_at):
+        self.invoke_calls += 1
+        item = self.reservations[reservation_id]
+        item.status = "INVOKED"
+        return item
+
+    def release_before_invocation(self, reservation_id):
+        self.release_calls += 1
+        item = self.reservations[reservation_id]
+        if item.status != "RESERVED":
+            raise RuntimeError("invoked reservation cannot be released")
+        item.status = "RELEASED"
+        return item
+
+
 class FakeAdapter:
     provider_id = "fixture-search"
     provider_version = "1.0"
@@ -136,7 +171,7 @@ class FakeVerifier:
         )
 
 
-def make_runtime(*, adapter=None, verifier=None, guard=None, usage_profile=None, classification_resolver=FakeClassificationResolver()):
+def make_runtime(*, adapter=None, verifier=None, guard=None, usage_profile=None, classification_resolver=FakeClassificationResolver(), account_rate_limiter=None):
     adapter = adapter or FakeAdapter()
     verifier = verifier or FakeVerifier()
     guard = guard or FakeUsageGuard()
@@ -160,6 +195,8 @@ def make_runtime(*, adapter=None, verifier=None, guard=None, usage_profile=None,
         ),
         receipt_verifier=verifier, audit=audit,
         classification_resolver=classification_resolver,
+        account_rate_limiter=account_rate_limiter,
+        provider_account_ref="opaque-fixture-account" if account_rate_limiter is not None else None,
     )
     return runtime, adapter, verifier, guard
 
@@ -305,3 +342,63 @@ def test_registry_rejection_occurs_before_reservation_or_provider_call():
             correlation_id="corr-1", idempotency_key="attempt-1",
         ))
     assert adapter.calls == 0 and guard.reserve_calls == 0
+
+
+
+def test_account_rate_reservation_is_committed_before_provider_and_not_released_after_invocation():
+    limiter = FakeAccountRateLimiter()
+    runtime, adapter, _, guard = make_runtime(account_rate_limiter=limiter)
+    result = asyncio.run(runtime.execute(
+        request(), provider_id="fixture-search", provider_version="1.0",
+        business_id="business-1", actor_id="actor-1", task_id="task-1",
+        correlation_id="corr-1", idempotency_key="account-rate-attempt",
+    ))
+    assert adapter.calls == 1
+    assert limiter.reserve_calls == 1
+    assert limiter.invoke_calls == 1
+    assert limiter.release_calls == 0
+    assert next(iter(limiter.reservations.values())).status == "INVOKED"
+    assert guard.settle_calls == 1
+
+
+def test_account_rate_exhaustion_blocks_before_business_usage_reservation_or_provider_call():
+    limiter = FakeAccountRateLimiter(deny=True)
+    runtime, adapter, _, guard = make_runtime(account_rate_limiter=limiter)
+    with pytest.raises(ProviderAccountRateLimitError, match="minute quota"):
+        asyncio.run(runtime.execute(
+            request(), provider_id="fixture-search", provider_version="1.0",
+            business_id="business-1", actor_id="actor-1", task_id="task-1",
+            correlation_id="corr-1", idempotency_key="account-rate-denied",
+        ))
+    assert limiter.reserve_calls == 1
+    assert limiter.invoke_calls == 0
+    assert limiter.release_calls == 0
+    assert adapter.calls == 0
+    assert guard.reserve_calls == 0
+
+
+def test_account_rate_reservation_is_released_when_business_usage_reservation_fails_pre_invocation():
+    from ai_group_platform.usage import UsageQuotaExceeded
+
+    class DeniedBusinessUsageGuard(FakeUsageGuard):
+        def reserve(self, **kwargs):
+            self.reserve_calls += 1
+            raise UsageQuotaExceeded("Business policy quota exhausted")
+
+    limiter = FakeAccountRateLimiter()
+    guard = DeniedBusinessUsageGuard()
+    runtime, adapter, _, _ = make_runtime(
+        account_rate_limiter=limiter, guard=guard,
+    )
+    with pytest.raises(UsageQuotaExceeded):
+        asyncio.run(runtime.execute(
+            request(), provider_id="fixture-search", provider_version="1.0",
+            business_id="business-1", actor_id="actor-1", task_id="task-1",
+            correlation_id="corr-1", idempotency_key="account-rate-preflight-release",
+        ))
+    assert limiter.reserve_calls == 1
+    assert limiter.invoke_calls == 0
+    assert limiter.release_calls == 1
+    assert next(iter(limiter.reservations.values())).status == "RELEASED"
+    assert adapter.calls == 0
+

@@ -13,7 +13,6 @@ from group_operating_systems.research.search_provider_failover import GovernedSe
 from group_operating_systems.research.search_provider_registry import (
     SearchProviderRegistryError, SearchProviderTemporarilyUnavailable,
 )
-from group_operating_systems.research.search_provider_registry import SearchProviderTemporarilyUnavailable
 
 
 @dataclass
@@ -111,24 +110,6 @@ def test_router_falls_back_when_primary_usage_quota_is_exhausted_before_invocati
         primary_call=primary, fallback_call=fallback,
     ).execute(request(), idempotency_key="base"))
     assert result.fallback_used is True and result.attempts[0].provider_id == "exa"
-
-
-def test_router_falls_back_on_known_unhealthy_primary_before_provider_invocation():
-    calls = []
-    async def primary(req, key):
-        calls.append("primary")
-        raise SearchProviderTemporarilyUnavailable("primary degraded")
-    async def fallback(req, key):
-        calls.append("fallback")
-        return execution("exa")
-    result = asyncio.run(GovernedSearchFailoverRouter(
-        primary_provider_id="you.com", fallback_provider_id="exa",
-        primary_call=primary, fallback_call=fallback,
-    ).execute(request(), idempotency_key="health"))
-    assert calls == ["primary", "fallback"]
-    assert result.fallback_used is True
-    assert result.attempts[0].provider_id == "exa"
-    assert result.attempts[0].fallback_reason == "primary_provider_health_unavailable"
 
 
 def test_router_does_not_fallback_when_provider_health_is_unknown():

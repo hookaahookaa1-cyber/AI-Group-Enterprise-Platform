@@ -23303,3 +23303,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:52380164443:1:success -->
+
+## 2026-12-28T20:38:16.820Z — Push to refs/heads/platform/persist-provider-usage-cost-basis: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `63ec849c1fd3` Correct PostgreSQL reservation policy column offsets
+
+<!-- activity-event:push:63ec849c1fd3f095208839a6d34d118a4b91f88a -->

@@ -455,13 +455,13 @@ class SQLiteProviderUsageGuard:
 
     def settle(
         self, reservation_id: str, *, business_id: str, actual_units: int,
-        actual_cost: Decimal, settled_at: datetime, cost_basis: str = "PROVIDER_REPORTED",
+        actual_cost: Decimal, settled_at: datetime, cost_basis: str = "UNKNOWN",
         audit_event: Mapping[str, str] | None = None,
     ) -> UsageReservation:
         if isinstance(actual_units, bool) or not isinstance(actual_units, int) or actual_units < 0:
             raise ValueError("actual_units must be a non-negative integer")
         cost = _decimal(actual_cost, "actual_cost")
-        if cost_basis not in {"PROVIDER_REPORTED", "PROVIDER_ESTIMATE", "FIXED_RATE_ESTIMATE", "ZERO_COST"}:
+        if cost_basis not in {"PROVIDER_REPORTED", "PROVIDER_ESTIMATE", "FIXED_RATE_ESTIMATE", "ZERO_COST", "UNKNOWN"}:
             raise ValueError("unsupported provider usage cost basis")
         instant = _aware(settled_at, "settled_at")
         if self._connection.in_transaction:

@@ -22253,3 +22253,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:6105714802:550248b6fda595203ebcabf77fda4e7c8cb7714b -->
+
+## 2026-12-28T19:54:54.186Z — Push to refs/heads/tia/provider-runtime-deployment-factory: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `550248b6fda5` ci(research): run dual-provider registry configuration tests
+
+<!-- activity-event:push:550248b6fda595203ebcabf77fda4e7c8cb7714b -->

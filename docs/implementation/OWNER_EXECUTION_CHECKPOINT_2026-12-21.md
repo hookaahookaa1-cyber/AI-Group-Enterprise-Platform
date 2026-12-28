@@ -3371,3 +3371,12 @@ PR #2257 merged at `a3413c71814f280bccb2906715f82887cd72efeb` from exact tested 
 - Keep evidence types separate: per-request receipt, provider-key period report, account balance snapshot, rate card and invoice/statement. Aggregates do not settle or overwrite individual requests.
 - Exact-head Enterprise Batch and both append-event checks passed. Documentation only; no provider/account access or billing call occurred.
 - Next implementation requires approved read-only billing source/access and policy for account/key metadata. No credentials, Team Management enablement, billing API calls, credit consumption, paid usage or production change.
+
+
+## 2026-12-28 — PR #2258 merged: provider decision-record refresh
+
+PR #2258 merged at `2faea0c23b87bd7e0cead6d69a2d212d2a6c668e` from exact tested head `c590b03541b144bf82e2bfa7de8773bdea6471bd`.
+
+- Marked the You.com cost-basis implementation gap closed by #2254 and updated the source qualification path for period billing evidence.
+- Refreshed the provider comparison decision: You.com Web Search Primary / Exa Search Lite Fallback is Owner-approved and reversible; no provider activation or account setup is implied.
+- Exact-head Enterprise Batch and both append-event checks passed. Documentation only; no provider billing access, credentials, live calls, credits, paid usage or deployment.

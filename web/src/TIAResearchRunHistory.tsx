@@ -44,6 +44,7 @@ export default function TIAResearchRunHistory({
   const [runResult, setRunResult] = useState<TIAResearchDeskRunResponse | null>(null);
   const [retry, setRetry] = useState<RetryPreparation | null>(null);
   const [retryResult, setRetryResult] = useState<TIAResearchDeskRunResponse | null>(null);
+  const [decisionReason, setDecisionReason] = useState("");
 
   const refresh = useCallback(async () => {
     setLoading(true);
@@ -94,6 +95,44 @@ export default function TIAResearchRunHistory({
       setActionNotice("Exact provider-bound disclosure is prepared. Search will remain blocked until approval is confirmed.");
     } catch (reason) {
       setActionError(reason instanceof Error ? reason.message : "Unable to prepare search disclosure.");
+    } finally { setActionLoading(false); }
+  }
+
+  async function decideDisclosure(approvalRequestId: string, approved: boolean) {
+    if (!approved && !decisionReason.trim()) {
+      setActionError("A reason is required to reject a disclosure.");
+      return;
+    }
+    setActionLoading(true); setActionError(""); setActionNotice("");
+    try {
+      const result = await tiaApi.decideResearchDisclosure(
+        approvalRequestId, businessId, approved, decisionReason.trim(),
+      );
+      setDisclosure(current => current ? {
+        ...current,
+        approval_status: current.approval_request_id === approvalRequestId
+          ? result.status : current.approval_status,
+        additional_provider_preparations: current.additional_provider_preparations?.map(item =>
+          item.approval_request_id === approvalRequestId
+            ? { ...item, approval_status: result.status } : item),
+      } : current);
+      setRetry(current => current ? {
+        ...current,
+        disclosure: {
+          ...current.disclosure,
+          approval_status: current.disclosure.approval_request_id === approvalRequestId
+            ? result.status : current.disclosure.approval_status,
+          additional_provider_preparations: current.disclosure.additional_provider_preparations?.map(item =>
+            item.approval_request_id === approvalRequestId
+              ? { ...item, approval_status: result.status } : item),
+        },
+      } : current);
+      setDecisionReason("");
+      setActionNotice(approved
+        ? "Foundation recorded the Owner approval for this exact provider disclosure."
+        : "Foundation recorded the Owner rejection. This disclosure cannot authorize search.");
+    } catch (reason) {
+      setActionError(reason instanceof Error ? reason.message : "Foundation could not record the Owner decision.");
     } finally { setActionLoading(false); }
   }
 
@@ -196,6 +235,11 @@ export default function TIAResearchRunHistory({
       </>}
     </div>
 
+    <label className="tia-decision-reason">
+      Rejection reason (required only when rejecting)
+      <textarea value={decisionReason} onChange={event => setDecisionReason(event.target.value)} maxLength={2000}
+        placeholder="Explain why this exact disclosure should not be approved." />
+    </label>
     {actionLoading && <div className="loading">Processing the requested Research Desk action…</div>}
     {actionError && <div className="error" role="alert"><b>Research Desk action unavailable</b><span>{actionError}</span></div>}
     {actionNotice && <div className="tia-success" role="status">{actionNotice}</div>}
@@ -247,8 +291,28 @@ export default function TIAResearchRunHistory({
         </div>)}
       </details>
       {!initialApproved && <p className="coverage-boundary">
-        Approval is not yet confirmed. Complete the Owner approval in the Foundation approval workflow, then refresh approval status here.
+        Approval is not yet confirmed. The exact query payload above is bound to this Foundation request and provider.
       </p>}
+      {["submitted", "reviewed"].includes(approvalStatus(disclosure.approval_status)) && <>
+        <div className="tia-research-controls">
+          <button className="refresh" onClick={() => void decideDisclosure(disclosure.approval_request_id, true)} disabled={actionLoading}>
+            Approve exact {disclosure.provider_id} disclosure
+          </button>
+          <button className="text-button" onClick={() => void decideDisclosure(disclosure.approval_request_id, false)} disabled={actionLoading || !decisionReason.trim()}>
+            Reject disclosure
+          </button>
+        </div>
+      </>}
+      {disclosure.additional_provider_preparations?.map(item =>
+        ["submitted", "reviewed"].includes(approvalStatus(item.approval_status)) && <div className="tia-research-controls" key={item.approval_request_id}>
+          <span className="coverage-boundary">Fallback {item.provider_id} {item.provider_version} uses the same exact query payload shown above.</span>
+          <button className="refresh" onClick={() => void decideDisclosure(item.approval_request_id, true)} disabled={actionLoading}>
+            Approve fallback disclosure
+          </button>
+          <button className="text-button" onClick={() => void decideDisclosure(item.approval_request_id, false)} disabled={actionLoading || !decisionReason.trim()}>
+            Reject fallback
+          </button>
+        </div>)}
     </article>}
 
     {runResult && <article className="tia-run-card">
@@ -314,11 +378,31 @@ export default function TIAResearchRunHistory({
             Execute approved retry
           </button>}
         </div>}
-        {isPrepared && retry && <div className="tia-run-detail">
+        {isPrepared && retry && <>
+        <div className="tia-run-detail">
           <div><b>Retry approval</b><span>{retry.disclosure.approval_status.toUpperCase()} · {retry.disclosure.approval_request_id}</span></div>
           <div><b>Exact query IDs</b><span>{ids(retry.queryIds)}</span></div>
-          {!retryApproved && <div><b>Next step</b><span>Complete Owner approval in Foundation, then refresh retry approval status.</span></div>}
+          {!retryApproved && <div><b>Next step</b><span>Review the exact retry payload and record the Owner decision below.</span></div>}
+        </div>
+        {["submitted", "reviewed"].includes(approvalStatus(retry.disclosure.approval_status)) && <div className="tia-research-controls">
+          <button className="refresh" onClick={() => void decideDisclosure(retry.disclosure.approval_request_id, true)} disabled={actionLoading}>
+            Approve exact retry disclosure
+          </button>
+          <button className="text-button" onClick={() => void decideDisclosure(retry.disclosure.approval_request_id, false)} disabled={actionLoading || !decisionReason.trim()}>
+            Reject retry disclosure
+          </button>
         </div>}
+        {retry.disclosure.additional_provider_preparations?.map(item =>
+          ["submitted", "reviewed"].includes(approvalStatus(item.approval_status)) && <div className="tia-research-controls" key={item.approval_request_id}>
+            <span className="coverage-boundary">Fallback {item.provider_id} uses the same exact retry query subset.</span>
+            <button className="refresh" onClick={() => void decideDisclosure(item.approval_request_id, true)} disabled={actionLoading}>
+              Approve fallback retry
+            </button>
+            <button className="text-button" onClick={() => void decideDisclosure(item.approval_request_id, false)} disabled={actionLoading || !decisionReason.trim()}>
+              Reject fallback retry
+            </button>
+          </div>)}
+      </>}
         <details>
           <summary>Coverage digests and query sets</summary>
           <small>Plan digest: {run.plan_digest}</small>

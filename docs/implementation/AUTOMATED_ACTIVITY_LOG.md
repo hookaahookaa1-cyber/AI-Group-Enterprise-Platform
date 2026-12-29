@@ -26289,3 +26289,11 @@
 - `f972d08dcbfe` test(tia): validate exact D03 capability provenance composition
 
 <!-- activity-event:push:f972d08dcbfefa0c6c5761f288ccbfb14013caa2 -->
+
+## 2026-12-29T17:20:58.566Z — Push to refs/heads/feat/tia-d03-capability-provenance-preview: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `9b86ceb003b7` feat(tia): add typed capability provenance preview client
+
+<!-- activity-event:push:9b86ceb003b7d51ab4efdfb853de6307f5bf7ce3 -->

@@ -24759,3 +24759,11 @@
 - `8f56645e3865` feat(tia): expose Foundation search disclosure Owner decision
 
 <!-- activity-event:push:8f56645e3865f2bb3312378761cc52945418179c -->
+
+## 2026-12-29T15:31:43.991Z — Push to refs/heads/feat/tia-foundation-disclosure-owner-decision: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `e76f0c6286ef` feat(tia): mount Foundation disclosure decision route
+
+<!-- activity-event:push:e76f0c6286ef3255cdea39cfca0b7a38e2a2286b -->

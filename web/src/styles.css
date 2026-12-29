@@ -124,3 +124,4 @@
 .tia-run-query{display:grid;gap:5px;padding:10px 0;border-top:1px solid #263750}
 .tia-run-query b{font-size:10px;color:#dce8fa}
 .tia-run-query span{font-size:11px;line-height:1.5;color:#c4d0e0;overflow-wrap:anywhere}
+.tia-run-query a{font-size:10px;line-height:1.5;color:#83b7ff;overflow-wrap:anywhere}

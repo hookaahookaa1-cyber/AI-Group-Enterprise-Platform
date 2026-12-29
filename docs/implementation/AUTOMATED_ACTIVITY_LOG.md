@@ -25221,3 +25221,11 @@
 - `4925b29ba724` fix(tia): suppress credential-bearing D03 source URLs
 
 <!-- activity-event:push:4925b29ba724ea9d1f694c8c90a32f6d58027e9d -->
+
+## 2026-12-29T15:48:57.587Z — Push to refs/heads/feat/tia-d03-evidence-readback-view: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `8b2c90d693ba` test(tia): withhold credential-bearing D03 source URLs
+
+<!-- activity-event:push:8b2c90d693ba8c3bb8d668f7f8dc3b0867c7ebcf -->

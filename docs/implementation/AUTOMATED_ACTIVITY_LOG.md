@@ -25181,3 +25181,11 @@
 - `30c662cac841` style(tia): format D03 evidence source links
 
 <!-- activity-event:push:30c662cac841f81d411c17854ff0fbacd3d26d0b -->
+
+## 2026-12-29T15:48:03.533Z — Push to refs/heads/feat/tia-d03-evidence-readback-view: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `2576b6717ea9` fix(tia): bind D03 evidence reads to Foundation Business scope
+
+<!-- activity-event:push:2576b6717ea99c54bad7b2cd26338b528afb38d9 -->

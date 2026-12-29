@@ -30,6 +30,10 @@ class TIAEvidenceRepository(Protocol):
         self, subject_id: str, *, business_id: str,
         subject_type: str = "counterparty", limit: int = 200,
     ) -> tuple[EvidenceItem, ...]: ...
+    def list_assessments_for_subject(
+        self, *, business_id: str, subject_type: str, subject_id: str,
+        limit: int = 100,
+    ) -> tuple[ClaimAssessment, ...]: ...
     def list_assessments(
         self, *, business_id: str, subject_type: str, subject_id: str,
         claim_key: str, limit: int = 100,

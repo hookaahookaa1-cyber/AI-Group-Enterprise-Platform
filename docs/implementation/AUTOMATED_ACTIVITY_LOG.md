@@ -24376,3 +24376,11 @@
 - `7519e2771354` feat(tia): add governed Research Desk run and retry client calls
 
 <!-- activity-event:push:7519e2771354f24cfe8f2ed19b00b08755b110de -->
+
+## 2026-12-29T03:11:37.244Z — Push to refs/heads/feat/tia-research-run-controls: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `cac72ddfe10b` test(tia): verify Research Desk plan and run client flows
+
+<!-- activity-event:push:cac72ddfe10bd41f09800fffd9e6ec07420d1321 -->

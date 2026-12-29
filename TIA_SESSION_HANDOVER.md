@@ -3288,3 +3288,25 @@ The consumer-side D03 receipt-binding and transfer-authorization conformance wor
 2. Once an exact link exists, surface D03 evidence metadata beside the discovered leads and enable field-level claim-to-evidence review without copying D03 masters.
 3. Reconcile the missing authorized TIA ClaimAssessment write facade/API; its classification semantics, source hierarchy, corroboration and claim-specific freshness remain unresolved and D05 action coverage is finite.
 4. Continue supplier-confirmed comparable-offer intake and commercial evaluation.
+
+
+## 2026-12-29 continuation — PR #2267 merged: Owner-only immutable TIA↔D03 project link
+
+PR #2267 merged to `main` as `b0b93cf4434835b261a85fb03349551205d56dd7` from exact tested head `79da788e1d36a3f50e9ad83c3bb28d2a67e9418a`. This supersedes the #2266 note below that said no link-creation path existed.
+
+- Added the exact delegated D05 EC-08 action `tia.research.project.link` on resource `tia_d03_research_project_link`, recorded in D05-W1-FND062-005 and the finite EC-08/FND-062 action set. It is FOUNDATION_ONLY and Owner-only; no new permission ID, role mapping or employee grant is created.
+- Added CSRF-protected `POST /api/v1/tia/requests/{request_id}/d03-project-link?business_id=...` and the Workspace exact-project-ID control. It links only one existing ACTIVE D03 project version to the exact current TIA TradeRequest version in the authoritative Foundation Business scope.
+- The operation requires D03 `research.read`, rechecks the TIA request version before writing, requires the link repository and Foundation audit to share the same physical database transaction, and rolls back the link if audit append fails. Exact replay returns the immutable existing link without a duplicate creation event; conflicting bindings are rejected. A D03 project version cannot be reused for another TIA request version.
+- #2266's read-only `GET /api/v1/tia/requests/{request_id}/d03-evidence` and metadata-only Workspace panel remain. No document bytes, object refs or content hashes are exposed; unsafe/credential-bearing URLs are withheld. D03 remains evidence system of record.
+- Exact PR-head CI SUCCESS: TIA Operational Acceptance #676, PostgreSQL Persistence Conformance #1163, D03 Research Integration Contract Tests #606, Owner Dashboard Web Build #99, Owner Dashboard Playwright E2E #97, Final Enterprise Batch Acceptance #5462, TIA DB2-L AST Census #1374, W1 D05 AST Audit Producer Census #1533, Project Activity Ledger #25414.
+
+**Runtime boundary:** the PostgreSQL TIA project-link repository remains optional in composition, and its existing migration has not been applied. Both the D03 read port and project-link repository must be configured; otherwise the API reports unavailable. No D03 project or evidence was created/modified, no target site was fetched, no migration was applied, and no provider activation, credentials, paid usage, model transfer, supplier communication or deployment occurred.
+
+**Governance boundary:** the exact EC-08 action is Owner-only and does not create/grant a permission. D05 FOUNDATION_ONLY classification is not production acceptance. D02 append acknowledgement/read-back/UNKNOWN handling, D01 idempotency, D04 minimization, Architecture/Security, W1/#521, DB2-L/#1358 and TIA Production/#455 remain open/gated.
+
+### Next integrated execution
+
+1. Verify/configure the existing PostgreSQL project-link repository and D03 read port in the approved runtime composition; do not apply the migration or change production runtime without the relevant Owner gate. Do not create a live link until an exact active D03 project ID and configured authorized runtime are available.
+2. Connect linked D03 evidence metadata to TIA product/capability claims through provenance-only references; do not copy D03 masters or promote D03 VERIFIED to commercial truth.
+3. Resolve the missing authorized TIA ClaimAssessment write facade and its exact action, classification, source hierarchy, corroboration and field-specific freshness semantics.
+4. Continue supplier-confirmed comparable-offer intake and evidence-backed landed-cost/time/risk comparison.

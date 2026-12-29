@@ -90,3 +90,12 @@ For the shared `TIAApplication._audit` constructor row FND-062:
 This decision approves only the exact policy classification above. It does not authorize a witness mapping, Foundation-to-Group-Tool bridge, schema, API, permission, provider, credential, key, retention, export, external outreach, RFQ dispatch, offer acceptance, payment, contract, deployment, production activation or phase acceptance.
 
 W1/#521 remains OPEN / BLOCKING W2. W0 remains ACTIVE / NOT CLOSED. D02 and D04 technical/records conditions remain open.
+
+
+## 8. Delegated exact-action amendment — TIA D03 project link (2026-12-29)
+
+Under D05 delegated decision-surrogate authority (DEC-AUTH-001/002, DEC-AUTH-004, DEC-AUTH-005 and DEC-W1-001), approve one additional exact EC-08 Foundation audit action only: **`tia.research.project.link`**, resource type **`tia_d03_research_project_link`**, produced by `TIAApplication.link_d03_project_as`. It records creation of one immutable TIA-owned reference from the exact current TradeRequest version to one existing ACTIVE D03 project version in the same authoritative Foundation Group/Company/Business scope. The actor is the authenticated Owner employee; the event resource ID is the immutable TIA link ID; the event scope is `business:{business_id}`; outcome is `completed`.
+
+The operation requires the existing D03 `research.read` gate and the exact active project/version. It rechecks the TIA request version before write, enforces same-connection Foundation audit/link transaction, is idempotent for an exact existing binding, and rejects conflicting or stale bindings. It creates no D03 project/evidence and performs no target retrieval or external side effect. No new permission ID, catalogue definition, role mapping or grant is created; the route is Owner-only. No wildcard action is approved. Exact decision and conditions: `W1_D05_FND062_TIA_D03_PROJECT_LINK_ACTION_DISPOSITION_2026-12-29.md`.
+
+The FND-062 exact action set is now 23 values (17 from D05-W1-EC08-001, five from this file's original §1, and this one delegated amendment). FOUNDATION_ONLY is a policy class only: it does not close D02 typed append acknowledgement/read-back/UNKNOWN handling, D01 idempotency, D04 minimization, Architecture/Security review, DB2-L or production acceptance. The PostgreSQL link repository remains optional; no migration is applied by this decision.

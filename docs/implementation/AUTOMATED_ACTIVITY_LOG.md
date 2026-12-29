@@ -26457,3 +26457,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:52574456735:1:success -->
+
+## 2026-12-29T17:26:59.698Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `4f0b460c7d44` feat(tia): preview exact D03 provenance for capability evidence (#2270)
+
+<!-- activity-event:push:4f0b460c7d440531bef20f0a5fc443ea277820ea -->

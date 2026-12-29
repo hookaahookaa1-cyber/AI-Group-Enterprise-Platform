@@ -119,3 +119,8 @@
 .tia-run-card details small{display:block;margin-top:5px}
 @media(max-width:900px){.tia-run-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:650px){.tia-run-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.tia-run-detail{grid-template-columns:1fr}.tia-run-card-head{flex-direction:column}}
+
+.tia-research-controls{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:12px 0}
+.tia-run-query{display:grid;gap:5px;padding:10px 0;border-top:1px solid #263750}
+.tia-run-query b{font-size:10px;color:#dce8fa}
+.tia-run-query span{font-size:11px;line-height:1.5;color:#c4d0e0;overflow-wrap:anywhere}

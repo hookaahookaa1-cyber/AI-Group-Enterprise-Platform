@@ -24881,3 +24881,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:52553608559:1:success -->
+
+## 2026-12-29T15:35:19.032Z — PR #2264 closed: feat(tia): connect Research Desk disclosure decisions to Foundation
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 2d0f7a02ce0d0776f7abb153cfc239143b522468
+- Base: main
+- Merged: true
+- Merge commit: c429ec8ca449ecff12f5d2c1fc8bf2ca23fd50b7
+
+<!-- activity-event:pull_request:closed:6123259635:2d0f7a02ce0d0776f7abb153cfc239143b522468 -->

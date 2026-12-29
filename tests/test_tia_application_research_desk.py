@@ -12,7 +12,7 @@ from tests.test_research_search_provider_runtime import (
     FakeUsageGuard, FakeVerifier, FakeClassificationResolver, make_runtime,
 )
 
-from tia.application import TIAApplication
+from tia.application import TIAApplication, TIAResearchDeskRunOutcome
 from tia.discovery.reference_errors import TIAResearchReferenceResolutionError
 from tia.discovery.research_desk import TIAResearchDeskInputs, TIAResearchDeskService
 from tia.discovery.search_request import build_group_exploratory_search_request
@@ -129,6 +129,43 @@ class TIAApplicationResearchDeskTests(unittest.TestCase):
 
         app.research_run_coverage_repository = CoverageRepository()
         return app, current_request, prior, query_ids
+
+    def test_persisted_run_coverage_marks_definitive_provider_rate_limit_as_retryable(self):
+        app, current_request, prior, query_ids = self._build_retry_case()
+        fixed = datetime(2026, 12, 29, 12, 0, tzinfo=timezone.utc)
+        plan = app.plan_country_desk_search_as(
+            object(), request_id=current_request.request_id,
+            business_id=current_request.scope.business_id, correlation_id="retry-persist-plan",
+        )
+        failed_id = query_ids[1]
+        execution = SimpleNamespace(
+            search_result=SimpleNamespace(
+                provider_id="youcom.web", provider_version="v1",
+                failures=(SimpleNamespace(
+                    query_id=failed_id, category="provider_rate_limited", retryable=True,
+                ),),
+            ),
+            coverage=SimpleNamespace(
+                attempted_query_ids=(failed_id,), successful_query_ids=(),
+                incomplete_query_ids=(), not_started_query_ids=tuple(query_ids[2:]),
+            ),
+            usage_reservation_id="usage-retryable",
+        )
+
+        class CaptureRepository:
+            def add(self, item):
+                self.item = item
+                return item
+
+        repository = CaptureRepository()
+        app.research_run_coverage_repository = repository
+        outcome = app._persist_research_run_coverage_as(
+            object(), outcome=TIAResearchDeskRunOutcome(plan=plan, execution=execution),
+            business_id=current_request.scope.business_id, idempotency_key="initial-rate-limit",
+        )
+        self.assertEqual(outcome.coverage_persistence_status, "PERSISTED")
+        self.assertIn(failed_id, repository.item.incomplete_query_ids)
+        self.assertIn(failed_id, repository.item.retryable_query_ids)
 
     def test_retry_subset_is_derived_only_from_persisted_retryable_and_not_started_ids(self):
         app, current_request, prior, query_ids = self._build_retry_case()

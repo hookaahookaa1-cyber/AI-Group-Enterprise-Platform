@@ -25588,3 +25588,14 @@
 - `45516265c996` test(tia): keep immutable link control hidden when already linked
 
 <!-- activity-event:push:45516265c99605b733a74688d6abb0b3c249543a -->
+
+## 2026-12-29T16:06:47.408Z — PR #2267 opened: feat(tia): add Owner-only immutable D03 project linking
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 45516265c99605b733a74688d6abb0b3c249543a
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6123903880:45516265c99605b733a74688d6abb0b3c249543a -->

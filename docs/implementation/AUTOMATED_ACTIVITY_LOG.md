@@ -490,3 +490,11 @@
 - `31a2e38f739a` test(TIA): require fallback-only retry of incomplete eligible cells
 
 <!-- activity-event:push:31a2e38f739a7d479df40e468ad4a9fb20e6b9ae -->
+
+## 2026-12-29T18:05:18.648Z — Push to refs/heads/fix/tia-research-retry-fallback-policy-2026-12-29: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `0f292105f42e` test(TIA): verify retry disclosure requires exact fallback provider
+
+<!-- activity-event:push:0f292105f42ed1e658d21448aeb854a179109479 -->

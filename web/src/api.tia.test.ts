@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { tiaApi, TIATradeRequestInput } from "./api";
+import { tiaApi, tiaCommercialApi, TIATradeRequestInput, TIAClaimAssessmentInput } from "./api";
 
 const requestPayload: TIATradeRequestInput = {
   scope: { group_id: "GRP-TEST", company_id: "CO-TEST", business_id: "BUS-TEST" },
@@ -172,6 +172,39 @@ describe("TIA workspace API security", () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: false, status: 403 }));
     await expect(tiaApi.researchRuns("REQ-1", "BUS-OTHER"))
       .rejects.toThrow(/cannot read this request or Business scope/);
+  });
+
+  it("reads Business-scoped counterparty ClaimAssessment history", async () => {
+    const history = { items: [], count: 0 };
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: async () => history });
+    vi.stubGlobal("fetch", fetchMock);
+    await expect(tiaCommercialApi.listClaimAssessments("CP/1", "BUS 1")).resolves.toEqual(history);
+    const [url, options] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(url).toBe("/api/v1/tia/counterparties/CP%2F1/claim-assessments?business_id=BUS%201&limit=200");
+    expect(options.method).toBe("GET");
+    expect(options.credentials).toBe("same-origin");
+  });
+
+  it("sends Owner ClaimAssessment with CSRF and stable idempotency key", async () => {
+    vi.stubGlobal("document", { cookie: "__Host-ai_group_csrf=csrf-test-token" });
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ assessment_id: "ASM-1", classification: "unverified" }),
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    const payload: TIAClaimAssessmentInput = {
+      scope: { group_id: "GRP-1", company_id: "CO-1", business_id: "BUS-1" },
+      subject_type: "counterparty", subject_id: "CP-1", claim_key: "export_capability",
+      classification: "unverified", evidence_ids: ["EVD-1"],
+      rationale: "The supplier page states export activity; verification remains outstanding.",
+    };
+    await tiaCommercialApi.assessClaim(payload, "stable-assessment-key");
+    const [url, options] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(url).toBe("/api/v1/tia/claim-assessments");
+    expect(options.method).toBe("POST");
+    expect(new Headers(options.headers).get("Idempotency-Key")).toBe("stable-assessment-key");
+    expect(new Headers(options.headers).get("x-csrf-token")).toBe("csrf-test-token");
+    expect(JSON.parse(String(options.body))).toEqual(payload);
   });
 
   it("keeps candidate decisions inside the exact request and Business scope", async () => {

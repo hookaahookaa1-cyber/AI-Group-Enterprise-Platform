@@ -382,6 +382,19 @@ export const tiaApi = {
 };
 
 
+export type TIAClaimAssessmentRecord = {
+  assessment_id: string;
+  scope: { group_id: string; company_id: string | null; business_id: string };
+  subject_type: string; subject_id: string; claim_key: string;
+  classification: "confirmed" | "corroborated" | "unverified" | "conflicting" | "outdated" | "rejected";
+  evidence_ids: string[]; rationale: string; assessed_by: string; assessed_at: string;
+};
+export type TIAClaimAssessmentInput = {
+  scope: { group_id: string; company_id?: string | null; business_id: string };
+  subject_type: "counterparty"; subject_id: string; claim_key: string;
+  classification: TIAClaimAssessmentRecord["classification"];
+  evidence_ids: string[]; rationale: string;
+};
 export type TIAEvidenceRecord = {
   evidence_id: string; subject_type: string; subject_id: string; claim_key: string;
   source_url: string; source_name: string; collected_at: string; observation: string;
@@ -431,6 +444,16 @@ export const tiaCommercialApi = {
     get<{ items: TIAEvidenceRecord[]; count: number }>(
       `/api/v1/tia/counterparties/${encodeURIComponent(counterpartyId)}/evidence?business_id=${encodeURIComponent(businessId)}&limit=200`,
       { 401: "Sign in with an authorized Foundation session to view counterparty evidence.", 403: "The current session cannot read this counterparty or Business scope.", 404: "The counterparty was not found in this Business scope." },
+    ),
+  listClaimAssessments: (counterpartyId: string, businessId: string) =>
+    get<{ items: TIAClaimAssessmentRecord[]; count: number }>(
+      `/api/v1/tia/counterparties/${encodeURIComponent(counterpartyId)}/claim-assessments?business_id=${encodeURIComponent(businessId)}&limit=200`,
+      { 401: "Sign in with an authorized Foundation session to view claim assessments.", 403: "The current session cannot read this counterparty or Business scope.", 404: "The counterparty was not found in this Business scope." },
+    ),
+  assessClaim: (payload: TIAClaimAssessmentInput, idempotencyKey: string) =>
+    postWithIdempotency<TIAClaimAssessmentRecord>(
+      "/api/v1/tia/claim-assessments", payload, idempotencyKey,
+      { 403: "Claim assessments can be recorded only by the authenticated Owner.", 409: "This assessment key was already used with different content. Refresh and create a new assessment." },
     ),
   addEvidence: (payload: TIAEvidenceInput) =>
     post<TIAEvidenceRecord>("/api/v1/tia/evidence", payload),

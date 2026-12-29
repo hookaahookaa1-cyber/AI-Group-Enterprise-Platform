@@ -5,13 +5,26 @@ from fastapi.testclient import TestClient
 
 from ai_group_api.dependencies import get_trusted_context, require_csrf
 from ai_group_api.tia_commercial import register_tia_commercial_routes
-from tia.evidence import ClaimAssessment
+from group_foundation.models import Scope
+from tia.evidence import ClaimAssessment, EvidenceClassification
 
 
 class FakeTIA:
     def __init__(self):
         self.calls = []
         self.error = None
+
+    def list_counterparty_claim_assessments_as(self, context, **kwargs):
+        self.list_calls = getattr(self, "list_calls", [])
+        self.list_calls.append((context, kwargs))
+        return (ClaimAssessment(
+            assessment_id="ASM-1", scope=Scope("GRP-1", "CO-1", "BUS-1"),
+            subject_type="counterparty", subject_id="CP-1",
+            claim_key="export_capability",
+            classification=EvidenceClassification.UNVERIFIED,
+            evidence_ids=("EVD-1",), rationale="Owner review remains unverified.",
+            assessed_by="EMP-OWNER", assessed_at="2026-12-29T12:00:00+00:00",
+        ),)
 
     def assess_claim_as_owner(self, context, **kwargs):
         self.calls.append((context, kwargs))
@@ -75,3 +88,16 @@ def test_claim_assessment_route_maps_non_owner_denial():
         headers={"Idempotency-Key": "owner-assessment-2"}, json=payload(),
     )
     assert response.status_code == 403
+
+def test_counterparty_claim_assessment_history_route_uses_exact_business_scope():
+    tia = FakeTIA()
+    response = client_for(tia).get(
+        "/api/v1/tia/counterparties/CP-1/claim-assessments?business_id=BUS-1",
+    )
+    assert response.status_code == 200, response.text
+    assert response.json()["count"] == 1
+    assert response.json()["items"][0]["assessment_id"] == "ASM-1"
+    assert response.json()["items"][0]["assessed_by"] == "EMP-OWNER"
+    assert tia.list_calls[0][1] == {
+        "counterparty_id": "CP-1", "business_id": "BUS-1", "limit": 200,
+    }

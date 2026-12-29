@@ -1036,8 +1036,8 @@ class TIAApplication:
         )
         d03 = self.list_current_d03_project_evidence_as(
             context, request_id=request_id, business_id=business_id,
-            purpose="TIA capability evidence provenance preview",
-            correlation_id=correlation_id, page_size=500, cursor=None,
+            purpose="TIA claim evidence",
+            correlation_id=correlation_id, page_size=100, cursor=None,
         )
         if d03.page is None:
             return TIACapabilityEvidenceProvenancePreviewOutcome(

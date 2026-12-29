@@ -1051,11 +1051,15 @@ class TIAApplication:
         pages = [first_page]
         page = first_page
         for _ in range(4):
-            if page.outcome is not ResearchReadOutcome.COMPLETE:
+            if page.outcome is ResearchReadOutcome.COMPLETE:
                 break
-            if page.terminal_page is True and page.next_cursor is None:
-                break
-            if not page.next_cursor:
+            if (
+                page.outcome is not ResearchReadOutcome.INCOMPLETE
+                or page.terminal_page
+                or not page.next_cursor
+                or not page.snapshot_ref
+                or not page.ordering
+            ):
                 break
             next_outcome = self.list_current_d03_project_evidence_as(
                 context, request_id=request_id, business_id=business_id,
@@ -1074,7 +1078,9 @@ class TIAApplication:
                 or next_page.query_fingerprint != first_page.query_fingerprint
                 or next_page.snapshot_ref != first_page.snapshot_ref
                 or next_page.ordering != first_page.ordering
-                or next_page.outcome is not ResearchReadOutcome.COMPLETE
+                or next_page.outcome not in {
+                    ResearchReadOutcome.COMPLETE, ResearchReadOutcome.INCOMPLETE,
+                }
             ):
                 break
             pages.append(next_page)

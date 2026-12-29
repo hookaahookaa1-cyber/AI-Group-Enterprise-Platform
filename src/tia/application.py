@@ -248,7 +248,7 @@ def _tia_search_disclosure_idempotency_key(task_id: str, provider_id: str, provi
 
 
 def _tia_search_execution_idempotency_key(task_id: str) -> str:
-    return "tia-retry-execution:" + hashlib.sha256(task_id.encode("utf-8")).hexdigest()
+    return "tia-research-execution:" + hashlib.sha256(task_id.encode("utf-8")).hexdigest()
 
 
 def _tia_exact_subset_search_request(search_request: SearchRequest, query_ids: tuple[str, ...]) -> SearchRequest:

@@ -5,7 +5,7 @@
 ## 1. Mandatory startup — fast path
 
 1. Read this file.
-2. Read `docs/implementation/OWNER_EXECUTION_CHECKPOINT_2026-12-21.md` (latest Owner checkpoint; verify whether a newer dated checkpoint exists).
+2. Read `docs/implementation/OWNER_EXECUTION_CHECKPOINT_2026-12-29.md` (latest Owner checkpoint; refresh live main before acting).
 3. Read `docs/governance/TIA_EXECUTION_DELEGATION.md`, TIA-DEC-2026-12-20-02 (Owner-only authority and cross-functional execution), TIA-DEC-2026-12-10-01, and DEC-AUTH-001..004.
 4. Read `docs/implementation/PROJECT_CONTINUATION_PROTOCOL.md`.
 5. Refresh live GitHub state: `main` HEAD; open PRs and their exact heads/base/mergeability/reviews/checks; active blockers #510, #521, #455, #417 and task-specific issues. Read only the latest relevant Activity Ledger entries from `project-activity-ledger`.
@@ -13,18 +13,23 @@
 
 **Do not restart a full project audit by default.** Do not read every architecture, department, source register, historical checkpoint or the full activity log unless the task depends on it, a conflict is found, or live evidence shows the checkpoint is stale/incomplete. Expand the review only to the smallest set of sources needed to resolve the actual dependency.
 
-## Current continuation delta — after PR #1874 (21 December 2026)
+## Current continuation delta — 29 December 2026
 
-- Verified main at resume: `b1d4e75bb046dbf8542a8705d33cf8f93f711054` (refresh live main before acting).
-- PR #1872 expanded disposable PostgreSQL RLS default-deny characterization to all thirteen TIA business tables. Exact-head PostgreSQL Persistence Conformance passed **584 tests**; Final Enterprise Batch Acceptance, DB2-L AST Census and Project Activity Ledger checks succeeded. This is not app-role or tenant-policy acceptance.
-- PR #1874 added two PostgreSQL model-invocation COMMIT-acknowledgement-loss tests. The test commits on the real database then simulates losing the caller-visible acknowledgement. Exact task/idempotency read-back finds the durable attempt; a retry cannot create a second attempt. A committed `execution_started` transition and its event history also survive acknowledgement loss, while repeat transition/replacement attempt are rejected.
-- PR #1874 exact-head PostgreSQL Persistence Conformance `50839041257`: **586 passed**; Final Enterprise Batch Acceptance `50839041279`, DB2-L AST Census `50839041287`, and Project Activity Ledger PR/push runs `50839041197` / `50839014042`: SUCCESS.
-- PR #1874 merged as `b1d4e75bb046dbf8542a8705d33cf8f93f711054`. The change is test-only; no production ledger behavior, schema, migration, runtime, provider call or activation changed.
-- Eleven existing shared SQLite/PostgreSQL conformance suites cover all twelve business-domain direct-SQLite modules; do not duplicate them.
-- Outstanding gates: Architecture/Security RLS runtime-role/trust decision; EC-08 typed ToolAuditSink; Foundation/W1 and DB2-L reachability/transaction acceptance. Issue #1358 remains OPEN / GATED; full PostgreSQL Agent Runtime remains NON_ACTIVATABLE.
-- Continue backend and AI Group Foundation integration; do not prioritize dashboard polish. No paid usage, provider credentials, live external retrieval/transfer, external correspondence, worker/scheduler production activation, deployment or release is authorized.
+- Current code merge baseline: PR #2267 merged to `main` as `b0b93cf4434835b261a85fb03349551205d56dd7` from exact tested head `79da788e1d36a3f50e9ad83c3bb28d2a67e9418a`. Latest Owner checkpoint: `docs/implementation/OWNER_EXECUTION_CHECKPOINT_2026-12-29.md`. Refresh live `main` and latest docs commits before acting.
+- PRs #2260–#2263 delivered Research Run Coverage persistence, exact-subset retry, run history and governed Research Desk controls. PR #2266 added metadata-only D03 evidence read-back for the exact current TIA request version/Business scope. PR #2267 added Owner-only immutable D03 project linking.
+- D05-W1-FND062-005 classifies only `tia.research.project.link` on `tia_d03_research_project_link` as EC-08 FOUNDATION_ONLY. It is Owner-only; no new permission ID, role mapping or employee grant exists. D03 `research.read` remains independent.
+- Project linking requires an existing ACTIVE D03 project version, exact authoritative Foundation Business scope, request-version recheck, and one shared Foundation/link database transaction. Exact replay is idempotent; conflicting project/request-version bindings fail closed. It does not create or modify D03 projects/evidence.
+- GET `/api/v1/tia/requests/{request_id}/d03-evidence` projects metadata only. POST `/api/v1/tia/requests/{request_id}/d03-project-link` is CSRF-protected and Owner-only. The Workspace requires the exact D03 project ID.
+- The PostgreSQL project-link repository is optional in runtime composition; its existing migration is not applied. Both the repository and D03 read port must be configured. No live D03 project was linked.
+- Exact PR-head #2267 checks all SUCCESS: TIA Operational Acceptance #676; PostgreSQL Conformance #1163; D03 Contract Tests #606; Web Build #99; Playwright E2E #97; Final Enterprise Batch #5462; DB2-L Census #1374; W1 D05 Census #1533; Project Activity Ledger #25414.
+- W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2 BLOCKED / NOT ACCEPTED; W3–W7 NOT ACCEPTED; DB2-L/#1358 OPEN/GATED; TIA Production/#455 OPEN/GATED; #510, #417 and TIA DB3 resilience #1529 remain open.
+- No migration, provider activation, credentials, live provider calls, credit consumption, model transfer, supplier communication, deployment or production cutover occurred. D02 append acknowledgement/read-back/UNKNOWN, D01 idempotency, D04 minimization and Architecture/Security gates remain open.
 
-
+### Next integrated execution
+1. Verify/configure the existing PostgreSQL project-link repository and D03 read port in the approved runtime composition. Do not apply the migration or change production runtime without the relevant Owner gate.
+2. Connect D03 evidence metadata to TIA product/capability claims through provenance-only references; do not copy D03 masters or promote D03 VERIFIED to commercial truth.
+3. Resolve the authorized TIA ClaimAssessment write facade and exact action/classification/source/corroboration/freshness semantics.
+4. Continue supplier-confirmed comparable-offer intake and evidence-backed landed-cost/time/risk comparison.
 
 ## 2. Mission and outcome
 

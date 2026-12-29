@@ -25205,3 +25205,11 @@
 - `6adfe6fe46da` fix(tia): model sanitized D03 source URL
 
 <!-- activity-event:push:6adfe6fe46da59ea58ef3abd25d0be438a1f22f8 -->
+
+## 2026-12-29T15:48:46.803Z — Push to refs/heads/feat/tia-d03-evidence-readback-view: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `6ae1aee53871` fix(tia): handle withheld D03 source links
+
+<!-- activity-event:push:6ae1aee53871cae5b7dd53f829f1113d3e44af50 -->

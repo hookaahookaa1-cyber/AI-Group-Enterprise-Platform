@@ -26556,3 +26556,11 @@
 - `d080657f2c2e` stabilize(PR #2181): port Intake mapping feature onto current main
 
 <!-- activity-event:push:d080657f2c2e6f7fe635132c8955baba584ea099 -->
+
+## 2026-12-29T17:29:06.386Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `cbed50ca6c64` docs(tia): refresh quick start for D03 capability provenance
+
+<!-- activity-event:push:cbed50ca6c64b3bd97e234816ad1b379c8d70f4a -->

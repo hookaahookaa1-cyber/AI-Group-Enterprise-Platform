@@ -25508,3 +25508,11 @@
 - `0adbb8ae9473` fix(governance): normalize D05 decision register row spacing
 
 <!-- activity-event:push:0adbb8ae947310a193d0ac9964db5f058bedd317 -->
+
+## 2026-12-29T16:03:43.139Z — Push to refs/heads/feat/tia-owner-d03-project-link: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `bd0dc21eedb0` fix(tia): report D03 link transaction mismatch as integration failure
+
+<!-- activity-event:push:bd0dc21eedb00363a2b4cd992d3ca5c7da52d56e -->

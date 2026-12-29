@@ -832,3 +832,15 @@ Next implementation batch: inject the same connection-bound account limiter into
 - TIA Workspace displays persisted run history, coverage counts/IDs, retry eligibility and stale request-version warnings. This panel is read-only; retry still requires the separate disclosure approval and governed execution path.
 - Exact latest-head CI SUCCESS: Owner Dashboard Web Build, Owner Dashboard Playwright E2E, PostgreSQL Persistence Conformance, Final Enterprise Batch Acceptance, TIA Operational Acceptance, TIA Async Provider Usage, TIA Adaptive Country Intelligence Integration, TIA D03 Research Integration Contract Tests, TIA Discovery and Website Provider Tests, TIA Trade Discovery Evidence Chain Acceptance, TIA DB2-L AST Census, W1 D05 AST Census and Project Activity Ledger.
 - **Next:** build initial Research Desk plan/disclosure/approval/run controls and exact-subset retry controls in the workspace; then proceed into D03-authorized source inspection and evidence-to-counterparty/product/capability linkage.
+
+
+## 2026-12-29 — PR #2263 merged: governed Research Desk run controls
+
+- PR #2263 merged to `main` as `4ac2e7c95597093ed15aa153bfac093ab804d679` from exact tested head `7cf0fc26d4e8d73d7583d09c21038715c2a330d9`.
+- TIA Workspace now previews the Research Desk plan without provider I/O, prepares exact provider-bound disclosure, displays query text/provider/evidence/approval metadata, refreshes approval status and enables execution only after primary disclosure approval is confirmed.
+- The workspace displays run ID, coverage persistence, lead count, completed/incomplete/not-started counts and fallback attribution.
+- Exact-subset retry controls use only the server-provided complete eligible frontier. Backend binds retries to prior run and exact request/plan/payload; one child per prior run, cumulative completed IDs, stable provider execution idempotency and existing-reservation rejection prevent duplicate provider calls.
+- Initial full-plan execution also uses stable task execution idempotency; the same request version and plan digest cannot be replayed from the workspace after a persisted run. Initial disclosure retains rotating-key anti-replay; workspace stores its disclosure key in session storage when available.
+- Exact latest-head CI SUCCESS: Owner Dashboard Web Build, Owner Dashboard Playwright E2E, PostgreSQL Persistence Conformance, Final Enterprise Batch Acceptance, TIA Operational Acceptance, TIA D03 Research Integration Contract Tests, TIA DB2-L AST Census, W1 D05 AST Census and Project Activity Ledger.
+- No provider activation, credentials, live requests, paid usage, deployment, model transfer or supplier communication occurred.
+- **Next:** surface the canonical Foundation Owner approval workflow in the TIA workspace, then continue D03-authorized source inspection, evidence capture/read-back, claim assessment, entity resolution and verified product/capability linkage to counterparties.

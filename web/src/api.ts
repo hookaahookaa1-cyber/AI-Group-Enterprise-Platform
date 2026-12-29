@@ -82,6 +82,21 @@ export type TIAResearchRunCoverageList = {
   request_id: string; count: number; items: TIAResearchRunCoverageItem[];
 };
 
+export type TIAD03ProjectEvidenceResponse = {
+  request_id: string; request_version: number;
+  link_status: string; link_id: string | null;
+  project_id: string | null; project_version: number | null;
+  page_outcome: string | null; read_complete: boolean;
+  terminal_page: boolean | null; next_cursor: string | null;
+  count: number;
+  items: {
+    evidence_id: string; version: number; status: string; source_id: string;
+    source_url: string | null; publisher: string; title: string;
+    published_at: string; retrieved_at: string;
+    verified_by: string | null; verified_at: string | null;
+  }[];
+};
+
 export type TIAResearchCoverageResponse = {
   request_id: string; request_version: number;
   scope: { group_id: string; company_id: string; business_id: string };
@@ -305,6 +320,17 @@ export const tiaApi = {
         403: "The current session cannot read this request or Business scope.",
         404: "The Research Desk run-history API is not mounted in this environment.",
         503: "Research Run Coverage is unavailable or the exact-scope read could not be completed.",
+      },
+    ),
+  d03ProjectEvidence: (requestId: string, businessId: string, pageSize = 50, cursor?: string) =>
+    get<TIAD03ProjectEvidenceResponse>(
+      `/api/v1/tia/requests/${encodeURIComponent(requestId)}/d03-evidence?business_id=${encodeURIComponent(businessId)}&page_size=${pageSize}${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`,
+      {
+        401: "Sign in with an authorized Foundation session to read D03 evidence.",
+        403: "The current session cannot read this TIA request or Business scope.",
+        404: "The TIA request or D03 evidence endpoint was not found.",
+        409: "No exact current D03 project/evidence link could be read for this request version.",
+        503: "D03 evidence is unavailable.",
       },
     ),
   requests: (businessId: string) =>

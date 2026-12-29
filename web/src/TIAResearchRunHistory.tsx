@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import {
   tiaApi, TIAResearchDeskDisclosureResponse, TIAResearchDeskPlanResponse,
-  TIAResearchDeskRunResponse, TIAResearchRunCoverageItem,
+  TIAResearchDeskRunResponse, TIAResearchRunCoverageItem, TIAD03ProjectEvidenceResponse,
 } from "./api";
 
 function ids(values: string[]) {
@@ -59,6 +59,67 @@ export function ResearchLeadResults({
   </article>;
 }
 
+export function D03EvidenceMetadata({
+  result, loading, onLoadMore,
+}: {
+  result: TIAD03ProjectEvidenceResponse;
+  loading: boolean;
+  onLoadMore: () => void;
+}) {
+  return <article className="tia-run-card" aria-label="D03 source evidence metadata">
+    <div className="tia-run-card-head">
+      <div><strong>D03 source evidence</strong><small>
+        {result.project_id
+          ? `${result.project_id} · Project v${result.project_version} · Request v${result.request_version}`
+          : `Request v${result.request_version}`}
+      </small></div>
+      <span className="pill">{result.link_status.replace(/_/g, " ")}</span>
+    </div>
+    <p className="coverage-boundary">
+      D03 remains the source/evidence system of record. This is read-only metadata: no target page
+      is fetched here and no document bytes, storage references or content hashes are exposed.
+      D03 evidence status does not by itself approve a TIA commercial claim, verify stock or confirm an offer.
+    </p>
+    {result.link_status === "NOT_LINKED" && <p className="coverage-boundary">
+      No immutable D03 project link exists for this exact TIA request version. No project is guessed.
+    </p>}
+    {result.link_status === "STALE_LINK" && <p className="coverage-boundary">
+      A D03 project link exists only for an earlier request version. Re-link the current request version before reading evidence.
+    </p>}
+    {result.link_status === "LINKED" && result.page_outcome === "denied" && <p className="coverage-boundary">
+      D03 denied this evidence read under its own research.read authorization. No evidence records were returned.
+    </p>}
+    {result.link_status === "LINKED" && result.page_outcome && !["complete", "incomplete"].includes(result.page_outcome) && result.page_outcome !== "denied" && <p className="coverage-boundary">
+      D03 read outcome: {result.page_outcome.toUpperCase()}. Treat the evidence set as unavailable or unknown.
+    </p>}
+    {result.items.map(item => {
+      const url = safeResearchUrl(item.source_url ?? "");
+      return <div className="tia-run-query" key={`${item.evidence_id}-${item.version}`}>
+        <b>{item.title}</b>
+        <span>{item.publisher} · {item.status.toUpperCase()}</span>
+        <span>Source {item.source_id} · Evidence {item.evidence_id} · v{item.version}</span>
+        <span>Published {item.published_at} · Retrieved {item.retrieved_at}</span>
+        {item.verified_by && <span>D03 verified by {item.verified_by}{item.verified_at ? ` · ${item.verified_at}` : ""}</span>}
+        {url
+          ? <a href={url} target="_blank" rel="noopener noreferrer">{url}</a>
+          : <span>Source link omitted: invalid or credential-bearing URL.</span>}
+      </div>;
+    })}
+    {result.link_status === "LINKED" && result.page_outcome !== "denied" && !result.items.length && <p className="coverage-boundary">
+      No evidence records were returned on this page.
+    </p>}
+    {result.link_status === "LINKED" && result.page_outcome === "incomplete" && <p className="coverage-boundary">
+      D03 marked this read incomplete. The visible items are not an exhaustive evidence set.
+    </p>}
+    {result.read_complete && <p className="coverage-boundary">D03 confirmed the terminal page for this evidence snapshot.</p>}
+    {result.next_cursor && <div className="tia-research-controls">
+      <button className="text-button" onClick={onLoadMore} disabled={loading}>
+        {loading ? "Loading…" : "Load more D03 evidence"}
+      </button>
+    </div>}
+  </article>;
+}
+
 type RetryPreparation = {
   priorRunId: string;
   queryIds: string[];
@@ -86,6 +147,9 @@ export default function TIAResearchRunHistory({
   const [retry, setRetry] = useState<RetryPreparation | null>(null);
   const [retryResult, setRetryResult] = useState<TIAResearchDeskRunResponse | null>(null);
   const [decisionReason, setDecisionReason] = useState("");
+  const [d03Evidence, setD03Evidence] = useState<TIAD03ProjectEvidenceResponse | null>(null);
+  const [d03EvidenceLoading, setD03EvidenceLoading] = useState(false);
+  const [d03EvidenceError, setD03EvidenceError] = useState("");
 
   const refresh = useCallback(async () => {
     setLoading(true);
@@ -105,8 +169,25 @@ export default function TIAResearchRunHistory({
     setPlan(null); setDisclosure(null); setDisclosureKey(""); setExecutionKey("");
     setRunResult(null); setRetry(null); setRetryResult(null);
     setActionError(""); setActionNotice("");
+    setD03Evidence(null); setD03EvidenceError("");
     void refresh();
   }, [refresh, requestVersion]);
+
+  async function loadD03Evidence(cursor?: string) {
+    setD03EvidenceLoading(true);
+    setD03EvidenceError("");
+    if (!cursor) setD03Evidence(null);
+    try {
+      const result = await tiaApi.d03ProjectEvidence(requestId, businessId, 50, cursor);
+      setD03Evidence(current => cursor && current
+        && current.request_version === result.request_version
+        && current.project_id === result.project_id
+        ? { ...result, items: [...current.items, ...result.items] }
+        : result);
+    } catch (reason) {
+      setD03EvidenceError(reason instanceof Error ? reason.message : "Unable to read D03 evidence metadata.");
+    } finally { setD03EvidenceLoading(false); }
+  }
 
   async function previewPlan() {
     setActionLoading(true); setActionError(""); setActionNotice("");
@@ -386,6 +467,20 @@ export default function TIAResearchRunHistory({
       providerId={retryResult.execution.search_result.provider_id}
       leads={retryResult.execution.search_result.leads}
     />}
+    <article className="tia-run-card">
+      <div className="tia-run-card-head">
+        <div><strong>D03 source evidence</strong><small>Exact current TIA request/project link · D03-authorized read only</small></div>
+        <button className="refresh" onClick={() => void loadD03Evidence()} disabled={d03EvidenceLoading}>
+          {d03EvidenceLoading ? "Loading…" : "Load D03 evidence"}
+        </button>
+      </div>
+      {d03EvidenceError && <div className="error" role="alert">{d03EvidenceError}</div>}
+      {d03Evidence && <D03EvidenceMetadata
+        result={d03Evidence}
+        loading={d03EvidenceLoading}
+        onLoadMore={() => void loadD03Evidence(d03Evidence.next_cursor ?? undefined)}
+      />}
+    </article>
 
     <div className="section-heading">
       <div><h2>Persisted run history</h2><p>Exact Business scope · {runs.length} recent run(s).</p></div>

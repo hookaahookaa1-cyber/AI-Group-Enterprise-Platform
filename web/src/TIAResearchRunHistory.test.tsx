@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 
-import { ResearchLeadResults } from "./TIAResearchRunHistory";
+import { D03EvidenceMetadata, ResearchLeadResults } from "./TIAResearchRunHistory";
+import type { TIAD03ProjectEvidenceResponse } from "./api";
 
 describe("ResearchLeadResults", () => {
   it("renders every lead as lead-only and links only valid HTTP(S) sources", () => {
@@ -55,3 +56,70 @@ describe("ResearchLeadResults", () => {
     expect(html).toContain("0 discovered lead(s)");
   });
 });
+
+describe("D03EvidenceMetadata", () => {
+  it("renders only safe D03 evidence metadata and preserves the claim-review boundary", () => {
+    const result: TIAD03ProjectEvidenceResponse = {
+      request_id: "REQ-1", request_version: 2, link_status: "LINKED",
+      link_id: "LINK-1", project_id: "PROJ-1", project_version: 3,
+      page_outcome: "complete", read_complete: true, terminal_page: true,
+      next_cursor: null, count: 1,
+      items: [{
+        evidence_id: "EVD-1", version: 4, status: "verified", source_id: "SRC-1",
+        source_url: "https://registry.example/company", publisher: "Official registry",
+        title: "Company record", published_at: "2026-12-20",
+        retrieved_at: "2026-12-29T10:00:00Z", verified_by: "D03-REVIEWER",
+        verified_at: "2026-12-29T10:05:00Z",
+      }],
+    };
+    const html = renderToStaticMarkup(
+      <D03EvidenceMetadata result={result} loading={false} onLoadMore={() => undefined} />,
+    );
+    expect(html).toContain("Company record");
+    expect(html).toContain("Official registry");
+    expect(html).toContain("VERIFIED");
+    expect(html).toContain('href="https://registry.example/company"');
+    expect(html).toContain("D03 evidence status does not by itself approve");
+    expect(html).toContain("terminal page");
+    expect(html).not.toContain("document_ref");
+    expect(html).not.toContain("content_hash");
+    expect(html).not.toContain("object://");
+  });
+
+  it("does not link credential-bearing source URLs", () => {
+    const result: TIAD03ProjectEvidenceResponse = {
+      request_id: "REQ-1", request_version: 1, link_status: "LINKED",
+      link_id: "LINK-1", project_id: "PROJ-1", project_version: 1,
+      page_outcome: "complete", read_complete: true, terminal_page: true,
+      next_cursor: null, count: 1,
+      items: [{
+        evidence_id: "EVD-1", version: 1, status: "captured", source_id: "SRC-1",
+        source_url: "https://user:secret@registry.example/company", publisher: "Registry",
+        title: "Credential URL", published_at: "2026-12-20",
+        retrieved_at: "2026-12-29T10:00:00Z", verified_by: null, verified_at: null,
+      }],
+    };
+    const html = renderToStaticMarkup(
+      <D03EvidenceMetadata result={result} loading={false} onLoadMore={() => undefined} />,
+    );
+    expect(html).not.toContain("user:secret");
+    expect(html).not.toContain('href="https://registry.example/company"');
+    expect(html).toContain("invalid or credential-bearing URL");
+  });
+
+  it("explains missing and stale D03 project links without inventing evidence", () => {
+    const result: TIAD03ProjectEvidenceResponse = {
+      request_id: "REQ-1", request_version: 2, link_status: "STALE_LINK",
+      link_id: null, project_id: null, project_version: null,
+      page_outcome: null, read_complete: false, terminal_page: null,
+      next_cursor: null, count: 0, items: [],
+    };
+    const html = renderToStaticMarkup(
+      <D03EvidenceMetadata result={result} loading={false} onLoadMore={() => undefined} />,
+    );
+    expect(html).toContain("earlier request version");
+    expect(html).toContain("Re-link the current request version");
+    expect(html).not.toContain("EVD-");
+  });
+});
+

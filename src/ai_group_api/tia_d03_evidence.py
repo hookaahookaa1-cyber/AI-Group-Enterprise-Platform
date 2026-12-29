@@ -1,0 +1,116 @@
+"""Read-only TIA view over D03-owned project evidence metadata."""
+from __future__ import annotations
+
+from uuid import uuid4
+from urllib.parse import urlsplit
+
+from fastapi import Depends, HTTPException, Query, Request
+
+from tia.application import TIAAuthorizationError, TIAResearchIntegrationError
+from tia.requests.repository import TradeRequestNotFound
+from .dependencies import get_trusted_context
+
+
+TIA_D03_EVIDENCE_REVIEW_PURPOSE = "TIA claim evidence"
+
+
+def _safe_source_url(value: str) -> str | None:
+    try:
+        parsed = urlsplit(value)
+        if (
+            parsed.scheme not in {"http", "https"}
+            or not parsed.hostname
+            or parsed.username is not None
+            or parsed.password is not None
+        ):
+            return None
+        return value
+    except (TypeError, ValueError):
+        return None
+
+
+def register_tia_d03_evidence_routes(app, tia_application) -> None:
+    if tia_application is None:
+        raise ValueError("TIA application is required")
+
+    async def list_current_project_evidence(
+        request_id: str,
+        request: Request,
+        business_id: str = Query(min_length=1, max_length=128),
+        page_size: int = Query(default=50, ge=1, le=100),
+        cursor: str | None = Query(default=None, max_length=2048),
+        context=Depends(get_trusted_context),
+    ):
+        correlation_id = (
+            request.headers.get("X-Correlation-ID")
+            or request.headers.get("X-Request-ID")
+            or f"tia-d03-evidence-{uuid4().hex}"
+        )
+        if (
+            getattr(tia_application, "research_read_port", True) is None
+            or getattr(tia_application, "research_project_links", True) is None
+        ):
+            raise HTTPException(status_code=503, detail="D03 evidence read is not configured")
+        try:
+            outcome = tia_application.list_current_d03_project_evidence_as(
+                context,
+                request_id=request_id,
+                business_id=business_id,
+                purpose=TIA_D03_EVIDENCE_REVIEW_PURPOSE,
+                correlation_id=correlation_id,
+                page_size=page_size,
+                cursor=cursor,
+            )
+            link = outcome.project_link
+            page = outcome.page
+            items = []
+            if page is not None:
+                for item in page.items:
+                    items.append({
+                        "evidence_id": item.evidence_id,
+                        "version": item.version,
+                        "status": item.status.value,
+                        "source_id": item.source_id,
+                        "source_url": _safe_source_url(item.source_url),
+                        "publisher": item.publisher,
+                        "title": item.title,
+                        "published_at": item.published_at,
+                        "retrieved_at": item.retrieved_at,
+                        "verified_by": item.verified_by,
+                        "verified_at": item.verified_at,
+                    })
+            return {
+                "request_id": outcome.request_id,
+                "request_version": outcome.request_version,
+                "link_status": outcome.link_status,
+                "link_id": link.link_id if link else None,
+                "project_id": link.project_id if link else None,
+                "project_version": link.project_version if link else None,
+                "page_outcome": page.outcome.value if page else None,
+                "read_complete": bool(
+                    page is not None
+                    and page.outcome.value == "complete"
+                    and page.terminal_page
+                ),
+                "terminal_page": page.terminal_page if page else None,
+                "next_cursor": page.next_cursor if page else None,
+                "items": items,
+                "count": len(items),
+            }
+        except TIAAuthorizationError as exc:
+            raise HTTPException(status_code=403, detail="TIA request or Business read is not authorized") from exc
+        except TradeRequestNotFound as exc:
+            raise HTTPException(status_code=404, detail="TIA request was not found in this Business scope") from exc
+        except TIAResearchIntegrationError as exc:
+            raise HTTPException(status_code=409, detail="Exact D03 project/evidence read could not be completed") from exc
+        except (ValueError, TypeError) as exc:
+            raise HTTPException(status_code=422, detail="Invalid D03 evidence read request") from exc
+        except Exception as exc:
+            raise HTTPException(status_code=503, detail="D03 evidence read is unavailable") from exc
+
+    app.add_api_route(
+        "/api/v1/tia/requests/{request_id}/d03-evidence",
+        list_current_project_evidence,
+        methods=["GET"],
+        tags=["tia-research"],
+    )

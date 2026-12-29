@@ -99,13 +99,14 @@ from group_operating_systems.research.retrieval_policy import (
 
 
 TIA_WEBSITE_INSPECTION_PURPOSE = "tia.website.inspect"
-from tia.research_integration.contracts import ResearchReadOutcome
+from tia.research_integration.contracts import ResearchReadOutcome, ResearchReadPage
 from tia.research_integration.coverage_assessment import (
     TIAResearchCoverageEvidenceReader,
     TIAResearchCoverageAssessment,
 )
 from tia.research_integration.planner import TIAResearchCoveragePlanBuilder
 from tia.research_integration.link_repository_port import ResearchProjectLinkRepository
+from tia.research_integration.link_models import ResearchProjectLink
 from tia.research_integration.ports import D03ResearchReadPort
 
 
@@ -134,6 +135,15 @@ class TIAResearchDeskRunOutcome:
     run_id: str | None = None
     coverage_persistence_status: str = "NOT_CONFIGURED"
     prior_run_id: str | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class TIAProjectEvidenceReadOutcome:
+    request_id: str
+    request_version: int
+    link_status: str
+    project_link: ResearchProjectLink | None
+    page: ResearchReadPage | None
 
 
 @dataclass(frozen=True, slots=True)
@@ -726,6 +736,46 @@ class TIAApplication:
             correlation_id=correlation_id, project_id=project_id,
         )
 
+    def _validate_research_request_business_scope(self, request, *, business_id):
+        business = self.foundation.repository.get_business(business_id)
+        if business is None or request.scope != Scope(
+            business.group_id, business.company_id, business.business_id,
+        ):
+            raise TIAResearchIntegrationError(
+                "TradeRequest scope does not match the authoritative Foundation Business scope"
+            )
+
+    def _list_d03_project_evidence_for_link_as(
+        self, context, *, request, link, purpose, correlation_id,
+        page_size=100, cursor=None,
+    ):
+        project_page = self.research_read_port.read_active_project(
+            context, scope=request.scope, purpose=purpose,
+            correlation_id=correlation_id, project_id=link.project_id,
+        )
+        if (
+            not isinstance(project_page, ResearchReadPage)
+            or project_page.scope != request.scope
+            or project_page.outcome != ResearchReadOutcome.COMPLETE
+            or len(project_page.items) != 1
+            or project_page.items[0].project_id != link.project_id
+            or project_page.items[0].project_version != link.project_version
+            or project_page.items[0].status != "active"
+        ):
+            raise TIAResearchIntegrationError(
+                "D03 project is not the ACTIVE immutable version bound to this TIA request"
+            )
+        page = self.research_read_port.list_project_evidence(
+            context, scope=request.scope, purpose=purpose,
+            correlation_id=correlation_id, project_id=link.project_id,
+            page_size=page_size, cursor=cursor,
+        )
+        if not isinstance(page, ResearchReadPage) or page.scope != request.scope:
+            raise TIAResearchIntegrationError(
+                "D03 evidence page does not match the exact TIA Business scope"
+            )
+        return page
+
     def list_d03_project_evidence_as(
         self, context, *, request_id, business_id, project_id, purpose,
         correlation_id, page_size=100, cursor=None,
@@ -735,6 +785,7 @@ class TIAApplication:
         request = self._research_request_as(
             context, request_id=request_id, business_id=business_id,
         )
+        self._validate_research_request_business_scope(request, business_id=business_id)
         with self.foundation.repository.transaction():
             link = self.research_project_links.get_for_request(
                 request_id=request.request_id, request_version=request.version,
@@ -744,22 +795,48 @@ class TIAApplication:
             raise TIAResearchIntegrationError(
                 "No exact-scope immutable D03 project link exists for this TIA request version"
             )
-        project_page = self.research_read_port.read_active_project(
-            context, scope=request.scope, purpose=purpose,
-            correlation_id=correlation_id, project_id=project_id,
+        return self._list_d03_project_evidence_for_link_as(
+            context, request=request, link=link, purpose=purpose,
+            correlation_id=correlation_id, page_size=page_size, cursor=cursor,
         )
-        if (
-            project_page.outcome != ResearchReadOutcome.COMPLETE
-            or len(project_page.items) != 1
-            or project_page.items[0].project_version != link.project_version
-        ):
-            raise TIAResearchIntegrationError(
-                "D03 project is not the ACTIVE immutable version bound to this TIA request"
+
+    def list_current_d03_project_evidence_as(
+        self, context, *, request_id, business_id, purpose,
+        correlation_id, page_size=100, cursor=None,
+    ) -> TIAProjectEvidenceReadOutcome:
+        """Read D03 evidence only through the exact project link for the current request version."""
+        if self.research_read_port is None or self.research_project_links is None:
+            raise TIAResearchIntegrationError("D03 Research read port and TIA project-link repository are required")
+        request = self._research_request_as(
+            context, request_id=request_id, business_id=business_id,
+        )
+        self._validate_research_request_business_scope(request, business_id=business_id)
+        with self.foundation.repository.transaction():
+            history = self.research_project_links.list_for_request(
+                request_id=request.request_id, scope=request.scope,
             )
-        return self.research_read_port.list_project_evidence(
-            context, scope=request.scope, purpose=purpose,
-            correlation_id=correlation_id, project_id=project_id,
-            page_size=page_size, cursor=cursor,
+            link = self.research_project_links.get_for_request(
+                request_id=request.request_id, request_version=request.version,
+                scope=request.scope,
+            )
+        if link is None:
+            return TIAProjectEvidenceReadOutcome(
+                request_id=request.request_id,
+                request_version=request.version,
+                link_status="STALE_LINK" if history else "NOT_LINKED",
+                project_link=None,
+                page=None,
+            )
+        page = self._list_d03_project_evidence_for_link_as(
+            context, request=request, link=link, purpose=purpose,
+            correlation_id=correlation_id, page_size=page_size, cursor=cursor,
+        )
+        return TIAProjectEvidenceReadOutcome(
+            request_id=request.request_id,
+            request_version=request.version,
+            link_status="LINKED",
+            project_link=link,
+            page=page,
         )
 
     def _authorize_business(self, context: TrustedRequestContext, permission: str, business_id: str) -> str:

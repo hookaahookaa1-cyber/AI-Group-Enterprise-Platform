@@ -750,6 +750,10 @@ class TIAApplication:
         if self.research_read_port is None or self.research_project_links is None:
             raise TIAResearchIntegrationError("D03 Research read port and TIA project-link repository are required")
         actor = self.foundation._require_owner_context(context)
+        if getattr(self.foundation.repository, "connection", None) is None:
+            raise TIAResearchIntegrationError(
+                "Foundation repository must expose the shared transaction connection for project linking"
+            )
         try:
             self._require_shared_uow(self.trade_requests, self.research_project_links)
         except TIAAuthorizationError as exc:

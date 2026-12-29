@@ -133,6 +133,7 @@ class TIAResearchDeskRunOutcome:
     failover_summary: object | None = None
     run_id: str | None = None
     coverage_persistence_status: str = "NOT_CONFIGURED"
+    prior_run_id: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -145,6 +146,7 @@ class TIAResearchDisclosurePreparationOutcome:
     expires_at: str
     idempotent_replay: bool
     additional_provider_preparations: tuple[dict[str, object], ...] = ()
+    prior_run_id: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -898,6 +900,9 @@ class TIAApplication:
         provider_runtime: GovernedResearchSearchRuntime,
         provider_id: str, provider_version: str,
         search_request_override: SearchRequest | None = None,
+        task_id_override: str | None = None,
+        additional_source_lineage_refs: tuple[str, ...] = (),
+        prior_run_id: str | None = None,
     ) -> TIAResearchDisclosurePreparationOutcome:
         """Prepare exact provider-bound search disclosure evidence; never invoke or reserve."""
         _validate_tia_request_idempotency_key(idempotency_key)
@@ -936,7 +941,7 @@ class TIAApplication:
                 raise ValueError("Subset disclosure query payload differs from the current plan")
         service_id = provider_runtime.service_id
         payload_digest = search_request_payload_sha256(search_request)
-        task_id = _tia_search_disclosure_task_id(
+        task_id = task_id_override or _tia_search_disclosure_task_id(
             business_id=business_id, request_id=request.request_id, request_version=request.version,
             plan_digest=search_request.plan_digest, payload_sha256=payload_digest,
         )
@@ -951,6 +956,7 @@ class TIAApplication:
             for ref in (*query.country_source_refs, *query.language_source_refs)
         }
         lineage.add(f"tia-trade-request://{request.request_id}/versions/{request.version}")
+        lineage.update(additional_source_lineage_refs)
         key_digest = hashlib.sha256(idempotency_key.encode("ascii")).hexdigest()
         case = SearchDisclosureApprovalCase(
             authorization_id="search-disclosure-auth:" + hashlib.sha256(
@@ -1030,7 +1036,7 @@ class TIAApplication:
             approval_request_id=case.approval_request_id, evidence_ref=evidence.evidence_ref,
             approval_status=approval.status.value,
             expires_at=case_expiry if replay else case.expires_at,
-            idempotent_replay=replay,
+            idempotent_replay=replay, prior_run_id=prior_run_id,
         )
 
     def prepare_research_desk_fallback_subset_disclosure_as(
@@ -1290,6 +1296,7 @@ class TIAApplication:
         search_request: SearchRequest,
         idempotency_key: str, correlation_id: str,
         audit_resource_type: str,
+        task_id_override: str | None = None,
     ) -> CountryDeskSearchExecution:
         """Execute a server-composed Group SearchRequest after exact request binding."""
         if self.country_desk_search_runtime is None:
@@ -1318,7 +1325,7 @@ class TIAApplication:
         ):
             raise ValueError("Group SearchRequest does not bind the exact current TradeRequest version")
         payload_digest = search_request_payload_sha256(search_request)
-        task_id = _tia_search_disclosure_task_id(
+        task_id = task_id_override or _tia_search_disclosure_task_id(
             business_id=business_id, request_id=request.request_id, request_version=request.version,
             plan_digest=search_request.plan_digest, payload_sha256=payload_digest,
         )

@@ -24424,3 +24424,11 @@
 - `b3f771fd0d5e` test(tia): prevent duplicate retry children and partial subsets
 
 <!-- activity-event:push:b3f771fd0d5e8ad5231692867aa0f423f26a88a4 -->
+
+## 2026-12-29T03:15:46.675Z — Push to refs/heads/feat/tia-research-run-controls: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `79eaf65fd619` fix(tia): prevent repeated execution from the same workspace state
+
+<!-- activity-event:push:79eaf65fd619f6812b09a9a633ce3e653bbe7126 -->

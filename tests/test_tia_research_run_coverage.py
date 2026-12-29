@@ -1,0 +1,131 @@
+"""SQLite/PostgreSQL contract tests for payload-free Research Run Coverage."""
+import json
+import os
+import sqlite3
+import unittest
+from datetime import datetime, timezone
+from uuid import uuid4
+
+DSN = os.environ.get("AI_GROUP_POSTGRES_DSN")
+try:
+    import psycopg
+except ImportError:  # pragma: no cover
+    psycopg = None
+
+from ai_group_platform.postgres_schema_migrations import PostgresSchemaMigrationRunner
+from group_foundation.models import Scope
+from tia.discovery.research_run_coverage import (
+    TIAResearchProviderAttempt,
+    TIAResearchRunCoverage,
+    TIAResearchRunCoverageConflict,
+    TIAResearchRunCoverageNotFound,
+    TIA_RESEARCH_RUN_COVERAGE_POSTGRES_MIGRATIONS,
+    SQLiteTIAResearchRunCoverageRepository,
+    PostgreSQLTIAResearchRunCoverageRepository,
+    idempotency_digest,
+)
+
+
+def coverage(*, run_id="TRUN-1", business_id="BUS-A", idempotency_key="key-1",
+             completed=("q1",), incomplete=("q2",)):
+    attempt = TIAResearchProviderAttempt(
+        provider_id="youcom.web", provider_version="v1", service_id="web_search",
+        usage_reservation_id="usage-1",
+        attempted_query_ids=("q1", "q2"), completed_query_ids=completed,
+        incomplete_query_ids=incomplete, not_started_query_ids=(),
+    )
+    return TIAResearchRunCoverage(
+        run_id=run_id, scope=Scope("GRP-1", "CO-1", business_id),
+        request_id="REQ-1", request_version=3, plan_digest="plan-sha256",
+        payload_digest="payload-sha256",
+        idempotency_key_sha256=idempotency_digest(idempotency_key),
+        planned_query_ids=("q1", "q2"), attempted_query_ids=("q1", "q2"),
+        completed_query_ids=completed, incomplete_query_ids=incomplete,
+        not_started_query_ids=(), provider_attempts=(attempt,),
+        run_status="PARTIAL", created_at="2026-12-29T00:00:00Z",
+    )
+
+
+class ResearchRunCoverageConformanceMixin:
+    def test_round_trip_preserves_only_operational_metadata(self):
+        item = coverage()
+        stored = self.repository.add(item)
+        self.assertEqual(stored, item)
+        self.assertEqual(
+            self.repository.get_for_business(item.run_id, business_id="BUS-A"), item,
+        )
+        if isinstance(self.repository, SQLiteTIAResearchRunCoverageRepository):
+            raw = self.connection.execute(
+                "SELECT record_json FROM tia_research_run_coverage WHERE run_id=?",
+                (item.run_id,),
+            ).fetchone()[0]
+        else:
+            raw = self.connection.execute(
+                "SELECT record_json FROM tia_research_run_coverage WHERE run_id=%s",
+                (item.run_id,),
+            ).fetchone()[0]
+        serialized = json.dumps(raw) if not isinstance(raw, str) else raw
+        self.assertNotIn("query_text", serialized)
+        self.assertNotIn("snippet", serialized)
+        self.assertNotIn("https://", serialized)
+
+    def test_exact_business_scope_and_idempotent_replay(self):
+        item = coverage()
+        self.repository.add(item)
+        with self.assertRaises(TIAResearchRunCoverageNotFound):
+            self.repository.get_for_business(item.run_id, business_id="BUS-B")
+        replay = coverage(run_id="TRUN-REPLAY")
+        self.assertEqual(self.repository.add(replay).run_id, item.run_id)
+
+    def test_same_idempotency_key_with_changed_coverage_is_rejected(self):
+        self.repository.add(coverage())
+        changed = coverage(run_id="TRUN-CHANGED", completed=("q1",), incomplete=())
+        with self.assertRaises(TIAResearchRunCoverageConflict):
+            self.repository.add(changed)
+
+    def test_invalid_overlap_is_rejected_before_storage(self):
+        item = coverage()
+        with self.assertRaises(ValueError):
+            TIAResearchRunCoverage(
+                run_id="TRUN-BAD", scope=item.scope, request_id=item.request_id,
+                request_version=item.request_version, plan_digest=item.plan_digest,
+                payload_digest=item.payload_digest,
+                idempotency_key_sha256=idempotency_digest("key-bad"),
+                planned_query_ids=("q1", "q2"), attempted_query_ids=("q1", "q2"),
+                completed_query_ids=("q1",), incomplete_query_ids=("q1", "q2"),
+                not_started_query_ids=(), provider_attempts=item.provider_attempts,
+                run_status="PARTIAL", created_at=item.created_at,
+            )
+
+
+class SQLiteResearchRunCoverageTests(ResearchRunCoverageConformanceMixin, unittest.TestCase):
+    def setUp(self):
+        self.connection = sqlite3.connect(":memory:")
+        self.repository = SQLiteTIAResearchRunCoverageRepository(self.connection)
+
+    def tearDown(self):
+        self.connection.close()
+
+
+@unittest.skipUnless(DSN and psycopg, "requires psycopg and AI_GROUP_POSTGRES_DSN")
+class PostgreSQLResearchRunCoverageTests(ResearchRunCoverageConformanceMixin, unittest.TestCase):
+    def setUp(self):
+        self.schema = "tia_run_coverage_" + uuid4().hex
+        with psycopg.connect(DSN) as admin:
+            admin.execute(f'CREATE SCHEMA "{self.schema}"')
+        self.connection = psycopg.connect(DSN)
+        self.connection.execute(f'SET search_path TO "{self.schema}"')
+        self.connection.commit()
+        PostgresSchemaMigrationRunner(self.connection).apply(
+            "tia.research-run-coverage", TIA_RESEARCH_RUN_COVERAGE_POSTGRES_MIGRATIONS,
+        )
+        self.repository = PostgreSQLTIAResearchRunCoverageRepository(self.connection)
+
+    def tearDown(self):
+        self.connection.close()
+        with psycopg.connect(DSN) as admin:
+            admin.execute(f'DROP SCHEMA IF EXISTS "{self.schema}" CASCADE')
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1302,6 +1302,28 @@ class TIAApplication:
             # is unavailable. The missing run ID makes subset retry ineligible.
             return replace(outcome, run_id=None, coverage_persistence_status="UNAVAILABLE")
 
+    def list_research_run_coverage_as(
+        self, context: TrustedRequestContext, *, request_id: str,
+        business_id: str, limit: int = 50,
+    ) -> tuple[TIAResearchRunCoverage, ...]:
+        """Read recent payload-free Research Desk runs in one exact Business scope."""
+        actor = self._authorize_business(context, "tia.request.read", business_id)
+        repository = self.research_run_coverage_repository
+        if repository is None:
+            raise TIAResearchIntegrationError("Research Run Coverage repository is not configured")
+        if not isinstance(limit, int) or isinstance(limit, bool) or not 1 <= limit <= 200:
+            raise ValueError("limit must be an integer between 1 and 200")
+        with self.foundation.repository.transaction():
+            request = self.trade_requests.get_for_business(request_id, business_id=business_id)
+            business = self.foundation.repository.get_business(business_id)
+            if business is None or request.scope.business_id != business_id:
+                raise TIAAuthorizationError("Research Run Coverage Business scope is unavailable")
+            items = repository.list_for_business(request_id, business_id=business_id, limit=limit)
+            self._audit(actor, "tia.request.read", "research_run_coverage", request_id, business_id)
+        if any(item.scope != request.scope for item in items):
+            raise TIAAuthorizationError("Research Run Coverage contains a different request scope")
+        return items
+
     async def run_research_desk_as(
         self, context: TrustedRequestContext, *,
         request_id: str, business_id: str,

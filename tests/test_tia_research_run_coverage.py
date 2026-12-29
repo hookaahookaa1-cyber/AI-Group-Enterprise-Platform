@@ -14,6 +14,7 @@ except ImportError:  # pragma: no cover
 
 from ai_group_platform.postgres_schema_migrations import PostgresSchemaMigrationRunner
 from group_foundation.models import Scope
+from tia.postgres_migrations import TIA_BUSINESS_POSTGRES_MIGRATION_PLAN
 from tia.discovery.research_run_coverage import (
     TIAResearchProviderAttempt,
     TIAResearchRunCoverage,
@@ -97,6 +98,14 @@ class ResearchRunCoverageConformanceMixin:
                 run_status="PARTIAL", created_at=item.created_at,
             )
 
+
+class ResearchRunCoverageMigrationOrderTests(unittest.TestCase):
+    def test_coverage_table_migration_precedes_business_rls_migration(self):
+        components = [component for component, _ in TIA_BUSINESS_POSTGRES_MIGRATION_PLAN]
+        self.assertLess(
+            components.index("tia.research-run-coverage"),
+            components.index("tia.business-security"),
+        )
 
 class SQLiteResearchRunCoverageTests(ResearchRunCoverageConformanceMixin, unittest.TestCase):
     def setUp(self):

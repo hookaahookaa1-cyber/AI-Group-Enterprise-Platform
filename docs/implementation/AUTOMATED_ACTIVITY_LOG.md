@@ -27238,3 +27238,11 @@
 - Merge commit: b4dace5a04b230c4a125d2cb9c7d44dcd0a83cd2
 
 <!-- activity-event:pull_request:synchronize:6125580637:5edbd7d24bb3484a5327314c48c8b79c6ac18318 -->
+
+## 2026-12-29T17:39:01.544Z — Push to refs/heads/feat/tia-d03-receipt-binding-owner-history: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `5edbd7d24bb3` test(tia): align split receipt history assertion with UoW error
+
+<!-- activity-event:push:5edbd7d24bb3484a5327314c48c8b79c6ac18318 -->

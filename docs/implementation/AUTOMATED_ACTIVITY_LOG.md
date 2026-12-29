@@ -25125,3 +25125,11 @@
 - `a18868f2493f` test(tia): cover scoped D03 evidence read API
 
 <!-- activity-event:push:a18868f2493fcc9dae2528e7a3de181a06ffd2f1 -->
+
+## 2026-12-29T15:45:48.877Z — Push to refs/heads/feat/tia-d03-evidence-readback-view: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `973e2f370f7a` fix(tia): keep unlinked D03 evidence read incomplete
+
+<!-- activity-event:push:973e2f370f7add9b79ac853a9ed530b8b9263645 -->

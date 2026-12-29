@@ -23940,3 +23940,11 @@
 - `f94fb6c30148` test(tia): cover definitive retryable run coverage
 
 <!-- activity-event:push:f94fb6c30148396853e8d071b3288e2cdcbe272c -->
+
+## 2026-12-29T02:57:08.865Z — Push to refs/heads/feat/tia-exact-subset-retry: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `4bea964b1faa` test(tia): bind retryability to provider attempt
+
+<!-- activity-event:push:4bea964b1faa44e1fc3d2a674ae6868f27e9c5a2 -->

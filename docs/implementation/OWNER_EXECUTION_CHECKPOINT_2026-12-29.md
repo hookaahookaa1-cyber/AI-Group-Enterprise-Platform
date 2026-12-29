@@ -51,3 +51,21 @@ Implement authenticated, persisted-run-bound exact subset retry:
 7. Test partial provider success, provider failover, retries, duplicate prevention, authorization, PostgreSQL persistence and API behavior.
 
 Continue the production-first TIA trade desk path. Provider activation, credentials, live external operations, paid services and deployment remain separately Owner-gated.
+
+
+## Follow-on delivery — PR #2261 merged
+
+- Merge commit: `5a3a011216224a2273f6f8ab9d0936bc26b9a5c5`.
+- Exact tested head: `9a543c68c75464d44ad333ec1bfb2a88bf8e7fbb`.
+- Implemented server-derived retry eligibility from persisted prior run only: definitive provider `provider_rate_limited` failures marked retryable and provider-not-started query IDs. Unknown transport outcomes do not create retry-eligible coverage.
+- Exact Business/request/version/full plan/full payload binding; completed-query replay and arbitrary query IDs rejected.
+- Separate prior-run-bound exact subset disclosure and authenticated retry execution endpoints; distinct governed provider invocation/usage reservation; cumulative coverage and prior-run lineage.
+- Exact latest-head PostgreSQL Conformance, Enterprise Batch, Operational Acceptance, Async Provider Usage, Adaptive Country Intelligence, D03 Contract, Discovery Provider, Trade Discovery Evidence Chain, DB2-L Census, W1 D05 Census and Project Activity Ledger all passed.
+- No live provider activity, credentials, credit consumption, paid usage or deployment.
+
+## Next execution
+
+1. Surface run IDs, coverage, retry eligibility, approval status and prior-run lineage in the TIA workspace/API.
+2. Add provider-specific fallback retry only with a distinct provider-bound exact-subset disclosure and separate usage reservation/receipt.
+3. Continue D03-authorized source inspection, evidence capture/read-back, counterparty/product/capability linkage and comparable-offer intake.
+4. Keep account/credential provisioning, provider activation, live external calls, paid usage and deployment separately Owner-gated.

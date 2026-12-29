@@ -25026,3 +25026,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:52554623066:1:success -->
+
+## 2026-12-29T15:40:41.476Z — PR #2265 closed: feat(tia): show Research Desk discovery leads in workspace
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 43a6769caed9a40e1d9a56fea2ecb9e938dc267f
+- Base: main
+- Merged: true
+- Merge commit: 984a641335bfeff2cd15d3d6ddbb20e0d9178b00
+
+<!-- activity-event:pull_request:closed:6123381961:43a6769caed9a40e1d9a56fea2ecb9e938dc267f -->

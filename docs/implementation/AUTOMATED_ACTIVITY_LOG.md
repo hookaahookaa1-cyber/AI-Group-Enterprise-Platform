@@ -24440,3 +24440,11 @@
 - `120db1093453` fix(tia): model optional provider disclosure preparations
 
 <!-- activity-event:push:120db1093453fdbf5ff61f867e60bfc269a39179 -->
+
+## 2026-12-29T03:16:02.520Z — Push to refs/heads/feat/tia-research-run-controls: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `1b8645472eb1` fix(tia): handle optional fallback disclosure preparations
+
+<!-- activity-event:push:1b8645472eb1cf260f3a08aa6b7cfe7a96582734 -->

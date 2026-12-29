@@ -26860,3 +26860,11 @@
 - `01074efa2adb` docs(d05): classify exact Owner D03 receipt history read
 
 <!-- activity-event:push:01074efa2adb191775877fadbf27f41794321cbb -->
+
+## 2026-12-29T17:33:17.102Z — Push to refs/heads/feat/tia-d03-receipt-binding-owner-history: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `22274f300b32` docs(d05): add exact receipt binding history action to EC08
+
+<!-- activity-event:push:22274f300b32e2bd081df600c5e20ba397048222 -->

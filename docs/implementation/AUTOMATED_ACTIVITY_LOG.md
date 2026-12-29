@@ -24012,3 +24012,11 @@
 - `871b37259a23` test(tia): enforce persisted exact retry eligibility
 
 <!-- activity-event:push:871b37259a235a8f8b949653d28d952d472632e9 -->
+
+## 2026-12-29T02:59:38.384Z — Push to refs/heads/feat/tia-exact-subset-retry: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `7d81d93fda3a` test(tia): allow compact retry query plans
+
+<!-- activity-event:push:7d81d93fda3a5d18fba478f3d83289ed1932034d -->

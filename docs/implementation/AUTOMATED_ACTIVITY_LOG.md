@@ -23783,3 +23783,14 @@
 - `907a4776b634` test(tia): expect research run coverage in postgres composition
 
 <!-- activity-event:push:907a4776b63481d3b0d49896785154ce43fd1a6c -->
+
+## 2026-12-29T02:48:29.833Z — PR #2260 synchronize: feat(tia): persist payload-free Research Run Coverage
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 907a4776b63481d3b0d49896785154ce43fd1a6c
+- Base: main
+- Merged: false
+- Merge commit: a5ac6485bc0cee7a0fce7c5ecc760cdb5a660f28
+
+<!-- activity-event:pull_request:synchronize:6111662039:907a4776b63481d3b0d49896785154ce43fd1a6c -->

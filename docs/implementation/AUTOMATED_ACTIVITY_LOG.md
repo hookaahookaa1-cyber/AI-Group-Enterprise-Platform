@@ -25037,3 +25037,11 @@
 - Merge commit: 984a641335bfeff2cd15d3d6ddbb20e0d9178b00
 
 <!-- activity-event:pull_request:closed:6123381961:43a6769caed9a40e1d9a56fea2ecb9e938dc267f -->
+
+## 2026-12-29T15:40:42.389Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `984a641335bf` feat(tia): show Research Desk discovery leads in workspace (#2265)
+
+<!-- activity-event:push:984a641335bfeff2cd15d3d6ddbb20e0d9178b00 -->

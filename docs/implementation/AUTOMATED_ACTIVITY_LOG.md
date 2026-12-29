@@ -23843,3 +23843,14 @@
 - `cbb8b74ac912` test(tia): assert run coverage migration precedes RLS
 
 <!-- activity-event:push:cbb8b74ac912b033c05ecc3e6cab6b97368cfc17 -->
+
+## 2026-12-29T02:53:08.164Z — PR #2260 synchronize: feat(tia): persist payload-free Research Run Coverage
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: cbb8b74ac912b033c05ecc3e6cab6b97368cfc17
+- Base: main
+- Merged: false
+- Merge commit: 8a1ec0450a46f265ecf08468ae6f125909c5c20f
+
+<!-- activity-event:pull_request:synchronize:6111662039:cbb8b74ac912b033c05ecc3e6cab6b97368cfc17 -->

@@ -23670,3 +23670,11 @@
 - `d4c05aff6b68` docs(tia): approve production-first Research Run Coverage (#2259)
 
 <!-- activity-event:push:d4c05aff6b680fbeaf188850b0f25e52320f1eae -->
+
+## 2026-12-29T02:45:56.574Z — Push to refs/heads/docs/tia-run-coverage-production-first-owner-decision-2026-12-29: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `c036ef144ed4` docs(tia): align run coverage packet with Owner decision
+
+<!-- activity-event:push:c036ef144ed4d5bc15a260d045401ad44eafb997 -->

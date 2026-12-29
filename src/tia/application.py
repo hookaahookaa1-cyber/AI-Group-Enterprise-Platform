@@ -1088,7 +1088,7 @@ class TIAApplication:
         if not terminal:
             return TIACapabilityEvidenceProvenancePreviewOutcome(
                 request_id=request_id, request_version=d03.request_version,
-                link_status=d03.link_status, page_outcome=page.outcome.value,
+                link_status=d03.link_status, page_outcome="incomplete",
                 assertion=assertion, provenance_link=None,
                 gaps=("d03_evidence_page_not_complete_terminal_or_exhaustive",),
             )

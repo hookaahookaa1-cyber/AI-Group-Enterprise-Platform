@@ -41,6 +41,7 @@ from tia.analysis.service import CommercialAnalysisService
 from tia.companies.postgres_repository import PostgreSQLCounterpartyRepository
 from tia.discovery.ingestion import DiscoveryIngestionService
 from tia.discovery.postgres_repository import PostgreSQLDiscoveryRepository
+from tia.discovery.research_run_coverage import PostgreSQLTIAResearchRunCoverageRepository
 from tia.evidence.postgres_repository import PostgreSQLTIAEvidenceRepository
 from tia.offers.intake import OfferIntakeService
 from tia.offers.postgres_repository import PostgreSQLOfferRepository
@@ -487,6 +488,7 @@ def build_postgres_tia_composition(
         "counterparties": PostgreSQLCounterpartyRepository(connection),
         "evidence": PostgreSQLTIAEvidenceRepository(connection),
         "discovery": PostgreSQLDiscoveryRepository(connection),
+        "research_run_coverage": PostgreSQLTIAResearchRunCoverageRepository(connection),
         "verifications": PostgreSQLVerificationRepository(connection),
         "offers": PostgreSQLOfferRepository(connection),
         "offer_fact_evidence_links": PostgreSQLOfferFactEvidenceLinkRepository(connection),
@@ -593,6 +595,7 @@ def build_postgres_tia_composition(
         country_desk_search_fallback_provider_id=country_desk_search_fallback_provider_id,
         country_desk_search_fallback_provider_version=country_desk_search_fallback_provider_version,
         research_desk_service=research_desk_service,
+        research_run_coverage_repository=repositories["research_run_coverage"],
     )
     api_app = create_app(
         health_registry=health_registry,

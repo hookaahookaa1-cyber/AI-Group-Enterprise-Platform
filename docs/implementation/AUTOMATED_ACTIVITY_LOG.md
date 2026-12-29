@@ -24900,3 +24900,11 @@
 - `c429ec8ca449` feat(tia): connect Research Desk disclosure decisions to Foundation (#2264)
 
 <!-- activity-event:push:c429ec8ca449ecff12f5d2c1fc8bf2ca23fd50b7 -->
+
+## 2026-12-29T15:35:59.898Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `df8fddd12064` docs(tia): record Foundation disclosure Owner decision integration
+
+<!-- activity-event:push:df8fddd120645e90cc27510cd1d66623468e7615 -->

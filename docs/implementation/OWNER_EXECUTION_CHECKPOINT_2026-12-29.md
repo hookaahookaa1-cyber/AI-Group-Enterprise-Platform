@@ -268,3 +268,25 @@ No migration was applied, no runtime/production activation occurred, and no D03 
 2. Reconcile the receipt-binding producer with D02 typed append acknowledgement, exact read-back, restart durability and UNKNOWN handling; same-connection transaction tests alone are not production audit acceptance.
 3. Implement field-specific source hierarchy, independent corroboration and freshness semantics without universal TTL or promoting D03 status to commercial truth.
 4. Continue supplier-confirmed comparable-offer intake and evidence-backed landed-cost/time/risk comparison.
+
+
+## 2026-12-29 continuation — PR #2181 merged: authenticated immutable Intake mapping writer
+
+PR #2181 merged to `main` as `2c5377c275d6b66eb6191782aa48123ba8d31b42` from exact tested head `a468866f7bf6ac1781056d97b7b3f224f875eb39`, after reconciliation against `main` at `9b01e98ddae055adef13da8e87150499b92c5753`. The merged change set contains 31 files (3,382 additions / 331 deletions); the PR was refreshed on the current mainline rather than leaving the original branch stale or opening a replacement PR.
+
+- Added the authenticated `TIAApplication.create_intake_payload_mapping_set_as` write path. It requires the exact Business-scoped Foundation permission `tia.intake.payload_mapping.write`, trusted actor-kind resolution, current Intake/request context, exact D03 provenance, source-policy verification for the mapping purpose, and evidence read-back before creating an immutable mapping set.
+- Added PostgreSQL persistence for immutable mapping-set revisions and field mappings, with the corresponding append-only audit outbox and row-level security migration. The repository and migration code are present; this merge did not apply a database migration.
+- Added the typed `PostgreSQLIntakePayloadMappingAuditRelay` and its caller-scheduled delivery contract. Its presence is not evidence of a deployed production scheduler, durable Foundation acknowledgement/read-back, or active delivery.
+- Connected the authenticated Intake task host to the verified mapping set and exact D03 provenance so task enqueue and immutable provenance persistence are covered by the same PostgreSQL unit of work. D03 remains the evidence system of record; TIA stores exact references and mapping decisions rather than duplicating D03 evidence.
+- Added authenticated D03 source-policy verification receipt contracts and the PostgreSQL reader composition needed by the Intake mapping path.
+
+**Exact PR-head validation all SUCCESS:** TIA PostgreSQL Persistence Conformance; Final Enterprise Batch Acceptance Tests; TIA Agent Runtime Tests; TIA D03 Research Integration Contract Tests; TIA D03 Evidence Capture Integration Tests; TIA Async Provider Usage Tests; TIA Operational Acceptance; TIA Trade Claim D03 Integration Tests; TIA Trade Discovery Evidence Chain Acceptance; TIA DB2-L AST Census; W1 D05 AST Audit Producer Census; Project Activity Ledger; and append-event. **Post-merge validation:** Project Activity Ledger and W1 D05 AST Audit Producer Census both completed SUCCESS.
+
+**Governance and production boundary unchanged:** this merge did not register or grant `tia.intake.payload_mapping.write`, approve the D05 disposition for the `tia.intake.payload_mapping.create` action, activate a production writer/relay, apply migrations, provision credentials, perform target-site retrieval, transfer source data to an external model, contact suppliers, or deploy/cut over production. The new code remains fail-closed until the required permission/action disposition, D02 audit acknowledgement/read-back, and runtime composition gates are satisfied. W0/W1 status is not closed by this PR.
+
+### Next integrated execution
+
+1. Complete the exact D05 action disposition and Foundation permission registration/grant through their authorized governance paths; do not infer approval from code merge or passing tests.
+2. Wire the caller-scheduled mapping audit relay only after exact D02 append acknowledgement, same-event read-back, restart durability and UNKNOWN handling are established.
+3. Complete a read-only PostgreSQL migration/runtime preflight before any Owner-authorized production activation; do not apply migrations or activate the writer as part of this documentation update.
+4. Continue the independent D03 receipt-binding history, Research Run Coverage and supplier-confirmed comparable-offer work without making them depend on this writer's production activation.

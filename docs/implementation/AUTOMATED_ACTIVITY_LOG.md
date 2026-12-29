@@ -24799,3 +24799,14 @@
 - `ad0249a855a8` fix(tia): correct retry approval control markup
 
 <!-- activity-event:push:ad0249a855a88a6adfde49a141fe62316e84b9f1 -->
+
+## 2026-12-29T15:33:13.275Z — PR #2264 opened: feat(tia): connect Research Desk disclosure decisions to Foundation
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: ad0249a855a88a6adfde49a141fe62316e84b9f1
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6123259635:ad0249a855a88a6adfde49a141fe62316e84b9f1 -->

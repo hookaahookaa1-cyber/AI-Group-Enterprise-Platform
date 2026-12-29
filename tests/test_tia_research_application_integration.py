@@ -385,6 +385,7 @@ class TIAResearchApplicationIntegrationTests(unittest.TestCase):
         self.assertEqual(self.foundation.audit_events[-1].action, "tia.research.project.link")
         self.assertEqual(self.foundation.audit_events[-1].resource_type, "tia_d03_research_project_link")
         self.assertEqual(self.foundation.audit_events[-1].scope_key, "business:BUS-1")
+        self.assertEqual(self.foundation.audit_events[-1].actor_id, "EMP-1")
 
         replay = self.tia.link_d03_project_as(
             self.context, request_id="REQ-1", business_id="BUS-1",
@@ -393,6 +394,7 @@ class TIAResearchApplicationIntegrationTests(unittest.TestCase):
         self.assertFalse(replay.created)
         self.assertEqual(replay.project_link.link_id, outcome.project_link.link_id)
         self.assertEqual(len(self.foundation.audit_events), 1)
+        self.assertEqual(len(self.d03.calls), 1)
 
     def test_project_link_rejects_trade_request_scope_drift_before_d03_read(self):
         wrong_scope_request = TradeRequest(

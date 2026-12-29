@@ -9,7 +9,7 @@ from group_foundation.models import Business, Scope
 from group_operating_systems.research.retrieval_policy import (
     PolicyVerification, SourceRetrievalAuthorizationGrant,
 )
-from tia.application import TIAApplication, TIAResearchIntegrationError
+from tia.application import TIAApplication, TIAAuthorizationError, TIAResearchIntegrationError
 from tia.companies import SQLiteCounterpartyRepository
 from tia.discovery import DiscoveryIngestionService, SQLiteDiscoveryRepository
 from tia.evidence import (

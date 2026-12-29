@@ -118,7 +118,7 @@ describe("D03EvidenceMetadata", () => {
       <D03EvidenceMetadata result={result} loading={false} onLoadMore={() => undefined} />,
     );
     expect(html).toContain("earlier request version");
-    expect(html).toContain("No project is guessed");
+    expect(html).toContain("Re-link the current request version");
     expect(html).not.toContain("EVD-");
   });
 });

@@ -34,6 +34,38 @@ export type TIAResearchCoverageAssertion = {
   coverage_period_start: string | null; coverage_period_end: string | null;
   limitations: string;
 };
+export type TIAResearchDeskPlanResponse = {
+  request_id: string; request_version: number; disposition: string;
+  disposition_reason: string | null; query_count: number; source_target_count: number;
+  coverage_denominator: number; uncovered_cells: string[];
+  adaptive_country_map: { selected_count: number; exploratory_count: number; deferred_count: number;
+    candidates: { country_code: string; country_name: string; role: string; disposition: string; disposition_reason: string }[];
+  } | null;
+  query_handoff: { query_plan: { queries: { query_id: string; query_text: string; language: string;
+    country_code: string | null; country_name: string | null; country_role: string | null; source_category: string }[] } } | null;
+  exploratory_plan: { query_count: number; queries: { query_id: string; query_text: string;
+    language: string; country_text: string | null; source_category: string;
+    disposition: string; reason_codes: string[] }[] } | null;
+};
+export type TIAResearchDeskDisclosureResponse = {
+  request_id: string; request_version: number; plan_digest: string; payload_sha256: string;
+  task_id: string; provider_id: string; provider_version: string; service_id: string;
+  approval_request_id: string; evidence_ref: string; approval_status: string;
+  expires_at: string; idempotent_replay: boolean;
+  additional_provider_preparations: { provider_id: string; provider_version: string;
+    approval_request_id: string; approval_status: string; evidence_ref: string }[];
+  queries: { query_id: string; query_text: string; language: string; country_code: string | null;
+    country_role: string | null; country_text: string | null; source_category: string; reason_codes: string[] }[];
+};
+export type TIAResearchDeskRunResponse = {
+  run_id: string | null; coverage_persistence_status: string; prior_run_id: string | null;
+  execution: null | { search_result: { provider_id: string; provider_version: string;
+    completed_query_ids: string[]; incomplete_query_ids: string[]; not_started_query_ids: string[];
+    leads: { lead_id: string; query_id: string; title: string; url: string }[];
+  }; usage_status: string | null };
+  fallback_used: boolean; fallback_reason: string | null;
+};
+
 export type TIAResearchRunCoverageItem = {
   run_id: string; request_version: number; plan_digest: string; payload_digest: string;
   run_status: string; created_at: string; prior_run_id: string | null;
@@ -183,7 +215,79 @@ async function post<T>(path: string, body: unknown, statusMessages: Partial<Reco
   return response.json() as Promise<T>;
 }
 
+async function postWithIdempotency<T>(
+  path: string, body: unknown, idempotencyKey: string,
+  statusMessages: Partial<Record<number, string>> = {},
+): Promise<T> {
+  const token = csrfToken();
+  if (!idempotencyKey.trim() || idempotencyKey.length > 256) {
+    throw new Error("A valid Idempotency-Key is required for this action.");
+  }
+  const response = await fetch(path, {
+    method: "POST", credentials: "same-origin", cache: "no-store",
+    headers: {
+      Accept: "application/json", "Content-Type": "application/json",
+      "x-csrf-token": token, "Idempotency-Key": idempotencyKey,
+    },
+    body: JSON.stringify(body),
+  });
+  if (!response.ok) {
+    if (statusMessages[response.status]) throw new Error(statusMessages[response.status]);
+    if (response.status === 401) throw new Error("Sign in with an authorized Foundation account to continue.");
+    if (response.status === 403) throw new Error("Foundation denied this action or its CSRF check failed.");
+    if (response.status === 404) throw new Error("The TIA API is not mounted in this environment.");
+    if (response.status === 409) throw new Error("The request changed or the idempotency key conflicts. Refresh before retrying.");
+    throw new Error(`Request failed (${response.status}). Please review the supplied fields.`);
+  }
+  return response.json() as Promise<T>;
+}
+
 export const tiaApi = {
+  planResearchDesk: (requestId: string, businessId: string) =>
+    post<TIAResearchDeskPlanResponse>(
+      `/api/v1/tia/requests/${encodeURIComponent(requestId)}/research-desk/plan?business_id=${encodeURIComponent(businessId)}`,
+      {},
+      { 401: "Sign in with an authorized Foundation session to plan Research Desk discovery.",
+        403: "The current session cannot plan research for this request or Business scope.",
+        503: "Research Desk planning is unavailable in this environment." },
+    ),
+  prepareResearchDisclosure: (requestId: string, businessId: string, idempotencyKey: string) =>
+    postWithIdempotency<TIAResearchDeskDisclosureResponse>(
+      `/api/v1/tia/requests/${encodeURIComponent(requestId)}/research-desk/disclosure?business_id=${encodeURIComponent(businessId)}`,
+      {}, idempotencyKey,
+      { 401: "Sign in with an authorized Foundation session to prepare research disclosure.",
+        403: "The current session cannot prepare disclosure for this request or Business scope.",
+        503: "Research disclosure preparation is unavailable in this environment." },
+    ),
+  runResearchDesk: (requestId: string, businessId: string, idempotencyKey: string) =>
+    postWithIdempotency<TIAResearchDeskRunResponse>(
+      `/api/v1/tia/requests/${encodeURIComponent(requestId)}/research-desk/run?business_id=${encodeURIComponent(businessId)}`,
+      {}, idempotencyKey,
+      { 401: "Sign in with an authorized Foundation session to execute Research Desk search.",
+        403: "The current session cannot execute research for this request or Business scope.",
+        409: "The request changed or this execution key was already used with different inputs.",
+        503: "Governed Research Desk execution is unavailable in this environment." },
+    ),
+  prepareResearchRetry: (requestId: string, businessId: string, priorRunId: string,
+    queryIds: string[], idempotencyKey: string) =>
+    postWithIdempotency<TIAResearchDeskDisclosureResponse & { prior_run_id: string }>(
+      `/api/v1/tia/requests/${encodeURIComponent(requestId)}/research-desk/retry-disclosure?business_id=${encodeURIComponent(businessId)}`,
+      { prior_run_id: priorRunId, query_ids: queryIds }, idempotencyKey,
+      { 401: "Sign in with an authorized Foundation session to prepare retry disclosure.",
+        403: "The current session cannot prepare this retry in the selected Business scope.",
+        409: "The request or prior run changed. Refresh run history before retrying.",
+        503: "Persisted Research Run Coverage is required for exact retry." },
+    ),
+  runResearchRetry: (requestId: string, businessId: string, priorRunId: string,
+    queryIds: string[], idempotencyKey: string) =>
+    postWithIdempotency<TIAResearchDeskRunResponse>(
+      `/api/v1/tia/requests/${encodeURIComponent(requestId)}/research-desk/retry?business_id=${encodeURIComponent(businessId)}`,
+      { prior_run_id: priorRunId, query_ids: queryIds }, idempotencyKey,
+      { 401: "Sign in with an authorized Foundation session to execute a retry.",
+        403: "The current session cannot execute this retry in the selected Business scope.",
+        409: "The request or retry inputs changed. Refresh before retrying.",
+        503: "Governed Research Desk retry is unavailable in this environment." },
+    ),
   researchRuns: (requestId: string, businessId: string, limit = 50) =>
     get<TIAResearchRunCoverageList>(
       `/api/v1/tia/requests/${encodeURIComponent(requestId)}/research-desk/runs?business_id=${encodeURIComponent(businessId)}&limit=${limit}`,

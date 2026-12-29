@@ -466,3 +466,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:fix/tia-research-retry-fallback-policy-2026-12-29:cb8e532e7ad31aadccd888befcabb7a8568a8a68 -->
+
+## 2026-12-29T18:02:58.679Z — Push to refs/heads/fix/tia-research-retry-fallback-policy-2026-12-29: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `d2c08ab5e392` fix(TIA): bind exact subset retries to fallback and incomplete cells
+
+<!-- activity-event:push:d2c08ab5e392680888978aa864c5b9b7873ad541 -->

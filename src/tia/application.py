@@ -41,8 +41,10 @@ from group_operating_systems.research.search_provider import SearchRequest
 from group_operating_systems.research.search_provider_runtime import GovernedResearchSearchRuntime
 from tia.discovery.models import DiscoveryCandidateStatus
 from tia.discovery.ports import DiscoveryAdapter
-from tia.evidence.models import EvidenceItem
-from tia.evidence.repository import TIAEvidenceRepository
+from tia.evidence.models import ClaimAssessment, EvidenceItem
+from tia.evidence.repository import (
+    EvidenceAlreadyExists, EvidenceNotFound, TIAEvidenceRepository,
+)
 from tia.requests.models import OperationalModule, TradeRequest, TradeRequestStatus
 from tia.requests.lifecycle import TradeRequestLifecycle
 from tia.requests.repository import (
@@ -1014,6 +1016,82 @@ class TIAApplication:
                 counterparty_id, business_id,
             )
         return scoped
+
+    def assess_claim_as_owner(
+        self, context: TrustedRequestContext, *, scope: Scope,
+        subject_type: str, subject_id: str, claim_key: str,
+        classification, evidence_ids: tuple[str, ...], rationale: str,
+        idempotency_key: str,
+    ) -> ClaimAssessment:
+        """Record an explicitly Owner-authored claim assessment; never infer truth."""
+        actor = self.foundation._require_owner_context(context)
+        if not isinstance(scope, Scope) or not scope.business_id:
+            raise ValueError("An exact Group and Business scope is required")
+        if not all(isinstance(value, str) and value.strip() for value in (
+            subject_type, subject_id, claim_key, rationale, idempotency_key,
+        )):
+            raise ValueError("Subject, claim, rationale and idempotency key are required")
+        if len(idempotency_key) > 200:
+            raise ValueError("Idempotency key exceeds 200 characters")
+        if subject_type not in {"counterparty", "trade_request"}:
+            raise ValueError("Claim assessment subject must be a counterparty or trade request")
+        if not isinstance(evidence_ids, tuple) or not evidence_ids or any(
+            not isinstance(value, str) or not value.strip() for value in evidence_ids
+        ) or len(set(evidence_ids)) != len(evidence_ids):
+            raise ValueError("Unique exact evidence IDs are required")
+        if not isinstance(rationale, str) or len(rationale) > 5000:
+            raise ValueError("Assessment rationale must not exceed 5000 characters")
+        self._require_shared_uow(self.evidence)
+        assessment_id = "ASM-" + hashlib.sha256(
+            f"{actor}|{scope.business_id}|{idempotency_key}".encode("utf-8")
+        ).hexdigest()[:32].upper()
+        with self.foundation.repository.transaction():
+            if subject_type == "counterparty":
+                subject = self.counterparties.get(subject_id, business_id=scope.business_id)
+            else:
+                subject = self.trade_requests.get_for_business(subject_id, business_id=scope.business_id)
+            if subject.scope != scope:
+                raise TIAAuthorizationError("Claim subject does not match the exact Group/Company/Business scope")
+            for evidence_id in evidence_ids:
+                evidence = self.evidence.get_evidence(evidence_id, business_id=scope.business_id)
+                if (
+                    evidence.scope != scope
+                    or evidence.subject_type != subject_type
+                    or evidence.subject_id != subject_id
+                    or evidence.claim_key != claim_key
+                ):
+                    raise ValueError("Every evidence reference must match the exact scope, subject and claim")
+            assessment = ClaimAssessment(
+                assessment_id=assessment_id, scope=scope,
+                subject_type=subject_type, subject_id=subject_id,
+                claim_key=claim_key, classification=classification,
+                evidence_ids=evidence_ids, rationale=rationale,
+                assessed_by=actor, assessed_at=self.clock().isoformat(),
+            )
+            try:
+                existing = self.evidence.get_assessment(
+                    assessment_id, business_id=scope.business_id,
+                )
+            except EvidenceNotFound:
+                existing = None
+            if existing is not None:
+                if replace(existing, assessed_at="") != replace(assessment, assessed_at=""):
+                    raise EvidenceAlreadyExists(assessment_id)
+                return existing
+            try:
+                self.evidence.add_assessment(assessment)
+            except EvidenceAlreadyExists:
+                existing = self.evidence.get_assessment(
+                    assessment_id, business_id=scope.business_id,
+                )
+                if replace(existing, assessed_at="") != replace(assessment, assessed_at=""):
+                    raise
+                return existing
+            self._audit(
+                actor, "tia.evidence.assess", "claim_assessment",
+                assessment_id, scope.business_id,
+            )
+        return assessment
 
     def add_evidence_as(
         self, context: TrustedRequestContext, item: EvidenceItem,

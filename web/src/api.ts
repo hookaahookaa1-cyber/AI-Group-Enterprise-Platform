@@ -52,7 +52,7 @@ export type TIAResearchDeskDisclosureResponse = {
   task_id: string; provider_id: string; provider_version: string; service_id: string;
   approval_request_id: string; evidence_ref: string; approval_status: string;
   expires_at: string; idempotent_replay: boolean;
-  additional_provider_preparations: { provider_id: string; provider_version: string;
+  additional_provider_preparations?: { provider_id: string; provider_version: string;
     approval_request_id: string; approval_status: string; evidence_ref: string }[];
   queries: { query_id: string; query_text: string; language: string; country_code: string | null;
     country_role: string | null; country_text: string | null; source_category: string; reason_codes: string[] }[];

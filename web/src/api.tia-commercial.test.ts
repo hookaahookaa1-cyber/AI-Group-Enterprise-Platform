@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { tiaCommercialApi, TIAEvidenceInput, TIARFQInput } from "./api";
+import { tiaApi, tiaCommercialApi, TIAEvidenceInput, TIARFQInput } from "./api";
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -37,6 +37,22 @@ describe("TIA commercial workflow API", () => {
     expect(url).toBe("/api/v1/tia/evidence");
     expect(options.method).toBe("POST");
     expect(JSON.parse(String(options.body))).toEqual(evidence);
+  });
+
+  it("requests a read-only D03 provenance preview for one exact TIA evidence record", async () => {
+    const fetchMock = stubFoundationSession();
+    await tiaApi.previewCapabilityEvidenceProvenance("REQ-1", "BUS-1", {
+      counterparty_id: "CP-1", evidence_id: "EVD-1",
+      family: "goods_supply_manufacture", activity: "supplies crude fish oil",
+    });
+    const [url, options] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(url).toBe("/api/v1/tia/requests/REQ-1/capability-evidence-provenance?business_id=BUS-1");
+    expect(options.method).toBe("POST");
+    expect(JSON.parse(String(options.body))).toEqual({
+      counterparty_id: "CP-1", evidence_id: "EVD-1",
+      family: "goods_supply_manufacture", activity: "supplies crude fish oil",
+    });
+    expect((options.headers as Record<string, string>)["Idempotency-Key"]).toBeUndefined();
   });
 
   it("records verification with the selected evidence IDs", async () => {

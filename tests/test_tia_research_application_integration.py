@@ -42,6 +42,8 @@ class FakeD03ReadPort:
         self.project_status = "active"
         self.calls = []
         self.after_project_read = None
+        self.evidence_page = None
+        self.evidence_pages = {}
 
     def _page(self, items):
         return ResearchReadPage(
@@ -133,6 +135,11 @@ owner_approval_ref="approval-1",
 
     def list_project_evidence(self, context, **kwargs):
         self.calls.append(("evidence", kwargs))
+        cursor = kwargs.get("cursor")
+        if cursor in self.evidence_pages:
+            return self.evidence_pages[cursor]
+        if self.evidence_page is not None:
+            return self.evidence_page
         return self._page((ResearchEvidenceReference(
             "EVD-1", kwargs["project_id"], "SRC-1", 1,
             D03EvidenceStatus.CAPTURED, self.scope,
@@ -586,6 +593,137 @@ class TIAResearchApplicationIntegrationTests(unittest.TestCase):
             )
         self.assertEqual(self.links.list_for_request(request_id="REQ-1", scope=self.scope), ())
         self.assertEqual(self.foundation.audit_events, [])
+
+    def test_capability_evidence_preview_links_only_exact_source_url_and_stays_unassessed(self):
+        from tia.capabilities.models import CapabilityFamily
+
+        party, _ = self._add_claim_evidence()
+        evidence = EvidenceItem(
+            evidence_id="EVD-D03-MATCH", scope=self.scope,
+            subject_type="counterparty", subject_id=party.counterparty_id,
+            claim_key="export_capability",
+            source_url="https://registry.example/entity/1",
+            source_name="Official registry",
+            collected_at="2026-12-29T10:00:00Z",
+            observation="The official registry lists this company as an exporter.",
+            polarity=EvidencePolarity.SUPPORTS,
+        )
+        self.evidence.add_evidence(evidence)
+        self.links.create(ResearchProjectLink(
+            "LINK-CLAIM-1", "REQ-1", 1, "PROJ-1", 2,
+            self.scope, "EMP-1", "2026-12-29T10:00:00Z",
+        ))
+        self.connection.commit()
+
+        result = self.tia.preview_capability_evidence_provenance_as(
+            self.context, request_id="REQ-1", business_id="BUS-1",
+            counterparty_id=party.counterparty_id, evidence_id=evidence.evidence_id,
+            family=CapabilityFamily.EXPORT_IMPORT_DISTRIBUTION,
+            activity="exports crude fish oil",
+            correlation_id="capability-provenance-1",
+        )
+        self.assertEqual(result.link_status, "LINKED")
+        self.assertEqual(result.page_outcome, "complete")
+        self.assertIsNotNone(result.provenance_link)
+        self.assertTrue(result.provenance_link.has_exact_source_evidence)
+        self.assertEqual(
+            result.provenance_link.source_links[0].d03_evidence[0].evidence_id,
+            "EVD-1",
+        )
+        self.assertEqual(result.assertion.assessment_state.value, "unassessed")
+        self.assertEqual(
+            result.provenance_link.warnings,
+            (
+                "d03_evidence_status_is_not_tia_claim_or_supplier_verification",
+                "exact_source_url_link_is_provenance_only",
+                "linked_d03_evidence_includes_captured_unverified_record",
+                "source_url_match_does_not_establish_claim_support_or_current_capability",
+            ),
+        )
+
+    def test_capability_evidence_preview_collects_complete_bounded_d03_pages(self):
+        from tia.capabilities.models import CapabilityFamily
+
+        party, _ = self._add_claim_evidence()
+        evidence = EvidenceItem(
+            evidence_id="EVD-D03-PAGED", scope=self.scope,
+            subject_type="counterparty", subject_id=party.counterparty_id,
+            claim_key="export_capability",
+            source_url="https://registry.example/entity/1",
+            source_name="Official registry",
+            collected_at="2026-12-29T10:00:00Z",
+            observation="The official registry lists this company as an exporter.",
+            polarity=EvidencePolarity.SUPPORTS,
+        )
+        self.evidence.add_evidence(evidence)
+        self.links.create(ResearchProjectLink(
+            "LINK-CLAIM-PAGED", "REQ-1", 1, "PROJ-1", 2,
+            self.scope, "EMP-1", "2026-12-29T10:00:00Z",
+        ))
+        first_record = ResearchEvidenceReference(
+            "D03-OTHER", "PROJ-1", "SRC-1", 1, D03EvidenceStatus.CAPTURED,
+            self.scope, "https://registry.example/other", "object://private/other",
+            "b" * 64, "source-v1", "Official registry", "Other record",
+            "2026-12-01", "2026-12-29T10:00:00Z",
+        )
+        second_record = ResearchEvidenceReference(
+            "D03-MATCH", "PROJ-1", "SRC-1", 1, D03EvidenceStatus.VERIFIED,
+            self.scope, "https://registry.example/entity/1", "object://private/match",
+            "c" * 64, "source-v1", "Official registry", "Exporter registration",
+            "2026-12-02", "2026-12-29T10:01:00Z",
+        )
+        self.d03.evidence_pages[None] = ResearchReadPage(
+            ResearchReadOutcome.INCOMPLETE, self.scope, "query-v1",
+            "snapshot-v1", "evidence_id ASC", False, "cursor-2", (first_record,),
+        )
+        self.d03.evidence_pages["cursor-2"] = ResearchReadPage(
+            ResearchReadOutcome.COMPLETE, self.scope, "query-v1",
+            "snapshot-v1", "evidence_id ASC", True, None, (second_record,),
+        )
+        self.connection.commit()
+
+        result = self.tia.preview_capability_evidence_provenance_as(
+            self.context, request_id="REQ-1", business_id="BUS-1",
+            counterparty_id=party.counterparty_id, evidence_id=evidence.evidence_id,
+            family=CapabilityFamily.EXPORT_IMPORT_DISTRIBUTION,
+            activity="exports crude fish oil",
+            correlation_id="capability-provenance-paged",
+        )
+        self.assertTrue(result.provenance_link.has_exact_source_evidence)
+        self.assertEqual(
+            result.provenance_link.source_links[0].d03_evidence[0].evidence_id,
+            "D03-MATCH",
+        )
+        evidence_calls = [kwargs for name, kwargs in self.d03.calls if name == "evidence"]
+        self.assertEqual([call.get("cursor") for call in evidence_calls], [None, "cursor-2"])
+
+    def test_capability_evidence_preview_refuses_incomplete_d03_page(self):
+        from tia.capabilities.models import CapabilityFamily
+
+        party, evidence = self._add_claim_evidence()
+        self.links.create(ResearchProjectLink(
+            "LINK-CLAIM-2", "REQ-1", 1, "PROJ-1", 2,
+            self.scope, "EMP-1", "2026-12-29T10:00:00Z",
+        ))
+        self.connection.commit()
+        self.d03.evidence_page = ResearchReadPage(
+            ResearchReadOutcome.INCOMPLETE, self.scope, "query-v1",
+            None, None, False, "next-page", (),
+        )
+        self.d03.evidence_pages["next-page"] = ResearchReadPage(
+            ResearchReadOutcome.INCOMPLETE, self.scope, "query-v1",
+            "snapshot-v1", "evidence_id ASC", False, None, (),
+        )
+        result = self.tia.preview_capability_evidence_provenance_as(
+            self.context, request_id="REQ-1", business_id="BUS-1",
+            counterparty_id=party.counterparty_id, evidence_id=evidence.evidence_id,
+            family=CapabilityFamily.GOODS_SUPPLY_MANUFACTURE,
+            activity="supplies crude fish oil",
+            correlation_id="capability-provenance-incomplete",
+        )
+        self.assertIsNone(result.provenance_link)
+        self.assertEqual(result.page_outcome, "incomplete")
+        self.assertEqual(result.gaps, ("d03_evidence_page_not_complete_terminal_or_exhaustive",))
 
     def test_inactive_d03_project_cannot_be_linked(self):
         self.d03.project_status = "inactive"

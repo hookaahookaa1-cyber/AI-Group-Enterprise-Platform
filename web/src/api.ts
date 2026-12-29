@@ -102,6 +102,34 @@ export type TIAD03ProjectEvidenceResponse = {
   }[];
 };
 
+export type TIACapabilityFamily =
+  | "goods_supply_manufacture"
+  | "export_import_distribution"
+  | "transport_freight"
+  | "port_terminal_operations"
+  | "warehousing_handling"
+  | "inspection_testing";
+export type TIACapabilityEvidenceProvenanceResponse = {
+  request_id: string; request_version: number; link_status: string;
+  page_outcome: string | null; assertion_id: string; counterparty_id: string;
+  claim_key: string; family: TIACapabilityFamily; activity: string;
+  assessment_state: "unassessed"; persisted: false;
+  has_exact_source_evidence: boolean;
+  source_links: {
+    tia_evidence_id: string;
+    d03_evidence: {
+      evidence_id: string; version: number; status: string; source_id: string;
+      publisher: string; title: string; published_at: string; retrieved_at: string;
+      verified_by: string | null; verified_at: string | null;
+    }[];
+  }[];
+  gaps: string[]; warnings: string[];
+};
+export type TIACapabilityEvidenceProvenanceInput = {
+  counterparty_id: string; evidence_id: string;
+  family: TIACapabilityFamily; activity: string;
+};
+
 export type TIAResearchCoverageResponse = {
   request_id: string; request_version: number;
   scope: { group_id: string; company_id: string; business_id: string };
@@ -339,6 +367,19 @@ export const tiaApi = {
         503: "D03 project linking is not configured.",
       },
     ),
+  previewCapabilityEvidenceProvenance: (
+    requestId: string, businessId: string, payload: TIACapabilityEvidenceProvenanceInput,
+  ) => post<TIACapabilityEvidenceProvenanceResponse>(
+    `/api/v1/tia/requests/${encodeURIComponent(requestId)}/capability-evidence-provenance?business_id=${encodeURIComponent(businessId)}`,
+    payload,
+    {
+      401: "Sign in with an authorized Foundation session to compare TIA evidence with D03 provenance.",
+      403: "The current session cannot read this counterparty or D03 evidence in the selected Business scope.",
+      404: "The exact TIA evidence record or counterparty was not found.",
+      409: "The exact D03 evidence page could not be completed for provenance matching.",
+      503: "D03 capability provenance preview is unavailable.",
+    },
+  ),
   d03ProjectEvidence: (requestId: string, businessId: string, pageSize = 50, cursor?: string) =>
     get<TIAD03ProjectEvidenceResponse>(
       `/api/v1/tia/requests/${encodeURIComponent(requestId)}/d03-evidence?business_id=${encodeURIComponent(businessId)}&page_size=${pageSize}${cursor ? `&cursor=${encodeURIComponent(cursor)}` : ""}`,

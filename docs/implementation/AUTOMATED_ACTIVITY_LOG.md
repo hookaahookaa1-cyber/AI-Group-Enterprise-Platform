@@ -26133,3 +26133,14 @@
 - `9e76c9e42b9c` test(tia): permit scoped counterparty reads in integration fixture
 
 <!-- activity-event:push:9e76c9e42b9ce7c02ae35eb573a410e5966d8cb6 -->
+
+## 2026-12-29T17:09:19.259Z — PR #2269 synchronize: feat(tia): surface Owner claim assessments in commercial workspace
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 9e76c9e42b9ce7c02ae35eb573a410e5966d8cb6
+- Base: main
+- Merged: false
+- Merge commit: 92c9776177399801329cf67c4add9e22cbcd13c1
+
+<!-- activity-event:pull_request:synchronize:6125040575:9e76c9e42b9ce7c02ae35eb573a410e5966d8cb6 -->

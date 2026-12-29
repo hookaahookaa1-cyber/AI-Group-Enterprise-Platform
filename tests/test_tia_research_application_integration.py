@@ -370,6 +370,25 @@ class TIAResearchApplicationIntegrationTests(unittest.TestCase):
         self.assertEqual(result.page.items[0].evidence_id, "EVD-1")
         self.assertEqual([call[0] for call in self.d03.calls], ["project", "evidence"])
 
+    def test_current_project_evidence_read_rejects_foundation_business_scope_drift(self):
+        wrong_scope = TradeRequest(
+            request_id="REQ-WRONG-BUSINESS-SCOPE",
+            scope=Scope("GRP-OTHER", company_id="COMP-OTHER", business_id="BUS-1"),
+            title="Wrong scope",
+            buyer_mode=BuyerMode.BUYER_FIRST,
+            product=ProductRequirements("Crude Fish Oil"),
+            target_countries=("Peru",), created_by="EMP-1",
+            created_at="2026-12-11T10:00:00Z",
+        )
+        self.requests.create(wrong_scope)
+        with self.assertRaises(TIAResearchIntegrationError):
+            self.tia.list_current_d03_project_evidence_as(
+                self.context, request_id="REQ-WRONG-BUSINESS-SCOPE",
+                business_id="BUS-1", purpose="TIA claim evidence",
+                correlation_id="current-evidence-wrong-scope",
+            )
+        self.assertEqual(self.d03.calls, [])
+
     def test_current_project_evidence_read_returns_not_linked_without_d03_reads(self):
         result = self.tia.list_current_d03_project_evidence_as(
             self.context, request_id="REQ-1", business_id="BUS-1",

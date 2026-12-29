@@ -26305,3 +26305,11 @@
 - `04153f2316b7` fix(tia): use canonical D03 claim evidence purpose and bounded page size
 
 <!-- activity-event:push:04153f2316b76476da7d0d38003e951ed8e222f7 -->
+
+## 2026-12-29T17:21:26.525Z — Push to refs/heads/feat/tia-d03-capability-provenance-preview: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `8232bb22e87b` feat(tia): add D03 provenance preview to counterparty evidence desk
+
+<!-- activity-event:push:8232bb22e87b1ea0ec1ec9a78a460c172b6ecd64 -->

@@ -1419,7 +1419,7 @@ class TIAApplication:
             )
             return self._persist_research_run_coverage_as(
                 context, outcome=TIAResearchDeskRunOutcome(plan=plan, execution=execution),
-                business_id=business_id, idempotency_key=idempotency_key,
+                business_id=business_id, idempotency_key=stable_execution_key,
             )
         return TIAResearchDeskRunOutcome(plan=plan, execution=None, coverage_persistence_status="NO_SEARCH_FRONTIER")
 

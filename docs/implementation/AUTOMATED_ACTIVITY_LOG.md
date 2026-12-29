@@ -25851,3 +25851,11 @@
 - `89c32a4ccbb5` fix(governance): normalize claim assessment decision row
 
 <!-- activity-event:push:89c32a4ccbb5312f1c94c51537a5c1763b07b8f3 -->
+
+## 2026-12-29T16:59:36.093Z — Push to refs/heads/feat/tia-owner-claim-assessment: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `2fccaa742567` fix(tia): type the Owner claim assessment classification
+
+<!-- activity-event:push:2fccaa74256795f3ab876db91407928a641d625a -->

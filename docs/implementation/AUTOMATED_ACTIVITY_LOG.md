@@ -23713,3 +23713,11 @@
 - `5e979fc3c8ca` test(tia): cover research run coverage persistence
 
 <!-- activity-event:push:5e979fc3c8ca5b03b805f21860c2cdaf461a96e0 -->
+
+## 2026-12-29T02:47:12.982Z — Push to refs/heads/feat/tia-persist-research-run-coverage: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `dc0ebc688db1` feat(tia): export research run coverage persistence
+
+<!-- activity-event:push:dc0ebc688db115feeab87b896129b7fc4b31e6e1 -->

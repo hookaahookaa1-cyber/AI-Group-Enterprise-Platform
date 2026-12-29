@@ -514,3 +514,11 @@
 - `10c20cca266e` test(API): exclude not-started queries from retry eligibility
 
 <!-- activity-event:push:10c20cca266e9813588bdcb6fb2abdf3befb1ad2 -->
+
+## 2026-12-29T18:08:02.493Z — Push to refs/heads/fix/tia-research-retry-fallback-policy-2026-12-29: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `72268dabf1e7` docs(TIA): reconcile exact retry with approved coverage decision
+
+<!-- activity-event:push:72268dabf1e711aaae28880b83d8b2cc5490736a -->

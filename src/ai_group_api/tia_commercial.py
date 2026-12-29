@@ -13,9 +13,9 @@ from group_foundation.models import Scope
 from tia.companies.models import CounterpartyProfile, CounterpartyRole
 from tia.companies.sqlite_repository import CounterpartyAlreadyExists, CounterpartyNotFound
 from tia.evidence.models import (
-    ClaimAssessment, EvidenceClassification, EvidenceItem, EvidencePolarity,
+    EvidenceClassification, EvidenceItem, EvidencePolarity,
 )
-from tia.evidence.sqlite_repository import EvidenceAlreadyExists
+from tia.evidence.sqlite_repository import EvidenceAlreadyExists, EvidenceNotFound
 from tia.verification.models import VerificationOutcome
 from tia.website_intelligence.inspection import WebsiteInspectionError
 from tia.website_intelligence.pinned_http import WebsiteFetchError
@@ -346,7 +346,7 @@ def register_tia_commercial_routes(app, tia_application) -> None:
     )
     app.add_api_route(
         "/api/v1/tia/claim-assessments", assess_claim,
-        methods=["POST"], status_code=201, tags=["tia-commercial"],
+        methods=["POST"], status_code=200, tags=["tia-commercial"],
     )
     app.add_api_route(
         "/api/v1/tia/evidence", add_evidence,

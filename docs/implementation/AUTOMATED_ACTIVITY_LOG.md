@@ -24472,3 +24472,11 @@
 - `e4d172ccc67c` fix(tia): bind initial research execution to stable task idempotency
 
 <!-- activity-event:push:e4d172ccc67c724be492ee514fe46a221bf48076 -->
+
+## 2026-12-29T03:17:32.549Z — Push to refs/heads/feat/tia-research-run-controls: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f3593e6ed256` fix(tia): persist exploratory run with stable execution key
+
+<!-- activity-event:push:f3593e6ed2568deb760bff2c23d3c6e7c71f7796 -->

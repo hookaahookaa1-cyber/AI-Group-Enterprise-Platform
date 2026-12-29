@@ -24539,3 +24539,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:6112057018:107aef3ea999f51271713312e21a51ee8a2a1faf -->
+
+## 2026-12-29T03:20:34.166Z — Push to refs/heads/feat/tia-research-run-controls: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `bd7635a97294` test(tia): use canonical timestamp in idempotency regression
+
+<!-- activity-event:push:bd7635a97294c9ee877a6fc34587c42953523f43 -->

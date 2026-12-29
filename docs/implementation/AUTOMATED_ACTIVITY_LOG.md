@@ -25101,3 +25101,11 @@
 - `e5542fb416e1` test(tia): cover current D03 project evidence link resolution
 
 <!-- activity-event:push:e5542fb416e1e61e81336a26ec45de3e582fc358 -->
+
+## 2026-12-29T15:45:06.923Z — Push to refs/heads/feat/tia-d03-evidence-readback-view: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `bb9276177363` feat(tia): expose read-only D03 evidence metadata
+
+<!-- activity-event:push:bb9276177363a2825565be1692be2777a159e25d -->

@@ -60,11 +60,15 @@ export function ResearchLeadResults({
 }
 
 export function D03EvidenceMetadata({
-  result, loading, onLoadMore,
+  result, loading, onLoadMore, projectId, linking, onProjectIdChange, onLink,
 }: {
   result: TIAD03ProjectEvidenceResponse;
   loading: boolean;
   onLoadMore: () => void;
+  projectId: string;
+  linking: boolean;
+  onProjectIdChange: (value: string) => void;
+  onLink: () => void;
 }) {
   return <article className="tia-run-card" aria-label="D03 source evidence metadata">
     <div className="tia-run-card-head">
@@ -84,8 +88,25 @@ export function D03EvidenceMetadata({
       No immutable D03 project link exists for this exact TIA request version. No project is guessed.
     </p>}
     {result.link_status === "STALE_LINK" && <p className="coverage-boundary">
-      A D03 project link exists only for an earlier request version. Re-link the current request version before reading evidence.
+      A D03 project link exists only for an earlier request version. Link this request version to an active D03 project version that is not already bound elsewhere.
     </p>}
+    {result.link_status === "LINKED" && <p className="coverage-boundary">
+      Immutable link {result.link_id} binds this exact TIA request version to D03 project version {result.project_version}.
+    </p>}
+    {(result.link_status === "NOT_LINKED" || result.link_status === "STALE_LINK") && <div className="tia-d03-link-form">
+      <label>
+        Exact active D03 Project ID for TIA request v{result.request_version}
+        <input value={projectId} onChange={event => onProjectIdChange(event.target.value)}
+          maxLength={128} placeholder="Paste the exact D03 project ID" />
+      </label>
+      <p className="coverage-boundary">
+        Owner-only action. Creates an immutable reference for this request version; it does not create
+        or modify the D03 project or its evidence. A different project cannot replace this link.
+      </p>
+      <button className="refresh" onClick={onLink} disabled={linking || !projectId.trim()}>
+        {linking ? "Linking…" : "Link exact active D03 project"}
+      </button>
+    </div>}
     {result.link_status === "LINKED" && result.page_outcome === "denied" && <p className="coverage-boundary">
       D03 denied this evidence read under its own research.read authorization. No evidence records were returned.
     </p>}
@@ -150,6 +171,9 @@ export default function TIAResearchRunHistory({
   const [d03Evidence, setD03Evidence] = useState<TIAD03ProjectEvidenceResponse | null>(null);
   const [d03EvidenceLoading, setD03EvidenceLoading] = useState(false);
   const [d03EvidenceError, setD03EvidenceError] = useState("");
+  const [d03ProjectId, setD03ProjectId] = useState("");
+  const [d03ProjectLinking, setD03ProjectLinking] = useState(false);
+  const [d03ProjectLinkNotice, setD03ProjectLinkNotice] = useState("");
 
   const refresh = useCallback(async () => {
     setLoading(true);
@@ -170,6 +194,7 @@ export default function TIAResearchRunHistory({
     setRunResult(null); setRetry(null); setRetryResult(null);
     setActionError(""); setActionNotice("");
     setD03Evidence(null); setD03EvidenceError("");
+    setD03ProjectId(""); setD03ProjectLinkNotice("");
     void refresh();
   }, [refresh, requestVersion]);
 
@@ -187,6 +212,27 @@ export default function TIAResearchRunHistory({
     } catch (reason) {
       setD03EvidenceError(reason instanceof Error ? reason.message : "Unable to read D03 evidence metadata.");
     } finally { setD03EvidenceLoading(false); }
+  }
+
+  async function linkD03Project() {
+    if (!d03Evidence || !["NOT_LINKED", "STALE_LINK"].includes(d03Evidence.link_status)) {
+      setD03EvidenceError("Load D03 evidence first and confirm the current request version before linking.");
+      return;
+    }
+    if (!d03ProjectId.trim()) return;
+    setD03ProjectLinking(true);
+    setD03EvidenceError("");
+    setD03ProjectLinkNotice("");
+    try {
+      const result = await tiaApi.linkD03Project(requestId, businessId, d03ProjectId.trim());
+      setD03ProjectLinkNotice(result.created
+        ? `Linked TIA request v${result.request_version} to active D03 project v${result.project_version}.`
+        : `This exact TIA request version was already linked to D03 project v${result.project_version}.`);
+      setD03ProjectId("");
+      await loadD03Evidence();
+    } catch (reason) {
+      setD03EvidenceError(reason instanceof Error ? reason.message : "Unable to link the D03 project.");
+    } finally { setD03ProjectLinking(false); }
   }
 
   async function previewPlan() {
@@ -475,10 +521,15 @@ export default function TIAResearchRunHistory({
         </button>
       </div>
       {d03EvidenceError && <div className="error" role="alert">{d03EvidenceError}</div>}
+      {d03ProjectLinkNotice && <div className="notice" role="status">{d03ProjectLinkNotice}</div>}
       {d03Evidence && <D03EvidenceMetadata
         result={d03Evidence}
         loading={d03EvidenceLoading}
         onLoadMore={() => void loadD03Evidence(d03Evidence.next_cursor ?? undefined)}
+        projectId={d03ProjectId}
+        linking={d03ProjectLinking}
+        onProjectIdChange={setD03ProjectId}
+        onLink={() => void linkD03Project()}
       />}
     </article>
 

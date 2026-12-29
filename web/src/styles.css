@@ -125,3 +125,4 @@
 .tia-run-query b{font-size:10px;color:#dce8fa}
 .tia-run-query span{font-size:11px;line-height:1.5;color:#c4d0e0;overflow-wrap:anywhere}
 .tia-run-query a{font-size:10px;line-height:1.5;color:#83b7ff;overflow-wrap:anywhere}
+.tia-d03-link-form{display:grid;gap:8px;padding:10px;border:1px solid var(--border-subtle);border-radius:8px}.tia-d03-link-form label{display:grid;gap:5px;font-size:11px;color:var(--text-secondary)}.tia-d03-link-form input{width:100%;min-width:0;padding:8px;border:1px solid var(--border-subtle);border-radius:6px;background:var(--surface-input);color:var(--text-primary);font:inherit}

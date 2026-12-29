@@ -107,6 +107,7 @@ from tia.research_integration.coverage_assessment import (
 from tia.research_integration.planner import TIAResearchCoveragePlanBuilder
 from tia.research_integration.link_repository_port import ResearchProjectLinkRepository
 from tia.research_integration.link_models import ResearchProjectLink
+from tia.research_integration.link_repository_port import ResearchProjectLinkConflict
 from tia.research_integration.ports import D03ResearchReadPort
 
 
@@ -135,6 +136,12 @@ class TIAResearchDeskRunOutcome:
     run_id: str | None = None
     coverage_persistence_status: str = "NOT_CONFIGURED"
     prior_run_id: str | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class TIAProjectLinkCreationOutcome:
+    project_link: ResearchProjectLink
+    created: bool
 
 
 @dataclass(frozen=True, slots=True)
@@ -735,6 +742,128 @@ class TIAApplication:
             context, scope=request.scope, purpose=purpose,
             correlation_id=correlation_id, project_id=project_id,
         )
+
+    def link_d03_project_as(
+        self, context, *, request_id, business_id, project_id, correlation_id,
+    ) -> TIAProjectLinkCreationOutcome:
+        """Owner-only immutable link to an existing ACTIVE D03 project version."""
+        if self.research_read_port is None or self.research_project_links is None:
+            raise TIAResearchIntegrationError("D03 Research read port and TIA project-link repository are required")
+        if not isinstance(project_id, str) or not project_id or project_id != project_id.strip():
+            raise ValueError("D03 project ID must be an exact non-empty identifier")
+        actor = self.foundation._require_owner_context(context)
+        if getattr(self.foundation.repository, "connection", None) is None:
+            raise TIAResearchIntegrationError(
+                "Foundation repository must expose the shared transaction connection for project linking"
+            )
+        try:
+            self._require_shared_uow(self.trade_requests, self.research_project_links)
+        except TIAAuthorizationError as exc:
+            raise TIAResearchIntegrationError(
+                "TIA project link and Foundation audit must share the exact database transaction"
+            ) from exc
+
+        with self.foundation.repository.transaction():
+            business = self.foundation.repository.get_business(business_id)
+            if business is None:
+                raise TIAAuthorizationError("Business scope is not available")
+            request = self.trade_requests.get_for_business(
+                request_id, business_id=business_id,
+            )
+            expected_scope = Scope(
+                business.group_id, business.company_id, business.business_id,
+            )
+            if request.scope != expected_scope:
+                raise TIAResearchIntegrationError(
+                    "TradeRequest scope does not match the authoritative Foundation Business scope"
+                )
+            existing = self.research_project_links.get_for_request(
+                request_id=request_id, request_version=request.version,
+                scope=expected_scope,
+            )
+            if existing is not None:
+                if existing.project_id == project_id:
+                    return TIAProjectLinkCreationOutcome(existing, False)
+                raise ResearchProjectLinkConflict(
+                    "This TIA request version is already immutably linked to another D03 project version"
+                )
+
+        project_page = self.research_read_port.read_active_project(
+            context, scope=request.scope, purpose="TIA project link",
+            correlation_id=correlation_id, project_id=project_id,
+        )
+        if (
+            not isinstance(project_page, ResearchReadPage)
+            or project_page.scope != request.scope
+            or project_page.outcome != ResearchReadOutcome.COMPLETE
+            or len(project_page.items) != 1
+            or project_page.items[0].project_id != project_id
+            or project_page.items[0].status != "active"
+        ):
+            raise TIAResearchIntegrationError(
+                "Only an exact-scope ACTIVE D03 project can be linked to TIA"
+            )
+        project_version = project_page.items[0].project_version
+
+        with self.foundation.repository.transaction():
+            current_business = self.foundation.repository.get_business(business_id)
+            current_request = self.trade_requests.get_for_business(
+                request_id, business_id=business_id,
+            )
+            current_scope = Scope(
+                current_business.group_id, current_business.company_id,
+                current_business.business_id,
+            ) if current_business is not None else None
+            if current_scope is None or current_request.scope != current_scope:
+                raise TIAResearchIntegrationError(
+                    "TradeRequest scope changed or no longer matches the Foundation Business"
+                )
+            if current_request.version != request.version:
+                raise TIAResearchIntegrationError(
+                    "TradeRequest version changed while the D03 project was being verified"
+                )
+
+            existing = self.research_project_links.get_for_request(
+                request_id=request_id, request_version=current_request.version,
+                scope=current_scope,
+            )
+            if existing is not None:
+                if existing.project_id == project_id and existing.project_version == project_version:
+                    return TIAProjectLinkCreationOutcome(existing, False)
+                raise ResearchProjectLinkConflict(
+                    "This TIA request version is already immutably linked to another D03 project version"
+                )
+
+            candidate = ResearchProjectLink(
+                link_id=f"tia-d03-link:{uuid4().hex}",
+                request_id=request_id,
+                request_version=current_request.version,
+                project_id=project_id,
+                project_version=project_version,
+                scope=current_scope,
+                created_by=actor,
+                created_at=self.clock().isoformat(),
+            )
+            try:
+                stored, created = self.research_project_links.create(candidate)
+            except ResearchProjectLinkConflict:
+                # A concurrent exact retry may have committed the same binding.
+                # Re-read and return only that exact immutable link; never overwrite.
+                raced = self.research_project_links.get_for_request(
+                    request_id=request_id, request_version=current_request.version,
+                    scope=current_scope,
+                )
+                if raced is not None and (
+                    raced.project_id == project_id and raced.project_version == project_version
+                ):
+                    return TIAProjectLinkCreationOutcome(raced, False)
+                raise
+            if created:
+                self._audit(
+                    actor, "tia.research.project.link",
+                    "tia_d03_research_project_link", stored.link_id, business_id,
+                )
+            return TIAProjectLinkCreationOutcome(stored, created)
 
     def _validate_research_request_business_scope(self, request, *, business_id):
         business = self.foundation.repository.get_business(business_id)

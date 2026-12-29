@@ -1,14 +1,21 @@
-"""Read-only TIA view over D03-owned project evidence metadata."""
+"""TIA read-back and Owner-only linking over D03-owned research projects/evidence."""
 from __future__ import annotations
 
 from uuid import uuid4
 from urllib.parse import urlsplit
 
 from fastapi import Depends, HTTPException, Query, Request
+from pydantic import BaseModel, Field
 
 from tia.application import TIAAuthorizationError, TIAResearchIntegrationError
+from group_foundation.errors import AccessDeniedError
+from tia.research_integration.link_repository_port import ResearchProjectLinkConflict
 from tia.requests.repository import TradeRequestNotFound
-from .dependencies import get_trusted_context
+from .dependencies import get_trusted_context, require_csrf
+
+
+class TIAProjectLinkCreateInput(BaseModel):
+    project_id: str = Field(min_length=1, max_length=128, strict=True)
 
 
 TIA_D03_EVIDENCE_REVIEW_PURPOSE = "TIA claim evidence"
@@ -107,6 +114,66 @@ def register_tia_d03_evidence_routes(app, tia_application) -> None:
             raise HTTPException(status_code=422, detail="Invalid D03 evidence read request") from exc
         except Exception as exc:
             raise HTTPException(status_code=503, detail="D03 evidence read is unavailable") from exc
+
+    async def create_d03_project_link(
+        request_id: str,
+        payload: TIAProjectLinkCreateInput,
+        request: Request,
+        business_id: str = Query(min_length=1, max_length=128),
+        context=Depends(require_csrf),
+    ):
+        if (
+            getattr(tia_application, "research_read_port", True) is None
+            or getattr(tia_application, "research_project_links", True) is None
+        ):
+            raise HTTPException(status_code=503, detail="D03 project linking is not configured")
+        if payload.project_id != payload.project_id.strip():
+            raise HTTPException(status_code=422, detail="D03 project ID must be exact and contain no surrounding whitespace")
+        correlation_id = (
+            request.headers.get("X-Correlation-ID")
+            or request.headers.get("X-Request-ID")
+            or f"tia-d03-link-{uuid4().hex}"
+        )
+        try:
+            outcome = tia_application.link_d03_project_as(
+                context,
+                request_id=request_id,
+                business_id=business_id,
+                project_id=payload.project_id,
+                correlation_id=correlation_id,
+            )
+            link = outcome.project_link
+            return {
+                "link_id": link.link_id,
+                "request_id": link.request_id,
+                "request_version": link.request_version,
+                "project_id": link.project_id,
+                "project_version": link.project_version,
+                "created_by": link.created_by,
+                "created_at": link.created_at,
+                "created": outcome.created,
+            }
+        except HTTPException:
+            raise
+        except (AccessDeniedError, TIAAuthorizationError, PermissionError) as exc:
+            raise HTTPException(status_code=403, detail="Only the authenticated Owner can link a D03 project") from exc
+        except TradeRequestNotFound as exc:
+            raise HTTPException(status_code=404, detail="TIA request was not found in this Business scope") from exc
+        except ResearchProjectLinkConflict as exc:
+            raise HTTPException(status_code=409, detail="TIA request or D03 project version is already linked elsewhere") from exc
+        except TIAResearchIntegrationError as exc:
+            raise HTTPException(status_code=409, detail="D03 project is not eligible for this exact TIA request version") from exc
+        except (ValueError, TypeError) as exc:
+            raise HTTPException(status_code=422, detail="Invalid D03 project link request") from exc
+        except Exception as exc:
+            raise HTTPException(status_code=503, detail="D03 project link is unavailable") from exc
+
+    app.add_api_route(
+        "/api/v1/tia/requests/{request_id}/d03-project-link",
+        create_d03_project_link,
+        methods=["POST"],
+        tags=["tia-research"],
+    )
 
     app.add_api_route(
         "/api/v1/tia/requests/{request_id}/d03-evidence",

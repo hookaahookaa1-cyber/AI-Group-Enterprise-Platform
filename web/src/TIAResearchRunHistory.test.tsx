@@ -73,13 +73,14 @@ describe("D03EvidenceMetadata", () => {
       }],
     };
     const html = renderToStaticMarkup(
-      <D03EvidenceMetadata result={result} loading={false} onLoadMore={() => undefined} />,
+      <D03EvidenceMetadata result={result} loading={false} onLoadMore={() => undefined} projectId="" linking={false} onProjectIdChange={() => undefined} onLink={() => undefined} />,
     );
     expect(html).toContain("Company record");
     expect(html).toContain("Official registry");
     expect(html).toContain("VERIFIED");
     expect(html).toContain('href="https://registry.example/company"');
     expect(html).toContain("D03 evidence status does not by itself approve");
+    expect(html).not.toContain("Link exact active D03 project");
     expect(html).toContain("terminal page");
     expect(html).not.toContain("document_ref");
     expect(html).not.toContain("content_hash");
@@ -100,11 +101,32 @@ describe("D03EvidenceMetadata", () => {
       }],
     };
     const html = renderToStaticMarkup(
-      <D03EvidenceMetadata result={result} loading={false} onLoadMore={() => undefined} />,
+      <D03EvidenceMetadata result={result} loading={false} onLoadMore={() => undefined} projectId="" linking={false} onProjectIdChange={() => undefined} onLink={() => undefined} />,
     );
     expect(html).not.toContain("user:secret");
     expect(html).not.toContain('href="https://registry.example/company"');
     expect(html).toContain("invalid or credential-bearing URL");
+  });
+
+
+  it("shows the immutable Owner-only link control only when the current request has no link", () => {
+    const result: TIAD03ProjectEvidenceResponse = {
+      request_id: "REQ-1", request_version: 5, link_status: "NOT_LINKED",
+      link_id: null, project_id: null, project_version: null,
+      page_outcome: null, read_complete: false, terminal_page: null,
+      next_cursor: null, count: 0, items: [],
+    };
+    const html = renderToStaticMarkup(
+      <D03EvidenceMetadata
+        result={result} loading={false} onLoadMore={() => undefined}
+        projectId="PROJ-5" linking={false}
+        onProjectIdChange={() => undefined} onLink={() => undefined}
+      />,
+    );
+    expect(html).toContain("Exact active D03 Project ID for TIA request v5");
+    expect(html).toContain("PROJ-5");
+    expect(html).toContain("Owner-only action");
+    expect(html).toContain("A different project cannot replace this link");
   });
 
   it("explains missing and stale D03 project links without inventing evidence", () => {
@@ -115,10 +137,12 @@ describe("D03EvidenceMetadata", () => {
       next_cursor: null, count: 0, items: [],
     };
     const html = renderToStaticMarkup(
-      <D03EvidenceMetadata result={result} loading={false} onLoadMore={() => undefined} />,
+      <D03EvidenceMetadata result={result} loading={false} onLoadMore={() => undefined} projectId="" linking={false} onProjectIdChange={() => undefined} onLink={() => undefined} />,
     );
     expect(html).toContain("earlier request version");
-    expect(html).toContain("Re-link the current request version");
+    expect(html).toContain("active D03 project version that is not already bound elsewhere");
+    expect(html).toContain("Link exact active D03 project");
+    expect(html).toContain("Owner-only action");
     expect(html).not.toContain("EVD-");
   });
 });

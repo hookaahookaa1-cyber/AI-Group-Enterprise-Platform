@@ -24,6 +24,7 @@ from tia.research_integration.contracts import (
 from tia.research_integration.link_repository import (
     ResearchProjectLink, SQLiteResearchProjectLinkRepository,
 )
+from tia.research_integration.link_repository_port import ResearchProjectLinkConflict
 from group_operating_systems.research.retrieval_policy import RetrievalAuthorizationDisposition
 from tia.research_integration.source_retrieval_contracts import ApprovedSourceRetrievalMetadata
 from tia.research_integration.d03_adapter import (
@@ -35,7 +36,9 @@ class FakeD03ReadPort:
     def __init__(self, scope, project_version=2):
         self.scope = scope
         self.project_version = project_version
+        self.project_status = "active"
         self.calls = []
+        self.after_project_read = None
 
     def _page(self, items):
         return ResearchReadPage(
@@ -114,8 +117,15 @@ owner_approval_ref="approval-1",
 
     def read_active_project(self, context, **kwargs):
         self.calls.append(("project", kwargs))
+        if self.after_project_read is not None:
+            self.after_project_read()
+        if self.project_status != "active":
+            return ResearchReadPage(
+                ResearchReadOutcome.NOT_FOUND, self.scope, "query-v1",
+                None, None, False, None, (),
+            )
         return self._page((ResearchProjectReference(
-            kwargs["project_id"], self.project_version, "active", self.scope,
+            kwargs["project_id"], self.project_version, self.project_status, self.scope,
         ),))
 
     def list_project_evidence(self, context, **kwargs):
@@ -130,13 +140,26 @@ owner_approval_ref="approval-1",
 
 
 class FakeFoundation:
-    def __init__(self, business):
+    def __init__(self, business, connection=None):
+        self.audit_events = []
+        self.fail_audit = False
         self.repository = SimpleNamespace(
             businesses=SimpleNamespace(get=lambda business_id: business),
             get_business=lambda business_id: business if business_id == business.business_id else None,
-            transaction=nullcontext,
-            append_audit=lambda event: None,
+            connection=connection,
+            transaction=(lambda: connection) if connection is not None else nullcontext,
+            append_audit=self._append_audit,
         )
+
+    def _append_audit(self, event):
+        if self.fail_audit:
+            raise RuntimeError("audit append failed")
+        self.audit_events.append(event)
+
+    def _require_owner_context(self, context):
+        if getattr(context.principal, "principal_id", None) != "OWNER":
+            raise PermissionError("Owner required")
+        return context.principal.employee_id
 
     def check_scope_access_as(self, context, *, permission, scope):
         if permission != "tia.request.read" or scope.business_id != "BUS-1":
@@ -225,8 +248,9 @@ class TIAResearchApplicationIntegrationTests(unittest.TestCase):
         )
         self.links = SQLiteResearchProjectLinkRepository(self.connection)
         self.d03 = FakeD03ReadPort(self.scope)
+        self.foundation = FakeFoundation(self.business, self.connection)
         self.tia = TIAApplication(
-            FakeFoundation(self.business),
+            self.foundation,
             trade_requests=self.requests,
             counterparties=self.counterparties,
             evidence=self.evidence,
@@ -236,7 +260,7 @@ class TIAResearchApplicationIntegrationTests(unittest.TestCase):
             research_read_port=self.d03,
             research_project_links=self.links,
         )
-        self.context = SimpleNamespace(principal=SimpleNamespace(employee_id="EMP-1"))
+        self.context = SimpleNamespace(principal=SimpleNamespace(principal_id="OWNER", employee_id="EMP-1"))
         self.request = TradeRequest(
             request_id="REQ-1", scope=self.scope, title="Find suppliers",
             buyer_mode=BuyerMode.BUYER_FIRST,
@@ -354,6 +378,152 @@ class TIAResearchApplicationIntegrationTests(unittest.TestCase):
                 self.context, request_id="REQ-1", business_id="BUS-1",
                 correlation_id="coverage-corr-2",
             )
+
+    def test_owner_links_only_an_exact_active_d03_project_version(self):
+        outcome = self.tia.link_d03_project_as(
+            self.context, request_id="REQ-1", business_id="BUS-1",
+            project_id="PROJ-1", correlation_id="owner-link-1",
+        )
+        self.assertTrue(outcome.created)
+        self.assertEqual(outcome.project_link.request_id, "REQ-1")
+        self.assertEqual(outcome.project_link.request_version, 1)
+        self.assertEqual(outcome.project_link.project_id, "PROJ-1")
+        self.assertEqual(outcome.project_link.project_version, 2)
+        self.assertEqual(outcome.project_link.created_by, "EMP-1")
+        self.assertEqual(self.foundation.audit_events[-1].action, "tia.research.project.link")
+        self.assertEqual(self.foundation.audit_events[-1].resource_type, "tia_d03_research_project_link")
+        self.assertEqual(self.foundation.audit_events[-1].scope_key, "business:BUS-1")
+        self.assertEqual(self.foundation.audit_events[-1].actor_id, "EMP-1")
+
+        replay = self.tia.link_d03_project_as(
+            self.context, request_id="REQ-1", business_id="BUS-1",
+            project_id="PROJ-1", correlation_id="owner-link-replay",
+        )
+        self.assertFalse(replay.created)
+        self.assertEqual(replay.project_link.link_id, outcome.project_link.link_id)
+        self.assertEqual(len(self.foundation.audit_events), 1)
+        self.assertEqual(len(self.d03.calls), 1)
+
+    def test_project_link_rejects_trade_request_scope_drift_before_d03_read(self):
+        wrong_scope_request = TradeRequest(
+            request_id="REQ-WRONG-SCOPE", scope=Scope("GRP-OTHER", company_id="COMP-OTHER", business_id="BUS-1"),
+            title="Wrong scope", buyer_mode=BuyerMode.BUYER_FIRST,
+            product=ProductRequirements("Crude Fish Oil"),
+            target_countries=("Peru",), created_by="EMP-1",
+            created_at="2026-12-11T10:00:00Z",
+        )
+        self.requests.create(wrong_scope_request)
+        with self.assertRaises(TIAResearchIntegrationError):
+            self.tia.link_d03_project_as(
+                self.context, request_id="REQ-WRONG-SCOPE", business_id="BUS-1",
+                project_id="PROJ-1", correlation_id="wrong-scope-link",
+            )
+        self.assertEqual(self.d03.calls, [])
+
+    def test_d03_project_link_requires_foundation_transaction_connection(self):
+        self.foundation.repository.connection = None
+        with self.assertRaisesRegex(TIAResearchIntegrationError, "shared transaction connection"):
+            self.tia.link_d03_project_as(
+                self.context, request_id="REQ-1", business_id="BUS-1",
+                project_id="PROJ-1", correlation_id="missing-foundation-connection",
+            )
+        self.assertEqual(self.d03.calls, [])
+
+    def test_d03_project_link_rejects_split_foundation_transaction(self):
+        other_connection = sqlite3.connect(":memory:")
+        try:
+            self.tia.research_project_links = SQLiteResearchProjectLinkRepository(other_connection)
+            with self.assertRaisesRegex(TIAResearchIntegrationError, "exact database transaction"):
+                self.tia.link_d03_project_as(
+                    self.context, request_id="REQ-1", business_id="BUS-1",
+                    project_id="PROJ-1", correlation_id="split-transaction",
+                )
+            self.assertEqual(self.d03.calls, [])
+            self.assertEqual(self.links.list_for_request(request_id="REQ-1", scope=self.scope), ())
+        finally:
+            other_connection.close()
+
+    def test_non_owner_cannot_create_a_d03_project_link(self):
+        non_owner = SimpleNamespace(principal=SimpleNamespace(
+            principal_id="EMPLOYEE-1", employee_id="EMP-1",
+        ))
+        with self.assertRaises(PermissionError):
+            self.tia.link_d03_project_as(
+                non_owner, request_id="REQ-1", business_id="BUS-1",
+                project_id="PROJ-1", correlation_id="non-owner-link",
+            )
+        self.assertEqual(self.d03.calls, [])
+        self.assertEqual(self.links.list_for_request(request_id="REQ-1", scope=self.scope), ())
+
+    def test_request_version_drift_during_d03_read_prevents_project_link(self):
+        def advance_request_version():
+            self.requests.save(replace(self.request, version=2), expected_version=1)
+            self.connection.commit()
+        self.d03.after_project_read = advance_request_version
+        with self.assertRaisesRegex(TIAResearchIntegrationError, "version changed"):
+            self.tia.link_d03_project_as(
+                self.context, request_id="REQ-1", business_id="BUS-1",
+                project_id="PROJ-1", correlation_id="request-version-race",
+            )
+        self.assertEqual(self.links.list_for_request(request_id="REQ-1", scope=self.scope), ())
+        self.assertEqual(self.foundation.audit_events, [])
+
+    def test_inactive_d03_project_cannot_be_linked(self):
+        self.d03.project_status = "inactive"
+        with self.assertRaises(TIAResearchIntegrationError):
+            self.tia.link_d03_project_as(
+                self.context, request_id="REQ-1", business_id="BUS-1",
+                project_id="PROJ-1", correlation_id="inactive-project",
+            )
+        self.assertEqual(self.links.list_for_request(request_id="REQ-1", scope=self.scope), ())
+        self.assertEqual(self.foundation.audit_events, [])
+
+    def test_d03_project_link_audit_failure_rolls_back_the_link(self):
+        self.foundation.fail_audit = True
+        with self.assertRaisesRegex(RuntimeError, "audit append failed"):
+            self.tia.link_d03_project_as(
+                self.context, request_id="REQ-1", business_id="BUS-1",
+                project_id="PROJ-1", correlation_id="audit-failure",
+            )
+        self.assertEqual(self.links.list_for_request(request_id="REQ-1", scope=self.scope), ())
+        self.assertEqual(self.foundation.audit_events, [])
+
+    def test_d03_project_version_cannot_be_linked_to_another_request(self):
+        other_request = TradeRequest(
+            request_id="REQ-2", scope=self.scope, title="Other request",
+            buyer_mode=BuyerMode.BUYER_FIRST,
+            product=ProductRequirements("Crude Fish Oil"),
+            target_countries=("Peru",), created_by="EMP-1",
+            created_at="2026-12-11T10:00:00Z",
+        )
+        self.requests.create(other_request)
+        existing = ResearchProjectLink(
+            "LINK-OTHER", "REQ-2", 1, "PROJ-1", 2, self.scope,
+            "EMP-1", "2026-12-11T10:01:00Z",
+        )
+        self.links.create(existing)
+        self.connection.commit()
+        with self.assertRaises(ResearchProjectLinkConflict):
+            self.tia.link_d03_project_as(
+                self.context, request_id="REQ-1", business_id="BUS-1",
+                project_id="PROJ-1", correlation_id="project-already-linked",
+            )
+        self.assertEqual(self.links.get_for_request(
+            request_id="REQ-1", request_version=1, scope=self.scope,
+        ), None)
+        self.assertEqual(self.foundation.audit_events, [])
+
+    def test_request_version_cannot_be_rebound_to_another_d03_project(self):
+        self.tia.link_d03_project_as(
+            self.context, request_id="REQ-1", business_id="BUS-1",
+            project_id="PROJ-1", correlation_id="first-link",
+        )
+        with self.assertRaises(ResearchProjectLinkConflict):
+            self.tia.link_d03_project_as(
+                self.context, request_id="REQ-1", business_id="BUS-1",
+                project_id="PROJ-2", correlation_id="conflicting-link",
+            )
+        self.assertEqual(len(self.links.list_for_request(request_id="REQ-1", scope=self.scope)), 1)
 
     def test_current_project_evidence_read_resolves_exact_request_version_link(self):
         self.links.create(ResearchProjectLink(

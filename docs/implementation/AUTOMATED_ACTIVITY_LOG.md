@@ -25300,3 +25300,11 @@
 - Merge commit: ecd972562aa2c6b55e6e44dc9699f3cef1dfe5f0
 
 <!-- activity-event:pull_request:closed:6123570322:6bd677f84fbc48b9391781d9bbec0bfd6f5f0bda -->
+
+## 2026-12-29T15:52:46.190Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ecd972562aa2` feat(tia): show linked D03 evidence metadata in Research Desk (#2266)
+
+<!-- activity-event:push:ecd972562aa2c6b55e6e44dc9699f3cef1dfe5f0 -->

@@ -26524,3 +26524,11 @@
 - `f4d074f7ab5e` docs(tia): update production review for D03 provenance preview
 
 <!-- activity-event:push:f4d074f7ab5ee6f861ee3efab7c45c0f5a34eb06 -->
+
+## 2026-12-29T17:28:44.514Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `00552a59f5f1` docs(tia): hand over D03 capability provenance preview
+
+<!-- activity-event:push:00552a59f5f1ba4db395f8d6ddd13731f8964a1c -->

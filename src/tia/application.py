@@ -1905,19 +1905,28 @@ class TIAApplication:
             or search_request_payload_sha256(full_request) != prior.payload_digest
         ):
             raise ValueError("Current Research Desk plan/payload differs from the persisted prior run")
-        eligible = (set(prior.retryable_query_ids) | set(prior.not_started_query_ids)) - set(prior.completed_query_ids)
+        eligible = (
+            set(prior.retryable_query_ids)
+            & set(prior.incomplete_query_ids)
+        ) - set(prior.completed_query_ids)
         if query_ids is None:
             selected_ids = tuple(sorted(eligible))
         else:
             if not isinstance(query_ids, tuple) or not query_ids:
                 raise ValueError("query_ids must be a non-empty exact tuple when supplied")
+            if any(not isinstance(item, str) or not item.strip() for item in query_ids):
+                raise ValueError("query_ids must contain exact non-empty query IDs")
             if len(query_ids) != len(set(query_ids)):
                 raise ValueError("query_ids must not contain duplicates")
-            if set(query_ids) != eligible:
-                raise ValueError("Retry query IDs must exactly match the complete server-eligible subset")
-            selected_ids = tuple(sorted(eligible))
+            selected = set(query_ids)
+            if not selected <= eligible:
+                raise ValueError(
+                    "Retry query IDs must be a subset of definitively retryable incomplete IDs "
+                    "in the persisted prior run"
+                )
+            selected_ids = tuple(sorted(selected))
         if not selected_ids:
-            raise ValueError("Prior run has no definitively retryable or not-started query IDs")
+            raise ValueError("Prior run has no definitively retryable incomplete query IDs")
         if set(selected_ids) & set(prior.completed_query_ids):
             raise ValueError("Previously completed query IDs can never be replayed")
         subset = _tia_exact_subset_search_request(full_request, selected_ids)
@@ -1932,8 +1941,8 @@ class TIAApplication:
         idempotency_key: str, correlation_id: str,
     ) -> TIAResearchDisclosurePreparationOutcome:
         """Prepare a distinct disclosure bound to a persisted run and exact retry subset."""
-        if self.country_desk_search_runtime is None:
-            raise TIAResearchIntegrationError("Primary governed search runtime is not configured")
+        if self.country_desk_search_fallback_runtime is None:
+            raise TIAResearchIntegrationError("Governed fallback search runtime is not configured")
         _plan, prior, subset, task_id = self._build_research_desk_retry_subset_as(
             context, request_id=request_id, business_id=business_id,
             prior_run_id=prior_run_id, query_ids=query_ids, correlation_id=correlation_id,
@@ -1943,9 +1952,9 @@ class TIAApplication:
             context, request_id=request_id, business_id=business_id,
             idempotency_key=_tia_search_retry_disclosure_idempotency_key(task_id),
             correlation_id=correlation_id,
-            provider_runtime=self.country_desk_search_runtime,
-            provider_id=self.country_desk_search_provider_id,
-            provider_version=self.country_desk_search_provider_version,
+            provider_runtime=self.country_desk_search_fallback_runtime,
+            provider_id=self.country_desk_search_fallback_provider_id,
+            provider_version=self.country_desk_search_fallback_provider_version,
             search_request_override=subset, task_id_override=task_id,
             additional_source_lineage_refs=(f"tia-research-run://{prior.run_id}",),
             prior_run_id=prior.run_id,
@@ -1957,8 +1966,8 @@ class TIAApplication:
         idempotency_key: str, correlation_id: str,
     ) -> TIAResearchDeskRunOutcome:
         """Execute only the server-eligible subset using a distinct governed invocation."""
-        if self.country_desk_search_runtime is None:
-            raise TIAResearchIntegrationError("Primary governed search runtime is not configured")
+        if self.country_desk_search_fallback_runtime is None:
+            raise TIAResearchIntegrationError("Governed fallback search runtime is not configured")
         plan, prior, subset, task_id = self._build_research_desk_retry_subset_as(
             context, request_id=request_id, business_id=business_id,
             prior_run_id=prior_run_id, query_ids=query_ids, correlation_id=correlation_id,
@@ -1970,6 +1979,9 @@ class TIAApplication:
             search_request=subset, idempotency_key=stable_execution_key,
             correlation_id=correlation_id, audit_resource_type="research_desk_subset_retry",
             task_id_override=task_id,
+            provider_runtime=self.country_desk_search_fallback_runtime,
+            provider_id=self.country_desk_search_fallback_provider_id,
+            provider_version=self.country_desk_search_fallback_provider_version,
         )
         return self._persist_research_run_coverage_as(
             context, outcome=TIAResearchDeskRunOutcome(
@@ -2311,11 +2323,17 @@ class TIAApplication:
         idempotency_key: str, correlation_id: str,
         audit_resource_type: str,
         task_id_override: str | None = None,
+        provider_runtime: GovernedResearchSearchRuntime | None = None,
+        provider_id: str | None = None,
+        provider_version: str | None = None,
     ) -> CountryDeskSearchExecution:
-        """Execute a server-composed Group SearchRequest after exact request binding."""
-        if self.country_desk_search_runtime is None:
+        """Execute an exact Group SearchRequest through its deployment-selected governed provider."""
+        runtime = provider_runtime or self.country_desk_search_runtime
+        selected_provider_id = provider_id or self.country_desk_search_provider_id
+        selected_provider_version = provider_version or self.country_desk_search_provider_version
+        if runtime is None or not selected_provider_id or not selected_provider_version:
             raise TIAResearchIntegrationError(
-                "Governed Country Desk search runtime is not configured"
+                "Governed Country Desk search runtime and provider identity are not configured"
             )
         if not isinstance(search_request, SearchRequest):
             raise TypeError("search_request must be a Group SearchRequest")
@@ -2345,9 +2363,9 @@ class TIAApplication:
         )
         result = await execute_group_search_request_governed(
             search_request,
-            runtime=self.country_desk_search_runtime,
-            provider_id=self.country_desk_search_provider_id,
-            provider_version=self.country_desk_search_provider_version,
+            runtime=runtime,
+            provider_id=selected_provider_id,
+            provider_version=selected_provider_version,
             business_id=business_id,
             actor_id=actor,
             task_id=task_id,

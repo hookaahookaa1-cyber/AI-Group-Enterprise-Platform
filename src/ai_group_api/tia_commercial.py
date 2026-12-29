@@ -12,7 +12,9 @@ from group_foundation.errors import AccessDeniedError
 from group_foundation.models import Scope
 from tia.companies.models import CounterpartyProfile, CounterpartyRole
 from tia.companies.sqlite_repository import CounterpartyAlreadyExists, CounterpartyNotFound
-from tia.evidence.models import EvidenceItem, EvidencePolarity
+from tia.evidence.models import (
+    ClaimAssessment, EvidenceClassification, EvidenceItem, EvidencePolarity,
+)
 from tia.evidence.sqlite_repository import EvidenceAlreadyExists
 from tia.verification.models import VerificationOutcome
 from tia.website_intelligence.inspection import WebsiteInspectionError
@@ -50,6 +52,16 @@ class TIAVerificationCreateInput(BaseModel):
     criterion_key: str = Field(min_length=1, max_length=200)
     outcome: VerificationOutcome
     evidence_ids: list[str] = Field(default_factory=list, max_length=100)
+    rationale: str = Field(min_length=1, max_length=5000)
+
+
+class TIAClaimAssessmentCreateInput(BaseModel):
+    scope: TIAScopeInput
+    subject_type: str = Field(pattern="^(counterparty|trade_request)$")
+    subject_id: str = Field(min_length=1, max_length=128)
+    claim_key: str = Field(min_length=1, max_length=200)
+    classification: EvidenceClassification
+    evidence_ids: list[str] = Field(min_length=1, max_length=100)
     rationale: str = Field(min_length=1, max_length=5000)
 
 
@@ -271,6 +283,55 @@ def register_tia_commercial_routes(app, tia_application) -> None:
         except Exception as exc:
             translate_error(exc)
 
+    async def assess_claim(
+        payload: TIAClaimAssessmentCreateInput,
+        request: Request,
+        context=Depends(require_csrf),
+    ):
+        idempotency_key = request.headers.get("Idempotency-Key")
+        if not idempotency_key or len(idempotency_key) > 200:
+            raise HTTPException(status_code=400, detail="A stable Idempotency-Key header is required")
+        try:
+            item = tia_application.assess_claim_as_owner(
+                context,
+                scope=payload.scope.to_scope(),
+                subject_type=payload.subject_type,
+                subject_id=payload.subject_id,
+                claim_key=payload.claim_key,
+                classification=payload.classification,
+                evidence_ids=tuple(payload.evidence_ids),
+                rationale=payload.rationale,
+                idempotency_key=idempotency_key,
+            )
+            return {
+                "assessment_id": item.assessment_id,
+                "scope": {
+                    "group_id": item.scope.group_id,
+                    "company_id": item.scope.company_id,
+                    "business_id": item.scope.business_id,
+                },
+                "subject_type": item.subject_type,
+                "subject_id": item.subject_id,
+                "claim_key": item.claim_key,
+                "classification": item.classification.value,
+                "evidence_ids": list(item.evidence_ids),
+                "rationale": item.rationale,
+                "assessed_by": item.assessed_by,
+                "assessed_at": item.assessed_at,
+            }
+        except Exception as exc:
+            if isinstance(exc, (AccessDeniedError, PermissionError)):
+                raise HTTPException(status_code=403, detail="Only the authenticated Owner can assess claims") from exc
+            if isinstance(exc, (CounterpartyNotFound, TradeRequestNotFound)):
+                raise HTTPException(status_code=404, detail="tia_claim_subject_not_found") from exc
+            if isinstance(exc, EvidenceNotFound):
+                raise HTTPException(status_code=422, detail="tia_claim_evidence_not_found") from exc
+            if isinstance(exc, EvidenceAlreadyExists):
+                raise HTTPException(status_code=409, detail="tia_claim_assessment_idempotency_conflict") from exc
+            if isinstance(exc, (ValueError, TypeError)):
+                raise HTTPException(status_code=422, detail="invalid_tia_claim_assessment") from exc
+            raise HTTPException(status_code=503, detail="tia_claim_assessment_unavailable") from exc
+
     app.add_api_route(
         "/api/v1/tia/counterparties", create_counterparty,
         methods=["POST"], status_code=201, tags=["tia-commercial"],
@@ -282,6 +343,10 @@ def register_tia_commercial_routes(app, tia_application) -> None:
     app.add_api_route(
         "/api/v1/tia/counterparties/{counterparty_id}/evidence",
         list_counterparty_evidence, methods=["GET"], tags=["tia-commercial"],
+    )
+    app.add_api_route(
+        "/api/v1/tia/claim-assessments", assess_claim,
+        methods=["POST"], status_code=201, tags=["tia-commercial"],
     )
     app.add_api_route(
         "/api/v1/tia/evidence", add_evidence,

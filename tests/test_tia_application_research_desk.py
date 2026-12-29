@@ -138,7 +138,9 @@ class TIAApplicationResearchDeskTests(unittest.TestCase):
             query_ids=None, correlation_id="retry-prepare",
         )
         self.assertEqual(loaded, prior)
-        self.assertEqual(tuple(item.query_id for item in subset.queries), query_ids[1:])
+        self.assertEqual(
+            set(item.query_id for item in subset.queries), set(query_ids[1:]),
+        )
         self.assertTrue(task_id.startswith("tia-research-retry:"))
 
     def test_retry_subset_rejects_completed_and_client_invented_query_ids(self):

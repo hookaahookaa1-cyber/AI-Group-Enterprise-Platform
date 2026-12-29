@@ -26265,3 +26265,11 @@
 - `5b579db9c99f` feat(tia): compose exact D03 capability provenance preview
 
 <!-- activity-event:push:5b579db9c99fe5202b41f0abe7f78a1b393797e4 -->
+
+## 2026-12-29T17:19:44.580Z — Push to refs/heads/feat/tia-d03-capability-provenance-preview: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `9e5e7f6ead0b` feat(tia): expose read-only D03 capability provenance preview
+
+<!-- activity-event:push:9e5e7f6ead0b84c1787cddeb37507a026138493d -->

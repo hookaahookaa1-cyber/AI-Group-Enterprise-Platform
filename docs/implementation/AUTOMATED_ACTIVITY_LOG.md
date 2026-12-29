@@ -26114,3 +26114,14 @@
 - `9cd5c575e3d1` feat(tia): add bounded subject assessment history query
 
 <!-- activity-event:push:9cd5c575e3d1acdba791058712f4f08a32e40303 -->
+
+## 2026-12-29T17:08:29.114Z — PR #2269 opened: feat(tia): surface Owner claim assessments in commercial workspace
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: abb15d83581355a6eeab09f9982850e36557fbdc
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6125040575:abb15d83581355a6eeab09f9982850e36557fbdc -->

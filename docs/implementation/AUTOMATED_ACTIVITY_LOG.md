@@ -522,3 +522,14 @@
 - `72268dabf1e7` docs(TIA): reconcile exact retry with approved coverage decision
 
 <!-- activity-event:push:72268dabf1e711aaae28880b83d8b2cc5490736a -->
+
+## 2026-12-29T18:08:13.089Z — PR #2273 opened: fix(TIA): align exact Research Desk retry with approved fallback policy
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 72268dabf1e711aaae28880b83d8b2cc5490736a
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6126129767:72268dabf1e711aaae28880b83d8b2cc5490736a -->

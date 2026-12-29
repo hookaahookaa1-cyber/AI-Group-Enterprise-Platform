@@ -25289,3 +25289,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:52556775804:1:success -->
+
+## 2026-12-29T15:52:30.970Z — PR #2266 closed: feat(tia): show linked D03 evidence metadata in Research Desk
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 6bd677f84fbc48b9391781d9bbec0bfd6f5f0bda
+- Base: main
+- Merged: true
+- Merge commit: ecd972562aa2c6b55e6e44dc9699f3cef1dfe5f0
+
+<!-- activity-event:pull_request:closed:6123570322:6bd677f84fbc48b9391781d9bbec0bfd6f5f0bda -->

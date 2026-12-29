@@ -41,8 +41,18 @@ def register_tia_research_approval_routes(app, tia_application) -> None:
                 raise HTTPException(status_code=404, detail="tia_research_disclosure_not_found")
             if record.scope_key != f"business:{business_id}":
                 raise HTTPException(status_code=404, detail="tia_research_disclosure_not_found")
-            if not record.evidence_refs:
+            if len(record.evidence_refs) != 1 or not record.evidence_refs[0].startswith("evidence://"):
                 raise HTTPException(status_code=409, detail="tia_research_disclosure_evidence_missing")
+            evidence = foundation.repository.get_evidence_record_by_ref(record.evidence_refs[0])
+            if (
+                evidence is None
+                or evidence.resource_type != "approval_request"
+                or evidence.resource_id != approval_request_id
+                or evidence.filename != "search-disclosure-approval.json"
+                or evidence.uploaded_by != record.requester_id
+                or getattr(evidence.status, "value", evidence.status) != "integrity_verified"
+            ):
+                raise HTTPException(status_code=409, detail="tia_research_disclosure_evidence_invalid")
             if not payload.approved and not payload.reason.strip():
                 raise HTTPException(status_code=422, detail="rejection_reason_required")
 

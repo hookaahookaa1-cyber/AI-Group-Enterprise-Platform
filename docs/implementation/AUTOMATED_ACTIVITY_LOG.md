@@ -24400,3 +24400,11 @@
 - `7a714ced03f5` fix(tia): make exact retry single-child and idempotent
 
 <!-- activity-event:push:7a714ced03f5435d6649764da689cfebed36fdd2 -->
+
+## 2026-12-29T03:15:12.186Z — Push to refs/heads/feat/tia-research-run-controls: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `7631ff800bb2` fix(tia): use stable disclosure idempotency for exact retries
+
+<!-- activity-event:push:7631ff800bb223941b762d0a27943a3bd267273c -->

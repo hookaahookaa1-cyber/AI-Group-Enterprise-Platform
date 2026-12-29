@@ -263,12 +263,12 @@ class TIAApplicationCountryDeskSearchTests(unittest.TestCase):
                 results = tuple(SearchLead(
                     query_id=query.query_id, rank=1,
                     url=f"https://example.com/{query.query_id}", title="Public lead",
-                    snippet="Public listing", observed_at=NOW.isoformat(),
+                    snippet="Public listing", observed_at=NOW,
                 ) for query in request.queries)
                 response = SearchResponse(
                     provider_id=self.provider_id, provider_version=self.provider_version,
                     request_id=request.request_id, request_version=request.request_version,
-                    plan_digest=request.plan_digest, completed_at=NOW.isoformat(),
+                    plan_digest=request.plan_digest, completed_at=NOW,
                     results=results, attempted_query_ids=query_ids,
                     completed_query_ids=query_ids, usage_units=len(query_ids), partial=False,
                 )

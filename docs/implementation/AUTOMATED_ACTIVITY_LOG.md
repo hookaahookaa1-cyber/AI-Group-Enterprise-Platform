@@ -25835,3 +25835,11 @@
 - `8979d365c317` docs(governance): register exact claim assessment disposition
 
 <!-- activity-event:push:8979d365c3178369366ab77b53c37df732a3af28 -->
+
+## 2026-12-29T16:59:28.264Z — Push to refs/heads/feat/tia-owner-claim-assessment: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `c151c28a1999` test(tia): assert exact scope mismatch is authorization denial
+
+<!-- activity-event:push:c151c28a19995c15e13e80f0e6a946c98221f7da -->

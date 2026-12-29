@@ -80,6 +80,7 @@ describe("D03EvidenceMetadata", () => {
     expect(html).toContain("VERIFIED");
     expect(html).toContain('href="https://registry.example/company"');
     expect(html).toContain("D03 evidence status does not by itself approve");
+    expect(html).not.toContain("Link exact active D03 project");
     expect(html).toContain("terminal page");
     expect(html).not.toContain("document_ref");
     expect(html).not.toContain("content_hash");

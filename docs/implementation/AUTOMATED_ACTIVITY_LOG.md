@@ -24818,3 +24818,11 @@
 - `08ed89926432` fix(tia): require exact registered disclosure evidence
 
 <!-- activity-event:push:08ed8992643262cafba2e21f7a24788bc448dc4d -->
+
+## 2026-12-29T15:33:50.121Z — Push to refs/heads/feat/tia-foundation-disclosure-owner-decision: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `2d0f7a02ce0d` test(tia): reject opaque disclosure evidence references
+
+<!-- activity-event:push:2d0f7a02ce0d0776f7abb153cfc239143b522468 -->

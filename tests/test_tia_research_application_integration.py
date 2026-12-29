@@ -394,6 +394,22 @@ class TIAResearchApplicationIntegrationTests(unittest.TestCase):
         self.assertEqual(replay.project_link.link_id, outcome.project_link.link_id)
         self.assertEqual(len(self.foundation.audit_events), 1)
 
+    def test_project_link_rejects_trade_request_scope_drift_before_d03_read(self):
+        wrong_scope_request = TradeRequest(
+            request_id="REQ-WRONG-SCOPE", scope=Scope("GRP-OTHER", company_id="COMP-OTHER", business_id="BUS-1"),
+            title="Wrong scope", buyer_mode=BuyerMode.BUYER_FIRST,
+            product=ProductRequirements("Crude Fish Oil"),
+            target_countries=("Peru",), created_by="EMP-1",
+            created_at="2026-12-11T10:00:00Z",
+        )
+        self.requests.create(wrong_scope_request)
+        with self.assertRaises(TIAResearchIntegrationError):
+            self.tia.link_d03_project_as(
+                self.context, request_id="REQ-WRONG-SCOPE", business_id="BUS-1",
+                project_id="PROJ-1", correlation_id="wrong-scope-link",
+            )
+        self.assertEqual(self.d03.calls, [])
+
     def test_non_owner_cannot_create_a_d03_project_link(self):
         non_owner = SimpleNamespace(principal=SimpleNamespace(
             principal_id="EMPLOYEE-1", employee_id="EMP-1",
@@ -424,6 +440,30 @@ class TIAResearchApplicationIntegrationTests(unittest.TestCase):
                 project_id="PROJ-1", correlation_id="audit-failure",
             )
         self.assertEqual(self.links.list_for_request(request_id="REQ-1", scope=self.scope), ())
+        self.assertEqual(self.foundation.audit_events, [])
+
+    def test_d03_project_version_cannot_be_linked_to_another_request(self):
+        other_request = TradeRequest(
+            request_id="REQ-2", scope=self.scope, title="Other request",
+            buyer_mode=BuyerMode.BUYER_FIRST,
+            product=ProductRequirements("Crude Fish Oil"),
+            target_countries=("Peru",), created_by="EMP-1",
+            created_at="2026-12-11T10:00:00Z",
+        )
+        self.requests.create(other_request)
+        existing = ResearchProjectLink(
+            "LINK-OTHER", "REQ-2", 1, "PROJ-1", 2, self.scope,
+            "EMP-1", "2026-12-11T10:01:00Z",
+        )
+        self.links.create(existing)
+        with self.assertRaises(ResearchProjectLinkConflict):
+            self.tia.link_d03_project_as(
+                self.context, request_id="REQ-1", business_id="BUS-1",
+                project_id="PROJ-1", correlation_id="project-already-linked",
+            )
+        self.assertEqual(self.links.get_for_request(
+            request_id="REQ-1", request_version=1, scope=self.scope,
+        ), None)
         self.assertEqual(self.foundation.audit_events, [])
 
     def test_request_version_cannot_be_rebound_to_another_d03_project(self):

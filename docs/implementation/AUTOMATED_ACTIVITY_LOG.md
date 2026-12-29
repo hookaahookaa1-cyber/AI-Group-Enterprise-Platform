@@ -25189,3 +25189,11 @@
 - `2576b6717ea9` fix(tia): bind D03 evidence reads to Foundation Business scope
 
 <!-- activity-event:push:2576b6717ea99c54bad7b2cd26338b528afb38d9 -->
+
+## 2026-12-29T15:48:14.128Z — Push to refs/heads/feat/tia-d03-evidence-readback-view: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `1df6e2cd4ca4` test(tia): reject cross-scope D03 evidence reads
+
+<!-- activity-event:push:1df6e2cd4ca42a9b768a8a296ffc6b148c0f437e -->

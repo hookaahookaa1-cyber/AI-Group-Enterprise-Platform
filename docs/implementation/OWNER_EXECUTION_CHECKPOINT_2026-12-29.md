@@ -125,3 +125,21 @@ Continue the production-first TIA trade desk path. Provider activation, credenti
 
 
 > **POST-MERGE VALIDATION UPDATE — 29 December 2026:** After PR #2264 merged as `c429ec8ca449ecff12f5d2c1fc8bf2ca23fd50b7`, mainline Owner Dashboard Web Build (#92), Owner Dashboard Playwright E2E (#90), W1 D05 AST Audit Producer Census (#1528) and Project Activity Ledger (#25320) all completed SUCCESS. The exact PR-head checks also all completed SUCCESS. The subsequent checkpoint/handover commits are documentation-only and do not change executable code; the next integrated PR's Project Activity Ledger check will reconcile those latest documentation commits. Current documented mainline head at this update: `f2a3ad816f76ffd98e925db8d21d0e8647bbb232`.
+
+
+## Follow-on delivery — PR #2265 merged
+
+- Merge commit: `984a641335bfeff2cd15d3d6ddbb20e0d9178b00`.
+- Exact tested head: `43a6769caed9a40e1d9a56fea2ecb9e938dc267f`.
+- TIA Workspace now renders every returned initial-run and exact-subset-retry lead with provider, query ID, title and URL.
+- Only HTTP(S) links without embedded credentials are clickable. Results are labelled LEAD ONLY and are not verified identity, capability, stock, confirmed availability or binding offers.
+- Raw result content remains session-visible only; run history persists coverage metadata, not provider result bodies.
+- Exact PR-head Owner Dashboard Web Build, Playwright E2E, Final Enterprise Batch Acceptance and Project Activity Ledger all passed.
+- No result persistence/promotion, target-site fetch, supplier contact, provider activation, credentials, credit consumption, paid usage, model transfer or deployment occurred.
+
+## Next execution
+
+1. Connect D03-authorized source/evidence read-back to TIA evidence and counterparty review without copying D03 evidence masters.
+2. Reconcile the missing authorized ClaimAssessment facade/API and its unresolved classification semantics, source hierarchy, corroboration, claim-specific freshness and D05 action disposition. Do not reuse `tia.evidence.add` or silently widen the approved finite action list.
+3. Link reviewed product/capability claims to counterparties and build supplier-confirmed comparable-offer intake.
+4. Keep provider activation, credentials, live calls, paid usage, model transfer, supplier communication and deployment separately Owner-gated.

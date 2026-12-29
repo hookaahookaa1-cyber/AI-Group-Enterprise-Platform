@@ -24255,3 +24255,11 @@
 - `543fc2b49df8` feat(tia): surface persisted run history in trade workspace
 
 <!-- activity-event:push:543fc2b49df8b774e48641f0876a6f766208b4cb -->
+
+## 2026-12-29T03:07:35.590Z — Push to refs/heads/feat/tia-research-run-workspace: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `76ebdeedc1d7` style(tia): add Research Desk run history presentation
+
+<!-- activity-event:push:76ebdeedc1d794fa6ef1a679ccd84e3d18b8e230 -->

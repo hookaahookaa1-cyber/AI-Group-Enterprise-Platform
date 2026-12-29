@@ -24826,3 +24826,14 @@
 - `2d0f7a02ce0d` test(tia): reject opaque disclosure evidence references
 
 <!-- activity-event:push:2d0f7a02ce0d0776f7abb153cfc239143b522468 -->
+
+## 2026-12-29T15:33:55.759Z — PR #2264 synchronize: feat(tia): connect Research Desk disclosure decisions to Foundation
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 2d0f7a02ce0d0776f7abb153cfc239143b522468
+- Base: main
+- Merged: false
+- Merge commit: 1bbcf7f6724cc075822f8253a304cdf68b59f02a
+
+<!-- activity-event:pull_request:synchronize:6123259635:2d0f7a02ce0d0776f7abb153cfc239143b522468 -->

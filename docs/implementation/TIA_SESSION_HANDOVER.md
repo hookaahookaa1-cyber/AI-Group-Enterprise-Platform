@@ -880,3 +880,22 @@ Next implementation batch: inject the same connection-bound account limiter into
 1. Connect D03-authorized source/evidence read-back to TIA claim and counterparty review while preserving exact request/project/version and D03 ownership boundaries.
 2. Resolve ClaimAssessment's missing authorized application/API workflow. Its field catalogue leaves classification semantics, source hierarchy, corroboration and claim-specific freshness unresolved; D05 EC-08's finite action list does not include a ClaimAssessment write action. Do not reuse `tia.evidence.add` as a substitute or add an unapproved permission.
 3. Link reviewed product/capability claims to counterparties; build supplier-confirmed comparable-offer intake and evaluation.
+
+
+## 2026-12-29 — PR #2266 merged: read-only D03 evidence metadata in TIA
+
+- PR #2266 merged to `main` as `ecd972562aa2c6b55e6e44dc9699f3cef1dfe5f0` from exact tested head `6bd677f84fbc48b9391781d9bbec0bfd6f5f0bda`.
+- Added `GET /api/v1/tia/requests/{request_id}/d03-evidence` and a user-triggered Workspace evidence panel.
+- The TIAApplication resolves the immutable project link for the exact current request version and validates the request against the authoritative Foundation Business Group/Company/Business scope before any D03 read. It rechecks the active D03 project and exact version.
+- TIA `tia.request.read` and D03 `research.read` remain separate authorization gates. D03 remains evidence system of record and owns read audit.
+- API exposes only evidence ID/version/status, source ID, sanitized HTTP(S) URL, publisher/title, published/retrieved timestamps and D03 verifier metadata. No document refs, object storage refs, bytes or hashes.
+- Pagination, D03 denied/incomplete outcomes, NOT_LINKED and STALE_LINK are explicit. No project ID is guessed.
+- Exact PR-head CI SUCCESS: TIA Operational Acceptance (#674), PostgreSQL Persistence Conformance (#1161), D03 Research Integration Contract Tests (#604), Owner Dashboard Web Build (#96), Playwright E2E (#94), Final Enterprise Batch Acceptance (#5460), DB2-L Census (#1372), W1 D05 Census (#1530), Project Activity Ledger (#25368).
+- The view requires the D03 read port and TIA project-link repository. The PostgreSQL link repository remains optional in runtime composition; no migration was applied. This PR does not create project links. D05 EC-08 does not currently include a project-link creation action, so no write path is authorized by this change.
+
+### Next integrated execution
+
+1. Resolve an existing authorized TIA↔D03 project-link creator or prepare a precise permission/action/resource/scope/audit/idempotency/version decision packet. Keep link creation disabled until its action is authorized.
+2. Once linked, connect D03 evidence metadata to product/capability claim review without copying D03 masters.
+3. Resolve ClaimAssessment's missing authorized write facade and exact D05 action/permission plus classification/source/corroboration/freshness semantics.
+4. Continue supplier-confirmed comparable-offer intake.

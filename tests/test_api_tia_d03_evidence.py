@@ -3,7 +3,7 @@ from types import SimpleNamespace
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from ai_group_api.dependencies import get_trusted_context
+from ai_group_api.dependencies import get_trusted_context, require_csrf
 from ai_group_api.tia_d03_evidence import (
     TIA_D03_EVIDENCE_REVIEW_PURPOSE,
     register_tia_d03_evidence_routes,
@@ -19,18 +19,82 @@ class FakeTIA:
     def __init__(self, outcome):
         self.outcome = outcome
         self.calls = []
+        self.link_calls = []
+        self.research_read_port = object()
+        self.research_project_links = object()
+        self.link_outcome = None
+        self.link_error = None
 
     def list_current_d03_project_evidence_as(self, context, **kwargs):
         self.calls.append((context, kwargs))
         return self.outcome
+
+    def link_d03_project_as(self, context, **kwargs):
+        self.link_calls.append((context, kwargs))
+        if self.link_error:
+            raise self.link_error
+        return self.link_outcome
 
 
 def client_for(tia):
     app = FastAPI()
     context = SimpleNamespace(principal=SimpleNamespace(employee_id="EMP-1"))
     app.dependency_overrides[get_trusted_context] = lambda: context
+    app.dependency_overrides[require_csrf] = lambda: context
     register_tia_d03_evidence_routes(app, tia)
     return TestClient(app)
+
+
+def test_owner_d03_project_link_route_binds_exact_project_and_business():
+    scope = Scope("GRP-1", company_id="COMP-1", business_id="BUS-1")
+    link = ResearchProjectLink(
+        "LINK-1", "REQ-1", 2, "PROJ-1", 3, scope, "EMP-OWNER", "2026-12-29T10:00:00Z",
+    )
+    tia = FakeTIA(SimpleNamespace(
+        request_id="REQ-1", request_version=2, link_status="LINKED",
+        project_link=link, page=None,
+    ))
+    tia.link_outcome = SimpleNamespace(project_link=link, created=True)
+    response = client_for(tia).post(
+        "/api/v1/tia/requests/REQ-1/d03-project-link?business_id=BUS-1",
+        headers={"X-Request-ID": "link-correlation"},
+        json={"project_id": "PROJ-1"},
+    )
+    assert response.status_code == 200, response.text
+    assert response.json()["created"] is True
+    assert response.json()["request_version"] == 2
+    assert response.json()["project_id"] == "PROJ-1"
+    assert response.json()["project_version"] == 3
+    assert tia.link_calls[0][1] == {
+        "request_id": "REQ-1", "business_id": "BUS-1",
+        "project_id": "PROJ-1", "correlation_id": "link-correlation",
+    }
+
+
+def test_d03_project_link_route_reports_owner_denial():
+    tia = FakeTIA(SimpleNamespace(
+        request_id="REQ-1", request_version=1, link_status="NOT_LINKED",
+        project_link=None, page=None,
+    ))
+    tia.link_error = PermissionError("Owner required")
+    response = client_for(tia).post(
+        "/api/v1/tia/requests/REQ-1/d03-project-link?business_id=BUS-1",
+        json={"project_id": "PROJ-1"},
+    )
+    assert response.status_code == 403
+
+
+def test_d03_project_link_route_requires_configured_read_and_link_ports():
+    tia = FakeTIA(SimpleNamespace(
+        request_id="REQ-1", request_version=1, link_status="NOT_LINKED",
+        project_link=None, page=None,
+    ))
+    tia.research_project_links = None
+    response = client_for(tia).post(
+        "/api/v1/tia/requests/REQ-1/d03-project-link?business_id=BUS-1",
+        json={"project_id": "PROJ-1"},
+    )
+    assert response.status_code == 503
 
 
 def test_d03_evidence_route_returns_safe_metadata_from_exact_linked_page():

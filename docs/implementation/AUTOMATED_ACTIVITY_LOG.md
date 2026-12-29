@@ -25364,3 +25364,11 @@
 - `bb6717a98b41` feat(tia): expose Owner-only D03 project link action
 
 <!-- activity-event:push:bb6717a98b41e5c94595f35b83d5a12cd3b0a79f -->
+
+## 2026-12-29T15:57:14.748Z — Push to refs/heads/feat/tia-owner-d03-project-link: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `6e350f1a5088` fix(tia): tidy D03 project link route imports
+
+<!-- activity-event:push:6e350f1a5088f95d99857e3092e30eaed811d2b8 -->

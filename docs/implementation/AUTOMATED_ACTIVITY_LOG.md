@@ -26034,3 +26034,11 @@
 - `ef34c032199d` feat(tia): expose Business-scoped claim assessment history route
 
 <!-- activity-event:push:ef34c032199de2874dc98e311eeb21f0eccc0db1 -->
+
+## 2026-12-29T17:06:39.996Z — Push to refs/heads/feat/tia-claim-assessment-workspace: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `76ebd81cef13` feat(tia): add ClaimAssessment history and create API client
+
+<!-- activity-event:push:76ebd81cef13957cb899a5da0d6eb64c190a375a -->

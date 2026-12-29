@@ -149,3 +149,18 @@ __all__ += [
     "TIAProductResearchReference", "TIAReferenceCountry",
     "TIAResearchReferenceResolutionError", "TIAResearchReferenceSnapshot",
 ]
+
+from .research_run_coverage import (
+    TIAResearchProviderAttempt, TIAResearchRunCoverage,
+    TIAResearchRunCoverageConflict, TIAResearchRunCoverageError,
+    TIAResearchRunCoverageNotFound, TIA_RESEARCH_RUN_COVERAGE_POSTGRES_MIGRATIONS,
+    SQLiteTIAResearchRunCoverageRepository, PostgreSQLTIAResearchRunCoverageRepository,
+    idempotency_digest,
+)
+__all__ += [
+    "TIAResearchProviderAttempt", "TIAResearchRunCoverage",
+    "TIAResearchRunCoverageConflict", "TIAResearchRunCoverageError",
+    "TIAResearchRunCoverageNotFound", "TIA_RESEARCH_RUN_COVERAGE_POSTGRES_MIGRATIONS",
+    "SQLiteTIAResearchRunCoverageRepository", "PostgreSQLTIAResearchRunCoverageRepository",
+    "idempotency_digest",
+]

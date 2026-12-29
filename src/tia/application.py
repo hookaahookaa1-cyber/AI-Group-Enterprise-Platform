@@ -28,6 +28,9 @@ from tia.discovery.country_desk_execution import (
     CountryDeskSearchExecution, _compose_country_desk_execution,
     execute_country_desk_search_governed, execute_group_search_request_governed,
 )
+from tia.discovery.research_run_coverage import (
+    TIAResearchProviderAttempt, TIAResearchRunCoverage, idempotency_digest,
+)
 from group_operating_systems.research.search_provider_failover import GovernedSearchFailoverRouter
 from tia.discovery.research_desk import (
     TIAResearchDeskPlan, TIAResearchDeskService,
@@ -128,6 +131,8 @@ class TIAResearchDeskRunOutcome:
     fallback_used: bool = False
     fallback_reason: str | None = None
     failover_summary: object | None = None
+    run_id: str | None = None
+    coverage_persistence_status: str = "NOT_CONFIGURED"
 
 
 @dataclass(frozen=True, slots=True)
@@ -321,6 +326,7 @@ class TIAApplication:
         country_desk_search_fallback_provider_id: str | None = None,
         country_desk_search_fallback_provider_version: str | None = None,
         research_desk_service: TIAResearchDeskService | None = None,
+        research_run_coverage_repository=None,
         search_disclosure_require_durable_store: bool = True,
         clock: Callable[[], datetime] | None = None,
     ) -> None:
@@ -391,6 +397,16 @@ class TIAApplication:
         ):
             raise TypeError("research_desk_service must be a TIAResearchDeskService")
         self.research_desk_service = research_desk_service
+        if research_run_coverage_repository is not None and (
+            not callable(getattr(research_run_coverage_repository, "add", None))
+            or not callable(getattr(research_run_coverage_repository, "get_for_business", None))
+        ):
+            raise TypeError("research_run_coverage_repository must implement the TIA run coverage repository contract")
+        coverage_connection = getattr(research_run_coverage_repository, "connection", None)
+        foundation_connection = getattr(self.foundation.repository, "connection", None)
+        if coverage_connection is not None and foundation_connection is not None and coverage_connection is not foundation_connection:
+            raise ValueError("Research Run Coverage must share the exact Foundation/TIA PostgreSQL connection")
+        self.research_run_coverage_repository = research_run_coverage_repository
         if not isinstance(search_disclosure_require_durable_store, bool):
             raise TypeError("search_disclosure_require_durable_store must be boolean")
         self.search_disclosure_require_durable_store = search_disclosure_require_durable_store
@@ -1043,6 +1059,90 @@ class TIAApplication:
             search_request_override=subset,
         )
 
+    def _persist_research_run_coverage_as(
+        self, context: TrustedRequestContext, *, outcome: TIAResearchDeskRunOutcome,
+        business_id: str, idempotency_key: str,
+    ) -> TIAResearchDeskRunOutcome:
+        """Persist payload-free run metadata without making discovery depend on storage."""
+        repository = self.research_run_coverage_repository
+        if repository is None or outcome.execution is None:
+            return replace(outcome, coverage_persistence_status=(
+                "NOT_CONFIGURED" if repository is None else "NO_SEARCH_FRONTIER"
+            ))
+        try:
+            if outcome.plan.query_handoff is not None:
+                search_request = build_group_search_request(outcome.plan.query_handoff.query_plan)
+            elif outcome.plan.exploratory_plan is not None and outcome.plan.exploratory_plan.queries:
+                search_request = build_group_exploratory_search_request(outcome.plan.exploratory_plan)
+            else:
+                return replace(outcome, coverage_persistence_status="NO_SEARCH_FRONTIER")
+            with self.foundation.repository.transaction():
+                request = self.trade_requests.get_for_business(
+                    outcome.plan.request_id, business_id=business_id,
+                )
+            if request.version != search_request.request_version:
+                raise ValueError("Research Run Coverage request version changed after execution")
+            raw_attempts = outcome.provider_executions or ((
+                outcome.execution.search_result.provider_id,
+                outcome.execution.search_result.provider_version,
+                outcome.execution,
+            ),)
+            provider_attempts = []
+            attempted, completed, incomplete, not_started = set(), set(), set(), set()
+            for provider_id, provider_version, execution in raw_attempts:
+                runtime = (
+                    self.country_desk_search_fallback_runtime
+                    if provider_id == self.country_desk_search_fallback_provider_id
+                    else self.country_desk_search_runtime
+                )
+                coverage = execution.coverage
+                provider_attempts.append(TIAResearchProviderAttempt(
+                    provider_id=provider_id,
+                    provider_version=provider_version,
+                    service_id=runtime.service_id if runtime is not None else "unknown",
+                    usage_reservation_id=execution.usage_reservation_id,
+                    attempted_query_ids=coverage.attempted_query_ids,
+                    completed_query_ids=coverage.successful_query_ids,
+                    incomplete_query_ids=coverage.incomplete_query_ids,
+                    not_started_query_ids=coverage.not_started_query_ids,
+                ))
+                attempted.update(coverage.attempted_query_ids)
+                completed.update(coverage.successful_query_ids)
+                incomplete.update(coverage.incomplete_query_ids)
+                not_started.update(coverage.not_started_query_ids)
+            incomplete.difference_update(completed)
+            not_started.difference_update(attempted)
+            now = self.clock()
+            if not isinstance(now, datetime) or now.tzinfo is None:
+                raise ValueError("TIA application clock must return a timezone-aware datetime")
+            record = TIAResearchRunCoverage(
+                run_id="TRUN-" + uuid4().hex,
+                scope=request.scope,
+                request_id=request.request_id,
+                request_version=request.version,
+                plan_digest=search_request.plan_digest,
+                payload_digest=search_request_payload_sha256(search_request),
+                idempotency_key_sha256=idempotency_digest(idempotency_key),
+                planned_query_ids=tuple(query.query_id for query in search_request.queries),
+                attempted_query_ids=tuple(sorted(attempted)),
+                completed_query_ids=tuple(sorted(completed)),
+                incomplete_query_ids=tuple(sorted(incomplete)),
+                not_started_query_ids=tuple(sorted(not_started)),
+                provider_attempts=tuple(provider_attempts),
+                run_status="PARTIAL" if incomplete or not_started else "COMPLETED",
+                created_at=now.astimezone(timezone.utc).isoformat().replace("+00:00", "Z"),
+            )
+            with self.foundation.repository.transaction():
+                persisted = repository.add(record)
+            return replace(
+                outcome, run_id=persisted.run_id,
+                coverage_persistence_status="PERSISTED",
+            )
+        except Exception:
+            # Immediate discovery results remain useful if the operational ledger
+            # is unavailable. The missing run ID makes subset retry ineligible.
+            return replace(outcome, run_id=None, coverage_persistence_status="UNAVAILABLE")
+
     async def run_research_desk_as(
         self, context: TrustedRequestContext, *,
         request_id: str, business_id: str,
@@ -1056,10 +1156,13 @@ class TIAApplication:
         if plan.query_handoff is not None:
             if self.country_desk_search_fallback_runtime is not None:
                 request = build_group_search_request(plan.query_handoff.query_plan)
-                return await self._run_group_search_request_with_failover_as(
+                outcome = await self._run_group_search_request_with_failover_as(
                     context, request_id=request_id, business_id=business_id,
                     search_request=request, plan=plan, idempotency_key=idempotency_key,
                     correlation_id=correlation_id, audit_resource_type="country_desk_search",
+                )
+                return self._persist_research_run_coverage_as(
+                    context, outcome=outcome, business_id=business_id, idempotency_key=idempotency_key,
                 )
             execution = await self.run_country_desk_search_as(
                 context,
@@ -1069,15 +1172,21 @@ class TIAApplication:
                 idempotency_key=idempotency_key,
                 correlation_id=correlation_id,
             )
-            return TIAResearchDeskRunOutcome(plan=plan, execution=execution)
+            return self._persist_research_run_coverage_as(
+                context, outcome=TIAResearchDeskRunOutcome(plan=plan, execution=execution),
+                business_id=business_id, idempotency_key=idempotency_key,
+            )
         if plan.exploratory_plan is not None and plan.exploratory_plan.queries:
             exploratory_request = build_group_exploratory_search_request(plan.exploratory_plan)
             if self.country_desk_search_fallback_runtime is not None:
-                return await self._run_group_search_request_with_failover_as(
+                outcome = await self._run_group_search_request_with_failover_as(
                     context, request_id=request_id, business_id=business_id,
                     search_request=exploratory_request, plan=plan,
                     idempotency_key=idempotency_key, correlation_id=correlation_id,
                     audit_resource_type="exploratory_country_desk_search",
+                )
+                return self._persist_research_run_coverage_as(
+                    context, outcome=outcome, business_id=business_id, idempotency_key=idempotency_key,
                 )
             execution = await self._run_group_search_request_as(
                 context,
@@ -1088,8 +1197,11 @@ class TIAApplication:
                 correlation_id=correlation_id,
                 audit_resource_type="exploratory_country_desk_search",
             )
-            return TIAResearchDeskRunOutcome(plan=plan, execution=execution)
-        return TIAResearchDeskRunOutcome(plan=plan, execution=None)
+            return self._persist_research_run_coverage_as(
+                context, outcome=TIAResearchDeskRunOutcome(plan=plan, execution=execution),
+                business_id=business_id, idempotency_key=idempotency_key,
+            )
+        return TIAResearchDeskRunOutcome(plan=plan, execution=None, coverage_persistence_status="NO_SEARCH_FRONTIER")
 
     async def _run_group_search_request_with_failover_as(
         self, context: TrustedRequestContext, *, request_id: str, business_id: str,

@@ -398,6 +398,8 @@ def _research_desk_run_payload(outcome) -> dict[str, object]:
             "fallback_used": bool(getattr(outcome, "fallback_used", False)),
             "fallback_reason": getattr(outcome, "fallback_reason", None),
             "failover_summary": None,
+            "run_id": getattr(outcome, "run_id", None),
+            "coverage_persistence_status": getattr(outcome, "coverage_persistence_status", "NOT_CONFIGURED"),
         }
     result = execution.search_result
     coverage = execution.coverage
@@ -511,6 +513,8 @@ def _research_desk_run_payload(outcome) -> dict[str, object]:
             }
             if getattr(outcome, "failover_summary", None) is not None else None
         ),
+        "run_id": getattr(outcome, "run_id", None),
+        "coverage_persistence_status": getattr(outcome, "coverage_persistence_status", "NOT_CONFIGURED"),
     }
 
 

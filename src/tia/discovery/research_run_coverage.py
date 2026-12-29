@@ -1,0 +1,338 @@
+"""Minimal payload-free durable ledger for TIA Research Desk run coverage."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from datetime import datetime, timezone
+import hashlib
+import json
+import sqlite3
+from typing import Any
+
+from group_foundation.models import Scope
+from ai_group_platform.schema_migrations import SchemaMigration
+
+
+class TIAResearchRunCoverageError(RuntimeError):
+    """Bounded run-coverage persistence failure."""
+
+
+class TIAResearchRunCoverageConflict(TIAResearchRunCoverageError):
+    """One idempotency identity was reused for different run metadata."""
+
+
+class TIAResearchRunCoverageNotFound(TIAResearchRunCoverageError):
+    """A run is not visible in the requested Business scope."""
+
+
+@dataclass(frozen=True, slots=True)
+class TIAResearchProviderAttempt:
+    provider_id: str
+    provider_version: str
+    service_id: str
+    usage_reservation_id: str | None
+    attempted_query_ids: tuple[str, ...]
+    completed_query_ids: tuple[str, ...]
+    incomplete_query_ids: tuple[str, ...]
+    not_started_query_ids: tuple[str, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class TIAResearchRunCoverage:
+    run_id: str
+    scope: Scope
+    request_id: str
+    request_version: int
+    plan_digest: str
+    payload_digest: str
+    idempotency_key_sha256: str
+    planned_query_ids: tuple[str, ...]
+    attempted_query_ids: tuple[str, ...]
+    completed_query_ids: tuple[str, ...]
+    incomplete_query_ids: tuple[str, ...]
+    not_started_query_ids: tuple[str, ...]
+    provider_attempts: tuple[TIAResearchProviderAttempt, ...]
+    run_status: str
+    created_at: str
+    prior_run_id: str | None = None
+
+    def __post_init__(self) -> None:
+        for name in ("run_id", "request_id", "plan_digest", "payload_digest",
+                     "idempotency_key_sha256", "run_status", "created_at"):
+            value = getattr(self, name)
+            if not isinstance(value, str) or not value.strip():
+                raise ValueError(f"{name} must be a non-empty string")
+        if isinstance(self.request_version, bool) or not isinstance(self.request_version, int) or self.request_version < 1:
+            raise ValueError("request_version must be a positive integer")
+        if not isinstance(self.scope, Scope):
+            raise TypeError("scope must be a Foundation Scope")
+        sets = {}
+        for name in ("planned_query_ids", "attempted_query_ids", "completed_query_ids",
+                     "incomplete_query_ids", "not_started_query_ids"):
+            values = getattr(self, name)
+            if not isinstance(values, tuple) or any(not isinstance(v, str) or not v.strip() for v in values):
+                raise ValueError(f"{name} must be a tuple of non-empty query IDs")
+            if len(values) != len(set(values)):
+                raise ValueError(f"{name} must not contain duplicate query IDs")
+            sets[name] = set(values)
+        planned = sets["planned_query_ids"]
+        if not sets["attempted_query_ids"] <= planned or not sets["completed_query_ids"] <= planned:
+            raise ValueError("attempted/completed query IDs must belong to the planned set")
+        if not sets["incomplete_query_ids"] <= planned or not sets["not_started_query_ids"] <= planned:
+            raise ValueError("incomplete/not-started query IDs must belong to the planned set")
+        if sets["completed_query_ids"] & sets["incomplete_query_ids"]:
+            raise ValueError("completed and incomplete query IDs must be disjoint")
+        if sets["attempted_query_ids"] & sets["not_started_query_ids"]:
+            raise ValueError("attempted and not-started query IDs must be disjoint")
+        if not isinstance(self.provider_attempts, tuple) or any(
+            not isinstance(item, TIAResearchProviderAttempt) for item in self.provider_attempts
+        ):
+            raise TypeError("provider_attempts must contain TIAResearchProviderAttempt records")
+
+
+def idempotency_digest(value: str) -> str:
+    if not isinstance(value, str) or not value or any(not 0x21 <= ord(c) <= 0x7e for c in value):
+        raise ValueError("idempotency key must be visible ASCII")
+    return hashlib.sha256(value.encode("ascii")).hexdigest()
+
+
+def _to_payload(item: TIAResearchRunCoverage) -> dict[str, Any]:
+    return {
+        "run_id": item.run_id,
+        "scope": {
+            "group_id": item.scope.group_id,
+            "company_id": item.scope.company_id,
+            "business_id": item.scope.business_id,
+        },
+        "request_id": item.request_id,
+        "request_version": item.request_version,
+        "plan_digest": item.plan_digest,
+        "payload_digest": item.payload_digest,
+        "idempotency_key_sha256": item.idempotency_key_sha256,
+        "planned_query_ids": list(item.planned_query_ids),
+        "attempted_query_ids": list(item.attempted_query_ids),
+        "completed_query_ids": list(item.completed_query_ids),
+        "incomplete_query_ids": list(item.incomplete_query_ids),
+        "not_started_query_ids": list(item.not_started_query_ids),
+        "provider_attempts": [{
+            "provider_id": p.provider_id,
+            "provider_version": p.provider_version,
+            "service_id": p.service_id,
+            "usage_reservation_id": p.usage_reservation_id,
+            "attempted_query_ids": list(p.attempted_query_ids),
+            "completed_query_ids": list(p.completed_query_ids),
+            "incomplete_query_ids": list(p.incomplete_query_ids),
+            "not_started_query_ids": list(p.not_started_query_ids),
+        } for p in item.provider_attempts],
+        "run_status": item.run_status,
+        "created_at": item.created_at,
+        "prior_run_id": item.prior_run_id,
+    }
+
+
+def _from_payload(payload: dict[str, Any]) -> TIAResearchRunCoverage:
+    scope_data = payload["scope"]
+    attempts = tuple(TIAResearchProviderAttempt(
+        provider_id=item["provider_id"],
+        provider_version=item["provider_version"],
+        service_id=item["service_id"],
+        usage_reservation_id=item.get("usage_reservation_id"),
+        attempted_query_ids=tuple(item["attempted_query_ids"]),
+        completed_query_ids=tuple(item["completed_query_ids"]),
+        incomplete_query_ids=tuple(item["incomplete_query_ids"]),
+        not_started_query_ids=tuple(item["not_started_query_ids"]),
+    ) for item in payload["provider_attempts"])
+    return TIAResearchRunCoverage(
+        run_id=payload["run_id"],
+        scope=Scope(scope_data["group_id"], scope_data["company_id"], scope_data["business_id"]),
+        request_id=payload["request_id"],
+        request_version=payload["request_version"],
+        plan_digest=payload["plan_digest"],
+        payload_digest=payload["payload_digest"],
+        idempotency_key_sha256=payload["idempotency_key_sha256"],
+        planned_query_ids=tuple(payload["planned_query_ids"]),
+        attempted_query_ids=tuple(payload["attempted_query_ids"]),
+        completed_query_ids=tuple(payload["completed_query_ids"]),
+        incomplete_query_ids=tuple(payload["incomplete_query_ids"]),
+        not_started_query_ids=tuple(payload["not_started_query_ids"]),
+        provider_attempts=attempts,
+        run_status=payload["run_status"],
+        created_at=payload["created_at"],
+        prior_run_id=payload.get("prior_run_id"),
+    )
+
+
+def _same_idempotent_run(existing: TIAResearchRunCoverage, candidate: TIAResearchRunCoverage) -> bool:
+    left, right = _to_payload(existing), _to_payload(candidate)
+    for payload in (left, right):
+        payload.pop("run_id", None)
+        payload.pop("created_at", None)
+    return left == right
+
+
+class SQLiteTIAResearchRunCoverageRepository:
+    """SQLite reference adapter for deterministic tests; caller owns transactions."""
+
+    def __init__(self, connection: sqlite3.Connection) -> None:
+        self._connection = connection
+        self._connection.execute("""
+            CREATE TABLE IF NOT EXISTS tia_research_run_coverage (
+                run_id TEXT PRIMARY KEY,
+                group_id TEXT NOT NULL,
+                company_id TEXT,
+                business_id TEXT NOT NULL,
+                request_id TEXT NOT NULL,
+                request_version INTEGER NOT NULL,
+                idempotency_key_sha256 TEXT NOT NULL,
+                payload_digest TEXT NOT NULL,
+                record_json TEXT NOT NULL,
+                created_at TEXT NOT NULL,
+                UNIQUE (business_id, request_id, idempotency_key_sha256)
+            )
+        """)
+        self._connection.execute("""
+            CREATE INDEX IF NOT EXISTS ix_tia_research_run_coverage_request
+            ON tia_research_run_coverage (business_id, request_id, created_at DESC, run_id)
+        """)
+
+    @property
+    def connection(self):
+        return self._connection
+
+    def add(self, item: TIAResearchRunCoverage) -> TIAResearchRunCoverage:
+        if not isinstance(item, TIAResearchRunCoverage):
+            raise TypeError("item must be a TIAResearchRunCoverage")
+        payload = json.dumps(_to_payload(item), ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+        cursor = self._connection.execute("""
+            INSERT INTO tia_research_run_coverage
+                (run_id, group_id, company_id, business_id, request_id, request_version,
+                 idempotency_key_sha256, payload_digest, record_json, created_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            ON CONFLICT (business_id, request_id, idempotency_key_sha256) DO NOTHING
+        """, (item.run_id, item.scope.group_id, item.scope.company_id, item.scope.business_id,
+              item.request_id, item.request_version, item.idempotency_key_sha256,
+              item.payload_digest, payload, item.created_at))
+        if cursor.rowcount == 1:
+            return item
+        existing = self.get_by_idempotency(
+            request_id=item.request_id, business_id=item.scope.business_id,
+            idempotency_key_sha256=item.idempotency_key_sha256,
+        )
+        if not _same_idempotent_run(existing, item):
+            raise TIAResearchRunCoverageConflict("Research run idempotency key is bound to different metadata")
+        return existing
+
+    def get_for_business(self, run_id: str, *, business_id: str) -> TIAResearchRunCoverage:
+        row = self._connection.execute(
+            "SELECT record_json FROM tia_research_run_coverage WHERE run_id=? AND business_id=?",
+            (run_id, business_id),
+        ).fetchone()
+        if row is None:
+            raise TIAResearchRunCoverageNotFound(run_id)
+        return _from_payload(json.loads(row[0]))
+
+    def get_by_idempotency(self, *, request_id: str, business_id: str,
+                           idempotency_key_sha256: str) -> TIAResearchRunCoverage:
+        row = self._connection.execute(
+            """SELECT record_json FROM tia_research_run_coverage
+               WHERE request_id=? AND business_id=? AND idempotency_key_sha256=?""",
+            (request_id, business_id, idempotency_key_sha256),
+        ).fetchone()
+        if row is None:
+            raise TIAResearchRunCoverageNotFound(request_id)
+        return _from_payload(json.loads(row[0]))
+
+
+TIA_RESEARCH_RUN_COVERAGE_POSTGRES_MIGRATIONS = (
+    SchemaMigration(
+        version=1,
+        name="create_tia_research_run_coverage",
+        statements=(
+            """CREATE TABLE tia_research_run_coverage (
+                run_id TEXT PRIMARY KEY,
+                group_id TEXT NOT NULL,
+                company_id TEXT,
+                business_id TEXT NOT NULL,
+                request_id TEXT NOT NULL,
+                request_version INTEGER NOT NULL CHECK (request_version > 0),
+                idempotency_key_sha256 TEXT NOT NULL,
+                payload_digest TEXT NOT NULL,
+                record_json TEXT NOT NULL,
+                created_at TEXT NOT NULL,
+                CONSTRAINT tia_research_run_coverage_idempotency_key
+                    UNIQUE (business_id, request_id, idempotency_key_sha256)
+            )""",
+            """CREATE INDEX ix_tia_research_run_coverage_request
+                ON tia_research_run_coverage (business_id, request_id, created_at DESC, run_id)""",
+        ),
+        verification_queries=(
+            """SELECT COUNT(*) = 10 FROM information_schema.columns
+               WHERE table_schema=current_schema() AND table_name='tia_research_run_coverage'""",
+            """SELECT COUNT(*) = 1 FROM pg_indexes WHERE schemaname=current_schema()
+               AND indexname='ix_tia_research_run_coverage_request'""",
+        ),
+    ),
+)
+
+
+class PostgreSQLTIAResearchRunCoverageRepository:
+    """Caller-managed PostgreSQL adapter; exact Business lookup and no transaction ownership."""
+
+    def __init__(self, connection: Any) -> None:
+        if not callable(getattr(connection, "cursor", None)):
+            raise TypeError("A caller-managed psycopg connection is required")
+        self._connection = connection
+
+    @property
+    def connection(self):
+        return self._connection
+
+    def add(self, item: TIAResearchRunCoverage) -> TIAResearchRunCoverage:
+        if not isinstance(item, TIAResearchRunCoverage):
+            raise TypeError("item must be a TIAResearchRunCoverage")
+        payload = json.dumps(_to_payload(item), ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+        with self._connection.cursor() as cur:
+            cur.execute("""
+                INSERT INTO tia_research_run_coverage
+                    (run_id, group_id, company_id, business_id, request_id, request_version,
+                     idempotency_key_sha256, payload_digest, record_json, created_at)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                ON CONFLICT (business_id, request_id, idempotency_key_sha256) DO NOTHING
+                RETURNING run_id
+            """, (item.run_id, item.scope.group_id, item.scope.company_id, item.scope.business_id,
+                  item.request_id, item.request_version, item.idempotency_key_sha256,
+                  item.payload_digest, payload, item.created_at))
+            inserted = cur.fetchone()
+        if inserted is not None:
+            return item
+        existing = self.get_by_idempotency(
+            request_id=item.request_id, business_id=item.scope.business_id,
+            idempotency_key_sha256=item.idempotency_key_sha256,
+        )
+        if not _same_idempotent_run(existing, item):
+            raise TIAResearchRunCoverageConflict("Research run idempotency key is bound to different metadata")
+        return existing
+
+    def get_for_business(self, run_id: str, *, business_id: str) -> TIAResearchRunCoverage:
+        with self._connection.cursor() as cur:
+            cur.execute(
+                "SELECT record_json FROM tia_research_run_coverage WHERE run_id=%s AND business_id=%s",
+                (run_id, business_id),
+            )
+            row = cur.fetchone()
+        if row is None:
+            raise TIAResearchRunCoverageNotFound(run_id)
+        return _from_payload(json.loads(row[0]))
+
+    def get_by_idempotency(self, *, request_id: str, business_id: str,
+                           idempotency_key_sha256: str) -> TIAResearchRunCoverage:
+        with self._connection.cursor() as cur:
+            cur.execute(
+                """SELECT record_json FROM tia_research_run_coverage
+                   WHERE request_id=%s AND business_id=%s AND idempotency_key_sha256=%s""",
+                (request_id, business_id, idempotency_key_sha256),
+            )
+            row = cur.fetchone()
+        if row is None:
+            raise TIAResearchRunCoverageNotFound(request_id)
+        return _from_payload(json.loads(row[0]))

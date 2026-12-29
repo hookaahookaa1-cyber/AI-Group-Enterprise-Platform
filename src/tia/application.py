@@ -752,19 +752,30 @@ class TIAApplication:
         actor = self.foundation._require_owner_context(context)
         self._require_shared_uow(self.trade_requests, self.research_project_links)
 
-        business = self.foundation.repository.get_business(business_id)
-        if business is None:
-            raise TIAAuthorizationError("Business scope is not available")
-        request = self.trade_requests.get_for_business(
-            request_id, business_id=business_id,
-        )
-        expected_scope = Scope(
-            business.group_id, business.company_id, business.business_id,
-        )
-        if request.scope != expected_scope:
-            raise TIAResearchIntegrationError(
-                "TradeRequest scope does not match the authoritative Foundation Business scope"
+        with self.foundation.repository.transaction():
+            business = self.foundation.repository.get_business(business_id)
+            if business is None:
+                raise TIAAuthorizationError("Business scope is not available")
+            request = self.trade_requests.get_for_business(
+                request_id, business_id=business_id,
             )
+            expected_scope = Scope(
+                business.group_id, business.company_id, business.business_id,
+            )
+            if request.scope != expected_scope:
+                raise TIAResearchIntegrationError(
+                    "TradeRequest scope does not match the authoritative Foundation Business scope"
+                )
+            existing = self.research_project_links.get_for_request(
+                request_id=request_id, request_version=request.version,
+                scope=expected_scope,
+            )
+            if existing is not None:
+                if existing.project_id == project_id:
+                    return TIAProjectLinkCreationOutcome(existing, False)
+                raise ResearchProjectLinkConflict(
+                    "This TIA request version is already immutably linked to another D03 project version"
+                )
 
         project_page = self.research_read_port.read_active_project(
             context, scope=request.scope, purpose="TIA project link",

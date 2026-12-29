@@ -736,6 +736,15 @@ class TIAApplication:
             correlation_id=correlation_id, project_id=project_id,
         )
 
+    def _validate_research_request_business_scope(self, request, *, business_id):
+        business = self.foundation.repository.get_business(business_id)
+        if business is None or request.scope != Scope(
+            business.group_id, business.company_id, business.business_id,
+        ):
+            raise TIAResearchIntegrationError(
+                "TradeRequest scope does not match the authoritative Foundation Business scope"
+            )
+
     def _list_d03_project_evidence_for_link_as(
         self, context, *, request, link, purpose, correlation_id,
         page_size=100, cursor=None,
@@ -776,6 +785,7 @@ class TIAApplication:
         request = self._research_request_as(
             context, request_id=request_id, business_id=business_id,
         )
+        self._validate_research_request_business_scope(request, business_id=business_id)
         with self.foundation.repository.transaction():
             link = self.research_project_links.get_for_request(
                 request_id=request.request_id, request_version=request.version,
@@ -800,6 +810,7 @@ class TIAApplication:
         request = self._research_request_as(
             context, request_id=request_id, business_id=business_id,
         )
+        self._validate_research_request_business_scope(request, business_id=business_id)
         with self.foundation.repository.transaction():
             history = self.research_project_links.list_for_request(
                 request_id=request.request_id, scope=request.scope,

@@ -86,3 +86,21 @@ Continue the production-first TIA trade desk path. Provider activation, credenti
 2. Add exact-subset retry controls that only use server-derived eligible query IDs and require separate disclosure approval and execution idempotency.
 3. Continue D03-authorized source inspection, evidence capture/read-back, counterparty/product/capability linkage and comparable-offer intake.
 4. Keep provider activation, credentials, live calls, paid usage, model transfer, supplier communication and deployment separately Owner-gated.
+
+
+## Follow-on delivery — PR #2263 merged
+
+- Merge commit: `4ac2e7c95597093ed15aa153bfac093ab804d679`.
+- Exact tested head: `7cf0fc26d4e8d73d7583d09c21038715c2a330d9`.
+- TIA Workspace now previews Research Desk plans without provider I/O, prepares exact provider-bound disclosure, shows query payload and approval/evidence metadata, refreshes approval status and executes only after primary disclosure is approved.
+- Displays execution results, leads and persisted coverage; supports exact-subset retry from server-derived eligible IDs.
+- Stable task execution idempotency and existing-reservation rejection prevent duplicate provider calls; a prior run can have only one retry child and subsequent retries advance from cumulative coverage. Initial disclosure retains rotating-key anti-replay.
+- Exact latest-head Web Build, Playwright E2E, PostgreSQL Conformance, Enterprise Batch, Operational Acceptance, D03 Contract Tests, DB2-L Census, W1 D05 Census and Project Activity Ledger all passed.
+- No provider activation, credentials, live calls, paid usage or deployment.
+
+## Next execution
+
+1. Surface the canonical Foundation Owner approval record/workflow in TIA Workspace without duplicating approval authority.
+2. Continue D03-authorized source inspection, evidence capture/read-back, claim assessment and entity resolution.
+3. Link verified product/capability claims to counterparties and implement comparable supplier-offer intake/evaluation.
+4. Keep account/credential provisioning, provider activation, live calls, paid usage, model transfer, supplier communication and deployment separately Owner-gated.

@@ -327,7 +327,7 @@ class TIAResearchApplicationIntegrationTests(unittest.TestCase):
     def test_claim_assessment_rejects_evidence_from_another_claim_or_scope(self):
         party, evidence = self._add_claim_evidence()
         wrong_scope = Scope("GRP-1", company_id="COMP-OTHER", business_id="BUS-1")
-        with self.assertRaisesRegex(ValueError, "exact scope, subject and claim"):
+        with self.assertRaises(TIAAuthorizationError):
             self.tia.assess_claim_as_owner(
                 self.context, scope=wrong_scope, subject_type="counterparty",
                 subject_id=party.counterparty_id, claim_key="export_capability",

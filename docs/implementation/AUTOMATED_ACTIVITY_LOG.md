@@ -24099,3 +24099,14 @@
 - `9a543c68c754` test(tia): persist definitive rate limits as retryable
 
 <!-- activity-event:push:9a543c68c75464d44ad333ec1bfb2a88bf8e7fbb -->
+
+## 2026-12-29T03:03:00.593Z — PR #2261 synchronize: feat(tia): retry only persisted incomplete Research Desk queries
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 9a543c68c75464d44ad333ec1bfb2a88bf8e7fbb
+- Base: main
+- Merged: false
+- Merge commit: 688b459b7b97e1f831044da93d0c283d40e56236
+
+<!-- activity-event:pull_request:synchronize:6111815829:9a543c68c75464d44ad333ec1bfb2a88bf8e7fbb -->

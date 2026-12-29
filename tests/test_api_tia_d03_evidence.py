@@ -78,6 +78,19 @@ def test_d03_evidence_route_returns_safe_metadata_from_exact_linked_page():
     }
 
 
+def test_d03_evidence_route_reports_missing_runtime_read_ports_as_unavailable():
+    tia = FakeTIA(SimpleNamespace(
+        request_id="REQ-1", request_version=1, link_status="NOT_LINKED",
+        project_link=None, page=None,
+    ))
+    tia.research_read_port = None
+    response = client_for(tia).get(
+        "/api/v1/tia/requests/REQ-1/d03-evidence?business_id=BUS-1",
+    )
+    assert response.status_code == 503
+    assert response.json()["detail"] == "D03 evidence read is not configured"
+
+
 def test_d03_evidence_route_reports_unlinked_without_fabricating_a_project():
     tia = FakeTIA(SimpleNamespace(
         request_id="REQ-1", request_version=1, link_status="NOT_LINKED",

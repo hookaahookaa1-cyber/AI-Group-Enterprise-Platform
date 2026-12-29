@@ -1,8 +1,11 @@
 # Phase Tracker — Current Status Override
 
-> **Current snapshot: 25 December 2026.** This override is the current status summary. The historical entries below are retained for evidence/lineage; older checkpoint dates and SHAs do not override this snapshot or live GitHub state.
+ > **Current snapshot: 29 December 2026.** This override is the current status summary. The historical entries below are retained for evidence/lineage; older checkpoint dates and SHAs do not override this snapshot or live GitHub state.
 
-- Current feature-code baseline: PR #2156 at `5bced0918bd775c848e28028e068aed2a0d54d71`; PR #2155 merged the cross-repository audit/reconciliation; PR #2156 merged the pure immutable OfferRevision domain under DEC-TIA-OFR-003.
+- Current application-code baseline: PR #2267 merged as `b0b93cf4434835b261a85fb03349551205d56dd7`; PRs #2260–#2263 delivered Research Run Coverage, exact-subset retries, run history and governed Research Desk controls; PR #2266 added D03 evidence metadata read-back; PR #2267 added Owner-only immutable D03 project linking and exact D05 action `tia.research.project.link`.
+- Exact PR-head #2267 validation all SUCCESS: TIA Operational Acceptance #676, PostgreSQL Conformance #1163, D03 Contract Tests #606, Web Build #99, Playwright E2E #97, Enterprise Batch #5462, DB2-L Census #1374, W1 D05 Census #1533 and Project Activity Ledger #25414.
+- D03/TIA link creation is Owner-only, exact Business scope, active D03 project version, D03 `research.read`, shared Foundation/link DB transaction and immutable/idempotent. No permission grant, D03 evidence mutation or source retrieval. PostgreSQL link repository remains optional; no migration applied.
+- D03 evidence Workspace read-back is metadata-only; D03 remains evidence master. ClaimAssessment write authorization/classification and supplier-confirmed offer intake remain next product gaps.
 - Exact-head PR #2156 CI: TIA Operational Acceptance 355 passed / 14 skipped / 1 warning; TIA PostgreSQL Persistence Conformance 797 passed / 1 warning; Final Enterprise Batch 1,082 passed / 0 failures / 0 errors / 16 skipped; W1 D05 AST Census, TIA DB2-L AST Census and Project Activity Ledger succeeded. No production gate is thereby accepted.
 - W0: ACTIVE / NOT CLOSED.
 - W1 / Issue #521: OPEN / BLOCKING W2. W2 remains BLOCKED / NOT ACCEPTED; ExecutionRun/ExecutionResult/ExecutionArtifact runtime is not accepted.

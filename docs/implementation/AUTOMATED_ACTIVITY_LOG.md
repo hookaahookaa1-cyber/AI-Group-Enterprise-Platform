@@ -24547,3 +24547,14 @@
 - `bd7635a97294` test(tia): use canonical timestamp in idempotency regression
 
 <!-- activity-event:push:bd7635a97294c9ee877a6fc34587c42953523f43 -->
+
+## 2026-12-29T03:20:35.340Z — PR #2263 synchronize: feat(tia): add governed Research Desk run controls
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: bd7635a97294c9ee877a6fc34587c42953523f43
+- Base: main
+- Merged: false
+- Merge commit: 1c450b0998e7fbc1dbb64ec9d428b3d5fb675c36
+
+<!-- activity-event:pull_request:synchronize:6112057018:bd7635a97294c9ee877a6fc34587c42953523f43 -->

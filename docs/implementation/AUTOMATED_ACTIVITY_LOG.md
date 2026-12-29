@@ -26356,3 +26356,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:6125313326:c9c5f2b16103f8ab89b5ad258ddda786c493ff36 -->
+
+## 2026-12-29T17:24:06.383Z — Push to refs/heads/feat/tia-d03-capability-provenance-preview: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `e4fa7b5a733a` fix(tia): label non-terminal D03 provenance reads incomplete
+
+<!-- activity-event:push:e4fa7b5a733a76fddf919ac7f7117894d16c5360 -->

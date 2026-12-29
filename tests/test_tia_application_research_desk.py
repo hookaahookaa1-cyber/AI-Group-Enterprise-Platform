@@ -15,6 +15,11 @@ from tests.test_research_search_provider_runtime import (
 from tia.application import TIAApplication
 from tia.discovery.reference_errors import TIAResearchReferenceResolutionError
 from tia.discovery.research_desk import TIAResearchDeskInputs, TIAResearchDeskService
+from tia.discovery.search_request import build_group_exploratory_search_request
+from tia.discovery.research_run_coverage import (
+    TIAResearchProviderAttempt, TIAResearchRunCoverage, idempotency_digest,
+)
+from group_operating_systems.research.search_disclosure import search_request_payload_sha256
 from tia.discovery.query_planner import LocalizedQueryTerms
 from tests.test_tia_research_desk_orchestrator import request
 
@@ -79,6 +84,73 @@ class TIAApplicationResearchDeskTests(unittest.TestCase):
         app._authorize_business = lambda context, permission, business_id: "EMP-OWNER"
         app._audit = lambda *args: audit.append(args)
         return app, current_request, provider, repository, audit
+
+    def _build_retry_case(self):
+        fixed = datetime(2026, 12, 29, 12, 0, tzinfo=timezone.utc)
+        app, current_request, provider, repository, audit = self.build_app(clock=lambda: fixed)
+
+        class UnresolvedReferenceProvider:
+            def load(self, supplied_request, *, now, trusted_context, correlation_id):
+                raise TIAResearchReferenceResolutionError("product alias not found")
+
+        app.research_desk_service = TIAResearchDeskService(UnresolvedReferenceProvider())
+        plan = app.plan_country_desk_search_as(
+            object(), request_id=current_request.request_id,
+            business_id=current_request.scope.business_id, correlation_id="retry-plan",
+        )
+        full_request = build_group_exploratory_search_request(plan.exploratory_plan)
+        query_ids = tuple(query.query_id for query in full_request.queries)
+        self.assertGreaterEqual(len(query_ids), 3)
+        completed, retryable, not_started = query_ids[0], query_ids[1], query_ids[2:]
+        attempt = TIAResearchProviderAttempt(
+            provider_id="youcom.web", provider_version="v1", service_id="web_search",
+            usage_reservation_id="usage-initial", attempted_query_ids=(completed, retryable),
+            completed_query_ids=(completed,), incomplete_query_ids=(retryable,),
+            not_started_query_ids=(), retryable_query_ids=(retryable,),
+        )
+        prior = TIAResearchRunCoverage(
+            run_id="TRUN-PRIOR", scope=current_request.scope,
+            request_id=current_request.request_id, request_version=current_request.version,
+            plan_digest=full_request.plan_digest,
+            payload_digest=search_request_payload_sha256(full_request),
+            idempotency_key_sha256=idempotency_digest("initial-run"),
+            planned_query_ids=query_ids, attempted_query_ids=(completed, retryable),
+            completed_query_ids=(completed,), incomplete_query_ids=(retryable,),
+            not_started_query_ids=not_started, provider_attempts=(attempt,),
+            run_status="PARTIAL", created_at="2026-12-29T12:00:00Z",
+            retryable_query_ids=(retryable,),
+        )
+
+        class CoverageRepository:
+            def get_for_business(self, run_id, *, business_id):
+                if run_id != prior.run_id or business_id != current_request.scope.business_id:
+                    raise RuntimeError("run not found")
+                return prior
+
+        app.research_run_coverage_repository = CoverageRepository()
+        return app, current_request, prior, query_ids
+
+    def test_retry_subset_is_derived_only_from_persisted_retryable_and_not_started_ids(self):
+        app, current_request, prior, query_ids = self._build_retry_case()
+        plan, loaded, subset, task_id = app._build_research_desk_retry_subset_as(
+            object(), request_id=current_request.request_id,
+            business_id=current_request.scope.business_id, prior_run_id=prior.run_id,
+            query_ids=None, correlation_id="retry-prepare",
+        )
+        self.assertEqual(loaded, prior)
+        self.assertEqual(tuple(item.query_id for item in subset.queries), query_ids[1:])
+        self.assertTrue(task_id.startswith("tia-research-retry:"))
+
+    def test_retry_subset_rejects_completed_and_client_invented_query_ids(self):
+        app, current_request, prior, query_ids = self._build_retry_case()
+        for selected in ((query_ids[0],), ("client-invented-query",)):
+            with self.subTest(selected=selected):
+                with self.assertRaisesRegex(ValueError, "server-recorded retryable or not-started"):
+                    app._build_research_desk_retry_subset_as(
+                        object(), request_id=current_request.request_id,
+                        business_id=current_request.scope.business_id, prior_run_id=prior.run_id,
+                        query_ids=selected, correlation_id="retry-invalid",
+                    )
 
     def test_application_passes_trusted_context_and_server_utc_time_to_d03_provider(self):
         fixed = datetime(2026, 12, 26, 20, 45, tzinfo=timezone.utc)

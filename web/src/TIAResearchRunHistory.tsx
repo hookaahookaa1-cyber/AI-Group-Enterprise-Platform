@@ -149,6 +149,11 @@ export default function TIAResearchRunHistory({
 
   const plannedQueries = plan?.query_handoff?.query_plan.queries
     ?? plan?.exploratory_plan?.queries ?? [];
+  const currentPlanDigest = plan?.query_handoff?.query_plan.content_digest
+    ?? plan?.exploratory_plan?.content_digest;
+  const hasCurrentRun = !!currentPlanDigest && runs.some(run =>
+    run.request_version === requestVersion && run.plan_digest === currentPlanDigest,
+  );
   const initialApproved = approvalStatus(disclosure?.approval_status) === "approved";
   const retryApproved = approvalStatus(retry?.disclosure.approval_status) === "approved";
 
@@ -171,7 +176,7 @@ export default function TIAResearchRunHistory({
       <button className="refresh" onClick={() => void previewPlan()} disabled={actionLoading}>
         {actionLoading && !plan ? "Planning…" : "Preview research plan"}
       </button>
-      {plan && <button className="refresh" onClick={() => void prepareDisclosure()} disabled={actionLoading}>
+      {plan && <button className="refresh" onClick={() => void prepareDisclosure()} disabled={actionLoading || hasCurrentRun}>
         Prepare provider disclosure
       </button>}
       {disclosure && <>
@@ -179,7 +184,7 @@ export default function TIAResearchRunHistory({
           Refresh approval status
         </button>
         <button className="refresh" onClick={() => void executeInitialRun()}
-          disabled={actionLoading || !initialApproved || !!runResult}>
+          disabled={actionLoading || !initialApproved || !!runResult || hasCurrentRun}>
           Execute approved research
         </button>
       </>}
@@ -188,6 +193,8 @@ export default function TIAResearchRunHistory({
     {actionLoading && <div className="loading">Processing the requested Research Desk action…</div>}
     {actionError && <div className="error" role="alert"><b>Research Desk action unavailable</b><span>{actionError}</span></div>}
     {actionNotice && <div className="tia-success" role="status">{actionNotice}</div>}
+
+    {hasCurrentRun && <p className="coverage-boundary">A persisted run already exists for this exact request version and plan. Use the exact-subset retry controls below for eligible queries instead of replaying the full plan.</p>}
 
     {plan && <article className="tia-run-card">
       <div className="tia-run-card-head">

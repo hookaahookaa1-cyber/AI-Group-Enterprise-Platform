@@ -506,3 +506,11 @@
 - `7a7c9d5d64be` test(TIA): include not-started query cells in retry exclusion fixture
 
 <!-- activity-event:push:7a7c9d5d64be8060dc63e0baccb9e5413acd12c6 -->
+
+## 2026-12-29T18:06:41.924Z — Push to refs/heads/fix/tia-research-retry-fallback-policy-2026-12-29: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `10c20cca266e` test(API): exclude not-started queries from retry eligibility
+
+<!-- activity-event:push:10c20cca266e9813588bdcb6fb2abdf3befb1ad2 -->

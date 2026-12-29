@@ -23745,3 +23745,11 @@
 - `1e594d9eec1e` feat(tia): wire research run coverage into PostgreSQL composition
 
 <!-- activity-event:push:1e594d9eec1eae2d94c700db08daa695d5a07fe7 -->
+
+## 2026-12-29T02:47:45.397Z — Push to refs/heads/feat/tia-persist-research-run-coverage: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `c8ed33645ccb` feat(tia): expose research run coverage persistence status
+
+<!-- activity-event:push:c8ed33645ccb435567ab841178320756b3f3c7bf -->

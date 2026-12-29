@@ -15,20 +15,18 @@
 
 ## Current continuation delta — 29 December 2026
 
-- Current code merge baseline: PR #2267 merged to `main` as `b0b93cf4434835b261a85fb03349551205d56dd7` from exact tested head `79da788e1d36a3f50e9ad83c3bb28d2a67e9418a`. Latest Owner checkpoint: `docs/implementation/OWNER_EXECUTION_CHECKPOINT_2026-12-29.md`. Refresh live `main` and latest docs commits before acting.
-- PRs #2260–#2263 delivered Research Run Coverage persistence, exact-subset retry, run history and governed Research Desk controls. PR #2266 added metadata-only D03 evidence read-back for the exact current TIA request version/Business scope. PR #2267 added Owner-only immutable D03 project linking.
-- D05-W1-FND062-005 classifies only `tia.research.project.link` on `tia_d03_research_project_link` as EC-08 FOUNDATION_ONLY. It is Owner-only; no new permission ID, role mapping or employee grant exists. D03 `research.read` remains independent.
-- Project linking requires an existing ACTIVE D03 project version, exact authoritative Foundation Business scope, request-version recheck, and one shared Foundation/link database transaction. Exact replay is idempotent; conflicting project/request-version bindings fail closed. It does not create or modify D03 projects/evidence.
-- GET `/api/v1/tia/requests/{request_id}/d03-evidence` projects metadata only. POST `/api/v1/tia/requests/{request_id}/d03-project-link` is CSRF-protected and Owner-only. The Workspace requires the exact D03 project ID.
-- The PostgreSQL project-link repository is optional in runtime composition; its existing migration is not applied. Both the repository and D03 read port must be configured. No live D03 project was linked.
-- Exact PR-head #2267 checks all SUCCESS: TIA Operational Acceptance #676; PostgreSQL Conformance #1163; D03 Contract Tests #606; Web Build #99; Playwright E2E #97; Final Enterprise Batch #5462; DB2-L Census #1374; W1 D05 Census #1533; Project Activity Ledger #25414.
-- W0 ACTIVE / NOT CLOSED; W1/#521 OPEN / BLOCKING W2; W2 BLOCKED / NOT ACCEPTED; W3–W7 NOT ACCEPTED; DB2-L/#1358 OPEN/GATED; TIA Production/#455 OPEN/GATED; #510, #417 and TIA DB3 resilience #1529 remain open.
-- No migration, provider activation, credentials, live provider calls, credit consumption, model transfer, supplier communication, deployment or production cutover occurred. D02 append acknowledgement/read-back/UNKNOWN, D01 idempotency, D04 minimization and Architecture/Security gates remain open.
-
+- Current application-code baseline: PR #2270 merged to `main` as `4f0b460c7d440531bef20f0a5fc443ea277820ea` from exact tested head `c6b4a72d3ca2eeac7d3c3cdb987ff4a62349249b`. Latest Owner checkpoint: `docs/implementation/OWNER_EXECUTION_CHECKPOINT_2026-12-29.md`. Refresh live main and docs commits before acting.
+- PRs #2260–#2263 delivered Research Run Coverage persistence, exact-subset retry, run history and governed Research Desk controls. PR #2266 added D03 evidence metadata read-back. PR #2267 added Owner-only immutable D03 project linking. PRs #2268–#2269 added Owner-only idempotent ClaimAssessment creation, exact D05 action `tia.evidence.assess`, Business-scoped history and Workspace controls.
+- PR #2270 adds a read-only D03 capability-provenance preview from one exact TIA EvidenceItem. It reuses the existing WP-2 capability model and D03 exact-source linkage helper. The user supplies family/activity; source wording comes from the selected TIA evidence; the preview remains UNASSESSED and is not persisted.
+- Endpoint: POST `/api/v1/tia/requests/{request_id}/capability-evidence-provenance`. It requires the exact current TIA request/Business, existing counterparty evidence and immutable D03 project link. It compares source URLs byte-for-byte only; no URL normalization, hostname/company matching, external fetch or evidence copy.
+- D03 evidence matching requires a stable same-scope/project/request snapshot and a terminal COMPLETE read. It follows at most five pages × 100 records. Incomplete, denied, drifting or over-limit reads produce gaps, not false matches. D03 VERIFIED does not verify a TIA claim or current supplier capability.
+- Exact PR-head #2270 checks all SUCCESS: TIA Operational #684; PostgreSQL #1171; D03 Contract #614; Enterprise Batch #5470; DB2-L Census #1382; W1 D05 Census #1544; Web Build #107; Playwright #105; Project Activity Ledger #25508. Post-merge ledger #25512 and W1 D05 Census #1545 succeeded; refresh post-merge Web Build #108 and Playwright #106.
+- No capability assertion persistence, D03 mutation, target-site retrieval, migration, provider activation, credentials, live provider calls, paid usage, model transfer, supplier communication, deployment or production cutover occurred. W0 remains ACTIVE; W1/#521 blocks W2; DB2-L/#1358 and TIA Production/#455 remain gated.
+ 
 ### Next integrated execution
-1. Verify/configure the existing PostgreSQL project-link repository and D03 read port in the approved runtime composition. Do not apply the migration or change production runtime without the relevant Owner gate.
-2. Connect D03 evidence metadata to TIA product/capability claims through provenance-only references; do not copy D03 masters or promote D03 VERIFIED to commercial truth.
-3. Resolve the authorized TIA ClaimAssessment write facade and exact action/classification/source/corroboration/freshness semantics.
+1. Connect the existing TIA D03 receipt-binding reader to an explicit Owner review flow for exact project/source/evidence versions and typed byte-read receipts; do not create a parallel evidence store.
+2. Expose D03 receipt-binding history alongside ClaimAssessment history, preserving D03 as evidence system of record.
+3. Resolve source hierarchy, independent corroboration and field-specific freshness semantics without universal TTL assumptions.
 4. Continue supplier-confirmed comparable-offer intake and evidence-backed landed-cost/time/risk comparison.
 
 ## 2. Mission and outcome

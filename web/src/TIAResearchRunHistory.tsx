@@ -88,7 +88,7 @@ export function D03EvidenceMetadata({
       No immutable D03 project link exists for this exact TIA request version. No project is guessed.
     </p>}
     {result.link_status === "STALE_LINK" && <p className="coverage-boundary">
-      A D03 project link exists only for an earlier request version. Re-link the current request version before reading evidence.
+      A D03 project link exists only for an earlier request version. Link this request version to an active D03 project version that is not already bound elsewhere.
     </p>}
     {result.link_status === "LINKED" && <p className="coverage-boundary">
       Immutable link {result.link_id} binds this exact TIA request version to D03 project version {result.project_version}.

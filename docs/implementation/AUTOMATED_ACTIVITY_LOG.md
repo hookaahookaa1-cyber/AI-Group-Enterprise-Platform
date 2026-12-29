@@ -24488,3 +24488,11 @@
 - `8c869172bf06` fix(tia): type research plan digests for run matching
 
 <!-- activity-event:push:8c869172bf06c4a3af92ba8dfb86a8731869b4da -->
+
+## 2026-12-29T03:18:18.022Z — Push to refs/heads/feat/tia-research-run-controls: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `96654d3ee350` refactor(tia): name stable execution key by research task
+
+<!-- activity-event:push:96654d3ee350f5fa8b11d48ed28ec7179a5a47b3 -->

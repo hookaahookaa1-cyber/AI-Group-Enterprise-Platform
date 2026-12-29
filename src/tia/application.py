@@ -169,6 +169,21 @@ class TIACapabilityEvidenceProvenancePreviewOutcome:
     provenance_link: CapabilityEvidenceProvenanceLink | None
     gaps: tuple[str, ...] = ()
 
+@dataclass(frozen=True, slots=True)
+class TIAD03ReceiptBindingHistoryItem:
+    binding: TIAEvidenceD03ReceiptBinding
+    request_link_status: str
+
+
+@dataclass(frozen=True, slots=True)
+class TIAD03ReceiptBindingHistoryOutcome:
+    request_id: str
+    current_request_version: int
+    counterparty_id: str
+    items: tuple[TIAD03ReceiptBindingHistoryItem, ...]
+    history_complete: bool
+    truncated: bool
+
 
 @dataclass(frozen=True, slots=True)
 class TIAResearchDisclosurePreparationOutcome:
@@ -1188,6 +1203,112 @@ class TIAApplication:
                 counterparty_id, business_id,
             )
         return scoped
+
+    def list_counterparty_d03_receipt_bindings_as_owner(
+        self, context: TrustedRequestContext, *, request_id: str,
+        counterparty_id: str, business_id: str, limit: int = 200,
+    ) -> TIAD03ReceiptBindingHistoryOutcome:
+        """Read immutable TIA-side D03 byte-receipt history for one exact Owner scope."""
+        actor = self.foundation._require_owner_context(context)
+        authorized_actor = self._authorize_business(
+            context, "tia.counterparty.read", business_id,
+        )
+        if actor != authorized_actor:
+            raise TIAAuthorizationError("Owner identity and Business authorization actor do not match")
+        if self.d03_receipt_bindings is None or self.research_project_links is None:
+            raise TIAResearchIntegrationError(
+                "TIA D03 receipt-binding and immutable project-link repositories are required"
+            )
+        if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= 500:
+            raise ValueError("limit must be between 1 and 500")
+        if getattr(self.foundation.repository, "connection", None) is None:
+            raise TIAResearchIntegrationError(
+                "Foundation audit repository must expose the shared transaction connection"
+            )
+        self._require_shared_uow(
+            self.trade_requests, self.counterparties, self.evidence,
+            self.d03_receipt_bindings, self.research_project_links,
+        )
+
+        with self.foundation.repository.transaction():
+            request = self.trade_requests.get_for_business(
+                request_id, business_id=business_id,
+            )
+            counterparty = self.counterparties.get(
+                counterparty_id, business_id=business_id,
+            )
+            if request.scope != counterparty.scope or request.scope.business_id != business_id:
+                raise TIAAuthorizationError(
+                    "TradeRequest and Counterparty must share the exact authoritative Business scope"
+                )
+            evidence_items = self.evidence.list_for_subject(
+                counterparty_id, business_id=business_id,
+                subject_type="counterparty", limit=500,
+            )
+            exact_evidence = tuple(
+                item for item in evidence_items
+                if item.scope == request.scope
+                and item.subject_type == "counterparty"
+                and item.subject_id == counterparty_id
+            )
+            truncated = len(evidence_items) >= 500
+            history_items = []
+            for evidence in exact_evidence:
+                records = self.d03_receipt_bindings.list_for_tia_evidence(
+                    evidence.evidence_id, business_id=business_id, limit=limit,
+                )
+                if len(records) >= limit:
+                    truncated = True
+                for binding in records:
+                    if binding.scope != request.scope or binding.tia_evidence_id != evidence.evidence_id:
+                        raise TIAResearchIntegrationError(
+                            "D03 receipt binding does not match the exact TIA evidence and Business scope"
+                        )
+                    if binding.tia_request_id != request_id or binding.tia_request_version is None:
+                        continue
+                    if binding.d03_project_version is None or binding.tia_project_link_id is None:
+                        link_status = "LEGACY_UNBOUND"
+                    else:
+                        link = self.research_project_links.get_for_request(
+                            request_id=request_id,
+                            request_version=binding.tia_request_version,
+                            scope=request.scope,
+                        )
+                        if link is None:
+                            link_status = "LINK_MISSING"
+                        elif (
+                            link.link_id != binding.tia_project_link_id
+                            or link.project_id != binding.d03_project_id
+                            or link.project_version != binding.d03_project_version
+                        ):
+                            link_status = "LINK_CONFLICT"
+                        elif binding.tia_request_version == request.version:
+                            link_status = "CURRENT"
+                        else:
+                            link_status = "HISTORICAL"
+                    history_items.append(TIAD03ReceiptBindingHistoryItem(
+                        binding=binding, request_link_status=link_status,
+                    ))
+                    if len(history_items) > limit:
+                        truncated = True
+                        break
+                if len(history_items) > limit:
+                    break
+            history_items.sort(
+                key=lambda item: (item.binding.verified_at, item.binding.binding_id),
+                reverse=True,
+            )
+            returned = tuple(history_items[:limit])
+            self._audit(
+                actor, "tia.evidence.d03_receipt_binding.list",
+                "tia_d03_receipt_binding_collection",
+                f"{request_id}:{counterparty_id}", business_id,
+            )
+        return TIAD03ReceiptBindingHistoryOutcome(
+            request_id=request_id, current_request_version=request.version,
+            counterparty_id=counterparty_id, items=returned,
+            history_complete=not truncated, truncated=truncated,
+        )
 
     def assess_claim_as_owner(
         self, context: TrustedRequestContext, *, scope: Scope,

@@ -141,6 +141,41 @@ class TIAApplicationResearchDeskTests(unittest.TestCase):
         app.research_run_coverage_repository = CoverageRepository()
         return app, current_request, prior, query_ids
 
+    def test_retry_disclosure_is_bound_to_the_fallback_provider(self):
+        app, current_request, prior, query_ids = self._build_retry_case()
+        fallback_runtime = object()
+        app.country_desk_search_fallback_runtime = fallback_runtime
+        app.country_desk_search_fallback_provider_id = "exa.search"
+        app.country_desk_search_fallback_provider_version = "lite"
+        captured = {}
+
+        def prepare(context, **kwargs):
+            captured.update(kwargs)
+            return "prepared"
+
+        app._prepare_research_desk_search_disclosure_for_provider_as = prepare
+        result = app.prepare_research_desk_retry_disclosure_as(
+            object(), request_id=current_request.request_id,
+            business_id=current_request.scope.business_id, prior_run_id=prior.run_id,
+            query_ids=(query_ids[1],), idempotency_key="retry-disclosure-key",
+            correlation_id="retry-disclosure",
+        )
+        self.assertEqual(result, "prepared")
+        self.assertIs(captured["provider_runtime"], fallback_runtime)
+        self.assertEqual(captured["provider_id"], "exa.search")
+        self.assertEqual(captured["provider_version"], "lite")
+        self.assertEqual(captured["prior_run_id"], prior.run_id)
+
+    def test_retry_disclosure_fails_closed_without_fallback_provider(self):
+        app, current_request, prior, query_ids = self._build_retry_case()
+        with self.assertRaisesRegex(Exception, "fallback search runtime"):
+            app.prepare_research_desk_retry_disclosure_as(
+                object(), request_id=current_request.request_id,
+                business_id=current_request.scope.business_id, prior_run_id=prior.run_id,
+                query_ids=(query_ids[1],), idempotency_key="retry-no-fallback",
+                correlation_id="retry-no-fallback",
+            )
+
     def test_persisted_run_coverage_marks_definitive_provider_rate_limit_as_retryable(self):
         app, current_request, prior, query_ids = self._build_retry_case()
         fixed = datetime(2026, 12, 29, 12, 0, tzinfo=timezone.utc)

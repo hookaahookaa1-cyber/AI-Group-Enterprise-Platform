@@ -95,6 +95,33 @@ def test_d03_evidence_route_reports_unlinked_without_fabricating_a_project():
     assert body["read_complete"] is False
 
 
+def test_d03_evidence_route_withholds_credential_bearing_source_url():
+    scope = Scope("GRP-1", company_id="COMP-1", business_id="BUS-1")
+    link = ResearchProjectLink(
+        "LINK-1", "REQ-1", 1, "PROJ-1", 1, scope, "EMP-1", "2026-12-29T10:00:00Z",
+    )
+    evidence = ResearchEvidenceReference(
+        "EVD-1", "PROJ-1", "SRC-1", 1, D03EvidenceStatus.CAPTURED, scope,
+        "https://user:secret@registry.example/company", "object://private/document/1",
+        "b" * 64, "source-v1", "Registry", "Company record",
+        "2026-12-20", "2026-12-29T10:00:00Z",
+    )
+    page = ResearchReadPage(
+        ResearchReadOutcome.COMPLETE, scope, "query-fingerprint", "snapshot-1",
+        "evidence_id ASC", True, None, (evidence,),
+    )
+    tia = FakeTIA(SimpleNamespace(
+        request_id="REQ-1", request_version=1, link_status="LINKED",
+        project_link=link, page=page,
+    ))
+    response = client_for(tia).get(
+        "/api/v1/tia/requests/REQ-1/d03-evidence?business_id=BUS-1",
+    )
+    assert response.status_code == 200
+    assert response.json()["items"][0]["source_url"] is None
+    assert "user:secret" not in response.text
+
+
 def test_d03_denied_read_remains_explicit_and_returns_no_evidence():
     scope = Scope("GRP-1", company_id="COMP-1", business_id="BUS-1")
     link = ResearchProjectLink(

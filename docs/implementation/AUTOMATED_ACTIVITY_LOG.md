@@ -25133,3 +25133,11 @@
 - `973e2f370f7a` fix(tia): keep unlinked D03 evidence read incomplete
 
 <!-- activity-event:push:973e2f370f7add9b79ac853a9ed530b8b9263645 -->
+
+## 2026-12-29T15:46:00.265Z — Push to refs/heads/feat/tia-d03-evidence-readback-view: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a2faf106f224` feat(tia): add D03 evidence metadata client
+
+<!-- activity-event:push:a2faf106f224bd4ade9c520939bbcc035c607938 -->

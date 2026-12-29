@@ -247,6 +247,10 @@ def _tia_search_disclosure_idempotency_key(task_id: str, provider_id: str, provi
     return "tia-search-disclosure:" + hashlib.sha256(identity.encode("utf-8")).hexdigest()
 
 
+def _tia_search_retry_disclosure_idempotency_key(task_id: str) -> str:
+    return "tia-retry-disclosure:" + hashlib.sha256(task_id.encode("utf-8")).hexdigest()
+
+
 def _tia_search_execution_idempotency_key(task_id: str) -> str:
     return "tia-research-execution:" + hashlib.sha256(task_id.encode("utf-8")).hexdigest()
 
@@ -981,7 +985,6 @@ class TIAApplication:
         lineage.add(f"tia-trade-request://{request.request_id}/versions/{request.version}")
         lineage.update(additional_source_lineage_refs)
         _validate_tia_request_idempotency_key(idempotency_key)
-        idempotency_key = _tia_search_disclosure_idempotency_key(task_id, provider_id, provider_version)
         key_digest = hashlib.sha256(idempotency_key.encode("ascii")).hexdigest()
         case = SearchDisclosureApprovalCase(
             authorization_id="search-disclosure-auth:" + hashlib.sha256(
@@ -1144,7 +1147,7 @@ class TIAApplication:
         _validate_tia_request_idempotency_key(idempotency_key)
         return self._prepare_research_desk_search_disclosure_for_provider_as(
             context, request_id=request_id, business_id=business_id,
-            idempotency_key=idempotency_key,
+            idempotency_key=_tia_search_retry_disclosure_idempotency_key(task_id),
             correlation_id=correlation_id,
             provider_runtime=self.country_desk_search_runtime,
             provider_id=self.country_desk_search_provider_id,

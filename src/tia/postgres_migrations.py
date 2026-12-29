@@ -13,6 +13,7 @@ from ai_group_platform.schema_migrations import SchemaMigration, SchemaMigration
 from tia.requests import TRADE_REQUEST_POSTGRES_MIGRATIONS
 from tia.companies import COUNTERPARTY_POSTGRES_MIGRATIONS
 from tia.discovery import DISCOVERY_POSTGRES_MIGRATIONS
+from tia.discovery import TIA_RESEARCH_RUN_COVERAGE_POSTGRES_MIGRATIONS
 from tia.evidence import TIA_EVIDENCE_POSTGRES_MIGRATIONS
 from tia.offers import OFFER_POSTGRES_MIGRATIONS
 from tia.outreach import RFQ_POSTGRES_MIGRATIONS
@@ -37,6 +38,7 @@ _TIA_BUSINESS_TABLES = (
     "tia_trade_requests",
     "tia_counterparties",
     "tia_discovery_candidates",
+    "tia_research_run_coverage",
     "tia_source_evidence",
     "tia_claim_assessments",
     "tia_supplier_offers",

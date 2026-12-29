@@ -24504,3 +24504,11 @@
 - `2feeda5df6ca` fix(tia): prevent full-plan replay from existing run history
 
 <!-- activity-event:push:2feeda5df6ca857e539ad46fc43bf6af253fcebe -->
+
+## 2026-12-29T03:18:36.053Z — Push to refs/heads/feat/tia-research-run-controls: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a719582a3e2a` fix(tia): fail closed when retry lineage exceeds lookup window
+
+<!-- activity-event:push:a719582a3e2acee5c3ccbcf904160a5a1223cf56 -->

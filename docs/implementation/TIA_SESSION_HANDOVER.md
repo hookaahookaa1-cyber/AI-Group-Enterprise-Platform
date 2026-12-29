@@ -844,3 +844,20 @@ Next implementation batch: inject the same connection-bound account limiter into
 - Exact latest-head CI SUCCESS: Owner Dashboard Web Build, Owner Dashboard Playwright E2E, PostgreSQL Persistence Conformance, Final Enterprise Batch Acceptance, TIA Operational Acceptance, TIA D03 Research Integration Contract Tests, TIA DB2-L AST Census, W1 D05 AST Census and Project Activity Ledger.
 - No provider activation, credentials, live requests, paid usage, deployment, model transfer or supplier communication occurred.
 - **Next:** surface the canonical Foundation Owner approval workflow in the TIA workspace, then continue D03-authorized source inspection, evidence capture/read-back, claim assessment, entity resolution and verified product/capability linkage to counterparties.
+
+
+## 2026-12-29 — PR #2264 merged: canonical Foundation Owner disclosure decisions
+
+- PR #2264 merged to `main` as `c429ec8ca449ecff12f5d2c1fc8bf2ca23fd50b7` from exact tested head `2d0f7a02ce0d0776f7abb153cfc239143b522468`.
+- Added `POST /api/v1/tia/research-disclosures/{approval_request_id}/decision` as a narrow TIA adapter over Foundation's existing `decide_approval_request`; no parallel approval record or authority is introduced.
+- The route requires a live authenticated Owner context, exact Business scope, exact `research.search.disclosure` action and exactly one registered Foundation evidence record bound to the ApprovalRequest, expected evidence filename/resource/uploader and integrity-verified status. Foundation remains authoritative for final decision validation and audit.
+- TIA Workspace now has explicit approve/reject controls for primary and fallback disclosures, including exact-subset retry. Reject requires a reason. Search remains blocked until the governed runtime re-reads and validates the exact current Foundation authorization.
+- Exact PR-head CI SUCCESS: Owner Dashboard Web Build (#91), Owner Dashboard Playwright E2E (#89), Final Enterprise Batch Acceptance (#5457), TIA DB2-L AST Census (#1370), W1 D05 AST Audit Producer Census (#1527), Project Activity Ledger (#25316).
+- No Owner decision was made and no provider was activated or invoked; no credentials, credit consumption, paid usage, external transfer, supplier communication, migration or deployment occurred.
+
+### Next integrated execution
+
+1. Verify post-merge mainline build/E2E and Project Activity Ledger after this checkpoint.
+2. Implement the authorized TIA ClaimAssessment application/API workflow only after its exact permission, classification semantics, source hierarchy/corroboration and claim-specific freshness are grounded; repository primitives alone do not authorize a write path.
+3. Connect D03-authorized source evidence read-back to TIA product/capability claim review and counterparty dossier.
+4. Build supplier-confirmed comparable-offer intake and commercial evaluation without inferring current availability or missing cost/logistics/regulatory facts.

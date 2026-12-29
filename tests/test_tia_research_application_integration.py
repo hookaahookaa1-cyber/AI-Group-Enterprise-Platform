@@ -38,6 +38,7 @@ class FakeD03ReadPort:
         self.project_version = project_version
         self.project_status = "active"
         self.calls = []
+        self.after_project_read = None
 
     def _page(self, items):
         return ResearchReadPage(
@@ -116,6 +117,8 @@ owner_approval_ref="approval-1",
 
     def read_active_project(self, context, **kwargs):
         self.calls.append(("project", kwargs))
+        if self.after_project_read is not None:
+            self.after_project_read()
         return self._page((ResearchProjectReference(
             kwargs["project_id"], self.project_version, self.project_status, self.scope,
         ),))
@@ -446,6 +449,18 @@ class TIAResearchApplicationIntegrationTests(unittest.TestCase):
             )
         self.assertEqual(self.d03.calls, [])
         self.assertEqual(self.links.list_for_request(request_id="REQ-1", scope=self.scope), ())
+
+    def test_request_version_drift_during_d03_read_prevents_project_link(self):
+        self.d03.after_project_read = lambda: self.requests.save(
+            replace(self.request, version=2), expected_version=1,
+        )
+        with self.assertRaisesRegex(TIAResearchIntegrationError, "version changed"):
+            self.tia.link_d03_project_as(
+                self.context, request_id="REQ-1", business_id="BUS-1",
+                project_id="PROJ-1", correlation_id="request-version-race",
+            )
+        self.assertEqual(self.links.list_for_request(request_id="REQ-1", scope=self.scope), ())
+        self.assertEqual(self.foundation.audit_events, [])
 
     def test_inactive_d03_project_cannot_be_linked(self):
         self.d03.project_status = "inactive"

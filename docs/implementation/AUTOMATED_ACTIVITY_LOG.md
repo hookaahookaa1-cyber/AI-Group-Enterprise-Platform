@@ -24151,3 +24151,11 @@
 - `5a3a01121622` feat(tia): retry only persisted incomplete Research Desk queries (#2261)
 
 <!-- activity-event:push:5a3a011216224a2273f6f8ab9d0936bc26b9a5c5 -->
+
+## 2026-12-29T03:05:02.954Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `dc16aff4c47a` docs(tia): record exact subset retry delivery
+
+<!-- activity-event:push:dc16aff4c47a07b942cfacb15ce5cd62f91ab6d3 -->

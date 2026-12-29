@@ -412,6 +412,20 @@ class TIAResearchApplicationIntegrationTests(unittest.TestCase):
             )
         self.assertEqual(self.d03.calls, [])
 
+    def test_d03_project_link_rejects_split_foundation_transaction(self):
+        other_connection = sqlite3.connect(":memory:")
+        try:
+            self.tia.research_project_links = SQLiteResearchProjectLinkRepository(other_connection)
+            with self.assertRaisesRegex(TIAResearchIntegrationError, "same database transaction"):
+                self.tia.link_d03_project_as(
+                    self.context, request_id="REQ-1", business_id="BUS-1",
+                    project_id="PROJ-1", correlation_id="split-transaction",
+                )
+            self.assertEqual(self.d03.calls, [])
+            self.assertEqual(self.links.list_for_request(request_id="REQ-1", scope=self.scope), ())
+        finally:
+            other_connection.close()
+
     def test_non_owner_cannot_create_a_d03_project_link(self):
         non_owner = SimpleNamespace(principal=SimpleNamespace(
             principal_id="EMPLOYEE-1", employee_id="EMP-1",

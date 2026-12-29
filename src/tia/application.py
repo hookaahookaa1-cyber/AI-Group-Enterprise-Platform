@@ -21,6 +21,7 @@ from group_foundation.models import Scope
 from group_foundation.trusted_identity import TrustedRequestContext
 
 from tia.companies.models import CounterpartyProfile
+from tia.capabilities.models import CapabilityFamily, CounterpartyCapabilityAssertion
 from tia.companies.repository import CounterpartyRepository
 from tia.discovery.ingestion import DiscoveryIngestionService, DiscoveryRunResult
 from tia.discovery.country_intelligence import CountryIntelligenceQueryHandoff
@@ -111,6 +112,10 @@ from tia.research_integration.link_repository_port import ResearchProjectLinkRep
 from tia.research_integration.link_models import ResearchProjectLink
 from tia.research_integration.link_repository_port import ResearchProjectLinkConflict
 from tia.research_integration.ports import D03ResearchReadPort
+from tia.research_integration.capability_evidence import (
+    CapabilityEvidenceProvenanceLink,
+    link_capability_assertion_to_d03_evidence,
+)
 
 
 class TIAAuthorizationError(PermissionError):
@@ -153,6 +158,16 @@ class TIAProjectEvidenceReadOutcome:
     link_status: str
     project_link: ResearchProjectLink | None
     page: ResearchReadPage | None
+
+@dataclass(frozen=True, slots=True)
+class TIACapabilityEvidenceProvenancePreviewOutcome:
+    request_id: str
+    request_version: int
+    link_status: str
+    page_outcome: str | None
+    assertion: CounterpartyCapabilityAssertion
+    provenance_link: CapabilityEvidenceProvenanceLink | None
+    gaps: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -968,6 +983,87 @@ class TIAApplication:
             link_status="LINKED",
             project_link=link,
             page=page,
+        )
+
+    def preview_capability_evidence_provenance_as(
+        self, context: TrustedRequestContext, *, request_id: str, business_id: str,
+        counterparty_id: str, evidence_id: str, family: CapabilityFamily,
+        activity: str, correlation_id: str,
+    ) -> TIACapabilityEvidenceProvenancePreviewOutcome:
+        """Preview exact TIA↔D03 source provenance; never persist or verify a capability."""
+        if not isinstance(family, CapabilityFamily):
+            raise ValueError("A supported capability family is required")
+        if not isinstance(activity, str) or not activity.strip() or len(activity) > 500:
+            raise ValueError("A source-grounded capability activity is required")
+        if not isinstance(evidence_id, str) or not evidence_id.strip():
+            raise ValueError("An exact TIA evidence ID is required")
+        if (
+            not isinstance(correlation_id, str)
+            or not 1 <= len(correlation_id) <= 256
+            or any(not 0x21 <= ord(character) <= 0x7E for character in correlation_id)
+        ):
+            raise ValueError("correlation_id must contain 1–256 visible ASCII characters")
+
+        counterparty = self.get_counterparty_as(
+            context, counterparty_id=counterparty_id, business_id=business_id,
+        )
+        evidence_items = self.list_counterparty_evidence_as(
+            context, counterparty_id=counterparty_id, business_id=business_id, limit=500,
+        )
+        evidence = next((item for item in evidence_items if item.evidence_id == evidence_id), None)
+        if evidence is None:
+            raise EvidenceNotFound(evidence_id)
+
+        request = self._research_request_as(
+            context, request_id=request_id, business_id=business_id,
+        )
+        if request.scope != counterparty.scope or evidence.scope != counterparty.scope:
+            raise TIAAuthorizationError(
+                "Capability evidence, counterparty and TradeRequest must share the exact Group/Company/Business scope"
+            )
+        assertion_id = "CAPA-PREVIEW-" + hashlib.sha256(
+            f"{request_id}|{request.version}|{counterparty_id}|{evidence_id}|{family.value}|{activity}".encode("utf-8")
+        ).hexdigest()[:24].upper()
+        assertion = CounterpartyCapabilityAssertion(
+            assertion_id=assertion_id,
+            scope=counterparty.scope,
+            counterparty_id=counterparty_id,
+            family=family,
+            activity=activity.strip(),
+            claim_key=evidence.claim_key,
+            source_wording=evidence.observation,
+            evidence_ids=(evidence.evidence_id,),
+        )
+        d03 = self.list_current_d03_project_evidence_as(
+            context, request_id=request_id, business_id=business_id,
+            purpose="TIA capability evidence provenance preview",
+            correlation_id=correlation_id, page_size=500, cursor=None,
+        )
+        if d03.page is None:
+            return TIACapabilityEvidenceProvenancePreviewOutcome(
+                request_id=request_id, request_version=d03.request_version,
+                link_status=d03.link_status, page_outcome=None,
+                assertion=assertion, provenance_link=None,
+                gaps=("d03_project_not_linked_for_current_request_version",),
+            )
+        page = d03.page
+        page_outcome = page.outcome.value
+        if page.outcome is not ResearchReadOutcome.COMPLETE or page.terminal_page is not True or page.next_cursor is not None:
+            return TIACapabilityEvidenceProvenancePreviewOutcome(
+                request_id=request_id, request_version=d03.request_version,
+                link_status=d03.link_status, page_outcome=page_outcome,
+                assertion=assertion, provenance_link=None,
+                gaps=("d03_evidence_page_not_complete_terminal_or_exhaustive",),
+            )
+        provenance = link_capability_assertion_to_d03_evidence(
+            assertion, (evidence,), page,
+            project_id=d03.project_link.project_id, scope=counterparty.scope,
+        )
+        return TIACapabilityEvidenceProvenancePreviewOutcome(
+            request_id=request_id, request_version=d03.request_version,
+            link_status=d03.link_status, page_outcome=page_outcome,
+            assertion=assertion, provenance_link=provenance,
+            gaps=provenance.gaps,
         )
 
     def _authorize_business(self, context: TrustedRequestContext, permission: str, business_id: str) -> str:

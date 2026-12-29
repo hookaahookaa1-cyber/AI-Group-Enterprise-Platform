@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from contextlib import contextmanager
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 
@@ -11,8 +11,20 @@ from group_foundation.errors import AccessDeniedError
 from group_foundation.models import Scope
 from tia.agents.authenticated_intake_task_factory import AuthenticatedIntakeAgentTaskFactory
 from tia.agents.model_routing import DataClassification
-from tia.agents.task_payload_intake_planner import IntakeTaskPayloadFieldMapping
-from tia.research_integration.contracts import D03EvidenceStatus, ResearchEvidenceReference, ResearchSourceMetadata
+from tia.agents.task_payload_intake_planner import (
+    IntakePayloadMappingSetMetadata,
+    IntakeTaskPayloadFieldMapping,
+    VerifiedIntakePayloadMappingSet,
+    TIA_INTAKE_MAPPING_CLASSIFICATION_POLICY_ID,
+    TIA_INTAKE_MAPPING_CLASSIFICATION_POLICY_VERSION,
+    TIA_INTAKE_MAPPING_POLICY_PURPOSE,
+    intake_payload_mapping_set_digest,
+    source_policy_receipts_digest,
+)
+from tia.research_integration.contracts import (
+    D03EvidenceStatus, D03SourcePolicyVerificationReceipt,
+    ResearchEvidenceReference, ResearchSourceMetadata,
+)
 from tia.research_integration.intake_evidence import IntakeSignalProvenancePacket, IntakeSourceEvidenceLink
 from group_foundation.request_boundary import AuthenticatedRequest
 from group_foundation.trusted_identity import TrustedPrincipal, TrustedRequestContext
@@ -75,7 +87,7 @@ class _NoDetailReads:
     def load_signal(self, *_args):
         raise AssertionError("Intake detail must not be read before scope authorization")
 
-    def load_payload_field_mappings(self, *_args):
+    def load_verified_payload_mapping_set(self, *_args):
         raise AssertionError("payload mappings must not be read before scope authorization")
 
     def load_provenance_packet(self, *_args):
@@ -246,6 +258,68 @@ def test_positive_host_journey_enqueues_exact_signal_and_d03_provenance_atomical
             metadata_version="v1",
         ),
     )
+
+    source_policy_receipts = (
+        D03SourcePolicyVerificationReceipt(
+            verification_ref="D03-POLICY-RECEIPT-1",
+            verifier_id="test-source-policy-verifier",
+            source_id="D03-SOURCE-1",
+            source_version=1,
+            scope=scope,
+            source_locator="https://example.invalid/source",
+            permitted_use="commercial_research",
+            retrieval_mode="manual",
+            purpose=TIA_INTAKE_MAPPING_POLICY_PURPOSE,
+            terms_ref="terms-v1",
+            license_ref="license-v1",
+            access_policy_ref="access-policy-v1",
+            robots_policy_ref="robots-policy-v1",
+            terms_verification="verified",
+            license_verification="verified",
+            access_verification="verified",
+            robots_verification="verified",
+            terms_evidence_refs=("terms-evidence-1",),
+            license_evidence_refs=("license-evidence-1",),
+            access_evidence_refs=("access-evidence-1",),
+            robots_evidence_refs=("robots-evidence-1",),
+            verified_at=(now - timedelta(minutes=1)).isoformat(),
+            expires_at=(now + timedelta(hours=1)).isoformat(),
+        ),
+    )
+    mapping_metadata = IntakePayloadMappingSetMetadata(
+        mapping_set_id="IMSET-TEST-1",
+        mapping_set_version=1,
+        signal_id=signal.signal_id,
+        request_id="REQ-POSITIVE-1",
+        scope=scope,
+        parent_signal_version=signal.version,
+        parent_request_version=1,
+        payload_sha256="a" * 64,
+        mapping_set_digest="0" * 64,
+        classification_policy_id=TIA_INTAKE_MAPPING_CLASSIFICATION_POLICY_ID,
+        classification_policy_version=TIA_INTAKE_MAPPING_CLASSIFICATION_POLICY_VERSION,
+        source_policy_receipt_refs=("D03-POLICY-RECEIPT-1",),
+        source_policy_receipts_digest=source_policy_receipts_digest(source_policy_receipts),
+        audit_delivery_state="DELIVERED",
+        created_by="EMPLOYEE-1",
+        principal_id="PRINCIPAL-1",
+        created_at=now,
+        idempotency_key_digest="b" * 64,
+        predecessor_mapping_set_id=None,
+    )
+    mapping_metadata = replace(
+        mapping_metadata,
+        mapping_set_digest=intake_payload_mapping_set_digest(
+            metadata=mapping_metadata,
+            field_mappings=mappings,
+            source_policy_receipts=source_policy_receipts,
+        ),
+    )
+    mapping_set = VerifiedIntakePayloadMappingSet(
+        metadata=mapping_metadata,
+        field_mappings=mappings,
+        source_policy_receipts=source_policy_receipts,
+    )
     def build_payload(_context, loaded_signal, _request_id):
         events.append("task_built")
         return {"product": loaded_signal.title}
@@ -273,12 +347,12 @@ def test_positive_host_journey_enqueues_exact_signal_and_d03_provenance_atomical
             assert signal_id == signal.signal_id
             return signal
 
-        def load_payload_field_mappings(self, trusted_context, signal_id, request_id):
+        def load_verified_payload_mapping_set(self, trusted_context, signal_id, request_id):
             events.append("mappings_loaded")
             assert trusted_context is context
             assert signal_id == signal.signal_id
             assert request_id == "REQ-POSITIVE-1"
-            return mappings
+            return mapping_set
 
     class PersistedD03Reader:
         def load_provenance_packet(self, trusted_context, loaded_signal, request_id):
@@ -341,7 +415,7 @@ def test_positive_host_journey_enqueues_exact_signal_and_d03_provenance_atomical
     assert enqueued["task"].request_id == "REQ-POSITIVE-1"
     assert enqueued["signal"] is signal
     assert enqueued["provenance_packet"] is packet
-    assert enqueued["field_mappings"] is mappings
+    assert enqueued["mapping_set"] is mapping_set
     assert enqueued["approved_sources"] is approved_sources
     assert enqueued["issued_at"] == now
     assert events == [

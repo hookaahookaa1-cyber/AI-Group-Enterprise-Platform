@@ -26,7 +26,7 @@ from .task_payload_provenance_attestor import (
 )
 from .postgres_task_store import PostgreSQLAgentTaskStore
 from .task_payload_intake_planner import (
-    IntakeTaskPayloadFieldMapping,
+    VerifiedIntakePayloadMappingSet,
     build_intake_task_payload_provenance_plan,
 )
 
@@ -96,6 +96,14 @@ class PostgreSQLTaskPayloadProvenancePlanStore:
                 "business_id": plan.scope.business_id,
             },
             "payload_sha256": plan.payload_sha256,
+            "mapping_set_id": plan.mapping_set_id,
+            "mapping_set_version": plan.mapping_set_version,
+            "mapping_set_digest": plan.mapping_set_digest,
+            "parent_signal_version": plan.parent_signal_version,
+            "parent_request_version": plan.parent_request_version,
+            "classification_policy_id": plan.classification_policy_id,
+            "classification_policy_version": plan.classification_policy_version,
+            "source_policy_receipts_digest": plan.source_policy_receipts_digest,
             "issued_at": plan.issued_at.isoformat(),
             "expires_at": plan.expires_at.isoformat(),
             "field_plans": [
@@ -162,6 +170,14 @@ class PostgreSQLTaskPayloadProvenancePlanStore:
                 issued_at=datetime.fromisoformat(data["issued_at"]),
                 expires_at=datetime.fromisoformat(data["expires_at"]),
                 field_plans=fields,
+                mapping_set_id=data["mapping_set_id"],
+                mapping_set_version=data["mapping_set_version"],
+                mapping_set_digest=data["mapping_set_digest"],
+                parent_signal_version=data["parent_signal_version"],
+                parent_request_version=data["parent_request_version"],
+                classification_policy_id=data["classification_policy_id"],
+                classification_policy_version=data["classification_policy_version"],
+                source_policy_receipts_digest=data["source_policy_receipts_digest"],
             )
         except (KeyError, TypeError, ValueError) as exc:
             raise TaskPayloadProvenancePlanStoreError(
@@ -262,7 +278,7 @@ class PostgreSQLD03TaskProvenanceComposition:
         task: AgentTaskEnvelope,
         signal,
         provenance_packet,
-        field_mappings: tuple[IntakeTaskPayloadFieldMapping, ...],
+        mapping_set: VerifiedIntakePayloadMappingSet,
         approved_sources: tuple,
         issued_at: datetime | None = None,
         maximum_plan_lifetime: timedelta = timedelta(minutes=5),
@@ -280,7 +296,7 @@ class PostgreSQLD03TaskProvenanceComposition:
             task=task,
             signal=signal,
             provenance_packet=provenance_packet,
-            field_mappings=field_mappings,
+            mapping_set=mapping_set,
             approved_sources=approved_sources,
             issued_at=now,
             maximum_lifetime=maximum_plan_lifetime,

@@ -26082,3 +26082,11 @@
 - `c52ed95cb255` test(tia): cover claim assessment history scope and audit
 
 <!-- activity-event:push:c52ed95cb255051e7e9a9a0013dad602fef9480d -->
+
+## 2026-12-29T17:08:11.114Z — Push to refs/heads/feat/tia-claim-assessment-workspace: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `fc2c83f1615d` feat(tia): add bounded subject assessment history query
+
+<!-- activity-event:push:fc2c83f1615d4ddaaafdd458253b88ea3d1352e2 -->

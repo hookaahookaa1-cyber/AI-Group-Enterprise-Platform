@@ -81,9 +81,10 @@ export default function TIAResearchRunHistory({
     const planDigest = plan?.query_handoff?.query_plan.content_digest
       ?? plan?.exploratory_plan?.content_digest ?? "unplanned";
     const storageKey = `tia:research-disclosure:${businessId}:${requestId}:${planDigest}`;
-    const storedKey = typeof sessionStorage !== "undefined" ? sessionStorage.getItem(storageKey) : null;
+    let storedKey: string | null = null;
+    try { if (typeof sessionStorage !== "undefined") storedKey = sessionStorage.getItem(storageKey); } catch { /* optional browser persistence */ }
     const key = existingKey || storedKey || newIdempotencyKey("tia-disclosure");
-    if (typeof sessionStorage !== "undefined") sessionStorage.setItem(storageKey, key);
+    try { if (typeof sessionStorage !== "undefined") sessionStorage.setItem(storageKey, key); } catch { /* server remains authoritative */ }
     setDisclosureKey(key);
     setActionLoading(true); setActionError(""); setActionNotice("");
     try {

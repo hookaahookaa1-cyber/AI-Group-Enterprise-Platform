@@ -207,6 +207,19 @@ class PostgreSQLTIAEvidenceRepository:
             rows = cur.fetchall()
         return tuple(load_evidence(row[0]) for row in rows)
 
+    def get_assessment(self, assessment_id: str, *, business_id: str) -> ClaimAssessment:
+        if not isinstance(assessment_id, str) or not assessment_id.strip() or not isinstance(business_id, str) or not business_id.strip():
+            raise ValueError("Assessment and Business identifiers are required")
+        with self._connection.cursor() as cur:
+            cur.execute(
+                "SELECT record_json FROM tia_claim_assessments WHERE assessment_id=%s AND business_id=%s",
+                (assessment_id, business_id),
+            )
+            row = cur.fetchone()
+        if row is None:
+            raise EvidenceNotFound(assessment_id)
+        return load_assessment(row[0])
+
     def list_assessments(
         self, *, business_id: str, subject_type: str, subject_id: str,
         claim_key: str, limit: int = 100,

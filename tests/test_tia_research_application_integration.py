@@ -9,10 +9,13 @@ from group_foundation.models import Business, Scope
 from group_operating_systems.research.retrieval_policy import (
     PolicyVerification, SourceRetrievalAuthorizationGrant,
 )
-from tia.application import TIAApplication, TIAResearchIntegrationError
+from tia.application import TIAApplication, TIAAuthorizationError, TIAResearchIntegrationError
 from tia.companies import SQLiteCounterpartyRepository
 from tia.discovery import DiscoveryIngestionService, SQLiteDiscoveryRepository
-from tia.evidence import SQLiteTIAEvidenceRepository
+from tia.evidence import (
+    EvidenceClassification, EvidenceItem, EvidencePolarity, SQLiteTIAEvidenceRepository,
+)
+from tia.companies import CounterpartyProfile, CounterpartyRole
 from tia.requests import BuyerMode, ProductRequirements, SQLiteTradeRequestRepository, TradeRequest
 from tia.verification import CounterpartyVerificationService, SQLiteVerificationRepository
 from tia.website_intelligence import WebsiteInspectionService
@@ -273,6 +276,102 @@ class TIAResearchApplicationIntegrationTests(unittest.TestCase):
     def tearDown(self):
         self.connection.close()
 
+
+    def _add_claim_evidence(self):
+        party = CounterpartyProfile(
+            counterparty_id="CP-CLAIM-1", scope=self.scope,
+            legal_name="Peru Export Company", country="Peru",
+            roles=(CounterpartyRole.SUPPLIER,),
+            source_refs=("https://supplier.example/profile",),
+        )
+        self.counterparties.create(party)
+        evidence = EvidenceItem(
+            evidence_id="EVD-CLAIM-1", scope=self.scope,
+            subject_type="counterparty", subject_id=party.counterparty_id,
+            claim_key="export_capability",
+            source_url="https://supplier.example/exports",
+            source_name="Supplier export page",
+            collected_at="2026-12-29T10:00:00Z",
+            observation="The public company page describes export operations.",
+            polarity=EvidencePolarity.SUPPORTS,
+        )
+        self.evidence.add_evidence(evidence)
+        self.connection.commit()
+        return party, evidence
+
+    def test_owner_claim_assessment_is_exact_scope_attributed_and_idempotent(self):
+        party, evidence = self._add_claim_evidence()
+        first = self.tia.assess_claim_as_owner(
+            self.context, scope=self.scope, subject_type="counterparty",
+            subject_id=party.counterparty_id, claim_key="export_capability",
+            classification=EvidenceClassification.UNVERIFIED,
+            evidence_ids=(evidence.evidence_id,),
+            rationale="Owner recorded the source statement; capability remains unverified.",
+            idempotency_key="assessment-001",
+        )
+        second = self.tia.assess_claim_as_owner(
+            self.context, scope=self.scope, subject_type="counterparty",
+            subject_id=party.counterparty_id, claim_key="export_capability",
+            classification=EvidenceClassification.UNVERIFIED,
+            evidence_ids=(evidence.evidence_id,),
+            rationale="Owner recorded the source statement; capability remains unverified.",
+            idempotency_key="assessment-001",
+        )
+        self.assertEqual(first.assessment_id, second.assessment_id)
+        self.assertEqual(first.assessed_at, second.assessed_at)
+        self.assertEqual(first.assessed_by, "EMP-1")
+        self.assertEqual(
+            [event.action for event in self.foundation.audit_events],
+            ["tia.evidence.assess"],
+        )
+
+    def test_claim_assessment_rejects_evidence_from_another_claim_or_scope(self):
+        party, evidence = self._add_claim_evidence()
+        wrong_scope = Scope("GRP-1", company_id="COMP-OTHER", business_id="BUS-1")
+        with self.assertRaises(TIAAuthorizationError):
+            self.tia.assess_claim_as_owner(
+                self.context, scope=wrong_scope, subject_type="counterparty",
+                subject_id=party.counterparty_id, claim_key="export_capability",
+                classification=EvidenceClassification.CONFIRMED,
+                evidence_ids=(evidence.evidence_id,), rationale="Not valid.",
+                idempotency_key="assessment-wrong-scope",
+            )
+        with self.assertRaisesRegex(ValueError, "exact scope, subject and claim"):
+            self.tia.assess_claim_as_owner(
+                self.context, scope=self.scope, subject_type="counterparty",
+                subject_id=party.counterparty_id, claim_key="other_claim",
+                classification=EvidenceClassification.CONFIRMED,
+                evidence_ids=(evidence.evidence_id,), rationale="Not valid.",
+                idempotency_key="assessment-wrong-claim",
+            )
+        self.assertEqual(self.foundation.audit_events, [])
+
+    def test_claim_assessment_requires_owner_and_rolls_back_on_audit_failure(self):
+        party, evidence = self._add_claim_evidence()
+        non_owner = SimpleNamespace(principal=SimpleNamespace(principal_id="EMPLOYEE", employee_id="EMP-2"))
+        with self.assertRaises(PermissionError):
+            self.tia.assess_claim_as_owner(
+                non_owner, scope=self.scope, subject_type="counterparty",
+                subject_id=party.counterparty_id, claim_key="export_capability",
+                classification=EvidenceClassification.UNVERIFIED,
+                evidence_ids=(evidence.evidence_id,), rationale="Owner only.",
+                idempotency_key="assessment-not-owner",
+            )
+        self.foundation.fail_audit = True
+        with self.assertRaisesRegex(RuntimeError, "audit append failed"):
+            self.tia.assess_claim_as_owner(
+                self.context, scope=self.scope, subject_type="counterparty",
+                subject_id=party.counterparty_id, claim_key="export_capability",
+                classification=EvidenceClassification.UNVERIFIED,
+                evidence_ids=(evidence.evidence_id,), rationale="Audit must commit atomically.",
+                idempotency_key="assessment-audit-failure",
+            )
+        self.assertEqual(
+            self.evidence.list_assessments(
+                business_id="BUS-1", subject_type="counterparty",
+                subject_id=party.counterparty_id, claim_key="export_capability",
+            ), (),
+        )
 
     def test_retrieval_authorization_reads_persisted_grant_and_evaluates_exact_url(self):
         direct_grant = self.d03.read_source_retrieval_grant(

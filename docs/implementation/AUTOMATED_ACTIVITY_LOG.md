@@ -26217,3 +26217,11 @@
 - `5b82985e9e45` docs(tia): checkpoint ClaimAssessment Workspace integration
 
 <!-- activity-event:push:5b82985e9e4503ccbdafbc09dba6f53f0cfcf02b -->
+
+## 2026-12-29T17:11:43.531Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `1b4eb2f4f213` docs(tia): refresh quick start for ClaimAssessment Workspace
+
+<!-- activity-event:push:1b4eb2f4f213265ce8447ea846c1e3e646347bc3 -->

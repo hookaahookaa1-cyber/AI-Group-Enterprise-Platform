@@ -24416,3 +24416,11 @@
 - `8b5b49cc4be5` fix(tia): hide retry eligibility after a child retry run
 
 <!-- activity-event:push:8b5b49cc4be5480fa56869a877aa8cc5e68d4890 -->
+
+## 2026-12-29T03:15:37.170Z — Push to refs/heads/feat/tia-research-run-controls: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b3f771fd0d5e` test(tia): prevent duplicate retry children and partial subsets
+
+<!-- activity-event:push:b3f771fd0d5e8ad5231692867aa0f423f26a88a4 -->

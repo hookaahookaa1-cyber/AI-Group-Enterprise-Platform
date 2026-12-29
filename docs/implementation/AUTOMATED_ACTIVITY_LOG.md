@@ -23884,3 +23884,11 @@
 - `78f15144cbfc` feat(tia): persist payload-free Research Run Coverage (#2260)
 
 <!-- activity-event:push:78f15144cbfc0239a6cc51a61cacd858bc5d9704 -->
+
+## 2026-12-29T02:54:54.436Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `994d46c0e1b6` docs(tia): record Research Run Coverage merge
+
+<!-- activity-event:push:994d46c0e1b6f594a2c15a9eb34c13955962b3dd -->

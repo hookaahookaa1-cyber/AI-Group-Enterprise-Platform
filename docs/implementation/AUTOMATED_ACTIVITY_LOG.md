@@ -24512,3 +24512,11 @@
 - `a719582a3e2a` fix(tia): fail closed when retry lineage exceeds lookup window
 
 <!-- activity-event:push:a719582a3e2acee5c3ccbcf904160a5a1223cf56 -->
+
+## 2026-12-29T03:18:57.740Z — Push to refs/heads/feat/tia-research-run-controls: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f7d1a30d5aba` test(tia): block duplicate full-plan provider execution
+
+<!-- activity-event:push:f7d1a30d5aba0dc33efdc9cd41e1aa90dedb1319 -->

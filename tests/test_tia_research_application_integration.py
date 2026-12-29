@@ -1,5 +1,6 @@
 """TIAApplication composition tests for the D03 research read adapter."""
 import sqlite3
+from datetime import datetime, timezone
 from dataclasses import replace
 import unittest
 from contextlib import nullcontext
@@ -19,6 +20,8 @@ from tia.companies import CounterpartyProfile, CounterpartyRole
 from tia.requests import BuyerMode, ProductRequirements, SQLiteTradeRequestRepository, TradeRequest
 from tia.verification import CounterpartyVerificationService, SQLiteVerificationRepository
 from tia.website_intelligence import WebsiteInspectionService
+from tia.provenance.d03_receipt_binding import TIAEvidenceD03ReceiptBinding
+from tia.provenance.sqlite_d03_receipt_binding_repository import SQLiteTIAEvidenceD03ReceiptBindingRepository
 from tia.research_integration.contracts import (
     ResearchReadOutcome, ResearchReadPage, ResearchSourceMetadata,
     ResearchProjectReference, ResearchEvidenceReference, D03EvidenceStatus,
@@ -257,6 +260,7 @@ class TIAResearchApplicationIntegrationTests(unittest.TestCase):
             self.evidence, SQLiteVerificationRepository(self.connection),
         )
         self.links = SQLiteResearchProjectLinkRepository(self.connection)
+        self.d03_receipt_bindings = SQLiteTIAEvidenceD03ReceiptBindingRepository(self.connection)
         self.d03 = FakeD03ReadPort(self.scope)
         self.foundation = FakeFoundation(self.business, self.connection)
         self.tia = TIAApplication(
@@ -269,6 +273,7 @@ class TIAResearchApplicationIntegrationTests(unittest.TestCase):
             website_inspection=WebsiteInspectionService(self.evidence),
             research_read_port=self.d03,
             research_project_links=self.links,
+            d03_receipt_bindings=self.d03_receipt_bindings,
         )
         self.context = SimpleNamespace(principal=SimpleNamespace(principal_id="OWNER", employee_id="EMP-1"))
         self.request = TradeRequest(
@@ -724,6 +729,124 @@ class TIAResearchApplicationIntegrationTests(unittest.TestCase):
         self.assertIsNone(result.provenance_link)
         self.assertEqual(result.page_outcome, "incomplete")
         self.assertEqual(result.gaps, ("d03_evidence_page_not_complete_terminal_or_exhaustive",))
+
+    def _receipt_binding(self, evidence, *, binding_id, request_version, link_id, project_id, project_version, verified_at):
+        return TIAEvidenceD03ReceiptBinding(
+            binding_id=binding_id,
+            scope=self.scope,
+            tia_evidence_id=evidence.evidence_id,
+            d03_evidence_id=f"D03-{binding_id}",
+            d03_evidence_version=3,
+            d03_evidence_status=D03EvidenceStatus.VERIFIED,
+            d03_project_id=project_id,
+            d03_source_id="D03-SRC-1",
+            d03_source_record_version=4,
+            d03_source_version_label="registry-v4",
+            source_url=evidence.source_url,
+            document_ref=f"object://d03/{binding_id}",
+            content_hash="a" * 64,
+            size_bytes=4096,
+            storage_verifier_id="D03-STORAGE-VERIFIER",
+            verification_ref=f"verification:{binding_id}",
+            policy_verification_ref=f"policy:{binding_id}",
+            transfer_authorization_ref=f"transfer:{binding_id}",
+            purpose="TIA commercial analysis D03 evidence receipt verification",
+            destination_class="TIA_INTERNAL_ANALYSIS",
+            verified_at=datetime.fromisoformat(verified_at).replace(tzinfo=timezone.utc),
+            d03_project_version=project_version,
+            tia_request_id="REQ-1",
+            tia_request_version=request_version,
+            tia_project_link_id=link_id,
+        )
+
+    def test_owner_d03_receipt_binding_history_preserves_current_and_historical_typed_receipts(self):
+        party, evidence = self._add_claim_evidence()
+        self.links.create(ResearchProjectLink(
+            "LINK-V1", "REQ-1", 1, "PROJ-1", 2,
+            self.scope, "EMP-1", "2026-12-28T10:00:00Z",
+        ))
+        self.links.create(ResearchProjectLink(
+            "LINK-V2", "REQ-1", 2, "PROJ-2", 3,
+            self.scope, "EMP-1", "2026-12-29T10:00:00Z",
+        ))
+        historical = self._receipt_binding(
+            evidence, binding_id="BIND-V1", request_version=1,
+            link_id="LINK-V1", project_id="PROJ-1", project_version=2,
+            verified_at="2026-12-28T10:00:00",
+        )
+        current = self._receipt_binding(
+            evidence, binding_id="BIND-V2", request_version=2,
+            link_id="LINK-V2", project_id="PROJ-2", project_version=3,
+            verified_at="2026-12-29T10:00:00",
+        )
+        self.d03_receipt_bindings.add(historical)
+        self.d03_receipt_bindings.add(current)
+        self.requests.save(replace(self.request, version=2), expected_version=1)
+        self.connection.commit()
+
+        result = self.tia.list_counterparty_d03_receipt_bindings_as_owner(
+            self.context, request_id="REQ-1", counterparty_id=party.counterparty_id,
+            business_id="BUS-1", limit=50,
+        )
+        self.assertEqual(result.current_request_version, 2)
+        self.assertTrue(result.history_complete)
+        self.assertFalse(result.truncated)
+        self.assertEqual([item.binding.binding_id for item in result.items], ["BIND-V2", "BIND-V1"])
+        self.assertEqual([item.request_link_status for item in result.items], ["CURRENT", "HISTORICAL"])
+        self.assertEqual(result.items[0].binding.document_ref, "object://d03/BIND-V2")
+        self.assertEqual(result.items[0].binding.content_hash, "a" * 64)
+        self.assertEqual(result.items[0].binding.transfer_authorization_ref, "transfer:BIND-V2")
+        self.assertEqual(self.foundation.audit_events[-1].action, "tia.evidence.d03_receipt_binding.list")
+        self.assertEqual(self.foundation.audit_events[-1].resource_type, "tia_d03_receipt_binding_collection")
+        self.assertEqual(self.foundation.audit_events[-1].scope_key, "business:BUS-1")
+
+    def test_non_owner_cannot_read_d03_receipt_binding_history_before_repository_access(self):
+        party, _ = self._add_claim_evidence()
+        original = self.requests.get_for_business
+        self.requests.get_for_business = lambda *args, **kwargs: (_ for _ in ()).throw(AssertionError("request lookup must not run"))
+        try:
+            employee_context = SimpleNamespace(principal=SimpleNamespace(principal_id="EMPLOYEE", employee_id="EMP-2"))
+            with self.assertRaisesRegex(PermissionError, "Owner required"):
+                self.tia.list_counterparty_d03_receipt_bindings_as_owner(
+                    employee_context, request_id="REQ-1", counterparty_id=party.counterparty_id,
+                    business_id="BUS-1",
+                )
+        finally:
+            self.requests.get_for_business = original
+
+    def test_d03_receipt_binding_history_rejects_split_audit_transaction(self):
+        party, _ = self._add_claim_evidence()
+        other = sqlite3.connect(":memory:")
+        try:
+            self.tia.d03_receipt_bindings = SQLiteTIAEvidenceD03ReceiptBindingRepository(other)
+            with self.assertRaisesRegex(TIAAuthorizationError, "same database connection"):
+                self.tia.list_counterparty_d03_receipt_bindings_as_owner(
+                    self.context, request_id="REQ-1", counterparty_id=party.counterparty_id,
+                    business_id="BUS-1",
+                )
+            self.assertEqual(self.foundation.audit_events, [])
+        finally:
+            other.close()
+
+    def test_d03_receipt_binding_history_withholds_result_when_audit_append_fails(self):
+        party, evidence = self._add_claim_evidence()
+        self.links.create(ResearchProjectLink(
+            "LINK-AUDIT", "REQ-1", 1, "PROJ-1", 2,
+            self.scope, "EMP-1", "2026-12-29T10:00:00Z",
+        ))
+        self.d03_receipt_bindings.add(self._receipt_binding(
+            evidence, binding_id="BIND-AUDIT", request_version=1,
+            link_id="LINK-AUDIT", project_id="PROJ-1", project_version=2,
+            verified_at="2026-12-29T10:00:00",
+        ))
+        self.connection.commit()
+        self.foundation.fail_audit = True
+        with self.assertRaisesRegex(RuntimeError, "audit append failed"):
+            self.tia.list_counterparty_d03_receipt_bindings_as_owner(
+                self.context, request_id="REQ-1", counterparty_id=party.counterparty_id,
+                business_id="BUS-1",
+            )
+        self.assertEqual(self.foundation.audit_events, [])
 
     def test_inactive_d03_project_cannot_be_linked(self):
         self.d03.project_status = "inactive"

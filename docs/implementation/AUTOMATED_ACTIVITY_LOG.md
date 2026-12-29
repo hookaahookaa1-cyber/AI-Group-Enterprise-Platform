@@ -26532,3 +26532,11 @@
 - `00552a59f5f1` docs(tia): hand over D03 capability provenance preview
 
 <!-- activity-event:push:00552a59f5f1ba4db395f8d6ddd13731f8964a1c -->
+
+## 2026-12-29T17:28:39.735Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `374bc8fe601c` docs(tia): update implementation handover for D03 provenance preview
+
+<!-- activity-event:push:374bc8fe601cc40dbe88df431ccd7e3235cee083 -->

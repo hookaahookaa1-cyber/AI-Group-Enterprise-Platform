@@ -25372,3 +25372,11 @@
 - `6e350f1a5088` fix(tia): tidy D03 project link route imports
 
 <!-- activity-event:push:6e350f1a5088f95d99857e3092e30eaed811d2b8 -->
+
+## 2026-12-29T15:58:10.605Z — Push to refs/heads/feat/tia-owner-d03-project-link: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `fad01efa298d` test(tia): cover Owner-only D03 project link lifecycle
+
+<!-- activity-event:push:fad01efa298d9992b84417b2c107e3fb88030338 -->

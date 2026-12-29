@@ -127,6 +127,8 @@ def register_tia_d03_evidence_routes(app, tia_application) -> None:
             or getattr(tia_application, "research_project_links", True) is None
         ):
             raise HTTPException(status_code=503, detail="D03 project linking is not configured")
+        if payload.project_id != payload.project_id.strip():
+            raise HTTPException(status_code=422, detail="D03 project ID must be exact and contain no surrounding whitespace")
         correlation_id = (
             request.headers.get("X-Correlation-ID")
             or request.headers.get("X-Request-ID")

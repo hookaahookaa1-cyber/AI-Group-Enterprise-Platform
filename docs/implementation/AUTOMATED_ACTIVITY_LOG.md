@@ -498,3 +498,11 @@
 - `0f292105f42e` test(TIA): verify retry disclosure requires exact fallback provider
 
 <!-- activity-event:push:0f292105f42ed1e658d21448aeb854a179109479 -->
+
+## 2026-12-29T18:06:24.370Z — Push to refs/heads/fix/tia-research-retry-fallback-policy-2026-12-29: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `7a7c9d5d64be` test(TIA): include not-started query cells in retry exclusion fixture
+
+<!-- activity-event:push:7a7c9d5d64be8060dc63e0baccb9e5413acd12c6 -->

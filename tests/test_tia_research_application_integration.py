@@ -346,6 +346,26 @@ class TIAResearchApplicationIntegrationTests(unittest.TestCase):
             )
         self.assertEqual(self.foundation.audit_events, [])
 
+    def test_counterparty_claim_assessment_history_is_exact_scope_and_audited(self):
+        party, evidence = self._add_claim_evidence()
+        self.tia.assess_claim_as_owner(
+            self.context, scope=self.scope, subject_type="counterparty",
+            subject_id=party.counterparty_id, claim_key="export_capability",
+            classification=EvidenceClassification.UNVERIFIED,
+            evidence_ids=(evidence.evidence_id,), rationale="Still unverified.",
+            idempotency_key="assessment-history-1",
+        )
+        records = self.tia.list_counterparty_claim_assessments_as(
+            self.context, counterparty_id=party.counterparty_id,
+            business_id="BUS-1",
+        )
+        self.assertEqual(len(records), 1)
+        self.assertEqual(records[0].assessment_id, "ASM-" + __import__("hashlib").sha256(
+            b"EMP-1|BUS-1|assessment-history-1"
+        ).hexdigest()[:32].upper())
+        self.assertEqual(self.foundation.audit_events[-1].action, "tia.evidence.list")
+        self.assertEqual(self.foundation.audit_events[-1].resource_type, "evidence_collection")
+
     def test_claim_assessment_requires_owner_and_rolls_back_on_audit_failure(self):
         party, evidence = self._add_claim_evidence()
         non_owner = SimpleNamespace(principal=SimpleNamespace(principal_id="EMPLOYEE", employee_id="EMP-2"))

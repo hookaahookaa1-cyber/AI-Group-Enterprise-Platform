@@ -139,7 +139,7 @@ describe("D03EvidenceMetadata", () => {
       <D03EvidenceMetadata result={result} loading={false} onLoadMore={() => undefined} projectId="" linking={false} onProjectIdChange={() => undefined} onLink={() => undefined} />,
     );
     expect(html).toContain("earlier request version");
-    expect(html).toContain("Re-link the current request version");
+    expect(html).toContain("active D03 project version that is not already bound elsewhere");
     expect(html).toContain("Link exact active D03 project");
     expect(html).toContain("Owner-only action");
     expect(html).not.toContain("EVD-");

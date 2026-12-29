@@ -24703,3 +24703,11 @@
 - Merge commit: 4ac2e7c95597093ed15aa153bfac093ab804d679
 
 <!-- activity-event:pull_request:closed:6112057018:7cf0fc26d4e8d73d7583d09c21038715c2a330d9 -->
+
+## 2026-12-29T03:23:54.884Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `4ac2e7c95597` feat(tia): add governed Research Desk run controls (#2263)
+
+<!-- activity-event:push:4ac2e7c95597093ed15aa153bfac093ab804d679 -->

@@ -1,6 +1,7 @@
 import { FormEvent, useEffect, useState } from "react";
 import {
-  tiaCommercialApi, TIAClaimAssessmentRecord, TIAEvidenceRecord, TIARFQRecord, TIAVerificationRecord,
+  tiaApi, tiaCommercialApi, TIAClaimAssessmentRecord, TIACapabilityEvidenceProvenanceResponse,
+  TIACapabilityFamily, TIAEvidenceRecord, TIARFQRecord, TIAVerificationRecord,
 } from "./api";
 import TIAOfferAnalysisWorkflow from "./TIAOfferAnalysisWorkflow";
 
@@ -39,6 +40,10 @@ export default function TIACommercialWorkflow(props: Props) {
   const [claimAssessmentClassification, setClaimAssessmentClassification] = useState<TIAClaimAssessmentRecord["classification"]>("unverified");
   const [claimAssessmentRationale, setClaimAssessmentRationale] = useState("");
   const [claimAssessmentIdempotencyKey, setClaimAssessmentIdempotencyKey] = useState("");
+  const [capabilityFamily, setCapabilityFamily] = useState<TIACapabilityFamily>("goods_supply_manufacture");
+  const [capabilityActivity, setCapabilityActivity] = useState("");
+  const [capabilityPreviews, setCapabilityPreviews] = useState<Record<string, TIACapabilityEvidenceProvenanceResponse>>({});
+  const [capabilityPreviewLoading, setCapabilityPreviewLoading] = useState<string | null>(null);
   const [rfqSubject, setRfqSubject] = useState(`Request for quotation — ${props.requestId}`);
   const [rfqBody, setRfqBody] = useState("");
   const [quantity, setQuantity] = useState("");
@@ -66,7 +71,11 @@ export default function TIACommercialWorkflow(props: Props) {
     } finally { setLoading(false); }
   }
 
-  useEffect(() => { void refreshRecords(); }, [props.counterpartyId, props.businessId]);
+  useEffect(() => {
+    setCapabilityPreviews({});
+    setCapabilityActivity("");
+    void refreshRecords();
+  }, [props.counterpartyId, props.businessId, props.requestId]);
 
   async function addEvidence(event: FormEvent) {
     event.preventDefault();
@@ -138,6 +147,31 @@ export default function TIACommercialWorkflow(props: Props) {
     } finally { setLoading(false); }
   }
 
+  async function previewCapabilityProvenance(item: TIAEvidenceRecord) {
+    if (!capabilityActivity.trim()) {
+      setError("Enter the source-grounded capability activity before requesting a D03 provenance preview.");
+      return;
+    }
+    setCapabilityPreviewLoading(item.evidence_id);
+    setError(""); setNotice("");
+    try {
+      const result = await tiaApi.previewCapabilityEvidenceProvenance(
+        props.requestId, props.businessId, {
+          counterparty_id: props.counterpartyId,
+          evidence_id: item.evidence_id,
+          family: capabilityFamily,
+          activity: capabilityActivity.trim(),
+        },
+      );
+      setCapabilityPreviews(current => ({ ...current, [item.evidence_id]: result }));
+      setNotice(result.has_exact_source_evidence
+        ? "Exact D03 source provenance match found. This is not a claim verification."
+        : "No exact D03 source provenance match was established. Review the returned gaps.");
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "Unable to preview D03 capability provenance.");
+    } finally { setCapabilityPreviewLoading(null); }
+  }
+
   async function createRFQ(event: FormEvent) {
     event.preventDefault();
     if (!rfqSubject.trim() || !rfqBody.trim() || !quantity.trim() || !deliveryTerms.trim() || !destinationPort.trim()) return;
@@ -190,11 +224,46 @@ export default function TIACommercialWorkflow(props: Props) {
           <button className="refresh" type="submit" disabled={loading || !sourceUrl.trim() || !sourceName.trim() || !observation.trim()}>Record evidence</button>
         </form>
         <div className="section-heading"><div><h2>Evidence register</h2><p>{evidence.length} evidence record(s).</p></div></div>
+        <div className="tia-intake-form">
+          <label>Capability family<select value={capabilityFamily} onChange={event => setCapabilityFamily(event.target.value as TIACapabilityFamily)}>
+            <option value="goods_supply_manufacture">Goods supply / manufacture</option>
+            <option value="export_import_distribution">Export / import / distribution</option>
+            <option value="transport_freight">Transport / freight</option>
+            <option value="port_terminal_operations">Port / terminal operations</option>
+            <option value="warehousing_handling">Warehousing / handling</option>
+            <option value="inspection_testing">Inspection / testing</option>
+          </select></label>
+          <label>Source-grounded capability activity<input value={capabilityActivity} onChange={event => setCapabilityActivity(event.target.value)} maxLength={500} placeholder="e.g. exports crude fish oil" /></label>
+          <p className="coverage-boundary">The preview uses one selected TIA evidence record and exact source-URL equality against the complete D03 evidence page. It creates no capability record and does not infer dimensions, geography, capacity or availability.</p>
+        </div>
         {!evidence.length ? <div className="empty">No evidence records are available for this counterparty.</div> :
-          <div className="tia-evidence-list">{evidence.map(item => <label className="tia-evidence-item" key={item.evidence_id}>
-            <input type="checkbox" checked={selectedEvidence.includes(item.evidence_id)} onChange={event => { setClaimAssessmentIdempotencyKey(""); setSelectedEvidence(current => event.target.checked ? [...current, item.evidence_id] : current.filter(id => id !== item.evidence_id)); }} />
-            <span><b>{item.claim_key}</b><small>{item.evidence_id} · {item.polarity} · {item.source_name}</small><small>{item.observation}</small></span>
-          </label>)}</div>}
+          <div className="tia-evidence-list">{evidence.map(item => {
+            const preview = capabilityPreviews[item.evidence_id];
+            return <div className="tia-evidence-item" key={item.evidence_id}>
+              <label>
+                <input type="checkbox" checked={selectedEvidence.includes(item.evidence_id)} onChange={event => { setClaimAssessmentIdempotencyKey(""); setSelectedEvidence(current => event.target.checked ? [...current, item.evidence_id] : current.filter(id => id !== item.evidence_id)); }} />
+                <span><b>{item.claim_key}</b><small>{item.evidence_id} · {item.polarity} · {item.source_name}</small><small>{item.observation}</small></span>
+              </label>
+              <button className="text-button" type="button" disabled={capabilityPreviewLoading !== null || !capabilityActivity.trim()}
+                onClick={() => void previewCapabilityProvenance(item)}>
+                {capabilityPreviewLoading === item.evidence_id ? "Checking D03…" : "Preview D03 source match"}
+              </button>
+              {preview && <div className="coverage-boundary">
+                <b>Provenance preview · {preview.link_status} · {preview.page_outcome ?? "no D03 page"}</b>
+                <small>Claim: {preview.claim_key} · {preview.family} · {preview.activity}</small>
+                <small>Assessment state: {preview.assessment_state.toUpperCase()} · Persisted: no</small>
+                {preview.source_links.map(link => <div key={link.tia_evidence_id}>
+                  <small>TIA evidence {link.tia_evidence_id}</small>
+                  {link.d03_evidence.map(record => <small key={record.evidence_id + ":" + record.version}>
+                    D03 {record.evidence_id} v{record.version} · {record.status.toUpperCase()} · {record.title} · {record.publisher}
+                  </small>)}
+                </div>)}
+                {preview.gaps.map(gap => <small key={gap}>Gap: {gap}</small>)}
+                {preview.warnings.map(warning => <small key={warning}>Boundary: {warning}</small>)}
+                <small>Exact source linkage is provenance only; it does not verify the claim, supplier, current capability or stock.</small>
+              </div>}
+            </div>;
+          })}</div>}
       </div>
       <div>
         <div className="section-heading"><div><h2>Owner claim assessment</h2><p>Record an attributable assessment over selected evidence for one exact claim.</p></div></div>

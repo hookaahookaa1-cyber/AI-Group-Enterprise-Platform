@@ -35,6 +35,17 @@ class TIAResearchProviderAttempt:
     completed_query_ids: tuple[str, ...]
     incomplete_query_ids: tuple[str, ...]
     not_started_query_ids: tuple[str, ...]
+    retryable_query_ids: tuple[str, ...] = ()
+
+    def __post_init__(self) -> None:
+        for name in ("attempted_query_ids", "completed_query_ids", "incomplete_query_ids", "not_started_query_ids", "retryable_query_ids"):
+            values = getattr(self, name)
+            if not isinstance(values, tuple) or any(not isinstance(value, str) or not value.strip() for value in values):
+                raise ValueError(f"{name} must be a tuple of non-empty query IDs")
+            if len(values) != len(set(values)):
+                raise ValueError(f"{name} must not contain duplicate query IDs")
+        if not set(self.retryable_query_ids) <= set(self.incomplete_query_ids):
+            raise ValueError("retryable query IDs must be a subset of incomplete query IDs")
 
 
 @dataclass(frozen=True, slots=True)
@@ -55,6 +66,7 @@ class TIAResearchRunCoverage:
     run_status: str
     created_at: str
     prior_run_id: str | None = None
+    retryable_query_ids: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
         for name in ("run_id", "request_id", "plan_digest", "payload_digest",
@@ -68,7 +80,7 @@ class TIAResearchRunCoverage:
             raise TypeError("scope must be a Foundation Scope")
         sets = {}
         for name in ("planned_query_ids", "attempted_query_ids", "completed_query_ids",
-                     "incomplete_query_ids", "not_started_query_ids"):
+                     "incomplete_query_ids", "not_started_query_ids", "retryable_query_ids"):
             values = getattr(self, name)
             if not isinstance(values, tuple) or any(not isinstance(v, str) or not v.strip() for v in values):
                 raise ValueError(f"{name} must be a tuple of non-empty query IDs")
@@ -82,6 +94,8 @@ class TIAResearchRunCoverage:
             raise ValueError("incomplete/not-started query IDs must belong to the planned set")
         if sets["completed_query_ids"] & sets["incomplete_query_ids"]:
             raise ValueError("completed and incomplete query IDs must be disjoint")
+        if not sets["retryable_query_ids"] <= sets["incomplete_query_ids"]:
+            raise ValueError("retryable query IDs must be a subset of incomplete query IDs")
         if sets["attempted_query_ids"] & sets["not_started_query_ids"]:
             raise ValueError("attempted and not-started query IDs must be disjoint")
         if not isinstance(self.provider_attempts, tuple) or any(
@@ -114,6 +128,7 @@ def _to_payload(item: TIAResearchRunCoverage) -> dict[str, Any]:
         "completed_query_ids": list(item.completed_query_ids),
         "incomplete_query_ids": list(item.incomplete_query_ids),
         "not_started_query_ids": list(item.not_started_query_ids),
+        "retryable_query_ids": list(item.retryable_query_ids),
         "provider_attempts": [{
             "provider_id": p.provider_id,
             "provider_version": p.provider_version,
@@ -123,6 +138,7 @@ def _to_payload(item: TIAResearchRunCoverage) -> dict[str, Any]:
             "completed_query_ids": list(p.completed_query_ids),
             "incomplete_query_ids": list(p.incomplete_query_ids),
             "not_started_query_ids": list(p.not_started_query_ids),
+            "retryable_query_ids": list(p.retryable_query_ids),
         } for p in item.provider_attempts],
         "run_status": item.run_status,
         "created_at": item.created_at,
@@ -141,6 +157,7 @@ def _from_payload(payload: dict[str, Any]) -> TIAResearchRunCoverage:
         completed_query_ids=tuple(item["completed_query_ids"]),
         incomplete_query_ids=tuple(item["incomplete_query_ids"]),
         not_started_query_ids=tuple(item["not_started_query_ids"]),
+        retryable_query_ids=tuple(item.get("retryable_query_ids", ())),
     ) for item in payload["provider_attempts"])
     return TIAResearchRunCoverage(
         run_id=payload["run_id"],
@@ -159,6 +176,7 @@ def _from_payload(payload: dict[str, Any]) -> TIAResearchRunCoverage:
         run_status=payload["run_status"],
         created_at=payload["created_at"],
         prior_run_id=payload.get("prior_run_id"),
+        retryable_query_ids=tuple(payload.get("retryable_query_ids", ())),
     )
 
 

@@ -378,7 +378,8 @@ export default function TIAResearchRunHistory({
             Execute approved retry
           </button>}
         </div>}
-        {isPrepared && retry && <div className="tia-run-detail">
+        {isPrepared && retry && <>
+        <div className="tia-run-detail">
           <div><b>Retry approval</b><span>{retry.disclosure.approval_status.toUpperCase()} · {retry.disclosure.approval_request_id}</span></div>
           <div><b>Exact query IDs</b><span>{ids(retry.queryIds)}</span></div>
           {!retryApproved && <div><b>Next step</b><span>Review the exact retry payload and record the Owner decision below.</span></div>}
@@ -401,7 +402,7 @@ export default function TIAResearchRunHistory({
               Reject fallback retry
             </button>
           </div>)}
-        </div>}
+      </>}
         <details>
           <summary>Coverage digests and query sets</summary>
           <small>Plan digest: {run.plan_digest}</small>

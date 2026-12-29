@@ -91,7 +91,7 @@ export type TIAD03ProjectEvidenceResponse = {
   count: number;
   items: {
     evidence_id: string; version: number; status: string; source_id: string;
-    source_url: string; publisher: string; title: string;
+    source_url: string | null; publisher: string; title: string;
     published_at: string; retrieved_at: string;
     verified_by: string | null; verified_at: string | null;
   }[];

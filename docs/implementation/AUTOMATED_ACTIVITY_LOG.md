@@ -24392,3 +24392,11 @@
 - `1f51d671f7f3` feat(tia): add plan disclosure and approved retry controls
 
 <!-- activity-event:push:1f51d671f7f35a89098fd778a7c4f4fcb2512622 -->
+
+## 2026-12-29T03:15:01.160Z — Push to refs/heads/feat/tia-research-run-controls: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `7a714ced03f5` fix(tia): make exact retry single-child and idempotent
+
+<!-- activity-event:push:7a714ced03f5435d6649764da689cfebed36fdd2 -->

@@ -26364,3 +26364,14 @@
 - `e4fa7b5a733a` fix(tia): label non-terminal D03 provenance reads incomplete
 
 <!-- activity-event:push:e4fa7b5a733a76fddf919ac7f7117894d16c5360 -->
+
+## 2026-12-29T17:24:06.849Z — PR #2270 synchronize: feat(tia): preview exact D03 provenance for capability evidence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: e4fa7b5a733a76fddf919ac7f7117894d16c5360
+- Base: main
+- Merged: false
+- Merge commit: 01f146550181f24f4eaebac00cba4c61b0f377d0
+
+<!-- activity-event:pull_request:synchronize:6125313326:e4fa7b5a733a76fddf919ac7f7117894d16c5360 -->

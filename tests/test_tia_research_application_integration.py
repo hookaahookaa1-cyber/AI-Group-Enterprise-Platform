@@ -296,6 +296,7 @@ class TIAResearchApplicationIntegrationTests(unittest.TestCase):
             polarity=EvidencePolarity.SUPPORTS,
         )
         self.evidence.add_evidence(evidence)
+        self.connection.commit()
         return party, evidence
 
     def test_owner_claim_assessment_is_exact_scope_attributed_and_idempotent(self):

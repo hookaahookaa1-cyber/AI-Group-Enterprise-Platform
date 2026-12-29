@@ -412,6 +412,15 @@ class TIAResearchApplicationIntegrationTests(unittest.TestCase):
             )
         self.assertEqual(self.d03.calls, [])
 
+    def test_d03_project_link_requires_foundation_transaction_connection(self):
+        self.foundation.repository.connection = None
+        with self.assertRaisesRegex(TIAResearchIntegrationError, "shared transaction connection"):
+            self.tia.link_d03_project_as(
+                self.context, request_id="REQ-1", business_id="BUS-1",
+                project_id="PROJ-1", correlation_id="missing-foundation-connection",
+            )
+        self.assertEqual(self.d03.calls, [])
+
     def test_d03_project_link_rejects_split_foundation_transaction(self):
         other_connection = sqlite3.connect(":memory:")
         try:

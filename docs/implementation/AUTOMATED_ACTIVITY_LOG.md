@@ -23705,3 +23705,11 @@
 - `e5c5f4fc4de7` feat(tia): add payload-free research run coverage ledger
 
 <!-- activity-event:push:e5c5f4fc4de702f3777c75e5c20762c5e21539a0 -->
+
+## 2026-12-29T02:47:08.108Z — Push to refs/heads/feat/tia-persist-research-run-coverage: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `5e979fc3c8ca` test(tia): cover research run coverage persistence
+
+<!-- activity-event:push:5e979fc3c8ca5b03b805f21860c2cdaf461a96e0 -->

@@ -25007,3 +25007,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:6123381961:43a6769caed9a40e1d9a56fea2ecb9e938dc267f -->
+
+## 2026-12-29T15:39:26.862Z — Push to refs/heads/feat/tia-research-lead-results-view: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `43a6769caed9` test(tia): reject credential-bearing research result links
+
+<!-- activity-event:push:43a6769caed9a40e1d9a56fea2ecb9e938dc267f -->

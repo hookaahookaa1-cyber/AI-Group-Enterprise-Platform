@@ -23813,3 +23813,14 @@
 - `b382bf53c390` fix(tia): apply research run coverage before business RLS
 
 <!-- activity-event:push:b382bf53c390e7bbdd6a5430b3c72405bde55c7a -->
+
+## 2026-12-29T02:50:31.426Z — PR #2260 synchronize: feat(tia): persist payload-free Research Run Coverage
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: b382bf53c390e7bbdd6a5430b3c72405bde55c7a
+- Base: main
+- Merged: false
+- Merge commit: c8e7701c666ee8a92543b28833b28b10715d7deb
+
+<!-- activity-event:pull_request:synchronize:6111662039:b382bf53c390e7bbdd6a5430b3c72405bde55c7a -->

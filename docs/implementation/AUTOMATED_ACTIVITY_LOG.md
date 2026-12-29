@@ -25045,3 +25045,11 @@
 - `984a641335bf` feat(tia): show Research Desk discovery leads in workspace (#2265)
 
 <!-- activity-event:push:984a641335bfeff2cd15d3d6ddbb20e0d9178b00 -->
+
+## 2026-12-29T15:41:18.583Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `6b7153f94298` docs(tia): record Research Desk lead results view
+
+<!-- activity-event:push:6b7153f94298e3b51cc18a2d24a107e49e891c78 -->

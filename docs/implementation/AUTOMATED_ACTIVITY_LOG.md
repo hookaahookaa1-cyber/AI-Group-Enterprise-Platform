@@ -24711,3 +24711,11 @@
 - `4ac2e7c95597` feat(tia): add governed Research Desk run controls (#2263)
 
 <!-- activity-event:push:4ac2e7c95597093ed15aa153bfac093ab804d679 -->
+
+## 2026-12-29T03:24:22.784Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `cbbe3d0dbba8` docs(tia): record governed Research Desk workspace flow
+
+<!-- activity-event:push:cbbe3d0dbba82ec041a5de7959339059e8f9bd20 -->

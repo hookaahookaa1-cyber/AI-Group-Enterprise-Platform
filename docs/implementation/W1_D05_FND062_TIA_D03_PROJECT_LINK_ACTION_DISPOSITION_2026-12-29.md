@@ -46,7 +46,7 @@ The operation may create a link only when all of the following hold:
 7. An exact existing link is an idempotent success with no second link or duplicate creation event. A different project already bound to the request version, or the same D03 project version already bound to another request version in the same scope, is a conflict; no overwrite or rebinding is permitted.
 8. D03 read denial, incomplete/unknown project read, inactive project, scope mismatch, missing repository, request-version drift, transaction mismatch or audit failure fails closed without a new link.
 
-The operation never creates a D03 project. A new D03 project version or changed TIA request version requires a new exact immutable link under the repository's existing uniqueness constraints.
+The operation never creates a D03 project. A changed TIA request version requires a new exact immutable link, and an already-bound D03 project version cannot be reused for another TIA request version; the new link must target a distinct eligible D03 project version under the repository's existing uniqueness constraints.
 
 ## 4. D02, D01, D04 and technical conditions
 

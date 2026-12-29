@@ -24810,3 +24810,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:6123259635:ad0249a855a88a6adfde49a141fe62316e84b9f1 -->
+
+## 2026-12-29T15:33:44.375Z — Push to refs/heads/feat/tia-foundation-disclosure-owner-decision: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `08ed89926432` fix(tia): require exact registered disclosure evidence
+
+<!-- activity-event:push:08ed8992643262cafba2e21f7a24788bc448dc4d -->

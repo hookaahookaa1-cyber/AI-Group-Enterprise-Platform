@@ -223,7 +223,7 @@ export default function TIAResearchRunHistory({
         <div><b>Expires</b><span>{new Date(disclosure.expires_at).toLocaleString()}</span></div>
         <div><b>Exact queries disclosed</b><span>{disclosure.queries.length}</span></div>
       </div>
-      {disclosure.additional_provider_preparations.map(item => <p className="coverage-boundary" key={item.approval_request_id}>
+      {disclosure.additional_provider_preparations?.map(item => <p className="coverage-boundary" key={item.approval_request_id}>
         Fallback {item.provider_id} {item.provider_version}: {item.approval_status.toUpperCase()} · {item.approval_request_id}
       </p>)}
       <details>

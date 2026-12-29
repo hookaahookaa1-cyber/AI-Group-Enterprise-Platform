@@ -474,3 +474,11 @@
 - `d2c08ab5e392` fix(TIA): bind exact subset retries to fallback and incomplete cells
 
 <!-- activity-event:push:d2c08ab5e392680888978aa864c5b9b7873ad541 -->
+
+## 2026-12-29T18:03:18.101Z — Push to refs/heads/fix/tia-research-retry-fallback-policy-2026-12-29: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `579242b4f9c2` fix(API): expose fallback-bound retry and exclude not-started cells
+
+<!-- activity-event:push:579242b4f9c2852dd62a56aaee179c1222a56cd5 -->

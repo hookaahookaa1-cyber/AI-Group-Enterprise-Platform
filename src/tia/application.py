@@ -1017,6 +1017,41 @@ class TIAApplication:
             )
         return scoped
 
+    def list_counterparty_claim_assessments_as(
+        self, context: TrustedRequestContext, *,
+        counterparty_id: str, business_id: str, limit: int = 200,
+    ) -> tuple[ClaimAssessment, ...]:
+        actor = self._authorize_business(context, "tia.counterparty.read", business_id)
+        if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= 500:
+            raise ValueError("limit must be an integer between 1 and 500")
+        with self.foundation.repository.transaction():
+            counterparty = self.counterparties.get(
+                counterparty_id, business_id=business_id,
+            )
+            evidence = self.evidence.list_for_subject(
+                counterparty_id, business_id=business_id,
+                subject_type="counterparty", limit=500,
+            )
+            claim_keys = tuple(dict.fromkeys(
+                item.claim_key for item in evidence if item.scope == counterparty.scope
+            ))
+            assessments = []
+            for claim_key in claim_keys:
+                assessments.extend(self.evidence.list_assessments(
+                    business_id=business_id, subject_type="counterparty",
+                    subject_id=counterparty_id, claim_key=claim_key, limit=limit,
+                ))
+            scoped = tuple(sorted(
+                (item for item in assessments if item.scope == counterparty.scope),
+                key=lambda item: (item.assessed_at, item.assessment_id),
+                reverse=True,
+            )[:limit])
+            self._audit(
+                actor, "tia.evidence.list", "evidence_collection",
+                counterparty_id, business_id,
+            )
+        return scoped
+
     def assess_claim_as_owner(
         self, context: TrustedRequestContext, *, scope: Scope,
         subject_type: str, subject_id: str, claim_key: str,

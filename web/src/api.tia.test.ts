@@ -120,6 +120,31 @@ describe("TIA workspace API security", () => {
     expect(new Headers(options.headers).get("Idempotency-Key")).toBe("execution-key-1");
   });
 
+  it("prepares and executes an exact prior-run retry with separate idempotency keys", async () => {
+    vi.stubGlobal("document", { cookie: "__Host-ai_group_csrf=csrf-test-token" });
+    const disclosure = { prior_run_id: "TRUN-1", approval_request_id: "APR-RETRY", approval_status: "pending" };
+    const run = { run_id: "TRUN-2", prior_run_id: "TRUN-1", coverage_persistence_status: "PERSISTED" };
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce({ ok: true, json: async () => disclosure })
+      .mockResolvedValueOnce({ ok: true, json: async () => run });
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(tiaApi.prepareResearchRetry(
+      "REQ-1", "BUS-1", "TRUN-1", ["q2", "q3"], "retry-disclosure-key",
+    )).resolves.toEqual(disclosure);
+    await expect(tiaApi.runResearchRetry(
+      "REQ-1", "BUS-1", "TRUN-1", ["q2", "q3"], "retry-execution-key",
+    )).resolves.toEqual(run);
+
+    const [disclosureUrl, disclosureOptions] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(disclosureUrl).toBe("/api/v1/tia/requests/REQ-1/research-desk/retry-disclosure?business_id=BUS-1");
+    expect(new Headers(disclosureOptions.headers).get("Idempotency-Key")).toBe("retry-disclosure-key");
+    expect(JSON.parse(String(disclosureOptions.body))).toEqual({ prior_run_id: "TRUN-1", query_ids: ["q2", "q3"] });
+    const [runUrl, runOptions] = fetchMock.mock.calls[1] as [string, RequestInit];
+    expect(runUrl).toBe("/api/v1/tia/requests/REQ-1/research-desk/retry?business_id=BUS-1");
+    expect(new Headers(runOptions.headers).get("Idempotency-Key")).toBe("retry-execution-key");
+  });
+
   it("reads payload-free Research Desk run history in the exact Business scope", async () => {
     const history = {
       request_id: "REQ-1", count: 1, items: [{

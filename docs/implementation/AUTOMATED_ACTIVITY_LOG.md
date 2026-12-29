@@ -25165,3 +25165,11 @@
 - `9d12a12e89bc` fix(tia): keep D03 evidence status rendering compatible
 
 <!-- activity-event:push:9d12a12e89bcc18da23aea40ca5da43f3335baef -->
+
+## 2026-12-29T15:47:02.844Z — Push to refs/heads/feat/tia-d03-evidence-readback-view: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a5bb015d8f16` test(tia): assert stale D03 link boundary
+
+<!-- activity-event:push:a5bb015d8f161b0de5ae6484d86dc7f1042f1241 -->

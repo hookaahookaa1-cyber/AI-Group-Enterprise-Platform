@@ -143,3 +143,22 @@ Continue the production-first TIA trade desk path. Provider activation, credenti
 2. Reconcile the missing authorized ClaimAssessment facade/API and its unresolved classification semantics, source hierarchy, corroboration, claim-specific freshness and D05 action disposition. Do not reuse `tia.evidence.add` or silently widen the approved finite action list.
 3. Link reviewed product/capability claims to counterparties and build supplier-confirmed comparable-offer intake.
 4. Keep provider activation, credentials, live calls, paid usage, model transfer, supplier communication and deployment separately Owner-gated.
+
+
+## Follow-on delivery — PR #2266 merged
+
+- Merge commit: `ecd972562aa2c6b55e6e44dc9699f3cef1dfe5f0`.
+- Exact tested head: `6bd677f84fbc48b9391781d9bbec0bfd6f5f0bda`.
+- Added read-only `GET /api/v1/tia/requests/{request_id}/d03-evidence` and a TIA Workspace panel.
+- Reads only through the immutable project link for the exact current TradeRequest version and authoritative Foundation Business scope; rechecks active D03 project/version.
+- TIA request-read and D03 research.read remain separate. Only safe evidence metadata is exposed; no document refs, storage refs, bytes or hashes. Credential-bearing source URLs are withheld.
+- NOT_LINKED, STALE_LINK, DENIED and INCOMPLETE remain explicit; no project is guessed.
+- Exact PR-head TIA Operational, PostgreSQL Conformance, D03 Contract, Web Build, Playwright E2E, Enterprise Batch, DB2-L Census, W1 D05 Census and Project Activity Ledger all passed.
+- The feature requires a configured D03 read port and TIA project-link repository. The repository is optional in runtime composition; no migration was applied. No project-link creation action exists in the current D05 finite action set, so this PR adds no link-creation write path.
+
+## Next execution
+
+1. Resolve authorized TIA↔D03 project-link creation, including exact permission/action/resource/scope/audit/idempotency and immutable-version behavior; do not reuse another action.
+2. Connect linked D03 evidence metadata to product/capability claim review.
+3. Resolve ClaimAssessment write authorization and classification/source/corroboration/freshness semantics.
+4. Continue supplier-confirmed offer intake and commercial evaluation.

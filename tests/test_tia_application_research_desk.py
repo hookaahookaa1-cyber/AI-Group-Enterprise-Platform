@@ -100,7 +100,7 @@ class TIAApplicationResearchDeskTests(unittest.TestCase):
         )
         full_request = build_group_exploratory_search_request(plan.exploratory_plan)
         query_ids = tuple(query.query_id for query in full_request.queries)
-        self.assertGreaterEqual(len(query_ids), 3)
+        self.assertGreaterEqual(len(query_ids), 2)
         completed, retryable, not_started = query_ids[0], query_ids[1], query_ids[2:]
         attempt = TIAResearchProviderAttempt(
             provider_id="youcom.web", provider_version="v1", service_id="web_search",

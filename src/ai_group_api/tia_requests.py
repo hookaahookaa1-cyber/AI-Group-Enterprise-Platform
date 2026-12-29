@@ -521,6 +521,7 @@ def _research_desk_run_payload(outcome) -> dict[str, object]:
         ),
         "run_id": getattr(outcome, "run_id", None),
         "coverage_persistence_status": getattr(outcome, "coverage_persistence_status", "NOT_CONFIGURED"),
+        "prior_run_id": getattr(outcome, "prior_run_id", None),
     }
 
 

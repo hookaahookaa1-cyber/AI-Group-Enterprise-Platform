@@ -1079,6 +1079,9 @@ class TIAApplication:
             prior = repository.get_for_business(prior_run_id, business_id=business_id)
             request = self.trade_requests.get_for_business(request_id, business_id=business_id)
             recent_runs = repository.list_for_business(request_id, business_id=business_id, limit=200)
+        recent_run_ids = {item.run_id for item in recent_runs}
+        if len(recent_runs) == 200 and prior.run_id not in recent_run_ids:
+            raise ValueError("Prior run is outside the bounded retry lineage window; child state cannot be verified")
         if any(item.prior_run_id == prior.run_id for item in recent_runs):
             raise ValueError("Prior run already has a retry child; use the latest child run")
         if prior.request_id != request_id or request.request_id != prior.request_id:

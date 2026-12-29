@@ -26465,3 +26465,14 @@
 - `4f0b460c7d44` feat(tia): preview exact D03 provenance for capability evidence (#2270)
 
 <!-- activity-event:push:4f0b460c7d440531bef20f0a5fc443ea277820ea -->
+
+## 2026-12-29T17:27:00.041Z — PR #2270 closed: feat(tia): preview exact D03 provenance for capability evidence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: c6b4a72d3ca2eeac7d3c3cdb987ff4a62349249b
+- Base: main
+- Merged: true
+- Merge commit: 4f0b460c7d440531bef20f0a5fc443ea277820ea
+
+<!-- activity-event:pull_request:closed:6125313326:c6b4a72d3ca2eeac7d3c3cdb987ff4a62349249b -->

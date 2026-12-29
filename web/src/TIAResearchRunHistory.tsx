@@ -78,7 +78,12 @@ export default function TIAResearchRunHistory({
   }
 
   async function prepareDisclosure(existingKey = disclosureKey) {
-    const key = existingKey || newIdempotencyKey("tia-disclosure");
+    const planDigest = plan?.query_handoff?.query_plan.content_digest
+      ?? plan?.exploratory_plan?.content_digest ?? "unplanned";
+    const storageKey = `tia:research-disclosure:${businessId}:${requestId}:${planDigest}`;
+    const storedKey = typeof sessionStorage !== "undefined" ? sessionStorage.getItem(storageKey) : null;
+    const key = existingKey || storedKey || newIdempotencyKey("tia-disclosure");
+    if (typeof sessionStorage !== "undefined") sessionStorage.setItem(storageKey, key);
     setDisclosureKey(key);
     setActionLoading(true); setActionError(""); setActionNotice("");
     try {

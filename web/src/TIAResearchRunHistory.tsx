@@ -93,7 +93,7 @@ export function D03EvidenceMetadata({
       D03 read outcome: {result.page_outcome.toUpperCase()}. Treat the evidence set as unavailable or unknown.
     </p>}
     {result.items.map(item => {
-      const url = safeResearchUrl(item.source_url);
+      const url = safeResearchUrl(item.source_url ?? "");
       return <div className="tia-run-query" key={`${item.evidence_id}-${item.version}`}>
         <b>{item.title}</b>
         <span>{item.publisher} · {item.status.toUpperCase()}</span>

@@ -480,7 +480,7 @@ class TIAApplication:
         ):
             raise TypeError("research_run_coverage_repository must implement the TIA run coverage repository contract")
         coverage_connection = getattr(research_run_coverage_repository, "connection", None)
-        foundation_connection = getattr(self.foundation.repository, "connection", None)
+        foundation_connection = getattr(getattr(self.foundation, "repository", None), "connection", None)
         if coverage_connection is not None and foundation_connection is not None and coverage_connection is not foundation_connection:
             raise ValueError("Research Run Coverage must share the exact Foundation/TIA PostgreSQL connection")
         self.research_run_coverage_repository = research_run_coverage_repository
@@ -492,7 +492,7 @@ class TIAApplication:
 
     def _require_shared_uow(self, *repositories) -> None:
         """Reject split physical connections for a Foundation-audited TIA write."""
-        foundation_connection = getattr(self.foundation.repository, "connection", None)
+        foundation_connection = getattr(getattr(self.foundation, "repository", None), "connection", None)
         if foundation_connection is None:
             return
         for repository in repositories:
@@ -979,7 +979,7 @@ class TIAApplication:
         if not isinstance(project_id, str) or not project_id or project_id != project_id.strip():
             raise ValueError("D03 project ID must be an exact non-empty identifier")
         actor = self.foundation._require_owner_context(context)
-        if getattr(self.foundation.repository, "connection", None) is None:
+        if getattr(getattr(self.foundation, "repository", None), "connection", None) is None:
             raise TIAResearchIntegrationError(
                 "Foundation repository must expose the shared transaction connection for project linking"
             )

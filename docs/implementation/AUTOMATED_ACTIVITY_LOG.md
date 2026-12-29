@@ -24783,3 +24783,11 @@
 - `e79585960408` feat(tia): add Owner disclosure decision controls
 
 <!-- activity-event:push:e7958596040864d3e0010e3f77bd2b5c2235f111 -->
+
+## 2026-12-29T15:32:40.148Z — Push to refs/heads/feat/tia-foundation-disclosure-owner-decision: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `75b7b472e38c` feat(tia): add Foundation disclosure decision client
+
+<!-- activity-event:push:75b7b472e38c015ced7b04f2a8529f88c4034980 -->

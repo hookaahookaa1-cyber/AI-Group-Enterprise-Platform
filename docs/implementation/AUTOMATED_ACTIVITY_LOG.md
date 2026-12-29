@@ -25500,3 +25500,11 @@
 - `5d32b32c67bb` test(tia): assert exact Owner audit and idempotent D03 reads
 
 <!-- activity-event:push:5d32b32c67bbe61828ead1bcc12832f021112a1c -->
+
+## 2026-12-29T16:03:10.275Z — Push to refs/heads/feat/tia-owner-d03-project-link: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `0adbb8ae9473` fix(governance): normalize D05 decision register row spacing
+
+<!-- activity-event:push:0adbb8ae947310a193d0ac9964db5f058bedd317 -->

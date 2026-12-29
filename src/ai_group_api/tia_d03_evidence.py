@@ -46,6 +46,11 @@ def register_tia_d03_evidence_routes(app, tia_application) -> None:
             or request.headers.get("X-Request-ID")
             or f"tia-d03-evidence-{uuid4().hex}"
         )
+        if (
+            getattr(tia_application, "research_read_port", True) is None
+            or getattr(tia_application, "research_project_links", True) is None
+        ):
+            raise HTTPException(status_code=503, detail="D03 evidence read is not configured")
         try:
             outcome = tia_application.list_current_d03_project_evidence_as(
                 context,

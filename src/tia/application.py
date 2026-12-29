@@ -1028,24 +1028,11 @@ class TIAApplication:
             counterparty = self.counterparties.get(
                 counterparty_id, business_id=business_id,
             )
-            evidence = self.evidence.list_for_subject(
-                counterparty_id, business_id=business_id,
-                subject_type="counterparty", limit=500,
+            assessments = self.evidence.list_assessments_for_subject(
+                business_id=business_id, subject_type="counterparty",
+                subject_id=counterparty_id, limit=limit,
             )
-            claim_keys = tuple(dict.fromkeys(
-                item.claim_key for item in evidence if item.scope == counterparty.scope
-            ))
-            assessments = []
-            for claim_key in claim_keys:
-                assessments.extend(self.evidence.list_assessments(
-                    business_id=business_id, subject_type="counterparty",
-                    subject_id=counterparty_id, claim_key=claim_key, limit=limit,
-                ))
-            scoped = tuple(sorted(
-                (item for item in assessments if item.scope == counterparty.scope),
-                key=lambda item: (item.assessed_at, item.assessment_id),
-                reverse=True,
-            )[:limit])
+            scoped = tuple(item for item in assessments if item.scope == counterparty.scope)
             self._audit(
                 actor, "tia.evidence.list", "evidence_collection",
                 counterparty_id, business_id,

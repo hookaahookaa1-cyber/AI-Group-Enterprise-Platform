@@ -24031,3 +24031,11 @@
 - Merge commit: a4b395d28b19836e61d1f0774816d146a1797b86
 
 <!-- activity-event:pull_request:opened:6111815829:7d81d93fda3a5d18fba478f3d83289ed1932034d -->
+
+## 2026-12-29T03:00:54.774Z — Push to refs/heads/feat/tia-exact-subset-retry: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `d555e77a265d` test(tia): compare retry subset by exact query membership
+
+<!-- activity-event:push:d555e77a265dc6e5f6b5d0200dc519210f809940 -->

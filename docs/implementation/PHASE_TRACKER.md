@@ -1,6 +1,6 @@
 # Phase Tracker — Current Status Override
 
- > **Current snapshot: 29 December 2026.** This override is the current status summary. The historical entries below are retained for evidence/lineage; older checkpoint dates and SHAs do not override this snapshot or live GitHub state.
+> **Current snapshot: 29 December 2026.** This override is the current status summary. The historical entries below are retained for evidence/lineage; older checkpoint dates and SHAs do not override this snapshot or live GitHub state.
 
 - Current application-code baseline: PR #2267 merged as `b0b93cf4434835b261a85fb03349551205d56dd7`; PRs #2260–#2263 delivered Research Run Coverage, exact-subset retries, run history and governed Research Desk controls; PR #2266 added D03 evidence metadata read-back; PR #2267 added Owner-only immutable D03 project linking and exact D05 action `tia.research.project.link`.
 - Exact PR-head #2267 validation all SUCCESS: TIA Operational Acceptance #676, PostgreSQL Conformance #1163, D03 Contract Tests #606, Web Build #99, Playwright E2E #97, Enterprise Batch #5462, DB2-L Census #1374, W1 D05 Census #1533 and Project Activity Ledger #25414.

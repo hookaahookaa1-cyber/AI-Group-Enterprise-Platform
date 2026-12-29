@@ -23948,3 +23948,11 @@
 - `4bea964b1faa` test(tia): bind retryability to provider attempt
 
 <!-- activity-event:push:4bea964b1faa44e1fc3d2a674ae6868f27e9c5a2 -->
+
+## 2026-12-29T02:57:30.639Z — Push to refs/heads/feat/tia-exact-subset-retry: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f95289498cf2` feat(tia): support prior-run disclosure lineage
+
+<!-- activity-event:push:f95289498cf2defdac74ba78827fdfa98e980eb5 -->

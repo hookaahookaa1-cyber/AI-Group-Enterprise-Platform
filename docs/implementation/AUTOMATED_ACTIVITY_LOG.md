@@ -24964,3 +24964,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:feat/tia-research-lead-results-view:7c307eaf251a0fd36be37184b0f69bb157643503 -->
+
+## 2026-12-29T15:38:18.770Z — Push to refs/heads/feat/tia-research-lead-results-view: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `27fcd11750d7` feat(tia): display research leads in workspace
+
+<!-- activity-event:push:27fcd11750d7149ba66ef007403e5c0b695938e3 -->

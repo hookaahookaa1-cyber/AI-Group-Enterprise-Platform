@@ -24480,3 +24480,11 @@
 - `f3593e6ed256` fix(tia): persist exploratory run with stable execution key
 
 <!-- activity-event:push:f3593e6ed2568deb760bff2c23d3c6e7c71f7796 -->
+
+## 2026-12-29T03:18:11.660Z — Push to refs/heads/feat/tia-research-run-controls: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `8c869172bf06` fix(tia): type research plan digests for run matching
+
+<!-- activity-event:push:8c869172bf06c4a3af92ba8dfb86a8731869b4da -->

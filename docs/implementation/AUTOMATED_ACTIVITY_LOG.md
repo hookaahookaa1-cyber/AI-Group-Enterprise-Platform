@@ -25117,3 +25117,11 @@
 - `67970ea9e074` feat(tia): mount read-only D03 evidence endpoint
 
 <!-- activity-event:push:67970ea9e074068a8208012e4686b5fdece5462f -->
+
+## 2026-12-29T15:45:29.175Z — Push to refs/heads/feat/tia-d03-evidence-readback-view: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a18868f2493f` test(tia): cover scoped D03 evidence read API
+
+<!-- activity-event:push:a18868f2493fcc9dae2528e7a3de181a06ffd2f1 -->

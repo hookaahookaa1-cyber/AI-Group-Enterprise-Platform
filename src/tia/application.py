@@ -1135,13 +1135,14 @@ class TIAApplication:
             context, request_id=request_id, business_id=business_id,
             prior_run_id=prior_run_id, query_ids=query_ids, correlation_id=correlation_id,
         )
+        _validate_tia_request_idempotency_key(idempotency_key)
         return self._prepare_research_desk_search_disclosure_for_provider_as(
             context, request_id=request_id, business_id=business_id,
-            idempotency_key=idempotency_key, correlation_id=correlation_id,
+            idempotency_key=_tia_search_retry_disclosure_idempotency_key(task_id),
+            correlation_id=correlation_id,
             provider_runtime=self.country_desk_search_runtime,
             provider_id=self.country_desk_search_provider_id,
             provider_version=self.country_desk_search_provider_version,
-            idempotency_key=_tia_search_retry_disclosure_idempotency_key(task_id),
             search_request_override=subset, task_id_override=task_id,
             additional_source_lineage_refs=(f"tia-research-run://{prior.run_id}",),
             prior_run_id=prior.run_id,

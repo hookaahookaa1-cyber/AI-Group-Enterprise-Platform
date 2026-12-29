@@ -26249,3 +26249,11 @@
 - `3ad58c949215` docs(readme): include ClaimAssessment Workspace integration
 
 <!-- activity-event:push:3ad58c94921565468cbcdbf976627d97b909c5ef -->
+
+## 2026-12-29T17:18:10.763Z — Git ref create: branch feat/tia-d03-capability-provenance-preview
+
+- Actor: hookaahookaa1-cyber
+- Event: create
+- Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
+
+<!-- activity-event:create:branch:feat/tia-d03-capability-provenance-preview:3ad58c94921565468cbcdbf976627d97b909c5ef -->

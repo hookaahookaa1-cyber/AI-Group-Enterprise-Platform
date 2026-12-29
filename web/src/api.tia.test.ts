@@ -86,6 +86,40 @@ describe("TIA workspace API security", () => {
       .rejects.toThrow(/not authorized to read this request or Business scope/);
   });
 
+  it("previews a Research Desk plan and prepares a separately idempotent disclosure", async () => {
+    vi.stubGlobal("document", { cookie: "__Host-ai_group_csrf=csrf-test-token" });
+    const plan = { request_id: "REQ-1", request_version: 2, disposition: "READY", query_count: 3 };
+    const disclosure = { approval_request_id: "APR-1", approval_status: "pending" };
+    const fetchMock = vi.fn()
+      .mockResolvedValueOnce({ ok: true, json: async () => plan })
+      .mockResolvedValueOnce({ ok: true, json: async () => disclosure });
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(tiaApi.planResearchDesk("REQ-1", "BUS-1")).resolves.toEqual(plan);
+    await expect(tiaApi.prepareResearchDisclosure("REQ-1", "BUS-1", "disclosure-key-1"))
+      .resolves.toEqual(disclosure);
+
+    const [planUrl, planOptions] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(planUrl).toBe("/api/v1/tia/requests/REQ-1/research-desk/plan?business_id=BUS-1");
+    expect(planOptions.method).toBe("POST");
+    expect(new Headers(planOptions.headers).get("x-csrf-token")).toBe("csrf-test-token");
+    const [disclosureUrl, disclosureOptions] = fetchMock.mock.calls[1] as [string, RequestInit];
+    expect(disclosureUrl).toBe("/api/v1/tia/requests/REQ-1/research-desk/disclosure?business_id=BUS-1");
+    expect(new Headers(disclosureOptions.headers).get("Idempotency-Key")).toBe("disclosure-key-1");
+  });
+
+  it("executes only with a separate idempotency key from disclosure preparation", async () => {
+    vi.stubGlobal("document", { cookie: "__Host-ai_group_csrf=csrf-test-token" });
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true, json: async () => ({ run_id: "TRUN-1", coverage_persistence_status: "PERSISTED" }),
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    await tiaApi.runResearchDesk("REQ-1", "BUS-1", "execution-key-1");
+    const [url, options] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(url).toBe("/api/v1/tia/requests/REQ-1/research-desk/run?business_id=BUS-1");
+    expect(new Headers(options.headers).get("Idempotency-Key")).toBe("execution-key-1");
+  });
+
   it("reads payload-free Research Desk run history in the exact Business scope", async () => {
     const history = {
       request_id: "REQ-1", count: 1, items: [{

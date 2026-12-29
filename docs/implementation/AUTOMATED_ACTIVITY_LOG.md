@@ -25173,3 +25173,11 @@
 - `a5bb015d8f16` test(tia): assert stale D03 link boundary
 
 <!-- activity-event:push:a5bb015d8f161b0de5ae6484d86dc7f1042f1241 -->
+
+## 2026-12-29T15:47:33.554Z — Push to refs/heads/feat/tia-d03-evidence-readback-view: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `30c662cac841` style(tia): format D03 evidence source links
+
+<!-- activity-event:push:30c662cac841f81d411c17854ff0fbacd3d26d0b -->

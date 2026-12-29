@@ -26125,3 +26125,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:6125040575:abb15d83581355a6eeab09f9982850e36557fbdc -->
+
+## 2026-12-29T17:09:16.016Z — Push to refs/heads/feat/tia-claim-assessment-workspace: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `9e76c9e42b9c` test(tia): permit scoped counterparty reads in integration fixture
+
+<!-- activity-event:push:9e76c9e42b9ce7c02ae35eb573a410e5966d8cb6 -->

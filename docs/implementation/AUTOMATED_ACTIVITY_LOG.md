@@ -24020,3 +24020,14 @@
 - `7d81d93fda3a` test(tia): allow compact retry query plans
 
 <!-- activity-event:push:7d81d93fda3a5d18fba478f3d83289ed1932034d -->
+
+## 2026-12-29T03:00:07.530Z — PR #2261 opened: feat(tia): retry only persisted incomplete Research Desk queries
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 7d81d93fda3a5d18fba478f3d83289ed1932034d
+- Base: main
+- Merged: false
+- Merge commit: a4b395d28b19836e61d1f0774816d146a1797b86
+
+<!-- activity-event:pull_request:opened:6111815829:7d81d93fda3a5d18fba478f3d83289ed1932034d -->

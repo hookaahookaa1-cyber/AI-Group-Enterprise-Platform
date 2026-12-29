@@ -1,11 +1,11 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 4.19 — TIA ClaimAssessment, D03 capability provenance preview and Owner review checkpoint (2026-12-29)
+**Version:** 4.20 — Owner D03 receipt-binding history and production preflight checkpoint (2026-12-29)
 **Baseline date:** 2026-12-29  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current application-code HEAD at checkpoint:** `4f0b460c7d440531bef20f0a5fc443ea277820ea` (PR #2270 merge; subsequent documentation commits advance main; refresh live main before acting)
-**Latest application-code/test baseline:** PR #2270 merge `4f0b460c7d440531bef20f0a5fc443ea277820ea` (read-only exact D03 capability-provenance preview; no production runtime activation)
+**Current application-code HEAD at checkpoint:** `5c4970c14b30a1b765f35592f0099c889f51422b` (PR #2271 merge; subsequent documentation commits advance main; refresh live main before acting)
+**Latest application-code/test baseline:** PR #2271 merge `5c4970c14b30a1b765f35592f0099c889f51422b` (Owner-only D03 receipt-binding history review; no production runtime activation)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
 **TIA production controls:** [#455](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/455)
@@ -14,7 +14,39 @@
 
 ---
 
+## Current authoritative status — 29 December 2026 (Owner D03 receipt-binding history)
+
+This is the controlling continuation snapshot; older dated sections below remain historical evidence. Refresh live GitHub state before acting.
+
+### Latest integrated TIA delivery
+- PR #2270: read-only exact-source D03 capability provenance preview, bounded to terminal same-snapshot pages; preview is non-persistent and UNASSESSED.
+- PR #2271: Owner-only D03 receipt-binding history read, exact D05 action `tia.evidence.d03_receipt_binding.list` on `tia_d03_receipt_binding_collection`, FOUNDATION_ONLY under D05-W1-FND062-007.
+- Workspace displays existing immutable TIA-side receipt metadata alongside ClaimAssessment history. Current/historical/missing/conflicting/legacy-unbound link states are explicit; bounded history reports truncation.
+- GET `/api/v1/tia/requests/{request_id}/counterparties/{counterparty_id}/d03-receipt-bindings` requires authenticated Owner context and matching exact Business authorization actor. The TIA repositories and Foundation audit share one physical transaction; append failure withholds the response.
+- No D03 byte read/re-read, project/evidence mutation, document download/export or D03 content transfer occurs in the history endpoint. D03 remains evidence system of record.
+
+### Runtime and migration status
+- PostgreSQL receipt-binding repository is already included in `src/tia/postgres_runtime.py` and its migration bundle.
+- No migration was applied in this execution. The exact D03 project-link repository/read port remains required for current-vs-historical link reconciliation.
+- PostgreSQL composition and migration presence are not proof that the approved production database has applied the migration or that production runtime is active.
+
+### Exact PR-head validation
+All SUCCESS: TIA Operational #687; PostgreSQL Conformance #1174; D03 Contract #617; Enterprise Batch #5473; DB2-L Census #1385; W1 D05 Census #1548; Web Build #110; Playwright #108; Project Activity Ledger #25607. Post-merge W1 D05 #1549, Ledger #25609, Web Build #111 and Playwright #109 all SUCCESS.
+
+### Program and production status
+- W0 ACTIVE / NOT CLOSED.
+- W1 / #521 OPEN / BLOCKING W2; W2 BLOCKED / NOT ACCEPTED; W3–W7 NOT ACCEPTED.
+- DB2-L / #1358 OPEN / GATED; TIA Production / #455 OPEN / GATED.
+- No migration, provider activation, credentials, live provider calls, paid usage, model transfer, supplier communication, deployment or production cutover.
+
+### Next integrated sequence
+1. Read-only preflight of the deployed/approved PostgreSQL migration ledger and exact D03 project-link/read-port composition. No migration apply or production runtime change without Owner gate.
+2. D02 typed audit append acknowledgement, exact read-back, restart durability and UNKNOWN handling for the receipt-binding history producer.
+3. Field-specific source hierarchy, independent corroboration and freshness semantics; no universal TTL or promotion of D03 status to commercial truth.
+4. Supplier-confirmed comparable-offer intake and evidence-backed landed-cost/time/risk comparison.
+
 ## Current authoritative status — 29 December 2026 (D03 capability provenance preview)
+
 
 This is the controlling continuation snapshot; older dated sections below remain historical evidence. Refresh live GitHub state before acting.
 

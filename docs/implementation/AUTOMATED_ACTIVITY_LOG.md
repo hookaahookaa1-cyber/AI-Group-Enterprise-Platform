@@ -27167,3 +27167,30 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:synchronize:6056549316:75eaebaacf716535002628bacb7c10627a23d5c1 -->
+
+## 2026-12-29T17:37:48.220Z — Push to refs/heads/feat/tia-intake-mapping-immutable-authorized-writer-2026-12-26: 20 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `875b7b05f790` docs(readme): include latest ClaimAssessment delivery
+- `19af6b966db9` feat(tia): surface Owner claim assessments in commercial workspace (#2269)
+- `7706716193ee` docs(tia): record ClaimAssessment Workspace delivery in root handover
+- `030c7212d692` docs(tia): record ClaimAssessment Workspace delivery in session handover
+- `be66b9b47f50` docs(tia): refresh production review for ClaimAssessment Workspace
+- `5b82985e9e45` docs(tia): checkpoint ClaimAssessment Workspace integration
+- `1b4eb2f4f213` docs(tia): refresh quick start for ClaimAssessment Workspace
+- `938f7b70812d` docs(plan): add ClaimAssessment Workspace integration checkpoint
+- `f437d1e5ab2e` docs(phase): update ClaimAssessment Workspace delivery status
+- `3ad58c949215` docs(readme): include ClaimAssessment Workspace integration
+- `4f0b460c7d44` feat(tia): preview exact D03 provenance for capability evidence (#2270)
+- `00552a59f5f1` docs(tia): hand over D03 capability provenance preview
+- `374bc8fe601c` docs(tia): update implementation handover for D03 provenance preview
+- `f4d074f7ab5e` docs(tia): update production review for D03 provenance preview
+- `282dcd0f4487` docs(tia): checkpoint D03 capability provenance preview
+- `cbed50ca6c64` docs(tia): refresh quick start for D03 capability provenance
+- `a2d2c9d35f6f` docs(plan): update TIA current baseline for D03 provenance preview
+- `4ce28e7a4816` docs(phase): update TIA provenance preview status
+- `53b53c166751` docs(readme): add TIA D03 provenance preview checkpoint
+- `75eaebaacf71` Merge current main and stabilize authenticated Intake mapping integration (#2181)
+
+<!-- activity-event:push:75eaebaacf716535002628bacb7c10627a23d5c1 -->

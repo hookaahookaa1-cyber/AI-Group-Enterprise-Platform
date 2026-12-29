@@ -27140,3 +27140,11 @@
 - `3190759b5e0e` test(tia): cover Owner D03 receipt history API client
 
 <!-- activity-event:push:3190759b5e0ea45966a2bfe3d55806bd4aaaa081 -->
+
+## 2026-12-29T17:36:50.095Z — Push to refs/heads/feat/tia-d03-receipt-binding-owner-history: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `965310ef064f` feat(tia): display Owner D03 receipt binding history beside claims
+
+<!-- activity-event:push:965310ef064f5ee0fc349ce154af219a3dc36d4e -->

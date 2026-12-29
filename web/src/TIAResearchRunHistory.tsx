@@ -73,7 +73,7 @@ export function D03EvidenceMetadata({
           ? `${result.project_id} · Project v${result.project_version} · Request v${result.request_version}`
           : `Request v${result.request_version}`}
       </small></div>
-      <span className="pill">{result.link_status.replaceAll("_", " ")}</span>
+      <span className="pill">{result.link_status.replace(/_/g, " ")}</span>
     </div>
     <p className="coverage-boundary">
       D03 remains the source/evidence system of record. This is read-only metadata: no target page

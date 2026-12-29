@@ -26098,3 +26098,11 @@
 - `ef7e3b44e583` feat(tia): add bounded subject assessment history contract
 
 <!-- activity-event:push:ef7e3b44e58337155880b02797c973ff6672fb8e -->
+
+## 2026-12-29T17:08:16.699Z — Push to refs/heads/feat/tia-claim-assessment-workspace: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `abb15d835813` perf(tia): read claim assessment history in one bounded query
+
+<!-- activity-event:push:abb15d83581355a6eeab09f9982850e36557fbdc -->

@@ -24207,3 +24207,11 @@
 - `3fe380031edd` feat(tia): expose Business-scoped Research Run Coverage reads
 
 <!-- activity-event:push:3fe380031edd709648bf9c9bfcbfb2fbbf9933a6 -->
+
+## 2026-12-29T03:06:49.075Z — Push to refs/heads/feat/tia-research-run-workspace: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f1bfa075d93b` test(tia): verify exact-scope Research Run history listing
+
+<!-- activity-event:push:f1bfa075d93bfa08a30467cef9a4c1a0cdb9238d -->

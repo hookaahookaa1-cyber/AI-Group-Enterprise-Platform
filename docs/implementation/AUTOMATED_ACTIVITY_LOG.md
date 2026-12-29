@@ -23980,3 +23980,11 @@
 - `7625e7d89f89` feat(tia): expose persisted-run retry disclosure and execution API
 
 <!-- activity-event:push:7625e7d89f89bf2891a4add516878de392409466 -->
+
+## 2026-12-29T02:58:56.050Z — Push to refs/heads/feat/tia-exact-subset-retry: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `e7324022df86` test(tia): cover retry API authorization and fail-closed behavior
+
+<!-- activity-event:push:e7324022df86909df197b053f1a9d811afe245b6 -->

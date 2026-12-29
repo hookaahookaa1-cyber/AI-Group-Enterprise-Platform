@@ -24607,3 +24607,14 @@
 - `9f0c0e9115ec` fix(tia): preserve disclosure idempotency key across workspace reloads
 
 <!-- activity-event:push:9f0c0e9115ec7c0ef0c08976d46cd61fe92a43f8 -->
+
+## 2026-12-29T03:21:46.859Z — PR #2263 synchronize: feat(tia): add governed Research Desk run controls
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 9f0c0e9115ec7c0ef0c08976d46cd61fe92a43f8
+- Base: main
+- Merged: false
+- Merge commit: 1ad2356658a2baaf243673f13221a05a38c833e8
+
+<!-- activity-event:pull_request:synchronize:6112057018:9f0c0e9115ec7c0ef0c08976d46cd61fe92a43f8 -->

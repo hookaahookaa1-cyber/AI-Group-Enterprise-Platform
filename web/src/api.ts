@@ -41,9 +41,9 @@ export type TIAResearchDeskPlanResponse = {
   adaptive_country_map: { selected_count: number; exploratory_count: number; deferred_count: number;
     candidates: { country_code: string; country_name: string; role: string; disposition: string; disposition_reason: string }[];
   } | null;
-  query_handoff: { query_plan: { queries: { query_id: string; query_text: string; language: string;
+  query_handoff: { query_plan: { content_digest: string; queries: { query_id: string; query_text: string; language: string;
     country_code: string | null; country_name: string | null; country_role: string | null; source_category: string }[] } } | null;
-  exploratory_plan: { query_count: number; queries: { query_id: string; query_text: string;
+  exploratory_plan: { content_digest: string; query_count: number; queries: { query_id: string; query_text: string;
     language: string; country_text: string | null; source_category: string;
     disposition: string; reason_codes: string[] }[] } | null;
 };

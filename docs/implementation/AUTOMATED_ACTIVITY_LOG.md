@@ -25085,3 +25085,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:feat/tia-d03-evidence-readback-view:087a977b8701b965cf7a19ec9a2a446df5ae03b9 -->
+
+## 2026-12-29T15:44:16.047Z — Push to refs/heads/feat/tia-d03-evidence-readback-view: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `c662a628e9b9` feat(tia): resolve exact D03 evidence link for current request
+
+<!-- activity-event:push:c662a628e9b9203afe469ccbab56bee3f7543a39 -->

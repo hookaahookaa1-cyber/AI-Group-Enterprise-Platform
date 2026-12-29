@@ -25197,3 +25197,11 @@
 - `1df6e2cd4ca4` test(tia): reject cross-scope D03 evidence reads
 
 <!-- activity-event:push:1df6e2cd4ca42a9b768a8a296ffc6b148c0f437e -->
+
+## 2026-12-29T15:48:44.254Z — Push to refs/heads/feat/tia-d03-evidence-readback-view: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `6adfe6fe46da` fix(tia): model sanitized D03 source URL
+
+<!-- activity-event:push:6adfe6fe46da59ea58ef3abd25d0be438a1f22f8 -->

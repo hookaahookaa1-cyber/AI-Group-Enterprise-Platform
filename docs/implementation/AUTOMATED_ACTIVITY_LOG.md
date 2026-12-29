@@ -25308,3 +25308,11 @@
 - `ecd972562aa2` feat(tia): show linked D03 evidence metadata in Research Desk (#2266)
 
 <!-- activity-event:push:ecd972562aa2c6b55e6e44dc9699f3cef1dfe5f0 -->
+
+## 2026-12-29T15:53:09.383Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `90d8a5ff4009` docs(tia): record D03 evidence metadata readback
+
+<!-- activity-event:push:90d8a5ff4009e5939ce44ea06393fc8ddb180153 -->

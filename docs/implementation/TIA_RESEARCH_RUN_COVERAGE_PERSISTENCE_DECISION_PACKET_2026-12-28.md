@@ -1,8 +1,8 @@
 # TIA Research Run Coverage Persistence — Owner Decision Packet
 
 **Date:** 28 December 2026  
-**Status:** Decision required before durable storage or subset-retry execution  
-**Change class:** Architecture/governance proposal only. No schema, API, permission, runtime, provider, retention, or production change is authorized by this packet.
+**Status:** Owner-approved direction; implementation authorized under DEC-TIA-RUN-COVERAGE-001  
+**Change class:** Owner-approved implementation direction for bounded operational metadata and exact subset retry. This does not authorize provider activation, new external transfer, paid use, production cutover or supplier communications.
 
 ## 1. Decision purpose
 
@@ -20,7 +20,7 @@ This packet isolates the minimum operational coverage record needed to safely en
 - There is no Research Desk Run/Coverage persistent record family in the inspected TIA storage inventory.
 - The TIA data-classification working matrix leaves the relevant existing TIA record families unassessed; retention/legal hold remains open; source freshness is source/field-specific and no universal TTL is approved.
 - A Research Desk run linked to a TradeRequest reveals commercial sourcing intent. A public query or public source does not make that internal association public.
-- The full AD-023 decision artifact was not located in the repository. The ownership register still leaves shared Product/Service identity and cross-Business reuse unresolved. This proposal creates no Product/Service master and permits no cross-Business reuse.
+- The full AD-023 decision artifact was not located in the repository. This coverage ledger creates no Product/Service master and does not alter the Product/Service ownership boundary. DEC-TIA-RUN-COVERAGE-001 permits authorized Group operational use and aggregated/de-identified cross-Business metrics, while exact TradeRequest-linked run records remain under their originating Business scope.
 
 ## 3. Proposed minimum record — not yet authorized
 
@@ -61,10 +61,10 @@ No Research Lead is created or promoted by this record. It does not create a Cou
 The following are deliberately not inferred or assigned by this packet:
 
 1. **Classification:** approve a class for the run-coverage record and its fields. Recommended starting proposal: `BUSINESS_CONFIDENTIAL`, because the association between a TradeRequest, selected markets and query coverage reveals commercial sourcing intent. This is a recommendation, not an approved classification.
-2. **Audience and purpose:** approve exact internal roles and permitted uses; default proposal is same-Business internal operational use only, with no default cross-Business, external, or provider onward disclosure.
-3. **Retention/legal hold:** approve a named policy reference, retention trigger/duration, legal-hold behavior, archival and deletion/destruction authority. No numeric TTL or deletion behavior is proposed.
+2. **Audience and purpose — DECIDED:** exact TradeRequest-linked run records remain Business-scoped for ordinary business access. Authorized Group operational roles may use the minimum metadata for platform operations, troubleshooting, reliability, quota/cost measurement and product improvement. Aggregated/de-identified metrics may be reused across Businesses. No new provider onward disclosure is authorized.
+3. **Retention/legal hold — PARTIALLY DECIDED:** do not invent a numeric TTL. Implement lifecycle hooks and a replaceable retention-policy seam; apply existing lifecycle/legal-hold controls where present. Lack of a new numeric TTL does not block the minimal operational ledger. Any statutory or contractual retention/deletion obligation remains applicable.
 4. **Freshness:** approve whether run coverage is immutable operational history and how long it remains relevant to subset retry. A prior run must not be treated as retry-eligible after its plan, request version or disclosure expires.
-5. **Provider/source terms:** confirm that retaining the proposed payload-free metadata and opaque approval/usage references is permitted under the selected provider/service terms and applicable source restrictions.
+5. **Provider/source terms:** previously approved provider choices/terms remain scoped to their exact services. Implementation must verify that the minimized metadata and opaque references do not violate the applicable terms; this is not a reason to block the ledger where the data is locally generated and no provider/source content is retained.
 6. **Technical acceptance:** after policy decisions, D02 must map exact-scope read/write access, audit, transactional/outbox behavior, backup/restore and lifecycle controls, then prove them with tests.
 
 The temporary TIA commercial Data Owner assignment does not replace the Owner's reserved classification/retention decisions or D05 policy authority.
@@ -77,7 +77,7 @@ The temporary TIA commercial Data Owner assignment does not replace the Owner's 
 | B — Approve minimal coverage metadata | Approve the fields and policies in §§3–5, then implement a separate TIA coverage ledger | Enables server-verifiable incomplete-cell selection without storing search content |
 | C — Persist full Research Lead history | Store lead titles/URLs and potentially richer observation metadata | Larger classification, provider/source-rights, freshness, retention and access-control scope; not required for subset retry and not recommended as part of this decision |
 
-**Recommendation:** Option B, limited strictly to payload-free run-coverage metadata. Keep Research Lead history as a separate future decision. Until all required Owner/D05 policy references exist, Option A remains in force.
+**Disposition:** Option B is approved by DEC-TIA-RUN-COVERAGE-001. Implement the payload-free operational coverage ledger and exact subset retry. Keep Research Lead history as a separate future decision. Do not create new permissions or weaken existing trusted authorization; use current Group operational access and audit.
 
 ## 7. Acceptance plan after approval
 
@@ -91,4 +91,4 @@ The temporary TIA commercial Data Owner assignment does not replace the Owner's 
 
 ## 8. Disposition
 
-**No implementation of durable Research Run Coverage or subset execution until the Owner's classification, audience, retention/legal-hold, freshness and metadata-storage-rights decisions are recorded.** The current productive ephemeral Research Desk behavior remains unchanged. This packet does not close AD-023, D03, W1, DB2-L, #1358 or production acceptance.
+**Implementation is authorized under DEC-TIA-RUN-COVERAGE-001.** Exact per-run records remain under their originating Business scope; authorized Group operational roles and aggregated/de-identified cross-Business metrics are permitted. A numeric retention period is not invented; lifecycle hooks must be implemented. The current productive ephemeral Research Desk behavior must remain available if persistence is unavailable. This packet does not close AD-023, D03, W1, DB2-L, #1358 or production acceptance.

@@ -24637,3 +24637,14 @@
 - `7cf0fc26d4e8` fix(tia): tolerate restricted browser session storage
 
 <!-- activity-event:push:7cf0fc26d4e8d73d7583d09c21038715c2a330d9 -->
+
+## 2026-12-29T03:22:14.894Z — PR #2263 synchronize: feat(tia): add governed Research Desk run controls
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: d81616f52b7bab3d7c394ec1b2ffb4ba98b6fc43
+- Base: main
+- Merged: false
+- Merge commit: 5f0662204202de172cbdc37bf1428b23cf70ef1c
+
+<!-- activity-event:pull_request:synchronize:6112057018:d81616f52b7bab3d7c394ec1b2ffb4ba98b6fc43 -->

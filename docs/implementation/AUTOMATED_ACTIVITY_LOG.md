@@ -26345,3 +26345,14 @@
 - `c9c5f2b16103` fix(tia): return terminal D03 provenance page outcome
 
 <!-- activity-event:push:c9c5f2b16103f8ab89b5ad258ddda786c493ff36 -->
+
+## 2026-12-29T17:23:40.509Z — PR #2270 opened: feat(tia): preview exact D03 provenance for capability evidence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: c9c5f2b16103f8ab89b5ad258ddda786c493ff36
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6125313326:c9c5f2b16103f8ab89b5ad258ddda786c493ff36 -->

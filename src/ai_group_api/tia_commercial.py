@@ -259,6 +259,40 @@ def register_tia_commercial_routes(app, tia_application) -> None:
         except Exception as exc:
             translate_error(exc)
 
+    async def list_counterparty_claim_assessments(
+        counterparty_id: str,
+        request: Request,
+        business_id: str = Query(min_length=1, max_length=128),
+        limit: int = Query(default=200, ge=1, le=500),
+        context=Depends(get_trusted_context),
+    ):
+        try:
+            items = tia_application.list_counterparty_claim_assessments_as(
+                context, counterparty_id=counterparty_id,
+                business_id=business_id, limit=limit,
+            )
+            return {
+                "items": [{
+                    "assessment_id": item.assessment_id,
+                    "scope": {
+                        "group_id": item.scope.group_id,
+                        "company_id": item.scope.company_id,
+                        "business_id": item.scope.business_id,
+                    },
+                    "subject_type": item.subject_type,
+                    "subject_id": item.subject_id,
+                    "claim_key": item.claim_key,
+                    "classification": item.classification.value,
+                    "evidence_ids": list(item.evidence_ids),
+                    "rationale": item.rationale,
+                    "assessed_by": item.assessed_by,
+                    "assessed_at": item.assessed_at,
+                } for item in items],
+                "count": len(items),
+            }
+        except Exception as exc:
+            translate_error(exc)
+
     async def add_evidence(
         payload: TIAEvidenceCreateInput,
         request: Request,
@@ -338,6 +372,11 @@ def register_tia_commercial_routes(app, tia_application) -> None:
     )
     app.add_api_route(
         "/api/v1/tia/counterparties/{counterparty_id}", get_counterparty,
+        methods=["GET"], tags=["tia-commercial"],
+    )
+    app.add_api_route(
+        "/api/v1/tia/counterparties/{counterparty_id}/claim-assessments",
+        list_counterparty_claim_assessments,
         methods=["GET"], tags=["tia-commercial"],
     )
     app.add_api_route(

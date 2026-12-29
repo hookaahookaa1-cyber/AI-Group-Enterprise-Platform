@@ -482,3 +482,11 @@
 - `579242b4f9c2` fix(API): expose fallback-bound retry and exclude not-started cells
 
 <!-- activity-event:push:579242b4f9c2852dd62a56aaee179c1222a56cd5 -->
+
+## 2026-12-29T18:05:03.271Z — Push to refs/heads/fix/tia-research-retry-fallback-policy-2026-12-29: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `31a2e38f739a` test(TIA): require fallback-only retry of incomplete eligible cells
+
+<!-- activity-event:push:31a2e38f739a7d479df40e468ad4a9fb20e6b9ae -->

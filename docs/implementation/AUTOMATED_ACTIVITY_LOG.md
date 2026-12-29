@@ -24520,3 +24520,11 @@
 - `f7d1a30d5aba` test(tia): block duplicate full-plan provider execution
 
 <!-- activity-event:push:f7d1a30d5aba0dc33efdc9cd41e1aa90dedb1319 -->
+
+## 2026-12-29T03:19:11.305Z — Push to refs/heads/feat/tia-research-run-controls: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `107aef3ea999` test(tia): bind retry execution to stable prior-run key
+
+<!-- activity-event:push:107aef3ea999f51271713312e21a51ee8a2a1faf -->

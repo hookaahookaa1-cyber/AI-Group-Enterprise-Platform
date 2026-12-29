@@ -18,8 +18,15 @@ class FakeFoundation:
             status=ApprovalRequestStatus.SUBMITTED, approver_id=None,
             decision_reason="", updated_at="2026-12-29T00:00:00Z",
         )
+        self.evidence = SimpleNamespace(
+            resource_type="approval_request", resource_id="APR-1",
+            filename="search-disclosure-approval.json", uploaded_by="EMP-OWNER",
+            status="integrity_verified",
+        )
         self.repository = SimpleNamespace(
             get_approval_request=lambda request_id: self.record if request_id == "APR-1" else None,
+            get_evidence_record_by_ref=lambda evidence_ref: self.evidence
+            if evidence_ref == "evidence://approval/1" else None,
         )
         self.calls = []
         self.access = SimpleNamespace(decide_approval_request=self.decide)
@@ -97,6 +104,18 @@ def test_rejection_requires_a_reason_and_does_not_call_foundation_decision():
     assert response.status_code == 422
     assert foundation.calls == []
 
+
+
+def test_opaque_or_wrongly_bound_evidence_reference_blocks_decision():
+    foundation = FakeFoundation()
+    foundation.record.evidence_refs = ("https://example.test/disclosure.json",)
+    client = build_client(foundation)
+    response = client.post(
+        "/api/v1/tia/research-disclosures/APR-1/decision?business_id=BUS-1",
+        json={"approved": True},
+    )
+    assert response.status_code == 409
+    assert foundation.calls == []
 
 def test_missing_evidence_blocks_decision_before_foundation_transition():
     foundation = FakeFoundation()

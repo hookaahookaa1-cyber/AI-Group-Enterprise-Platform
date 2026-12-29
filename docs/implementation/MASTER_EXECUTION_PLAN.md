@@ -14,6 +14,34 @@
 
 ---
 
+## Current authoritative status — 29 December 2026 (ClaimAssessment Workspace continuation)
+
+This is the controlling continuation snapshot; older dated sections below remain historical evidence. Refresh live GitHub state before acting.
+
+### Latest integrated TIA delivery
+- PR #2267 merged Owner-only immutable D03 project linking.
+- PR #2268 merged Owner-only idempotent ClaimAssessment creation and exact D05 action `tia.evidence.assess`.
+- PR #2269 merged as `19af6b966db946e6a2f390ad86b1d8049b48ab46`: Business-scoped ClaimAssessment history, bounded SQLite/PostgreSQL subject query, and Owner assessment/history controls in TIA Commercial Workspace.
+- PR #2269 exact-head checks all SUCCESS: TIA Operational #680; PostgreSQL #1167; D03 Contract #610; Enterprise Batch #5466; DB2-L #1378; W1 D05 #1539; Web Build #102; Playwright #100; Project Activity Ledger #25474.
+
+### ClaimAssessment boundary
+- Owner-only creation; exact scope, subject, claim and evidence references; server-attributed actor/time; stable Idempotency-Key; same-transaction audit.
+- History read uses the existing `tia.evidence.list` action and `tia.counterparty.read` authorization in the exact Business scope.
+- Classification labels remain explicit Owner assertions, not algorithmic truth/current supplier availability. Source hierarchy, corroboration and field-specific freshness semantics remain undefined.
+- Existing D03 receipt-binding reader and immutable TIA↔D03 receipt binding remain the path for exact source/evidence/byte-read provenance; no parallel evidence master or automatic status promotion.
+
+### Program and production status
+- W0 ACTIVE / NOT CLOSED.
+- W1 / #521 OPEN / BLOCKING W2; W2 BLOCKED / NOT ACCEPTED.
+- W3–W7 NOT ACCEPTED; DB2-L / #1358 OPEN / GATED; TIA Production / #455 OPEN / GATED.
+- No migration, provider activation, credentials, live provider calls, paid usage, model transfer, supplier communication, deployment or production cutover.
+
+### Next integrated sequence
+1. Connect the existing D03 receipt-binding reader to an explicit Owner review flow for exact evidence/source/project versions and typed byte-read receipts.
+2. Display D03 receipt-binding history alongside TIA ClaimAssessment history, keeping D03 as evidence system of record.
+3. Resolve source hierarchy, independent corroboration and field-specific freshness semantics without universal TTL assumptions.
+4. Build supplier-confirmed comparable-offer intake and evidence-backed landed-cost/time/risk comparison.
+
 ## Current authoritative status — 29 December 2026 (ClaimAssessment continuation)
 
 This is the controlling continuation snapshot; older dated sections below remain historical evidence. Refresh live GitHub state before acting.

@@ -24004,3 +24004,11 @@
 - `ae23775dca18` test(tia): keep retryable coverage fixture consistent
 
 <!-- activity-event:push:ae23775dca1854176539bb2ee899641a0c6b6208 -->
+
+## 2026-12-29T02:59:27.881Z — Push to refs/heads/feat/tia-exact-subset-retry: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `871b37259a23` test(tia): enforce persisted exact retry eligibility
+
+<!-- activity-event:push:871b37259a235a8f8b949653d28d952d472632e9 -->

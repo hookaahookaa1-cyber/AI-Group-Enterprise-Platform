@@ -25141,3 +25141,11 @@
 - `a2faf106f224` feat(tia): add D03 evidence metadata client
 
 <!-- activity-event:push:a2faf106f224bd4ade9c520939bbcc035c607938 -->
+
+## 2026-12-29T15:46:25.123Z — Push to refs/heads/feat/tia-d03-evidence-readback-view: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `fdccf4e25976` feat(tia): show D03 evidence metadata in Research Desk
+
+<!-- activity-event:push:fdccf4e25976c3d351210cda7a152c2edf55a20a -->

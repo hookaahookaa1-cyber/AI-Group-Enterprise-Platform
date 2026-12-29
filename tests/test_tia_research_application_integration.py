@@ -819,7 +819,7 @@ class TIAResearchApplicationIntegrationTests(unittest.TestCase):
         other = sqlite3.connect(":memory:")
         try:
             self.tia.d03_receipt_bindings = SQLiteTIAEvidenceD03ReceiptBindingRepository(other)
-            with self.assertRaisesRegex(TIAAuthorizationError, "same database connection"):
+            with self.assertRaisesRegex(TIAAuthorizationError, "exact database connection"):
                 self.tia.list_counterparty_d03_receipt_bindings_as_owner(
                     self.context, request_id="REQ-1", counterparty_id=party.counterparty_id,
                     business_id="BUS-1",

@@ -23775,3 +23775,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:52435833786:1:failure -->
+
+## 2026-12-29T02:48:27.064Z — Push to refs/heads/feat/tia-persist-research-run-coverage: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `907a4776b634` test(tia): expect research run coverage in postgres composition
+
+<!-- activity-event:push:907a4776b63481d3b0d49896785154ce43fd1a6c -->

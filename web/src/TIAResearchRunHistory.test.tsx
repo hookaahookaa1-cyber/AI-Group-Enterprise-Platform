@@ -22,6 +22,12 @@ describe("ResearchLeadResults", () => {
             title: "Unsafe source",
             url: "javascript:alert(1)",
           },
+          {
+            lead_id: "lead-3",
+            query_id: "query-3",
+            title: "Credential-bearing source",
+            url: "https://user:secret@example.test/private",
+          },
         ]}
       />,
     );
@@ -31,6 +37,9 @@ describe("ResearchLeadResults", () => {
     expect(html).toContain('href="https://example.test/exporter"');
     expect(html).toContain("Unsafe source");
     expect(html).toContain("query-2");
+    expect(html).toContain("Credential-bearing source");
+    expect(html).toContain("query-3");
+    expect(html).not.toContain("user:secret");
     expect(html).not.toContain('href="javascript:alert(1)"');
     expect(html).toContain("Source link omitted");
     expect(html).toContain("LEAD ONLY");

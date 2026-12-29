@@ -22,7 +22,7 @@ from tia.research_integration.intake_evidence import IntakeSignalProvenancePacke
 
 from .contracts import AgentTaskEnvelope
 from .postgres_task_provenance import PostgreSQLD03TaskProvenanceComposition
-from .task_payload_intake_planner import IntakeTaskPayloadFieldMapping
+from .task_payload_intake_planner import VerifiedIntakePayloadMappingSet
 
 
 class AuthenticatedIntakeHostError(RuntimeError):
@@ -67,18 +67,18 @@ class AuthenticatedIntakeReader(Protocol):
         self, context: TrustedRequestContext, signal_id: str,
     ) -> TIAIntakeSignal: ...
 
-    def load_payload_field_mappings(
+    def load_verified_payload_mapping_set(
         self, context: TrustedRequestContext, signal_id: str, request_id: str,
-    ) -> tuple[IntakeTaskPayloadFieldMapping, ...]: ...
+    ) -> VerifiedIntakePayloadMappingSet: ...
 
 
 
 class AuthenticatedIntakePayloadMappingReader(Protocol):
     """Load exact persisted payload mappings under the already-authorized context."""
 
-    def load_payload_field_mappings(
+    def load_verified_payload_mapping_set(
         self, context: TrustedRequestContext, signal_id: str, request_id: str,
-    ) -> tuple[IntakeTaskPayloadFieldMapping, ...]:
+    ) -> VerifiedIntakePayloadMappingSet:
         ...
 
 
@@ -97,8 +97,8 @@ class PostgreSQLAuthenticatedIntakeSignalReader:
     def __post_init__(self) -> None:
         if not isinstance(self.repository, PostgreSQLIntakeSignalRepository):
             raise TypeError("PostgreSQLIntakeSignalRepository is required")
-        if not callable(getattr(self.mapping_reader, "load_payload_field_mappings", None)):
-            raise TypeError("authenticated payload mapping reader is required")
+        if not callable(getattr(self.mapping_reader, "load_verified_payload_mapping_set", None)):
+            raise TypeError("verified DELIVERED mapping-set reader is required")
         mapping_connection = getattr(self.mapping_reader, "connection", None)
         if mapping_connection is not None and mapping_connection is not self.repository.connection:
             raise ValueError("Intake signal and payload mapping readers must share the exact PostgreSQL connection")
@@ -126,12 +126,12 @@ class PostgreSQLAuthenticatedIntakeSignalReader:
             signal_id, business_id=scope.business_id,
         )
 
-    def load_payload_field_mappings(
+    def load_verified_payload_mapping_set(
         self, context: TrustedRequestContext, signal_id: str, request_id: str,
-    ) -> tuple[IntakeTaskPayloadFieldMapping, ...]:
+    ) -> VerifiedIntakePayloadMappingSet:
         if not isinstance(context, TrustedRequestContext):
             raise TypeError("Foundation TrustedRequestContext is required")
-        return self.mapping_reader.load_payload_field_mappings(
+        return self.mapping_reader.load_verified_payload_mapping_set(
             context, signal_id, request_id,
         )
 
@@ -189,7 +189,7 @@ class AuthenticatedIntakeTaskHost:
             (self.foundation, "check_scope_access_as"),
             (self.scope_reader, "resolve_signal_scope"),
             (self.intake_reader, "load_signal"),
-            (self.intake_reader, "load_payload_field_mappings"),
+            (self.intake_reader, "load_verified_payload_mapping_set"),
             (self.d03_reader, "load_provenance_packet"),
             (self.d03_reader, "load_current_approved_sources"),
             (self.d03_reader, "verify_evidence_readback"),
@@ -265,9 +265,20 @@ class AuthenticatedIntakeTaskHost:
                     raise AuthenticatedIntakeHostError(
                         "persisted Intake signal is missing or its scope changed"
                     )
-                mappings = self.intake_reader.load_payload_field_mappings(
+                mapping_set = self.intake_reader.load_verified_payload_mapping_set(
                     context, submission.signal_id, submission.request_id,
                 )
+                if (
+                    not isinstance(mapping_set, VerifiedIntakePayloadMappingSet)
+                    or mapping_set.metadata.audit_delivery_state != "DELIVERED"
+                    or mapping_set.metadata.signal_id != submission.signal_id
+                    or mapping_set.metadata.request_id != submission.request_id
+                    or mapping_set.metadata.scope != exact_scope
+                    or mapping_set.metadata.parent_signal_version != signal.version
+                ):
+                    raise AuthenticatedIntakeHostError(
+                        "latest immutable Intake mapping set is not DELIVERED or is stale/mismatched"
+                    )
                 packet = self.d03_reader.load_provenance_packet(
                     context, signal, submission.request_id,
                 )
@@ -307,7 +318,7 @@ class AuthenticatedIntakeTaskHost:
                     task=task,
                     signal=signal,
                     provenance_packet=packet,
-                    field_mappings=mappings,
+                    mapping_set=mapping_set,
                     approved_sources=approved_sources,
                     issued_at=now,
                 )

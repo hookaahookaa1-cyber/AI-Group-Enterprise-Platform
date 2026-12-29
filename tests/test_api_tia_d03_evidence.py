@@ -71,6 +71,19 @@ def test_owner_d03_project_link_route_binds_exact_project_and_business():
     }
 
 
+def test_d03_project_link_route_rejects_project_id_whitespace():
+    tia = FakeTIA(SimpleNamespace(
+        request_id="REQ-1", request_version=1, link_status="NOT_LINKED",
+        project_link=None, page=None,
+    ))
+    response = client_for(tia).post(
+        "/api/v1/tia/requests/REQ-1/d03-project-link?business_id=BUS-1",
+        json={"project_id": " PROJ-1 "},
+    )
+    assert response.status_code == 422
+    assert tia.link_calls == []
+
+
 def test_d03_project_link_route_reports_owner_denial():
     tia = FakeTIA(SimpleNamespace(
         request_id="REQ-1", request_version=1, link_status="NOT_LINKED",

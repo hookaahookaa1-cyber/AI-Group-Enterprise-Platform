@@ -24432,3 +24432,11 @@
 - `79eaf65fd619` fix(tia): prevent repeated execution from the same workspace state
 
 <!-- activity-event:push:79eaf65fd619f6812b09a9a633ce3e653bbe7126 -->
+
+## 2026-12-29T03:15:54.398Z — Push to refs/heads/feat/tia-research-run-controls: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `120db1093453` fix(tia): model optional provider disclosure preparations
+
+<!-- activity-event:push:120db1093453fdbf5ff61f867e60bfc269a39179 -->

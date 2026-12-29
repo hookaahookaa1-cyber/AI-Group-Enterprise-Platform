@@ -3350,3 +3350,25 @@ PR #2269 merged to `main` as `19af6b966db946e6a2f390ad86b1d8049b48ab46` from exa
 2. Expose D03 receipt-binding history next to the ClaimAssessment history while preserving D03 as evidence system of record and its status as distinct from TIA commercial assessment.
 3. Resolve source hierarchy, independent corroboration and field-specific freshness semantics through evidence-backed policy, without inventing universal TTLs.
 4. Continue supplier-confirmed comparable-offer intake and evidence-backed landed-cost/time/risk comparison.
+
+
+## 2026-12-29 continuation — PR #2270 merged: exact TIA↔D03 capability provenance preview
+
+PR #2270 merged to `main` as `4f0b460c7d440531bef20f0a5fc443ea277820ea` from exact tested head `c6b4a72d3ca2eeac7d3c3cdb987ff4a62349249b`.
+
+- Added `TIAApplication.preview_capability_evidence_provenance_as`, CSRF-protected POST `/api/v1/tia/requests/{request_id}/capability-evidence-provenance`, typed client support and a per-evidence preview control in TIA Commercial Workspace.
+- The user selects one exact TIA counterparty EvidenceItem, capability family and source-grounded activity. TIA builds an ephemeral WP-2 assertion with the original EvidenceItem observation and `UNASSESSED` state; no capability assertion is persisted.
+- The preview reads only through the exact immutable current-request D03 project link and D03 `research.read` contract. It matches source URLs byte-for-byte; no URL normalization, hostname/company-name matching, target fetch or source-content copy.
+- D03 pages are read in a bounded maximum of five pages × 100 records. Every page must preserve the same request version, immutable project link, scope, query fingerprint, snapshot and ordering. The set must end in a terminal `COMPLETE` page before matching. Incomplete, denied, drifting or over-limit reads produce a gap and no match.
+- Exact D03 evidence IDs/versions/status/publisher/title/timestamps are returned as metadata only. `CAPTURED`/`REJECTED` warnings remain visible. D03 `VERIFIED` is not TIA claim verification, supplier qualification, current capability, stock or offer confirmation.
+- This is a read-only composition over existing `tia.counterparty.read`, `tia.evidence.list`, `tia.request.read` and D03 `research.read` paths. No new permission, Foundation action, D05 disposition, evidence master, data classification or retention decision is introduced.
+
+**Exact PR-head validation all SUCCESS:** TIA Operational Acceptance #684; PostgreSQL Conformance #1171; D03 Contract Tests #614; Enterprise Batch #5470; DB2-L AST Census #1382; W1 D05 Census #1544; Web Build #107; Playwright E2E #105; Project Activity Ledger #25508. Post-merge checks: Project Activity Ledger #25512 and W1 D05 Census #1545 completed SUCCESS; Web Build #108 and Playwright E2E #106 were still running at this documentation update and must be refreshed before further merge/production claims.
+
+No D03 project/evidence mutation, target-site retrieval, capability persistence, migration, provider activation, credentials, paid usage, model transfer, supplier communication, deployment or production cutover occurred.
+
+### Next integrated execution
+1. Connect the existing TIA D03 receipt-binding reader to an explicit Owner review flow for exact project/source/evidence versions and typed byte-read receipts; do not create a parallel evidence store.
+2. Expose D03 receipt-binding history alongside ClaimAssessment history while keeping D03 as evidence system of record and preserving the difference between D03 evidence verification and TIA commercial assessment.
+3. Resolve source hierarchy, independent corroboration and field-specific freshness semantics without universal TTL assumptions.
+4. Continue supplier-confirmed comparable-offer intake and evidence-backed landed-cost/time/risk comparison.

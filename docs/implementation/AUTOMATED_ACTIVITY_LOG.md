@@ -24528,3 +24528,14 @@
 - `107aef3ea999` test(tia): bind retry execution to stable prior-run key
 
 <!-- activity-event:push:107aef3ea999f51271713312e21a51ee8a2a1faf -->
+
+## 2026-12-29T03:20:02.136Z — PR #2263 opened: feat(tia): add governed Research Desk run controls
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 107aef3ea999f51271713312e21a51ee8a2a1faf
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6112057018:107aef3ea999f51271713312e21a51ee8a2a1faf -->

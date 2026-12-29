@@ -24791,3 +24791,11 @@
 - `75b7b472e38c` feat(tia): add Foundation disclosure decision client
 
 <!-- activity-event:push:75b7b472e38c015ced7b04f2a8529f88c4034980 -->
+
+## 2026-12-29T15:33:01.348Z — Push to refs/heads/feat/tia-foundation-disclosure-owner-decision: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ad0249a855a8` fix(tia): correct retry approval control markup
+
+<!-- activity-event:push:ad0249a855a88a6adfde49a141fe62316e84b9f1 -->

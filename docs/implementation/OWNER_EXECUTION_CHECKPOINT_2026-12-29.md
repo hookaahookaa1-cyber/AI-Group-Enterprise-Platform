@@ -69,3 +69,20 @@ Continue the production-first TIA trade desk path. Provider activation, credenti
 2. Add provider-specific fallback retry only with a distinct provider-bound exact-subset disclosure and separate usage reservation/receipt.
 3. Continue D03-authorized source inspection, evidence capture/read-back, counterparty/product/capability linkage and comparable-offer intake.
 4. Keep account/credential provisioning, provider activation, live external calls, paid usage and deployment separately Owner-gated.
+
+
+## Follow-on delivery — PR #2262 merged
+
+- Merge commit: `aa5215e95052ea91c5a21fdf92a92b9800a49158`.
+- Exact tested head: `b6417d7de0806a04e4e754480a48d7d08ed3b821`.
+- Added bounded SQLite/PostgreSQL exact-Business run-history listing and audited `tia.request.read` application method.
+- Added authenticated GET run-history API and read-only TIA Workspace history panel showing run lineage, query coverage, provider attribution, retry eligibility and stale-version warning. No raw query/provider payloads or opaque usage refs exposed.
+- Exact latest-head Owner Dashboard Web Build, Playwright E2E, PostgreSQL Conformance, Enterprise Batch, Operational Acceptance, Async Provider Usage, Adaptive Country Intelligence, D03 Contract, Discovery Provider, Trade Discovery Evidence Chain, DB2-L Census, W1 D05 Census and Project Activity Ledger all passed.
+- The history panel is read-only; initial run interaction and retry controls are next. Retry still requires exact prior-run-bound disclosure approval and governed execution.
+
+## Next execution
+
+1. Add initial Research Desk plan preview, disclosure preparation, visible approval state and execution controls in TIA Workspace.
+2. Add exact-subset retry controls that only use server-derived eligible query IDs and require separate disclosure approval and execution idempotency.
+3. Continue D03-authorized source inspection, evidence capture/read-back, counterparty/product/capability linkage and comparable-offer intake.
+4. Keep provider activation, credentials, live calls, paid usage, model transfer, supplier communication and deployment separately Owner-gated.

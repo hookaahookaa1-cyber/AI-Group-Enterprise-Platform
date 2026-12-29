@@ -23805,3 +23805,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:52435917348:1:success -->
+
+## 2026-12-29T02:50:26.725Z — Push to refs/heads/feat/tia-persist-research-run-coverage: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b382bf53c390` fix(tia): apply research run coverage before business RLS
+
+<!-- activity-event:push:b382bf53c390e7bbdd6a5430b3c72405bde55c7a -->

@@ -11,6 +11,10 @@ try:
 except ImportError:  # pragma: no cover
     psycopg = None
 
+from group_foundation.audit_contract import (
+    AppendDisposition, ExactEventDisposition, ExactEventLookupResult,
+    FoundationAuditAppendReceipt,
+)
 from group_foundation.models import Scope
 from group_foundation.request_boundary import AuthenticatedRequest
 from group_foundation.trusted_identity import TrustedPrincipal, TrustedRequestContext
@@ -24,18 +28,44 @@ from tia.agents.postgres_intake_payload_mapping import (
     PostgreSQLIntakePayloadMappingRepository,
     POSTGRES_INTAKE_PAYLOAD_MAPPING_MIGRATIONS,
 )
+from tia.agents.postgres_intake_mapping_audit import (
+    IntakeMappingAuditRelayError,
+    IntakeMappingD05EventDisposition,
+    PostgreSQLIntakePayloadMappingAuditRelay,
+)
+from tia.requests.models import (
+    BuyerMode, ProductRequirements, TradeRequest, TradeRequestStatus,
+)
+from tia.requests.postgres_repository import (
+    PostgreSQLTradeRequestRepository,
+    TRADE_REQUEST_POSTGRES_MIGRATIONS,
+)
 from tia.intake.postgres_repository import (
     PostgreSQLIntakeSignalRepository,
     POSTGRES_INTAKE_SIGNAL_MIGRATIONS,
 )
 from tia.agents.model_routing import DataClassification
+from tia.application import TIAApplication
 from tia.agents.recovery import AgentEffectClass, AgentExecutionPolicy
-from tia.agents.task_payload_intake_planner import IntakeTaskPayloadFieldMapping
+from tia.agents.task_payload_intake_planner import (
+    IntakePayloadFieldMappingProposal,
+    IntakePayloadMappingSetMetadata,
+    IntakeTaskPayloadFieldMapping,
+    VerifiedIntakePayloadMappingSet,
+    TIA_INTAKE_MAPPING_CLASSIFICATION_POLICY_ID,
+    TIA_INTAKE_MAPPING_CLASSIFICATION_POLICY_VERSION,
+    TIA_INTAKE_MAPPING_POLICY_PURPOSE,
+    intake_payload_mapping_set_digest,
+    source_policy_receipts_digest,
+)
 from tia.intake.models import (
     HypothesisKind, IntakeOriginKind, IntakeSignalKind, IntakeSignalStatus,
     SignalHypothesis, TIAIntakeSignal,
 )
-from tia.research_integration.contracts import D03EvidenceStatus, ResearchEvidenceReference, ResearchSourceMetadata
+from tia.research_integration.contracts import (
+    D03EvidenceStatus, D03SourcePolicyVerificationReceipt,
+    ResearchEvidenceReference, ResearchSourceMetadata,
+)
 from tia.research_integration.intake_evidence import IntakeSignalProvenancePacket, IntakeSourceEvidenceLink
 from tia.agents.postgres_task_store import PostgreSQLAgentTaskStore
 from tia.agents.postgres_task_provenance import (
@@ -55,6 +85,103 @@ from tia.agents.task_payload_provenance_attestor import (
 DSN = os.environ.get("TIA_POSTGRES_DSN")
 
 
+class _FakeFoundationAuditPort:
+    def __init__(self):
+        self.connection = object()
+        self.events = {}
+
+    def read_exact(self, expected):
+        stored = self.events.get(expected.identity)
+        if stored is None:
+            return ExactEventLookupResult(
+                identity=expected.identity,
+                disposition=ExactEventDisposition.NOT_FOUND_COMPLETE,
+            )
+        disposition = (
+            ExactEventDisposition.FOUND_MATCH
+            if stored.canonical_immutable_content() == expected.canonical_immutable_content()
+            else ExactEventDisposition.FOUND_CONFLICT
+        )
+        return ExactEventLookupResult(
+            identity=expected.identity,
+            disposition=disposition,
+            stored_envelope=stored,
+        )
+
+    def append(self, envelope, *, transaction_ref=None):
+        self.events[envelope.identity] = envelope
+        return FoundationAuditAppendReceipt.for_envelope(
+            envelope, AppendDisposition.COMMITTED,
+        )
+
+
+def make_source_policy_receipt(source, scope, now, *, suffix="1"):
+    return D03SourcePolicyVerificationReceipt(
+        verification_ref=f"POLICY-{source.source_id}-{suffix}",
+        verifier_id="test-source-policy-verifier",
+        source_id=source.source_id,
+        source_version=source.source_version,
+        scope=scope,
+        source_locator="https://registry.example/source/1",
+        permitted_use=source.permitted_use,
+        retrieval_mode="manual",
+        purpose=TIA_INTAKE_MAPPING_POLICY_PURPOSE,
+        terms_ref="terms-v1",
+        license_ref="license-v1",
+        access_policy_ref="access-v1",
+        robots_policy_ref="robots-v1",
+        terms_verification="verified",
+        license_verification="verified",
+        access_verification="verified",
+        robots_verification="verified",
+        terms_evidence_refs=("terms-evidence-1",),
+        license_evidence_refs=("license-evidence-1",),
+        access_evidence_refs=("access-evidence-1",),
+        robots_evidence_refs=("robots-evidence-1",),
+        verified_at=(now - timedelta(minutes=1)).isoformat(),
+        # Wide enough for this fixture's wall-clock application call and frozen host clock.
+        expires_at=(now + timedelta(days=7)).isoformat(),
+    )
+
+
+def make_verified_mapping_set(task, signal, mappings, source, now):
+    receipt = make_source_policy_receipt(source, task.scope, now)
+    metadata = IntakePayloadMappingSetMetadata(
+        mapping_set_id=f"IMSET-{signal.signal_id}-{task.request_id}",
+        mapping_set_version=1,
+        signal_id=signal.signal_id,
+        request_id=task.request_id,
+        scope=task.scope,
+        parent_signal_version=signal.version,
+        parent_request_version=1,
+        payload_sha256=canonical_payload_digest(task.input_payload),
+        mapping_set_digest="0" * 64,
+        classification_policy_id=TIA_INTAKE_MAPPING_CLASSIFICATION_POLICY_ID,
+        classification_policy_version=TIA_INTAKE_MAPPING_CLASSIFICATION_POLICY_VERSION,
+        source_policy_receipt_refs=(receipt.verification_ref,),
+        source_policy_receipts_digest=source_policy_receipts_digest((receipt,)),
+        audit_delivery_state="DELIVERED",
+        created_by=signal.captured_by,
+        principal_id="PRINCIPAL-PG-TEST",
+        created_at=now,
+        idempotency_key_digest="b" * 64,
+        predecessor_mapping_set_id=None,
+    )
+    metadata = replace(
+        metadata,
+        mapping_set_digest=intake_payload_mapping_set_digest(
+            metadata=metadata,
+            field_mappings=mappings,
+            source_policy_receipts=(receipt,),
+        ),
+    )
+    return VerifiedIntakePayloadMappingSet(
+        metadata=metadata,
+        field_mappings=mappings,
+        source_policy_receipts=(receipt,),
+    )
+
+
 @unittest.skipUnless(DSN and psycopg, "requires psycopg and disposable TIA_POSTGRES_DSN")
 class PostgreSQLTaskPayloadProvenancePlanStoreTests(unittest.TestCase):
     @classmethod
@@ -64,14 +191,23 @@ class PostgreSQLTaskPayloadProvenancePlanStoreTests(unittest.TestCase):
             cur.execute("DROP TABLE IF EXISTS tia_agent_task_provenance_plans CASCADE")
             cur.execute("DROP TABLE IF EXISTS tia_agent_task_attempt_events CASCADE")
             cur.execute("DROP TABLE IF EXISTS tia_agent_tasks CASCADE")
+            cur.execute("DROP TABLE IF EXISTS tia_intake_payload_mapping_audit_outbox CASCADE")
+            cur.execute("DROP TABLE IF EXISTS tia_intake_payload_mapping_set_fields CASCADE")
+            cur.execute("DROP TABLE IF EXISTS tia_intake_payload_mapping_sets CASCADE")
             cur.execute("DROP TABLE IF EXISTS tia_intake_payload_field_mappings CASCADE")
+            cur.execute("DROP TABLE IF EXISTS tia_trade_requests CASCADE")
             cur.execute("DROP TABLE IF EXISTS tia_intake_signal_transitions CASCADE")
             cur.execute("DROP TABLE IF EXISTS tia_intake_signals CASCADE")
             cur.execute("DROP FUNCTION IF EXISTS tia_intake_payload_mappings_immutable_guard() CASCADE")
+            cur.execute("DROP FUNCTION IF EXISTS tia_intake_mapping_set_immutable_guard() CASCADE")
+            cur.execute("DROP FUNCTION IF EXISTS tia_intake_mapping_outbox_guard() CASCADE")
             cur.execute("DROP FUNCTION IF EXISTS tia_reject_agent_attempt_event_mutation() CASCADE")
             cur.execute("DROP FUNCTION IF EXISTS tia_reject_task_provenance_plan_mutation() CASCADE")
             cur.execute(Path("db/migrations/tia/0013_create_tia_agent_tasks.sql").read_text())
             cur.execute(Path("db/migrations/tia/0022_create_tia_agent_task_provenance_plans.sql").read_text())
+            for migration in TRADE_REQUEST_POSTGRES_MIGRATIONS:
+                for statement in migration.statements:
+                    cur.execute(statement)
             for migration in POSTGRES_INTAKE_SIGNAL_MIGRATIONS:
                 for statement in migration.statements:
                     cur.execute(statement)
@@ -101,10 +237,16 @@ class PostgreSQLTaskPayloadProvenancePlanStoreTests(unittest.TestCase):
             cur.execute("DROP TABLE IF EXISTS tia_agent_task_provenance_plans CASCADE")
             cur.execute("DROP TABLE IF EXISTS tia_agent_task_attempt_events CASCADE")
             cur.execute("DROP TABLE IF EXISTS tia_agent_tasks CASCADE")
+            cur.execute("DROP TABLE IF EXISTS tia_intake_payload_mapping_audit_outbox CASCADE")
+            cur.execute("DROP TABLE IF EXISTS tia_intake_payload_mapping_set_fields CASCADE")
+            cur.execute("DROP TABLE IF EXISTS tia_intake_payload_mapping_sets CASCADE")
             cur.execute("DROP TABLE IF EXISTS tia_intake_payload_field_mappings CASCADE")
+            cur.execute("DROP TABLE IF EXISTS tia_trade_requests CASCADE")
             cur.execute("DROP TABLE IF EXISTS tia_intake_signal_transitions CASCADE")
             cur.execute("DROP TABLE IF EXISTS tia_intake_signals CASCADE")
             cur.execute("DROP FUNCTION IF EXISTS tia_intake_payload_mappings_immutable_guard() CASCADE")
+            cur.execute("DROP FUNCTION IF EXISTS tia_intake_mapping_set_immutable_guard() CASCADE")
+            cur.execute("DROP FUNCTION IF EXISTS tia_intake_mapping_outbox_guard() CASCADE")
             cur.execute("DROP FUNCTION IF EXISTS tia_reject_task_provenance_plan_mutation() CASCADE")
             cur.execute("DROP FUNCTION IF EXISTS tia_reject_agent_attempt_event_mutation() CASCADE")
         cls.connection.commit()
@@ -113,10 +255,11 @@ class PostgreSQLTaskPayloadProvenancePlanStoreTests(unittest.TestCase):
     def setUp(self):
         with self.connection.cursor() as cur:
             cur.execute("TRUNCATE tia_agent_task_provenance_plans,tia_agent_task_attempt_events,tia_agent_tasks CASCADE")
-            cur.execute("TRUNCATE tia_intake_payload_field_mappings,tia_intake_signal_transitions,tia_intake_signals CASCADE")
+            cur.execute("TRUNCATE tia_intake_payload_mapping_audit_outbox,tia_intake_payload_mapping_set_fields,tia_intake_payload_mapping_sets,tia_intake_payload_field_mappings,tia_intake_signal_transitions,tia_intake_signals,tia_trade_requests CASCADE")
         self.connection.commit()
         self.intake_repository = PostgreSQLIntakeSignalRepository(self.connection)
         self.mapping_repository = PostgreSQLIntakePayloadMappingRepository(self.connection)
+        self.trade_request_repository = PostgreSQLTradeRequestRepository(self.connection)
         self.task_store = PostgreSQLAgentTaskStore(self.connection, clock=lambda: self.now)
         self.plan_store = PostgreSQLTaskPayloadProvenancePlanStore(
             self.connection, clock=lambda: self.now,
@@ -157,6 +300,14 @@ class PostgreSQLTaskPayloadProvenancePlanStoreTests(unittest.TestCase):
                     classification=DataClassification.BUSINESS_CONFIDENTIAL,
                 ),
             ),
+            mapping_set_id="IMSET-PLAN-TEST",
+            mapping_set_version=1,
+            mapping_set_digest="c" * 64,
+            parent_signal_version=1,
+            parent_request_version=1,
+            classification_policy_id=TIA_INTAKE_MAPPING_CLASSIFICATION_POLICY_ID,
+            classification_policy_version=TIA_INTAKE_MAPPING_CLASSIFICATION_POLICY_VERSION,
+            source_policy_receipts_digest="d" * 64,
         )
 
     def test_composition_atomically_enqueues_trusted_intake_task_and_exact_plan(self):
@@ -242,6 +393,8 @@ class PostgreSQLTaskPayloadProvenancePlanStoreTests(unittest.TestCase):
                 classification=DataClassification.BUSINESS_CONFIDENTIAL,
             ),
         )
+        mapping_set = make_verified_mapping_set(task, signal, mappings, source, self.now)
+
         class Resolver:
             def resolve(self, received_task):
                 return received_task.data_classification
@@ -257,7 +410,7 @@ class PostgreSQLTaskPayloadProvenancePlanStoreTests(unittest.TestCase):
             task=task,
             signal=signal,
             provenance_packet=packet,
-            field_mappings=mappings,
+            mapping_set=mapping_set,
             approved_sources=(source,),
             issued_at=self.now,
             maximum_plan_lifetime=timedelta(minutes=4),
@@ -272,7 +425,7 @@ class PostgreSQLTaskPayloadProvenancePlanStoreTests(unittest.TestCase):
             task=task,
             signal=signal,
             provenance_packet=packet,
-            field_mappings=mappings,
+            mapping_set=mapping_set,
             approved_sources=(source,),
             issued_at=self.now,
             maximum_plan_lifetime=timedelta(minutes=4),
@@ -351,20 +504,18 @@ class PostgreSQLTaskPayloadProvenancePlanStoreTests(unittest.TestCase):
             coverage={},
             metadata_version="v1",
         )
-        mappings = (
-            IntakeTaskPayloadFieldMapping(
+        mapping_proposals = (
+            IntakePayloadFieldMappingProposal(
                 payload_path="/product",
                 hypothesis_id="HYP-PG-HOST-1",
                 tia_evidence_ids=("TIA-EVD-PG-HOST-1",),
                 d03_evidence_ids=("D03-EVD-PG-HOST-1",),
-                classification=DataClassification.BUSINESS_CONFIDENTIAL,
             ),
-            IntakeTaskPayloadFieldMapping(
+            IntakePayloadFieldMappingProposal(
                 payload_path="/country",
                 hypothesis_id="HYP-PG-HOST-1",
                 tia_evidence_ids=("TIA-EVD-PG-HOST-1",),
                 d03_evidence_ids=("D03-EVD-PG-HOST-1",),
-                classification=DataClassification.BUSINESS_CONFIDENTIAL,
             ),
         )
 
@@ -375,9 +526,14 @@ class PostgreSQLTaskPayloadProvenancePlanStoreTests(unittest.TestCase):
         class Guard:
             @contextmanager
             def bind(self, authenticated_request):
-                if authenticated_request is not request:
+                if (
+                    not isinstance(authenticated_request, AuthenticatedRequest)
+                    or authenticated_request.context.principal != context.principal
+                    or authenticated_request.context.session_id != context.session_id
+                    or authenticated_request.correlation_id != request.correlation_id
+                ):
                     raise AssertionError("unexpected authenticated request")
-                yield context
+                yield authenticated_request.context
 
         class FoundationAuthorization:
             def __init__(self):
@@ -386,35 +542,122 @@ class PostgreSQLTaskPayloadProvenancePlanStoreTests(unittest.TestCase):
             def check_scope_access_as(self, trusted_context, *, permission, scope):
                 self.checks.append((trusted_context, permission, scope))
 
-        # Persist actual Intake records and use the production PostgreSQL reader.
-        self.intake_repository.create(signal)
-        self.mapping_repository.save_for_request(
-            signal_id=signal.signal_id,
-            request_id="REQ-PG-HOST-1",
-            business_id=scope.business_id,
-            mappings=mappings,
-            created_at=self.now.isoformat(),
-        )
-        intake_reader = PostgreSQLAuthenticatedIntakeSignalReader(
-            repository=self.intake_repository,
-            mapping_reader=self.mapping_repository,
-        )
+            def check_scope_access_for_protected_operation_as(self, trusted_context, *, permission, scope):
+                if permission != "tia.intake.payload_mapping.write" or scope != signal.scope:
+                    raise PermissionError("mapping write scope denied")
+                return trusted_context.principal.employee_id
+
+        class ActorKindResolver:
+            def resolve_actor_kind(self, trusted_context):
+                return "employee"
+
+        def same_trusted_context(candidate):
+            return (
+                isinstance(candidate, TrustedRequestContext)
+                and candidate.principal == context.principal
+                and candidate.session_id == context.session_id
+            )
 
         class D03Reader:
+            def __init__(self, now):
+                self.now = now
+
             def load_provenance_packet(self, trusted_context, loaded_signal, request_id):
-                if trusted_context is not context or loaded_signal != signal or request_id != "REQ-PG-HOST-1":
+                if not same_trusted_context(trusted_context) or loaded_signal != signal or request_id != "REQ-PG-HOST-1":
                     raise AssertionError("D03 provenance read must be exact")
                 return packet
 
             def load_current_approved_sources(self, trusted_context, loaded_packet):
-                if trusted_context is not context or loaded_packet is not packet:
+                if not same_trusted_context(trusted_context) or loaded_packet is not packet:
                     raise AssertionError("approved source read must be exact")
                 return (source,)
 
+            def verify_source_policy_for_use(self, trusted_context, loaded_packet, approved_sources, *, purpose, now):
+                if not same_trusted_context(trusted_context) or loaded_packet is not packet or approved_sources != (source,):
+                    raise AssertionError("source policy verification must be exact")
+                if purpose != TIA_INTAKE_MAPPING_POLICY_PURPOSE:
+                    raise AssertionError("unexpected source policy purpose")
+                # The host and this conformance fixture share the frozen test clock.
+                # TIAApplication obtains a wall-clock timestamp internally; using it here
+                # would make the receipt appear to come from the future to the host clock.
+                return (make_source_policy_receipt(source, scope, self.now, suffix="pg-host"),)
+
             def verify_evidence_readback(self, trusted_context, loaded_packet, approved_sources):
-                if trusted_context is not context or loaded_packet is not packet or approved_sources != (source,):
+                if not same_trusted_context(trusted_context) or loaded_packet is not packet or approved_sources != (source,):
                     raise AssertionError("evidence read-back must be exact")
                 return True
+
+        # Persist exact signal/request parents, then create the mapping through the canonical TIA facade.
+        trade_request = TradeRequest(
+            request_id="REQ-PG-HOST-1",
+            scope=scope,
+            title="Fish oil import request",
+            buyer_mode=BuyerMode.BUYER_FIRST,
+            product=ProductRequirements("fish oil"),
+            target_countries=("EG",),
+            status=TradeRequestStatus.IN_DISCOVERY,
+            created_by="EMP-INTAKE-1",
+            created_at=self.now.isoformat(),
+            updated_at=self.now.isoformat(),
+        )
+        self.trade_request_repository.create(trade_request)
+        self.intake_repository.create(signal)
+        mapping_application = TIAApplication(
+            FoundationAuthorization(),
+            trade_requests=self.trade_request_repository,
+            counterparties=object(),
+            evidence=object(),
+            discovery=object(),
+            verification=object(),
+            website_inspection=object(),
+            intake_signals=self.intake_repository,
+            intake_payload_mappings=self.mapping_repository,
+            intake_provenance_reader=D03Reader(self.now),
+            intake_mapping_actor_kind_resolver=ActorKindResolver(),
+        )
+        mapping_outcome = mapping_application.create_intake_payload_mapping_set_as(
+            context,
+            signal_id=signal.signal_id,
+            request_id="REQ-PG-HOST-1",
+            expected_signal_version=signal.version,
+            expected_request_version=trade_request.version,
+            task_payload={"product": signal.title, "country": "EG"},
+            field_mappings=mapping_proposals,
+            idempotency_key="pg-host-mapping-1",
+        )
+        foundation_port = _FakeFoundationAuditPort()
+        blocked_relay = PostgreSQLIntakePayloadMappingAuditRelay(
+            self.connection, foundation_port,
+        )
+        with self.assertRaisesRegex(IntakeMappingAuditRelayError, "authoritative D05 event-class reader"):
+            blocked_relay.relay_one(mapping_outcome.mapping_set_id)
+        with self.connection.cursor() as cur:
+            cur.execute(
+                "SELECT delivery_state FROM tia_intake_payload_mapping_audit_outbox WHERE outbox_id=%s",
+                (mapping_outcome.mapping_set_id,),
+            )
+            self.assertEqual(cur.fetchone()[0], "PENDING")
+        self.connection.commit()
+
+        class TestD05DispositionReader:
+            def resolve_producer_event_disposition(self, producer_event_name, resource_type):
+                return IntakeMappingD05EventDisposition(
+                    decision_ref="TEST-D05-EC08-INTAKE-MAPPING",
+                    producer_event_name=producer_event_name,
+                    resource_type=resource_type,
+                    event_class="EC-08",
+                    status="APPROVED",
+                )
+
+        mapping_audit_relay = PostgreSQLIntakePayloadMappingAuditRelay(
+            self.connection, foundation_port,
+            d05_disposition_reader=TestD05DispositionReader(),
+        )
+        self.assertTrue(mapping_audit_relay.relay_one(mapping_outcome.mapping_set_id))
+        intake_reader = PostgreSQLAuthenticatedIntakeSignalReader(
+            repository=self.intake_repository,
+            mapping_reader=self.mapping_repository,
+        )
 
         class Resolver:
             def resolve(self, received_task):
@@ -455,7 +698,7 @@ class PostgreSQLTaskPayloadProvenancePlanStoreTests(unittest.TestCase):
             scope_reader=intake_reader,
             scope_permission="tia.intake.task.enqueue",
             intake_reader=intake_reader,
-            d03_reader=D03Reader(),
+            d03_reader=D03Reader(self.now),
             task_factory=task_factory,
             task_composition=composition,
             runtime=type("RuntimeBinding", (), {"task_provenance_composition": composition})(),

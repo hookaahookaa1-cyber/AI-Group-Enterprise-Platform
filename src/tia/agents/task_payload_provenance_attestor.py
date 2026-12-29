@@ -94,6 +94,14 @@ class TaskPayloadProvenancePlan:
     issued_at: datetime
     expires_at: datetime
     field_plans: tuple[TaskPayloadFieldPlan, ...]
+    mapping_set_id: str
+    mapping_set_version: int
+    mapping_set_digest: str
+    parent_signal_version: int
+    parent_request_version: int
+    classification_policy_id: str
+    classification_policy_version: str
+    source_policy_receipts_digest: str
 
     def __post_init__(self) -> None:
         for name in ("plan_ref", "planner_id", "task_id", "request_id", "role_id", "input_contract"):
@@ -114,6 +122,21 @@ class TaskPayloadProvenancePlan:
                 raise ValueError(f"{name} must be timezone-aware")
         if self.expires_at <= self.issued_at:
             raise ValueError("plan expiry must follow issuance")
+        for name in ("mapping_set_id", "classification_policy_id", "classification_policy_version"):
+            value = getattr(self, name)
+            if not isinstance(value, str) or not value.strip():
+                raise ValueError(f"{name} is required")
+        for name in ("mapping_set_version", "parent_signal_version", "parent_request_version"):
+            value = getattr(self, name)
+            if isinstance(value, bool) or not isinstance(value, int) or value < 1:
+                raise ValueError(f"{name} must be a positive integer")
+        for name in ("mapping_set_digest", "source_policy_receipts_digest"):
+            value = getattr(self, name)
+            if (
+                not isinstance(value, str) or len(value) != 64
+                or any(char not in "0123456789abcdef" for char in value)
+            ):
+                raise ValueError(f"{name} must be a lowercase SHA-256 digest")
         plans = tuple(self.field_plans)
         if not plans or any(not isinstance(item, TaskPayloadFieldPlan) for item in plans):
             raise ValueError("typed per-field provenance plans are required")

@@ -9,11 +9,18 @@ from group_foundation.trusted_identity import TrustedRequestContext
 from tia.agents.postgres_authenticated_d03_intake_reader import (
     AuthenticatedD03IntakeReaderError,
     PostgreSQLAuthenticatedD03TaskProvenanceReader,
+    build_postgres_authenticated_d03_intake_mapping_reader,
     build_postgres_authenticated_d03_task_provenance_reader,
 )
 from tia.research_integration.d03_adapter import D03ResearchApplicationServiceAdapter
 from tia.agents.d03_evidence_readback import D03ResearchEvidenceReadBackAdapter
-from tia.research_integration.contracts import ResearchReadOutcome, ResearchReadPage
+from tia.research_integration.contracts import (
+    D03SourcePolicyVerificationReceipt,
+    ResearchReadOutcome, ResearchReadPage, ResearchSourceMetadata,
+)
+from group_operating_systems.research.retrieval_policy import (
+    PolicyVerification, SourcePolicyVerificationReceipt,
+)
 
 
 class _Repository:
@@ -260,6 +267,32 @@ def _d03_application_service(*, document_storage=True, transfer_authorizer=True)
         list_approved_sources=lambda *_args, **_kwargs: None,
         read_active_project=lambda *_args, **_kwargs: None,
         list_project_evidence=lambda *_args, **_kwargs: None,
+        read_approved_source=lambda *_args, **_kwargs: None,
+        verify_source_policy_for_use=lambda context, source_id, **kwargs: SourcePolicyVerificationReceipt(
+            verification_ref=f"policy://{source_id}/v7",
+            verifier_id="test-source-policy-verifier",
+            source_id=source_id,
+            source_version=kwargs["expected_source_version"],
+            scope=kwargs["scope"],
+            source_locator="https://registry.example/record/1",
+            permitted_use="research",
+            retrieval_mode="manual",
+            purpose=kwargs["purpose"],
+            terms_ref="terms-v1",
+            license_ref="license-v1",
+            access_policy_ref="access-v1",
+            robots_policy_ref="robots-v1",
+            terms_verification=PolicyVerification.VERIFIED,
+            license_verification=PolicyVerification.VERIFIED,
+            access_verification=PolicyVerification.VERIFIED,
+            robots_verification=PolicyVerification.VERIFIED,
+            terms_evidence_ref="terms-evidence-1",
+            license_evidence_ref="license-evidence-1",
+            access_evidence_ref="access-evidence-1",
+            robots_evidence_ref="robots-evidence-1",
+            verified_at="2026-12-25T09:00:00Z",
+            expires_at="2027-01-10T10:00:00Z",
+        ),
         read_source_retrieval_grant=lambda *_args, **_kwargs: None,
         read_model_processing_evidence_objects=lambda *_args, **_kwargs: None,
         read_model_processing_evidence_object=lambda *_args, **_kwargs: None,
@@ -280,6 +313,62 @@ def test_composition_uses_real_d03_application_and_typed_byte_readback_adapters(
 
     assert isinstance(reader.d03_research, D03ResearchApplicationServiceAdapter)
     assert isinstance(reader._readback, D03ResearchEvidenceReadBackAdapter)
+
+
+def test_source_policy_only_reader_verifies_exact_packet_sources_without_model_transfer_authority():
+    scope = Scope("GROUP-1", "COMPANY-1", "BUSINESS-1")
+    connection = object()
+    packet, _approved, evidence = _readback_packet(scope)
+    source = ResearchSourceMetadata(
+        source_id=evidence.source_id,
+        source_version=7,
+        status="approved",
+        scope=scope,
+        trust_tier="tier_1",
+        permitted_use="research",
+        coverage={},
+        metadata_version="v1",
+    )
+    service = _d03_application_service(transfer_authorizer=False)
+    reader = build_postgres_authenticated_d03_intake_mapping_reader(
+        trade_requests=_Repository(connection),
+        project_links=_Repository(connection),
+        tia_evidence=_Repository(connection),
+        research_application_service=service,
+    )
+
+    receipts = reader.verify_source_policy_for_use(
+        object.__new__(TrustedRequestContext),
+        packet,
+        (source,),
+        purpose="tia.intake.payload_mapping.write",
+        now=__import__("datetime").datetime.fromisoformat("2026-12-25T10:00:00+00:00"),
+    )
+
+    assert len(receipts) == 1
+    assert isinstance(receipts[0], D03SourcePolicyVerificationReceipt)
+    assert receipts[0].source_id == source.source_id
+    assert receipts[0].source_version == source.source_version
+    assert receipts[0].scope == scope
+    assert receipts[0].purpose == "tia.intake.payload_mapping.write"
+    assert reader._readback is None
+    with pytest.raises(AuthenticatedD03IntakeReaderError, match="byte-readback adapter is not configured"):
+        reader.verify_evidence_readback(
+            object.__new__(TrustedRequestContext), packet, (source,),
+        )
+
+
+def test_source_policy_only_reader_requires_trusted_d03_source_policy_verifier():
+    connection = object()
+    service = _d03_application_service()
+    service.source_policy_verifier = None
+    with pytest.raises(ValueError, match="source-policy verifier"):
+        build_postgres_authenticated_d03_intake_mapping_reader(
+            trade_requests=_Repository(connection),
+            project_links=_Repository(connection),
+            tia_evidence=_Repository(connection),
+            research_application_service=service,
+        )
 
 
 def test_composition_rejects_missing_d03_byte_storage_verifier():

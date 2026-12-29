@@ -155,7 +155,7 @@ class FoundationAuthenticatedRequestProviderTests(unittest.TestCase):
             def load_signal(self, *_args):
                 raise AssertionError("Intake details read before Foundation authorization")
 
-            def load_payload_field_mappings(self, *_args):
+            def load_verified_payload_mapping_set(self, *_args):
                 raise AssertionError("payload mappings read before Foundation authorization")
 
             def load_provenance_packet(self, *_args):

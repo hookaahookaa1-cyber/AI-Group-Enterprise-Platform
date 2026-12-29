@@ -1066,13 +1066,15 @@ class PostgreSQLResearchIntelligenceAcceptanceTests(ResearchIntelligenceAcceptan
                 observation="Official registry record for the entity.",
                 polarity=EvidencePolarity.SUPPORTS,
             )
+            from tia.intake.postgres_repository import (
+                PostgreSQLIntakeSignalRepository, POSTGRES_INTAKE_SIGNAL_MIGRATIONS,
+            )
             from tia.agents.postgres_intake_payload_mapping import (
                 PostgreSQLIntakePayloadMappingRepository,
                 POSTGRES_INTAKE_PAYLOAD_MAPPING_MIGRATIONS,
             )
-            from tia.intake.postgres_repository import (
-                PostgreSQLIntakeSignalRepository, POSTGRES_INTAKE_SIGNAL_MIGRATIONS,
-            )
+            from tia.agents.task_payload_intake_planner import IntakePayloadFieldMappingProposal
+            from tia.application import TIAApplication
             from tia.requests.postgres_repository import (
                 PostgreSQLTradeRequestRepository, TRADE_REQUEST_POSTGRES_MIGRATIONS,
             )
@@ -1082,9 +1084,6 @@ class PostgreSQLResearchIntelligenceAcceptanceTests(ResearchIntelligenceAcceptan
             from tia.research_integration.postgres_link_repository import (
                 PostgreSQLResearchProjectLinkRepository, TIA_D03_LINK_POSTGRES_MIGRATIONS,
             )
-            from tia.agents.task_payload_intake_planner import IntakeTaskPayloadFieldMapping
-            from tia.agents.model_routing import DataClassification
-
             tia_schema = "tia_authenticated_d03_" + uuid4().hex
             tia_connection = psycopg.connect(_POSTGRES_DSN)
             tia_connection.execute(f'CREATE SCHEMA "{tia_schema}"')
@@ -1093,8 +1092,8 @@ class PostgreSQLResearchIntelligenceAcceptanceTests(ResearchIntelligenceAcceptan
             try:
                 for migrations in (
                     POSTGRES_INTAKE_SIGNAL_MIGRATIONS,
-                    POSTGRES_INTAKE_PAYLOAD_MAPPING_MIGRATIONS,
                     TRADE_REQUEST_POSTGRES_MIGRATIONS,
+                    POSTGRES_INTAKE_PAYLOAD_MAPPING_MIGRATIONS,
                     TIA_EVIDENCE_POSTGRES_MIGRATIONS,
                     TIA_D03_LINK_POSTGRES_MIGRATIONS,
                 ):
@@ -1113,20 +1112,6 @@ class PostgreSQLResearchIntelligenceAcceptanceTests(ResearchIntelligenceAcceptan
                 request_repository.create(request)
                 link_repository.create(link)
                 tia_evidence_repository.add_evidence(tia_evidence)
-                mapping_repository.save_for_request(
-                    signal_id=signal.signal_id,
-                    request_id=request_id,
-                    business_id=self.scope.business_id,
-                    mappings=(IntakeTaskPayloadFieldMapping(
-                        payload_path="/product",
-                        hypothesis_id="HYP-TIA-D03-PG-001",
-                        tia_evidence_ids=(tia_evidence.evidence_id,),
-                        d03_evidence_ids=("EVD-001",),
-                        classification=DataClassification.BUSINESS_CONFIDENTIAL,
-                    ),),
-                    created_at="2026-11-28T10:20:00Z",
-                )
-
                 reader = build_postgres_authenticated_d03_task_provenance_reader(
                     trade_requests=request_repository,
                     project_links=link_repository,
@@ -1134,6 +1119,61 @@ class PostgreSQLResearchIntelligenceAcceptanceTests(ResearchIntelligenceAcceptan
                     research_application_service=self.service,
                 )
                 context = _actor("EMP-STRATEGY", "p-strategy")
+                class MappingFoundation:
+                    scope = self.scope
+
+                    def check_scope_access_for_protected_operation_as(self, trusted_context, *, permission, scope):
+                        if permission != "tia.intake.payload_mapping.write" or scope != self.scope:
+                            raise PermissionError("mapping write denied")
+                        return trusted_context.principal.employee_id
+
+                class MappingActorKindResolver:
+                    def resolve_actor_kind(self, trusted_context):
+                        return "employee"
+
+                mapping_application = TIAApplication(
+                    MappingFoundation(),
+                    trade_requests=request_repository,
+                    counterparties=object(),
+                    evidence=tia_evidence_repository,
+                    discovery=object(),
+                    verification=object(),
+                    website_inspection=object(),
+                    intake_signals=intake_repository,
+                    intake_payload_mappings=mapping_repository,
+                    intake_provenance_reader=reader,
+                    intake_mapping_actor_kind_resolver=MappingActorKindResolver(),
+                )
+                mapping_outcome = mapping_application.create_intake_payload_mapping_set_as(
+                    context,
+                    signal_id=signal.signal_id,
+                    request_id=request_id,
+                    expected_signal_version=signal.version,
+                    expected_request_version=request.version,
+                    task_payload={"product": signal.title},
+                    field_mappings=(
+                        IntakePayloadFieldMappingProposal(
+                            payload_path="/product",
+                            hypothesis_id="HYP-TIA-D03-PG-001",
+                            tia_evidence_ids=(tia_evidence.evidence_id,),
+                            d03_evidence_ids=("EVD-001",),
+                        ),
+                    ),
+                    idempotency_key="tia-d03-pg-mapping-1",
+                )
+                # This D03 read-back test isolates the byte-integrity path. The
+                # typed relay's exact append/read-back lifecycle is covered by
+                # the dedicated PostgreSQL mapping-relay integration test.
+                with tia_connection.transaction():
+                    with tia_connection.cursor() as cur:
+                        cur.execute(
+                            """UPDATE tia_intake_payload_mapping_audit_outbox
+                                  SET delivery_state='DELIVERED',
+                                      foundation_event_id=source_event_id,
+                                      delivered_at=%s
+                                WHERE outbox_id=%s""",
+                            ("2026-11-28T10:20:00Z", mapping_outcome.mapping_set_id),
+                        )
                 packet = reader.load_provenance_packet(context, signal, request_id)
                 approved_sources = reader.load_current_approved_sources(context, packet)
                 readback_ok = reader.verify_evidence_readback(context, packet, approved_sources)

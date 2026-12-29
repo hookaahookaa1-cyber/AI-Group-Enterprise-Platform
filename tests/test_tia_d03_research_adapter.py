@@ -1,15 +1,14 @@
 """Tests for the TIA adapter over D03's authorized Application Service."""
 import unittest
-from decimal import Decimal
 from types import SimpleNamespace
 
 from group_foundation.models import Scope
 from group_operating_systems.research.retrieval_policy import (
-    PolicyVerification, SourceRetrievalAuthorizationGrant,
+    PolicyVerification, SourcePolicyVerificationReceipt, SourceRetrievalAuthorizationGrant,
 )
 from group_operating_systems.research.models import (
     ResearchReadOutcome as D03ReadOutcome, ResearchReadPage as D03ReadPage,
-    ResearchStatus, ResearchTrustTier, ResearchEvidenceStatus, ResearchFindingStatus,
+    ResearchStatus, ResearchTrustTier, ResearchEvidenceStatus,
     ResearchCoverageDimension, ResearchCoverageDisposition, ResearchCoverageFreshness,
 )
 from tia.research_integration.d03_adapter import (
@@ -18,7 +17,6 @@ from tia.research_integration.d03_adapter import (
 from tia.research_integration.contracts import (
     ResearchReadOutcome, D03EvidenceStatus, ResearchSourceMetadata,
     ResearchProjectReference, ResearchEvidenceReference, ResearchCoverageAssertionReference,
-    ResearchFindingReference, ResearchSourceReference,
 )
 from tia.research_integration.source_retrieval_contracts import ApprovedSourceRetrievalMetadata
 
@@ -53,15 +51,6 @@ owner_approval_ref="approval-1",
         )
         return self._page((source,))
 
-    def read_research_source(self, context, source_id, **kwargs):
-        self.calls.append(("source-reference", context, source_id, kwargs))
-        source = SimpleNamespace(
-            source_id=source_id, version=3, status=ResearchStatus.REVIEWED,
-            scope=self.scope, source_type=SimpleNamespace(value="company_primary"),
-            trust_tier=ResearchTrustTier.TIER_2,
-        )
-        return self._page((source,))
-
     def read_approved_source(self, context, source_id, **kwargs):
         self.calls.append(("source-detail", context, source_id, kwargs))
         source = SimpleNamespace(
@@ -77,6 +66,34 @@ owner_approval_ref="approval-1",
         )
         return self._page((source,))
 
+
+    def verify_source_policy_for_use(self, context, source_id, **kwargs):
+        self.calls.append(("source-policy", context, source_id, kwargs))
+        return SourcePolicyVerificationReceipt(
+            verification_ref="policy-verification://SRC-1/v3",
+            verifier_id="source-policy-verifier-1",
+            source_id=source_id,
+            source_version=3,
+            scope=kwargs["scope"],
+            source_locator="https://registry.example/public",
+            permitted_use="public research",
+            retrieval_mode="manual",
+            purpose=kwargs["purpose"],
+            terms_ref="terms://registry/v1",
+            license_ref="license://registry/v1",
+            access_policy_ref="access://registry/v1",
+            robots_policy_ref="robots://registry/v1",
+            terms_verification=PolicyVerification.VERIFIED,
+            license_verification=PolicyVerification.VERIFIED,
+            access_verification=PolicyVerification.VERIFIED,
+            robots_verification=PolicyVerification.VERIFIED,
+            terms_evidence_ref="terms-evidence-1",
+            license_evidence_ref="license-evidence-1",
+            access_evidence_ref="access-evidence-1",
+            robots_evidence_ref="robots-evidence-1",
+            verified_at="2026-12-20T10:00:00Z",
+            expires_at="2027-01-10T10:00:00Z",
+        )
 
     def read_source_retrieval_grant(self, context, grant_id, **kwargs):
         self.calls.append(("retrieval-grant", context, grant_id, kwargs))
@@ -121,21 +138,6 @@ owner_approval_ref="approval-1",
         )
         return self._page((project,))
 
-    def list_project_findings(self, context, **kwargs):
-        self.calls.append(("findings", context, kwargs))
-        finding = SimpleNamespace(
-            finding_id="FND-1", project_id=kwargs["project_id"],
-            scope=self.scope, claim='{"schema":"tia.country-market-role.v1"}',
-            claim_type="country_market_role", evidence_refs=("EVD-1",),
-            confidence=Decimal("0.95"),
-            confidence_rationale="Reviewed country role evidence.",
-            limitations="Does not establish current availability.",
-            prepared_by="analyst-1", created_at="2026-12-10T10:00:00Z",
-            reviewed_by="reviewer-1", reviewed_at="2026-12-11T10:00:00Z",
-            version=2, status=ResearchFindingStatus.REVIEWED,
-        )
-        return self._page((finding,))
-
     def list_project_evidence(self, context, **kwargs):
         self.calls.append(("evidence", context, kwargs))
         evidence = SimpleNamespace(
@@ -145,7 +147,6 @@ owner_approval_ref="approval-1",
             content_hash="a" * 64, source_version="registry-v1", publisher="Registry",
             title="Company record", published_at="2026-12-01",
             retrieved_at="2026-12-11T10:00:00Z",
-            verified_by=None, verified_at=None,
         )
         return self._page((evidence,))
 
@@ -156,37 +157,6 @@ class D03ResearchAdapterTests(unittest.TestCase):
         self.service = FakeD03ApplicationService(self.scope)
         self.adapter = D03ResearchApplicationServiceAdapter(self.service)
         self.context = object()
-
-    def test_reviewed_project_findings_are_mapped_to_immutable_tia_reference(self):
-        page = self.adapter.list_project_findings(
-            self.context, scope=self.scope, project_id="PROJ-1",
-            purpose="TIA country-role planning", correlation_id="corr-finding-1",
-            page_size=25,
-        )
-        self.assertEqual(page.outcome, ResearchReadOutcome.COMPLETE)
-        finding = page.items[0]
-        self.assertIsInstance(finding, ResearchFindingReference)
-        self.assertEqual(finding.finding_id, "FND-1")
-        self.assertEqual(finding.project_id, "PROJ-1")
-        self.assertEqual(finding.claim_type, "country_market_role")
-        self.assertEqual(finding.evidence_refs, ("EVD-1",))
-        self.assertEqual(finding.status, "reviewed")
-        self.assertEqual(self.service.calls[-1][0], "findings")
-        self.assertEqual(self.service.calls[-1][2]["purpose"], "TIA country-role planning")
-
-    def test_reviewed_finding_adapter_rejects_draft_records(self):
-        class DraftFindingService(FakeD03ApplicationService):
-            def list_project_findings(inner, context, **kwargs):
-                page = super(DraftFindingService, inner).list_project_findings(context, **kwargs)
-                finding = SimpleNamespace(**vars(page.items[0]))
-                finding.status = ResearchFindingStatus.DRAFT
-                return inner._page((finding,))
-        adapter = D03ResearchApplicationServiceAdapter(DraftFindingService(self.scope))
-        with self.assertRaisesRegex(D03ResearchAdapterError, "Only independently REVIEWED"):
-            adapter.list_project_findings(
-                self.context, scope=self.scope, project_id="PROJ-1",
-                purpose="draft must remain hidden", correlation_id="corr-finding-2",
-            )
 
     def test_approved_sources_are_mapped_without_inventing_coverage(self):
         page = self.adapter.list_approved_sources(
@@ -199,20 +169,6 @@ class D03ResearchAdapterTests(unittest.TestCase):
         self.assertEqual(page.items[0].coverage, {})
         self.assertEqual(page.items[0].status, "approved")
         self.assertEqual(self.service.calls[-1][2]["purpose"], "TIA source selection")
-
-    def test_reviewed_source_reference_read_does_not_imply_retrieval_permission(self):
-        page = self.adapter.read_research_source(
-            self.context, scope=self.scope, source_id="SRC-1",
-            purpose="TIA supplier-confirmed claim provenance",
-            correlation_id="corr-source-ref-1",
-        )
-        self.assertEqual(page.outcome, ResearchReadOutcome.COMPLETE)
-        source = page.items[0]
-        self.assertIsInstance(source, ResearchSourceReference)
-        self.assertEqual(source.status, "reviewed")
-        self.assertEqual(source.source_type, "company_primary")
-        self.assertEqual(source.trust_tier, "tier_2_reliable_secondary")
-        self.assertEqual(self.service.calls[-1][0], "source-reference")
 
     def test_exact_approved_source_read_preserves_retrieval_policy_without_authorizing_fetch(self):
         page = self.adapter.read_approved_source(
@@ -287,6 +243,42 @@ class D03ResearchAdapterTests(unittest.TestCase):
                 purpose="source policy completeness test", correlation_id="corr-source-policy",
             )
 
+
+    def test_exact_source_policy_verification_returns_typed_receipt_for_exact_source_use(self):
+        receipt = self.adapter.verify_source_policy_for_use(
+            self.context,
+            scope=self.scope,
+            source_id="SRC-1",
+            expected_source_version=3,
+            purpose="tia.intake.payload_mapping.write",
+            correlation_id="corr-policy-1",
+        )
+        self.assertEqual(receipt.source_id, "SRC-1")
+        self.assertEqual(receipt.source_version, 3)
+        self.assertEqual(receipt.scope, self.scope)
+        self.assertEqual(receipt.purpose, "tia.intake.payload_mapping.write")
+        self.assertEqual(receipt.terms_verification, "verified")
+        self.assertEqual(receipt.robots_evidence_refs, ("robots-evidence-1",))
+        self.assertEqual(self.service.calls[-1][0], "source-policy")
+
+    def test_source_policy_adapter_rejects_receipt_for_different_source_version(self):
+        class WrongPolicyService(FakeD03ApplicationService):
+            def verify_source_policy_for_use(inner, context, source_id, **kwargs):
+                receipt = super(WrongPolicyService, inner).verify_source_policy_for_use(
+                    context, source_id, **kwargs,
+                )
+                from dataclasses import replace
+                return replace(receipt, source_version=4)
+        adapter = D03ResearchApplicationServiceAdapter(WrongPolicyService(self.scope))
+        with self.assertRaisesRegex(D03ResearchAdapterError, "exact requested source use"):
+            adapter.verify_source_policy_for_use(
+                self.context,
+                scope=self.scope,
+                source_id="SRC-1",
+                expected_source_version=3,
+                purpose="tia.intake.payload_mapping.write",
+                correlation_id="corr-policy-version-drift",
+            )
 
     def test_exact_persisted_retrieval_grant_is_read_through_d03(self):
         grant = self.adapter.read_source_retrieval_grant(

@@ -24,6 +24,9 @@ class FakeTIA:
         self.research_project_links = object()
         self.link_outcome = None
         self.link_error = None
+        self.provenance_outcome = None
+        self.provenance_error = None
+        self.provenance_calls = []
 
     def list_current_d03_project_evidence_as(self, context, **kwargs):
         self.calls.append((context, kwargs))
@@ -34,6 +37,13 @@ class FakeTIA:
         if self.link_error:
             raise self.link_error
         return self.link_outcome
+
+
+    def preview_capability_evidence_provenance_as(self, context, **kwargs):
+        self.provenance_calls.append((context, kwargs))
+        if self.provenance_error:
+            raise self.provenance_error
+        return self.provenance_outcome
 
 
 def client_for(tia):
@@ -232,3 +242,107 @@ def test_d03_denied_read_remains_explicit_and_returns_no_evidence():
     assert response.json()["page_outcome"] == "denied"
     assert response.json()["items"] == []
     assert response.json()["read_complete"] is False
+
+
+def test_capability_provenance_preview_returns_only_exact_d03_metadata_and_never_persists():
+    from tia.capabilities.models import CapabilityAssessmentState, CapabilityFamily
+
+    tia = FakeTIA(SimpleNamespace(
+        request_id="REQ-1", request_version=2, link_status="LINKED",
+        project_link=None, page=None,
+    ))
+    record = SimpleNamespace(
+        evidence_id="D03-EV-1", version=3, status=D03EvidenceStatus.VERIFIED,
+        source_id="SRC-1", publisher="Official registry", title="Exporter registration",
+        published_at="2026-12-20", retrieved_at="2026-12-29T10:00:00Z",
+        verified_by="D03-EMP", verified_at="2026-12-29T10:05:00Z",
+    )
+    source_link = SimpleNamespace(tia_evidence_id="TIA-EV-1", d03_evidence=(record,))
+    provenance = SimpleNamespace(
+        has_exact_source_evidence=True, source_links=(source_link,),
+        warnings=("exact_source_url_link_is_provenance_only",),
+    )
+    assertion = SimpleNamespace(
+        assertion_id="CAPA-PREVIEW-1", counterparty_id="CP-1",
+        claim_key="goods_supply.crude_fish_oil",
+        family=CapabilityFamily.GOODS_SUPPLY_MANUFACTURE,
+        activity="supplies crude fish oil",
+        assessment_state=CapabilityAssessmentState.UNASSESSED,
+    )
+    tia.provenance_outcome = SimpleNamespace(
+        request_id="REQ-1", request_version=2, link_status="LINKED",
+        page_outcome="complete", assertion=assertion,
+        provenance_link=provenance, gaps=(),
+    )
+    response = client_for(tia).post(
+        "/api/v1/tia/requests/REQ-1/capability-evidence-provenance?business_id=BUS-1",
+        json={
+            "counterparty_id": "CP-1", "evidence_id": "TIA-EV-1",
+            "family": "goods_supply_manufacture", "activity": "supplies crude fish oil",
+        },
+    )
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert body["persisted"] is False
+    assert body["assessment_state"] == "unassessed"
+    assert body["has_exact_source_evidence"] is True
+    assert body["source_links"][0]["d03_evidence"][0]["evidence_id"] == "D03-EV-1"
+    assert body["source_links"][0]["d03_evidence"][0]["version"] == 3
+    assert "document_ref" not in body["source_links"][0]["d03_evidence"][0]
+    assert "content_hash" not in body["source_links"][0]["d03_evidence"][0]
+    assert tia.provenance_calls[0][1] == {
+        "request_id": "REQ-1", "business_id": "BUS-1",
+        "counterparty_id": "CP-1", "evidence_id": "TIA-EV-1",
+        "family": CapabilityFamily.GOODS_SUPPLY_MANUFACTURE,
+        "activity": "supplies crude fish oil",
+        "correlation_id": tia.provenance_calls[0][1]["correlation_id"],
+    }
+
+
+def test_capability_provenance_preview_preserves_incomplete_gap_without_false_match():
+    from tia.capabilities.models import CapabilityAssessmentState, CapabilityFamily
+
+    tia = FakeTIA(SimpleNamespace(
+        request_id="REQ-1", request_version=2, link_status="LINKED",
+        project_link=None, page=None,
+    ))
+    assertion = SimpleNamespace(
+        assertion_id="CAPA-PREVIEW-2", counterparty_id="CP-1",
+        claim_key="goods_supply.crude_fish_oil",
+        family=CapabilityFamily.GOODS_SUPPLY_MANUFACTURE,
+        activity="supplies crude fish oil",
+        assessment_state=CapabilityAssessmentState.UNASSESSED,
+    )
+    tia.provenance_outcome = SimpleNamespace(
+        request_id="REQ-1", request_version=2, link_status="LINKED",
+        page_outcome="incomplete", assertion=assertion,
+        provenance_link=None, gaps=("d03_evidence_page_not_complete_terminal_or_exhaustive",),
+    )
+    response = client_for(tia).post(
+        "/api/v1/tia/requests/REQ-1/capability-evidence-provenance?business_id=BUS-1",
+        json={
+            "counterparty_id": "CP-1", "evidence_id": "TIA-EV-1",
+            "family": "goods_supply_manufacture", "activity": "supplies crude fish oil",
+        },
+    )
+    assert response.status_code == 200
+    assert response.json()["has_exact_source_evidence"] is False
+    assert response.json()["source_links"] == []
+    assert response.json()["gaps"] == ["d03_evidence_page_not_complete_terminal_or_exhaustive"]
+
+
+def test_capability_provenance_preview_rejects_unauthorized_tia_or_d03_read():
+    tia = FakeTIA(SimpleNamespace(
+        request_id="REQ-1", request_version=2, link_status="LINKED",
+        project_link=None, page=None,
+    ))
+    tia.provenance_error = PermissionError("D03 research.read denied")
+    response = client_for(tia).post(
+        "/api/v1/tia/requests/REQ-1/capability-evidence-provenance?business_id=BUS-1",
+        json={
+            "counterparty_id": "CP-1", "evidence_id": "TIA-EV-1",
+            "family": "goods_supply_manufacture", "activity": "supplies crude fish oil",
+        },
+    )
+    assert response.status_code == 403
+

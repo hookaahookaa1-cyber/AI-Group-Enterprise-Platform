@@ -24271,3 +24271,11 @@
 - `dc197ea58d55` test(tia): verify Research Run history client behavior
 
 <!-- activity-event:push:dc197ea58d55b3955b7804147920b12b5195672c -->
+
+## 2026-12-29T03:08:08.178Z — Push to refs/heads/feat/tia-research-run-workspace: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b6417d7de080` fix(tia): place run history query on PostgreSQL repository
+
+<!-- activity-event:push:b6417d7de0806a04e4e754480a48d7d08ed3b821 -->

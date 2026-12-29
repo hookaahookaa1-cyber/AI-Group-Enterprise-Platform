@@ -242,11 +242,6 @@ def _tia_search_retry_task_id(*, business_id: str, prior_run_id: str, search_req
     return "tia-research-retry:" + hashlib.sha256(canonical).hexdigest()
 
 
-def _tia_search_disclosure_idempotency_key(task_id: str, provider_id: str, provider_version: str) -> str:
-    identity = f"{task_id}|{provider_id}|{provider_version}"
-    return "tia-search-disclosure:" + hashlib.sha256(identity.encode("utf-8")).hexdigest()
-
-
 def _tia_search_retry_disclosure_idempotency_key(task_id: str) -> str:
     return "tia-retry-disclosure:" + hashlib.sha256(task_id.encode("utf-8")).hexdigest()
 

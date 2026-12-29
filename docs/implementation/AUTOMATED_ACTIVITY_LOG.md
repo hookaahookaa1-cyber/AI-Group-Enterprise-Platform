@@ -25867,3 +25867,14 @@
 - `ea96841ed8c4` test(tia): import exact scope authorization error
 
 <!-- activity-event:push:ea96841ed8c4eacf63289b429acec3852efd5559 -->
+
+## 2026-12-29T17:00:02.690Z — PR #2268 opened: feat(tia): add Owner-only idempotent claim assessments
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: ea96841ed8c4eacf63289b429acec3852efd5559
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6124883797:ea96841ed8c4eacf63289b429acec3852efd5559 -->

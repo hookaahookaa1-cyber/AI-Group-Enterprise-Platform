@@ -25,7 +25,8 @@ type ResearchLead = {
 function safeResearchUrl(value: string) {
   try {
     const parsed = new URL(value);
-    return parsed.protocol === "https:" || parsed.protocol === "http:"
+    return (parsed.protocol === "https:" || parsed.protocol === "http:")
+      && !parsed.username && !parsed.password
       ? parsed.toString() : null;
   } catch { return null; }
 }

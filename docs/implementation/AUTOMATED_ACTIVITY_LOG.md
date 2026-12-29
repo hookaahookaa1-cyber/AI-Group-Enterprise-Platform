@@ -25787,3 +25787,11 @@
 - `068f3fa78130` feat(tia): expose Owner-only idempotent claim assessment route
 
 <!-- activity-event:push:068f3fa7813060a10e352a3fb06968af999abb58 -->
+
+## 2026-12-29T16:57:55.528Z — Push to refs/heads/feat/tia-owner-claim-assessment: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `7950db1086c2` fix(tia): map assessment errors and replay response status
+
+<!-- activity-event:push:7950db1086c2813613510dda9c6b640258738e3f -->

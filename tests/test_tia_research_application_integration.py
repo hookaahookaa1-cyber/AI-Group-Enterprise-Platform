@@ -1,5 +1,6 @@
 """TIAApplication composition tests for the D03 research read adapter."""
 import sqlite3
+from dataclasses import replace
 import unittest
 from contextlib import nullcontext
 from types import SimpleNamespace
@@ -353,6 +354,46 @@ class TIAResearchApplicationIntegrationTests(unittest.TestCase):
                 self.context, request_id="REQ-1", business_id="BUS-1",
                 correlation_id="coverage-corr-2",
             )
+
+    def test_current_project_evidence_read_resolves_exact_request_version_link(self):
+        self.links.create(ResearchProjectLink(
+            "LINK-CURRENT", "REQ-1", 1, "PROJ-1", 2, self.scope,
+            "EMP-1", "2026-12-11T10:01:00Z",
+        ))
+        result = self.tia.list_current_d03_project_evidence_as(
+            self.context, request_id="REQ-1", business_id="BUS-1",
+            purpose="TIA claim evidence", correlation_id="current-evidence-1",
+        )
+        self.assertEqual(result.link_status, "LINKED")
+        self.assertEqual(result.project_link.project_id, "PROJ-1")
+        self.assertEqual(result.project_link.project_version, 2)
+        self.assertEqual(result.page.items[0].evidence_id, "EVD-1")
+        self.assertEqual([call[0] for call in self.d03.calls], ["project", "evidence"])
+
+    def test_current_project_evidence_read_returns_not_linked_without_d03_reads(self):
+        result = self.tia.list_current_d03_project_evidence_as(
+            self.context, request_id="REQ-1", business_id="BUS-1",
+            purpose="TIA claim evidence", correlation_id="current-evidence-2",
+        )
+        self.assertEqual(result.link_status, "NOT_LINKED")
+        self.assertIsNone(result.project_link)
+        self.assertIsNone(result.page)
+        self.assertEqual(self.d03.calls, [])
+
+    def test_current_project_evidence_read_rejects_stale_request_version_link(self):
+        self.links.create(ResearchProjectLink(
+            "LINK-STALE", "REQ-1", 1, "PROJ-1", 2, self.scope,
+            "EMP-1", "2026-12-11T10:01:00Z",
+        ))
+        self.requests.save(replace(self.request, version=2), expected_version=1)
+        result = self.tia.list_current_d03_project_evidence_as(
+            self.context, request_id="REQ-1", business_id="BUS-1",
+            purpose="TIA claim evidence", correlation_id="current-evidence-3",
+        )
+        self.assertEqual(result.request_version, 2)
+        self.assertEqual(result.link_status, "STALE_LINK")
+        self.assertIsNone(result.page)
+        self.assertEqual(self.d03.calls, [])
 
     def test_project_evidence_read_requires_the_current_immutable_link(self):
         self.links.create(ResearchProjectLink(

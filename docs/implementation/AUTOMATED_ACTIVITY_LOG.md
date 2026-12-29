@@ -24892,3 +24892,11 @@
 - Merge commit: c429ec8ca449ecff12f5d2c1fc8bf2ca23fd50b7
 
 <!-- activity-event:pull_request:closed:6123259635:2d0f7a02ce0d0776f7abb153cfc239143b522468 -->
+
+## 2026-12-29T15:35:19.442Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `c429ec8ca449` feat(tia): connect Research Desk disclosure decisions to Foundation (#2264)
+
+<!-- activity-event:push:c429ec8ca449ecff12f5d2c1fc8bf2ca23fd50b7 -->

@@ -24496,3 +24496,11 @@
 - `96654d3ee350` refactor(tia): name stable execution key by research task
 
 <!-- activity-event:push:96654d3ee350f5fa8b11d48ed28ec7179a5a47b3 -->
+
+## 2026-12-29T03:18:19.871Z — Push to refs/heads/feat/tia-research-run-controls: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `2feeda5df6ca` fix(tia): prevent full-plan replay from existing run history
+
+<!-- activity-event:push:2feeda5df6ca857e539ad46fc43bf6af253fcebe -->

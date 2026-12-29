@@ -1099,3 +1099,25 @@ No D03 project/evidence mutation, target-site retrieval, capability persistence,
 2. Expose D03 receipt-binding history alongside ClaimAssessment history while keeping D03 as evidence system of record and preserving the difference between D03 evidence verification and TIA commercial assessment.
 3. Resolve source hierarchy, independent corroboration and field-specific freshness semantics without universal TTL assumptions.
 4. Continue supplier-confirmed comparable-offer intake and evidence-backed landed-cost/time/risk comparison.
+
+
+## 2026-12-29 continuation — PR #2271 merged: Owner D03 receipt-binding history review
+
+PR #2271 merged to `main` as `5c4970c14b30a1b765f35592f0099c889f51422b` from exact tested head `5edbd7d24bb3484a5327314c48c8b79c6ac18318`.
+
+- Added exact D05 action `tia.evidence.d03_receipt_binding.list` on resource `tia_d03_receipt_binding_collection`, EC-08 FOUNDATION_ONLY under D05-W1-FND062-007. The action is Owner-only; no permission ID, role mapping or employee grant is created.
+- Added `TIAApplication.list_counterparty_d03_receipt_bindings_as_owner` and GET `/api/v1/tia/requests/{request_id}/counterparties/{counterparty_id}/d03-receipt-bindings`. The method checks the authenticated Owner identity and matching Business authorization actor before repository reads, exact Group/Company/Business scope, and a shared physical transaction connection across Foundation/TIA repositories.
+- The Owner Workspace now displays immutable receipt-binding history alongside ClaimAssessment history. Each binding is classified CURRENT, HISTORICAL, LINK_MISSING, LINK_CONFLICT or LEGACY_UNBOUND by comparing the stored request version and exact immutable project-link/project identity. The result exposes an explicit history-complete/truncated flag.
+- Existing receipt metadata is preserved: TIA/D03 evidence IDs and versions/status, D03 project/source versions, source URL, opaque document reference, digest, byte size, storage verifier, verification/policy/transfer references, purpose, destination class and verified timestamp. No document bytes, download/export or D03 re-read occurs.
+- The exact Foundation audit action is appended in the same transaction. Audit append failure withholds the response. This does not close D02 typed acknowledgement/read-back/UNKNOWN handling.
+- The PostgreSQL receipt-binding repository is already part of `src/tia/postgres_runtime.py` composition and the existing migration bundle. Its migration has not been applied here; the immutable project-link repository/read port remains a required runtime dependency for current-vs-historical reconciliation.
+
+**Exact PR-head validation all SUCCESS:** TIA Operational Acceptance #687; PostgreSQL Conformance #1174; D03 Contract Tests #617; Enterprise Batch #5473; DB2-L AST Census #1385; W1 D05 Census #1548; Web Build #110; Playwright E2E #108; Project Activity Ledger #25607. **Post-merge checks all SUCCESS:** W1 D05 Census #1549; Project Activity Ledger #25609; Web Build #111; Playwright E2E #109.
+
+No migration was applied, no runtime/production activation occurred, and no D03 project/evidence was read, mutated or re-fetched by the history endpoint. No document bytes/download/export, provider activation, credentials, paid usage, model transfer, supplier communication, deployment or production cutover occurred.
+
+### Next integrated execution
+1. Perform a read-only preflight of the deployed/approved PostgreSQL migration ledger and exact D03 project-link/read-port composition for receipt history. Do not apply migrations or change production runtime without the Owner production gate.
+2. Reconcile the receipt-binding producer with D02 typed append acknowledgement, exact read-back, restart durability and UNKNOWN handling; same-connection transaction tests alone are not production audit acceptance.
+3. Implement field-specific source hierarchy, independent corroboration and freshness semantics without universal TTL or promoting D03 status to commercial truth.
+4. Continue supplier-confirmed comparable-offer intake and evidence-backed landed-cost/time/risk comparison.

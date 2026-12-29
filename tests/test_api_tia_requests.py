@@ -2152,6 +2152,27 @@ class TIARequestApiTests(unittest.TestCase):
             "tia_research_integration_unavailable",
         )
 
+    def test_research_desk_retry_endpoints_require_csrf_idempotency_and_persisted_coverage(self):
+        retry_path = "/api/v1/tia/requests/REQ-NOT-IMPORTANT/research-desk/retry"
+        disclosure_path = "/api/v1/tia/requests/REQ-NOT-IMPORTANT/research-desk/retry-disclosure"
+        payload = {"prior_run_id": "TRUN-NOT-IMPORTANT"}
+        for path in (retry_path, disclosure_path):
+            missing_key = self.client.post(
+                path, params={"business_id": "BUS-TIA"}, headers=self.headers, json=payload,
+            )
+            self.assertEqual(missing_key.status_code, 422)
+            missing_csrf = self.client.post(
+                path, params={"business_id": "BUS-TIA"},
+                headers={"Idempotency-Key": "retry-api-1"}, json=payload,
+            )
+            self.assertEqual(missing_csrf.status_code, 403)
+            unavailable = self.client.post(
+                path, params={"business_id": "BUS-TIA"},
+                headers={**self.headers, "Idempotency-Key": "retry-api-1"}, json=payload,
+            )
+            self.assertEqual(unavailable.status_code, 503)
+            self.assertEqual(unavailable.json()["detail"], "tia_research_integration_unavailable")
+
     def test_wrong_business_scope_is_denied(self):
         response = self.client.post(
             "/api/v1/tia/requests",

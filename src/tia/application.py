@@ -133,6 +133,7 @@ class TIAResearchDeskRunOutcome:
     failover_summary: object | None = None
     run_id: str | None = None
     coverage_persistence_status: str = "NOT_CONFIGURED"
+    prior_run_id: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -145,6 +146,7 @@ class TIAResearchDisclosurePreparationOutcome:
     expires_at: str
     idempotent_replay: bool
     additional_provider_preparations: tuple[dict[str, object], ...] = ()
+    prior_run_id: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -224,6 +226,20 @@ def _tia_search_disclosure_task_id(*, business_id: str, request_id: str, request
     identity = {"business_id": business_id, "request_id": request_id, "request_version": request_version, "plan_digest": plan_digest, "payload_sha256": payload_sha256}
     canonical = json.dumps(identity, sort_keys=True, separators=(",", ":")).encode("utf-8")
     return "tia-research-disclosure:" + hashlib.sha256(canonical).hexdigest()
+
+
+def _tia_search_retry_task_id(*, business_id: str, prior_run_id: str, search_request: SearchRequest) -> str:
+    identity = {
+        "profile": "tia-research-retry-task-v1",
+        "business_id": business_id,
+        "prior_run_id": prior_run_id,
+        "request_id": search_request.request_id,
+        "request_version": search_request.request_version,
+        "plan_digest": search_request.plan_digest,
+        "payload_sha256": search_request_payload_sha256(search_request),
+    }
+    canonical = json.dumps(identity, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    return "tia-research-retry:" + hashlib.sha256(canonical).hexdigest()
 
 
 def _tia_exact_subset_search_request(search_request: SearchRequest, query_ids: tuple[str, ...]) -> SearchRequest:
@@ -898,6 +914,9 @@ class TIAApplication:
         provider_runtime: GovernedResearchSearchRuntime,
         provider_id: str, provider_version: str,
         search_request_override: SearchRequest | None = None,
+        task_id_override: str | None = None,
+        additional_source_lineage_refs: tuple[str, ...] = (),
+        prior_run_id: str | None = None,
     ) -> TIAResearchDisclosurePreparationOutcome:
         """Prepare exact provider-bound search disclosure evidence; never invoke or reserve."""
         _validate_tia_request_idempotency_key(idempotency_key)
@@ -936,7 +955,7 @@ class TIAApplication:
                 raise ValueError("Subset disclosure query payload differs from the current plan")
         service_id = provider_runtime.service_id
         payload_digest = search_request_payload_sha256(search_request)
-        task_id = _tia_search_disclosure_task_id(
+        task_id = task_id_override or _tia_search_disclosure_task_id(
             business_id=business_id, request_id=request.request_id, request_version=request.version,
             plan_digest=search_request.plan_digest, payload_sha256=payload_digest,
         )
@@ -951,6 +970,7 @@ class TIAApplication:
             for ref in (*query.country_source_refs, *query.language_source_refs)
         }
         lineage.add(f"tia-trade-request://{request.request_id}/versions/{request.version}")
+        lineage.update(additional_source_lineage_refs)
         key_digest = hashlib.sha256(idempotency_key.encode("ascii")).hexdigest()
         case = SearchDisclosureApprovalCase(
             authorization_id="search-disclosure-auth:" + hashlib.sha256(
@@ -1030,7 +1050,114 @@ class TIAApplication:
             approval_request_id=case.approval_request_id, evidence_ref=evidence.evidence_ref,
             approval_status=approval.status.value,
             expires_at=case_expiry if replay else case.expires_at,
-            idempotent_replay=replay,
+            idempotent_replay=replay, prior_run_id=prior_run_id,
+        )
+
+    def _build_research_desk_retry_subset_as(
+        self, context: TrustedRequestContext, *, request_id: str, business_id: str,
+        prior_run_id: str, query_ids: tuple[str, ...] | None, correlation_id: str,
+    ) -> tuple[TIAResearchDeskPlan, TIAResearchRunCoverage, SearchRequest, str]:
+        """Derive an exact retry subset only from persisted, Business-scoped coverage."""
+        self._authorize_business(context, "tia.discovery.run", business_id)
+        repository = self.research_run_coverage_repository
+        if repository is None:
+            raise TIAResearchIntegrationError("Persisted Research Run Coverage is required for retry")
+        if not isinstance(prior_run_id, str) or not prior_run_id.strip():
+            raise ValueError("prior_run_id is required")
+        with self.foundation.repository.transaction():
+            prior = repository.get_for_business(prior_run_id, business_id=business_id)
+            request = self.trade_requests.get_for_business(request_id, business_id=business_id)
+        if prior.request_id != request_id or request.request_id != prior.request_id:
+            raise ValueError("Prior run does not belong to this TradeRequest")
+        if prior.scope != request.scope or prior.scope.business_id != business_id:
+            raise TIAAuthorizationError("Prior run Business scope does not match the current request")
+        if request.status != TradeRequestStatus.IN_DISCOVERY:
+            raise ValueError("Research retry requires a request in IN_DISCOVERY status")
+        if prior.request_version != request.version:
+            raise ValueError("Prior run request version is stale")
+        plan = self.plan_country_desk_search_as(
+            context, request_id=request_id, business_id=business_id, correlation_id=correlation_id,
+        )
+        if plan.query_handoff is not None:
+            full_request = build_group_search_request(plan.query_handoff.query_plan)
+        elif plan.exploratory_plan is not None and plan.exploratory_plan.queries:
+            full_request = build_group_exploratory_search_request(plan.exploratory_plan)
+        else:
+            raise TIAResearchIntegrationError("Current Research Desk plan has no search frontier")
+        if (
+            full_request.request_id != prior.request_id
+            or full_request.request_version != prior.request_version
+            or full_request.plan_digest != prior.plan_digest
+            or search_request_payload_sha256(full_request) != prior.payload_digest
+        ):
+            raise ValueError("Current Research Desk plan/payload differs from the persisted prior run")
+        eligible = (set(prior.retryable_query_ids) | set(prior.not_started_query_ids)) - set(prior.completed_query_ids)
+        if query_ids is None:
+            selected_ids = tuple(sorted(eligible))
+        else:
+            if not isinstance(query_ids, tuple) or not query_ids:
+                raise ValueError("query_ids must be a non-empty exact tuple when supplied")
+            if len(query_ids) != len(set(query_ids)):
+                raise ValueError("query_ids must not contain duplicates")
+            selected_ids = query_ids
+            if not set(selected_ids) <= eligible:
+                raise ValueError("Retry query IDs must be server-recorded retryable or not-started IDs")
+        if not selected_ids:
+            raise ValueError("Prior run has no definitively retryable or not-started query IDs")
+        if set(selected_ids) & set(prior.completed_query_ids):
+            raise ValueError("Previously completed query IDs can never be replayed")
+        subset = _tia_exact_subset_search_request(full_request, selected_ids)
+        task_id = _tia_search_retry_task_id(
+            business_id=business_id, prior_run_id=prior.run_id, search_request=subset,
+        )
+        return plan, prior, subset, task_id
+
+    def prepare_research_desk_retry_disclosure_as(
+        self, context: TrustedRequestContext, *, request_id: str, business_id: str,
+        prior_run_id: str, query_ids: tuple[str, ...] | None,
+        idempotency_key: str, correlation_id: str,
+    ) -> TIAResearchDisclosurePreparationOutcome:
+        """Prepare a distinct disclosure bound to a persisted run and exact retry subset."""
+        if self.country_desk_search_runtime is None:
+            raise TIAResearchIntegrationError("Primary governed search runtime is not configured")
+        _plan, prior, subset, task_id = self._build_research_desk_retry_subset_as(
+            context, request_id=request_id, business_id=business_id,
+            prior_run_id=prior_run_id, query_ids=query_ids, correlation_id=correlation_id,
+        )
+        return self._prepare_research_desk_search_disclosure_for_provider_as(
+            context, request_id=request_id, business_id=business_id,
+            idempotency_key=idempotency_key, correlation_id=correlation_id,
+            provider_runtime=self.country_desk_search_runtime,
+            provider_id=self.country_desk_search_provider_id,
+            provider_version=self.country_desk_search_provider_version,
+            search_request_override=subset, task_id_override=task_id,
+            additional_source_lineage_refs=(f"tia-research-run://{prior.run_id}",),
+            prior_run_id=prior.run_id,
+        )
+
+    async def run_research_desk_retry_as(
+        self, context: TrustedRequestContext, *, request_id: str, business_id: str,
+        prior_run_id: str, query_ids: tuple[str, ...] | None,
+        idempotency_key: str, correlation_id: str,
+    ) -> TIAResearchDeskRunOutcome:
+        """Execute only the server-eligible subset using a distinct governed invocation."""
+        if self.country_desk_search_runtime is None:
+            raise TIAResearchIntegrationError("Primary governed search runtime is not configured")
+        plan, prior, subset, task_id = self._build_research_desk_retry_subset_as(
+            context, request_id=request_id, business_id=business_id,
+            prior_run_id=prior_run_id, query_ids=query_ids, correlation_id=correlation_id,
+        )
+        execution = await self._run_group_search_request_as(
+            context, request_id=request_id, business_id=business_id,
+            search_request=subset, idempotency_key=idempotency_key,
+            correlation_id=correlation_id, audit_resource_type="research_desk_subset_retry",
+            task_id_override=task_id,
+        )
+        return self._persist_research_run_coverage_as(
+            context, outcome=TIAResearchDeskRunOutcome(
+                plan=plan, execution=execution, prior_run_id=prior.run_id,
+            ), business_id=business_id, idempotency_key=idempotency_key,
+            prior_run=prior,
         )
 
     def prepare_research_desk_fallback_subset_disclosure_as(
@@ -1062,6 +1189,7 @@ class TIAApplication:
     def _persist_research_run_coverage_as(
         self, context: TrustedRequestContext, *, outcome: TIAResearchDeskRunOutcome,
         business_id: str, idempotency_key: str,
+        prior_run: TIAResearchRunCoverage | None = None,
     ) -> TIAResearchDeskRunOutcome:
         """Persist payload-free run metadata without making discovery depend on storage."""
         repository = self.research_run_coverage_repository
@@ -1096,6 +1224,12 @@ class TIAApplication:
                     else self.country_desk_search_runtime
                 )
                 coverage = execution.coverage
+                failure_query_ids = {failure.query_id for failure in execution.search_result.failures}
+                retryable_query_ids = {
+                    failure.query_id for failure in execution.search_result.failures
+                    if failure.retryable and failure.category == "provider_rate_limited"
+                }
+                attempt_incomplete_query_ids = set(coverage.incomplete_query_ids) | failure_query_ids
                 provider_attempts.append(TIAResearchProviderAttempt(
                     provider_id=provider_id,
                     provider_version=provider_version,
@@ -1103,15 +1237,38 @@ class TIAApplication:
                     usage_reservation_id=execution.usage_reservation_id,
                     attempted_query_ids=coverage.attempted_query_ids,
                     completed_query_ids=coverage.successful_query_ids,
-                    incomplete_query_ids=coverage.incomplete_query_ids,
+                    incomplete_query_ids=tuple(sorted(attempt_incomplete_query_ids)),
                     not_started_query_ids=coverage.not_started_query_ids,
+                    retryable_query_ids=tuple(sorted(retryable_query_ids)),
                 ))
                 attempted.update(coverage.attempted_query_ids)
                 completed.update(coverage.successful_query_ids)
-                incomplete.update(coverage.incomplete_query_ids)
+                incomplete.update(attempt_incomplete_query_ids)
                 not_started.update(coverage.not_started_query_ids)
+            new_attempted = set(attempted)
+            new_completed = set(completed)
+            new_incomplete = set(incomplete)
+            new_not_started = set(not_started)
+            new_retryable = set().union(*(set(item.retryable_query_ids) for item in provider_attempts)) if provider_attempts else set()
+            if prior_run is not None:
+                if prior_run.request_id != request.request_id or prior_run.request_version != request.version:
+                    raise ValueError("Prior run does not match the current request version")
+                if prior_run.plan_digest != search_request.plan_digest or prior_run.payload_digest != search_request_payload_sha256(search_request):
+                    raise ValueError("Prior run plan/payload digest differs from the current plan")
+                attempted.update(prior_run.attempted_query_ids)
+                completed.update(prior_run.completed_query_ids)
+                incomplete.update(prior_run.incomplete_query_ids)
+                not_started.update(prior_run.not_started_query_ids)
+                retryable = set(prior_run.retryable_query_ids) - new_attempted
+                retryable.update(new_retryable)
+                provider_attempts = list(prior_run.provider_attempts) + provider_attempts
+            else:
+                retryable = new_retryable
+            completed = set(completed)
             incomplete.difference_update(completed)
             not_started.difference_update(attempted)
+            retryable.difference_update(completed)
+            incomplete.update(retryable)
             now = self.clock()
             if not isinstance(now, datetime) or now.tzinfo is None:
                 raise ValueError("TIA application clock must return a timezone-aware datetime")
@@ -1131,6 +1288,8 @@ class TIAApplication:
                 provider_attempts=tuple(provider_attempts),
                 run_status="PARTIAL" if incomplete or not_started else "COMPLETED",
                 created_at=now.astimezone(timezone.utc).isoformat().replace("+00:00", "Z"),
+                prior_run_id=prior_run.run_id if prior_run is not None else None,
+                retryable_query_ids=tuple(sorted(retryable)),
             )
             with self.foundation.repository.transaction():
                 persisted = repository.add(record)
@@ -1290,6 +1449,7 @@ class TIAApplication:
         search_request: SearchRequest,
         idempotency_key: str, correlation_id: str,
         audit_resource_type: str,
+        task_id_override: str | None = None,
     ) -> CountryDeskSearchExecution:
         """Execute a server-composed Group SearchRequest after exact request binding."""
         if self.country_desk_search_runtime is None:
@@ -1318,7 +1478,7 @@ class TIAApplication:
         ):
             raise ValueError("Group SearchRequest does not bind the exact current TradeRequest version")
         payload_digest = search_request_payload_sha256(search_request)
-        task_id = _tia_search_disclosure_task_id(
+        task_id = task_id_override or _tia_search_disclosure_task_id(
             business_id=business_id, request_id=request.request_id, request_version=request.version,
             plan_digest=search_request.plan_digest, payload_sha256=payload_digest,
         )

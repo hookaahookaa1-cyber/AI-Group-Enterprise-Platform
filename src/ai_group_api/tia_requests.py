@@ -838,7 +838,8 @@ def register_tia_request_routes(app, tia_application) -> None:
                     "not_started_query_ids": list(item.not_started_query_ids),
                     "retryable_query_ids": list(item.retryable_query_ids),
                     "eligible_retry_query_ids": [] if item.run_id in retried_parent_ids else sorted(
-                        (set(item.retryable_query_ids) | set(item.not_started_query_ids))
+                        set(item.retryable_query_ids)
+                        & set(item.incomplete_query_ids)
                         - set(item.completed_query_ids)
                     ),
                     "provider_attempts": [{
@@ -878,7 +879,7 @@ def register_tia_request_routes(app, tia_application) -> None:
                 query_ids=tuple(payload.query_ids) if payload.query_ids is not None else None,
                 idempotency_key=idempotency_key, correlation_id=correlation_id,
             )
-            runtime = tia_application.country_desk_search_runtime
+            runtime = tia_application.country_desk_search_fallback_runtime
             return {
                 "request_id": outcome.search_request.request_id,
                 "request_version": outcome.search_request.request_version,
@@ -886,8 +887,8 @@ def register_tia_request_routes(app, tia_application) -> None:
                 "plan_digest": outcome.search_request.plan_digest,
                 "payload_sha256": search_request_payload_sha256(outcome.search_request),
                 "task_id": outcome.task_id,
-                "provider_id": tia_application.country_desk_search_provider_id,
-                "provider_version": tia_application.country_desk_search_provider_version,
+                "provider_id": tia_application.country_desk_search_fallback_provider_id,
+                "provider_version": tia_application.country_desk_search_fallback_provider_version,
                 "service_id": runtime.service_id,
                 "approval_request_id": outcome.approval_request_id,
                 "evidence_ref": outcome.evidence_ref,

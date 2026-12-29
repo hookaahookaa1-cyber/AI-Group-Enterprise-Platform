@@ -92,3 +92,24 @@ The temporary TIA commercial Data Owner assignment does not replace the Owner's 
 ## 8. Disposition
 
 **Implementation is authorized under DEC-TIA-RUN-COVERAGE-001.** Exact per-run records remain under their originating Business scope; authorized Group operational roles and aggregated/de-identified cross-Business metrics are permitted. A numeric retention period is not invented; lifecycle hooks must be implemented. The current productive ephemeral Research Desk behavior must remain available if persistence is unavailable. This packet does not close AD-023, D03, W1, DB2-L, #1358 or production acceptance.
+
+
+## 2026-12-29 implementation conformance checkpoint — exact retry provider and eligibility
+
+The merged PR #2261 implemented persisted-run-bound retry, but its initial implementation allowed `not_started_query_ids` alongside definitively retryable failures and executed the retry through the primary provider. That behavior did not fully match §4 of this approved packet, which excludes not-started/ambiguous cells and binds the subset execution to the separately approved fallback provider/service.
+
+The follow-up correction now being validated makes the retry set exactly the intersection of the prior run's `retryable_query_ids` and `incomplete_query_ids`, excluding completed IDs. Client-supplied IDs may select a non-empty subset of that server-derived set only. Not-started, completed, non-retryable, unknown and invented IDs are rejected. Retry disclosure preparation and execution are both bound to the configured fallback runtime, provider ID, provider version and service; the full-request disclosure cannot authorize this subset.
+
+### Remaining implementation gap — durable attempt intent before provider I/O
+
+Current `_persist_research_run_coverage_as` persists the TIA coverage record after provider execution. It preserves immediate results when storage is unavailable, but it does not yet write a durable `IN_PROGRESS` attempt intent before invocation. A process crash after provider invocation and before TIA coverage persistence can therefore leave no TIA run record to reconcile. The Group usage ledger remains independently authoritative, but the TIA run identity is not yet bound to a pre-invocation attempt record.
+
+The approved §7 acceptance plan still requires:
+- Persist a payload-free run/attempt intent before provider invocation.
+- Finalize the attempt with bounded outcome/reason codes, query coverage, usage reservation/settlement references and exact provider-disclosure lineage.
+- Preserve an explicit `IN_PROGRESS`/`UNKNOWN` state after a crash or ambiguous provider outcome; such cells are never retry-eligible until reconciled.
+- Keep the run identity immutable and retry attempts linked as new run identities; preserve append-only attempt lineage.
+- Continue to omit raw query text, provider request/response bodies, snippets, result titles/URLs, credentials and copied commercial evidence.
+- Keep immediate discovery productive if coverage persistence is unavailable; in that case no persisted run ID is exposed and exact retry remains unavailable.
+
+This is a follow-up implementation slice, not a reason to disable the current productive Research Desk. It must not widen data retention, create a Research Lead archive, activate providers, use paid credits, or trigger production deployment.

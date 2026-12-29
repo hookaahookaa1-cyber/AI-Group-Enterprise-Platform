@@ -19,6 +19,9 @@ from tia.application import (
     TIAApplication, _tia_idempotent_request_id,
     _validate_tia_request_idempotency_key,
 )
+from tia.discovery.research_run_coverage import (
+    TIAResearchProviderAttempt, TIAResearchRunCoverage, idempotency_digest,
+)
 from tia.analysis.repository import SQLiteCommercialAnalysisRepository
 from tia.analysis.service import CommercialAnalysisService
 from tia.analysis.risk import RiskReviewService
@@ -2172,6 +2175,37 @@ class TIARequestApiTests(unittest.TestCase):
             )
             self.assertEqual(unavailable.status_code, 503)
             self.assertEqual(unavailable.json()["detail"], "tia_research_integration_unavailable")
+
+    def test_research_run_history_excludes_not_started_cells_from_retry_eligibility(self):
+        scope = Scope("GRP-TIA", company_id="CO-TIA", business_id="BUS-TIA")
+        attempt = TIAResearchProviderAttempt(
+            provider_id="youcom.web", provider_version="v1", service_id="web_search",
+            usage_reservation_id="usage-1",
+            attempted_query_ids=("q1", "q2"), completed_query_ids=("q1",),
+            incomplete_query_ids=("q2",), not_started_query_ids=("q3",),
+            retryable_query_ids=("q2",),
+        )
+        record = TIAResearchRunCoverage(
+            run_id="TRUN-HISTORY-RETRY", scope=scope, request_id="REQ-HISTORY",
+            request_version=1, plan_digest="plan-digest", payload_digest="payload-digest",
+            idempotency_key_sha256=idempotency_digest("history-retry"),
+            planned_query_ids=("q1", "q2", "q3"),
+            attempted_query_ids=("q1", "q2"), completed_query_ids=("q1",),
+            incomplete_query_ids=("q2",), not_started_query_ids=("q3",),
+            provider_attempts=(attempt,), run_status="PARTIAL",
+            created_at="2026-12-29T12:00:00Z", retryable_query_ids=("q2",),
+        )
+        self.tia.research_run_coverage_repository = object()
+        self.tia.list_research_run_coverage_as = lambda context, **kwargs: (record,)
+        response = self.client.get(
+            "/api/v1/tia/requests/REQ-HISTORY/research-desk/runs",
+            params={"business_id": "BUS-TIA", "limit": 25},
+            headers=self.headers,
+        )
+        self.assertEqual(response.status_code, 200, response.text)
+        item = response.json()["items"][0]
+        self.assertEqual(item["eligible_retry_query_ids"], ["q2"])
+        self.assertNotIn("q3", item["eligible_retry_query_ids"])
 
     def test_research_desk_run_history_is_authenticated_and_fails_closed_without_repository(self):
         response = self.client.get(

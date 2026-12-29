@@ -55,6 +55,11 @@ class InputsProvider:
                     supplier_terms=("producer",),
                     source_category_terms=(("business_registry", ("business registry",)),),
                 ),
+                LocalizedQueryTerms(
+                    language="pl", product_terms=("jabłka",),
+                    supplier_terms=("producent",),
+                    source_category_terms=(("business_registry", ("rejestr przedsiębiorstw",)),),
+                ),
             ),
             commodity_categories=("fresh_fruit",),
             source_categories=("business_registry",),
@@ -101,13 +106,13 @@ class TIAApplicationResearchDeskTests(unittest.TestCase):
         )
         full_request = build_group_exploratory_search_request(plan.exploratory_plan)
         query_ids = tuple(query.query_id for query in full_request.queries)
-        self.assertGreaterEqual(len(query_ids), 2)
-        completed, retryable, not_started = query_ids[0], query_ids[1], query_ids[2:]
+        self.assertGreaterEqual(len(query_ids), 4)
+        completed, retryable_ids, not_started = query_ids[0], query_ids[1:3], query_ids[3:]
         attempt = TIAResearchProviderAttempt(
             provider_id="youcom.web", provider_version="v1", service_id="web_search",
-            usage_reservation_id="usage-initial", attempted_query_ids=(completed, retryable),
-            completed_query_ids=(completed,), incomplete_query_ids=(retryable,),
-            not_started_query_ids=(), retryable_query_ids=(retryable,),
+            usage_reservation_id="usage-initial", attempted_query_ids=(completed, *retryable_ids),
+            completed_query_ids=(completed,), incomplete_query_ids=retryable_ids,
+            not_started_query_ids=(), retryable_query_ids=retryable_ids,
         )
         prior = TIAResearchRunCoverage(
             run_id="TRUN-PRIOR", scope=current_request.scope,
@@ -115,11 +120,11 @@ class TIAApplicationResearchDeskTests(unittest.TestCase):
             plan_digest=full_request.plan_digest,
             payload_digest=search_request_payload_sha256(full_request),
             idempotency_key_sha256=idempotency_digest("initial-run"),
-            planned_query_ids=query_ids, attempted_query_ids=(completed, retryable),
-            completed_query_ids=(completed,), incomplete_query_ids=(retryable,),
+            planned_query_ids=query_ids, attempted_query_ids=(completed, *retryable_ids),
+            completed_query_ids=(completed,), incomplete_query_ids=retryable_ids,
             not_started_query_ids=not_started, provider_attempts=(attempt,),
             run_status="PARTIAL", created_at="2026-12-29T12:00:00Z",
-            retryable_query_ids=(retryable,),
+            retryable_query_ids=retryable_ids,
         )
 
         class CoverageRepository:
@@ -135,6 +140,41 @@ class TIAApplicationResearchDeskTests(unittest.TestCase):
 
         app.research_run_coverage_repository = CoverageRepository()
         return app, current_request, prior, query_ids
+
+    def test_retry_disclosure_is_bound_to_the_fallback_provider(self):
+        app, current_request, prior, query_ids = self._build_retry_case()
+        fallback_runtime = object()
+        app.country_desk_search_fallback_runtime = fallback_runtime
+        app.country_desk_search_fallback_provider_id = "exa.search"
+        app.country_desk_search_fallback_provider_version = "lite"
+        captured = {}
+
+        def prepare(context, **kwargs):
+            captured.update(kwargs)
+            return "prepared"
+
+        app._prepare_research_desk_search_disclosure_for_provider_as = prepare
+        result = app.prepare_research_desk_retry_disclosure_as(
+            object(), request_id=current_request.request_id,
+            business_id=current_request.scope.business_id, prior_run_id=prior.run_id,
+            query_ids=(query_ids[1],), idempotency_key="retry-disclosure-key",
+            correlation_id="retry-disclosure",
+        )
+        self.assertEqual(result, "prepared")
+        self.assertIs(captured["provider_runtime"], fallback_runtime)
+        self.assertEqual(captured["provider_id"], "exa.search")
+        self.assertEqual(captured["provider_version"], "lite")
+        self.assertEqual(captured["prior_run_id"], prior.run_id)
+
+    def test_retry_disclosure_fails_closed_without_fallback_provider(self):
+        app, current_request, prior, query_ids = self._build_retry_case()
+        with self.assertRaisesRegex(Exception, "fallback search runtime"):
+            app.prepare_research_desk_retry_disclosure_as(
+                object(), request_id=current_request.request_id,
+                business_id=current_request.scope.business_id, prior_run_id=prior.run_id,
+                query_ids=(query_ids[1],), idempotency_key="retry-no-fallback",
+                correlation_id="retry-no-fallback",
+            )
 
     def test_persisted_run_coverage_marks_definitive_provider_rate_limit_as_retryable(self):
         app, current_request, prior, query_ids = self._build_retry_case()
@@ -175,11 +215,13 @@ class TIAApplicationResearchDeskTests(unittest.TestCase):
 
     def test_retry_execution_key_is_stable_across_client_idempotency_keys(self):
         app, current_request, prior, query_ids = self._build_retry_case()
-        app.country_desk_search_runtime = object()
+        app.country_desk_search_fallback_runtime = object()
+        app.country_desk_search_fallback_provider_id = "exa.search"
+        app.country_desk_search_fallback_provider_version = "lite"
         captured = []
 
         async def fake_execute(context, **kwargs):
-            captured.append(kwargs["idempotency_key"])
+            captured.append(kwargs)
             return SimpleNamespace(search_result=SimpleNamespace(failures=()), coverage=SimpleNamespace(
                 attempted_query_ids=(), successful_query_ids=(), incomplete_query_ids=(),
                 not_started_query_ids=tuple(query_ids[1:]),
@@ -197,9 +239,12 @@ class TIAApplicationResearchDeskTests(unittest.TestCase):
                 query_ids=None, idempotency_key=key, correlation_id="retry-stable",
             ))
         self.assertEqual(len(captured), 2)
-        self.assertEqual(captured[0], captured[1])
+        self.assertEqual(captured[0]["idempotency_key"], captured[1]["idempotency_key"])
+        self.assertIs(captured[0]["provider_runtime"], app.country_desk_search_fallback_runtime)
+        self.assertEqual(captured[0]["provider_id"], "exa.search")
+        self.assertEqual(captured[0]["provider_version"], "lite")
 
-    def test_retry_subset_is_derived_only_from_persisted_retryable_and_not_started_ids(self):
+    def test_retry_subset_is_derived_only_from_persisted_incomplete_retryable_ids(self):
         app, current_request, prior, query_ids = self._build_retry_case()
         plan, loaded, subset, task_id = app._build_research_desk_retry_subset_as(
             object(), request_id=current_request.request_id,
@@ -208,11 +253,11 @@ class TIAApplicationResearchDeskTests(unittest.TestCase):
         )
         self.assertEqual(loaded, prior)
         self.assertEqual(
-            set(item.query_id for item in subset.queries), set(query_ids[1:]),
+            set(item.query_id for item in subset.queries), set(query_ids[1:3]),
         )
         self.assertTrue(task_id.startswith("tia-research-retry:"))
 
-    def test_retry_subset_must_be_the_complete_eligible_frontier_and_task_id_is_stable(self):
+    def test_retry_subset_accepts_only_selected_server_eligible_ids_and_task_id_is_stable(self):
         app, current_request, prior, query_ids = self._build_retry_case()
         _plan, _loaded, _subset, task_all = app._build_research_desk_retry_subset_as(
             object(), request_id=current_request.request_id,
@@ -222,15 +267,15 @@ class TIAApplicationResearchDeskTests(unittest.TestCase):
         _plan, _loaded, _subset, task_explicit = app._build_research_desk_retry_subset_as(
             object(), request_id=current_request.request_id,
             business_id=current_request.scope.business_id, prior_run_id=prior.run_id,
-            query_ids=tuple(sorted(query_ids[1:])), correlation_id="retry-explicit",
+            query_ids=tuple(sorted(query_ids[1:3])), correlation_id="retry-explicit",
         )
         self.assertEqual(task_all, task_explicit)
-        with self.assertRaisesRegex(ValueError, "exactly match the complete server-eligible subset"):
-            app._build_research_desk_retry_subset_as(
-                object(), request_id=current_request.request_id,
-                business_id=current_request.scope.business_id, prior_run_id=prior.run_id,
-                query_ids=(query_ids[1],), correlation_id="retry-partial",
-            )
+        _plan, _loaded, _subset, task_partial = app._build_research_desk_retry_subset_as(
+            object(), request_id=current_request.request_id,
+            business_id=current_request.scope.business_id, prior_run_id=prior.run_id,
+            query_ids=(query_ids[1],), correlation_id="retry-partial",
+        )
+        self.assertNotEqual(task_all, task_partial)
 
     def test_prior_run_with_existing_retry_child_cannot_be_replayed(self):
         app, current_request, prior, query_ids = self._build_retry_case()
@@ -253,9 +298,9 @@ class TIAApplicationResearchDeskTests(unittest.TestCase):
 
     def test_retry_subset_rejects_completed_and_client_invented_query_ids(self):
         app, current_request, prior, query_ids = self._build_retry_case()
-        for selected in ((query_ids[0],), ("client-invented-query",)):
+        for selected in ((query_ids[0],), (query_ids[3],), ("client-invented-query",)):
             with self.subTest(selected=selected):
-                with self.assertRaisesRegex(ValueError, "exactly match the complete server-eligible subset"):
+                with self.assertRaisesRegex(ValueError, "subset of definitively retryable incomplete IDs"):
                     app._build_research_desk_retry_subset_as(
                         object(), request_id=current_request.request_id,
                         business_id=current_request.scope.business_id, prior_run_id=prior.run_id,

@@ -1074,8 +1074,20 @@ class TIAApplication:
                 )
             except EvidenceNotFound:
                 existing = None
+            def same_assessment(left: ClaimAssessment, right: ClaimAssessment) -> bool:
+                return (
+                    left.assessment_id == right.assessment_id
+                    and left.scope == right.scope
+                    and left.subject_type == right.subject_type
+                    and left.subject_id == right.subject_id
+                    and left.claim_key == right.claim_key
+                    and left.classification == right.classification
+                    and left.evidence_ids == right.evidence_ids
+                    and left.rationale == right.rationale
+                    and left.assessed_by == right.assessed_by
+                )
             if existing is not None:
-                if replace(existing, assessed_at="") != replace(assessment, assessed_at=""):
+                if not same_assessment(existing, assessment):
                     raise EvidenceAlreadyExists(assessment_id)
                 return existing
             try:
@@ -1084,7 +1096,7 @@ class TIAApplication:
                 existing = self.evidence.get_assessment(
                     assessment_id, business_id=scope.business_id,
                 )
-                if replace(existing, assessed_at="") != replace(assessment, assessed_at=""):
+                if not same_assessment(existing, assessment):
                     raise
                 return existing
             self._audit(

@@ -1189,6 +1189,7 @@ class TIAApplication:
     def _persist_research_run_coverage_as(
         self, context: TrustedRequestContext, *, outcome: TIAResearchDeskRunOutcome,
         business_id: str, idempotency_key: str,
+        prior_run: TIAResearchRunCoverage | None = None,
     ) -> TIAResearchDeskRunOutcome:
         """Persist payload-free run metadata without making discovery depend on storage."""
         repository = self.research_run_coverage_repository
@@ -1232,13 +1233,40 @@ class TIAApplication:
                     completed_query_ids=coverage.successful_query_ids,
                     incomplete_query_ids=coverage.incomplete_query_ids,
                     not_started_query_ids=coverage.not_started_query_ids,
+                    retryable_query_ids=tuple(sorted(
+                        failure.query_id for failure in execution.search_result.failures
+                        if failure.retryable and failure.category == "provider_rate_limited"
+                        and failure.query_id in coverage.incomplete_query_ids
+                    )),
                 ))
                 attempted.update(coverage.attempted_query_ids)
                 completed.update(coverage.successful_query_ids)
                 incomplete.update(coverage.incomplete_query_ids)
                 not_started.update(coverage.not_started_query_ids)
+            new_attempted = set(attempted)
+            new_completed = set(completed)
+            new_incomplete = set(incomplete)
+            new_not_started = set(not_started)
+            new_retryable = set().union(*(set(item.retryable_query_ids) for item in provider_attempts)) if provider_attempts else set()
+            if prior_run is not None:
+                if prior_run.request_id != request.request_id or prior_run.request_version != request.version:
+                    raise ValueError("Prior run does not match the current request version")
+                if prior_run.plan_digest != search_request.plan_digest or prior_run.payload_digest != search_request_payload_sha256(search_request):
+                    raise ValueError("Prior run plan/payload digest differs from the current plan")
+                attempted.update(prior_run.attempted_query_ids)
+                completed.update(prior_run.completed_query_ids)
+                incomplete.update(prior_run.incomplete_query_ids)
+                not_started.update(prior_run.not_started_query_ids)
+                retryable = set(prior_run.retryable_query_ids) - new_attempted
+                retryable.update(new_retryable)
+                provider_attempts = list(prior_run.provider_attempts) + provider_attempts
+            else:
+                retryable = new_retryable
+            completed = set(completed)
             incomplete.difference_update(completed)
             not_started.difference_update(attempted)
+            retryable.difference_update(completed)
+            incomplete.update(retryable)
             now = self.clock()
             if not isinstance(now, datetime) or now.tzinfo is None:
                 raise ValueError("TIA application clock must return a timezone-aware datetime")
@@ -1258,6 +1286,8 @@ class TIAApplication:
                 provider_attempts=tuple(provider_attempts),
                 run_status="PARTIAL" if incomplete or not_started else "COMPLETED",
                 created_at=now.astimezone(timezone.utc).isoformat().replace("+00:00", "Z"),
+                prior_run_id=prior_run.run_id if prior_run is not None else None,
+                retryable_query_ids=tuple(sorted(retryable)),
             )
             with self.foundation.repository.transaction():
                 persisted = repository.add(record)

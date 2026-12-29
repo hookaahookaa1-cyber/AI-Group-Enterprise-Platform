@@ -23972,3 +23972,11 @@
 - `9363b8f79ad0` feat(tia): accumulate retry coverage and provider retryability
 
 <!-- activity-event:push:9363b8f79ad022f9a687ff7e8c9d129be829c324 -->
+
+## 2026-12-29T02:58:22.520Z — Push to refs/heads/feat/tia-exact-subset-retry: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `7625e7d89f89` feat(tia): expose persisted-run retry disclosure and execution API
+
+<!-- activity-event:push:7625e7d89f89bf2891a4add516878de392409466 -->

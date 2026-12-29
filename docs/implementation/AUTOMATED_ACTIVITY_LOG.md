@@ -24191,3 +24191,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:feat/tia-research-run-workspace:c6556a62247acee1d40957acc437eb020862606f -->
+
+## 2026-12-29T03:06:16.332Z — Push to refs/heads/feat/tia-research-run-workspace: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `48c34a4cdb7c` feat(tia): list research run coverage by exact Business
+
+<!-- activity-event:push:48c34a4cdb7cd53dd5cbb23b63221cd118175860 -->

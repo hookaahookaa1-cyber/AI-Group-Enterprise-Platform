@@ -242,6 +242,14 @@ def _tia_search_retry_task_id(*, business_id: str, prior_run_id: str, search_req
     return "tia-research-retry:" + hashlib.sha256(canonical).hexdigest()
 
 
+def _tia_search_retry_disclosure_idempotency_key(task_id: str) -> str:
+    return "tia-retry-disclosure:" + hashlib.sha256(task_id.encode("utf-8")).hexdigest()
+
+
+def _tia_search_retry_execution_idempotency_key(task_id: str) -> str:
+    return "tia-retry-execution:" + hashlib.sha256(task_id.encode("utf-8")).hexdigest()
+
+
 def _tia_exact_subset_search_request(search_request: SearchRequest, query_ids: tuple[str, ...]) -> SearchRequest:
     """Create a separately disclosed request containing only explicitly selected query cells."""
     if not isinstance(search_request, SearchRequest):
@@ -1067,6 +1075,9 @@ class TIAApplication:
         with self.foundation.repository.transaction():
             prior = repository.get_for_business(prior_run_id, business_id=business_id)
             request = self.trade_requests.get_for_business(request_id, business_id=business_id)
+            recent_runs = repository.list_for_business(request_id, business_id=business_id, limit=200)
+        if any(item.prior_run_id == prior.run_id for item in recent_runs):
+            raise ValueError("Prior run already has a retry child; use the latest child run")
         if prior.request_id != request_id or request.request_id != prior.request_id:
             raise ValueError("Prior run does not belong to this TradeRequest")
         if prior.scope != request.scope or prior.scope.business_id != business_id:
@@ -1099,9 +1110,9 @@ class TIAApplication:
                 raise ValueError("query_ids must be a non-empty exact tuple when supplied")
             if len(query_ids) != len(set(query_ids)):
                 raise ValueError("query_ids must not contain duplicates")
-            selected_ids = query_ids
-            if not set(selected_ids) <= eligible:
-                raise ValueError("Retry query IDs must be server-recorded retryable or not-started IDs")
+            if set(query_ids) != eligible:
+                raise ValueError("Retry query IDs must exactly match the complete server-eligible subset")
+            selected_ids = tuple(sorted(eligible))
         if not selected_ids:
             raise ValueError("Prior run has no definitively retryable or not-started query IDs")
         if set(selected_ids) & set(prior.completed_query_ids):
@@ -1130,6 +1141,7 @@ class TIAApplication:
             provider_runtime=self.country_desk_search_runtime,
             provider_id=self.country_desk_search_provider_id,
             provider_version=self.country_desk_search_provider_version,
+            idempotency_key=_tia_search_retry_disclosure_idempotency_key(task_id),
             search_request_override=subset, task_id_override=task_id,
             additional_source_lineage_refs=(f"tia-research-run://{prior.run_id}",),
             prior_run_id=prior.run_id,
@@ -1147,16 +1159,18 @@ class TIAApplication:
             context, request_id=request_id, business_id=business_id,
             prior_run_id=prior_run_id, query_ids=query_ids, correlation_id=correlation_id,
         )
+        _validate_tia_request_idempotency_key(idempotency_key)
+        stable_execution_key = _tia_search_retry_execution_idempotency_key(task_id)
         execution = await self._run_group_search_request_as(
             context, request_id=request_id, business_id=business_id,
-            search_request=subset, idempotency_key=idempotency_key,
+            search_request=subset, idempotency_key=stable_execution_key,
             correlation_id=correlation_id, audit_resource_type="research_desk_subset_retry",
             task_id_override=task_id,
         )
         return self._persist_research_run_coverage_as(
             context, outcome=TIAResearchDeskRunOutcome(
                 plan=plan, execution=execution, prior_run_id=prior.run_id,
-            ), business_id=business_id, idempotency_key=idempotency_key,
+            ), business_id=business_id, idempotency_key=stable_execution_key,
             prior_run=prior,
         )
 

@@ -23835,3 +23835,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:52436179356:1:success -->
+
+## 2026-12-29T02:53:06.434Z — Push to refs/heads/feat/tia-persist-research-run-coverage: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `cbb8b74ac912` test(tia): assert run coverage migration precedes RLS
+
+<!-- activity-event:push:cbb8b74ac912b033c05ecc3e6cab6b97368cfc17 -->

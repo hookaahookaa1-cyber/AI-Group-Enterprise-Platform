@@ -1224,6 +1224,12 @@ class TIAApplication:
                     else self.country_desk_search_runtime
                 )
                 coverage = execution.coverage
+                failure_query_ids = {failure.query_id for failure in execution.search_result.failures}
+                retryable_query_ids = {
+                    failure.query_id for failure in execution.search_result.failures
+                    if failure.retryable and failure.category == "provider_rate_limited"
+                }
+                attempt_incomplete_query_ids = set(coverage.incomplete_query_ids) | failure_query_ids
                 provider_attempts.append(TIAResearchProviderAttempt(
                     provider_id=provider_id,
                     provider_version=provider_version,
@@ -1231,17 +1237,13 @@ class TIAApplication:
                     usage_reservation_id=execution.usage_reservation_id,
                     attempted_query_ids=coverage.attempted_query_ids,
                     completed_query_ids=coverage.successful_query_ids,
-                    incomplete_query_ids=coverage.incomplete_query_ids,
+                    incomplete_query_ids=tuple(sorted(attempt_incomplete_query_ids)),
                     not_started_query_ids=coverage.not_started_query_ids,
-                    retryable_query_ids=tuple(sorted(
-                        failure.query_id for failure in execution.search_result.failures
-                        if failure.retryable and failure.category == "provider_rate_limited"
-                        and failure.query_id in coverage.incomplete_query_ids
-                    )),
+                    retryable_query_ids=tuple(sorted(retryable_query_ids)),
                 ))
                 attempted.update(coverage.attempted_query_ids)
                 completed.update(coverage.successful_query_ids)
-                incomplete.update(coverage.incomplete_query_ids)
+                incomplete.update(attempt_incomplete_query_ids)
                 not_started.update(coverage.not_started_query_ids)
             new_attempted = set(attempted)
             new_completed = set(completed)

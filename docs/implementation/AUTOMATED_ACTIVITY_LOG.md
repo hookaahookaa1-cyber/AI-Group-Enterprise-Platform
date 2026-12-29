@@ -24599,3 +24599,11 @@
 - Merge commit: 5e0cd07cde942b621c3feb835378a01336d33c9d
 
 <!-- activity-event:pull_request:synchronize:6112057018:ff073dadcb1780ac99bae7894a91522d72ac2ba7 -->
+
+## 2026-12-29T03:21:46.041Z — Push to refs/heads/feat/tia-research-run-controls: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `9f0c0e9115ec` fix(tia): preserve disclosure idempotency key across workspace reloads
+
+<!-- activity-event:push:9f0c0e9115ec7c0ef0c08976d46cd61fe92a43f8 -->

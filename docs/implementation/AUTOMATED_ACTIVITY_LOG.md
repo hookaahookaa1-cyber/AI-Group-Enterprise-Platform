@@ -26329,3 +26329,11 @@
 - `501d33a76137` feat(tia): complete bounded D03 evidence pagination before provenance matching
 
 <!-- activity-event:push:501d33a76137a0bda8733653a6cc5db0a8f149ce -->
+
+## 2026-12-29T17:22:47.736Z — Push to refs/heads/feat/tia-d03-capability-provenance-preview: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `fee7fe0b36bb` test(tia): prove exact provenance across bounded D03 pages
+
+<!-- activity-event:push:fee7fe0b36bbd464aabafa3cbe0350029775e065 -->

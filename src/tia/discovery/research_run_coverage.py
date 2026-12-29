@@ -249,6 +249,30 @@ class SQLiteTIAResearchRunCoverageRepository:
             raise TIAResearchRunCoverageNotFound(run_id)
         return _from_payload(json.loads(row[0]))
 
+    def list_for_business(self, request_id: str, *, business_id: str, limit: int = 50) -> tuple[TIAResearchRunCoverage, ...]:
+        if not isinstance(limit, int) or isinstance(limit, bool) or not 1 <= limit <= 200:
+            raise ValueError("limit must be an integer between 1 and 200")
+        rows = self._connection.execute(
+            """SELECT record_json FROM tia_research_run_coverage
+               WHERE request_id=? AND business_id=?
+               ORDER BY created_at DESC, run_id DESC LIMIT ?""",
+            (request_id, business_id, limit),
+        ).fetchall()
+        return tuple(_from_payload(json.loads(row[0])) for row in rows)
+
+    def list_for_business(self, request_id: str, *, business_id: str, limit: int = 50) -> tuple[TIAResearchRunCoverage, ...]:
+        if not isinstance(limit, int) or isinstance(limit, bool) or not 1 <= limit <= 200:
+            raise ValueError("limit must be an integer between 1 and 200")
+        with self._connection.cursor() as cur:
+            cur.execute(
+                """SELECT record_json FROM tia_research_run_coverage
+                   WHERE request_id=%s AND business_id=%s
+                   ORDER BY created_at DESC, run_id DESC LIMIT %s""",
+                (request_id, business_id, limit),
+            )
+            rows = cur.fetchall()
+        return tuple(_from_payload(json.loads(row[0])) for row in rows)
+
     def get_by_idempotency(self, *, request_id: str, business_id: str,
                            idempotency_key_sha256: str) -> TIAResearchRunCoverage:
         row = self._connection.execute(

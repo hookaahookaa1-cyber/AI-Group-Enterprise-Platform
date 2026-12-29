@@ -26313,3 +26313,11 @@
 - `8232bb22e87b` feat(tia): add D03 provenance preview to counterparty evidence desk
 
 <!-- activity-event:push:8232bb22e87b1ea0ec1ec9a78a460c172b6ecd64 -->
+
+## 2026-12-29T17:21:36.736Z — Push to refs/heads/feat/tia-d03-capability-provenance-preview: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `c7b243138d13` test(tia): cover capability provenance preview client
+
+<!-- activity-event:push:c7b243138d13613e68ab973a70ad63d8f72352dd -->

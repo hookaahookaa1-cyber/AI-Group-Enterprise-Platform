@@ -24464,3 +24464,11 @@
 - `7a9b4774293b` style(tia): format Research Desk plan and approval controls
 
 <!-- activity-event:push:7a9b4774293b55888d7f9669851f83ee8cb971ae -->
+
+## 2026-12-29T03:17:21.177Z — Push to refs/heads/feat/tia-research-run-controls: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `e4d172ccc67c` fix(tia): bind initial research execution to stable task idempotency
+
+<!-- activity-event:push:e4d172ccc67c724be492ee514fe46a221bf48076 -->

@@ -25109,3 +25109,11 @@
 - `bb9276177363` feat(tia): expose read-only D03 evidence metadata
 
 <!-- activity-event:push:bb9276177363a2825565be1692be2777a159e25d -->
+
+## 2026-12-29T15:45:15.108Z — Push to refs/heads/feat/tia-d03-evidence-readback-view: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `67970ea9e074` feat(tia): mount read-only D03 evidence endpoint
+
+<!-- activity-event:push:67970ea9e074068a8208012e4686b5fdece5462f -->

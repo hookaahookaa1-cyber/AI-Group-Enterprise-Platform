@@ -39,6 +39,15 @@ describe("TIA commercial workflow API", () => {
     expect(JSON.parse(String(options.body))).toEqual(evidence);
   });
 
+  it("loads Owner-only D03 receipt binding history for one exact request and counterparty", async () => {
+    const fetchMock = stubFoundationSession();
+    await tiaApi.d03ReceiptBindingHistory("REQ-1", "CP-1", "BUS-1", 50);
+    const [url, options] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(url).toBe("/api/v1/tia/requests/REQ-1/counterparties/CP-1/d03-receipt-bindings?business_id=BUS-1&limit=50");
+    expect(options.method).toBe("GET");
+    expect(options.credentials).toBe("same-origin");
+  });
+
   it("requests a read-only D03 provenance preview for one exact TIA evidence record", async () => {
     const fetchMock = stubFoundationSession();
     await tiaApi.previewCapabilityEvidenceProvenance("REQ-1", "BUS-1", {

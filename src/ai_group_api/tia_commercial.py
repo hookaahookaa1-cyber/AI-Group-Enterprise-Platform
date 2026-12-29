@@ -11,6 +11,7 @@ from pydantic import BaseModel, Field
 from group_foundation.errors import AccessDeniedError
 from group_foundation.models import Scope
 from tia.companies.models import CounterpartyProfile, CounterpartyRole
+from tia.application import TIAResearchIntegrationError
 from tia.companies.sqlite_repository import CounterpartyAlreadyExists, CounterpartyNotFound
 from tia.evidence.models import (
     EvidenceClassification, EvidenceItem, EvidencePolarity,
@@ -293,6 +294,59 @@ def register_tia_commercial_routes(app, tia_application) -> None:
         except Exception as exc:
             translate_error(exc)
 
+    async def list_counterparty_d03_receipt_bindings(
+        request_id: str,
+        counterparty_id: str,
+        request: Request,
+        business_id: str = Query(min_length=1, max_length=128),
+        limit: int = Query(default=200, ge=1, le=500),
+        context=Depends(get_trusted_context),
+    ):
+        try:
+            outcome = tia_application.list_counterparty_d03_receipt_bindings_as_owner(
+                context, request_id=request_id, counterparty_id=counterparty_id,
+                business_id=business_id, limit=limit,
+            )
+            return {
+                "request_id": outcome.request_id,
+                "counterparty_id": outcome.counterparty_id,
+                "current_request_version": outcome.current_request_version,
+                "history_complete": outcome.history_complete,
+                "truncated": outcome.truncated,
+                "count": len(outcome.items),
+                "items": [{
+                    "binding_id": item.binding.binding_id,
+                    "request_link_status": item.request_link_status,
+                    "tia_evidence_id": item.binding.tia_evidence_id,
+                    "d03_evidence_id": item.binding.d03_evidence_id,
+                    "d03_evidence_version": item.binding.d03_evidence_version,
+                    "d03_evidence_status": item.binding.d03_evidence_status.value,
+                    "d03_project_id": item.binding.d03_project_id,
+                    "d03_project_version": item.binding.d03_project_version,
+                    "d03_source_id": item.binding.d03_source_id,
+                    "d03_source_record_version": item.binding.d03_source_record_version,
+                    "d03_source_version_label": item.binding.d03_source_version_label,
+                    "source_url": item.binding.source_url,
+                    "document_ref": item.binding.document_ref,
+                    "content_hash": item.binding.content_hash,
+                    "size_bytes": item.binding.size_bytes,
+                    "storage_verifier_id": item.binding.storage_verifier_id,
+                    "verification_ref": item.binding.verification_ref,
+                    "policy_verification_ref": item.binding.policy_verification_ref,
+                    "transfer_authorization_ref": item.binding.transfer_authorization_ref,
+                    "purpose": item.binding.purpose,
+                    "destination_class": item.binding.destination_class,
+                    "verified_at": item.binding.verified_at.isoformat(),
+                    "tia_request_id": item.binding.tia_request_id,
+                    "tia_request_version": item.binding.tia_request_version,
+                    "tia_project_link_id": item.binding.tia_project_link_id,
+                } for item in outcome.items],
+            }
+        except TIAResearchIntegrationError as exc:
+            raise HTTPException(status_code=503, detail="tia_d03_receipt_binding_history_unavailable") from exc
+        except Exception as exc:
+            translate_error(exc)
+
     async def add_evidence(
         payload: TIAEvidenceCreateInput,
         request: Request,
@@ -377,6 +431,11 @@ def register_tia_commercial_routes(app, tia_application) -> None:
     app.add_api_route(
         "/api/v1/tia/counterparties/{counterparty_id}/claim-assessments",
         list_counterparty_claim_assessments,
+        methods=["GET"], tags=["tia-commercial"],
+    )
+    app.add_api_route(
+        "/api/v1/tia/requests/{request_id}/counterparties/{counterparty_id}/d03-receipt-bindings",
+        list_counterparty_d03_receipt_bindings,
         methods=["GET"], tags=["tia-commercial"],
     )
     app.add_api_route(

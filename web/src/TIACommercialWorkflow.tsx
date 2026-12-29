@@ -1,7 +1,7 @@
 import { FormEvent, useEffect, useState } from "react";
 import {
   tiaApi, tiaCommercialApi, TIAClaimAssessmentRecord, TIACapabilityEvidenceProvenanceResponse,
-  TIACapabilityFamily, TIAEvidenceRecord, TIARFQRecord, TIAVerificationRecord,
+  TIACapabilityFamily, TIAD03ReceiptBindingHistoryResponse, TIAEvidenceRecord, TIARFQRecord, TIAVerificationRecord,
 } from "./api";
 import TIAOfferAnalysisWorkflow from "./TIAOfferAnalysisWorkflow";
 
@@ -28,6 +28,9 @@ export default function TIACommercialWorkflow(props: Props) {
   const [evidence, setEvidence] = useState<TIAEvidenceRecord[]>([]);
   const [verifications, setVerifications] = useState<TIAVerificationRecord[]>([]);
   const [claimAssessments, setClaimAssessments] = useState<TIAClaimAssessmentRecord[]>([]);
+  const [receiptBindingHistory, setReceiptBindingHistory] = useState<TIAD03ReceiptBindingHistoryResponse | null>(null);
+  const [receiptBindingHistoryStatus, setReceiptBindingHistoryStatus] = useState<"loading" | "available" | "owner_required" | "unavailable">("loading");
+  const [receiptBindingHistoryLoading, setReceiptBindingHistoryLoading] = useState(false);
   const [selectedEvidence, setSelectedEvidence] = useState<string[]>([]);
   const [claimKey, setClaimKey] = useState("legal_identity");
   const [sourceUrl, setSourceUrl] = useState("");
@@ -71,10 +74,28 @@ export default function TIACommercialWorkflow(props: Props) {
     } finally { setLoading(false); }
   }
 
+  async function refreshReceiptBindingHistory() {
+    setReceiptBindingHistoryLoading(true);
+    setReceiptBindingHistoryStatus("loading");
+    try {
+      const result = await tiaApi.d03ReceiptBindingHistory(
+        props.requestId, props.counterpartyId, props.businessId,
+      );
+      setReceiptBindingHistory(result);
+      setReceiptBindingHistoryStatus("available");
+    } catch (reason) {
+      setReceiptBindingHistory(null);
+      const message = reason instanceof Error ? reason.message : "D03 receipt history is unavailable.";
+      setReceiptBindingHistoryStatus(message.toLowerCase().includes("owner") ? "owner_required" : "unavailable");
+    } finally { setReceiptBindingHistoryLoading(false); }
+  }
+
   useEffect(() => {
     setCapabilityPreviews({});
     setCapabilityActivity("");
+    setReceiptBindingHistory(null);
     void refreshRecords();
+    void refreshReceiptBindingHistory();
   }, [props.counterpartyId, props.businessId, props.requestId]);
 
   async function addEvidence(event: FormEvent) {
@@ -281,6 +302,36 @@ export default function TIACommercialWorkflow(props: Props) {
           <div className="tia-evidence-list">{claimAssessments.map(item => <article className="tia-evidence-item" key={item.assessment_id}>
             <span><b>{item.claim_key} · {item.classification}</b><small>{item.assessment_id} · Evidence: {item.evidence_ids.join(", ")}</small><small>Owner employee: {item.assessed_by} · {item.assessed_at}</small><small>{item.rationale}</small></span>
           </article>)}</div>}
+        <div className="section-heading">
+          <div><h2>D03 byte-read receipt history</h2><p>Owner-only immutable receipt records for this exact TradeRequest and counterparty.</p></div>
+          <button type="button" className="text-button" onClick={() => void refreshReceiptBindingHistory()} disabled={receiptBindingHistoryLoading}>
+            {receiptBindingHistoryLoading ? "Refreshing…" : "Refresh receipt history"}
+          </button>
+        </div>
+        <div className="coverage-boundary">D03 remains the evidence system of record. This view displays existing TIA-side typed byte-read receipts only; it does not re-read D03, open/download documents or change any binding.</div>
+        {receiptBindingHistoryStatus === "loading" && <div className="empty">Loading Owner receipt history…</div>}
+        {receiptBindingHistoryStatus === "owner_required" && <div className="empty">Owner-only: sign in with the project Owner account to review D03 byte-read receipts.</div>}
+        {receiptBindingHistoryStatus === "unavailable" && <div className="empty">Receipt history is unavailable because the authorized TIA runtime/repository is not configured or the read failed.</div>}
+        {receiptBindingHistoryStatus === "available" && receiptBindingHistory && <>
+          <p className="tia-selection-note">{receiptBindingHistory.count} binding record(s) · current TradeRequest version {receiptBindingHistory.current_request_version} · {receiptBindingHistory.history_complete ? "complete bounded history" : "history is truncated or incomplete"}</p>
+          {!receiptBindingHistory.items.length ? <div className="empty">No D03 byte-read receipt bindings are recorded for this request and counterparty.</div> :
+            <div className="tia-evidence-list">{receiptBindingHistory.items.map(item => <article className="tia-evidence-item" key={item.binding_id}>
+              <span>
+                <b>{item.binding_id} · {item.request_link_status}</b>
+                <small>TIA {item.tia_evidence_id} ↔ D03 {item.d03_evidence_id} v{item.d03_evidence_version} · D03 status {item.d03_evidence_status.toUpperCase()}</small>
+                <small>Request {item.tia_request_id} v{item.tia_request_version} · link {item.tia_project_link_id} · D03 project {item.d03_project_id} v{item.d03_project_version ?? "unknown"}</small>
+                <small>Source {item.d03_source_id} v{item.d03_source_record_version} ({item.d03_source_version_label}) · {item.source_url}</small>
+                <small>Opaque document reference: {item.document_ref}</small>
+                <small>Byte receipt: {item.size_bytes.toLocaleString()} bytes · SHA-256 {item.content_hash}</small>
+                <small>Storage verifier: {item.storage_verifier_id} · verification: {item.verification_ref}</small>
+                <small>Policy: {item.policy_verification_ref} · transfer: {item.transfer_authorization_ref}</small>
+                <small>Purpose: {item.purpose} · destination: {item.destination_class}</small>
+                <small>Verified at: {item.verified_at}</small>
+                <small>D03 VERIFIED describes the D03 evidence state; it is not TIA claim verification or current supplier availability.</small>
+              </span>
+            </article>)}</div>}
+          {!receiptBindingHistory.history_complete && <p className="coverage-boundary">The repository read reached its configured bound. Do not treat this list as complete history.</p>}
+        </>}
         <div className="section-heading"><div><h2>Verification check</h2><p>Record a criterion-specific assessment with selected evidence.</p></div></div>
         <form className="tia-intake-form" onSubmit={recordVerification}>
           <label>Criterion key<input value={criterion} onChange={event => setCriterion(event.target.value)} required maxLength={200} /></label>

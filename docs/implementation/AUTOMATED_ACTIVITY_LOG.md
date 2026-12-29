@@ -25213,3 +25213,11 @@
 - `6ae1aee53871` fix(tia): handle withheld D03 source links
 
 <!-- activity-event:push:6ae1aee53871cae5b7dd53f829f1113d3e44af50 -->
+
+## 2026-12-29T15:48:52.378Z — Push to refs/heads/feat/tia-d03-evidence-readback-view: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `4925b29ba724` fix(tia): suppress credential-bearing D03 source URLs
+
+<!-- activity-event:push:4925b29ba724ea9d1f694c8c90a32f6d58027e9d -->

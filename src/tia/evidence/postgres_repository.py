@@ -220,6 +220,27 @@ class PostgreSQLTIAEvidenceRepository:
             raise EvidenceNotFound(assessment_id)
         return load_assessment(row[0])
 
+    def list_assessments_for_subject(
+        self, *, business_id: str, subject_type: str, subject_id: str,
+        limit: int = 100,
+    ) -> tuple[ClaimAssessment, ...]:
+        if not all(isinstance(value, str) and value.strip() for value in (business_id, subject_type, subject_id)):
+            raise ValueError("Business and subject identifiers are required")
+        if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= 500:
+            raise ValueError("limit must be an integer between 1 and 500")
+        with self._connection.cursor() as cur:
+            cur.execute(
+                """
+                SELECT record_json FROM tia_claim_assessments
+                 WHERE business_id=%s AND subject_type=%s AND subject_id=%s
+                 ORDER BY assessed_at DESC, assessment_id
+                 LIMIT %s
+                """,
+                (business_id, subject_type, subject_id, limit),
+            )
+            rows = cur.fetchall()
+        return tuple(load_assessment(row[0]) for row in rows)
+
     def list_assessments(
         self, *, business_id: str, subject_type: str, subject_id: str,
         claim_key: str, limit: int = 100,

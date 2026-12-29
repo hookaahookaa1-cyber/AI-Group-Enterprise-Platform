@@ -259,6 +259,15 @@ export const tiaApi = {
         403: "The current session cannot prepare disclosure for this request or Business scope.",
         503: "Research disclosure preparation is unavailable in this environment." },
     ),
+  decideResearchDisclosure: (approvalRequestId: string, businessId: string, approved: boolean, reason = "") =>
+    post<{ approval_request_id: string; status: string; approver_id: string | null; decision_reason: string }>(
+      `/api/v1/tia/research-disclosures/${encodeURIComponent(approvalRequestId)}/decision?business_id=${encodeURIComponent(businessId)}`,
+      { approved, reason },
+      { 401: "Sign in with the authorized Owner session to decide this disclosure.",
+        403: "Only the authenticated Owner can decide a search disclosure.",
+        404: "The exact Business-scoped search disclosure was not found.",
+        409: "This disclosure is no longer in a decidable state or its evidence is unavailable." },
+    ),
   runResearchDesk: (requestId: string, businessId: string, idempotencyKey: string) =>
     postWithIdempotency<TIAResearchDeskRunResponse>(
       `/api/v1/tia/requests/${encodeURIComponent(requestId)}/research-desk/run?business_id=${encodeURIComponent(businessId)}`,

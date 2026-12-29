@@ -24091,3 +24091,11 @@
 - `a4f3df2e7b8f` fix(tia): persist typed provider failures as incomplete queries
 
 <!-- activity-event:push:a4f3df2e7b8feb04c5ecd4e2434ebe1bde85ee3a -->
+
+## 2026-12-29T03:02:58.423Z — Push to refs/heads/feat/tia-exact-subset-retry: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `9a543c68c754` test(tia): persist definitive rate limits as retryable
+
+<!-- activity-event:push:9a543c68c75464d44ad333ec1bfb2a88bf8e7fbb -->

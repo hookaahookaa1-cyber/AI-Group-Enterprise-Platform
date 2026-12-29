@@ -25859,3 +25859,11 @@
 - `2fccaa742567` fix(tia): type the Owner claim assessment classification
 
 <!-- activity-event:push:2fccaa74256795f3ab876db91407928a641d625a -->
+
+## 2026-12-29T16:59:43.391Z — Push to refs/heads/feat/tia-owner-claim-assessment: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ea96841ed8c4` test(tia): import exact scope authorization error
+
+<!-- activity-event:push:ea96841ed8c4eacf63289b429acec3852efd5559 -->

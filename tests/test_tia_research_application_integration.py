@@ -119,6 +119,11 @@ owner_approval_ref="approval-1",
         self.calls.append(("project", kwargs))
         if self.after_project_read is not None:
             self.after_project_read()
+        if self.project_status != "active":
+            return ResearchReadPage(
+                ResearchReadOutcome.NOT_FOUND, self.scope, "query-v1",
+                None, None, False, None, (),
+            )
         return self._page((ResearchProjectReference(
             kwargs["project_id"], self.project_version, self.project_status, self.scope,
         ),))
@@ -428,7 +433,7 @@ class TIAResearchApplicationIntegrationTests(unittest.TestCase):
         other_connection = sqlite3.connect(":memory:")
         try:
             self.tia.research_project_links = SQLiteResearchProjectLinkRepository(other_connection)
-            with self.assertRaisesRegex(TIAResearchIntegrationError, "same database transaction"):
+            with self.assertRaisesRegex(TIAResearchIntegrationError, "exact database transaction"):
                 self.tia.link_d03_project_as(
                     self.context, request_id="REQ-1", business_id="BUS-1",
                     project_id="PROJ-1", correlation_id="split-transaction",
@@ -451,9 +456,10 @@ class TIAResearchApplicationIntegrationTests(unittest.TestCase):
         self.assertEqual(self.links.list_for_request(request_id="REQ-1", scope=self.scope), ())
 
     def test_request_version_drift_during_d03_read_prevents_project_link(self):
-        self.d03.after_project_read = lambda: self.requests.save(
-            replace(self.request, version=2), expected_version=1,
-        )
+        def advance_request_version():
+            self.requests.save(replace(self.request, version=2), expected_version=1)
+            self.connection.commit()
+        self.d03.after_project_read = advance_request_version
         with self.assertRaisesRegex(TIAResearchIntegrationError, "version changed"):
             self.tia.link_d03_project_as(
                 self.context, request_id="REQ-1", business_id="BUS-1",
@@ -496,6 +502,7 @@ class TIAResearchApplicationIntegrationTests(unittest.TestCase):
             "EMP-1", "2026-12-11T10:01:00Z",
         )
         self.links.create(existing)
+        self.connection.commit()
         with self.assertRaises(ResearchProjectLinkConflict):
             self.tia.link_d03_project_as(
                 self.context, request_id="REQ-1", business_id="BUS-1",

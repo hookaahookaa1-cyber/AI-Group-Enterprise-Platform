@@ -23753,3 +23753,14 @@
 - `c8ed33645ccb` feat(tia): expose research run coverage persistence status
 
 <!-- activity-event:push:c8ed33645ccb435567ab841178320756b3f3c7bf -->
+
+## 2026-12-29T02:48:02.448Z — PR #2260 opened: feat(tia): persist payload-free Research Run Coverage
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: c8ed33645ccb435567ab841178320756b3f3c7bf
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6111662039:c8ed33645ccb435567ab841178320756b3f3c7bf -->

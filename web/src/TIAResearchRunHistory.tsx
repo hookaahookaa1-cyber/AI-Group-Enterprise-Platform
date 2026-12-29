@@ -18,6 +18,47 @@ function approvalStatus(value: string | undefined) {
   return (value ?? "unknown").toLowerCase();
 }
 
+type ResearchLead = {
+  lead_id: string; query_id: string; title: string; url: string;
+};
+
+function safeResearchUrl(value: string) {
+  try {
+    const parsed = new URL(value);
+    return (parsed.protocol === "https:" || parsed.protocol === "http:")
+      && !parsed.username && !parsed.password
+      ? parsed.toString() : null;
+  } catch { return null; }
+}
+
+export function ResearchLeadResults({
+  heading, providerId, leads,
+}: { heading: string; providerId: string; leads: ResearchLead[] }) {
+  return <article className="tia-run-card" aria-label={heading}>
+    <div className="tia-run-card-head">
+      <div><strong>{heading}</strong><small>{providerId} · {leads.length} discovered lead(s)</small></div>
+      <span className="pill">LEAD ONLY</span>
+    </div>
+    <p className="coverage-boundary">
+      Search results are discovery leads, not verified identities, proven product capabilities,
+      current stock, supplier-confirmed availability or binding offers. Review each source before
+      creating or qualifying a counterparty. These result details are shown for this session only;
+      persisted run history retains coverage metadata, not provider result content.
+    </p>
+    {!leads.length && <p className="coverage-boundary">No leads were returned in this execution.</p>}
+    {leads.map((lead, index) => {
+      const url = safeResearchUrl(lead.url);
+      return <div className="tia-run-query" key={lead.lead_id || `${lead.query_id}-${index}`}>
+        <b>{lead.title?.trim() || url || `Research lead ${index + 1}`}</b>
+        <span>Query: {lead.query_id}</span>
+        {url
+          ? <a href={url} target="_blank" rel="noopener noreferrer">{url}</a>
+          : <span>Source link omitted: result did not contain a valid HTTP(S) URL.</span>}
+      </div>;
+    })}
+  </article>;
+}
+
 type RetryPreparation = {
   priorRunId: string;
   queryIds: string[];
@@ -335,6 +376,16 @@ export default function TIAResearchRunHistory({
         <span className="pill">{retryResult.coverage_persistence_status}</span>
       </div>
     </article>}
+    {runResult?.execution && <ResearchLeadResults
+      heading="Initial research leads"
+      providerId={runResult.execution.search_result.provider_id}
+      leads={runResult.execution.search_result.leads}
+    />}
+    {retryResult?.execution && <ResearchLeadResults
+      heading="Exact-subset retry leads"
+      providerId={retryResult.execution.search_result.provider_id}
+      leads={retryResult.execution.search_result.leads}
+    />}
 
     <div className="section-heading">
       <div><h2>Persisted run history</h2><p>Exact Business scope · {runs.length} recent run(s).</p></div>

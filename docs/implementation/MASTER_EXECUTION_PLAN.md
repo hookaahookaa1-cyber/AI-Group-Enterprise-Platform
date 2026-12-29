@@ -14,6 +14,33 @@
 
 ---
 
+## Current authoritative status — 29 December 2026 (ClaimAssessment continuation)
+
+This is the controlling continuation snapshot; older dated sections below remain historical evidence. Refresh live GitHub state before acting.
+
+### Latest integrated TIA delivery
+- PR #2267 merged Owner-only immutable D03 project linking.
+- PR #2268 merged as `bcbf29a68202591d6b771668db0e284764dcd4bd`: Owner-only immutable ClaimAssessment workflow, exact D05 action `tia.evidence.assess` on `claim_assessment`, and repository read-back for idempotent replay.
+- PR #2268 exact-head checks all SUCCESS: TIA Operational Acceptance #678; PostgreSQL Conformance #1165; D03 Contract Tests #608; Enterprise Batch #5464; DB2-L Census #1376; W1 D05 Census #1536; Project Activity Ledger #25446.
+
+### ClaimAssessment boundary
+- Owner-only `POST /api/v1/tia/claim-assessments`; exact scope, registered subject, claim key and EvidenceItem IDs; server-attributed Owner actor/timestamp; deterministic Idempotency-Key identity; same-transaction Foundation audit.
+- D05-W1-FND062-006 is exact-action FOUNDATION_ONLY only. No permission grant.
+- Classification labels are Owner assertions, not algorithmic truth or current commercial availability. No source hierarchy, independence/corroboration count or universal freshness TTL has been defined.
+- D03 remains evidence system of record; D03 VERIFIED is not automatically promoted into TIA commercial truth.
+
+### Program and production status
+- W0 ACTIVE / NOT CLOSED.
+- W1 / #521 OPEN / BLOCKING W2; W2 BLOCKED / NOT ACCEPTED.
+- W3–W7 NOT ACCEPTED; DB2-L / #1358 OPEN / GATED; TIA Production / #455 OPEN / GATED.
+- No migration, provider activation, credentials, live provider calls, paid usage, model transfer, supplier communication, deployment or production cutover.
+
+### Next integrated sequence
+1. Add ClaimAssessment history/read-back and connect Owner assessment controls to TIA Workspace for existing TIA EvidenceItems.
+2. Build provenance-only TIA references to exact D03 evidence IDs/versions; preserve D03 as master and prevent status promotion.
+3. Resolve source hierarchy, independent corroboration and field-specific freshness policy without inventing universal TTLs.
+4. Build supplier-confirmed comparable-offer intake and evidence-backed landed-cost/time/risk comparison.
+
 ## Current authoritative status — 29 December 2026
 
 This is the controlling continuation snapshot; older dated sections below remain historical evidence. Refresh live GitHub state before acting.

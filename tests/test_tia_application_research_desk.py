@@ -4,6 +4,7 @@ from dataclasses import replace
 import unittest
 from contextlib import contextmanager
 from datetime import datetime, timezone
+from dataclasses import replace
 from types import SimpleNamespace
 from ai_group_platform.usage import UsageQuotaExceeded
 from group_operating_systems.research.search_provider import SearchLead, SearchProviderFailure, SearchResponse
@@ -127,6 +128,11 @@ class TIAApplicationResearchDeskTests(unittest.TestCase):
                     raise RuntimeError("run not found")
                 return prior
 
+            def list_for_business(self, request_id, *, business_id, limit):
+                if request_id != prior.request_id or business_id != current_request.scope.business_id:
+                    raise RuntimeError("request not found")
+                return (prior,)
+
         app.research_run_coverage_repository = CoverageRepository()
         return app, current_request, prior, query_ids
 
@@ -167,6 +173,32 @@ class TIAApplicationResearchDeskTests(unittest.TestCase):
         self.assertIn(failed_id, repository.item.incomplete_query_ids)
         self.assertIn(failed_id, repository.item.retryable_query_ids)
 
+    def test_retry_execution_key_is_stable_across_client_idempotency_keys(self):
+        app, current_request, prior, query_ids = self._build_retry_case()
+        app.country_desk_search_runtime = object()
+        captured = []
+
+        async def fake_execute(context, **kwargs):
+            captured.append(kwargs["idempotency_key"])
+            return SimpleNamespace(search_result=SimpleNamespace(failures=()), coverage=SimpleNamespace(
+                attempted_query_ids=(), successful_query_ids=(), incomplete_query_ids=(),
+                not_started_query_ids=tuple(query_ids[1:]),
+            ), usage_reservation_id="usage-stub")
+
+        def fake_persist(context, *, outcome, business_id, idempotency_key, prior_run):
+            return outcome
+
+        app._run_group_search_request_as = fake_execute
+        app._persist_research_run_coverage_as = fake_persist
+        for key in ("client-retry-key-one", "client-retry-key-two"):
+            asyncio.run(app.run_research_desk_retry_as(
+                object(), request_id=current_request.request_id,
+                business_id=current_request.scope.business_id, prior_run_id=prior.run_id,
+                query_ids=None, idempotency_key=key, correlation_id="retry-stable",
+            ))
+        self.assertEqual(len(captured), 2)
+        self.assertEqual(captured[0], captured[1])
+
     def test_retry_subset_is_derived_only_from_persisted_retryable_and_not_started_ids(self):
         app, current_request, prior, query_ids = self._build_retry_case()
         plan, loaded, subset, task_id = app._build_research_desk_retry_subset_as(
@@ -180,11 +212,50 @@ class TIAApplicationResearchDeskTests(unittest.TestCase):
         )
         self.assertTrue(task_id.startswith("tia-research-retry:"))
 
+    def test_retry_subset_must_be_the_complete_eligible_frontier_and_task_id_is_stable(self):
+        app, current_request, prior, query_ids = self._build_retry_case()
+        _plan, _loaded, _subset, task_all = app._build_research_desk_retry_subset_as(
+            object(), request_id=current_request.request_id,
+            business_id=current_request.scope.business_id, prior_run_id=prior.run_id,
+            query_ids=None, correlation_id="retry-all",
+        )
+        _plan, _loaded, _subset, task_explicit = app._build_research_desk_retry_subset_as(
+            object(), request_id=current_request.request_id,
+            business_id=current_request.scope.business_id, prior_run_id=prior.run_id,
+            query_ids=tuple(sorted(query_ids[1:])), correlation_id="retry-explicit",
+        )
+        self.assertEqual(task_all, task_explicit)
+        with self.assertRaisesRegex(ValueError, "exactly match the complete server-eligible subset"):
+            app._build_research_desk_retry_subset_as(
+                object(), request_id=current_request.request_id,
+                business_id=current_request.scope.business_id, prior_run_id=prior.run_id,
+                query_ids=(query_ids[1],), correlation_id="retry-partial",
+            )
+
+    def test_prior_run_with_existing_retry_child_cannot_be_replayed(self):
+        app, current_request, prior, query_ids = self._build_retry_case()
+        child = replace(prior, run_id="TRUN-CHILD", prior_run_id=prior.run_id)
+
+        class ChildCoverageRepository:
+            def get_for_business(self, run_id, *, business_id):
+                return prior
+
+            def list_for_business(self, request_id, *, business_id, limit):
+                return (prior, child)
+
+        app.research_run_coverage_repository = ChildCoverageRepository()
+        with self.assertRaisesRegex(ValueError, "already has a retry child"):
+            app._build_research_desk_retry_subset_as(
+                object(), request_id=current_request.request_id,
+                business_id=current_request.scope.business_id, prior_run_id=prior.run_id,
+                query_ids=None, correlation_id="retry-child-block",
+            )
+
     def test_retry_subset_rejects_completed_and_client_invented_query_ids(self):
         app, current_request, prior, query_ids = self._build_retry_case()
         for selected in ((query_ids[0],), ("client-invented-query",)):
             with self.subTest(selected=selected):
-                with self.assertRaisesRegex(ValueError, "server-recorded retryable or not-started"):
+                with self.assertRaisesRegex(ValueError, "exactly match the complete server-eligible subset"):
                     app._build_research_desk_retry_subset_as(
                         object(), request_id=current_request.request_id,
                         business_id=current_request.scope.business_id, prior_run_id=prior.run_id,

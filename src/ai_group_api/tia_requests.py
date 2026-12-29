@@ -819,6 +819,7 @@ def register_tia_request_routes(app, tia_application) -> None:
             records = tia_application.list_research_run_coverage_as(
                 context, request_id=request_id, business_id=business_id, limit=limit,
             )
+            retried_parent_ids = {item.prior_run_id for item in records if item.prior_run_id}
             return {
                 "request_id": request_id,
                 "count": len(records),
@@ -836,7 +837,7 @@ def register_tia_request_routes(app, tia_application) -> None:
                     "incomplete_query_ids": list(item.incomplete_query_ids),
                     "not_started_query_ids": list(item.not_started_query_ids),
                     "retryable_query_ids": list(item.retryable_query_ids),
-                    "eligible_retry_query_ids": sorted(
+                    "eligible_retry_query_ids": [] if item.run_id in retried_parent_ids else sorted(
                         (set(item.retryable_query_ids) | set(item.not_started_query_ids))
                         - set(item.completed_query_ids)
                     ),

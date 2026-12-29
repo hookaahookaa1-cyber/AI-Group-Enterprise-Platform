@@ -1,9 +1,30 @@
 import { useCallback, useEffect, useState } from "react";
-import { tiaApi, TIAResearchRunCoverageItem } from "./api";
+import {
+  tiaApi, TIAResearchDeskDisclosureResponse, TIAResearchDeskPlanResponse,
+  TIAResearchDeskRunResponse, TIAResearchRunCoverageItem,
+} from "./api";
 
 function ids(values: string[]) {
   return values.length ? values.join(", ") : "None";
 }
+
+function newIdempotencyKey(prefix: string) {
+  const value = typeof crypto !== "undefined" && "randomUUID" in crypto
+    ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+  return `${prefix}-${value}`;
+}
+
+function approvalStatus(value: string | undefined) {
+  return (value ?? "unknown").toLowerCase();
+}
+
+type RetryPreparation = {
+  priorRunId: string;
+  queryIds: string[];
+  disclosureKey: string;
+  executionKey: string;
+  disclosure: TIAResearchDeskDisclosureResponse & { prior_run_id: string };
+};
 
 export default function TIAResearchRunHistory({
   requestId, businessId, requestVersion,
@@ -13,6 +34,16 @@ export default function TIAResearchRunHistory({
   const [runs, setRuns] = useState<TIAResearchRunCoverageItem[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [actionError, setActionError] = useState("");
+  const [actionNotice, setActionNotice] = useState("");
+  const [actionLoading, setActionLoading] = useState(false);
+  const [plan, setPlan] = useState<TIAResearchDeskPlanResponse | null>(null);
+  const [disclosure, setDisclosure] = useState<TIAResearchDeskDisclosureResponse | null>(null);
+  const [disclosureKey, setDisclosureKey] = useState("");
+  const [executionKey, setExecutionKey] = useState("");
+  const [runResult, setRunResult] = useState<TIAResearchDeskRunResponse | null>(null);
+  const [retry, setRetry] = useState<RetryPreparation | null>(null);
+  const [retryResult, setRetryResult] = useState<TIAResearchDeskRunResponse | null>(null);
 
   const refresh = useCallback(async () => {
     setLoading(true);
@@ -28,22 +59,222 @@ export default function TIAResearchRunHistory({
     }
   }, [requestId, businessId]);
 
-  useEffect(() => { void refresh(); }, [refresh]);
+  useEffect(() => {
+    setPlan(null); setDisclosure(null); setDisclosureKey(""); setExecutionKey("");
+    setRunResult(null); setRetry(null); setRetryResult(null);
+    setActionError(""); setActionNotice("");
+    void refresh();
+  }, [refresh, requestVersion]);
+
+  async function previewPlan() {
+    setActionLoading(true); setActionError(""); setActionNotice("");
+    setDisclosure(null); setDisclosureKey(""); setExecutionKey(""); setRunResult(null);
+    try {
+      setPlan(await tiaApi.planResearchDesk(requestId, businessId));
+      setActionNotice("Research plan prepared. No provider search has been executed.");
+    } catch (reason) {
+      setActionError(reason instanceof Error ? reason.message : "Unable to prepare the Research Desk plan.");
+    } finally { setActionLoading(false); }
+  }
+
+  async function prepareDisclosure(existingKey = disclosureKey) {
+    const planDigest = plan?.query_handoff?.query_plan.content_digest
+      ?? plan?.exploratory_plan?.content_digest ?? "unplanned";
+    const storageKey = `tia:research-disclosure:${businessId}:${requestId}:${planDigest}`;
+    let storedKey: string | null = null;
+    try { if (typeof sessionStorage !== "undefined") storedKey = sessionStorage.getItem(storageKey); } catch { /* optional browser persistence */ }
+    const key = existingKey || storedKey || newIdempotencyKey("tia-disclosure");
+    try { if (typeof sessionStorage !== "undefined") sessionStorage.setItem(storageKey, key); } catch { /* server remains authoritative */ }
+    setDisclosureKey(key);
+    setActionLoading(true); setActionError(""); setActionNotice("");
+    try {
+      const result = await tiaApi.prepareResearchDisclosure(requestId, businessId, key);
+      setDisclosure(result);
+      setExecutionKey(current => current || newIdempotencyKey("tia-research-run"));
+      setActionNotice("Exact provider-bound disclosure is prepared. Search will remain blocked until approval is confirmed.");
+    } catch (reason) {
+      setActionError(reason instanceof Error ? reason.message : "Unable to prepare search disclosure.");
+    } finally { setActionLoading(false); }
+  }
+
+  async function executeInitialRun() {
+    if (!disclosure || approvalStatus(disclosure.approval_status) !== "approved") return;
+    const key = executionKey || newIdempotencyKey("tia-research-run");
+    setExecutionKey(key);
+    setActionLoading(true); setActionError(""); setActionNotice("");
+    try {
+      const result = await tiaApi.runResearchDesk(requestId, businessId, key);
+      setRunResult(result);
+      setActionNotice(result.run_id
+        ? `Research run ${result.run_id} completed; coverage persistence: ${result.coverage_persistence_status}.`
+        : `Research execution returned; coverage persistence: ${result.coverage_persistence_status}. No retryable run ID was issued.`);
+      await refresh();
+    } catch (reason) {
+      setActionError(reason instanceof Error ? reason.message : "Research Desk execution was not completed.");
+    } finally { setActionLoading(false); }
+  }
+
+  async function prepareRetry(run: TIAResearchRunCoverageItem, refreshApproval = false) {
+    const stale = run.request_version !== requestVersion;
+    if (stale || !run.eligible_retry_query_ids.length) return;
+    const reuse = refreshApproval && retry?.priorRunId === run.run_id;
+    const key = reuse ? retry.disclosureKey : newIdempotencyKey("tia-retry-disclosure");
+    const execution = reuse ? retry.executionKey : newIdempotencyKey("tia-retry-run");
+    if (!reuse) setRetryResult(null);
+    setActionLoading(true); setActionError(""); setActionNotice("");
+    try {
+      const result = await tiaApi.prepareResearchRetry(
+        requestId, businessId, run.run_id, run.eligible_retry_query_ids, key,
+      );
+      setRetry({
+        priorRunId: run.run_id, queryIds: run.eligible_retry_query_ids,
+        disclosureKey: key, executionKey: execution, disclosure: result,
+      });
+      setActionNotice("Exact retry subset prepared from server-recorded eligible query IDs. A separate approval is required.");
+    } catch (reason) {
+      setActionError(reason instanceof Error ? reason.message : "Unable to prepare the exact retry subset.");
+    } finally { setActionLoading(false); }
+  }
+
+  async function executeRetry() {
+    if (!retry || approvalStatus(retry.disclosure.approval_status) !== "approved") return;
+    setActionLoading(true); setActionError(""); setActionNotice("");
+    try {
+      const result = await tiaApi.runResearchRetry(
+        requestId, businessId, retry.priorRunId, retry.queryIds, retry.executionKey,
+      );
+      setRetryResult(result);
+      setActionNotice(result.run_id
+        ? `Retry run ${result.run_id} persisted and linked to ${retry.priorRunId}.`
+        : "Retry returned results, but coverage persistence was unavailable; no further retry can be derived from this run.");
+      await refresh();
+    } catch (reason) {
+      setActionError(reason instanceof Error ? reason.message : "The exact subset retry was not completed.");
+    } finally { setActionLoading(false); }
+  }
+
+  const plannedQueries = plan?.query_handoff?.query_plan.queries
+    ?? plan?.exploratory_plan?.queries ?? [];
+  const currentPlanDigest = plan?.query_handoff?.query_plan.content_digest
+    ?? plan?.exploratory_plan?.content_digest;
+  const hasCurrentRun = !!currentPlanDigest && runs.some(run =>
+    run.request_version === requestVersion && run.plan_digest === currentPlanDigest,
+  );
+  const initialApproved = approvalStatus(disclosure?.approval_status) === "approved";
+  const retryApproved = approvalStatus(retry?.disclosure.approval_status) === "approved";
 
   return <section className="tia-run-history" aria-labelledby="tia-run-history-heading">
     <div className="section-heading">
       <div>
-        <h2 id="tia-run-history-heading">Research Desk run history</h2>
-        <p>Persisted query coverage for this exact Business and trade request.</p>
+        <h2 id="tia-run-history-heading">Research Desk</h2>
+        <p>Plan, disclose, execute and inspect governed research for this exact Business request.</p>
       </div>
-      <button className="text-button" onClick={() => void refresh()} disabled={loading}>
+      <button className="text-button" onClick={() => void refresh()} disabled={loading || actionLoading}>
         {loading ? "Refreshing…" : "Refresh runs"}
       </button>
     </div>
     <p className="coverage-boundary">
-      Retry eligibility is derived from the server's persisted run record. Completed queries are never replayed.
-      A separate exact-subset disclosure approval is required before a retry can execute.
+      Planning performs no provider search. Disclosure creates an approval request; external search runs only after approval.
+      Completed queries are never replayed. Supplier contact is not initiated here.
     </p>
+
+    <div className="tia-research-controls">
+      <button className="refresh" onClick={() => void previewPlan()} disabled={actionLoading}>
+        {actionLoading && !plan ? "Planning…" : "Preview research plan"}
+      </button>
+      {plan && <button className="refresh" onClick={() => void prepareDisclosure()} disabled={actionLoading || hasCurrentRun}>
+        Prepare provider disclosure
+      </button>}
+      {disclosure && <>
+        <button className="text-button" onClick={() => void prepareDisclosure(disclosureKey)} disabled={actionLoading}>
+          Refresh approval status
+        </button>
+        <button className="refresh" onClick={() => void executeInitialRun()}
+          disabled={actionLoading || !initialApproved || !!runResult || hasCurrentRun}>
+          Execute approved research
+        </button>
+      </>}
+    </div>
+
+    {actionLoading && <div className="loading">Processing the requested Research Desk action…</div>}
+    {actionError && <div className="error" role="alert"><b>Research Desk action unavailable</b><span>{actionError}</span></div>}
+    {actionNotice && <div className="tia-success" role="status">{actionNotice}</div>}
+
+    {hasCurrentRun && <p className="coverage-boundary">A persisted run already exists for this exact request version and plan. Use the exact-subset retry controls below for eligible queries instead of replaying the full plan.</p>}
+
+    {plan && <article className="tia-run-card">
+      <div className="tia-run-card-head">
+        <div><strong>Plan preview · {plan.disposition}</strong><small>{plan.request_id} · Request v{plan.request_version}</small></div>
+        <span className="pill">{plan.query_count} query cell(s)</span>
+      </div>
+      <div className="tia-run-metrics">
+        <span>Source targets <b>{plan.source_target_count}</b></span>
+        <span>Coverage denominator <b>{plan.coverage_denominator}</b></span>
+        <span>Selected countries <b>{plan.adaptive_country_map?.selected_count ?? 0}</b></span>
+        <span>Exploratory countries <b>{plan.adaptive_country_map?.exploratory_count ?? 0}</b></span>
+        <span>Deferred countries <b>{plan.adaptive_country_map?.deferred_count ?? 0}</b></span>
+        <span>Uncovered cells <b>{plan.uncovered_cells.length}</b></span>
+      </div>
+      {plan.disposition_reason && <p className="coverage-boundary">{plan.disposition_reason}</p>}
+      <details>
+        <summary>Review planned search queries ({plannedQueries.length})</summary>
+        {plannedQueries.map(query => <div className="tia-run-query" key={query.query_id}>
+          <b>{query.query_id} · {query.language} · {query.source_category}</b>
+          <span>{query.query_text}</span>
+        </div>)}
+      </details>
+    </article>}
+
+    {disclosure && <article className="tia-run-card">
+      <div className="tia-run-card-head">
+        <div><strong>Provider disclosure</strong><small>{disclosure.provider_id} · {disclosure.provider_version} · {disclosure.service_id}</small></div>
+        <span className={initialApproved ? "pill accepted" : "pill unknown"}>{disclosure.approval_status.toUpperCase()}</span>
+      </div>
+      <div className="tia-run-detail">
+        <div><b>Approval request</b><span>{disclosure.approval_request_id}</span></div>
+        <div><b>Evidence reference</b><span>{disclosure.evidence_ref}</span></div>
+        <div><b>Expires</b><span>{new Date(disclosure.expires_at).toLocaleString()}</span></div>
+        <div><b>Exact queries disclosed</b><span>{disclosure.queries.length}</span></div>
+      </div>
+      {disclosure.additional_provider_preparations?.map(item => <p className="coverage-boundary" key={item.approval_request_id}>
+        Fallback {item.provider_id} {item.provider_version}: {item.approval_status.toUpperCase()} · {item.approval_request_id}
+      </p>)}
+      <details>
+        <summary>Exact outbound query payload</summary>
+        {disclosure.queries.map(query => <div className="tia-run-query" key={query.query_id}>
+          <b>{query.query_id} · {query.language} · {query.country_code ?? query.country_text ?? "Unresolved country"}</b>
+          <span>{query.query_text}</span>
+        </div>)}
+      </details>
+      {!initialApproved && <p className="coverage-boundary">
+        Approval is not yet confirmed. Complete the Owner approval in the Foundation approval workflow, then refresh approval status here.
+      </p>}
+    </article>}
+
+    {runResult && <article className="tia-run-card">
+      <div className="tia-run-card-head">
+        <div><strong>Latest execution</strong><small>{runResult.run_id ?? "No persisted run ID"}</small></div>
+        <span className="pill">{runResult.coverage_persistence_status}</span>
+      </div>
+      <div className="tia-run-metrics">
+        <span>Leads <b>{runResult.execution?.search_result.leads.length ?? 0}</b></span>
+        <span>Completed queries <b>{runResult.execution?.search_result.completed_query_ids.length ?? 0}</b></span>
+        <span>Incomplete <b>{runResult.execution?.search_result.incomplete_query_ids.length ?? 0}</b></span>
+        <span>Not started <b>{runResult.execution?.search_result.not_started_query_ids.length ?? 0}</b></span>
+        <span>Fallback used <b>{runResult.fallback_used ? "Yes" : "No"}</b></span>
+      </div>
+    </article>}
+
+    {retryResult && <article className="tia-run-card">
+      <div className="tia-run-card-head">
+        <div><strong>Latest exact-subset retry</strong><small>{retryResult.run_id ?? "No persisted run ID"}</small></div>
+        <span className="pill">{retryResult.coverage_persistence_status}</span>
+      </div>
+    </article>}
+
+    <div className="section-heading">
+      <div><h2>Persisted run history</h2><p>Exact Business scope · {runs.length} recent run(s).</p></div>
+    </div>
     {loading && <div className="loading">Loading persisted Research Desk runs…</div>}
     {error && <div className="error" role="alert"><b>Run history unavailable</b><span>{error}</span></div>}
     {!loading && !error && !runs.length && <div className="empty">
@@ -51,6 +282,7 @@ export default function TIAResearchRunHistory({
     </div>}
     {runs.map(run => {
       const stale = run.request_version !== requestVersion;
+      const isPrepared = retry?.priorRunId === run.run_id;
       return <article className="tia-run-card" key={run.run_id}>
         <div className="tia-run-card-head">
           <div><strong>{run.run_id}</strong><small>{new Date(run.created_at).toLocaleString()} · Request v{run.request_version}</small></div>
@@ -73,6 +305,20 @@ export default function TIAResearchRunHistory({
           <div><b>Incomplete but not retry-eligible</b><span>{ids(run.incomplete_query_ids.filter(id => !run.eligible_retry_query_ids.includes(id)))}</span></div>
           {run.prior_run_id && <div><b>Prior run</b><span>{run.prior_run_id}</span></div>}
         </div>
+        {!stale && run.eligible_retry_query_ids.length > 0 && <div className="tia-research-controls">
+          <button className="text-button" onClick={() => void prepareRetry(run, isPrepared)} disabled={actionLoading}>
+            {isPrepared ? "Refresh retry approval" : "Prepare exact-subset retry"}
+          </button>
+          {isPrepared && <button className="refresh" onClick={() => void executeRetry()}
+            disabled={actionLoading || !retryApproved || retryResult?.prior_run_id === retry?.priorRunId}>
+            Execute approved retry
+          </button>}
+        </div>}
+        {isPrepared && retry && <div className="tia-run-detail">
+          <div><b>Retry approval</b><span>{retry.disclosure.approval_status.toUpperCase()} · {retry.disclosure.approval_request_id}</span></div>
+          <div><b>Exact query IDs</b><span>{ids(retry.queryIds)}</span></div>
+          {!retryApproved && <div><b>Next step</b><span>Complete Owner approval in Foundation, then refresh retry approval status.</span></div>}
+        </div>}
         <details>
           <summary>Coverage digests and query sets</summary>
           <small>Plan digest: {run.plan_digest}</small>

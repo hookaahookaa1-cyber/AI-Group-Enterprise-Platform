@@ -243,6 +243,59 @@ class TIAApplicationCountryDeskSearchTests(unittest.TestCase):
         self.assertEqual(audit_events[0][2], "country_desk_research_plan")
         self.assertEqual(audit_events[1][2], "country_desk_search")
 
+    def test_research_desk_execution_uses_stable_task_idempotency_across_client_keys(self):
+        inputs = TIAResearchDeskInputs(
+            product_key="fresh-apples", explicit_constraints=(), country_market_evidence=(),
+            exploratory_signals=(), localized_terms=localized_terms(),
+            commodity_categories=("fresh_fruit",),
+            source_categories=("business_registry", "producer_packer_exporter"),
+            localized_country_names=(), catalogue_profiles=(), catalogue_sources=(),
+        )
+        service = TIAResearchDeskService(
+            SimpleNamespace(load=lambda request, *, now, trusted_context, correlation_id: inputs)
+        )
+        trade_request = research_request()
+
+        class AllQueryAdapter(FakeAdapter):
+            def search_with_usage(self, request, *, attempt_id):
+                self.calls += 1
+                query_ids = tuple(query.query_id for query in request.queries)
+                results = tuple(SearchLead(
+                    query_id=query.query_id, rank=1,
+                    url=f"https://example.com/{query.query_id}", title="Public lead",
+                    snippet="Public listing", observed_at=NOW,
+                ) for query in request.queries)
+                response = SearchResponse(
+                    provider_id=self.provider_id, provider_version=self.provider_version,
+                    request_id=request.request_id, request_version=request.request_version,
+                    plan_digest=request.plan_digest, completed_at=NOW,
+                    results=results, attempted_query_ids=query_ids,
+                    completed_query_ids=query_ids, usage_units=len(query_ids), partial=False,
+                )
+                return SearchProviderInvocation(response=response, usage_evidence={"signed": attempt_id})
+
+        adapter = AllQueryAdapter()
+        runtime, _, _, guard = make_runtime(adapter=adapter)
+        app, repository, audit_events = self.build_application(
+            runtime=runtime, provider_id=adapter.provider_id,
+            provider_version=adapter.provider_version,
+            research_desk_service=service, trade_request=trade_request,
+        )
+        first = asyncio.run(app.run_research_desk_as(
+            SimpleNamespace(), request_id=trade_request.request_id,
+            business_id=trade_request.scope.business_id,
+            idempotency_key="client-key-first", correlation_id="corr-first",
+        ))
+        self.assertIsNotNone(first.execution)
+        with self.assertRaisesRegex(AssertionError, "duplicate reservation"):
+            asyncio.run(app.run_research_desk_as(
+                SimpleNamespace(), request_id=trade_request.request_id,
+                business_id=trade_request.scope.business_id,
+                idempotency_key="client-key-different", correlation_id="corr-second",
+            ))
+        self.assertEqual(adapter.calls, 1)
+        self.assertEqual(guard.reserve_calls, 2)
+
     def test_ambiguous_user_target_country_runs_exploratory_search_without_promoting_ai_hypotheses(self):
         hypothesis = CountryMarketSignal(
             product_key="fresh-apples", country_code="IT", country_name="Italy",

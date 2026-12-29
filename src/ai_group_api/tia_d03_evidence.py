@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from uuid import uuid4
+from urllib.parse import urlsplit
 
 from fastapi import Depends, HTTPException, Query, Request
 
@@ -11,6 +12,21 @@ from .dependencies import get_trusted_context
 
 
 TIA_D03_EVIDENCE_REVIEW_PURPOSE = "TIA claim evidence"
+
+
+def _safe_source_url(value: str) -> str | None:
+    try:
+        parsed = urlsplit(value)
+        if (
+            parsed.scheme not in {"http", "https"}
+            or not parsed.hostname
+            or parsed.username is not None
+            or parsed.password is not None
+        ):
+            return None
+        return value
+    except (TypeError, ValueError):
+        return None
 
 
 def register_tia_d03_evidence_routes(app, tia_application) -> None:
@@ -50,7 +66,7 @@ def register_tia_d03_evidence_routes(app, tia_application) -> None:
                         "version": item.version,
                         "status": item.status.value,
                         "source_id": item.source_id,
-                        "source_url": item.source_url,
+                        "source_url": _safe_source_url(item.source_url),
                         "publisher": item.publisher,
                         "title": item.title,
                         "published_at": item.published_at,

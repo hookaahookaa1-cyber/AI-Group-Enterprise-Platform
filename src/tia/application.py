@@ -103,6 +103,17 @@ from group_operating_systems.research.retrieval_policy import (
 
 TIA_WEBSITE_INSPECTION_PURPOSE = "tia.website.inspect"
 from tia.research_integration.contracts import ResearchReadOutcome, ResearchReadPage
+from tia.agents.model_routing import DataClassification
+from tia.intake.models import IntakeSignalStatus
+from tia.agents.postgres_intake_payload_mapping import IntakePayloadMappingSetWriteOutcome
+from tia.agents.task_payload_classification import canonical_payload_digest, payload_leaf_paths
+from tia.agents.task_payload_intake_planner import (
+    IntakePayloadFieldMappingProposal,
+    IntakeTaskPayloadFieldMapping,
+    TIA_INTAKE_MAPPING_CLASSIFICATION_POLICY_ID,
+    TIA_INTAKE_MAPPING_CLASSIFICATION_POLICY_VERSION,
+    TIA_INTAKE_MAPPING_POLICY_PURPOSE,
+)
 from tia.research_integration.coverage_assessment import (
     TIAResearchCoverageEvidenceReader,
     TIAResearchCoverageAssessment,
@@ -168,21 +179,6 @@ class TIACapabilityEvidenceProvenancePreviewOutcome:
     assertion: CounterpartyCapabilityAssertion
     provenance_link: CapabilityEvidenceProvenanceLink | None
     gaps: tuple[str, ...] = ()
-
-@dataclass(frozen=True, slots=True)
-class TIAD03ReceiptBindingHistoryItem:
-    binding: TIAEvidenceD03ReceiptBinding
-    request_link_status: str
-
-
-@dataclass(frozen=True, slots=True)
-class TIAD03ReceiptBindingHistoryOutcome:
-    request_id: str
-    current_request_version: int
-    counterparty_id: str
-    items: tuple[TIAD03ReceiptBindingHistoryItem, ...]
-    history_complete: bool
-    truncated: bool
 
 
 @dataclass(frozen=True, slots=True)
@@ -392,6 +388,10 @@ class TIAApplication:
         operational_assessment: OperationalAssessmentService | None = None,
         research_read_port: D03ResearchReadPort | None = None,
         research_project_links: ResearchProjectLinkRepository | None = None,
+        intake_signals=None,
+        intake_payload_mappings=None,
+        intake_provenance_reader=None,
+        intake_mapping_actor_kind_resolver=None,
         country_desk_search_runtime: GovernedResearchSearchRuntime | None = None,
         country_desk_search_provider_id: str | None = None,
         country_desk_search_provider_version: str | None = None,
@@ -423,6 +423,10 @@ class TIAApplication:
         self.operational_assessment = operational_assessment
         self.research_read_port = research_read_port
         self.research_project_links = research_project_links
+        self.intake_signals = intake_signals
+        self.intake_payload_mappings = intake_payload_mappings
+        self.intake_provenance_reader = intake_provenance_reader
+        self.intake_mapping_actor_kind_resolver = intake_mapping_actor_kind_resolver
         if country_desk_search_runtime is None and (
             country_desk_search_provider_id is not None
             or country_desk_search_provider_version is not None
@@ -476,7 +480,7 @@ class TIAApplication:
         ):
             raise TypeError("research_run_coverage_repository must implement the TIA run coverage repository contract")
         coverage_connection = getattr(research_run_coverage_repository, "connection", None)
-        foundation_connection = getattr(self.foundation.repository, "connection", None)
+        foundation_connection = getattr(getattr(self.foundation, "repository", None), "connection", None)
         if coverage_connection is not None and foundation_connection is not None and coverage_connection is not foundation_connection:
             raise ValueError("Research Run Coverage must share the exact Foundation/TIA PostgreSQL connection")
         self.research_run_coverage_repository = research_run_coverage_repository
@@ -488,7 +492,7 @@ class TIAApplication:
 
     def _require_shared_uow(self, *repositories) -> None:
         """Reject split physical connections for a Foundation-audited TIA write."""
-        foundation_connection = getattr(self.foundation.repository, "connection", None)
+        foundation_connection = getattr(getattr(self.foundation, "repository", None), "connection", None)
         if foundation_connection is None:
             return
         for repository in repositories:
@@ -530,6 +534,197 @@ class TIAApplication:
             stored.request_id, stored.scope.business_id,
         )
         return stored
+
+    def _require_intake_mapping_uow(self) -> None:
+        """Require all TIA mapping parents and writes to share one caller-owned TIA connection."""
+        if self.intake_signals is None or self.intake_payload_mappings is None:
+            raise TIAAuthorizationError("authenticated Intake mapping repositories are not configured")
+        connection = getattr(self.intake_payload_mappings, "connection", None)
+        if connection is None:
+            raise TIAAuthorizationError("Intake mapping repository must expose its caller-owned connection")
+        for repository in (self.intake_signals, self.trade_requests):
+            if getattr(repository, "connection", None) is not connection:
+                raise TIAAuthorizationError(
+                    "Intake mapping, signal and TradeRequest writes must share the exact TIA connection"
+                )
+
+    def create_intake_payload_mapping_set_as(
+        self,
+        context: TrustedRequestContext,
+        *,
+        signal_id: str,
+        request_id: str,
+        expected_signal_version: int,
+        expected_request_version: int,
+        task_payload: dict[str, object],
+        field_mappings: tuple[IntakePayloadFieldMappingProposal, ...],
+        idempotency_key: str,
+    ) -> IntakePayloadMappingSetWriteOutcome:
+        """Create an authenticated, immutable, source-policy-verified Intake mapping revision.
+
+        Classification is derived here from the approved WP-3 policy: an Intake
+        signal/hypothesis aggregate is BUSINESS_CONFIDENTIAL. No caller-supplied
+        classification is accepted. Foundation audit delivery is a separate,
+        caller-scheduled post-commit relay; this method returns PENDING.
+        """
+        self._require_intake_mapping_uow()
+        if not isinstance(context, TrustedRequestContext):
+            raise TIAAuthorizationError("Foundation TrustedRequestContext is required")
+        if self.intake_provenance_reader is None:
+            raise TIAAuthorizationError("trusted D03 Intake provenance/source-policy reader is not configured")
+        key = _validate_tia_request_idempotency_key(idempotency_key)
+        if not isinstance(task_payload, dict):
+            raise ValueError("task_payload must be a JSON-compatible object")
+        if not isinstance(field_mappings, tuple) or not field_mappings or any(
+            not isinstance(item, IntakePayloadFieldMappingProposal) for item in field_mappings
+        ):
+            raise TypeError("classification-free Intake field mapping proposals are required")
+        paths = tuple(item.payload_path for item in field_mappings)
+        required_paths = tuple(payload_leaf_paths(task_payload))
+        if len(set(paths)) != len(paths) or set(paths) != set(required_paths):
+            raise TIAAuthorizationError("mapping proposals must cover every exact task payload leaf once")
+
+        scope = self.intake_signals.get_scope_for_signal(signal_id)
+        try:
+            actor_id = self.foundation.check_scope_access_for_protected_operation_as(
+                context,
+                permission="tia.intake.payload_mapping.write",
+                scope=scope,
+            )
+        except (RecordNotFoundError, PermissionError) as exc:
+            raise TIAAuthorizationError("Intake payload-mapping write is not authorized for this exact Business scope") from exc
+        if (
+            not isinstance(actor_id, str) or not actor_id.strip()
+            or actor_id != context.principal.employee_id
+            or not isinstance(context.principal.principal_id, str)
+            or not context.principal.principal_id.strip()
+        ):
+            raise TIAAuthorizationError("Foundation did not resolve the exact authenticated employee/principal")
+        actor_kind_resolver = self.intake_mapping_actor_kind_resolver
+        resolve_actor_kind = getattr(actor_kind_resolver, "resolve_actor_kind", None)
+        if not callable(resolve_actor_kind):
+            raise TIAAuthorizationError("trusted Foundation actor-kind resolver is required for Intake mapping audit")
+        actor_kind = resolve_actor_kind(context)
+        if not isinstance(actor_kind, str) or actor_kind not in {"employee", "virtual_agent_employee"}:
+            raise TIAAuthorizationError("Foundation actor kind is missing or outside the approved actor taxonomy")
+
+        signal = self.intake_signals.get_for_business(signal_id, business_id=scope.business_id)
+        request = self.trade_requests.get_for_business(request_id, business_id=scope.business_id)
+        if signal.scope != scope or request.scope != scope:
+            raise TIAAuthorizationError("Intake signal and TradeRequest must share the exact Foundation scope")
+        if signal.version != expected_signal_version or request.version != expected_request_version:
+            raise TIAAuthorizationError("Intake mapping request references a stale signal or TradeRequest version")
+        if request.status in {TradeRequestStatus.CLOSED, TradeRequestStatus.ON_HOLD}:
+            raise TIAAuthorizationError("closed or on-hold TradeRequests cannot accept new Intake mapping revisions")
+        if signal.status in {
+            IntakeSignalStatus.PARKED,
+            IntakeSignalStatus.REJECTED,
+            IntakeSignalStatus.CLOSED_NO_ACTION,
+        }:
+            raise TIAAuthorizationError("parked, rejected or closed Intake signals cannot accept new mapping revisions")
+
+        packet = self.intake_provenance_reader.load_provenance_packet(
+            context, signal, request_id,
+        )
+        if (
+            packet.signal_id != signal.signal_id
+            or not packet.assembled
+            or not packet.source_links
+        ):
+            raise TIAAuthorizationError("complete exact D03 provenance is required before mapping creation")
+        approved_sources = self.intake_provenance_reader.load_current_approved_sources(
+            context, packet,
+        )
+        now = datetime.now(timezone.utc)
+        source_policy_receipts = self.intake_provenance_reader.verify_source_policy_for_use(
+            context,
+            packet,
+            approved_sources,
+            purpose=TIA_INTAKE_MAPPING_POLICY_PURPOSE,
+            now=now,
+        )
+        source_ids = {item.source_id for item in approved_sources}
+        if (
+            not approved_sources
+            or len(source_ids) != len(approved_sources)
+            or {item.source_id for item in source_policy_receipts} != source_ids
+        ):
+            raise TIAAuthorizationError("trusted D03 source-policy receipts must exactly cover approved packet sources")
+
+        hypotheses = {item.hypothesis_id: item for item in signal.hypotheses}
+        links_by_tia_evidence = {
+            link.tia_evidence_id: {item.evidence_id for item in link.d03_evidence}
+            for link in packet.source_links
+        }
+        d03_evidence_by_id = {
+            item.evidence_id: item
+            for link in packet.source_links
+            for item in link.d03_evidence
+        }
+        derived_mappings = []
+        for proposal in field_mappings:
+            hypothesis = hypotheses.get(proposal.hypothesis_id)
+            if hypothesis is None:
+                raise TIAAuthorizationError("mapping proposal references a hypothesis outside the exact Intake signal")
+            if not set(proposal.tia_evidence_ids).issubset(set(signal.source_evidence_ids)):
+                raise TIAAuthorizationError("mapping proposal references TIA evidence outside the exact Intake signal")
+            if not set(proposal.tia_evidence_ids).issubset(set(hypothesis.evidence_ids)):
+                raise TIAAuthorizationError("mapping proposal evidence is not bound to its exact hypothesis")
+            allowed_d03 = set().union(*(
+                links_by_tia_evidence.get(evidence_id, set())
+                for evidence_id in proposal.tia_evidence_ids
+            ))
+            if not set(proposal.d03_evidence_ids).issubset(allowed_d03):
+                raise TIAAuthorizationError("mapping proposal D03 evidence is not linked to its exact TIA evidence")
+            for evidence_id in proposal.d03_evidence_ids:
+                evidence_ref = d03_evidence_by_id.get(evidence_id)
+                if (
+                    evidence_ref is None
+                    or evidence_ref.status is not D03EvidenceStatus.VERIFIED
+                    or evidence_ref.scope != scope
+                ):
+                    raise TIAAuthorizationError("mapping proposal requires exact VERIFIED D03 evidence in the same scope")
+            derived_mappings.append(IntakeTaskPayloadFieldMapping(
+                payload_path=proposal.payload_path,
+                hypothesis_id=proposal.hypothesis_id,
+                tia_evidence_ids=proposal.tia_evidence_ids,
+                d03_evidence_ids=proposal.d03_evidence_ids,
+                classification=DataClassification.BUSINESS_CONFIDENTIAL,
+            ))
+
+        payload_digest = canonical_payload_digest(task_payload)
+        idempotency_digest = hashlib.sha256(key.encode("utf-8")).hexdigest()
+        with self.intake_payload_mappings.connection.transaction():
+            locked_signal = self.intake_signals.get_for_business_for_update(
+                signal_id, business_id=scope.business_id,
+            )
+            locked_request = self.trade_requests.get_for_business_for_update(
+                request_id, business_id=scope.business_id,
+            )
+            if (
+                locked_signal.scope != scope
+                or locked_request.scope != scope
+                or locked_signal.version != expected_signal_version
+                or locked_request.version != expected_request_version
+            ):
+                raise TIAAuthorizationError("Intake signal or TradeRequest changed before mapping-set commit")
+            return self.intake_payload_mappings.create_revision(
+                signal_id=signal_id,
+                request_id=request_id,
+                scope=scope,
+                parent_signal_version=expected_signal_version,
+                parent_request_version=expected_request_version,
+                payload_sha256=payload_digest,
+                field_mappings=tuple(derived_mappings),
+                source_policy_receipts=tuple(source_policy_receipts),
+                classification_policy_id=TIA_INTAKE_MAPPING_CLASSIFICATION_POLICY_ID,
+                classification_policy_version=TIA_INTAKE_MAPPING_CLASSIFICATION_POLICY_VERSION,
+                created_by=actor_id,
+                principal_id=context.principal.principal_id,
+                actor_kind=actor_kind,
+                idempotency_key_digest=idempotency_digest,
+                created_at=now,
+            )
 
     def create_trade_request_idempotently_as(
         self, context: TrustedRequestContext, request: TradeRequest, *,
@@ -784,7 +979,7 @@ class TIAApplication:
         if not isinstance(project_id, str) or not project_id or project_id != project_id.strip():
             raise ValueError("D03 project ID must be an exact non-empty identifier")
         actor = self.foundation._require_owner_context(context)
-        if getattr(self.foundation.repository, "connection", None) is None:
+        if getattr(getattr(self.foundation, "repository", None), "connection", None) is None:
             raise TIAResearchIntegrationError(
                 "Foundation repository must expose the shared transaction connection for project linking"
             )
@@ -1203,112 +1398,6 @@ class TIAApplication:
                 counterparty_id, business_id,
             )
         return scoped
-
-    def list_counterparty_d03_receipt_bindings_as_owner(
-        self, context: TrustedRequestContext, *, request_id: str,
-        counterparty_id: str, business_id: str, limit: int = 200,
-    ) -> TIAD03ReceiptBindingHistoryOutcome:
-        """Read immutable TIA-side D03 byte-receipt history for one exact Owner scope."""
-        actor = self.foundation._require_owner_context(context)
-        authorized_actor = self._authorize_business(
-            context, "tia.counterparty.read", business_id,
-        )
-        if actor != authorized_actor:
-            raise TIAAuthorizationError("Owner identity and Business authorization actor do not match")
-        if self.d03_receipt_bindings is None or self.research_project_links is None:
-            raise TIAResearchIntegrationError(
-                "TIA D03 receipt-binding and immutable project-link repositories are required"
-            )
-        if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= 500:
-            raise ValueError("limit must be between 1 and 500")
-        if getattr(self.foundation.repository, "connection", None) is None:
-            raise TIAResearchIntegrationError(
-                "Foundation audit repository must expose the shared transaction connection"
-            )
-        self._require_shared_uow(
-            self.trade_requests, self.counterparties, self.evidence,
-            self.d03_receipt_bindings, self.research_project_links,
-        )
-
-        with self.foundation.repository.transaction():
-            request = self.trade_requests.get_for_business(
-                request_id, business_id=business_id,
-            )
-            counterparty = self.counterparties.get(
-                counterparty_id, business_id=business_id,
-            )
-            if request.scope != counterparty.scope or request.scope.business_id != business_id:
-                raise TIAAuthorizationError(
-                    "TradeRequest and Counterparty must share the exact authoritative Business scope"
-                )
-            evidence_items = self.evidence.list_for_subject(
-                counterparty_id, business_id=business_id,
-                subject_type="counterparty", limit=500,
-            )
-            exact_evidence = tuple(
-                item for item in evidence_items
-                if item.scope == request.scope
-                and item.subject_type == "counterparty"
-                and item.subject_id == counterparty_id
-            )
-            truncated = len(evidence_items) >= 500
-            history_items = []
-            for evidence in exact_evidence:
-                records = self.d03_receipt_bindings.list_for_tia_evidence(
-                    evidence.evidence_id, business_id=business_id, limit=limit,
-                )
-                if len(records) >= limit:
-                    truncated = True
-                for binding in records:
-                    if binding.scope != request.scope or binding.tia_evidence_id != evidence.evidence_id:
-                        raise TIAResearchIntegrationError(
-                            "D03 receipt binding does not match the exact TIA evidence and Business scope"
-                        )
-                    if binding.tia_request_id != request_id or binding.tia_request_version is None:
-                        continue
-                    if binding.d03_project_version is None or binding.tia_project_link_id is None:
-                        link_status = "LEGACY_UNBOUND"
-                    else:
-                        link = self.research_project_links.get_for_request(
-                            request_id=request_id,
-                            request_version=binding.tia_request_version,
-                            scope=request.scope,
-                        )
-                        if link is None:
-                            link_status = "LINK_MISSING"
-                        elif (
-                            link.link_id != binding.tia_project_link_id
-                            or link.project_id != binding.d03_project_id
-                            or link.project_version != binding.d03_project_version
-                        ):
-                            link_status = "LINK_CONFLICT"
-                        elif binding.tia_request_version == request.version:
-                            link_status = "CURRENT"
-                        else:
-                            link_status = "HISTORICAL"
-                    history_items.append(TIAD03ReceiptBindingHistoryItem(
-                        binding=binding, request_link_status=link_status,
-                    ))
-                    if len(history_items) > limit:
-                        truncated = True
-                        break
-                if len(history_items) > limit:
-                    break
-            history_items.sort(
-                key=lambda item: (item.binding.verified_at, item.binding.binding_id),
-                reverse=True,
-            )
-            returned = tuple(history_items[:limit])
-            self._audit(
-                actor, "tia.evidence.d03_receipt_binding.list",
-                "tia_d03_receipt_binding_collection",
-                f"{request_id}:{counterparty_id}", business_id,
-            )
-        return TIAD03ReceiptBindingHistoryOutcome(
-            request_id=request_id, current_request_version=request.version,
-            counterparty_id=counterparty_id, items=returned,
-            history_complete=not truncated, truncated=truncated,
-        )
 
     def assess_claim_as_owner(
         self, context: TrustedRequestContext, *, scope: Scope,

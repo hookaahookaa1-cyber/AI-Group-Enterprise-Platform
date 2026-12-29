@@ -25259,3 +25259,14 @@
 - `88bfa44fc57d` fix(tia): report unavailable D03 read composition
 
 <!-- activity-event:push:88bfa44fc57db662270dfdf5e56b3fa929c5f4c2 -->
+
+## 2026-12-29T15:50:48.878Z — PR #2266 synchronize: feat(tia): show linked D03 evidence metadata in Research Desk
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 6bd677f84fbc48b9391781d9bbec0bfd6f5f0bda
+- Base: main
+- Merged: false
+- Merge commit: a9d9fa7f6925c834b10621c0f0b0f76c6fa354b5
+
+<!-- activity-event:pull_request:synchronize:6123570322:6bd677f84fbc48b9391781d9bbec0bfd6f5f0bda -->

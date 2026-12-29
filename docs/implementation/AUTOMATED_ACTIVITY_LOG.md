@@ -24580,3 +24580,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:52440144429:1:success -->
+
+## 2026-12-29T03:21:38.224Z — Push to refs/heads/feat/tia-research-run-controls: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ff073dadcb17` fix(tia): preserve disclosure key rotation protection
+
+<!-- activity-event:push:ff073dadcb1780ac99bae7894a91522d72ac2ba7 -->

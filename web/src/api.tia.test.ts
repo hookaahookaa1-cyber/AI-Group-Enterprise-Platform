@@ -86,6 +86,35 @@ describe("TIA workspace API security", () => {
       .rejects.toThrow(/not authorized to read this request or Business scope/);
   });
 
+  it("reads payload-free Research Desk run history in the exact Business scope", async () => {
+    const history = {
+      request_id: "REQ-1", count: 1, items: [{
+        run_id: "TRUN-1", request_version: 4, plan_digest: "plan-digest",
+        payload_digest: "payload-digest", run_status: "PARTIAL",
+        created_at: "2026-12-29T12:00:00Z", prior_run_id: null,
+        planned_query_ids: ["q1", "q2"], attempted_query_ids: ["q1"],
+        completed_query_ids: ["q1"], incomplete_query_ids: [],
+        not_started_query_ids: ["q2"], retryable_query_ids: [],
+        eligible_retry_query_ids: ["q2"], provider_attempts: [],
+      }],
+    };
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: async () => history });
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(tiaApi.researchRuns("REQ/1", "BUS 1", 25)).resolves.toEqual(history);
+    const [url, options] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(url).toBe("/api/v1/tia/requests/REQ%2F1/research-desk/runs?business_id=BUS%201&limit=25");
+    expect(options.method).toBe("GET");
+    expect(options.credentials).toBe("same-origin");
+    expect(new Headers(options.headers).get("x-csrf-token")).toBeNull();
+  });
+
+  it("surfaces Business-scope denial for Research Desk run history", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: false, status: 403 }));
+    await expect(tiaApi.researchRuns("REQ-1", "BUS-OTHER"))
+      .rejects.toThrow(/cannot read this request or Business scope/);
+  });
+
   it("keeps candidate decisions inside the exact request and Business scope", async () => {
     vi.stubGlobal("document", { cookie: "__Host-ai_group_csrf=csrf-test-token" });
     const fetchMock = vi.fn().mockResolvedValue({

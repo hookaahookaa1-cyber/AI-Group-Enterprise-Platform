@@ -864,3 +864,19 @@ Next implementation batch: inject the same connection-bound account limiter into
 
 
 > **POST-MERGE VALIDATION UPDATE — 29 December 2026:** After PR #2264 merged as `c429ec8ca449ecff12f5d2c1fc8bf2ca23fd50b7`, mainline Owner Dashboard Web Build (#92), Owner Dashboard Playwright E2E (#90), W1 D05 AST Audit Producer Census (#1528) and Project Activity Ledger (#25320) all completed SUCCESS. The exact PR-head checks also all completed SUCCESS. The subsequent checkpoint/handover commits are documentation-only and do not change executable code; the next integrated PR's Project Activity Ledger check will reconcile those latest documentation commits. Current documented mainline head at this update: `f2a3ad816f76ffd98e925db8d21d0e8647bbb232`.
+
+
+## 2026-12-29 — PR #2265 merged: Research Desk leads visible in TIA Workspace
+
+- PR #2265 merged to `main` as `984a641335bfeff2cd15d3d6ddbb20e0d9178b00` from exact tested head `43a6769caed9a40e1d9a56fea2ecb9e938dc267f`.
+- TIA Workspace now renders all returned initial-run and exact-subset-retry leads with provider, query ID, title and source URL.
+- Clickable links require HTTP(S) and reject embedded URL username/password; unsafe URLs remain visible as lead records but are not clickable.
+- Results are explicitly LEAD ONLY and are not verified identity, capability, stock, supplier-confirmed availability or binding offers. Results remain session-visible only; persisted run history still contains coverage metadata only.
+- Exact PR-head CI SUCCESS: Owner Dashboard Web Build (#93), Owner Dashboard Playwright E2E (#91), Final Enterprise Batch Acceptance (#5458), Project Activity Ledger (#25336).
+- No result persistence/promotion, target-site fetch, supplier contact, provider activation/invocation, credentials, credit consumption, paid usage, model transfer or deployment occurred.
+
+### Next integrated execution
+
+1. Connect D03-authorized source/evidence read-back to TIA claim and counterparty review while preserving exact request/project/version and D03 ownership boundaries.
+2. Resolve ClaimAssessment's missing authorized application/API workflow. Its field catalogue leaves classification semantics, source hierarchy, corroboration and claim-specific freshness unresolved; D05 EC-08's finite action list does not include a ClaimAssessment write action. Do not reuse `tia.evidence.add` as a substitute or add an unapproved permission.
+3. Link reviewed product/capability claims to counterparties; build supplier-confirmed comparable-offer intake and evaluation.

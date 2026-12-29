@@ -24988,3 +24988,11 @@
 - `c8efbfdd5869` test(tia): cover Research Desk lead rendering and safe links
 
 <!-- activity-event:push:c8efbfdd5869982b7a4ed299af488f3d977cf984 -->
+
+## 2026-12-29T15:39:13.896Z — Push to refs/heads/feat/tia-research-lead-results-view: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `3df6a872962e` fix(tia): suppress credential-bearing research result URLs
+
+<!-- activity-event:push:3df6a872962e1f0d59711a193ab023a3d62eb9a6 -->

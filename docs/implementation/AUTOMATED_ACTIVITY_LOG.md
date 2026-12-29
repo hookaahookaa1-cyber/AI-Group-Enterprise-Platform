@@ -24996,3 +24996,14 @@
 - `3df6a872962e` fix(tia): suppress credential-bearing research result URLs
 
 <!-- activity-event:push:3df6a872962e1f0d59711a193ab023a3d62eb9a6 -->
+
+## 2026-12-29T15:39:21.297Z — PR #2265 opened: feat(tia): show Research Desk discovery leads in workspace
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 43a6769caed9a40e1d9a56fea2ecb9e938dc267f
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6123381961:43a6769caed9a40e1d9a56fea2ecb9e938dc267f -->

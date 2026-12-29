@@ -8,6 +8,9 @@ from fastapi import Depends, HTTPException, Query, Request
 from pydantic import BaseModel, Field
 
 from tia.application import TIAAuthorizationError, TIAResearchIntegrationError
+from tia.capabilities.models import CapabilityFamily
+from tia.companies.sqlite_repository import CounterpartyNotFound
+from tia.evidence.repository import EvidenceNotFound
 from group_foundation.errors import AccessDeniedError
 from tia.research_integration.link_repository_port import ResearchProjectLinkConflict
 from tia.requests.repository import TradeRequestNotFound
@@ -16,6 +19,13 @@ from .dependencies import get_trusted_context, require_csrf
 
 class TIAProjectLinkCreateInput(BaseModel):
     project_id: str = Field(min_length=1, max_length=128, strict=True)
+
+
+class TIACapabilityEvidencePreviewInput(BaseModel):
+    counterparty_id: str = Field(min_length=1, max_length=128)
+    evidence_id: str = Field(min_length=1, max_length=128)
+    family: CapabilityFamily
+    activity: str = Field(min_length=1, max_length=500)
 
 
 TIA_D03_EVIDENCE_REVIEW_PURPOSE = "TIA claim evidence"
@@ -115,6 +125,74 @@ def register_tia_d03_evidence_routes(app, tia_application) -> None:
         except Exception as exc:
             raise HTTPException(status_code=503, detail="D03 evidence read is unavailable") from exc
 
+    async def preview_capability_evidence_provenance(
+        request_id: str,
+        payload: TIACapabilityEvidencePreviewInput,
+        request: Request,
+        business_id: str = Query(min_length=1, max_length=128),
+        context=Depends(require_csrf),
+    ):
+        correlation_id = (
+            request.headers.get("X-Correlation-ID")
+            or request.headers.get("X-Request-ID")
+            or f"tia-capability-provenance-{uuid4().hex}"
+        )
+        try:
+            outcome = tia_application.preview_capability_evidence_provenance_as(
+                context,
+                request_id=request_id,
+                business_id=business_id,
+                counterparty_id=payload.counterparty_id,
+                evidence_id=payload.evidence_id,
+                family=payload.family,
+                activity=payload.activity,
+                correlation_id=correlation_id,
+            )
+            provenance = outcome.provenance_link
+            return {
+                "request_id": outcome.request_id,
+                "request_version": outcome.request_version,
+                "link_status": outcome.link_status,
+                "page_outcome": outcome.page_outcome,
+                "assertion_id": outcome.assertion.assertion_id,
+                "counterparty_id": outcome.assertion.counterparty_id,
+                "claim_key": outcome.assertion.claim_key,
+                "family": outcome.assertion.family.value,
+                "activity": outcome.assertion.activity,
+                "assessment_state": outcome.assertion.assessment_state.value,
+                "persisted": False,
+                "has_exact_source_evidence": bool(provenance and provenance.has_exact_source_evidence),
+                "source_links": [{
+                    "tia_evidence_id": item.tia_evidence_id,
+                    "d03_evidence": [{
+                        "evidence_id": record.evidence_id,
+                        "version": record.version,
+                        "status": record.status.value,
+                        "source_id": record.source_id,
+                        "publisher": record.publisher,
+                        "title": record.title,
+                        "published_at": record.published_at,
+                        "retrieved_at": record.retrieved_at,
+                        "verified_by": record.verified_by,
+                        "verified_at": record.verified_at,
+                    } for record in item.d03_evidence],
+                } for item in provenance.source_links] if provenance else [],
+                "gaps": list(outcome.gaps),
+                "warnings": list(provenance.warnings) if provenance else [],
+            }
+        except (AccessDeniedError, TIAAuthorizationError, PermissionError) as exc:
+            raise HTTPException(status_code=403, detail="TIA counterparty, request or D03 evidence read is not authorized") from exc
+        except (TradeRequestNotFound, CounterpartyNotFound) as exc:
+            raise HTTPException(status_code=404, detail="TIA request or counterparty was not found in this Business scope") from exc
+        except EvidenceNotFound as exc:
+            raise HTTPException(status_code=404, detail="TIA evidence record was not found for this counterparty") from exc
+        except TIAResearchIntegrationError as exc:
+            raise HTTPException(status_code=409, detail="Exact D03 evidence provenance preview could not be completed") from exc
+        except (ValueError, TypeError) as exc:
+            raise HTTPException(status_code=422, detail="Invalid TIA capability evidence provenance request") from exc
+        except Exception as exc:
+            raise HTTPException(status_code=503, detail="TIA capability evidence provenance preview is unavailable") from exc
+
     async def create_d03_project_link(
         request_id: str,
         payload: TIAProjectLinkCreateInput,
@@ -167,6 +245,13 @@ def register_tia_d03_evidence_routes(app, tia_application) -> None:
             raise HTTPException(status_code=422, detail="Invalid D03 project link request") from exc
         except Exception as exc:
             raise HTTPException(status_code=503, detail="D03 project link is unavailable") from exc
+
+    app.add_api_route(
+        "/api/v1/tia/requests/{request_id}/capability-evidence-provenance",
+        preview_capability_evidence_provenance,
+        methods=["POST"],
+        tags=["tia-research"],
+    )
 
     app.add_api_route(
         "/api/v1/tia/requests/{request_id}/d03-project-link",

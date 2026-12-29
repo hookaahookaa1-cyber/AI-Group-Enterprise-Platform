@@ -26297,3 +26297,11 @@
 - `9b86ceb003b7` feat(tia): add typed capability provenance preview client
 
 <!-- activity-event:push:9b86ceb003b7d51ab4efdfb853de6307f5bf7ce3 -->
+
+## 2026-12-29T17:21:07.413Z — Push to refs/heads/feat/tia-d03-capability-provenance-preview: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `04153f2316b7` fix(tia): use canonical D03 claim evidence purpose and bounded page size
+
+<!-- activity-event:push:04153f2316b76476da7d0d38003e951ed8e222f7 -->

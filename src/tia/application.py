@@ -41,7 +41,7 @@ from group_operating_systems.research.search_provider import SearchRequest
 from group_operating_systems.research.search_provider_runtime import GovernedResearchSearchRuntime
 from tia.discovery.models import DiscoveryCandidateStatus
 from tia.discovery.ports import DiscoveryAdapter
-from tia.evidence.models import ClaimAssessment, EvidenceItem
+from tia.evidence.models import ClaimAssessment, EvidenceClassification, EvidenceItem
 from tia.evidence.repository import (
     EvidenceAlreadyExists, EvidenceNotFound, TIAEvidenceRepository,
 )
@@ -1020,7 +1020,7 @@ class TIAApplication:
     def assess_claim_as_owner(
         self, context: TrustedRequestContext, *, scope: Scope,
         subject_type: str, subject_id: str, claim_key: str,
-        classification, evidence_ids: tuple[str, ...], rationale: str,
+        classification: EvidenceClassification, evidence_ids: tuple[str, ...], rationale: str,
         idempotency_key: str,
     ) -> ClaimAssessment:
         """Record an explicitly Owner-authored claim assessment; never infer truth."""

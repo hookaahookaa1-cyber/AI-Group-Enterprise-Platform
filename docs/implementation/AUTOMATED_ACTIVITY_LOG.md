@@ -26424,3 +26424,14 @@
 - `c6b4a72d3ca2` test(tia): model D03 incomplete cursor pages before terminal read
 
 <!-- activity-event:push:c6b4a72d3ca2eeac7d3c3cdb987ff4a62349249b -->
+
+## 2026-12-29T17:25:32.112Z — PR #2270 synchronize: feat(tia): preview exact D03 provenance for capability evidence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: c6b4a72d3ca2eeac7d3c3cdb987ff4a62349249b
+- Base: main
+- Merged: false
+- Merge commit: 0b2b909d0f7ca1acec40be4dddd5409756f8ae4a
+
+<!-- activity-event:pull_request:synchronize:6125313326:c6b4a72d3ca2eeac7d3c3cdb987ff4a62349249b -->

@@ -26106,3 +26106,11 @@
 - `abb15d835813` perf(tia): read claim assessment history in one bounded query
 
 <!-- activity-event:push:abb15d83581355a6eeab09f9982850e36557fbdc -->
+
+## 2026-12-29T17:08:22.290Z — Push to refs/heads/feat/tia-claim-assessment-workspace: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `9cd5c575e3d1` feat(tia): add bounded subject assessment history query
+
+<!-- activity-event:push:9cd5c575e3d1acdba791058712f4f08a32e40303 -->

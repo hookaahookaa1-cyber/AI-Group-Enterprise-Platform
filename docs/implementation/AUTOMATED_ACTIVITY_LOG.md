@@ -24692,3 +24692,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:52440346594:1:success -->
+
+## 2026-12-29T03:23:54.157Z — PR #2263 closed: feat(tia): add governed Research Desk run controls
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 7cf0fc26d4e8d73d7583d09c21038715c2a330d9
+- Base: main
+- Merged: true
+- Merge commit: 4ac2e7c95597093ed15aa153bfac093ab804d679
+
+<!-- activity-event:pull_request:closed:6112057018:7cf0fc26d4e8d73d7583d09c21038715c2a330d9 -->

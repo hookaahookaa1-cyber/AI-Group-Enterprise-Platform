@@ -26026,3 +26026,11 @@
 - `1042e769ad21` feat(tia): expose scoped counterparty claim assessment history
 
 <!-- activity-event:push:1042e769ad216a645fcd986f8a46852e05e54c35 -->
+
+## 2026-12-29T17:06:15.958Z — Push to refs/heads/feat/tia-claim-assessment-workspace: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ef34c032199d` feat(tia): expose Business-scoped claim assessment history route
+
+<!-- activity-event:push:ef34c032199de2874dc98e311eeb21f0eccc0db1 -->

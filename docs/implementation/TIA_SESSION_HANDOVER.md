@@ -822,3 +822,13 @@ Next implementation batch: inject the same connection-bound account limiter into
 - Exact latest-head CI SUCCESS: PostgreSQL Persistence Conformance, Final Enterprise Batch Acceptance, TIA Operational Acceptance, TIA Async Provider Usage, TIA Adaptive Country Intelligence Integration, TIA D03 Research Integration Contract Tests, TIA Discovery and Website Provider Tests, TIA Trade Discovery Evidence Chain Acceptance, TIA DB2-L AST Census, W1 D05 AST Census and Project Activity Ledger.
 - No provider activation, credentials, live requests, paid usage, deployment, model transfer or supplier communication occurred.
 - **Next:** surface run/retry lineage and exact eligibility in the TIA workspace; then continue D03-authorized source inspection, evidence capture/read-back, counterparty/product/capability linkage and comparable supplier-offer workflows. Fallback-provider retry must have its own provider-bound disclosure and usage reservation; it cannot reuse primary approval.
+
+
+## 2026-12-29 — PR #2262 merged: Research Desk run history in TIA Workspace
+
+- PR #2262 merged to `main` as `aa5215e95052ea91c5a21fdf92a92b9800a49158` from exact tested head `b6417d7de0806a04e4e754480a48d7d08ed3b821`.
+- Added bounded exact-Business run-history listing to SQLite/PostgreSQL repositories and an audited application read under `tia.request.read`.
+- Added `GET /api/v1/tia/requests/{request_id}/research-desk/runs`; the response contains payload-free coverage metadata, provider identity/version, retry-eligible IDs and prior-run lineage. No raw query text, snippets, provider response bodies, secrets or opaque usage reservation references are exposed.
+- TIA Workspace displays persisted run history, coverage counts/IDs, retry eligibility and stale request-version warnings. This panel is read-only; retry still requires the separate disclosure approval and governed execution path.
+- Exact latest-head CI SUCCESS: Owner Dashboard Web Build, Owner Dashboard Playwright E2E, PostgreSQL Persistence Conformance, Final Enterprise Batch Acceptance, TIA Operational Acceptance, TIA Async Provider Usage, TIA Adaptive Country Intelligence Integration, TIA D03 Research Integration Contract Tests, TIA Discovery and Website Provider Tests, TIA Trade Discovery Evidence Chain Acceptance, TIA DB2-L AST Census, W1 D05 AST Census and Project Activity Ledger.
+- **Next:** build initial Research Desk plan/disclosure/approval/run controls and exact-subset retry controls in the workspace; then proceed into D03-authorized source inspection and evidence-to-counterparty/product/capability linkage.

@@ -25516,3 +25516,11 @@
 - `bd0dc21eedb0` fix(tia): report D03 link transaction mismatch as integration failure
 
 <!-- activity-event:push:bd0dc21eedb00363a2b4cd992d3ca5c7da52d56e -->
+
+## 2026-12-29T16:03:47.819Z — Push to refs/heads/feat/tia-owner-d03-project-link: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `d3c7a95a97a3` test(tia): reject split D03 link audit transactions
+
+<!-- activity-event:push:d3c7a95a97a3c9f0a4f6f20c4ced29ac6edac3c0 -->

@@ -100,3 +100,22 @@
 .tia-assessment-list li{margin:4px 0;overflow-wrap:anywhere}
 .tia-assessment-list p{margin:0;color:#91a3bc;font-size:11px;line-height:1.5}
 @media(max-width:650px){.tia-assessment-lists{grid-template-columns:1fr}.tia-assessment-controls select{width:100%}}
+
+.tia-run-history{margin:20px 0 26px;padding:16px;background:#101b2b;border:1px solid #263750;border-radius:10px}
+.tia-run-card{margin:12px 0;padding:14px;background:#142033;border:1px solid #30435e;border-radius:9px;color:#c4d0e0}
+.tia-run-card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.tia-run-card-head strong,.tia-run-card-head small{display:block;overflow-wrap:anywhere}
+.tia-run-card-head strong{font-size:12px;color:#edf3fc}
+.tia-run-card-head small{font-size:10px;color:#8295ae;margin-top:5px}
+.tia-run-metrics{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:13px 0}
+.tia-run-metrics span{display:flex;flex-direction:column;gap:5px;padding:9px;background:#0f1a2a;border:1px solid #263750;border-radius:7px;color:#91a3bc;font-size:9px}
+.tia-run-metrics b{font-size:14px;color:#edf3fc}
+.tia-run-detail{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:12px}
+.tia-run-detail>div{display:flex;flex-direction:column;gap:4px;min-width:0}
+.tia-run-detail b{font-size:10px;color:#dce8fa}
+.tia-run-detail span,.tia-run-card details small{font-size:10px;line-height:1.5;color:#91a3bc;overflow-wrap:anywhere}
+.tia-run-card details{margin-top:12px;padding-top:10px;border-top:1px solid #30435e}
+.tia-run-card summary{cursor:pointer;color:#b8c7dc;font-size:10px}
+.tia-run-card details small{display:block;margin-top:5px}
+@media(max-width:900px){.tia-run-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:650px){.tia-run-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.tia-run-detail{grid-template-columns:1fr}.tia-run-card-head{flex-direction:column}}

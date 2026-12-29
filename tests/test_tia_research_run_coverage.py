@@ -1,6 +1,7 @@
 """SQLite/PostgreSQL contract tests for payload-free Research Run Coverage."""
 import json
 import os
+from dataclasses import replace
 import sqlite3
 import unittest
 from datetime import datetime, timezone
@@ -86,6 +87,34 @@ class ResearchRunCoverageConformanceMixin:
         changed = coverage(run_id="TRUN-CHANGED", completed=("q1",), incomplete=())
         with self.assertRaises(TIAResearchRunCoverageConflict):
             self.repository.add(changed)
+
+    def test_list_for_business_is_request_scoped_ordered_and_bounded(self):
+        older = coverage(run_id="TRUN-OLDER", idempotency_key="older")
+        newer = replace(
+            coverage(run_id="TRUN-NEWER", idempotency_key="newer"),
+            created_at="2026-12-30T00:00:00Z",
+        )
+        other_business = coverage(run_id="TRUN-OTHER", business_id="BUS-B", idempotency_key="other")
+        self.repository.add(older)
+        self.repository.add(newer)
+        self.repository.add(other_business)
+        self.assertEqual(
+            tuple(item.run_id for item in self.repository.list_for_business(
+                "REQ-1", business_id="BUS-A", limit=1,
+            )),
+            ("TRUN-NEWER",),
+        )
+        self.assertEqual(
+            tuple(item.run_id for item in self.repository.list_for_business(
+                "REQ-1", business_id="BUS-A", limit=20,
+            )),
+            ("TRUN-NEWER", "TRUN-OLDER"),
+        )
+        self.assertEqual(
+            self.repository.list_for_business("REQ-1", business_id="BUS-C"), (),
+        )
+        with self.assertRaises(ValueError):
+            self.repository.list_for_business("REQ-1", business_id="BUS-A", limit=201)
 
     def test_retryable_query_outcome_round_trips_as_explicit_metadata(self):
         item = coverage(retryable=("q2",))

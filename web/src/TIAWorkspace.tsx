@@ -4,6 +4,7 @@ import {
   TIAProductRequirementsStage, TIATradeRequest, TIATradeRequestInput,
 } from "./api";
 import TIACommercialWorkflow from "./TIACommercialWorkflow";
+import TIAResearchRunHistory from "./TIAResearchRunHistory";
 
 const split = (value: string) => value.split(",").map(item => item.trim()).filter(Boolean);
 const safeHttpUrl = (value: string) => {
@@ -201,6 +202,10 @@ export default function TIAWorkspace() {
         <span>Ports: {selected.destination_ports.join(", ") || "Not specified"}</span>
         <span>Open questions: {selected.completeness.open_questions.length}</span>
       </div>
+      <TIAResearchRunHistory
+        requestId={selected.request_id} businessId={selected.scope.business_id}
+        requestVersion={selected.version}
+      />
       <section className="tia-product-requirements" aria-labelledby="tia-product-requirements-heading">
         <div className="section-heading">
           <div>

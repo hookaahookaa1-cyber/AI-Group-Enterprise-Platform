@@ -34,6 +34,22 @@ export type TIAResearchCoverageAssertion = {
   coverage_period_start: string | null; coverage_period_end: string | null;
   limitations: string;
 };
+export type TIAResearchRunCoverageItem = {
+  run_id: string; request_version: number; plan_digest: string; payload_digest: string;
+  run_status: string; created_at: string; prior_run_id: string | null;
+  planned_query_ids: string[]; attempted_query_ids: string[]; completed_query_ids: string[];
+  incomplete_query_ids: string[]; not_started_query_ids: string[]; retryable_query_ids: string[];
+  eligible_retry_query_ids: string[];
+  provider_attempts: {
+    provider_id: string; provider_version: string; service_id: string;
+    attempted_query_ids: string[]; completed_query_ids: string[];
+    incomplete_query_ids: string[]; not_started_query_ids: string[]; retryable_query_ids: string[];
+  }[];
+};
+export type TIAResearchRunCoverageList = {
+  request_id: string; count: number; items: TIAResearchRunCoverageItem[];
+};
+
 export type TIAResearchCoverageResponse = {
   request_id: string; request_version: number;
   scope: { group_id: string; company_id: string; business_id: string };
@@ -168,6 +184,16 @@ async function post<T>(path: string, body: unknown, statusMessages: Partial<Reco
 }
 
 export const tiaApi = {
+  researchRuns: (requestId: string, businessId: string, limit = 50) =>
+    get<TIAResearchRunCoverageList>(
+      `/api/v1/tia/requests/${encodeURIComponent(requestId)}/research-desk/runs?business_id=${encodeURIComponent(businessId)}&limit=${limit}`,
+      {
+        401: "Sign in with an authorized Foundation session to view Research Desk runs.",
+        403: "The current session cannot read this request or Business scope.",
+        404: "The Research Desk run-history API is not mounted in this environment.",
+        503: "Research Run Coverage is unavailable or the exact-scope read could not be completed.",
+      },
+    ),
   requests: (businessId: string) =>
     get<{ items: TIATradeRequest[]; count: number }>(
       `/api/v1/tia/requests?business_id=${encodeURIComponent(businessId)}&limit=200`,

@@ -808,6 +808,58 @@ def register_tia_request_routes(app, tia_application) -> None:
         prepare_research_desk_subset_disclosure, methods=["POST"], tags=["tia-research"],
     )
 
+    async def list_research_desk_runs(
+        request_id: str, request: Request,
+        business_id: str = Query(min_length=1, max_length=128),
+        limit: int = Query(default=50, ge=1, le=200),
+        context=Depends(get_trusted_context),
+    ):
+        """Read payload-free Research Desk run history for one exact Business request."""
+        try:
+            records = tia_application.list_research_run_coverage_as(
+                context, request_id=request_id, business_id=business_id, limit=limit,
+            )
+            return {
+                "request_id": request_id,
+                "count": len(records),
+                "items": [{
+                    "run_id": item.run_id,
+                    "request_version": item.request_version,
+                    "plan_digest": item.plan_digest,
+                    "payload_digest": item.payload_digest,
+                    "run_status": item.run_status,
+                    "created_at": item.created_at,
+                    "prior_run_id": item.prior_run_id,
+                    "planned_query_ids": list(item.planned_query_ids),
+                    "attempted_query_ids": list(item.attempted_query_ids),
+                    "completed_query_ids": list(item.completed_query_ids),
+                    "incomplete_query_ids": list(item.incomplete_query_ids),
+                    "not_started_query_ids": list(item.not_started_query_ids),
+                    "retryable_query_ids": list(item.retryable_query_ids),
+                    "eligible_retry_query_ids": sorted(
+                        (set(item.retryable_query_ids) | set(item.not_started_query_ids))
+                        - set(item.completed_query_ids)
+                    ),
+                    "provider_attempts": [{
+                        "provider_id": attempt.provider_id,
+                        "provider_version": attempt.provider_version,
+                        "service_id": attempt.service_id,
+                        "attempted_query_ids": list(attempt.attempted_query_ids),
+                        "completed_query_ids": list(attempt.completed_query_ids),
+                        "incomplete_query_ids": list(attempt.incomplete_query_ids),
+                        "not_started_query_ids": list(attempt.not_started_query_ids),
+                        "retryable_query_ids": list(attempt.retryable_query_ids),
+                    } for attempt in item.provider_attempts],
+                } for item in records],
+            }
+        except Exception as exc:
+            translate_error(exc)
+
+    app.add_api_route(
+        "/api/v1/tia/requests/{request_id}/research-desk/runs",
+        list_research_desk_runs, methods=["GET"], tags=["tia-research"],
+    )
+
     async def prepare_research_desk_retry_disclosure(
         request_id: str, payload: TIAResearchDeskRetryInput, request: Request,
         business_id: str = Query(min_length=1, max_length=128),

@@ -25229,3 +25229,14 @@
 - `8b2c90d693ba` test(tia): withhold credential-bearing D03 source URLs
 
 <!-- activity-event:push:8b2c90d693ba8c3bb8d668f7f8dc3b0867c7ebcf -->
+
+## 2026-12-29T15:49:31.309Z — PR #2266 opened: feat(tia): show linked D03 evidence metadata in Research Desk
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 8b2c90d693ba8c3bb8d668f7f8dc3b0867c7ebcf
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6123570322:8b2c90d693ba8c3bb8d668f7f8dc3b0867c7ebcf -->

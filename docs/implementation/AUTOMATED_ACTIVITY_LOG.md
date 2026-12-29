@@ -24215,3 +24215,11 @@
 - `f1bfa075d93b` test(tia): verify exact-scope Research Run history listing
 
 <!-- activity-event:push:f1bfa075d93bfa08a30467cef9a4c1a0cdb9238d -->
+
+## 2026-12-29T03:06:52.538Z — Push to refs/heads/feat/tia-research-run-workspace: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `936da61311b7` feat(tia): add read-only Research Desk run history API
+
+<!-- activity-event:push:936da61311b7be424814e01ca79a102428f0796b -->

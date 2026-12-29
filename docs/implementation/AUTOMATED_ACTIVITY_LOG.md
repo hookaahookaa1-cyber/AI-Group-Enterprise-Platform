@@ -23996,3 +23996,11 @@
 - `565234fc74da` feat(tia): return prior run lineage in retry outcome
 
 <!-- activity-event:push:565234fc74da83dc004cdd364133c9ff86e82ca5 -->
+
+## 2026-12-29T02:59:08.731Z — Push to refs/heads/feat/tia-exact-subset-retry: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ae23775dca18` test(tia): keep retryable coverage fixture consistent
+
+<!-- activity-event:push:ae23775dca1854176539bb2ee899641a0c6b6208 -->

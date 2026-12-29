@@ -4,7 +4,7 @@
 **Version:** 4.18 — Integrated Research Desk, D03 evidence read-back and Owner-only project-link checkpoint (2026-12-29)
 **Baseline date:** 2026-12-29  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD at checkpoint:** `0a76f12a1a5082695883c806b82d44b36eca3f06` (documentation closeout immediately before this update; refresh live main before acting)
+**Current main HEAD at checkpoint:** `b9a9a72e86d8a611398250b50153563cb3e2692c` (latest documentation closeout before this plan refresh; refresh live main before acting)
 **Latest application-code/test baseline:** PR #2267 merge `b0b93cf4434835b261a85fb03349551205d56dd7` (Owner-only immutable D03 project linking; no production runtime activation)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  

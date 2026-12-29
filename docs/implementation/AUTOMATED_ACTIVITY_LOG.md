@@ -25061,3 +25061,11 @@
 - `1e0768e25128` docs(tia): record Research Desk lead results view
 
 <!-- activity-event:push:1e0768e25128ff5022eab89dd191ee97882210c2 -->
+
+## 2026-12-29T15:41:23.374Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `2236d5069c82` docs(tia): update production review with visible Research Desk leads
+
+<!-- activity-event:push:2236d5069c826725fbc36ca94e6cf8ea5850afbc -->

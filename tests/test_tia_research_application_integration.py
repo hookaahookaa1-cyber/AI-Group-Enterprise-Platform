@@ -673,7 +673,7 @@ class TIAResearchApplicationIntegrationTests(unittest.TestCase):
             "2026-12-02", "2026-12-29T10:01:00Z",
         )
         self.d03.evidence_pages[None] = ResearchReadPage(
-            ResearchReadOutcome.COMPLETE, self.scope, "query-v1",
+            ResearchReadOutcome.INCOMPLETE, self.scope, "query-v1",
             "snapshot-v1", "evidence_id ASC", False, "cursor-2", (first_record,),
         )
         self.d03.evidence_pages["cursor-2"] = ResearchReadPage(
@@ -709,6 +709,10 @@ class TIAResearchApplicationIntegrationTests(unittest.TestCase):
         self.d03.evidence_page = ResearchReadPage(
             ResearchReadOutcome.INCOMPLETE, self.scope, "query-v1",
             None, None, False, "next-page", (),
+        )
+        self.d03.evidence_pages["next-page"] = ResearchReadPage(
+            ResearchReadOutcome.INCOMPLETE, self.scope, "query-v1",
+            "snapshot-v1", "evidence_id ASC", False, None, (),
         )
         result = self.tia.preview_capability_evidence_provenance_as(
             self.context, request_id="REQ-1", business_id="BUS-1",

@@ -24456,3 +24456,11 @@
 - `226bbdbd9e20` test(tia): verify exact retry client idempotency headers
 
 <!-- activity-event:push:226bbdbd9e20f2f55232a10d3d1306ca4a45974f -->
+
+## 2026-12-29T03:16:36.846Z — Push to refs/heads/feat/tia-research-run-controls: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `7a9b4774293b` style(tia): format Research Desk plan and approval controls
+
+<!-- activity-event:push:7a9b4774293b55888d7f9669851f83ee8cb971ae -->

@@ -104,3 +104,21 @@ Continue the production-first TIA trade desk path. Provider activation, credenti
 2. Continue D03-authorized source inspection, evidence capture/read-back, claim assessment and entity resolution.
 3. Link verified product/capability claims to counterparties and implement comparable supplier-offer intake/evaluation.
 4. Keep account/credential provisioning, provider activation, live calls, paid usage, model transfer, supplier communication and deployment separately Owner-gated.
+
+
+## Follow-on delivery — PR #2264 merged
+
+- Merge commit: `c429ec8ca449ecff12f5d2c1fc8bf2ca23fd50b7`.
+- Exact tested head: `2d0f7a02ce0d0776f7abb153cfc239143b522468`.
+- Added authenticated Owner-only TIA decision route over the canonical Foundation `research.search.disclosure` ApprovalRequest.
+- Route enforces exact Business/action binding and one correctly bound, registered, integrity-verified Foundation evidence record before delegating to Foundation's decision workflow.
+- TIA Workspace exposes explicit approve/reject controls for primary/fallback and retry disclosures; rejection requires a reason. Provider runtime independently re-verifies current exact authorization before invocation.
+- Exact PR-head Owner Dashboard Web Build, Playwright E2E, Final Enterprise Batch Acceptance, TIA DB2-L Census, W1 D05 Census and Project Activity Ledger all passed.
+- No live disclosure was approved, no provider activation/credentials/search/credit consumption/external transfer/supplier communication/deployment occurred.
+
+## Next execution
+
+1. Verify post-merge mainline Web Build/E2E and Project Activity Ledger after documentation updates.
+2. Continue D03 source evidence read-back and TIA claim assessment. The ClaimAssessment repository primitives still lack an authorized TIAApplication/API workflow; do not add a write path until exact permission, classification semantics, source hierarchy/corroboration and claim-specific freshness are grounded.
+3. Link reviewed product/capability claims to counterparties and build supplier-confirmed comparable-offer intake/evaluation.
+4. Keep account/credential provisioning, provider activation, live calls, paid usage, model transfer, supplier communication and deployment separately Owner-gated.

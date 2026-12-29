@@ -24083,3 +24083,11 @@
 - Merge commit: ab15aea2df1de3260eb162cfbbff7a4b4e1dc91a
 
 <!-- activity-event:pull_request:synchronize:6111815829:a4f3df2e7b8feb04c5ecd4e2434ebe1bde85ee3a -->
+
+## 2026-12-29T03:02:53.875Z — Push to refs/heads/feat/tia-exact-subset-retry: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a4f3df2e7b8f` fix(tia): persist typed provider failures as incomplete queries
+
+<!-- activity-event:push:a4f3df2e7b8feb04c5ecd4e2434ebe1bde85ee3a -->

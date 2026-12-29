@@ -114,6 +114,7 @@ export default function TIAResearchRunHistory({
     const reuse = refreshApproval && retry?.priorRunId === run.run_id;
     const key = reuse ? retry.disclosureKey : newIdempotencyKey("tia-retry-disclosure");
     const execution = reuse ? retry.executionKey : newIdempotencyKey("tia-retry-run");
+    if (!reuse) setRetryResult(null);
     setActionLoading(true); setActionError(""); setActionNotice("");
     try {
       const result = await tiaApi.prepareResearchRetry(
@@ -178,7 +179,7 @@ export default function TIAResearchRunHistory({
           Refresh approval status
         </button>
         <button className="refresh" onClick={() => void executeInitialRun()}
-          disabled={actionLoading || !initialApproved}>
+          disabled={actionLoading || !initialApproved || !!runResult}>
           Execute approved research
         </button>
       </>}
@@ -296,7 +297,7 @@ export default function TIAResearchRunHistory({
             {isPrepared ? "Refresh retry approval" : "Prepare exact-subset retry"}
           </button>
           {isPrepared && <button className="refresh" onClick={() => void executeRetry()}
-            disabled={actionLoading || !retryApproved}>
+            disabled={actionLoading || !retryApproved || retryResult?.prior_run_id === retry?.priorRunId}>
             Execute approved retry
           </button>}
         </div>}

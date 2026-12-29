@@ -2173,6 +2173,15 @@ class TIARequestApiTests(unittest.TestCase):
             self.assertEqual(unavailable.status_code, 503)
             self.assertEqual(unavailable.json()["detail"], "tia_research_integration_unavailable")
 
+    def test_research_desk_run_history_is_authenticated_and_fails_closed_without_repository(self):
+        response = self.client.get(
+            "/api/v1/tia/requests/REQ-NOT-IMPORTANT/research-desk/runs",
+            params={"business_id": "BUS-TIA", "limit": 25},
+            headers=self.headers,
+        )
+        self.assertEqual(response.status_code, 503)
+        self.assertEqual(response.json()["detail"], "tia_research_integration_unavailable")
+
     def test_wrong_business_scope_is_denied(self):
         response = self.client.post(
             "/api/v1/tia/requests",

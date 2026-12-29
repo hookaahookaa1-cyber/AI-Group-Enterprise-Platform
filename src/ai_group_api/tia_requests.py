@@ -96,6 +96,11 @@ class TIAResearchDeskSubsetInput(BaseModel):
     query_ids: list[str] = Field(min_length=1, max_length=100)
 
 
+class TIAResearchDeskRetryInput(BaseModel):
+    prior_run_id: str = Field(min_length=1, max_length=128)
+    query_ids: list[str] | None = Field(default=None, min_length=1, max_length=100)
+
+
 class TIAOperationalInputPayload(BaseModel):
     key: str = Field(min_length=1, max_length=120)
     value: str = Field(min_length=1, max_length=4000)
@@ -400,6 +405,7 @@ def _research_desk_run_payload(outcome) -> dict[str, object]:
             "failover_summary": None,
             "run_id": getattr(outcome, "run_id", None),
             "coverage_persistence_status": getattr(outcome, "coverage_persistence_status", "NOT_CONFIGURED"),
+            "prior_run_id": getattr(outcome, "prior_run_id", None),
         }
     result = execution.search_result
     coverage = execution.coverage
@@ -799,6 +805,83 @@ def register_tia_request_routes(app, tia_application) -> None:
     app.add_api_route(
         "/api/v1/tia/requests/{request_id}/research-desk/subset-disclosure",
         prepare_research_desk_subset_disclosure, methods=["POST"], tags=["tia-research"],
+    )
+
+    async def prepare_research_desk_retry_disclosure(
+        request_id: str, payload: TIAResearchDeskRetryInput, request: Request,
+        business_id: str = Query(min_length=1, max_length=128),
+        idempotency_key: str = Header(alias="Idempotency-Key", min_length=1, max_length=256),
+        context=Depends(require_csrf),
+    ):
+        """Prepare a distinct disclosure for the server-eligible subset of a persisted prior run."""
+        try:
+            correlation_id = getattr(request.state, "correlation_id", None)
+            if not isinstance(correlation_id, str) or not correlation_id:
+                correlation_id = "tia-research-retry-disclosure:" + uuid4().hex
+            outcome = tia_application.prepare_research_desk_retry_disclosure_as(
+                context, request_id=request_id, business_id=business_id,
+                prior_run_id=payload.prior_run_id,
+                query_ids=tuple(payload.query_ids) if payload.query_ids is not None else None,
+                idempotency_key=idempotency_key, correlation_id=correlation_id,
+            )
+            runtime = tia_application.country_desk_search_runtime
+            return {
+                "request_id": outcome.search_request.request_id,
+                "request_version": outcome.search_request.request_version,
+                "prior_run_id": outcome.prior_run_id,
+                "plan_digest": outcome.search_request.plan_digest,
+                "payload_sha256": search_request_payload_sha256(outcome.search_request),
+                "task_id": outcome.task_id,
+                "provider_id": tia_application.country_desk_search_provider_id,
+                "provider_version": tia_application.country_desk_search_provider_version,
+                "service_id": runtime.service_id,
+                "approval_request_id": outcome.approval_request_id,
+                "evidence_ref": outcome.evidence_ref,
+                "approval_status": outcome.approval_status,
+                "expires_at": outcome.expires_at,
+                "idempotent_replay": outcome.idempotent_replay,
+                "queries": [{
+                    "query_id": q.query_id, "query_text": q.query_text,
+                    "language": q.language, "country_code": q.country_code,
+                    "country_role": q.country_role, "country_text": q.country_text,
+                    "country_code_hint": q.country_code_hint, "country_role_hint": q.country_role_hint,
+                    "source_category": q.source_category, "reason_codes": list(q.reason_codes),
+                    "country_source_refs": list(q.country_source_refs),
+                    "language_source_refs": list(q.language_source_refs),
+                } for q in outcome.search_request.queries],
+            }
+        except Exception as exc:
+            translate_error(exc)
+
+    app.add_api_route(
+        "/api/v1/tia/requests/{request_id}/research-desk/retry-disclosure",
+        prepare_research_desk_retry_disclosure, methods=["POST"], tags=["tia-research"],
+    )
+
+    async def run_research_desk_retry(
+        request_id: str, payload: TIAResearchDeskRetryInput, request: Request,
+        business_id: str = Query(min_length=1, max_length=128),
+        idempotency_key: str = Header(alias="Idempotency-Key", min_length=1, max_length=256),
+        context=Depends(require_csrf),
+    ):
+        """Execute only the exact server-eligible subset after separate disclosure approval."""
+        try:
+            correlation_id = getattr(request.state, "correlation_id", None)
+            if not isinstance(correlation_id, str) or not correlation_id:
+                correlation_id = "tia-research-retry:" + uuid4().hex
+            outcome = await tia_application.run_research_desk_retry_as(
+                context, request_id=request_id, business_id=business_id,
+                prior_run_id=payload.prior_run_id,
+                query_ids=tuple(payload.query_ids) if payload.query_ids is not None else None,
+                idempotency_key=idempotency_key, correlation_id=correlation_id,
+            )
+            return _research_desk_run_payload(outcome)
+        except Exception as exc:
+            translate_error(exc)
+
+    app.add_api_route(
+        "/api/v1/tia/requests/{request_id}/research-desk/retry",
+        run_research_desk_retry, methods=["POST"], tags=["tia-research"],
     )
 
     async def run_research_desk(

@@ -24231,3 +24231,11 @@
 - `f31be932ca34` test(tia): cover authenticated run history API
 
 <!-- activity-event:push:f31be932ca3472f76c2610eeec9f1be2044ac323 -->
+
+## 2026-12-29T03:07:10.638Z — Push to refs/heads/feat/tia-research-run-workspace: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b6c97dd1ea3d` feat(tia): add Research Run history client API
+
+<!-- activity-event:push:b6c97dd1ea3d7cf63c741a579182a86755a69f39 -->

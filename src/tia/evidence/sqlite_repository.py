@@ -153,6 +153,17 @@ class SQLiteTIAEvidenceRepository:
         ).fetchall()
         return tuple(self._evidence_load(row[0]) for row in rows)
 
+    def get_assessment(self, assessment_id: str, *, business_id: str) -> ClaimAssessment:
+        if not isinstance(assessment_id, str) or not assessment_id.strip() or not isinstance(business_id, str) or not business_id.strip():
+            raise ValueError("Assessment and Business identifiers are required")
+        row = self._connection.execute(
+            "SELECT record_json FROM tia_claim_assessments WHERE assessment_id = ? AND business_id = ?",
+            (assessment_id, business_id),
+        ).fetchone()
+        if row is None:
+            raise EvidenceNotFound(assessment_id)
+        return self._assessment_load(row[0])
+
     def list_assessments(
         self, *, business_id: str, subject_type: str, subject_id: str,
         claim_key: str, limit: int = 100,

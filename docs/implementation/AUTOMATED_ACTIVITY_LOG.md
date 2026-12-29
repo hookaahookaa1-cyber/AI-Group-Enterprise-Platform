@@ -26405,3 +26405,14 @@
 - `a2e1712ae9b8` fix(tia): follow D03 incomplete cursor pages to terminal snapshot
 
 <!-- activity-event:push:a2e1712ae9b8a8bbe55da7594a16e8732fe43d6e -->
+
+## 2026-12-29T17:25:22.280Z — PR #2270 synchronize: feat(tia): preview exact D03 provenance for capability evidence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: a2e1712ae9b8a8bbe55da7594a16e8732fe43d6e
+- Base: main
+- Merged: false
+- Merge commit: ea4d4061f52bdfea00072112906725a35038a60b
+
+<!-- activity-event:pull_request:synchronize:6125313326:a2e1712ae9b8a8bbe55da7594a16e8732fe43d6e -->

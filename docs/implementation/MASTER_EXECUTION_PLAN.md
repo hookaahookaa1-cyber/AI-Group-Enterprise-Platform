@@ -1,11 +1,11 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 4.18 — Integrated Research Desk, D03 evidence read-back and Owner-only project-link checkpoint (2026-12-29)
+**Version:** 4.19 — TIA ClaimAssessment, D03 capability provenance preview and Owner review checkpoint (2026-12-29)
 **Baseline date:** 2026-12-29  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD at checkpoint:** `b9a9a72e86d8a611398250b50153563cb3e2692c` (latest documentation closeout before this plan refresh; refresh live main before acting)
-**Latest application-code/test baseline:** PR #2267 merge `b0b93cf4434835b261a85fb03349551205d56dd7` (Owner-only immutable D03 project linking; no production runtime activation)
+**Current application-code HEAD at checkpoint:** `4f0b460c7d440531bef20f0a5fc443ea277820ea` (PR #2270 merge; subsequent documentation commits advance main; refresh live main before acting)
+**Latest application-code/test baseline:** PR #2270 merge `4f0b460c7d440531bef20f0a5fc443ea277820ea` (read-only exact D03 capability-provenance preview; no production runtime activation)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
 **TIA production controls:** [#455](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/455)
@@ -14,7 +14,40 @@
 
 ---
 
+## Current authoritative status — 29 December 2026 (D03 capability provenance preview)
+
+This is the controlling continuation snapshot; older dated sections below remain historical evidence. Refresh live GitHub state before acting.
+
+### Latest integrated TIA delivery
+- PR #2267: Owner-only immutable TIA↔D03 project linking.
+- PR #2268: Owner-only immutable/idempotent ClaimAssessment creation and exact D05 action `tia.evidence.assess`.
+- PR #2269: Business-scoped ClaimAssessment history and Owner Workspace controls.
+- PR #2270: read-only TIA↔D03 capability evidence provenance preview, using exact source URL matching and bounded terminal-page D03 read.
+
+### PR #2270 behavior and limits
+- POST `/api/v1/tia/requests/{request_id}/capability-evidence-provenance` accepts one existing counterparty EvidenceItem plus explicit capability family/activity.
+- It reuses the existing non-persistent WP-2 capability assertion and D03 exact-source provenance linker. Source wording is the selected TIA EvidenceItem observation; assertion state is UNASSESSED and the preview is never persisted.
+- Matching is byte-for-byte URL equality only. No hostname/company-name matching, URL normalization, target-site retrieval or D03 content copy.
+- D03 read is bounded to five pages × 100 records and requires the same request version, immutable project link, scope, query fingerprint, snapshot and ordering, ending in a terminal COMPLETE page. Otherwise it returns an explicit gap and no match.
+- D03 VERIFIED is not TIA claim verification, supplier qualification, current capability, stock or offer confirmation. No new permission, Foundation action, D05 disposition, data classification or retention decision is introduced.
+
+### Exact PR-head validation
+All SUCCESS: TIA Operational #684; PostgreSQL Conformance #1171; D03 Contract #614; Enterprise Batch #5470; DB2-L Census #1382; W1 D05 Census #1544; Web Build #107; Playwright #105; Project Activity Ledger #25508. Post-merge ledger #25512 and W1 D05 Census #1545 succeeded; post-merge Web Build #108 and Playwright #106 must be refreshed.
+
+### Program and production status
+- W0 ACTIVE / NOT CLOSED.
+- W1 / #521 OPEN / BLOCKING W2; W2 BLOCKED / NOT ACCEPTED; W3–W7 NOT ACCEPTED.
+- DB2-L / #1358 OPEN / GATED; TIA Production / #455 OPEN / GATED.
+- No migration, provider activation, credentials, live provider calls, paid usage, model transfer, supplier communication, deployment or production cutover.
+
+### Next integrated sequence
+1. Connect the existing TIA D03 receipt-binding reader to an explicit Owner review flow for exact project/source/evidence versions and typed byte-read receipts.
+2. Expose D03 receipt-binding history alongside ClaimAssessment history, preserving D03 as evidence system of record.
+3. Resolve source hierarchy, independent corroboration and field-specific freshness semantics without universal TTL assumptions.
+4. Continue supplier-confirmed comparable-offer intake and evidence-backed landed-cost/time/risk comparison.
+
 ## Current authoritative status — 29 December 2026 (ClaimAssessment Workspace continuation)
+
 
 This is the controlling continuation snapshot; older dated sections below remain historical evidence. Refresh live GitHub state before acting.
 

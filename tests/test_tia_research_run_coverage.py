@@ -28,12 +28,13 @@ from tia.discovery.research_run_coverage import (
 
 
 def coverage(*, run_id="TRUN-1", business_id="BUS-A", idempotency_key="key-1",
-             completed=("q1",), incomplete=("q2",)):
+             completed=("q1",), incomplete=("q2",), retryable=("q2",)):
     attempt = TIAResearchProviderAttempt(
         provider_id="youcom.web", provider_version="v1", service_id="web_search",
         usage_reservation_id="usage-1",
         attempted_query_ids=("q1", "q2"), completed_query_ids=completed,
         incomplete_query_ids=incomplete, not_started_query_ids=(),
+        retryable_query_ids=retryable,
     )
     return TIAResearchRunCoverage(
         run_id=run_id, scope=Scope("GRP-1", "CO-1", business_id),
@@ -44,6 +45,7 @@ def coverage(*, run_id="TRUN-1", business_id="BUS-A", idempotency_key="key-1",
         completed_query_ids=completed, incomplete_query_ids=incomplete,
         not_started_query_ids=(), provider_attempts=(attempt,),
         run_status="PARTIAL", created_at="2026-12-29T00:00:00Z",
+        retryable_query_ids=retryable,
     )
 
 
@@ -83,6 +85,27 @@ class ResearchRunCoverageConformanceMixin:
         changed = coverage(run_id="TRUN-CHANGED", completed=("q1",), incomplete=())
         with self.assertRaises(TIAResearchRunCoverageConflict):
             self.repository.add(changed)
+
+    def test_retryable_query_outcome_round_trips_as_explicit_metadata(self):
+        item = coverage(retryable=("q2",))
+        stored = self.repository.add(item)
+        self.assertEqual(stored.retryable_query_ids, ("q2",))
+        self.assertEqual(stored.provider_attempts[0].retryable_query_ids, ("q2",))
+
+    def test_retryable_query_must_be_incomplete(self):
+        item = coverage(retryable=())
+        with self.assertRaises(ValueError):
+            TIAResearchRunCoverage(
+                run_id="TRUN-RETRY-BAD", scope=item.scope, request_id=item.request_id,
+                request_version=item.request_version, plan_digest=item.plan_digest,
+                payload_digest=item.payload_digest,
+                idempotency_key_sha256=idempotency_digest("retry-bad"),
+                planned_query_ids=item.planned_query_ids, attempted_query_ids=item.attempted_query_ids,
+                completed_query_ids=item.completed_query_ids, incomplete_query_ids=item.incomplete_query_ids,
+                not_started_query_ids=item.not_started_query_ids, provider_attempts=item.provider_attempts,
+                run_status=item.run_status, created_at=item.created_at,
+                retryable_query_ids=("q1",),
+            )
 
     def test_invalid_overlap_is_rejected_before_storage(self):
         item = coverage()

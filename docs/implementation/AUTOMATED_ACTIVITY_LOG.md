@@ -24368,3 +24368,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:feat/tia-research-run-controls:016fe70832a01db38be7f37b3ed2a7ecf0d39291 -->
+
+## 2026-12-29T03:11:28.927Z — Push to refs/heads/feat/tia-research-run-controls: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `7519e2771354` feat(tia): add governed Research Desk run and retry client calls
+
+<!-- activity-event:push:7519e2771354f24cfe8f2ed19b00b08755b110de -->

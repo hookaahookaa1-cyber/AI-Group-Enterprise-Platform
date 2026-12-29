@@ -30,7 +30,7 @@ function safeResearchUrl(value: string) {
   } catch { return null; }
 }
 
-function ResearchLeadResults({
+export function ResearchLeadResults({
   heading, providerId, leads,
 }: { heading: string; providerId: string; leads: ResearchLead[] }) {
   return <article className="tia-run-card" aria-label={heading}>

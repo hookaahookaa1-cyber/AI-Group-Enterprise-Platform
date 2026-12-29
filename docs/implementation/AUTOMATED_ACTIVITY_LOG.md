@@ -24980,3 +24980,11 @@
 - `0713c942829f` test(tia): expose research lead results for rendering tests
 
 <!-- activity-event:push:0713c942829fc9dc6a7232f535a6af0648d4b6e1 -->
+
+## 2026-12-29T15:38:54.948Z — Push to refs/heads/feat/tia-research-lead-results-view: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `c8efbfdd5869` test(tia): cover Research Desk lead rendering and safe links
+
+<!-- activity-event:push:c8efbfdd5869982b7a4ed299af488f3d977cf984 -->

@@ -8,9 +8,16 @@ from tia.agents.model_routing import DataClassification
 from tia.agents.recovery import AgentEffectClass, AgentExecutionPolicy
 from tia.agents.task_payload_classification import canonical_payload_digest
 from tia.agents.task_payload_intake_planner import (
+    IntakePayloadMappingSetMetadata,
     IntakeTaskPayloadFieldMapping,
     IntakeTaskPayloadPlanError,
+    VerifiedIntakePayloadMappingSet,
+    TIA_INTAKE_MAPPING_CLASSIFICATION_POLICY_ID,
+    TIA_INTAKE_MAPPING_CLASSIFICATION_POLICY_VERSION,
+    TIA_INTAKE_MAPPING_POLICY_PURPOSE,
     build_intake_task_payload_provenance_plan,
+    intake_payload_mapping_set_digest,
+    source_policy_receipts_digest,
 )
 from tia.intake.models import (
     HypothesisKind,
@@ -22,6 +29,7 @@ from tia.intake.models import (
 )
 from tia.research_integration.contracts import (
     D03EvidenceStatus,
+    D03SourcePolicyVerificationReceipt,
     ResearchEvidenceReference,
     ResearchSourceMetadata,
 )
@@ -131,6 +139,72 @@ def make_source(status="approved", scope=SCOPE):
     )
 
 
+def make_mapping_set(task, signal, mappings, sources):
+    unique_sources = {item.source_id: item for item in sources}
+    receipts = tuple(
+        D03SourcePolicyVerificationReceipt(
+            verification_ref=f"POLICY-{source.source_id}-v{source.source_version}",
+            verifier_id="test-source-policy-verifier",
+            source_id=source.source_id,
+            source_version=source.source_version,
+            scope=source.scope,
+            source_locator="https://registry.example/source/1",
+            permitted_use=source.permitted_use,
+            retrieval_mode="manual",
+            purpose=TIA_INTAKE_MAPPING_POLICY_PURPOSE,
+            terms_ref="terms-v1",
+            license_ref="license-v1",
+            access_policy_ref="access-v1",
+            robots_policy_ref="robots-v1",
+            terms_verification="verified",
+            license_verification="verified",
+            access_verification="verified",
+            robots_verification="verified",
+            terms_evidence_refs=("terms-evidence-1",),
+            license_evidence_refs=("license-evidence-1",),
+            access_evidence_refs=("access-evidence-1",),
+            robots_evidence_refs=("robots-evidence-1",),
+            verified_at=(NOW - timedelta(minutes=1)).isoformat(),
+            expires_at=(NOW + timedelta(hours=1)).isoformat(),
+        )
+        for source in sorted(unique_sources.values(), key=lambda item: item.source_id)
+    )
+    metadata = IntakePayloadMappingSetMetadata(
+        mapping_set_id=f"IMSET-{signal.signal_id}-{task.request_id}",
+        mapping_set_version=1,
+        signal_id=signal.signal_id,
+        request_id=task.request_id,
+        scope=signal.scope,
+        parent_signal_version=signal.version,
+        parent_request_version=1,
+        payload_sha256=canonical_payload_digest(task.input_payload),
+        mapping_set_digest="0" * 64,
+        classification_policy_id=TIA_INTAKE_MAPPING_CLASSIFICATION_POLICY_ID,
+        classification_policy_version=TIA_INTAKE_MAPPING_CLASSIFICATION_POLICY_VERSION,
+        source_policy_receipt_refs=tuple(item.verification_ref for item in receipts),
+        source_policy_receipts_digest=source_policy_receipts_digest(receipts),
+        audit_delivery_state="DELIVERED",
+        created_by="EMP-INTAKE-1",
+        principal_id="PRINCIPAL-1",
+        created_at=NOW,
+        idempotency_key_digest="b" * 64,
+        predecessor_mapping_set_id=None,
+    )
+    metadata = replace(
+        metadata,
+        mapping_set_digest=intake_payload_mapping_set_digest(
+            metadata=metadata,
+            field_mappings=mappings,
+            source_policy_receipts=receipts,
+        ),
+    )
+    return VerifiedIntakePayloadMappingSet(
+        metadata=metadata,
+        field_mappings=mappings,
+        source_policy_receipts=receipts,
+    )
+
+
 class IntakeTaskPayloadPlanBuilderTests(unittest.TestCase):
     def setUp(self):
         self.task = make_task()
@@ -154,12 +228,19 @@ class IntakeTaskPayloadPlanBuilderTests(unittest.TestCase):
         )
 
     def build(self, **overrides):
+        task = overrides.pop("task", self.task)
+        mappings = overrides.pop("field_mappings", self.mappings)
+        approved_sources = overrides.pop("approved_sources", (make_source(),))
+        mapping_set = overrides.pop(
+            "mapping_set",
+            make_mapping_set(task, self.signal, mappings, (make_source(),)),
+        )
         args = dict(
-            task=self.task,
+            task=task,
             signal=self.signal,
             provenance_packet=self.packet,
-            field_mappings=self.mappings,
-            approved_sources=(make_source(),),
+            mapping_set=mapping_set,
+            approved_sources=approved_sources,
             issued_at=NOW,
         )
         args.update(overrides)

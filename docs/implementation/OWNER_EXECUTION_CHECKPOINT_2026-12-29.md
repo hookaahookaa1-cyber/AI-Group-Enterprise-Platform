@@ -122,3 +122,6 @@ Continue the production-first TIA trade desk path. Provider activation, credenti
 2. Continue D03 source evidence read-back and TIA claim assessment. The ClaimAssessment repository primitives still lack an authorized TIAApplication/API workflow; do not add a write path until exact permission, classification semantics, source hierarchy/corroboration and claim-specific freshness are grounded.
 3. Link reviewed product/capability claims to counterparties and build supplier-confirmed comparable-offer intake/evaluation.
 4. Keep account/credential provisioning, provider activation, live calls, paid usage, model transfer, supplier communication and deployment separately Owner-gated.
+
+
+> **POST-MERGE VALIDATION UPDATE — 29 December 2026:** After PR #2264 merged as `c429ec8ca449ecff12f5d2c1fc8bf2ca23fd50b7`, mainline Owner Dashboard Web Build (#92), Owner Dashboard Playwright E2E (#90), W1 D05 AST Audit Producer Census (#1528) and Project Activity Ledger (#25320) all completed SUCCESS. The exact PR-head checks also all completed SUCCESS. The subsequent checkpoint/handover commits are documentation-only and do not change executable code; the next integrated PR's Project Activity Ledger check will reconcile those latest documentation commits. Current documented mainline head at this update: `f2a3ad816f76ffd98e925db8d21d0e8647bbb232`.

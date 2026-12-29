@@ -1,11 +1,11 @@
 # AI Group & TIA — Master Execution Plan
 
 **Document type:** Canonical living execution plan  
-**Version:** 4.17 — Cross-repository reconciliation and immutable TIA offer revision checkpoint (2026-12-25)
-**Baseline date:** 2026-12-25  
+**Version:** 4.18 — Integrated Research Desk, D03 evidence read-back and Owner-only project-link checkpoint (2026-12-29)
+**Baseline date:** 2026-12-29  
 **Repository:** `hookaahookaa1-cyber/AI-Group-Enterprise-Platform`  
-**Current main HEAD at audit start:** `a4fef2382e372007a2491a7fcc714189bc783792` (2026-12-25; refresh live main before acting)
-**Latest application-code/test baseline:** `5bced0918bd775c848e28028e068aed2a0d54d71` (PR #2156 immutable supplier OfferRevision domain; no production runtime activation)
+**Current main HEAD at checkpoint:** `0a76f12a1a5082695883c806b82d44b36eca3f06` (documentation closeout immediately before this update; refresh live main before acting)
+**Latest application-code/test baseline:** PR #2267 merge `b0b93cf4434835b261a85fb03349551205d56dd7` (Owner-only immutable D03 project linking; no production runtime activation)
 **Parent execution issue:** [#510](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/510)  
 **Shared Foundation blocker:** [#521](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/521)  
 **TIA production controls:** [#455](https://github.com/hookaahookaa1-cyber/AI-Group-Enterprise-Platform/issues/455)
@@ -14,7 +14,44 @@
 
 ---
 
+## Current authoritative status — 29 December 2026
+
+This is the controlling continuation snapshot; older dated sections below remain historical evidence. Refresh live GitHub state before acting.
+
+### Latest integrated TIA delivery
+- PR #2260 added payload-free Research Run Coverage persistence and Business-scoped history.
+- PR #2261 added server-derived exact-subset retry lineage.
+- PR #2262 added Research Run History API and Workspace view.
+- PR #2263 added governed Research Desk plan/disclosure/run/retry controls.
+- PR #2266 added read-only D03 evidence metadata read-back through the exact immutable link for the current TIA request version and authoritative Foundation Business scope.
+- PR #2267 merged as `b0b93cf4434835b261a85fb03349551205d56dd7` from exact tested head `79da788e1d36a3f50e9ad83c3bb28d2a67e9418a`. It adds the Owner-only immutable D03 project-link lifecycle and exact D05 EC-08 action `tia.research.project.link` on `tia_d03_research_project_link`. No new permission ID or employee grant is created.
+
+### Current D03/TIA boundary
+- Owner-only POST `/api/v1/tia/requests/{request_id}/d03-project-link` binds one existing ACTIVE D03 project version to the exact current TIA TradeRequest version and authoritative Foundation Business scope.
+- The operation requires D03 `research.read`, rechecks the TIA request version before commit, requires one shared Foundation/link DB transaction, and rolls back on audit append failure. Exact retries are idempotent; conflicts and cross-request project-version reuse fail closed.
+- GET `/api/v1/tia/requests/{request_id}/d03-evidence` exposes metadata only: evidence ID/version/status, source ID, sanitized HTTP(S) URL, publisher/title, publication/retrieval dates and D03 verifier metadata. No document refs, object storage refs, bytes or hashes. D03 remains evidence system of record.
+- The PostgreSQL TIA project-link repository is optional in runtime composition and its existing migration is not applied. The D03 read port and repository must be configured or the endpoints report unavailable. No live D03 link was created.
+- D05 disposition D05-W1-FND062-005 is exact-action FOUNDATION_ONLY, Owner-only; no wildcard or permission grant. It does not close D02/D01/D04, Architecture/Security, W1/#521, DB2-L/#1358 or TIA Production/#455.
+
+### Exact PR-head validation for #2267
+All SUCCESS: TIA Operational Acceptance #676; PostgreSQL Persistence Conformance #1163; D03 Research Integration Contract Tests #606; Owner Dashboard Web Build #99; Owner Dashboard Playwright E2E #97; Final Enterprise Batch Acceptance #5462; TIA DB2-L AST Census #1374; W1 D05 AST Audit Producer Census #1533; Project Activity Ledger #25414.
+
+### Program and production status
+- W0 ACTIVE / NOT CLOSED.
+- W1 / #521 OPEN / BLOCKING W2; W2 BLOCKED / NOT ACCEPTED.
+- W3–W7 NOT ACCEPTED; TIA production integration remains gated by accepted Group controls/W7.
+- DB2-L / #1358 OPEN / GATED; PostgreSQL Agent Runtime NON_ACTIVATABLE.
+- TIA Production / #455 OPEN / GATED; #510, #417 and TIA DB3 resilience #1529 remain open.
+- No migration application, provider activation, credentials, live provider calls, credit consumption, model transfer, supplier communication, deployment or production cutover occurred.
+
+### Next integrated sequence
+1. Verify/configure the existing PostgreSQL project-link repository and D03 read port in the approved runtime composition. Do not apply the migration or change production runtime without the relevant Owner gate.
+2. Connect linked D03 evidence metadata to TIA product/capability claims through provenance-only references; never promote D03 VERIFIED to commercial truth or copy D03 masters.
+3. Resolve the authorized TIA ClaimAssessment write facade and exact action, classification, source hierarchy, corroboration and field-specific freshness semantics.
+4. Build supplier-confirmed comparable-offer intake and evidence-backed landed-cost/time/risk comparison.
+
 ## Current authoritative status — 25 December 2026
+
 
 This section supersedes older checkpoint summaries below where their dates/baselines differ. Historical evidence remains preserved; always refresh live GitHub state before acting.
 

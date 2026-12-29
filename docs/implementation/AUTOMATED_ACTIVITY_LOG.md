@@ -24751,3 +24751,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:feat/tia-foundation-disclosure-owner-decision:cc0639c9a6211fcdf3863d21e3097c0fcb00f7b2 -->
+
+## 2026-12-29T15:31:32.723Z — Push to refs/heads/feat/tia-foundation-disclosure-owner-decision: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `8f56645e3865` feat(tia): expose Foundation search disclosure Owner decision
+
+<!-- activity-event:push:8f56645e3865f2bb3312378761cc52945418179c -->

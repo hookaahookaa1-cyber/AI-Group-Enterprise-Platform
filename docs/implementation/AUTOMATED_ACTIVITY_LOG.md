@@ -25580,3 +25580,11 @@
 - `ba43bf6040b9` test(tia): reject request version drift during D03 link
 
 <!-- activity-event:push:ba43bf6040b9bcbef6282a473f34b8b11ee375cc -->
+
+## 2026-12-29T16:06:30.454Z — Push to refs/heads/feat/tia-owner-d03-project-link: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `45516265c996` test(tia): keep immutable link control hidden when already linked
+
+<!-- activity-event:push:45516265c99605b733a74688d6abb0b3c249543a -->

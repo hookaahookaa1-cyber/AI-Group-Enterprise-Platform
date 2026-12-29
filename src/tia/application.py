@@ -1036,8 +1036,8 @@ class TIAApplication:
         )
         d03 = self.list_current_d03_project_evidence_as(
             context, request_id=request_id, business_id=business_id,
-            purpose="TIA claim evidence",
-            correlation_id=correlation_id, page_size=100, cursor=None,
+            purpose="TIA claim evidence", correlation_id=correlation_id,
+            page_size=100, cursor=None,
         )
         if d03.page is None:
             return TIACapabilityEvidenceProvenancePreviewOutcome(
@@ -1046,17 +1046,65 @@ class TIAApplication:
                 assertion=assertion, provenance_link=None,
                 gaps=("d03_project_not_linked_for_current_request_version",),
             )
-        page = d03.page
-        page_outcome = page.outcome.value
-        if page.outcome is not ResearchReadOutcome.COMPLETE or page.terminal_page is not True or page.next_cursor is not None:
+
+        first_page = d03.page
+        pages = [first_page]
+        page = first_page
+        for _ in range(4):
+            if page.outcome is not ResearchReadOutcome.COMPLETE:
+                break
+            if page.terminal_page is True and page.next_cursor is None:
+                break
+            if not page.next_cursor:
+                break
+            next_outcome = self.list_current_d03_project_evidence_as(
+                context, request_id=request_id, business_id=business_id,
+                purpose="TIA claim evidence", correlation_id=correlation_id,
+                page_size=100, cursor=page.next_cursor,
+            )
+            next_page = next_outcome.page
+            if (
+                next_page is None
+                or next_outcome.link_status != d03.link_status
+                or next_outcome.request_version != d03.request_version
+                or next_outcome.project_link is None
+                or d03.project_link is None
+                or next_outcome.project_link.link_id != d03.project_link.link_id
+                or next_page.scope != first_page.scope
+                or next_page.query_fingerprint != first_page.query_fingerprint
+                or next_page.snapshot_ref != first_page.snapshot_ref
+                or next_page.ordering != first_page.ordering
+                or next_page.outcome is not ResearchReadOutcome.COMPLETE
+            ):
+                break
+            pages.append(next_page)
+            page = next_page
+
+        terminal = (
+            page.outcome is ResearchReadOutcome.COMPLETE
+            and page.terminal_page is True
+            and page.next_cursor is None
+        )
+        if not terminal:
             return TIACapabilityEvidenceProvenancePreviewOutcome(
                 request_id=request_id, request_version=d03.request_version,
-                link_status=d03.link_status, page_outcome=page_outcome,
+                link_status=d03.link_status, page_outcome=page.outcome.value,
                 assertion=assertion, provenance_link=None,
                 gaps=("d03_evidence_page_not_complete_terminal_or_exhaustive",),
             )
+        all_items = tuple(item for current_page in pages for item in current_page.items)
+        complete_page = ResearchReadPage(
+            outcome=ResearchReadOutcome.COMPLETE,
+            scope=first_page.scope,
+            query_fingerprint=first_page.query_fingerprint,
+            snapshot_ref=first_page.snapshot_ref,
+            ordering=first_page.ordering,
+            terminal_page=True,
+            next_cursor=None,
+            items=all_items,
+        )
         provenance = link_capability_assertion_to_d03_evidence(
-            assertion, (evidence,), page,
+            assertion, (evidence,), complete_page,
             project_id=d03.project_link.project_id, scope=counterparty.scope,
         )
         return TIACapabilityEvidenceProvenancePreviewOutcome(

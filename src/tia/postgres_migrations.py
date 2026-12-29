@@ -141,6 +141,7 @@ TIA_BUSINESS_POSTGRES_MIGRATION_PLAN = (
     ("tia.trade-requests", TRADE_REQUEST_POSTGRES_MIGRATIONS),
     ("tia.counterparties", COUNTERPARTY_POSTGRES_MIGRATIONS),
     ("tia.discovery", DISCOVERY_POSTGRES_MIGRATIONS),
+    ("tia.research-run-coverage", TIA_RESEARCH_RUN_COVERAGE_POSTGRES_MIGRATIONS),
     ("tia.evidence-associations", TIA_EVIDENCE_POSTGRES_MIGRATIONS),
     ("tia.offers", OFFER_POSTGRES_MIGRATIONS),
     ("tia.rfq-drafts", RFQ_POSTGRES_MIGRATIONS),

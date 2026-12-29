@@ -1109,7 +1109,7 @@ class TIAApplication:
         )
         return TIACapabilityEvidenceProvenancePreviewOutcome(
             request_id=request_id, request_version=d03.request_version,
-            link_status=d03.link_status, page_outcome=page_outcome,
+            link_status=d03.link_status, page_outcome=page.outcome.value,
             assertion=assertion, provenance_link=provenance,
             gaps=provenance.gaps,
         )

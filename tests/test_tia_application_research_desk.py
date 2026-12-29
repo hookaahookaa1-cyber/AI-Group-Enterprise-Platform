@@ -191,6 +191,37 @@ class TIAApplicationResearchDeskTests(unittest.TestCase):
                         query_ids=selected, correlation_id="retry-invalid",
                     )
 
+    def test_run_history_read_is_authorized_and_business_scoped(self):
+        fixed = datetime(2026, 12, 29, 12, 0, tzinfo=timezone.utc)
+        app, current_request, provider, repository, audit = self.build_app(clock=lambda: fixed)
+        repository.get_business = lambda business_id: object()
+        record = TIAResearchRunCoverage(
+            run_id="TRUN-HISTORY", scope=current_request.scope,
+            request_id=current_request.request_id, request_version=current_request.version,
+            plan_digest="plan-digest", payload_digest="payload-digest",
+            idempotency_key_sha256=idempotency_digest("history-key"),
+            planned_query_ids=("q1",), attempted_query_ids=("q1",),
+            completed_query_ids=("q1",), incomplete_query_ids=(), not_started_query_ids=(),
+            provider_attempts=(), run_status="COMPLETED",
+            created_at="2026-12-29T12:00:00Z",
+        )
+
+        class CoverageRepository:
+            def list_for_business(self, request_id, *, business_id, limit):
+                self.args = (request_id, business_id, limit)
+                return (record,)
+
+        coverage_repository = CoverageRepository()
+        app.research_run_coverage_repository = coverage_repository
+        result = app.list_research_run_coverage_as(
+            object(), request_id=current_request.request_id,
+            business_id=current_request.scope.business_id, limit=10,
+        )
+        self.assertEqual(result, (record,))
+        self.assertEqual(coverage_repository.args, (current_request.request_id, current_request.scope.business_id, 10))
+        self.assertEqual(audit[-1][1], "tia.request.read")
+        self.assertEqual(audit[-1][2], "research_run_coverage")
+
     def test_application_passes_trusted_context_and_server_utc_time_to_d03_provider(self):
         fixed = datetime(2026, 12, 26, 20, 45, tzinfo=timezone.utc)
         app, current_request, provider, repository, audit = self.build_app(clock=lambda: fixed)

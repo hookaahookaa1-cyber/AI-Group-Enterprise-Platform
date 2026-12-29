@@ -26416,3 +26416,11 @@
 - Merge commit: ea4d4061f52bdfea00072112906725a35038a60b
 
 <!-- activity-event:pull_request:synchronize:6125313326:a2e1712ae9b8a8bbe55da7594a16e8732fe43d6e -->
+
+## 2026-12-29T17:25:27.181Z — Push to refs/heads/feat/tia-d03-capability-provenance-preview: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `c6b4a72d3ca2` test(tia): model D03 incomplete cursor pages before terminal read
+
+<!-- activity-event:push:c6b4a72d3ca2eeac7d3c3cdb987ff4a62349249b -->

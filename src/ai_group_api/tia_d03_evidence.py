@@ -5,7 +5,6 @@ from uuid import uuid4
 
 from fastapi import Depends, HTTPException, Query, Request
 
-from group_foundation.models import Scope
 from tia.application import TIAAuthorizationError, TIAResearchIntegrationError
 from tia.requests.repository import TradeRequestNotFound
 from .dependencies import get_trusted_context
@@ -72,7 +71,7 @@ def register_tia_d03_evidence_routes(app, tia_application) -> None:
                     and page.outcome.value == "complete"
                     and page.terminal_page
                 ),
-                "terminal_page": page.terminal_page if page else True,
+                "terminal_page": page.terminal_page if page else None,
                 "next_cursor": page.next_cursor if page else None,
                 "items": items,
                 "count": len(items),

@@ -24743,3 +24743,11 @@
 - `b49f3bf430fa` docs(tia): record governed Research Desk workspace flow
 
 <!-- activity-event:push:b49f3bf430fabee7b6f318273fa64f28cd98d6fc -->
+
+## 2026-12-29T15:31:18.277Z — Git ref create: branch feat/tia-foundation-disclosure-owner-decision
+
+- Actor: hookaahookaa1-cyber
+- Event: create
+- Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
+
+<!-- activity-event:create:branch:feat/tia-foundation-disclosure-owner-decision:cc0639c9a6211fcdf3863d21e3097c0fcb00f7b2 -->

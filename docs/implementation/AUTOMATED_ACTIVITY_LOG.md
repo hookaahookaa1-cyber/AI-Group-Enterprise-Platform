@@ -24287,3 +24287,14 @@
 - `22f3f57a0dca` test(tia): verify Business-scoped Research Run history read
 
 <!-- activity-event:push:22f3f57a0dca85d9365c94cc37736059d770ef50 -->
+
+## 2026-12-29T03:08:35.807Z — PR #2262 opened: feat(tia): surface Research Desk run history in workspace
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: b6417d7de0806a04e4e754480a48d7d08ed3b821
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6111921393:b6417d7de0806a04e4e754480a48d7d08ed3b821 -->

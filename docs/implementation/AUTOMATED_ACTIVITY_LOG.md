@@ -23956,3 +23956,11 @@
 - `f95289498cf2` feat(tia): support prior-run disclosure lineage
 
 <!-- activity-event:push:f95289498cf2defdac74ba78827fdfa98e980eb5 -->
+
+## 2026-12-29T02:57:54.078Z — Push to refs/heads/feat/tia-exact-subset-retry: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `1ee98db68e28` feat(tia): add persisted-run exact retry preparation and execution
+
+<!-- activity-event:push:1ee98db68e28f91c49c16609b886eac0289e8e89 -->

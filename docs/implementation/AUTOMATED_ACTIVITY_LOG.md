@@ -25484,3 +25484,11 @@
 - `3530154f5d4f` fix(tia): require exact D03 project ID input
 
 <!-- activity-event:push:3530154f5d4f5d75d9f86c30c47a2c6e718f0c8a -->
+
+## 2026-12-29T16:02:08.937Z — Push to refs/heads/feat/tia-owner-d03-project-link: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `4636559bcd62` test(tia): reject non-exact D03 project IDs
+
+<!-- activity-event:push:4636559bcd62a5c881a9dc58f2503c86a942bb38 -->

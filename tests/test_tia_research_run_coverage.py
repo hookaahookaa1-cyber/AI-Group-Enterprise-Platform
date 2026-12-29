@@ -28,7 +28,8 @@ from tia.discovery.research_run_coverage import (
 
 
 def coverage(*, run_id="TRUN-1", business_id="BUS-A", idempotency_key="key-1",
-             completed=("q1",), incomplete=("q2",), retryable=("q2",)):
+             completed=("q1",), incomplete=("q2",), retryable=None):
+    retryable = tuple(incomplete) if retryable is None else retryable
     attempt = TIAResearchProviderAttempt(
         provider_id="youcom.web", provider_version="v1", service_id="web_search",
         usage_reservation_id="usage-1",

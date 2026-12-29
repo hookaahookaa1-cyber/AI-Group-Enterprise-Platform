@@ -173,6 +173,32 @@ class TIAApplicationResearchDeskTests(unittest.TestCase):
         self.assertIn(failed_id, repository.item.incomplete_query_ids)
         self.assertIn(failed_id, repository.item.retryable_query_ids)
 
+    def test_retry_execution_key_is_stable_across_client_idempotency_keys(self):
+        app, current_request, prior, query_ids = self._build_retry_case()
+        app.country_desk_search_runtime = object()
+        captured = []
+
+        async def fake_execute(context, **kwargs):
+            captured.append(kwargs["idempotency_key"])
+            return SimpleNamespace(search_result=SimpleNamespace(failures=()), coverage=SimpleNamespace(
+                attempted_query_ids=(), successful_query_ids=(), incomplete_query_ids=(),
+                not_started_query_ids=tuple(query_ids[1:]),
+            ), usage_reservation_id="usage-stub")
+
+        def fake_persist(context, *, outcome, business_id, idempotency_key, prior_run):
+            return outcome
+
+        app._run_group_search_request_as = fake_execute
+        app._persist_research_run_coverage_as = fake_persist
+        for key in ("client-retry-key-one", "client-retry-key-two"):
+            asyncio.run(app.run_research_desk_retry_as(
+                object(), request_id=current_request.request_id,
+                business_id=current_request.scope.business_id, prior_run_id=prior.run_id,
+                query_ids=None, idempotency_key=key, correlation_id="retry-stable",
+            ))
+        self.assertEqual(len(captured), 2)
+        self.assertEqual(captured[0], captured[1])
+
     def test_retry_subset_is_derived_only_from_persisted_retryable_and_not_started_ids(self):
         app, current_request, prior, query_ids = self._build_retry_case()
         plan, loaded, subset, task_id = app._build_research_desk_retry_subset_as(

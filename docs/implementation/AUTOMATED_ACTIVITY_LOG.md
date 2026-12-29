@@ -24588,3 +24588,14 @@
 - `ff073dadcb17` fix(tia): preserve disclosure key rotation protection
 
 <!-- activity-event:push:ff073dadcb1780ac99bae7894a91522d72ac2ba7 -->
+
+## 2026-12-29T03:21:43.182Z — PR #2263 synchronize: feat(tia): add governed Research Desk run controls
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: ff073dadcb1780ac99bae7894a91522d72ac2ba7
+- Base: main
+- Merged: false
+- Merge commit: 5e0cd07cde942b621c3feb835378a01336d33c9d
+
+<!-- activity-event:pull_request:synchronize:6112057018:ff073dadcb1780ac99bae7894a91522d72ac2ba7 -->

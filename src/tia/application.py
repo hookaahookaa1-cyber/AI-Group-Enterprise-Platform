@@ -749,6 +749,8 @@ class TIAApplication:
         """Owner-only immutable link to an existing ACTIVE D03 project version."""
         if self.research_read_port is None or self.research_project_links is None:
             raise TIAResearchIntegrationError("D03 Research read port and TIA project-link repository are required")
+        if not isinstance(project_id, str) or not project_id or project_id != project_id.strip():
+            raise ValueError("D03 project ID must be an exact non-empty identifier")
         actor = self.foundation._require_owner_context(context)
         if getattr(self.foundation.repository, "connection", None) is None:
             raise TIAResearchIntegrationError(

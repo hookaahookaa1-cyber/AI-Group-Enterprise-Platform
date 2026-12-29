@@ -24448,3 +24448,11 @@
 - `1b8645472eb1` fix(tia): handle optional fallback disclosure preparations
 
 <!-- activity-event:push:1b8645472eb1cf260f3a08aa6b7cfe7a96582734 -->
+
+## 2026-12-29T03:16:34.120Z — Push to refs/heads/feat/tia-research-run-controls: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `226bbdbd9e20` test(tia): verify exact retry client idempotency headers
+
+<!-- activity-event:push:226bbdbd9e20f2f55232a10d3d1306ca4a45974f -->

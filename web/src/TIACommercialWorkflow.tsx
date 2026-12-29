@@ -1,10 +1,18 @@
 import { FormEvent, useEffect, useState } from "react";
 import {
-  tiaCommercialApi, TIAEvidenceRecord, TIARFQRecord, TIAVerificationRecord,
+  tiaCommercialApi, TIAClaimAssessmentRecord, TIAEvidenceRecord, TIARFQRecord, TIAVerificationRecord,
 } from "./api";
 import TIAOfferAnalysisWorkflow from "./TIAOfferAnalysisWorkflow";
 
 const split = (value: string) => value.split(",").map(item => item.trim()).filter(Boolean);
+function selectedRecordsClaimSummary(records: TIAEvidenceRecord[], selectedIds: string[]) {
+  const keys = [...new Set(records.filter(item => selectedIds.includes(item.evidence_id)).map(item => item.claim_key))];
+  if (!selectedIds.length) return "Select evidence to assess.";
+  if (keys.length !== 1) return "Selected records span multiple claims; select evidence for one claim only.";
+  return `Claim assessed: ${keys[0]}.`;
+}
+
+const newAssessmentKey = () => `claim-assessment-${typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(16).slice(2)}`}`;
 
 type Props = {
   requestId: string;
@@ -18,6 +26,7 @@ type Props = {
 export default function TIACommercialWorkflow(props: Props) {
   const [evidence, setEvidence] = useState<TIAEvidenceRecord[]>([]);
   const [verifications, setVerifications] = useState<TIAVerificationRecord[]>([]);
+  const [claimAssessments, setClaimAssessments] = useState<TIAClaimAssessmentRecord[]>([]);
   const [selectedEvidence, setSelectedEvidence] = useState<string[]>([]);
   const [claimKey, setClaimKey] = useState("legal_identity");
   const [sourceUrl, setSourceUrl] = useState("");
@@ -27,6 +36,9 @@ export default function TIACommercialWorkflow(props: Props) {
   const [criterion, setCriterion] = useState("legal_identity");
   const [outcome, setOutcome] = useState<"confirmed" | "not_confirmed" | "inconclusive">("inconclusive");
   const [rationale, setRationale] = useState("");
+  const [claimAssessmentClassification, setClaimAssessmentClassification] = useState<TIAClaimAssessmentRecord["classification"]>("unverified");
+  const [claimAssessmentRationale, setClaimAssessmentRationale] = useState("");
+  const [claimAssessmentIdempotencyKey, setClaimAssessmentIdempotencyKey] = useState("");
   const [rfqSubject, setRfqSubject] = useState(`Request for quotation — ${props.requestId}`);
   const [rfqBody, setRfqBody] = useState("");
   const [quantity, setQuantity] = useState("");
@@ -41,12 +53,14 @@ export default function TIACommercialWorkflow(props: Props) {
   async function refreshRecords() {
     setLoading(true); setError("");
     try {
-      const [evidenceResult, verificationResult] = await Promise.all([
+      const [evidenceResult, verificationResult, assessmentResult] = await Promise.all([
         tiaCommercialApi.listEvidence(props.counterpartyId, props.businessId),
         tiaCommercialApi.listVerifications(props.counterpartyId, props.businessId),
+        tiaCommercialApi.listClaimAssessments(props.counterpartyId, props.businessId),
       ]);
       setEvidence(evidenceResult.items);
       setVerifications(verificationResult.items);
+      setClaimAssessments(assessmentResult.items);
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Unable to load counterparty evidence and verification.");
     } finally { setLoading(false); }
@@ -93,6 +107,34 @@ export default function TIACommercialWorkflow(props: Props) {
       setNotice(`Verification recorded: ${item.check_id} · ${item.outcome}`);
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "Unable to record verification.");
+    } finally { setLoading(false); }
+  }
+
+  async function assessSelectedClaim(event: FormEvent) {
+    event.preventDefault();
+    const selectedRecords = evidence.filter(item => selectedEvidence.includes(item.evidence_id));
+    const claimKeys = [...new Set(selectedRecords.map(item => item.claim_key))];
+    if (selectedRecords.length === 0 || claimKeys.length !== 1 || !claimAssessmentRationale.trim()) {
+      setError("Select one or more evidence records for exactly one claim and provide the Owner assessment rationale.");
+      return;
+    }
+    const idempotencyKey = claimAssessmentIdempotencyKey || newAssessmentKey();
+    if (!claimAssessmentIdempotencyKey) setClaimAssessmentIdempotencyKey(idempotencyKey);
+    setLoading(true); setError(""); setNotice("");
+    try {
+      const item = await tiaCommercialApi.assessClaim({
+        scope: { group_id: props.groupId, company_id: props.companyId, business_id: props.businessId },
+        subject_type: "counterparty", subject_id: props.counterpartyId,
+        claim_key: claimKeys[0], classification: claimAssessmentClassification,
+        evidence_ids: selectedRecords.map(record => record.evidence_id),
+        rationale: claimAssessmentRationale.trim(),
+      }, idempotencyKey);
+      setClaimAssessments(current => [item, ...current.filter(existing => existing.assessment_id !== item.assessment_id)]);
+      setClaimAssessmentRationale(""); setClaimAssessmentIdempotencyKey("");
+      setNotice(`Owner claim assessment recorded: ${item.assessment_id} · ${item.classification}`);
+    } catch (reason) {
+      // Keep the same key after an ambiguous failure so a retry cannot create a second assessment.
+      setError(reason instanceof Error ? reason.message : "Unable to record the Owner claim assessment.");
     } finally { setLoading(false); }
   }
 
@@ -150,11 +192,26 @@ export default function TIACommercialWorkflow(props: Props) {
         <div className="section-heading"><div><h2>Evidence register</h2><p>{evidence.length} evidence record(s).</p></div></div>
         {!evidence.length ? <div className="empty">No evidence records are available for this counterparty.</div> :
           <div className="tia-evidence-list">{evidence.map(item => <label className="tia-evidence-item" key={item.evidence_id}>
-            <input type="checkbox" checked={selectedEvidence.includes(item.evidence_id)} onChange={event => setSelectedEvidence(current => event.target.checked ? [...current, item.evidence_id] : current.filter(id => id !== item.evidence_id))} />
+            <input type="checkbox" checked={selectedEvidence.includes(item.evidence_id)} onChange={event => { setClaimAssessmentIdempotencyKey(""); setSelectedEvidence(current => event.target.checked ? [...current, item.evidence_id] : current.filter(id => id !== item.evidence_id)); }} />
             <span><b>{item.claim_key}</b><small>{item.evidence_id} · {item.polarity} · {item.source_name}</small><small>{item.observation}</small></span>
           </label>)}</div>}
       </div>
       <div>
+        <div className="section-heading"><div><h2>Owner claim assessment</h2><p>Record an attributable assessment over selected evidence for one exact claim.</p></div></div>
+        <form className="tia-intake-form" onSubmit={assessSelectedClaim}>
+          <label>Assessment classification<select value={claimAssessmentClassification} onChange={event => { setClaimAssessmentIdempotencyKey(""); setClaimAssessmentClassification(event.target.value as TIAClaimAssessmentRecord["classification"]); }}>
+            <option value="unverified">Unverified</option><option value="confirmed">Confirmed</option><option value="corroborated">Corroborated</option><option value="conflicting">Conflicting</option><option value="outdated">Outdated</option><option value="rejected">Rejected</option>
+          </select></label>
+          <p className="tia-selection-note">Selected evidence: {selectedEvidence.length ? selectedEvidence.join(", ") : "None selected"}. {selectedRecordsClaimSummary(evidence, selectedEvidence)}</p>
+          <label className="tia-full-field">Owner assessment rationale<textarea value={claimAssessmentRationale} onChange={event => { setClaimAssessmentIdempotencyKey(""); setClaimAssessmentRationale(event.target.value); }} required maxLength={5000} rows={3} /></label>
+          <button className="refresh" type="submit" disabled={loading || !selectedEvidence.length || !claimAssessmentRationale.trim()}>Record Owner assessment</button>
+          <p className="coverage-boundary">Owner-only action. This records an attributed assessment, not automatic verification, current stock, supplier-confirmed availability or a binding offer. Exact evidence references and assessment time are retained.</p>
+        </form>
+        <div className="section-heading"><div><h2>Claim assessment history</h2><p>{claimAssessments.length} recorded assessment(s).</p></div></div>
+        {!claimAssessments.length ? <div className="empty">No claim assessments have been recorded for this counterparty.</div> :
+          <div className="tia-evidence-list">{claimAssessments.map(item => <article className="tia-evidence-item" key={item.assessment_id}>
+            <span><b>{item.claim_key} · {item.classification}</b><small>{item.assessment_id} · Evidence: {item.evidence_ids.join(", ")}</small><small>Owner employee: {item.assessed_by} · {item.assessed_at}</small><small>{item.rationale}</small></span>
+          </article>)}</div>}
         <div className="section-heading"><div><h2>Verification check</h2><p>Record a criterion-specific assessment with selected evidence.</p></div></div>
         <form className="tia-intake-form" onSubmit={recordVerification}>
           <label>Criterion key<input value={criterion} onChange={event => setCriterion(event.target.value)} required maxLength={200} /></label>

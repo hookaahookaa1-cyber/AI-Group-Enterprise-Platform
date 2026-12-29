@@ -24408,3 +24408,11 @@
 - `7631ff800bb2` fix(tia): use stable disclosure idempotency for exact retries
 
 <!-- activity-event:push:7631ff800bb223941b762d0a27943a3bd267273c -->
+
+## 2026-12-29T03:15:22.729Z — Push to refs/heads/feat/tia-research-run-controls: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `8b5b49cc4be5` fix(tia): hide retry eligibility after a child retry run
+
+<!-- activity-event:push:8b5b49cc4be5480fa56869a877aa8cc5e68d4890 -->

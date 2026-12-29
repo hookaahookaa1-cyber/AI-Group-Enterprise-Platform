@@ -27068,3 +27068,11 @@
 - `e47582f990d2` stabilize(PR #2181): add Intake mapping tests on latest main
 
 <!-- activity-event:push:e47582f990d2332ed17b804bb8cbc2892696d8e8 -->
+
+## 2026-12-29T17:35:22.777Z — Push to refs/heads/feat/tia-d03-receipt-binding-owner-history: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `7b4e9c416657` feat(tia): expose Owner D03 receipt binding history API
+
+<!-- activity-event:push:7b4e9c4166571089d67a38d28180b13f67951612 -->

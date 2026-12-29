@@ -109,6 +109,21 @@ export type TIACapabilityFamily =
   | "port_terminal_operations"
   | "warehousing_handling"
   | "inspection_testing";
+export type TIAD03ReceiptBindingHistoryResponse = {
+  request_id: string; counterparty_id: string; current_request_version: number;
+  history_complete: boolean; truncated: boolean; count: number;
+  items: {
+    binding_id: string; request_link_status: "CURRENT" | "HISTORICAL" | "LINK_MISSING" | "LINK_CONFLICT" | "LEGACY_UNBOUND";
+    tia_evidence_id: string; d03_evidence_id: string; d03_evidence_version: number;
+    d03_evidence_status: string; d03_project_id: string; d03_project_version: number | null;
+    d03_source_id: string; d03_source_record_version: number; d03_source_version_label: string;
+    source_url: string; document_ref: string; content_hash: string; size_bytes: number;
+    storage_verifier_id: string; verification_ref: string; policy_verification_ref: string;
+    transfer_authorization_ref: string; purpose: string; destination_class: string;
+    verified_at: string; tia_request_id: string | null; tia_request_version: number | null;
+    tia_project_link_id: string | null;
+  }[];
+};
 export type TIACapabilityEvidenceProvenanceResponse = {
   request_id: string; request_version: number; link_status: string;
   page_outcome: string | null; assertion_id: string; counterparty_id: string;
@@ -367,6 +382,17 @@ export const tiaApi = {
         503: "D03 project linking is not configured.",
       },
     ),
+  d03ReceiptBindingHistory: (
+    requestId: string, counterpartyId: string, businessId: string, limit = 200,
+  ) => get<TIAD03ReceiptBindingHistoryResponse>(
+    `/api/v1/tia/requests/${encodeURIComponent(requestId)}/counterparties/${encodeURIComponent(counterpartyId)}/d03-receipt-bindings?business_id=${encodeURIComponent(businessId)}&limit=${limit}`,
+    {
+      401: "Sign in with the authenticated Foundation Owner session to view D03 receipt history.",
+      403: "D03 byte-read receipt history is restricted to the project Owner.",
+      404: "The exact TIA request or counterparty was not found in this Business scope.",
+      503: "D03 receipt-binding history is not configured in this runtime.",
+    },
+  ),
   previewCapabilityEvidenceProvenance: (
     requestId: string, businessId: string, payload: TIACapabilityEvidenceProvenanceInput,
   ) => post<TIACapabilityEvidenceProvenanceResponse>(

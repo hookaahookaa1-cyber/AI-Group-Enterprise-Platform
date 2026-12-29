@@ -24223,3 +24223,11 @@
 - `936da61311b7` feat(tia): add read-only Research Desk run history API
 
 <!-- activity-event:push:936da61311b7be424814e01ca79a102428f0796b -->
+
+## 2026-12-29T03:06:56.162Z — Push to refs/heads/feat/tia-research-run-workspace: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f31be932ca34` test(tia): cover authenticated run history API
+
+<!-- activity-event:push:f31be932ca3472f76c2610eeec9f1be2044ac323 -->

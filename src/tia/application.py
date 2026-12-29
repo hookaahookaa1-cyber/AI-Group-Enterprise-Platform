@@ -102,7 +102,7 @@ from group_operating_systems.research.retrieval_policy import (
 
 
 TIA_WEBSITE_INSPECTION_PURPOSE = "tia.website.inspect"
-from tia.research_integration.contracts import ResearchReadOutcome, ResearchReadPage
+from tia.research_integration.contracts import D03EvidenceStatus, ResearchReadOutcome, ResearchReadPage
 from tia.agents.model_routing import DataClassification
 from tia.intake.models import IntakeSignalStatus
 from tia.agents.postgres_intake_payload_mapping import IntakePayloadMappingSetWriteOutcome

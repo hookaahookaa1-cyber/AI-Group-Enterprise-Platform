@@ -26321,3 +26321,11 @@
 - `c7b243138d13` test(tia): cover capability provenance preview client
 
 <!-- activity-event:push:c7b243138d13613e68ab973a70ad63d8f72352dd -->
+
+## 2026-12-29T17:22:18.166Z — Push to refs/heads/feat/tia-d03-capability-provenance-preview: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `501d33a76137` feat(tia): complete bounded D03 evidence pagination before provenance matching
+
+<!-- activity-event:push:501d33a76137a0bda8733653a6cc5db0a8f149ce -->

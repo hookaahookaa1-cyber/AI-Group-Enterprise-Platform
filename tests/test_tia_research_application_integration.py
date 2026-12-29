@@ -165,7 +165,7 @@ class FakeFoundation:
         return context.principal.employee_id
 
     def check_scope_access_as(self, context, *, permission, scope):
-        if permission != "tia.request.read" or scope.business_id != "BUS-1":
+        if permission not in {"tia.request.read", "tia.counterparty.read"} or scope.business_id != "BUS-1":
             raise PermissionError("TIA scope denied")
 
 

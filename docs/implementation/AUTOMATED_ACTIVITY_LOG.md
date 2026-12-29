@@ -23721,3 +23721,11 @@
 - `dc0ebc688db1` feat(tia): export research run coverage persistence
 
 <!-- activity-event:push:dc0ebc688db115feeab87b896129b7fc4b31e6e1 -->
+
+## 2026-12-29T02:47:25.884Z — Push to refs/heads/feat/tia-persist-research-run-coverage: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `6debf392c9f7` feat(tia): register research run coverage migration
+
+<!-- activity-event:push:6debf392c9f71cf3d86a43b552c71ea3e99a61f6 -->

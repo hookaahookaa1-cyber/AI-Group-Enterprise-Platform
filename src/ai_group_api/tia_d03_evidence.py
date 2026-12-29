@@ -1,4 +1,4 @@
-"""Read-only TIA view over D03-owned project evidence metadata."""
+"""TIA read-back and Owner-only linking over D03-owned research projects/evidence."""
 from __future__ import annotations
 
 from uuid import uuid4
@@ -8,7 +8,6 @@ from fastapi import Depends, HTTPException, Query, Request
 from pydantic import BaseModel, Field
 
 from tia.application import TIAAuthorizationError, TIAResearchIntegrationError
-from tia.requests.repository import TradeRequestNotFound
 from group_foundation.errors import AccessDeniedError
 from tia.research_integration.link_repository_port import ResearchProjectLinkConflict
 from tia.requests.repository import TradeRequestNotFound

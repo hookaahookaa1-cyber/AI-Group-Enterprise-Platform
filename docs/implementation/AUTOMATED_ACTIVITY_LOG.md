@@ -25157,3 +25157,11 @@
 - `4d0da27b6c78` test(tia): cover D03 evidence metadata boundaries
 
 <!-- activity-event:push:4d0da27b6c78fbb548f1d2c5d97a534923e3240b -->
+
+## 2026-12-29T15:47:00.009Z — Push to refs/heads/feat/tia-d03-evidence-readback-view: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `9d12a12e89bc` fix(tia): keep D03 evidence status rendering compatible
+
+<!-- activity-event:push:9d12a12e89bcc18da23aea40ca5da43f3335baef -->

@@ -211,6 +211,7 @@ class TIAApplicationResearchDeskTests(unittest.TestCase):
                 return item
 
         repository = CaptureRepository()
+        app.country_desk_search_runtime = SimpleNamespace(service_id="web_search")
         app.research_run_coverage_repository = repository
         outcome = app._persist_research_run_coverage_as(
             object(), outcome=TIAResearchDeskRunOutcome(

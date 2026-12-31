@@ -461,11 +461,8 @@ TIA_RESEARCH_RUN_COVERAGE_POSTGRES_MIGRATIONS = (
             """CREATE INDEX ix_tia_research_run_attempt_events_scope
                 ON tia_research_run_attempt_events (business_id, run_id, event_sequence)""",
             """CREATE OR REPLACE FUNCTION tia_research_run_attempt_events_reject_mutation()
-                RETURNS trigger LANGUAGE plpgsql AS $
-                BEGIN
-                    RAISE EXCEPTION 'TIA research run attempt events are append-only';
-                END;
-                $""",
+                RETURNS trigger LANGUAGE plpgsql
+                AS 'BEGIN RAISE EXCEPTION ''TIA research run attempt events are append-only''; END;'""",
             """CREATE TRIGGER trg_tia_research_run_attempt_events_no_mutation
                 BEFORE UPDATE OR DELETE ON tia_research_run_attempt_events
                 FOR EACH ROW EXECUTE FUNCTION tia_research_run_attempt_events_reject_mutation()""",

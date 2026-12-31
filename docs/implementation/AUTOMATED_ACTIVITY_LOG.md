@@ -1147,3 +1147,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:53013298766:1:success -->
+
+## 2026-12-31T18:03:45.505Z — Push to refs/heads/feat/tia-research-run-attempt-intent-2026-12-31: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `127c9ffa0033` test(TIA): expect new append-only attempt event RLS migration
+
+<!-- activity-event:push:127c9ffa00335ab39e3a73621b52c8ea789ee8cf -->

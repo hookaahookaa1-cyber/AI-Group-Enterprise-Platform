@@ -948,3 +948,11 @@
 - `805a2131377c` test(TIA): cover exact planned query IDs in attempt event
 
 <!-- activity-event:push:805a2131377c5b1f8a53f372bd187676076ac375 -->
+
+## 2026-12-31T17:58:57.947Z — Push to refs/heads/feat/tia-research-run-attempt-intent-2026-12-31: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `7328e40f7f77` feat(TIA): bind attempt intent to exact planned query IDs
+
+<!-- activity-event:push:7328e40f7f7772627bd51db643d27a75a9ad5f21 -->

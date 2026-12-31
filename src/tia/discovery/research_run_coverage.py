@@ -60,6 +60,7 @@ class TIAResearchRunAttemptEvent:
     plan_digest: str
     payload_digest: str
     idempotency_key_sha256: str
+    planned_query_ids: tuple[str, ...]
     event_type: str
     provider_id: str
     provider_version: str
@@ -76,6 +77,12 @@ class TIAResearchRunAttemptEvent:
             value = getattr(self, name)
             if not isinstance(value, str) or not value.strip():
                 raise ValueError(f"{name} must be a non-empty string")
+        if not isinstance(self.planned_query_ids, tuple) or any(
+            not isinstance(value, str) or not value.strip() for value in self.planned_query_ids
+        ):
+            raise ValueError("planned_query_ids must be a tuple of non-empty query IDs")
+        if len(self.planned_query_ids) != len(set(self.planned_query_ids)):
+            raise ValueError("planned_query_ids must not contain duplicates")
         if self.event_type not in {"STARTED", "FINALIZED", "UNKNOWN"}:
             raise ValueError("event_type must be STARTED, FINALIZED or UNKNOWN")
         if self.reason_code is not None and (
@@ -153,6 +160,7 @@ def _attempt_event_from_payload(payload: dict[str, Any]) -> TIAResearchRunAttemp
         request_id=payload["request_id"], request_version=payload["request_version"],
         plan_digest=payload["plan_digest"], payload_digest=payload["payload_digest"],
         idempotency_key_sha256=payload["idempotency_key_sha256"],
+        planned_query_ids=tuple(payload["planned_query_ids"]),
         event_type=payload["event_type"], provider_id=payload["provider_id"],
         provider_version=payload["provider_version"], service_id=payload["service_id"],
         occurred_at=payload["occurred_at"], reason_code=payload.get("reason_code"),
@@ -317,6 +325,7 @@ class SQLiteTIAResearchRunCoverageRepository:
             "request_version": item.request_version, "plan_digest": item.plan_digest,
             "payload_digest": item.payload_digest,
             "idempotency_key_sha256": item.idempotency_key_sha256,
+            "planned_query_ids": list(item.planned_query_ids),
             "event_type": item.event_type, "provider_id": item.provider_id,
             "provider_version": item.provider_version, "service_id": item.service_id,
             "occurred_at": item.occurred_at, "reason_code": item.reason_code,

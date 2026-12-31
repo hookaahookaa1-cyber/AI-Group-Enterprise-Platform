@@ -30,7 +30,8 @@ from tia.discovery.country_desk_execution import (
     execute_country_desk_search_governed, execute_group_search_request_governed,
 )
 from tia.discovery.research_run_coverage import (
-    TIAResearchProviderAttempt, TIAResearchRunCoverage, idempotency_digest,
+    TIAResearchProviderAttempt, TIAResearchRunAttemptEvent,
+    TIAResearchRunCoverage, idempotency_digest,
 )
 from group_operating_systems.research.search_provider_failover import GovernedSearchFailoverRouter
 from tia.discovery.research_desk import (
@@ -2016,6 +2017,41 @@ class TIAApplication:
             search_request_override=subset,
         )
 
+    def _append_research_run_attempt_event(
+        self, *, run_id: str, request: TradeRequest, search_request: SearchRequest,
+        idempotency_key: str, event_type: str, provider_id: str,
+        provider_version: str, service_id: str, reason_code: str | None = None,
+    ) -> bool:
+        """Append a payload-free lifecycle event; never block immediate discovery."""
+        repository = self.research_run_coverage_repository
+        if not callable(getattr(repository, "append_attempt_event", None)):
+            return False
+        try:
+            now = self.clock()
+            if not isinstance(now, datetime) or now.tzinfo is None:
+                return False
+            event = TIAResearchRunAttemptEvent(
+                event_id="TRAE-" + uuid4().hex,
+                run_id=run_id,
+                scope=request.scope,
+                request_id=request.request_id,
+                request_version=request.version,
+                plan_digest=search_request.plan_digest,
+                payload_digest=search_request_payload_sha256(search_request),
+                idempotency_key_sha256=idempotency_digest(idempotency_key),
+                event_type=event_type,
+                provider_id=provider_id,
+                provider_version=provider_version,
+                service_id=service_id,
+                occurred_at=now.astimezone(timezone.utc).isoformat().replace("+00:00", "Z"),
+                reason_code=reason_code,
+            )
+            with self.foundation.repository.transaction():
+                repository.append_attempt_event(event)
+            return True
+        except Exception:
+            return False
+
     def _persist_research_run_coverage_as(
         self, context: TrustedRequestContext, *, outcome: TIAResearchDeskRunOutcome,
         business_id: str, idempotency_key: str,
@@ -2027,6 +2063,8 @@ class TIAApplication:
             return replace(outcome, coverage_persistence_status=(
                 "NOT_CONFIGURED" if repository is None else "NO_SEARCH_FRONTIER"
             ))
+        if outcome.run_id is None:
+            return replace(outcome, coverage_persistence_status="ATTEMPT_INTENT_UNAVAILABLE")
         try:
             if outcome.plan.query_handoff is not None:
                 search_request = build_group_search_request(outcome.plan.query_handoff.query_plan)
@@ -2103,7 +2141,7 @@ class TIAApplication:
             if not isinstance(now, datetime) or now.tzinfo is None:
                 raise ValueError("TIA application clock must return a timezone-aware datetime")
             record = TIAResearchRunCoverage(
-                run_id="TRUN-" + uuid4().hex,
+                run_id=outcome.run_id,
                 scope=request.scope,
                 request_id=request.request_id,
                 request_version=request.version,
@@ -2123,6 +2161,14 @@ class TIAApplication:
             )
             with self.foundation.repository.transaction():
                 persisted = repository.add(record)
+                for attempt in persisted.provider_attempts:
+                    if not self._append_research_run_attempt_event(
+                        run_id=persisted.run_id, request=request, search_request=search_request,
+                        idempotency_key=idempotency_key, event_type="FINALIZED",
+                        provider_id=attempt.provider_id, provider_version=attempt.provider_version,
+                        service_id=attempt.service_id, reason_code="provider_execution_finalized",
+                    ):
+                        raise RuntimeError("Research Run Coverage attempt finalization could not be persisted")
             return replace(
                 outcome, run_id=persisted.run_id,
                 coverage_persistence_status="PERSISTED",

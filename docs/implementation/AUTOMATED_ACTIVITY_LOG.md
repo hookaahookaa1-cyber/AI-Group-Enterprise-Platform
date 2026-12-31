@@ -754,3 +754,14 @@
 - `6cde7d1ee2c4` fix(TIA): preserve ordered versioned RLS migration history
 
 <!-- activity-event:push:6cde7d1ee2c49ea792e7df6939ba03c1de510843 -->
+
+## 2026-12-31T17:57:20.229Z — PR #2274 synchronize: feat(TIA): persist Research Desk attempt intent before provider I/O
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 20d2b17c81b8089ad9746e6683005bbe580c3832
+- Base: main
+- Merged: false
+- Merge commit: f73c81faffc9d2786dfbcd91c1c29413686c0024
+
+<!-- activity-event:pull_request:synchronize:6167678799:20d2b17c81b8089ad9746e6683005bbe580c3832 -->

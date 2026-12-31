@@ -967,3 +967,11 @@
 - Merge commit: 9ad3478ed56d80f55fccc185e3767f8e67975e44
 
 <!-- activity-event:pull_request:synchronize:6167678799:805a2131377c5b1f8a53f372bd187676076ac375 -->
+
+## 2026-12-31T17:59:01.584Z — Push to refs/heads/feat/tia-research-run-attempt-intent-2026-12-31: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a5aac4569839` feat(TIA): persist planned query IDs in attempt intent
+
+<!-- activity-event:push:a5aac45698390ab8bfeab54dc86b3f602c98d2d9 -->

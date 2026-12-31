@@ -627,3 +627,11 @@
 - `d1fbd8780ab8` security(TIA): include run attempt event ledger in business RLS
 
 <!-- activity-event:push:d1fbd8780ab8ba3484ed6e2d07730a8360c6a162 -->
+
+## 2026-12-31T17:55:15.920Z — Push to refs/heads/feat/tia-research-run-attempt-intent-2026-12-31: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `37acb50d8893` test(TIA): cover append-only attempt intent and lifecycle events
+
+<!-- activity-event:push:37acb50d889306b615bb746daa84b6a02b42397b -->

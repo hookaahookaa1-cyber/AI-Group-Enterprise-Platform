@@ -1155,3 +1155,14 @@
 - `127c9ffa0033` test(TIA): expect new append-only attempt event RLS migration
 
 <!-- activity-event:push:127c9ffa00335ab39e3a73621b52c8ea789ee8cf -->
+
+## 2026-12-31T18:03:49.728Z — PR #2274 synchronize: feat(TIA): persist Research Desk attempt intent before provider I/O
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 127c9ffa00335ab39e3a73621b52c8ea789ee8cf
+- Base: main
+- Merged: false
+- Merge commit: 401fc4d404b3f841b0b78504ece236d489b57e06
+
+<!-- activity-event:pull_request:synchronize:6167678799:127c9ffa00335ab39e3a73621b52c8ea789ee8cf -->

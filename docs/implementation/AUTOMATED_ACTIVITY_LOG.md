@@ -643,3 +643,11 @@
 - `03306ebb5897` test(TIA): distinguish unknown provider attempt reason code
 
 <!-- activity-event:push:03306ebb5897c15f2a6486d229136b6fc3afb15e -->
+
+## 2026-12-31T17:55:36.903Z — Push to refs/heads/feat/tia-research-run-attempt-intent-2026-12-31: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `67c09890bc00` fix(TIA): bind provider attempt events to run idempotency identity
+
+<!-- activity-event:push:67c09890bc0050f71e448e3218ee9cbbdadf9d36 -->

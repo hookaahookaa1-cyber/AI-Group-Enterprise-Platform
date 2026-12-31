@@ -504,6 +504,7 @@ class PostgreSQLTIAResearchRunCoverageRepository:
             "request_version": item.request_version, "plan_digest": item.plan_digest,
             "payload_digest": item.payload_digest,
             "idempotency_key_sha256": item.idempotency_key_sha256,
+            "planned_query_ids": list(item.planned_query_ids),
             "event_type": item.event_type, "provider_id": item.provider_id,
             "provider_version": item.provider_version, "service_id": item.service_id,
             "occurred_at": item.occurred_at, "reason_code": item.reason_code,

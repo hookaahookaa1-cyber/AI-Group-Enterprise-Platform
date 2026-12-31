@@ -619,3 +619,11 @@
 - `7028e406a14d` fix(TIA): preserve one lifecycle identity per provider run
 
 <!-- activity-event:push:7028e406a14d507ad3b08d1816c8bfdeb22b1955 -->
+
+## 2026-12-31T17:55:09.381Z — Push to refs/heads/feat/tia-research-run-attempt-intent-2026-12-31: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `d1fbd8780ab8` security(TIA): include run attempt event ledger in business RLS
+
+<!-- activity-event:push:d1fbd8780ab8ba3484ed6e2d07730a8360c6a162 -->

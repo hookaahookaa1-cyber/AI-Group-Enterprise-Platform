@@ -738,3 +738,11 @@
 - `5e6959075bcf` fix(TIA): derive stable run identity from scoped idempotency key
 
 <!-- activity-event:push:5e6959075bcf2ddbff4601d7a1a860b4781b57ae -->
+
+## 2026-12-31T17:57:11.751Z — Push to refs/heads/feat/tia-research-run-attempt-intent-2026-12-31: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `20d2b17c81b8` fix(TIA): add a new RLS migration without rewriting applied history
+
+<!-- activity-event:push:20d2b17c81b8089ad9746e6683005bbe580c3832 -->

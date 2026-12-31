@@ -651,3 +651,11 @@
 - `67c09890bc00` fix(TIA): bind provider attempt events to run idempotency identity
 
 <!-- activity-event:push:67c09890bc0050f71e448e3218ee9cbbdadf9d36 -->
+
+## 2026-12-31T17:55:52.547Z — Push to refs/heads/feat/tia-research-run-attempt-intent-2026-12-31: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `415f97f6f717` test(TIA): assert run coverage finalizes durable attempt identity
+
+<!-- activity-event:push:415f97f6f7171fef4ae303fcb262297e66370995 -->

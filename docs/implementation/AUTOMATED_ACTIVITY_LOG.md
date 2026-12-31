@@ -888,3 +888,11 @@
 - Merge commit: b02815c14c72e665daa4ad9d4b90a69b758e6ae4
 
 <!-- activity-event:pull_request:synchronize:6167678799:841c3eaa3d53bbe15ded5458400f405759b4871b -->
+
+## 2026-12-31T17:58:29.364Z — Push to refs/heads/feat/tia-research-run-attempt-intent-2026-12-31: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `841c3eaa3d53` fix(TIA): scope immutable trigger verification to exact ledger table
+
+<!-- activity-event:push:841c3eaa3d53bbe15ded5458400f405759b4871b -->

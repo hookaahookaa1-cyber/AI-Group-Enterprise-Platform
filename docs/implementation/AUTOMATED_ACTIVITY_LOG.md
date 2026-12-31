@@ -659,3 +659,11 @@
 - `415f97f6f717` test(TIA): assert run coverage finalizes durable attempt identity
 
 <!-- activity-event:push:415f97f6f7171fef4ae303fcb262297e66370995 -->
+
+## 2026-12-31T17:55:58.649Z — Push to refs/heads/feat/tia-research-run-attempt-intent-2026-12-31: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `736c7517b03d` test(TIA): provide provider service identity for coverage finalization
+
+<!-- activity-event:push:736c7517b03d25699f2afa68aade8082a29ee891 -->

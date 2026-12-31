@@ -839,3 +839,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:53012608108:1:cancelled -->
+
+## 2026-12-31T17:58:05.440Z — Push to refs/heads/feat/tia-research-run-attempt-intent-2026-12-31: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `180c5cec2314` test(TIA): prove attempt lifecycle event rows reject mutation
+
+<!-- activity-event:push:180c5cec23143e6971527f2910f82092a2b918be -->

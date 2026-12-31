@@ -39,7 +39,6 @@ _TIA_BUSINESS_TABLES = (
     "tia_counterparties",
     "tia_discovery_candidates",
     "tia_research_run_coverage",
-    "tia_research_run_attempt_events",
     "tia_source_evidence",
     "tia_claim_assessments",
     "tia_supplier_offers",
@@ -130,6 +129,22 @@ TIA_BUSINESS_SECURITY_POSTGRES_MIGRATIONS = (
                 SELECT relrowsecurity
                   FROM pg_class
                  WHERE oid = to_regclass(current_schema() || '.tia_d03_receipt_bindings')
+            ), FALSE)
+            """,
+        ),
+    ),
+    SchemaMigration(
+        version=6,
+        name="enable_rls_for_tia_research_run_attempt_events",
+        statements=(
+            "ALTER TABLE tia_research_run_attempt_events ENABLE ROW LEVEL SECURITY",
+        ),
+        verification_queries=(
+            """
+            SELECT COALESCE((
+                SELECT relrowsecurity
+                  FROM pg_class
+                 WHERE oid = to_regclass(current_schema() || '.tia_research_run_attempt_events')
             ), FALSE)
             """,
         ),

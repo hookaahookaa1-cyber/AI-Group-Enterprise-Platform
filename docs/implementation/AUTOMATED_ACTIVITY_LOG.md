@@ -798,3 +798,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:53012509412:1:cancelled -->
+
+## 2026-12-31T17:57:44.290Z — Push to refs/heads/feat/tia-research-run-attempt-intent-2026-12-31: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `7717cfb2f909` feat(TIA): enforce append-only Research Run attempt event history
+
+<!-- activity-event:push:7717cfb2f9096486d39613e4c50cb9c36352224d -->

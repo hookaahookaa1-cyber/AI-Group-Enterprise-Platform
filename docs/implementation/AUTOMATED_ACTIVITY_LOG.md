@@ -746,3 +746,11 @@
 - `20d2b17c81b8` fix(TIA): add a new RLS migration without rewriting applied history
 
 <!-- activity-event:push:20d2b17c81b8089ad9746e6683005bbe580c3832 -->
+
+## 2026-12-31T17:57:19.183Z — Push to refs/heads/feat/tia-research-run-attempt-intent-2026-12-31: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `6cde7d1ee2c4` fix(TIA): preserve ordered versioned RLS migration history
+
+<!-- activity-event:push:6cde7d1ee2c49ea792e7df6939ba03c1de510843 -->

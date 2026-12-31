@@ -466,6 +466,7 @@ TIA_RESEARCH_RUN_COVERAGE_POSTGRES_MIGRATIONS = (
                AND indexname='ix_tia_research_run_attempt_events_scope'""",
             """SELECT COUNT(*) = 1 FROM pg_trigger
                WHERE tgname='trg_tia_research_run_attempt_events_no_mutation'
+                 AND tgrelid=to_regclass(current_schema() || '.tia_research_run_attempt_events')
                  AND NOT tgisinternal""",
         ),
     ),

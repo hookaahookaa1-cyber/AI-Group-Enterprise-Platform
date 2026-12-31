@@ -1084,3 +1084,14 @@
 - `915e40dd66dd` test(TIA): include durable run identity in retry execution stub
 
 <!-- activity-event:push:915e40dd66ddcab22dccffb3989019a889aa89f9 -->
+
+## 2026-12-31T18:00:36.162Z — PR #2274 synchronize: feat(TIA): persist Research Desk attempt intent before provider I/O
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 915e40dd66ddcab22dccffb3989019a889aa89f9
+- Base: main
+- Merged: false
+- Merge commit: 3f989410ab34dcbe2d772fbfef92a3be96d0d99c
+
+<!-- activity-event:pull_request:synchronize:6167678799:915e40dd66ddcab22dccffb3989019a889aa89f9 -->

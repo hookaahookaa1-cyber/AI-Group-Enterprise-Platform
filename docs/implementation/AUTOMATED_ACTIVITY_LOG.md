@@ -869,3 +869,11 @@
 - Merge commit: 497cea66a233232ba4a807a056f2adcbce0c7d47
 
 <!-- activity-event:pull_request:synchronize:6167678799:46e6771a67bc6c50d3879591413897708dae96e3 -->
+
+## 2026-12-31T17:58:20.986Z — Push to refs/heads/feat/tia-research-run-attempt-intent-2026-12-31: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `46e6771a67bc` fix(TIA): bound attempt lifecycle history reads
+
+<!-- activity-event:push:46e6771a67bc6c50d3879591413897708dae96e3 -->

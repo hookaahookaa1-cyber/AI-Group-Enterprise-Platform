@@ -277,7 +277,8 @@ class SQLiteTIAResearchRunCoverageRepository:
         """)
         self._connection.execute("""
             CREATE TABLE IF NOT EXISTS tia_research_run_attempt_events (
-                event_id TEXT PRIMARY KEY,
+                event_sequence INTEGER PRIMARY KEY AUTOINCREMENT,
+                event_id TEXT NOT NULL UNIQUE,
                 run_id TEXT NOT NULL,
                 group_id TEXT NOT NULL,
                 company_id TEXT,
@@ -294,7 +295,7 @@ class SQLiteTIAResearchRunCoverageRepository:
         """)
         self._connection.execute("""
             CREATE INDEX IF NOT EXISTS ix_tia_research_run_attempt_events_scope
-            ON tia_research_run_attempt_events (business_id, run_id, occurred_at, event_id)
+            ON tia_research_run_attempt_events (business_id, run_id, event_sequence)
         """)
         self._connection.execute("""
             CREATE TRIGGER IF NOT EXISTS trg_tia_research_run_attempt_events_no_update
@@ -349,7 +350,7 @@ class SQLiteTIAResearchRunCoverageRepository:
             raise ValueError("limit must be an integer between 1 and 200")
         rows = self._connection.execute("""
             SELECT record_json FROM tia_research_run_attempt_events
-            WHERE run_id=? AND business_id=? ORDER BY occurred_at, event_id LIMIT ?
+            WHERE run_id=? AND business_id=? ORDER BY event_sequence LIMIT ?
         """, (run_id, business_id, limit)).fetchall()
         return tuple(_attempt_event_from_payload(json.loads(row[0])) for row in rows)
 
@@ -442,7 +443,8 @@ TIA_RESEARCH_RUN_COVERAGE_POSTGRES_MIGRATIONS = (
         name="create_tia_research_run_attempt_events",
         statements=(
             """CREATE TABLE tia_research_run_attempt_events (
-                event_id TEXT PRIMARY KEY,
+                event_sequence BIGSERIAL PRIMARY KEY,
+                event_id TEXT NOT NULL UNIQUE,
                 run_id TEXT NOT NULL,
                 group_id TEXT NOT NULL,
                 company_id TEXT,
@@ -457,7 +459,7 @@ TIA_RESEARCH_RUN_COVERAGE_POSTGRES_MIGRATIONS = (
                 occurred_at TEXT NOT NULL
             )""",
             """CREATE INDEX ix_tia_research_run_attempt_events_scope
-                ON tia_research_run_attempt_events (business_id, run_id, occurred_at, event_id)""",
+                ON tia_research_run_attempt_events (business_id, run_id, event_sequence)""",
             """CREATE OR REPLACE FUNCTION tia_research_run_attempt_events_reject_mutation()
                 RETURNS trigger LANGUAGE plpgsql AS $
                 BEGIN
@@ -469,7 +471,7 @@ TIA_RESEARCH_RUN_COVERAGE_POSTGRES_MIGRATIONS = (
                 FOR EACH ROW EXECUTE FUNCTION tia_research_run_attempt_events_reject_mutation()""",
         ),
         verification_queries=(
-            """SELECT COUNT(*) = 13 FROM information_schema.columns
+            """SELECT COUNT(*) = 14 FROM information_schema.columns
                WHERE table_schema=current_schema() AND table_name='tia_research_run_attempt_events'""",
             """SELECT COUNT(*) = 1 FROM pg_indexes WHERE schemaname=current_schema()
                AND indexname='ix_tia_research_run_attempt_events_scope'""",
@@ -530,7 +532,7 @@ class PostgreSQLTIAResearchRunCoverageRepository:
         with self._connection.cursor() as cur:
             cur.execute("""
                 SELECT record_json FROM tia_research_run_attempt_events
-                WHERE run_id=%s AND business_id=%s ORDER BY occurred_at, event_id LIMIT %s
+                WHERE run_id=%s AND business_id=%s ORDER BY event_sequence LIMIT %s
             """, (run_id, business_id, limit))
             rows = cur.fetchall()
         return tuple(_attempt_event_from_payload(json.loads(row[0])) for row in rows)

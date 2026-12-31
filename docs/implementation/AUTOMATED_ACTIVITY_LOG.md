@@ -635,3 +635,11 @@
 - `37acb50d8893` test(TIA): cover append-only attempt intent and lifecycle events
 
 <!-- activity-event:push:37acb50d889306b615bb746daa84b6a02b42397b -->
+
+## 2026-12-31T17:55:36.516Z — Push to refs/heads/feat/tia-research-run-attempt-intent-2026-12-31: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `03306ebb5897` test(TIA): distinguish unknown provider attempt reason code
+
+<!-- activity-event:push:03306ebb5897c15f2a6486d229136b6fc3afb15e -->

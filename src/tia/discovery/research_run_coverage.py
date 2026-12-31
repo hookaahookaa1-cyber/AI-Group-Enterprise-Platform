@@ -49,6 +49,47 @@ class TIAResearchProviderAttempt:
 
 
 @dataclass(frozen=True, slots=True)
+class TIAResearchRunAttemptEvent:
+    """Append-only, payload-free lifecycle event for one provider attempt."""
+
+    event_id: str
+    run_id: str
+    scope: Scope
+    request_id: str
+    request_version: int
+    plan_digest: str
+    payload_digest: str
+    idempotency_key_sha256: str
+    event_type: str
+    provider_id: str
+    provider_version: str
+    service_id: str
+    occurred_at: str
+    reason_code: str | None = None
+
+    def __post_init__(self) -> None:
+        for name in (
+            "event_id", "run_id", "request_id", "plan_digest", "payload_digest",
+            "idempotency_key_sha256", "event_type", "provider_id",
+            "provider_version", "service_id", "occurred_at",
+        ):
+            value = getattr(self, name)
+            if not isinstance(value, str) or not value.strip():
+                raise ValueError(f"{name} must be a non-empty string")
+        if self.event_type not in {"STARTED", "FINALIZED", "UNKNOWN"}:
+            raise ValueError("event_type must be STARTED, FINALIZED or UNKNOWN")
+        if self.reason_code is not None and (
+            not isinstance(self.reason_code, str) or not self.reason_code.strip()
+            or len(self.reason_code) > 128
+        ):
+            raise ValueError("reason_code must be a bounded non-empty code")
+        if not isinstance(self.scope, Scope):
+            raise TypeError("scope must be a Foundation Scope")
+        if isinstance(self.request_version, bool) or not isinstance(self.request_version, int) or self.request_version < 1:
+            raise ValueError("request_version must be a positive integer")
+
+
+@dataclass(frozen=True, slots=True)
 class TIAResearchRunCoverage:
     run_id: str
     scope: Scope
@@ -102,6 +143,20 @@ class TIAResearchRunCoverage:
             not isinstance(item, TIAResearchProviderAttempt) for item in self.provider_attempts
         ):
             raise TypeError("provider_attempts must contain TIAResearchProviderAttempt records")
+
+
+def _attempt_event_from_payload(payload: dict[str, Any]) -> TIAResearchRunAttemptEvent:
+    return TIAResearchRunAttemptEvent(
+        event_id=payload["event_id"], run_id=payload["run_id"],
+        scope=Scope(group_id=payload["group_id"], company_id=payload["company_id"],
+                    business_id=payload["business_id"]),
+        request_id=payload["request_id"], request_version=payload["request_version"],
+        plan_digest=payload["plan_digest"], payload_digest=payload["payload_digest"],
+        idempotency_key_sha256=payload["idempotency_key_sha256"],
+        event_type=payload["event_type"], provider_id=payload["provider_id"],
+        provider_version=payload["provider_version"], service_id=payload["service_id"],
+        occurred_at=payload["occurred_at"], reason_code=payload.get("reason_code"),
+    )
 
 
 def idempotency_digest(value: str) -> str:
@@ -212,10 +267,66 @@ class SQLiteTIAResearchRunCoverageRepository:
             CREATE INDEX IF NOT EXISTS ix_tia_research_run_coverage_request
             ON tia_research_run_coverage (business_id, request_id, created_at DESC, run_id)
         """)
+        self._connection.execute("""
+            CREATE TABLE IF NOT EXISTS tia_research_run_attempt_events (
+                event_id TEXT PRIMARY KEY,
+                run_id TEXT NOT NULL,
+                group_id TEXT NOT NULL,
+                company_id TEXT,
+                business_id TEXT NOT NULL,
+                request_id TEXT NOT NULL,
+                request_version INTEGER NOT NULL,
+                event_type TEXT NOT NULL CHECK (event_type IN ('STARTED', 'FINALIZED', 'UNKNOWN')),
+                provider_id TEXT NOT NULL,
+                provider_version TEXT NOT NULL,
+                service_id TEXT NOT NULL,
+                record_json TEXT NOT NULL,
+                occurred_at TEXT NOT NULL
+            )
+        """)
+        self._connection.execute("""
+            CREATE INDEX IF NOT EXISTS ix_tia_research_run_attempt_events_scope
+            ON tia_research_run_attempt_events (business_id, run_id, occurred_at, event_id)
+        """)
 
     @property
     def connection(self):
         return self._connection
+
+    def append_attempt_event(self, item: TIAResearchRunAttemptEvent) -> TIAResearchRunAttemptEvent:
+        if not isinstance(item, TIAResearchRunAttemptEvent):
+            raise TypeError("item must be a TIAResearchRunAttemptEvent")
+        payload = json.dumps({
+            "event_id": item.event_id, "run_id": item.run_id,
+            "group_id": item.scope.group_id, "company_id": item.scope.company_id,
+            "business_id": item.scope.business_id, "request_id": item.request_id,
+            "request_version": item.request_version, "plan_digest": item.plan_digest,
+            "payload_digest": item.payload_digest,
+            "idempotency_key_sha256": item.idempotency_key_sha256,
+            "event_type": item.event_type, "provider_id": item.provider_id,
+            "provider_version": item.provider_version, "service_id": item.service_id,
+            "occurred_at": item.occurred_at, "reason_code": item.reason_code,
+        }, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+        self._connection.execute("""
+            INSERT INTO tia_research_run_attempt_events
+                (event_id, run_id, group_id, company_id, business_id, request_id,
+                 request_version, event_type, provider_id, provider_version,
+                 service_id, record_json, occurred_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """, (item.event_id, item.run_id, item.scope.group_id, item.scope.company_id,
+              item.scope.business_id, item.request_id, item.request_version,
+              item.event_type, item.provider_id, item.provider_version,
+              item.service_id, payload, item.occurred_at))
+        return item
+
+    def list_attempt_events_for_business(
+        self, run_id: str, *, business_id: str,
+    ) -> tuple[TIAResearchRunAttemptEvent, ...]:
+        rows = self._connection.execute("""
+            SELECT record_json FROM tia_research_run_attempt_events
+            WHERE run_id=? AND business_id=? ORDER BY occurred_at, event_id
+        """, (run_id, business_id)).fetchall()
+        return tuple(_attempt_event_from_payload(json.loads(row[0])) for row in rows)
 
     def add(self, item: TIAResearchRunCoverage) -> TIAResearchRunCoverage:
         if not isinstance(item, TIAResearchRunCoverage):
@@ -301,6 +412,35 @@ TIA_RESEARCH_RUN_COVERAGE_POSTGRES_MIGRATIONS = (
                AND indexname='ix_tia_research_run_coverage_request'""",
         ),
     ),
+    SchemaMigration(
+        version=2,
+        name="create_tia_research_run_attempt_events",
+        statements=(
+            """CREATE TABLE tia_research_run_attempt_events (
+                event_id TEXT PRIMARY KEY,
+                run_id TEXT NOT NULL,
+                group_id TEXT NOT NULL,
+                company_id TEXT,
+                business_id TEXT NOT NULL,
+                request_id TEXT NOT NULL,
+                request_version INTEGER NOT NULL CHECK (request_version > 0),
+                event_type TEXT NOT NULL CHECK (event_type IN ('STARTED', 'FINALIZED', 'UNKNOWN')),
+                provider_id TEXT NOT NULL,
+                provider_version TEXT NOT NULL,
+                service_id TEXT NOT NULL,
+                record_json TEXT NOT NULL,
+                occurred_at TEXT NOT NULL
+            )""",
+            """CREATE INDEX ix_tia_research_run_attempt_events_scope
+                ON tia_research_run_attempt_events (business_id, run_id, occurred_at, event_id)""",
+        ),
+        verification_queries=(
+            """SELECT COUNT(*) = 13 FROM information_schema.columns
+               WHERE table_schema=current_schema() AND table_name='tia_research_run_attempt_events'""",
+            """SELECT COUNT(*) = 1 FROM pg_indexes WHERE schemaname=current_schema()
+               AND indexname='ix_tia_research_run_attempt_events_scope'""",
+        ),
+    ),
 )
 
 
@@ -315,6 +455,44 @@ class PostgreSQLTIAResearchRunCoverageRepository:
     @property
     def connection(self):
         return self._connection
+
+    def append_attempt_event(self, item: TIAResearchRunAttemptEvent) -> TIAResearchRunAttemptEvent:
+        if not isinstance(item, TIAResearchRunAttemptEvent):
+            raise TypeError("item must be a TIAResearchRunAttemptEvent")
+        payload = json.dumps({
+            "event_id": item.event_id, "run_id": item.run_id,
+            "group_id": item.scope.group_id, "company_id": item.scope.company_id,
+            "business_id": item.scope.business_id, "request_id": item.request_id,
+            "request_version": item.request_version, "plan_digest": item.plan_digest,
+            "payload_digest": item.payload_digest,
+            "idempotency_key_sha256": item.idempotency_key_sha256,
+            "event_type": item.event_type, "provider_id": item.provider_id,
+            "provider_version": item.provider_version, "service_id": item.service_id,
+            "occurred_at": item.occurred_at, "reason_code": item.reason_code,
+        }, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+        with self._connection.cursor() as cur:
+            cur.execute("""
+                INSERT INTO tia_research_run_attempt_events
+                    (event_id, run_id, group_id, company_id, business_id, request_id,
+                     request_version, event_type, provider_id, provider_version,
+                     service_id, record_json, occurred_at)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+            """, (item.event_id, item.run_id, item.scope.group_id, item.scope.company_id,
+                  item.scope.business_id, item.request_id, item.request_version,
+                  item.event_type, item.provider_id, item.provider_version,
+                  item.service_id, payload, item.occurred_at))
+        return item
+
+    def list_attempt_events_for_business(
+        self, run_id: str, *, business_id: str,
+    ) -> tuple[TIAResearchRunAttemptEvent, ...]:
+        with self._connection.cursor() as cur:
+            cur.execute("""
+                SELECT record_json FROM tia_research_run_attempt_events
+                WHERE run_id=%s AND business_id=%s ORDER BY occurred_at, event_id
+            """, (run_id, business_id))
+            rows = cur.fetchall()
+        return tuple(_attempt_event_from_payload(json.loads(row[0])) for row in rows)
 
     def add(self, item: TIAResearchRunCoverage) -> TIAResearchRunCoverage:
         if not isinstance(item, TIAResearchRunCoverage):

@@ -675,3 +675,14 @@
 - `4a0ba0b2597a` test(TIA): assert unresolved provider attempt reason code
 
 <!-- activity-event:push:4a0ba0b2597a2912496d35d7877003264e9c6179 -->
+
+## 2026-12-31T17:56:23.766Z — PR #2274 opened: feat(TIA): persist Research Desk attempt intent before provider I/O
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 736c7517b03d25699f2afa68aade8082a29ee891
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6167678799:736c7517b03d25699f2afa68aade8082a29ee891 -->

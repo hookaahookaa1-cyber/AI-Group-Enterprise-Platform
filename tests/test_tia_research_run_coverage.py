@@ -63,7 +63,11 @@ def attempt_event(*, event_id="TRAE-1", run_id="TRUN-1", business_id="BUS-A",
         event_type=event_type, provider_id=provider_id,
         provider_version="v1", service_id="web_search",
         occurred_at="2026-12-31T00:00:00Z",
-        reason_code=None if event_type == "STARTED" else "provider_execution_finalized",
+        reason_code=(
+            None if event_type == "STARTED"
+            else "provider_execution_raised" if event_type == "UNKNOWN"
+            else "provider_execution_finalized"
+        ),
     )
 
 

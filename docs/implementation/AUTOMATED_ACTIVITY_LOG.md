@@ -603,3 +603,11 @@
 - `6dc246b2411d` fix(TIA): finalize attempt event in coverage transaction
 
 <!-- activity-event:push:6dc246b2411d3b01a85a1323d4f5c3f650f77770 -->
+
+## 2026-12-31T17:54:56.164Z — Push to refs/heads/feat/tia-research-run-attempt-intent-2026-12-31: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `d28590c83ec0` feat(TIA): persist run attempt intent before governed provider invocation
+
+<!-- activity-event:push:d28590c83ec0acc0eea68ed8349fc02bc899b484 -->

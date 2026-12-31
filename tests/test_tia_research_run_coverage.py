@@ -184,7 +184,7 @@ class ResearchRunCoverageConformanceMixin:
         )
         self.assertEqual(len(events), 1)
         self.assertEqual(events[0].event_type, "UNKNOWN")
-        self.assertEqual(events[0].reason_code, "provider_execution_finalized")
+        self.assertEqual(events[0].reason_code, "provider_execution_raised")
 
     def test_invalid_overlap_is_rejected_before_storage(self):
         item = coverage()

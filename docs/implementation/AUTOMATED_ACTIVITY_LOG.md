@@ -1267,3 +1267,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:53024103743:1:success -->
+
+## 2026-12-31T19:22:50.881Z — Push to refs/heads/feat/tia-research-run-attempt-intent-2026-12-31: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `d3dcd03f4aa0` test(tia): expect research run coverage migration v2
+
+<!-- activity-event:push:d3dcd03f4aa0a424228b2ec76f15f45cedb2078a -->

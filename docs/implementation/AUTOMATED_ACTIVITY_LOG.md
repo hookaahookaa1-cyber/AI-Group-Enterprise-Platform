@@ -587,3 +587,11 @@
 - `d2155de005ad` feat(TIA): add pre-invocation run intent lifecycle hook
 
 <!-- activity-event:push:d2155de005adc455e651050f7850b23590605228 -->
+
+## 2026-12-31T17:54:38.761Z — Push to refs/heads/feat/tia-research-run-attempt-intent-2026-12-31: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a1b8bb14c97d` feat(TIA): carry durable run identity with search execution
+
+<!-- activity-event:push:a1b8bb14c97d1c410a68be8bb81607907f892123 -->

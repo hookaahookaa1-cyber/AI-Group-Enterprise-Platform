@@ -39,6 +39,7 @@ _TIA_BUSINESS_TABLES = (
     "tia_counterparties",
     "tia_discovery_candidates",
     "tia_research_run_coverage",
+    "tia_research_run_attempt_events",
     "tia_source_evidence",
     "tia_claim_assessments",
     "tia_supplier_offers",

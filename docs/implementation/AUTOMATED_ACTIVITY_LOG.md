@@ -1128,3 +1128,11 @@
 - Merge commit: e15d7bece83aad73db8550e3f44accb9a96fcf14
 
 <!-- activity-event:pull_request:synchronize:6167678799:500eb87fc7542eb1be05c1095b270e65b128ad6c -->
+
+## 2026-12-31T18:02:22.263Z — Push to refs/heads/feat/tia-research-run-attempt-intent-2026-12-31: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `500eb87fc754` fix(TIA): use migration-runner-safe trigger function quoting
+
+<!-- activity-event:push:500eb87fc7542eb1be05c1095b270e65b128ad6c -->

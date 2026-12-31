@@ -730,3 +730,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:53012469633:1:cancelled -->
+
+## 2026-12-31T17:56:56.137Z — Push to refs/heads/feat/tia-research-run-attempt-intent-2026-12-31: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `5e6959075bcf` fix(TIA): derive stable run identity from scoped idempotency key
+
+<!-- activity-event:push:5e6959075bcf2ddbff4601d7a1a860b4781b57ae -->

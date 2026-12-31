@@ -46,6 +46,7 @@ class CountryDeskSearchExecution:
     usage_receipt: ProviderUsageReceipt | None = None
     usage_reservation_id: str | None = None
     usage_status: str | None = None
+    run_id: str | None = None
 
 
 def _compose_country_desk_execution(

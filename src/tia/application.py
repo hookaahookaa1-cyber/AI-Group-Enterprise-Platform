@@ -2041,6 +2041,7 @@ class TIAApplication:
                 plan_digest=search_request.plan_digest,
                 payload_digest=search_request_payload_sha256(search_request),
                 idempotency_key_sha256=idempotency_digest(idempotency_key),
+                planned_query_ids=tuple(query.query_id for query in search_request.queries),
                 event_type=event_type,
                 provider_id=provider_id,
                 provider_version=provider_version,

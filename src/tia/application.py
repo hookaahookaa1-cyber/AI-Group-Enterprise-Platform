@@ -1987,6 +1987,7 @@ class TIAApplication:
         return self._persist_research_run_coverage_as(
             context, outcome=TIAResearchDeskRunOutcome(
                 plan=plan, execution=execution, prior_run_id=prior.run_id,
+                run_id=execution.run_id,
             ), business_id=business_id, idempotency_key=stable_execution_key,
             prior_run=prior,
         )
@@ -2165,12 +2166,17 @@ class TIAApplication:
             )
             with self.foundation.repository.transaction():
                 persisted = repository.add(record)
-                for attempt in persisted.provider_attempts:
-                    if not self._append_research_run_attempt_event(
+                for provider_id, provider_version, execution in raw_attempts:
+                    runtime = (
+                        self.country_desk_search_fallback_runtime
+                        if provider_id == self.country_desk_search_fallback_provider_id
+                        else self.country_desk_search_runtime
+                    )
+                    if runtime is None or not self._append_research_run_attempt_event(
                         run_id=persisted.run_id, request=request, search_request=search_request,
                         idempotency_key=idempotency_key, event_type="FINALIZED",
-                        provider_id=attempt.provider_id, provider_version=attempt.provider_version,
-                        service_id=attempt.service_id, reason_code="provider_execution_finalized",
+                        provider_id=provider_id, provider_version=provider_version,
+                        service_id=runtime.service_id, reason_code="provider_execution_finalized",
                         transactional=False,
                     ):
                         raise RuntimeError("Research Run Coverage attempt finalization could not be persisted")
@@ -2249,7 +2255,9 @@ class TIAApplication:
                 correlation_id=correlation_id,
             )
             return self._persist_research_run_coverage_as(
-                context, outcome=TIAResearchDeskRunOutcome(plan=plan, execution=execution),
+                context, outcome=TIAResearchDeskRunOutcome(
+                    plan=plan, execution=execution, run_id=execution.run_id,
+                ),
                 business_id=business_id, idempotency_key=stable_execution_key,
             )
         if plan.exploratory_plan is not None and plan.exploratory_plan.queries:

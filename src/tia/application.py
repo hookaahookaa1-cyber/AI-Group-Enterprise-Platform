@@ -651,7 +651,10 @@ class TIAApplication:
         approved_sources = self.intake_provenance_reader.load_current_approved_sources(
             context, packet,
         )
-        now = datetime.now(timezone.utc)
+        now = self.clock()
+        if not isinstance(now, datetime) or now.tzinfo is None:
+            raise ValueError("TIA application clock must return a timezone-aware datetime")
+        now = now.astimezone(timezone.utc)
         source_policy_receipts = self.intake_provenance_reader.verify_source_policy_for_use(
             context,
             packet,

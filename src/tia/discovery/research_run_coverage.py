@@ -334,12 +334,14 @@ class SQLiteTIAResearchRunCoverageRepository:
         return item
 
     def list_attempt_events_for_business(
-        self, run_id: str, *, business_id: str,
+        self, run_id: str, *, business_id: str, limit: int = 100,
     ) -> tuple[TIAResearchRunAttemptEvent, ...]:
+        if not isinstance(limit, int) or isinstance(limit, bool) or not 1 <= limit <= 200:
+            raise ValueError("limit must be an integer between 1 and 200")
         rows = self._connection.execute("""
             SELECT record_json FROM tia_research_run_attempt_events
-            WHERE run_id=? AND business_id=? ORDER BY occurred_at, event_id
-        """, (run_id, business_id)).fetchall()
+            WHERE run_id=? AND business_id=? ORDER BY occurred_at, event_id LIMIT ?
+        """, (run_id, business_id, limit)).fetchall()
         return tuple(_attempt_event_from_payload(json.loads(row[0])) for row in rows)
 
     def add(self, item: TIAResearchRunCoverage) -> TIAResearchRunCoverage:
@@ -510,13 +512,15 @@ class PostgreSQLTIAResearchRunCoverageRepository:
         return item
 
     def list_attempt_events_for_business(
-        self, run_id: str, *, business_id: str,
+        self, run_id: str, *, business_id: str, limit: int = 100,
     ) -> tuple[TIAResearchRunAttemptEvent, ...]:
+        if not isinstance(limit, int) or isinstance(limit, bool) or not 1 <= limit <= 200:
+            raise ValueError("limit must be an integer between 1 and 200")
         with self._connection.cursor() as cur:
             cur.execute("""
                 SELECT record_json FROM tia_research_run_attempt_events
-                WHERE run_id=%s AND business_id=%s ORDER BY occurred_at, event_id
-            """, (run_id, business_id))
+                WHERE run_id=%s AND business_id=%s ORDER BY occurred_at, event_id LIMIT %s
+            """, (run_id, business_id, limit))
             rows = cur.fetchall()
         return tuple(_attempt_event_from_payload(json.loads(row[0])) for row in rows)
 

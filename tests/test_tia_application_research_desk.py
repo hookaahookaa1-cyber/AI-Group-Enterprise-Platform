@@ -237,7 +237,7 @@ class TIAApplicationResearchDeskTests(unittest.TestCase):
             return SimpleNamespace(search_result=SimpleNamespace(failures=()), coverage=SimpleNamespace(
                 attempted_query_ids=(), successful_query_ids=(), incomplete_query_ids=(),
                 not_started_query_ids=tuple(query_ids[1:]),
-            ), usage_reservation_id="usage-stub")
+            ), usage_reservation_id="usage-stub", run_id="TRUN-RETRY-STUB")
 
         def fake_persist(context, *, outcome, business_id, idempotency_key, prior_run):
             return outcome

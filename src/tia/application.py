@@ -2324,7 +2324,9 @@ class TIAApplication:
             payload_sha256=search_request_payload_sha256(search_request),
         )
 
-        run_id = "TRUN-" + uuid4().hex
+        run_id = "TRUN-" + idempotency_digest(
+            f"{business_id}:{request.request_id}:{key}"
+        )
         attempt_intent_available = True
 
         async def invoke(runtime, provider_id, provider_version, key_suffix):
@@ -2445,7 +2447,9 @@ class TIAApplication:
             business_id=business_id, request_id=request.request_id, request_version=request.version,
             plan_digest=search_request.plan_digest, payload_sha256=payload_digest,
         )
-        run_id = "TRUN-" + uuid4().hex
+        run_id = "TRUN-" + idempotency_digest(
+            f"{business_id}:{request.request_id}:{key}"
+        )
         intent_written = self._append_research_run_attempt_event(
             run_id=run_id, request=request, search_request=search_request,
             idempotency_key=key, event_type="STARTED",

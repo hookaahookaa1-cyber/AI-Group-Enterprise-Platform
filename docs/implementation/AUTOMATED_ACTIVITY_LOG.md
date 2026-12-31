@@ -975,3 +975,11 @@
 - `a5aac4569839` feat(TIA): persist planned query IDs in attempt intent
 
 <!-- activity-event:push:a5aac45698390ab8bfeab54dc86b3f602c98d2d9 -->
+
+## 2026-12-31T17:59:09.700Z — Push to refs/heads/feat/tia-research-run-attempt-intent-2026-12-31: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `4f27679ddd98` fix(TIA): serialize planned query IDs in PostgreSQL attempt events
+
+<!-- activity-event:push:4f27679ddd98ca6142f2ff4b7ca63c7112f1cb92 -->

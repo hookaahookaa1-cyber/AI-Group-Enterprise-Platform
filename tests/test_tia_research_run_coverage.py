@@ -168,6 +168,14 @@ class ResearchRunCoverageConformanceMixin:
             "TRUN-1", business_id="BUS-A",
         )
         self.assertEqual(tuple(item.event_type for item in events), ("STARTED", "FINALIZED"))
+        with self.assertRaises(Exception):
+            self.repository.connection.execute(
+                "UPDATE tia_research_run_attempt_events SET record_json='{}' WHERE event_id='TRAE-1'"
+            )
+        with self.assertRaises(Exception):
+            self.repository.connection.execute(
+                "DELETE FROM tia_research_run_attempt_events WHERE event_id='TRAE-1'"
+            )
         self.assertEqual(
             self.repository.list_attempt_events_for_business(
                 "TRUN-1", business_id="BUS-OTHER",

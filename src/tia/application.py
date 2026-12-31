@@ -2316,12 +2316,33 @@ class TIAApplication:
             payload_sha256=search_request_payload_sha256(search_request),
         )
 
+        run_id = "TRUN-" + uuid4().hex
+        attempt_intent_available = True
+
         async def invoke(runtime, provider_id, provider_version, key_suffix):
-            return await runtime.execute(
-                search_request, provider_id=provider_id, provider_version=provider_version,
-                business_id=business_id, actor_id=actor, task_id=task_id,
-                correlation_id=correlation_id, idempotency_key=key_suffix,
+            nonlocal attempt_intent_available
+            intent_written = self._append_research_run_attempt_event(
+                run_id=run_id, request=request, search_request=search_request,
+                idempotency_key=key_suffix, event_type="STARTED",
+                provider_id=provider_id, provider_version=provider_version,
+                service_id=runtime.service_id,
             )
+            attempt_intent_available = attempt_intent_available and intent_written
+            try:
+                return await runtime.execute(
+                    search_request, provider_id=provider_id, provider_version=provider_version,
+                    business_id=business_id, actor_id=actor, task_id=task_id,
+                    correlation_id=correlation_id, idempotency_key=key_suffix,
+                )
+            except Exception:
+                if intent_written:
+                    self._append_research_run_attempt_event(
+                        run_id=run_id, request=request, search_request=search_request,
+                        idempotency_key=key_suffix, event_type="UNKNOWN",
+                        provider_id=provider_id, provider_version=provider_version,
+                        service_id=runtime.service_id, reason_code="provider_execution_raised",
+                    )
+                raise
 
         router = GovernedSearchFailoverRouter(
             primary_provider_id=self.country_desk_search_provider_id,
@@ -2351,6 +2372,9 @@ class TIAApplication:
                 usage_reservation_id=receipt.reservation.reservation_id,
                 usage_status=getattr(receipt.settlement.status, "value", str(receipt.settlement.status)),
             )
+            composed = replace(
+                composed, run_id=run_id if attempt_intent_available else None,
+            )
             provider_executions.append((provider_id, provider_version, composed))
         primary_execution = next(
             (item[2] for item in provider_executions if item[0] == self.country_desk_search_provider_id),
@@ -2361,6 +2385,7 @@ class TIAApplication:
         return TIAResearchDeskRunOutcome(
             plan=plan, execution=primary_execution,
             provider_executions=tuple(provider_executions),
+            run_id=run_id if attempt_intent_available else None,
             fallback_used=routed.fallback_used, fallback_reason=(
                 routed.attempts[-1].fallback_reason if routed.fallback_used and routed.attempts else None
             ),
@@ -2412,17 +2437,35 @@ class TIAApplication:
             business_id=business_id, request_id=request.request_id, request_version=request.version,
             plan_digest=search_request.plan_digest, payload_sha256=payload_digest,
         )
-        result = await execute_group_search_request_governed(
-            search_request,
-            runtime=runtime,
-            provider_id=selected_provider_id,
-            provider_version=selected_provider_version,
-            business_id=business_id,
-            actor_id=actor,
-            task_id=task_id,
-            correlation_id=correlation_id,
-            idempotency_key=key,
+        run_id = "TRUN-" + uuid4().hex
+        intent_written = self._append_research_run_attempt_event(
+            run_id=run_id, request=request, search_request=search_request,
+            idempotency_key=key, event_type="STARTED",
+            provider_id=selected_provider_id, provider_version=selected_provider_version,
+            service_id=runtime.service_id,
         )
+        try:
+            result = await execute_group_search_request_governed(
+                search_request,
+                runtime=runtime,
+                provider_id=selected_provider_id,
+                provider_version=selected_provider_version,
+                business_id=business_id,
+                actor_id=actor,
+                task_id=task_id,
+                correlation_id=correlation_id,
+                idempotency_key=key,
+            )
+        except Exception:
+            if intent_written:
+                self._append_research_run_attempt_event(
+                    run_id=run_id, request=request, search_request=search_request,
+                    idempotency_key=key, event_type="UNKNOWN",
+                    provider_id=selected_provider_id, provider_version=selected_provider_version,
+                    service_id=runtime.service_id, reason_code="provider_execution_raised",
+                )
+            raise
+        result = replace(result, run_id=run_id if intent_written else None)
         with self.foundation.repository.transaction():
             self._audit(
                 actor, "tia.discovery.run", audit_resource_type,

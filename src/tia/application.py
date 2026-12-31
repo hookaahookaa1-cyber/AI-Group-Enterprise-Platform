@@ -2331,7 +2331,7 @@ class TIAApplication:
             nonlocal attempt_intent_available
             intent_written = self._append_research_run_attempt_event(
                 run_id=run_id, request=request, search_request=search_request,
-                idempotency_key=key_suffix, event_type="STARTED",
+                idempotency_key=key, event_type="STARTED",
                 provider_id=provider_id, provider_version=provider_version,
                 service_id=runtime.service_id,
             )
@@ -2346,7 +2346,7 @@ class TIAApplication:
                 if intent_written:
                     self._append_research_run_attempt_event(
                         run_id=run_id, request=request, search_request=search_request,
-                        idempotency_key=key_suffix, event_type="UNKNOWN",
+                        idempotency_key=key, event_type="UNKNOWN",
                         provider_id=provider_id, provider_version=provider_version,
                         service_id=runtime.service_id, reason_code="provider_execution_raised",
                     )

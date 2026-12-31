@@ -199,19 +199,30 @@ class TIAApplicationResearchDeskTests(unittest.TestCase):
         )
 
         class CaptureRepository:
+            def __init__(self):
+                self.events = []
+
             def add(self, item):
                 self.item = item
+                return item
+
+            def append_attempt_event(self, item):
+                self.events.append(item)
                 return item
 
         repository = CaptureRepository()
         app.research_run_coverage_repository = repository
         outcome = app._persist_research_run_coverage_as(
-            object(), outcome=TIAResearchDeskRunOutcome(plan=plan, execution=execution),
+            object(), outcome=TIAResearchDeskRunOutcome(
+                plan=plan, execution=execution, run_id="TRUN-ATTEMPT-1",
+            ),
             business_id=current_request.scope.business_id, idempotency_key="initial-rate-limit",
         )
         self.assertEqual(outcome.coverage_persistence_status, "PERSISTED")
         self.assertIn(failed_id, repository.item.incomplete_query_ids)
         self.assertIn(failed_id, repository.item.retryable_query_ids)
+        self.assertEqual([item.event_type for item in repository.events], ["FINALIZED"])
+        self.assertEqual(repository.events[0].run_id, "TRUN-ATTEMPT-1")
 
     def test_retry_execution_key_is_stable_across_client_idempotency_keys(self):
         app, current_request, prior, query_ids = self._build_retry_case()

@@ -169,6 +169,7 @@ class ResearchRunCoverageConformanceMixin:
             "TRUN-1", business_id="BUS-A",
         )
         self.assertEqual(tuple(item.event_type for item in events), ("STARTED", "FINALIZED"))
+        self.assertEqual(events[0].planned_query_ids, ("q1", "q2"))
         with self.assertRaises(Exception):
             self.repository.connection.execute(
                 "UPDATE tia_research_run_attempt_events SET record_json='{}' WHERE event_id='TRAE-1'"

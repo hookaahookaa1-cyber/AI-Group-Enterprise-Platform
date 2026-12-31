@@ -1245,3 +1245,14 @@
 - `ca204711bcb1` test(tia): include research attempt RLS migration in plan expectations
 
 <!-- activity-event:push:ca204711bcb12530a37b0cf978f304912772031f -->
+
+## 2026-12-31T19:18:53.921Z — PR #2274 synchronize: feat(TIA): persist Research Desk attempt intent before provider I/O
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: ca204711bcb12530a37b0cf978f304912772031f
+- Base: main
+- Merged: false
+- Merge commit: e15bbb925a2f8350877b69927b565ae48ab0a5b0
+
+<!-- activity-event:pull_request:synchronize:6167678799:ca204711bcb12530a37b0cf978f304912772031f -->

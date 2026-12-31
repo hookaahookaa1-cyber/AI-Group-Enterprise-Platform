@@ -2021,6 +2021,7 @@ class TIAApplication:
         self, *, run_id: str, request: TradeRequest, search_request: SearchRequest,
         idempotency_key: str, event_type: str, provider_id: str,
         provider_version: str, service_id: str, reason_code: str | None = None,
+        transactional: bool = True,
     ) -> bool:
         """Append a payload-free lifecycle event; never block immediate discovery."""
         repository = self.research_run_coverage_repository
@@ -2046,7 +2047,10 @@ class TIAApplication:
                 occurred_at=now.astimezone(timezone.utc).isoformat().replace("+00:00", "Z"),
                 reason_code=reason_code,
             )
-            with self.foundation.repository.transaction():
+            if transactional:
+                with self.foundation.repository.transaction():
+                    repository.append_attempt_event(event)
+            else:
                 repository.append_attempt_event(event)
             return True
         except Exception:
@@ -2167,6 +2171,7 @@ class TIAApplication:
                         idempotency_key=idempotency_key, event_type="FINALIZED",
                         provider_id=attempt.provider_id, provider_version=attempt.provider_version,
                         service_id=attempt.service_id, reason_code="provider_execution_finalized",
+                        transactional=False,
                     ):
                         raise RuntimeError("Research Run Coverage attempt finalization could not be persisted")
             return replace(

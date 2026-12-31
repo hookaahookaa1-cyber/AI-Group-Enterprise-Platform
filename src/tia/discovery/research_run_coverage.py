@@ -288,6 +288,20 @@ class SQLiteTIAResearchRunCoverageRepository:
             CREATE INDEX IF NOT EXISTS ix_tia_research_run_attempt_events_scope
             ON tia_research_run_attempt_events (business_id, run_id, occurred_at, event_id)
         """)
+        self._connection.execute("""
+            CREATE TRIGGER IF NOT EXISTS trg_tia_research_run_attempt_events_no_update
+            BEFORE UPDATE ON tia_research_run_attempt_events
+            BEGIN
+                SELECT RAISE(ABORT, 'TIA research run attempt events are append-only');
+            END
+        """)
+        self._connection.execute("""
+            CREATE TRIGGER IF NOT EXISTS trg_tia_research_run_attempt_events_no_delete
+            BEFORE DELETE ON tia_research_run_attempt_events
+            BEGIN
+                SELECT RAISE(ABORT, 'TIA research run attempt events are append-only');
+            END
+        """)
 
     @property
     def connection(self):
@@ -433,12 +447,24 @@ TIA_RESEARCH_RUN_COVERAGE_POSTGRES_MIGRATIONS = (
             )""",
             """CREATE INDEX ix_tia_research_run_attempt_events_scope
                 ON tia_research_run_attempt_events (business_id, run_id, occurred_at, event_id)""",
+            """CREATE OR REPLACE FUNCTION tia_research_run_attempt_events_reject_mutation()
+                RETURNS trigger LANGUAGE plpgsql AS $
+                BEGIN
+                    RAISE EXCEPTION 'TIA research run attempt events are append-only';
+                END;
+                $""",
+            """CREATE TRIGGER trg_tia_research_run_attempt_events_no_mutation
+                BEFORE UPDATE OR DELETE ON tia_research_run_attempt_events
+                FOR EACH ROW EXECUTE FUNCTION tia_research_run_attempt_events_reject_mutation()""",
         ),
         verification_queries=(
             """SELECT COUNT(*) = 13 FROM information_schema.columns
                WHERE table_schema=current_schema() AND table_name='tia_research_run_attempt_events'""",
             """SELECT COUNT(*) = 1 FROM pg_indexes WHERE schemaname=current_schema()
                AND indexname='ix_tia_research_run_attempt_events_scope'""",
+            """SELECT COUNT(*) = 1 FROM pg_trigger
+               WHERE tgname='trg_tia_research_run_attempt_events_no_mutation'
+                 AND NOT tgisinternal""",
         ),
     ),
 )

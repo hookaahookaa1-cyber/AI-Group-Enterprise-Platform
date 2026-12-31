@@ -667,3 +667,11 @@
 - `736c7517b03d` test(TIA): provide provider service identity for coverage finalization
 
 <!-- activity-event:push:736c7517b03d25699f2afa68aade8082a29ee891 -->
+
+## 2026-12-31T17:56:18.979Z — Push to refs/heads/feat/tia-research-run-attempt-intent-2026-12-31: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `4a0ba0b2597a` test(TIA): assert unresolved provider attempt reason code
+
+<!-- activity-event:push:4a0ba0b2597a2912496d35d7877003264e9c6179 -->

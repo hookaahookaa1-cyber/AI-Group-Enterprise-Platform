@@ -808,7 +808,9 @@ class TIAApplicationResearchDeskTests(unittest.TestCase):
             business_id=current_request.scope.business_id, correlation_id="not-started-plan",
         )
         search_request = build_group_exploratory_search_request(plan.exploratory_plan)
-        with patch("tia.application.execute_group_search_request_governed", pre_invocation_release):
+        original = tia_application_module.execute_group_search_request_governed
+        tia_application_module.execute_group_search_request_governed = pre_invocation_release
+        try:
             with self.assertRaises(ProviderInvocationNotStarted):
                 asyncio.run(app._run_group_search_request_as(
                     object(), request_id=current_request.request_id,
@@ -822,6 +824,8 @@ class TIAApplicationResearchDeskTests(unittest.TestCase):
                     provider_id="exa.search", provider_version="lite",
                     prior_run_id=prior.run_id,
                 ))
+        finally:
+            tia_application_module.execute_group_search_request_governed = original
         self.assertEqual([event["event_type"] for event in events], ["STARTED", "NOT_STARTED"])
         self.assertEqual(events[-1]["usage_reservation_id"], "released-reservation-123")
         self.assertEqual(events[-1]["reason_code"], "provider_invocation_not_started")
@@ -843,7 +847,9 @@ class TIAApplicationResearchDeskTests(unittest.TestCase):
             business_id=current_request.scope.business_id, correlation_id="unknown-reservation-plan",
         )
         search_request = build_group_exploratory_search_request(plan.exploratory_plan)
-        with patch("tia.application.execute_group_search_request_governed", accounting_failure):
+        original = tia_application_module.execute_group_search_request_governed
+        tia_application_module.execute_group_search_request_governed = accounting_failure
+        try:
             with self.assertRaises(ProviderAccountingFailed):
                 asyncio.run(app._run_group_search_request_as(
                     object(), request_id=current_request.request_id,
@@ -857,6 +863,8 @@ class TIAApplicationResearchDeskTests(unittest.TestCase):
                     provider_id="exa.search", provider_version="lite",
                     prior_run_id=prior.run_id,
                 ))
+        finally:
+            tia_application_module.execute_group_search_request_governed = original
         self.assertEqual([event["event_type"] for event in events], ["STARTED", "UNKNOWN"])
         self.assertEqual(events[-1]["usage_reservation_id"], "retained-reservation-456")
         self.assertEqual(events[-1]["reason_code"], "provider_execution_raised")

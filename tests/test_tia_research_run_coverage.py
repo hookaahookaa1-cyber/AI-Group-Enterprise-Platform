@@ -228,6 +228,57 @@ class ResearchRunCoverageConformanceMixin:
         self.assertEqual(stored[-1].event_type, "NOT_STARTED")
         self.assertEqual(stored[-1].usage_reservation_id, "released-reservation-1")
 
+    def test_not_started_append_commit_acknowledgement_loss_is_recovered_from_durable_history(self):
+        self.connection.commit()
+        started = attempt_event(
+            event_id="TRAE-NOT-STARTED-ACK-STARTED", run_id="TRUN-NOT-STARTED-ACK",
+            event_type="STARTED", prior_run_id="TRUN-PARENT",
+            usage_reservation_id="released-reservation-ack",
+        )
+        released = attempt_event(
+            event_id="TRAE-NOT-STARTED-ACK-RELEASED", run_id="TRUN-NOT-STARTED-ACK",
+            event_type="NOT_STARTED", prior_run_id="TRUN-PARENT",
+            usage_reservation_id="released-reservation-ack",
+        )
+        self.repository.append_attempt_event(started)
+        self.connection.commit()
+        with self.assertRaisesRegex(RuntimeError, "NOT_STARTED commit acknowledgement lost"):
+            self.connection.execute("BEGIN")
+            self.repository.append_attempt_event(released)
+            self.connection.commit()
+            raise RuntimeError("NOT_STARTED commit acknowledgement lost")
+        repository = type(self.repository)(self.connection)
+        recovered = repository.list_attempt_events_for_business(
+            "TRUN-NOT-STARTED-ACK", business_id="BUS-A",
+        )
+        self.assertEqual(tuple(item.event_type for item in recovered), ("STARTED", "NOT_STARTED"))
+        self.assertEqual(recovered[-1].usage_reservation_id, "released-reservation-ack")
+        self.assertEqual(recovered[-1].prior_run_id, "TRUN-PARENT")
+
+    def test_rolled_back_not_started_append_leaves_started_intent_unresolved(self):
+        self.connection.commit()
+        started = attempt_event(
+            event_id="TRAE-NOT-STARTED-ROLLBACK-STARTED", run_id="TRUN-NOT-STARTED-ROLLBACK",
+            event_type="STARTED", prior_run_id="TRUN-PARENT",
+            usage_reservation_id="released-reservation-rollback",
+        )
+        released = attempt_event(
+            event_id="TRAE-NOT-STARTED-ROLLBACK-RELEASED", run_id="TRUN-NOT-STARTED-ROLLBACK",
+            event_type="NOT_STARTED", prior_run_id="TRUN-PARENT",
+            usage_reservation_id="released-reservation-rollback",
+        )
+        self.repository.append_attempt_event(started)
+        self.connection.commit()
+        self.connection.execute("BEGIN")
+        self.repository.append_attempt_event(released)
+        self.connection.rollback()
+        repository = type(self.repository)(self.connection)
+        recovered = repository.list_attempt_events_for_business(
+            "TRUN-NOT-STARTED-ROLLBACK", business_id="BUS-A",
+        )
+        self.assertEqual(tuple(item.event_type for item in recovered), ("STARTED",))
+        self.assertEqual(recovered[0].usage_reservation_id, "released-reservation-rollback")
+
     def test_unknown_attempt_event_is_distinct_from_finalized_failure(self):
         self.repository.append_attempt_event(
             attempt_event(event_type="UNKNOWN", event_id="TRAE-UNKNOWN"),

@@ -3969,3 +3969,11 @@
 - `e4725facda97` fix(TIA): preserve replay of durable retry child coverage
 
 <!-- activity-event:push:e4725facda9744b2faf84c8857586a7aa11b539b -->
+
+## 2027-01-01T22:20:06.217Z — Push to refs/heads/feat/tia-safe-retry-after-not-started-2027-01-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `2a553e97602d` test(TIA): prove fresh retry identity after NOT_STARTED
+
+<!-- activity-event:push:2a553e97602d04bdc02ad428fdcf8f5775387571 -->

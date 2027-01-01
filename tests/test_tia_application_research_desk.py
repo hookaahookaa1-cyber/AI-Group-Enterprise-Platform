@@ -652,7 +652,7 @@ class TIAApplicationResearchDeskTests(unittest.TestCase):
         self.assertEqual(len(event_repository.events), 2)
         started, released = event_repository.events
         self.assertEqual(started.event_type, "STARTED")
-        self.assertIsNone(started.usage_reservation_id)
+        self.assertEqual(started.usage_reservation_id, reservation_id)
         self.assertEqual(released.event_type, "NOT_STARTED")
         self.assertEqual(released.reason_code, "provider_invocation_not_started")
         self.assertEqual(released.usage_reservation_id, reservation_id)

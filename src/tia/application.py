@@ -2004,18 +2004,22 @@ class TIAApplication:
         if child_attempt_events:
             durable_child_run_ids = {item.run_id for item in retry_children}
             latest_child_attempts: dict[tuple[str, str, str], TIAResearchRunAttemptEvent] = {}
+            child_event_sequences: dict[tuple[str, str, str], list[TIAResearchRunAttemptEvent]] = {}
             for event in child_attempt_events:
                 if event.run_id in durable_child_run_ids:
                     continue
-                latest_child_attempts[(event.run_id, event.provider_id, event.service_id)] = event
+                key = (event.run_id, event.provider_id, event.service_id)
+                child_event_sequences.setdefault(key, []).append(event)
+                latest_child_attempts[key] = event
             child_states: dict[str, set[str]] = {}
-            for (child_run_id, _provider, _service), event in latest_child_attempts.items():
-                child_states.setdefault(child_run_id, set()).add(event.event_type)
-            if any(states != {"NOT_STARTED"} for states in child_states.values()):
-                raise ValueError(
-                    "A durable retry attempt exists without coverage and is not definitively NOT_STARTED; "
-                    "reconciliation is required"
-                )
+            for (child_run_id, _provider, _service), events in child_event_sequences.items():
+                sequence = [event.event_type for event in events]
+                if sequence != ["STARTED", "NOT_STARTED"]:
+                    raise ValueError(
+                        "A durable retry attempt exists without coverage and is not definitively NOT_STARTED; "
+                        "reconciliation is required"
+                    )
+                child_states.setdefault(child_run_id, set()).add(events[-1].event_type)
             if child_states and (
                 not self.country_desk_search_fallback_provider_id
                 or not self.country_desk_search_fallback_provider_version
@@ -2024,6 +2028,30 @@ class TIAApplication:
                 raise TIAResearchIntegrationError(
                     "Fallback provider identity is required to retry a released NOT_STARTED attempt"
                 )
+            ordered_not_started_runs = tuple(dict.fromkeys(
+                child_run_id for child_run_id, _provider, _service in child_event_sequences
+            ))
+            for attempt_number, child_run_id in enumerate(ordered_not_started_runs, start=1):
+                expected_task_id = _tia_search_retry_task_id(
+                    business_id=business_id, prior_run_id=prior.run_id,
+                    search_request=subset, attempt_number=attempt_number,
+                )
+                expected_execution_key = _tia_search_execution_idempotency_key(expected_task_id)
+                expected_child_run_id = "TRUN-" + idempotency_digest(
+                    f"{business_id}:{request_id}:{expected_execution_key}"
+                )
+                events_for_run = tuple(
+                    event for (run_id, _provider, _service), events in child_event_sequences.items()
+                    if run_id == child_run_id for event in events
+                )
+                if (
+                    child_run_id != expected_child_run_id
+                    or any(event.idempotency_key_sha256 != idempotency_digest(expected_execution_key)
+                           for event in events_for_run)
+                ):
+                    raise ValueError(
+                        "NOT_STARTED retry history does not match its server-derived attempt identity"
+                    )
             for event in latest_child_attempts.values():
                 if (
                     event.plan_digest != subset.plan_digest

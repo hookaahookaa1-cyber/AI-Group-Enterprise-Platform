@@ -1793,3 +1793,14 @@
 - `0cd4224b68fa` test(TIA): block retry for unresolved provider attempt history
 
 <!-- activity-event:push:0cd4224b68fa866ab611cbe0148c96198c0ba557 -->
+
+## 2027-01-01T00:35:01.251Z — PR #2276 opened: fix(TIA): block subset retry while provider outcome is unresolved
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 0cd4224b68fa866ab611cbe0148c96198c0ba557
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6172346834:0cd4224b68fa866ab611cbe0148c96198c0ba557 -->

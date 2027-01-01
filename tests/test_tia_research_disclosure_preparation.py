@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 import asyncio
 from types import SimpleNamespace
 
@@ -30,7 +30,7 @@ from tia.discovery.research_run_coverage import (
 )
 
 
-NOW = datetime.now(timezone.utc)
+NOW = datetime.now(timezone.utc) + timedelta(minutes=5)
 
 
 class InputsProvider:

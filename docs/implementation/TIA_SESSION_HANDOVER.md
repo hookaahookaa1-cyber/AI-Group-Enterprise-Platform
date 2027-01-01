@@ -1228,3 +1228,21 @@ These changes improve retry intent, lineage and durable outcome recovery. They d
 2. Prove the recovered receipt and TIA coverage use the same reservation ID, provider attempt/idempotency identity, request payload digest, provider/version/service, provider request ID, receipt reference, actual units/cost, currency and cost basis.
 3. Verify no second provider call and no second settlement occur across repeated client retries after either Group settlement-ack loss or TIA coverage-commit-ack loss.
 4. Preserve the distinction between a recoverable committed SETTLED state and an unresolved RESERVED/RECONCILIATION_REQUIRED state; never promote the latter to FINALIZED.
+
+
+## 2027-01-02 continuation — PR #2309 merged: end-to-end exact retry disclosure composition
+
+- **PR #2309** merged to `main` as `2d24b59fdaa6ee1443635322ffe3a7419b0f32c9`.
+- Added a composed integration test using the real TIA retry-disclosure preparation, Foundation Owner approval workflow, `FoundationSearchDisclosureAuthorizationAdapter`, Group `AuthorizedSearchRequestClassificationResolver` and governed provider runtime.
+- The positive path proves that the exact retry subset and deterministic attempt task ID prepared by TIA are the same identities presented to Group at execution. Owner approval binds the exact Business, actor, task, request/version, subset plan/payload digest, fallback provider/version/service and query IDs; only then does the Group runtime reserve usage and enter the provider adapter.
+- The test verifies the successful retry writes child STARTED/FINALIZED lifecycle events and durable coverage under the exact fallback provider identity.
+- Negative cases change the retry subset or provider version after approval. Both are rejected before Business usage reservation and before provider adapter invocation.
+- Exact-head checks all SUCCESS: Enterprise Batch Tests, TIA D03 Research Integration Contract Tests, Census and Append Event checks.
+- Test-only change; no provider activation, credentials, external requests, billing, model transfer, supplier communication or deployment.
+
+### Next integrated execution — Group settlement recovery through TIA finalization
+
+1. Exercise the #2304 Group settlement-ack recovery path through the real TIA retry runtime: a provider returns a valid receipt, settlement commits, the acknowledgement is lost, Group reads back the exact reservation and immutable settlement outbox, then TIA writes FINALIZED coverage once.
+2. Inject loss/rollback at the TIA coverage + FINALIZED event transaction boundary. A committed transaction with lost caller acknowledgement must be recovered by exact durable readback; a rolled-back transaction must leave only STARTED/UNKNOWN and must not be replayed to the provider.
+3. Verify the same reservation ID, attempt/idempotency identity, request and subset payload digests, provider/version/service, provider request ID, receipt reference, actual units/cost, currency and cost basis across Group settlement evidence and TIA coverage.
+4. Prove repeated API retries after Group or TIA acknowledgement loss return the durable child run without a second provider invocation or settlement. Keep RESERVED/RECONCILIATION_REQUIRED states blocked.

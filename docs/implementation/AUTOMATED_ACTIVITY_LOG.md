@@ -4341,3 +4341,14 @@
 - `1448a8ee3201` test(Group): align PG outbox event with reservation idempotency
 
 <!-- activity-event:push:1448a8ee3201aa7a1a21fdeba423cf19c2014166 -->
+
+## 2027-01-01T22:23:39.955Z — PR #2304 synchronize: fix(Group): reconcile committed provider settlement after lost acknowledgement
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 1448a8ee3201aa7a1a21fdeba423cf19c2014166
+- Base: main
+- Merged: false
+- Merge commit: 2ba897cb3231143448923e731e0a61f7f01c75af
+
+<!-- activity-event:pull_request:synchronize:6186307559:1448a8ee3201aa7a1a21fdeba423cf19c2014166 -->

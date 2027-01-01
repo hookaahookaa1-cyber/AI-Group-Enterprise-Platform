@@ -3526,3 +3526,14 @@
 - `82b551a511e6` test(TIA): assert durable NOT_STARTED release lifecycle
 
 <!-- activity-event:push:82b551a511e668561ab330d648650616fd325822 -->
+
+## 2027-01-01T22:13:56.192Z — PR #2296 edited: feat(TIA): bind attempt lifecycle to Group usage reservation
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 82b551a511e668561ab330d648650616fd325822
+- Base: main
+- Merged: false
+- Merge commit: 08f13a38ebe97253be006335b5d58f1f0d708b25
+
+<!-- activity-event:pull_request:edited:6186173595:82b551a511e668561ab330d648650616fd325822 -->

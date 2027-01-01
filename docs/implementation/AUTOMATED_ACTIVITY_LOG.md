@@ -1890,3 +1890,11 @@
 - `23cbf0e3d25f` feat(TIA API): expose parent run lineage in attempt history
 
 <!-- activity-event:push:23cbf0e3d25fa4daa961c328b2c7ccc00d8f6b36 -->
+
+## 2027-01-01T00:38:21.237Z — Push to refs/heads/fix/tia-retry-child-attempt-lineage-2027-01-01: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ad7e1f51cd5f` feat(TIA UI): show parent run lineage for retry attempts
+
+<!-- activity-event:push:ad7e1f51cd5f07f273a83a3774a154315c1e54ba -->

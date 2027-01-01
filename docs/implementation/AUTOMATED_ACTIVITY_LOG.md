@@ -1987,3 +1987,14 @@
 - `9375813cebde` fix(TIA): finalize retry events with exact executed query subset
 
 <!-- activity-event:push:9375813cebdeee28671431c78215ebc648958f22 -->
+
+## 2027-01-01T01:31:38.071Z — PR #2278 opened: fix(TIA): finalize retry attempt with exact executed subset
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 5f1cda00cb416bc45d90c28152661fdf0785dab5
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6172923475:5f1cda00cb416bc45d90c28152661fdf0785dab5 -->

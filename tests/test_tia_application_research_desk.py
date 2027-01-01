@@ -1137,7 +1137,7 @@ class TIAApplicationResearchDeskTests(unittest.TestCase):
         second_key = _tia_search_execution_idempotency_key(second_task)
         self.assertNotEqual(first_key, second_key)
 
-        _plan3, _prior3, _subset3, replay_child = app._build_research_desk_retry_subset_as(
+        _plan3, _prior3, _subset3, _second_task, replay_child = app._build_research_desk_retry_subset_as(
             object(), request_id=current_request.request_id,
             business_id=current_request.scope.business_id, prior_run_id=prior.run_id,
             query_ids=None, correlation_id="not-started-retry-run",

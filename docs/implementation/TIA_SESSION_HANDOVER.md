@@ -1251,3 +1251,28 @@ These changes improve retry intent, lineage and durable outcome recovery. They d
 2. Exercise the parallel lost-ack case end-to-end: Group release commits but acknowledgement is lost; TIA must append UNKNOWN, preserve reservation link, and block a new attempt despite the underlying reservation being RELEASED.
 3. Exercise TIA NOT_STARTED event append acknowledgement loss: committed event is recoverable and permits a fresh attempt; rolled-back/missing event leaves STARTED and blocks retry.
 4. Verify exact authorization digests are invalidated by any changed query, subset, provider, version, service, actor, task or request version.
+
+
+## 2027-01-02 continuation — PR #2309 merged: end-to-end exact retry disclosure composition
+
+- **PR #2309** merged to `main` as `2d24b59fdaa6ee1443635322ffe3a7419b0f32c9`.
+- Added a composed integration test using the real TIA retry-disclosure preparation, Foundation Owner approval workflow, `FoundationSearchDisclosureAuthorizationAdapter`, Group `AuthorizedSearchRequestClassificationResolver` and governed provider runtime.
+- The positive path proves the exact retry subset and deterministic attempt task ID prepared by TIA are the same identities presented to Group at execution. Owner approval binds the exact Business, actor, task, request/version, subset plan/payload digest, fallback provider/version/service and query IDs; only then does Group reserve usage and enter the provider adapter.
+- Negative cases change the retry subset or provider version after approval. Both are rejected before Business usage reservation and before provider adapter invocation.
+- Exact-head checks all SUCCESS: Enterprise Batch Tests, TIA D03 Research Integration Contract Tests, Census and Append Event checks. Test-only change; no provider activation, credentials, external calls, billing, model transfer, supplier communication or deployment.
+
+## 2027-01-02 continuation — PR #2318 merged: Group settlement recovery through TIA finalization and replay
+
+- **PR #2318** merged to `main` as `35cc6332ab9cc41e94cf352e72e24fc0629c04ac`.
+- Added an end-to-end composed test across TIA retry disclosure, real Foundation Owner approval, Group governed runtime, Group usage settlement audit and TIA durable Research Run Coverage.
+- Group settlement fault injection commits the exact SETTLED reservation and immutable settlement outbox, then simulates loss of the caller's commit acknowledgement. Group recovers by reading back the exact Business-scoped reservation and matching outbox event; provider invocation and settlement each occur once.
+- TIA then writes child coverage and FINALIZED attempt event. A second fault injection loses the caller acknowledgement after the TIA transaction has committed both records. The next retry reads back the exact durable child and returns `REPLAYED_FROM_DURABLE_COVERAGE` without a second provider invocation, usage reservation or settlement.
+- The test correlates the Group settlement reservation/outbox and TIA attempt/coverage using the same reservation ID, provider/service, provider request ID, receipt reference and cost basis.
+- Exact-head checks all SUCCESS: Enterprise Batch Tests, TIA D03 Research Integration Contract Tests, Census and Append Event checks. Test-only fault injection; no provider activation, credentials, external calls, billing, model transfer, supplier communication or deployment.
+
+### Next integrated execution — PostgreSQL production-path conformance
+
+1. Repeat the #2318 composed path with the actual PostgreSQL Foundation repository, PostgreSQL provider usage guard/outbox and PostgreSQL TIA Research Run Coverage repository on the same caller-owned connection and transaction boundary.
+2. Inject Group settlement commit-ack loss and TIA coverage/FINALIZED commit-ack loss against PostgreSQL, then close/reconnect and reconstruct repositories before replay. Prove durable readback returns the exact child without a second provider call or settlement.
+3. Verify transaction ordering and isolation: Group SETTLED + immutable outbox commit precedes TIA FINALIZED; TIA child coverage and FINALIZED event commit atomically; a rollback leaves no partial child and never becomes replay-eligible.
+4. Verify the same reservation/attempt/request/provider/receipt/cost-basis lineage across both PostgreSQL ledgers and test Business isolation, concurrent duplicate retry requests, and bounded history behavior.

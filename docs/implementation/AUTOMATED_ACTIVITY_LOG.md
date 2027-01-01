@@ -1388,3 +1388,14 @@
 - `83f3cb3393dd` feat(TIA UI): show unresolved provider attempt lifecycle
 
 <!-- activity-event:push:83f3cb3393ddb3cec5a1f5ab85679d0c76c88265 -->
+
+## 2027-01-01T00:23:44.926Z — PR #2275 opened: feat(TIA): expose durable unresolved research attempts
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 83f3cb3393ddb3cec5a1f5ab85679d0c76c88265
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6172232077:83f3cb3393ddb3cec5a1f5ab85679d0c76c88265 -->

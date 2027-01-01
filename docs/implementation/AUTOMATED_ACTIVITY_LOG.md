@@ -3915,3 +3915,14 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:6186267670:545854592252b180bbaf9390c009f5c43e75bd0d -->
+
+## 2027-01-01T22:19:30.605Z — PR #2300 opened: docs(TIA): record NOT_STARTED lifecycle and reconciliation next steps
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: c870c8e37369dff4d74ee394d1748b91ecb3816c
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6186268522:c870c8e37369dff4d74ee394d1748b91ecb3816c -->

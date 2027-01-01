@@ -1053,3 +1053,23 @@ These changes improve retry intent, lineage and durable outcome recovery. They d
 2. Prove the positive case using a persisted prior run: only server-derived retryable incomplete query IDs are disclosed and invoked; completed, not-started, UNKNOWN or ambiguous IDs are never replayed. Verify exact prior-run lineage, request/version, plan/payload digest, provider/version/service, idempotency and provider receipt/usage settlement.
 3. Add an application-level lost-commit-ack recovery test that joins the commit-ack fault with the public retry replay path, proving the retry returns durable child coverage without a second provider invocation after repository reconstruction.
 4. Refresh post-merge mainline checks and then continue the broader TIA evidence-to-claim, supplier-confirmed offer and commercial comparison work. Keep provider activation, external effects and production cutover behind their existing Owner gates.
+
+
+## 2027-01-01 continuation — PR #2287/#2288 merged: exact retry disclosure and lost-ack replay
+
+- **PR #2287** merged to `main` as `10050e12cec4a507571eba20951328ce0568abaa`.
+  - Strengthened TIA application tests to assert that retry disclosure preparation uses the server-derived prior-run-bound task ID, deterministic retry-disclosure idempotency key, exact selected query subset and complete subset payload digest, exact fallback provider/version/service, and `tia-research-run://{prior_run_id}` lineage.
+  - The execution test now also asserts that the actual retry task identity is stable across different client idempotency keys and that the execution idempotency key is derived from that exact task identity.
+  - Exact-head Enterprise Batch Acceptance, TIA D03 Research Integration Contract Tests, TIA DB2-L AST Census and Project Activity Ledger all completed SUCCESS.
+- **PR #2288** merged to `main` as `f2e429cef794ce5035492687f38666c8d720efea`.
+  - Added an application-level replay test using the real SQLite Research Run Coverage repository.
+  - The test persists a parent run, exact retry-child coverage and FINALIZED event; simulates loss of the caller acknowledgement after commit; closes the SQLite connection; reconstructs the repository and application transaction port; and calls the public `run_research_desk_retry_as` path.
+  - The replay returns the exact durable child, preserves `prior_run_id`, and does not call the provider a second time.
+  - Exact-head Enterprise Batch Acceptance, TIA D03 Research Integration Contract Tests, TIA DB2-L AST Census and Project Activity Ledger all completed SUCCESS.
+  - Scope is SQLite application-level restart/replay. PostgreSQL repository commit/rollback conformance remains covered separately by PR #2284; this PR does not claim a PostgreSQL application-level restart test.
+
+### Next integrated execution
+
+1. Add the corresponding PostgreSQL application-level lost-commit-ack/restart/replay acceptance using the actual PostgreSQL coverage repository and transaction composition, while keeping it conditional on the existing PostgreSQL CI test environment.
+2. Verify the retry path's provider usage reservation, exact provider receipt verification and settlement are bound to the same subset task/request/provider identity, and that ambiguous post-invocation outcomes remain UNKNOWN and cannot be replayed.
+3. Refresh post-merge mainline checks and continue the evidence-to-claim and supplier-confirmed comparable-offer workflow. No provider activation, live external requests, billing, model transfer, supplier communication or production deployment is implied by these test merges.

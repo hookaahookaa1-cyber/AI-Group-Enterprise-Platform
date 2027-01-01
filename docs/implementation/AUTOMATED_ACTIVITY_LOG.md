@@ -3360,3 +3360,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:53207518720:1:cancelled -->
+
+## 2027-01-01T22:12:51.533Z — Push to refs/heads/feat/tia-attempt-reservation-lineage-and-not-started-2027-01-01: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ee4fc79591f5` fix(TIA): serialize NOT_STARTED only in attempt events
+
+<!-- activity-event:push:ee4fc79591f576fc8b1fb79be4d4e695aeff21e2 -->

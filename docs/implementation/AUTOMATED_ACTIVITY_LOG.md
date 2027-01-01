@@ -3218,3 +3218,14 @@
 - `e0305c3e81fb` test(TIA): verify SQLite attempt ledger migration preserves rows
 
 <!-- activity-event:push:e0305c3e81fb26a9b905f67a4a32768cc5fcda32 -->
+
+## 2027-01-01T22:11:47.318Z — PR #2296 synchronize: feat(TIA): bind attempt lifecycle to Group usage reservation
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 0d8775c650362d215ecdbfc898bbb1d28792110a
+- Base: main
+- Merged: false
+- Merge commit: 923151cb3c23eb7931c5bb1b2a1449534cf1f364
+
+<!-- activity-event:pull_request:synchronize:6186173595:0d8775c650362d215ecdbfc898bbb1d28792110a -->

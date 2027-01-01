@@ -3458,3 +3458,17 @@ PR #2181 merged to `main` as `2c5377c275d6b66eb6191782aa48123ba8d31b42` from exa
 2. Complete the retry lifecycle end-to-end with durable child-run lineage, exact-subset disclosure, usage reservation, provider-attempt events and coverage linkage; verify the disclosure is bound to the exact selected query subset and provider/service/version.
 3. Add user-facing resolution status only when backed by a durable reconciliation record; otherwise keep the attempt unresolved.
 
+## 2027-01-01 continuation — PR #2277 merged: durable parent lineage for retry attempts
+
+- PR #2277 merged to `main` as `b6854bd211c21c1747515cde0fda3695347199e8` from exact tested head `28f2ae0ee265d6f6fbe869e843d712ea69874141`.
+- Extended the append-only attempt event with optional `prior_run_id`; old records remain readable as parentless events. SQLite and PostgreSQL serializers preserve the parent link in the existing immutable `record_json` payload, so no table rewrite or migration was needed.
+- Retry execution now carries its parent run ID through STARTED, UNKNOWN and FINALIZED events. The authenticated attempt-history endpoint and Workspace show the parent link.
+- Before deriving another retry subset, TIA inspects request-scoped attempt history. If a retry child attempt already exists for the selected parent but no durable child coverage record was committed, another subset is blocked. This prevents an ambiguous child attempt from being bypassed by selecting a different subset against the original parent.
+- Request and Business scope are validated across the full bounded event read; a 200-event result fails closed because lineage completeness cannot be proven.
+- Exact-head build, contract tests, PostgreSQL conformance, enterprise batch, operational acceptance, dashboard E2E, adaptive-country intelligence, D03/TIA provider contracts, trade-discovery evidence chain, DB2-L census, W1 census and append-event all completed **SUCCESS**.
+- No provider invocation, automatic replay, provider activation, billing, external transfer, supplier communication or deployment occurred.
+
+### Current next step
+
+- The retry path now has durable parent lineage and blocks unresolved/orphan child attempts. Continue by validating the exact subset disclosure → governed invocation → usage settlement → attempt FINALIZED → child coverage transaction as one complete retry lifecycle, including idempotent replay after commit acknowledgement loss. Keep unresolved attempts blocked until independently evidenced reconciliation; do not invent a reconciliation status or infer provider completion from a UI action.
+

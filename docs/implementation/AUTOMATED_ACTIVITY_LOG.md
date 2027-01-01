@@ -1914,3 +1914,14 @@
 - `4b1e706a2575` fix(TIA): verify exact scope across retry lineage events
 
 <!-- activity-event:push:4b1e706a25756c3a76c33cd15de0f28931db330d -->
+
+## 2027-01-01T00:38:56.084Z — PR #2277 opened: fix(TIA): persist parent lineage for orphan retry attempts
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 28f2ae0ee265d6f6fbe869e843d712ea69874141
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6172386900:28f2ae0ee265d6f6fbe869e843d712ea69874141 -->

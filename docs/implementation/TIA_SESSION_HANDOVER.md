@@ -1251,3 +1251,18 @@ These changes improve retry intent, lineage and durable outcome recovery. They d
 2. Exercise the parallel lost-ack case end-to-end: Group release commits but acknowledgement is lost; TIA must append UNKNOWN, preserve reservation link, and block a new attempt despite the underlying reservation being RELEASED.
 3. Exercise TIA NOT_STARTED event append acknowledgement loss: committed event is recoverable and permits a fresh attempt; rolled-back/missing event leaves STARTED and blocks retry.
 4. Verify exact authorization digests are invalidated by any changed query, subset, provider, version, service, actor, task or request version.
+
+
+## 2027-01-02 continuation — PR #2317 merged: complete NOT_STARTED lineage validation
+
+- **PR #2317** merged to `main` as `c700e3959b30fa45dcf3333483507b8fabad0b2d`.
+- TIA now requires every no-coverage child attempt admitted for another retry to have the complete durable lifecycle sequence `STARTED → NOT_STARTED`. A lone NOT_STARTED, STARTED-only, UNKNOWN, FINALIZED-without-coverage, reordered or otherwise incomplete history is blocked for reconciliation.
+- Each released child attempt's run ID and idempotency-key digest are verified against the server-derived attempt ordinal, exact subset payload and parent run. Provider/version/service and exact planned query IDs are also checked.
+- Repeated NOT_STARTED attempts advance to distinct deterministic Group attempt and reservation identities. The original first-attempt identity is preserved for compatibility. Existing durable child coverage replay remains independent and does not invoke a provider.
+- Exact-head CI all SUCCESS: Final Enterprise Batch Acceptance, TIA PostgreSQL Persistence Conformance, TIA D03 Research Integration Contract Tests, TIA Operational Acceptance, W1 D05 AST Census, TIA DB2-L AST Census and Project Activity Ledger.
+
+### Next integrated execution
+
+1. Add a persistence-level fault-injection test for TIA NOT_STARTED append commit acknowledgement loss: committed event is recovered; rolled-back append leaves STARTED and blocks.
+2. Prove the complete Group/TIA path in one integration test: confirmed release → STARTED/NOT_STARTED → fresh exact-subset disclosure → new reservation identity → provider invocation → SETTLED receipt → FINALIZED coverage → idempotent replay.
+3. Prove the ambiguous release acknowledgement path end-to-end: reservation may be RELEASED in storage, but TIA records UNKNOWN and cannot start another attempt until reconciliation establishes the actual outcome.

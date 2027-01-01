@@ -4683,3 +4683,11 @@
 - Merge commit: f488cb55fb2e29651c770484968b440a9f6508ba
 
 <!-- activity-event:pull_request:synchronize:6186341712:3d7497ce2e53f1dd12a8c65ad9ef835e6b697fb7 -->
+
+## 2027-01-01T22:26:40.918Z — Push to refs/heads/test/tia-group-usage-unknown-cross-ledger-link-2027-01-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `30e24e7108c4` test(TIA): distinguish expected reservation identity from committed usage
+
+<!-- activity-event:push:30e24e7108c461cbc54a4df8e0166ac35f3e5417 -->

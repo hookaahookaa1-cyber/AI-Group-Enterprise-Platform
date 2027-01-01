@@ -1327,8 +1327,30 @@ class TIAApplicationResearchDeskTests(unittest.TestCase):
         self.assertNotEqual(first_task, second_task)
         second_key = _tia_search_execution_idempotency_key(second_task)
         self.assertNotEqual(first_key, second_key)
+        second_run_id = "TRUN-" + idempotency_digest(
+            f"{current_request.scope.business_id}:{current_request.request_id}:{second_key}"
+        )
+        started_second = replace(
+            started, event_id="TRAE-STARTED-RETRY-2", run_id=second_run_id,
+            idempotency_key_sha256=idempotency_digest(second_key),
+            usage_reservation_id="released-reservation-2",
+        )
+        released_second = replace(
+            released, event_id="TRAE-NOT-STARTED-RETRY-2", run_id=second_run_id,
+            idempotency_key_sha256=idempotency_digest(second_key),
+            usage_reservation_id="released-reservation-2",
+        )
+        app.research_run_coverage_repository.request_events = (
+            started, released, started_second, released_second,
+        )
+        _plan3, _prior3, _subset3, third_task = app._build_research_desk_retry_subset_as(
+            object(), request_id=current_request.request_id,
+            business_id=current_request.scope.business_id, prior_run_id=prior.run_id,
+            query_ids=None, correlation_id="not-started-retry-third",
+        )
+        self.assertNotEqual(second_task, third_task)
 
-        _plan3, _prior3, _subset3, _second_task, replay_child = app._build_research_desk_retry_subset_as(
+        _plan4, _prior4, _subset4, _third_task, replay_child = app._build_research_desk_retry_subset_as(
             object(), request_id=current_request.request_id,
             business_id=current_request.scope.business_id, prior_run_id=prior.run_id,
             query_ids=None, correlation_id="not-started-retry-run",

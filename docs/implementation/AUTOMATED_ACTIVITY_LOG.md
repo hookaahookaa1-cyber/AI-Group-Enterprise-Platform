@@ -3395,3 +3395,14 @@
 - `d83a148210d6` test(TIA): allow retry only after proven reservation release
 
 <!-- activity-event:push:d83a148210d6b93b46ced8763f29d970678d8578 -->
+
+## 2027-01-01T22:13:06.443Z — PR #2296 synchronize: fix(TIA): distinguish released pre-invocation attempts from unknown outcomes
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 1749baf8a1eda2edc5dc67ea1ba63cd0cbc7012c
+- Base: main
+- Merged: false
+- Merge commit: 87cc0b741cbcb475538612357e33480f62d46c8e
+
+<!-- activity-event:pull_request:synchronize:6186173595:1749baf8a1eda2edc5dc67ea1ba63cd0cbc7012c -->

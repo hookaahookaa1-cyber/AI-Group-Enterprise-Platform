@@ -3556,3 +3556,11 @@
 - `c0dca75677bf` fix(TIA): distinguish released attempts from unknown outcomes
 
 <!-- activity-event:push:c0dca75677bf952c287f3f089e4bbf2f3fb51907 -->
+
+## 2027-01-01T22:14:12.302Z — Push to refs/heads/feat/tia-attempt-reservation-lineage-and-not-started-2027-01-01: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `e1ca4823e511` test(TIA): keep STARTED intent separate from reservation creation
+
+<!-- activity-event:push:e1ca4823e51117bc9e52e8f32c4a678ea3192f6d -->

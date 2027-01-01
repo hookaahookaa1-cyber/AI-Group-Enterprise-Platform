@@ -1197,6 +1197,62 @@ class TIAApplicationResearchDeskTests(unittest.TestCase):
         )
         self.assertIsNone(replay_child)
 
+    def test_retry_after_not_started_prepares_fresh_exact_subset_disclosure(self):
+        app, current_request, prior, query_ids = self._build_retry_case()
+        app.country_desk_search_fallback_runtime = SimpleNamespace(service_id="web_search")
+        app.country_desk_search_fallback_provider_id = "exa.search"
+        app.country_desk_search_fallback_provider_version = "lite"
+        _plan, _prior, subset, first_task = app._build_research_desk_retry_subset_as(
+            object(), request_id=current_request.request_id,
+            business_id=current_request.scope.business_id, prior_run_id=prior.run_id,
+            query_ids=None, correlation_id="fresh-disclosure-seed",
+        )
+        first_key = _tia_search_execution_idempotency_key(first_task)
+        first_run_id = "TRUN-" + idempotency_digest(
+            f"{current_request.scope.business_id}:{current_request.request_id}:{first_key}"
+        )
+        released = TIAResearchRunAttemptEvent(
+            event_id="TRAE-NOT-STARTED-DISCLOSURE-1", run_id=first_run_id,
+            scope=prior.scope, request_id=prior.request_id,
+            request_version=prior.request_version, plan_digest=subset.plan_digest,
+            payload_digest=search_request_payload_sha256(subset),
+            idempotency_key_sha256=idempotency_digest(first_key),
+            planned_query_ids=tuple(query.query_id for query in subset.queries),
+            event_type="NOT_STARTED", provider_id="exa.search",
+            provider_version="lite", service_id="web_search",
+            occurred_at="2027-01-02T00:00:00Z",
+            reason_code="provider_invocation_not_started",
+            prior_run_id=prior.run_id, usage_reservation_id="released-reservation-disclosure",
+        )
+        app.research_run_coverage_repository.request_events = (released,)
+        captured = {}
+
+        def prepare(context, **kwargs):
+            captured.update(kwargs)
+            return "fresh-disclosure-prepared"
+
+        app._prepare_research_desk_search_disclosure_for_provider_as = prepare
+        outcome = app.prepare_research_desk_retry_disclosure_as(
+            object(), request_id=current_request.request_id,
+            business_id=current_request.scope.business_id, prior_run_id=prior.run_id,
+            query_ids=None, idempotency_key="client-second-disclosure",
+            correlation_id="fresh-disclosure-second-attempt",
+        )
+        self.assertEqual(outcome, "fresh-disclosure-prepared")
+        self.assertNotEqual(captured["task_id_override"], first_task)
+        self.assertEqual(
+            captured["idempotency_key"],
+            _tia_search_retry_disclosure_idempotency_key(captured["task_id_override"]),
+        )
+        self.assertNotEqual(captured["idempotency_key"], _tia_search_retry_disclosure_idempotency_key(first_task))
+        self.assertEqual(captured["provider_id"], "exa.search")
+        self.assertEqual(captured["provider_version"], "lite")
+        self.assertEqual(
+            search_request_payload_sha256(captured["search_request_override"]),
+            search_request_payload_sha256(subset),
+        )
+        self.assertEqual(captured["prior_run_id"], prior.run_id)
+
     def test_retry_after_unknown_child_attempt_remains_blocked(self):
         app, current_request, prior, query_ids = self._build_retry_case()
         app.country_desk_search_fallback_runtime = SimpleNamespace(service_id="web_search")

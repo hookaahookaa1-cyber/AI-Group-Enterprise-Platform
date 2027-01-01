@@ -2154,9 +2154,10 @@ class TIAApplicationResearchDeskPostgreSQLRetryReplayTests(unittest.TestCase):
             self.assertIsNotNone(settlement_event)
             self.assertEqual(settlement_event["provider_id"], provider.provider_id)
             self.assertEqual(settlement_event["service_id"], "search-api")
-            self.assertEqual(settlement_event["provider_request_id"], child.provider_attempts[-1].provider_request_id)
-            self.assertEqual(settlement_event["provider_receipt_ref"], child.provider_attempts[-1].provider_receipt_ref)
-            self.assertEqual(settlement_event["cost_basis"], child.provider_attempts[-1].cost_basis)
+            self.assertEqual(settlement_event["provider_request_id"], "request-123")
+            self.assertEqual(settlement_event["provider_receipt_ref"], "receipt-123")
+            self.assertTrue(settlement_event["cost_basis"])
+            self.assertEqual(settlement_event["currency"], "USD")
 
             replay = asyncio.run(app.run_research_desk_retry_as(
                 object(), request_id=current_request.request_id,

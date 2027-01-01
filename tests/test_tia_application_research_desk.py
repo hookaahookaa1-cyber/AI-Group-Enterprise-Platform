@@ -268,6 +268,7 @@ class TIAApplicationResearchDeskTests(unittest.TestCase):
         self.assertIs(captured[0]["provider_runtime"], app.country_desk_search_fallback_runtime)
         self.assertEqual(captured[0]["provider_id"], "exa.search")
         self.assertEqual(captured[0]["provider_version"], "lite")
+        self.assertEqual(captured[0]["prior_run_id"], prior.run_id)
 
     def test_retry_subset_is_derived_only_from_persisted_incomplete_retryable_ids(self):
         app, current_request, prior, query_ids = self._build_retry_case()

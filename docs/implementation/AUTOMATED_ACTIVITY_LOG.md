@@ -4333,3 +4333,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:53208754537:1:success -->
+
+## 2027-01-01T22:23:37.379Z — Push to refs/heads/fix/group-provider-settlement-commit-ack-recovery-2027-01-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `1448a8ee3201` test(Group): align PG outbox event with reservation idempotency
+
+<!-- activity-event:push:1448a8ee3201aa7a1a21fdeba423cf19c2014166 -->

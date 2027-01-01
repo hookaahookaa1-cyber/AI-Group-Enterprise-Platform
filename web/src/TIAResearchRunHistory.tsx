@@ -560,6 +560,7 @@ export default function TIAResearchRunHistory({
           </div>
           <div className="tia-run-detail">
             <div><b>Service</b><span>{event.service_id}</span></div>
+            {event.prior_run_id && <div><b>Parent run</b><span>{event.prior_run_id}</span></div>}
             <div><b>Planned query IDs</b><span>{ids(event.planned_query_ids)}</span></div>
             <div><b>Reason</b><span>{event.reason_code ?? "Not supplied"}</span></div>
           </div>

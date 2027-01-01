@@ -2858,3 +2858,14 @@
 - `c689cf0783d2` fix(TIA): require settled provider usage for finalized coverage
 
 <!-- activity-event:push:c689cf0783d2e0e623fa49edd5d57fb307e4d065 -->
+
+## 2027-01-01T20:08:30.486Z — PR #2292 opened: fix(TIA): require settled provider usage for finalized coverage
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: ec36b099236e826740ae550721e1509d66c99ee0
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6184726159:ec36b099236e826740ae550721e1509d66c99ee0 -->

@@ -2068,3 +2068,14 @@
 - `5c50c516cf9d` fix(TIA): preserve retry block diagnostics
 
 <!-- activity-event:push:5c50c516cf9d5f3f97b98d0535144cac504c6e9e -->
+
+## 2027-01-01T15:59:27.265Z — PR #2279 opened: fix(TIA): replay finalized retry from durable coverage
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 5c50c516cf9d5f3f97b98d0535144cac504c6e9e
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6181655746:5c50c516cf9d5f3f97b98d0535144cac504c6e9e -->

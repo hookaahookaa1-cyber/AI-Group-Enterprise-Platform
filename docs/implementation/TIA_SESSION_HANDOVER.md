@@ -1205,3 +1205,26 @@ These changes improve retry intent, lineage and durable outcome recovery. They d
 2. Prove fresh disclosure authorization is bound to the new attempt task ID, exact subset digest, provider/version/service and usage attempt identity. Reject reuse of the prior attempt's authorization before reservation/provider invocation.
 3. Test full sequence NOT_STARTED → fresh disclosure → new STARTED → SETTLED/FINALIZED and durable replay, plus repeated NOT_STARTED attempts with distinct reservation IDs.
 4. Preserve exact-subset retry limits and lead visibility independently of coverage persistence.
+
+
+## 2027-01-02 continuation — PR #2304 merged: exact settlement commit-ack recovery
+
+- **PR #2304** merged to `main` as `642c46cb9cb5f3bbcddf0d6aaecc3a926234708d`.
+- `ProviderAccountingFailed` now retains the verified provider result, typed receipt and initial reservation when the provider operation returned but settlement/accounting subsequently failed. These references are only present for the post-invocation accounting stage; earlier pre-invocation failures retain the previous shape.
+- SQLite and PostgreSQL provider usage guards expose Business-scoped `get_provider_usage_audit_outbox_event(event_id, business_id)` readback.
+- Group's governed Research runtime attempts recovery after `ProviderAccountingFailed` only when:
+  1. A typed verified receipt, returned provider result and initial reservation are present.
+  2. Exact reservation readback matches reservation ID, Business, idempotency key, SETTLED state, actual units/cost, cost basis and currency.
+  3. The deterministic settlement audit event can be rebuilt from the exact request/provider/actor/task/correlation context.
+  4. The immutable outbox event exists for the exact Business and reservation, and every field in the expected settlement audit envelope matches the stored row.
+- Only then does Group reconstruct a successful `ProviderExecutionReceipt` and continue. Missing/mismatched event, RESERVED/RECONCILIATION_REQUIRED state, unavailable readback, or any identity mismatch re-raises the original accounting failure. No provider I/O is repeated.
+- Tests cover committed settlement followed by simulated lost commit acknowledgement, mismatched settlement outbox receipt reference, exact SQLite/PostgreSQL outbox readback and Business isolation.
+- Exact-head checks all SUCCESS: Governed Provider Integration Tests, Async Provider Usage, PostgreSQL Persistence Conformance, TIA Reconciliation, D03 Evidence Capture Integration, D03 Research Integration Contracts, Trade Discovery Evidence Chain, Final Enterprise Batch Acceptance, W1 D05 Census, DB2-L Census and Project Activity Ledger.
+- No provider activation, credentials, live external request, billing configuration, model transfer, supplier communication or deployment occurred.
+
+### Next integrated execution
+
+1. Extend settlement acknowledgement recovery to TIA lifecycle acceptance end-to-end: when Group recovers a committed SETTLED receipt, TIA must write FINALIZED coverage exactly once; if the TIA FINALIZED commit acknowledgement is lost, read back exact child coverage and FINALIZED attempt event before returning durable success.
+2. Prove the recovered receipt and TIA coverage use the same reservation ID, provider attempt/idempotency identity, request payload digest, provider/version/service, provider request ID, receipt reference, actual units/cost, currency and cost basis.
+3. Verify no second provider call and no second settlement occur across repeated client retries after either Group settlement-ack loss or TIA coverage-commit-ack loss.
+4. Preserve the distinction between a recoverable committed SETTLED state and an unresolved RESERVED/RECONCILIATION_REQUIRED state; never promote the latter to FINALIZED.

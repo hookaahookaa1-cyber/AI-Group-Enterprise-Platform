@@ -3477,3 +3477,11 @@
 - `d90149d766ee` test(TIA): import patch for provider lifecycle fault injection
 
 <!-- activity-event:push:d90149d766ee9a822ab0007b9126172c91f3c139 -->
+
+## 2027-01-01T22:13:46.180Z — Push to refs/heads/feat/tia-attempt-reservation-lineage-and-not-started-2027-01-01: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `330f82165d95` fix(TIA): preserve durable NOT_STARTED lifecycle state
+
+<!-- activity-event:push:330f82165d95e3bed1e1003c48039fcef797c5b7 -->

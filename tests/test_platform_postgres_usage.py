@@ -172,7 +172,7 @@ class PostgreSQLProviderUsageGuardTests(unittest.TestCase):
 
     def test_exact_usage_settlement_outbox_readback_is_business_scoped(self):
         reservation = self.reserve(
-            key="idem-OUTBOX-READBACK", reservation="RSV-OUTBOX-READBACK",
+            key="idem-RSV-OUTBOX-READBACK", reservation="RSV-OUTBOX-READBACK",
             audit_event=self.audit("RSV-OUTBOX-READBACK"),
         )
         settlement_event = self.audit("RSV-OUTBOX-READBACK", event_kind="settled")

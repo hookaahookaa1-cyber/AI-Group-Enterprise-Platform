@@ -3110,3 +3110,11 @@
 - `978a4adffcb2` fix(TIA): derive reservation identity in execution boundary
 
 <!-- activity-event:push:978a4adffcb22fccdd9eb5cc08d621e78829c4d8 -->
+
+## 2027-01-01T22:10:48.994Z — Push to refs/heads/feat/tia-attempt-reservation-lineage-and-not-started-2027-01-01: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `1333625b5887` fix(TIA): distinguish planned from released usage reservations
+
+<!-- activity-event:push:1333625b5887e55a0b1bb7e245b9ca43ce1df2f2 -->

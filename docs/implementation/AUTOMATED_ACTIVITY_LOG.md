@@ -3259,3 +3259,11 @@
 - `032194cc22bc` fix(TIA): retain existing lifecycle event schema
 
 <!-- activity-event:push:032194cc22bcda4776a422fca7308ef9e128ae25 -->
+
+## 2027-01-01T22:12:01.630Z — Push to refs/heads/feat/tia-attempt-reservation-lineage-and-not-started-2027-01-01: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `8cd771dabcdd` fix(TIA): classify only released pre-invocation attempts as retry-safe
+
+<!-- activity-event:push:8cd771dabcdddcbf48795b466b9acf6d433e246b -->

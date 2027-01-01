@@ -1132,3 +1132,26 @@ These changes improve retry intent, lineage and durable outcome recovery. They d
 2. For every ambiguous case, verify Group usage state/audit remains reconciliation-required or otherwise durably identifiable, TIA records UNKNOWN (or leaves the durable STARTED intent unresolved when finalization cannot be safely written), and retry is blocked before provider invocation.
 3. Keep pre-invocation release distinct: only a verified not-invoked/released outcome may be treated as not started; do not conflate it with post-invocation UNKNOWN.
 4. Preserve definitive provider-rate-limit subset retry as the only automatic retryable failure currently admitted, and keep exact subset disclosure authorization mandatory.
+
+
+## 2027-01-02 continuation — PR #2296 merged: definitive NOT_STARTED vs post-invocation UNKNOWN
+
+- **PR #2296** merged to `main` as `a3f9200687ef54673098b117e14ca846aacd0b99` from exact tested head `7915718663b1727b8237376b660e195513a99d01`.
+- Group now exposes a deterministic provider-attempt/reservation identity helper. TIA uses it to validate the exact reservation ID returned by a successful governed invocation.
+- TIA attempt history now distinguishes:
+  - `STARTED`: durable intent only; does not claim a usage reservation has already been created.
+  - `NOT_STARTED`: Group definitively proves provider adapter invocation did not begin and the exact Business reservation was released, or a trusted Group invocation rejection is proven to have happened before reservation/provider execution. The actual released reservation ID is retained where one existed.
+  - `UNKNOWN`: provider invocation may have occurred or accounting/settlement outcome is ambiguous. Retained reservation ID is recorded when available; replay remains blocked.
+  - `FINALIZED`: Group returns exact expected reservation with settled typed receipt and matching provider/service identity; TIA coverage and FINALIZED event are written.
+- Group post-settlement response validation and circuit-state persistence failures now carry reservation identity into TIA, so they cannot be misclassified as NOT_STARTED.
+- Added PostgreSQL migration v4 to admit NOT_STARTED in the append-only event type constraint and SQLite additive table rebuild preserving existing event history and triggers.
+- Exact-head CI on #2296 passed: TIA PostgreSQL Persistence Conformance, Final Enterprise Batch Acceptance, TIA D03 Research Integration Contract Tests, TIA Operational Acceptance, TIA Adaptive Country Intelligence, TIA D03 Evidence Capture, TIA Discovery/Website Provider, TIA Async Provider Usage, TIA Trade Discovery Evidence Chain, W1 D05 AST Census, TIA DB2-L AST Census and Project Activity Ledger.
+- No provider activation, credential setup, external request, paid billing, model transfer, supplier communication or deployment occurred.
+
+### Next integrated execution — exact retry disclosure and reconciliation
+
+1. Inspect the complete retry path from `prepare_research_desk_retry_disclosure_as` through authenticated run and Group `ModelProcessingSourceAuthorizer` / Search Disclosure Authorization. Prove the authorization binds the exact retry-subset SearchRequest payload digest, query IDs, task ID, Business, actor, provider/version/service and idempotency identity.
+2. Prove any change to subset, provider, request version, task, service or query invalidates authorization before Business usage reservation and before provider adapter I/O. Preserve primary partial successes; fallback may only receive the exact uncompleted/retryable subset with a separate exact authorization.
+3. Test post-invocation UNKNOWN with and without a Group usage receipt, settlement commit acknowledgement loss, and reconciliation recovery. Until reconciliation resolves the original reservation, no replay or alternate-subset invocation is allowed.
+4. Verify definitive NOT_STARTED remains retry-safe only as a pre-invocation release outcome, not as evidence that a provider query failed or is eligible for a generic retry.
+5. Keep discovery leads and partial results visible even when durable coverage cannot be safely finalized; no accounting uncertainty should silently erase useful discovery evidence.

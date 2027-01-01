@@ -3885,3 +3885,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:6186268046:2039da5d59d7718b977be52beb7e6d2a94e282e0 -->
+
+## 2027-01-01T22:19:19.007Z — Push to refs/heads/docs/tia-not-started-reservation-lineage-handover-2027-01-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `2039da5d59d7` docs(TIA): record reservation lineage and NOT_STARTED lifecycle
+
+<!-- activity-event:push:2039da5d59d7718b977be52beb7e6d2a94e282e0 -->

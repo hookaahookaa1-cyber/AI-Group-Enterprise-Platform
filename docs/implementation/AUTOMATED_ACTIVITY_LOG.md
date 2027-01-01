@@ -4083,3 +4083,11 @@
 - `13cb1dcc2f4c` fix(TIA): reconcile orphan attempts before requiring fallback identity
 
 <!-- activity-event:push:13cb1dcc2f4c9497cd11f5efa40feee534669ff5 -->
+
+## 2027-01-01T22:21:03.495Z — Push to refs/heads/fix/group-provider-settlement-commit-ack-recovery-2027-01-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `c35f2f42008b` feat(Group): add exact SQLite usage outbox readback
+
+<!-- activity-event:push:c35f2f42008ba2df8cbf65b1eb28c5c0afb94d80 -->

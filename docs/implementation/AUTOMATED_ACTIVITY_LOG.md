@@ -3858,3 +3858,11 @@
 - `48ccaa664a3a` docs(TIA): record provider reservation lifecycle boundary
 
 <!-- activity-event:push:48ccaa664a3ab8a5d1a190bd8249144bb7213bb6 -->
+
+## 2027-01-01T22:19:14.697Z — Push to refs/heads/docs/tia-not-started-settlement-reconciliation-handover-2027-01-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `c870c8e37369` docs(TIA): record not-started lifecycle and reconciliation next steps
+
+<!-- activity-event:push:c870c8e37369dff4d74ee394d1748b91ecb3816c -->

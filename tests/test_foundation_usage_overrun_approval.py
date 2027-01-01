@@ -39,7 +39,7 @@ def artifact(**overrides):
         approved_max_cost="2.00",
         currency="USD",
         created_at="2026-01-01T00:00:00Z",
-        expires_at="2027-01-01T00:00:00Z",
+        expires_at="2027-01-02T00:00:00Z",
         state=UsageOverrunApprovalState.APPROVED,
     )
     values.update(overrides)

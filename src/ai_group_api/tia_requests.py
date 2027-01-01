@@ -876,6 +876,7 @@ def register_tia_request_routes(app, tia_application) -> None:
             return {
                 "request_id": request_id,
                 "count": len(events),
+                "truncated": len(events) == limit,
                 "items": [{
                     "event_id": item.event_id,
                     "run_id": item.run_id,

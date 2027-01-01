@@ -4254,3 +4254,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:6186304158:272e0a4e17fbfc67182af25433b5f5d80bf27dc6 -->
+
+## 2027-01-01T22:22:38.225Z — Push to refs/heads/fix/group-provider-settlement-commit-ack-recovery-2027-01-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `4ac85dca0551` test(Group): verify SQLite settlement outbox exact readback
+
+<!-- activity-event:push:4ac85dca05515ddf2f67dce146601e8c95030331 -->

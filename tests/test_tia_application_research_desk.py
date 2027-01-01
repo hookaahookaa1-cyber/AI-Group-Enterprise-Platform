@@ -138,6 +138,13 @@ class TIAApplicationResearchDeskTests(unittest.TestCase):
                     raise RuntimeError("request not found")
                 return (prior,)
 
+            def list_attempt_events_for_business(self, run_id, *, business_id, limit):
+                if run_id != prior.run_id or business_id != current_request.scope.business_id:
+                    raise RuntimeError("attempt history not found")
+                return self.attempt_events
+
+            attempt_events = ()
+
         app.research_run_coverage_repository = CoverageRepository()
         return app, current_request, prior, query_ids
 
@@ -269,6 +276,52 @@ class TIAApplicationResearchDeskTests(unittest.TestCase):
         )
         self.assertTrue(task_id.startswith("tia-research-retry:"))
 
+    def test_retry_blocks_unresolved_or_truncated_prior_attempt_history(self):
+        app, current_request, prior, query_ids = self._build_retry_case()
+        repository = app.research_run_coverage_repository
+
+        def attempt(event_id, event_type):
+            return TIAResearchRunAttemptEvent(
+                event_id=event_id, run_id=prior.run_id, scope=prior.scope,
+                request_id=prior.request_id, request_version=prior.request_version,
+                plan_digest=prior.plan_digest, payload_digest=prior.payload_digest,
+                idempotency_key_sha256=prior.idempotency_key_sha256,
+                planned_query_ids=prior.planned_query_ids, event_type=event_type,
+                provider_id="youcom.web", provider_version="v1",
+                service_id="web_search", occurred_at="2026-12-29T12:00:00Z",
+            )
+
+        for event_type in ("STARTED", "UNKNOWN"):
+            repository.attempt_events = (attempt(f"TRAE-{event_type}", event_type),)
+            with self.subTest(event_type=event_type):
+                with self.assertRaisesRegex(ValueError, "unresolved STARTED or UNKNOWN"):
+                    app._build_research_desk_retry_subset_as(
+                        object(), request_id=current_request.request_id,
+                        business_id=current_request.scope.business_id,
+                        prior_run_id=prior.run_id, query_ids=None,
+                        correlation_id=f"retry-{event_type.lower()}",
+                    )
+
+        repository.attempt_events = (attempt("TRAE-FINALIZED", "FINALIZED"),)
+        _plan, _prior, subset, _task_id = app._build_research_desk_retry_subset_as(
+            object(), request_id=current_request.request_id,
+            business_id=current_request.scope.business_id,
+            prior_run_id=prior.run_id, query_ids=None,
+            correlation_id="retry-finalized",
+        )
+        self.assertEqual(set(item.query_id for item in subset.queries), set(query_ids[1:3]))
+
+        repository.attempt_events = tuple(
+            attempt(f"TRAE-BOUND-{index}", "FINALIZED") for index in range(200)
+        )
+        with self.assertRaisesRegex(ValueError, "bounded read limit"):
+            app._build_research_desk_retry_subset_as(
+                object(), request_id=current_request.request_id,
+                business_id=current_request.scope.business_id,
+                prior_run_id=prior.run_id, query_ids=None,
+                correlation_id="retry-truncated",
+            )
+
     def test_retry_subset_accepts_only_selected_server_eligible_ids_and_task_id_is_stable(self):
         app, current_request, prior, query_ids = self._build_retry_case()
         _plan, _loaded, _subset, task_all = app._build_research_desk_retry_subset_as(
@@ -299,6 +352,9 @@ class TIAApplicationResearchDeskTests(unittest.TestCase):
 
             def list_for_business(self, request_id, *, business_id, limit):
                 return (prior, child)
+
+            def list_attempt_events_for_business(self, run_id, *, business_id, limit):
+                return ()
 
         app.research_run_coverage_repository = ChildCoverageRepository()
         with self.assertRaisesRegex(ValueError, "already has a retry child"):

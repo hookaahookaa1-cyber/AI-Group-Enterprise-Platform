@@ -4110,3 +4110,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:53208461203:1:cancelled -->
+
+## 2027-01-01T22:21:14.437Z — Push to refs/heads/feat/tia-safe-retry-after-not-started-2027-01-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `448ea764ad0b` test(TIA): capture retry task identity on replay-allowed path
+
+<!-- activity-event:push:448ea764ad0b136243c7cb69c68b4905c533bbf0 -->

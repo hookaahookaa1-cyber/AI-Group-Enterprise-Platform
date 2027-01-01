@@ -3442,3 +3442,19 @@ PR #2181 merged to `main` as `2c5377c275d6b66eb6191782aa48123ba8d31b42` from exa
 - Do not invent a universal TTL or retention rule. Keep classification/retention and legal-hold decisions at their approved governance boundary.
 - No provider account or credentials were provisioned, no provider was activated, no external search/provider request or health probe was made, no free credit or paid usage was consumed, no target-site retrieval, model transfer, supplier communication, migration application, production deployment or cutover occurred.
 
+## 2027-01-01 continuation — PR #2276 merged: unresolved provider attempts block exact-subset retry
+
+- PR #2276 merged to `main` as `d8183b718e39abb71a699ceeae7b45b87c7bfdd0` from exact tested head `0cd4224b68fa866ab611cbe0148c96198c0ba557`.
+- `_build_research_desk_retry_subset_as` now requires the durable attempt-history repository read before deriving retry eligibility. A missing attempt-history read contract fails closed.
+- Latest lifecycle event per provider/service is evaluated. Any latest `STARTED` or `UNKNOWN` blocks retry until provider outcome reconciliation; `FINALIZED` allows the existing persisted-coverage eligibility checks to proceed.
+- A 200-event bounded history is treated as potentially truncated and blocks retry rather than assuming the visible subset proves completeness. Events are checked against the exact prior run, TradeRequest and Business scope.
+- Legacy coverage rows with no attempt events retain the existing coverage-based retry path; no event history is fabricated for older runs.
+- Exact-head contract tests, operational acceptance, enterprise batch, PostgreSQL conformance, DB2-L census, W1 census and append-event all completed **SUCCESS**.
+- No automatic resolution of UNKNOWN was introduced. No retry of unresolved work, provider activation, external provider call, credentials, billing, model transfer, supplier communication or deployment occurred.
+
+### Next integrated execution
+
+1. Reconcile ambiguous attempts through a separately evidenced provider receipt or explicit authorized reconciliation action; do not auto-replay STARTED/UNKNOWN.
+2. Complete the retry lifecycle end-to-end with durable child-run lineage, exact-subset disclosure, usage reservation, provider-attempt events and coverage linkage; verify the disclosure is bound to the exact selected query subset and provider/service/version.
+3. Add user-facing resolution status only when backed by a durable reconciliation record; otherwise keep the attempt unresolved.
+

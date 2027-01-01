@@ -1895,6 +1895,12 @@ class TIAApplication:
             raise ValueError(
                 "TradeRequest attempt history reached the bounded read limit; retry lineage cannot be proven"
             )
+        if any(
+            event.request_id != request_id or event.scope != prior.scope
+            or event.scope.business_id != business_id
+            for event in request_events
+        ):
+            raise TIAAuthorizationError("TradeRequest attempt history contains a different Business scope")
         if any(event.prior_run_id == prior.run_id for event in request_events):
             raise ValueError(
                 "Prior run already has a durable retry attempt; reconcile or continue from its persisted child run"

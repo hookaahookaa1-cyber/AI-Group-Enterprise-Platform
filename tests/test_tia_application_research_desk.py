@@ -1287,7 +1287,7 @@ class TIAApplicationResearchDeskTests(unittest.TestCase):
         first_run_id = "TRUN-" + idempotency_digest(
             f"{current_request.scope.business_id}:{current_request.request_id}:{first_key}"
         )
-        released = TIAResearchRunAttemptEvent(
+        started = TIAResearchRunAttemptEvent(
             event_id="TRAE-STARTED-RETRY-1", run_id=first_run_id,
             scope=prior.scope, request_id=prior.request_id,
             request_version=prior.request_version, plan_digest=subset.plan_digest,
@@ -1350,8 +1350,8 @@ class TIAApplicationResearchDeskTests(unittest.TestCase):
         first_run_id = "TRUN-" + idempotency_digest(
             f"{current_request.scope.business_id}:{current_request.request_id}:{first_key}"
         )
-        released = TIAResearchRunAttemptEvent(
-            event_id="TRAE-NOT-STARTED-DISCLOSURE-1", run_id=first_run_id,
+        started = TIAResearchRunAttemptEvent(
+            event_id="TRAE-STARTED-DISCLOSURE-1", run_id=first_run_id,
             scope=prior.scope, request_id=prior.request_id,
             request_version=prior.request_version, plan_digest=subset.plan_digest,
             payload_digest=search_request_payload_sha256(subset),

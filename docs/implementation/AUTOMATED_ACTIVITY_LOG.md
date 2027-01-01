@@ -1332,3 +1332,11 @@
 - `2b9ef2992050` feat(TIA): list durable attempt events by exact request scope
 
 <!-- activity-event:push:2b9ef2992050bfaef094844e80dd009fc4bdf152 -->
+
+## 2027-01-01T00:22:58.248Z — Push to refs/heads/feat/tia-research-attempt-history-read-2027-01-01: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `3fb65425c85a` feat(TIA): authorize exact-scope research attempt history reads
+
+<!-- activity-event:push:3fb65425c85a60b745b63769f2418d6f7f73e0c4 -->

@@ -3126,3 +3126,11 @@
 - `b1be52e5fa36` test(TIA): distinguish released and ambiguous provider attempts
 
 <!-- activity-event:push:b1be52e5fa3690d84eacd5b0ae513be8edd8bc40 -->
+
+## 2027-01-01T22:11:03.874Z — Push to refs/heads/feat/tia-attempt-reservation-lineage-and-not-started-2027-01-01: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `8bfc010da69d` test(TIA): cover durable NOT_STARTED reservation lineage
+
+<!-- activity-event:push:8bfc010da69dc998be661b769402159fd14a0241 -->

@@ -18,7 +18,7 @@ from tia.discovery.reference_errors import TIAResearchReferenceResolutionError
 from tia.discovery.research_desk import TIAResearchDeskInputs, TIAResearchDeskService
 from tia.discovery.search_request import build_group_exploratory_search_request
 from tia.discovery.research_run_coverage import (
-    TIAResearchProviderAttempt, TIAResearchRunCoverage, idempotency_digest,
+    TIAResearchProviderAttempt, TIAResearchRunAttemptEvent, TIAResearchRunCoverage, idempotency_digest,
 )
 from group_operating_systems.research.search_disclosure import search_request_payload_sha256
 from tia.discovery.query_planner import LocalizedQueryTerms
@@ -349,6 +349,36 @@ class TIAApplicationResearchDeskTests(unittest.TestCase):
         self.assertEqual(coverage_repository.args, (current_request.request_id, current_request.scope.business_id, 10))
         self.assertEqual(audit[-1][1], "tia.request.read")
         self.assertEqual(audit[-1][2], "research_run_coverage")
+
+    def test_attempt_history_read_is_authorized_and_business_scoped(self):
+        fixed = datetime(2026, 12, 29, 12, 0, tzinfo=timezone.utc)
+        app, current_request, provider, repository, audit = self.build_app(clock=lambda: fixed)
+        repository.get_business = lambda business_id: object()
+        event = TIAResearchRunAttemptEvent(
+            event_id="TRAE-HISTORY", run_id="TRUN-HISTORY", scope=current_request.scope,
+            request_id=current_request.request_id, request_version=current_request.version,
+            plan_digest="plan-digest", payload_digest="payload-digest",
+            idempotency_key_sha256=idempotency_digest("history-key"),
+            planned_query_ids=("q1",), event_type="STARTED", provider_id="youcom.web",
+            provider_version="v1", service_id="web_search",
+            occurred_at="2026-12-29T12:00:00Z",
+        )
+
+        class CoverageRepository:
+            def list_attempt_events_for_request(self, request_id, *, business_id, limit):
+                self.args = (request_id, business_id, limit)
+                return (event,)
+
+        coverage_repository = CoverageRepository()
+        app.research_run_coverage_repository = coverage_repository
+        result = app.list_research_run_attempt_events_as(
+            object(), request_id=current_request.request_id,
+            business_id=current_request.scope.business_id, limit=25,
+        )
+        self.assertEqual(result, (event,))
+        self.assertEqual(coverage_repository.args, (current_request.request_id, current_request.scope.business_id, 25))
+        self.assertEqual(audit[-1][1], "tia.request.read")
+        self.assertEqual(audit[-1][2], "research_run_attempt_events")
 
     def test_application_passes_trusted_context_and_server_utc_time_to_d03_provider(self):
         fixed = datetime(2026, 12, 26, 20, 45, tzinfo=timezone.utc)

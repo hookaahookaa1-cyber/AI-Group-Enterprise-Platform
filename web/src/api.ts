@@ -89,7 +89,7 @@ export type TIAResearchAttemptEvent = {
   planned_query_ids: string[]; occurred_at: string; reason_code: string | null;
 };
 export type TIAResearchAttemptEventList = {
-  request_id: string; count: number; items: TIAResearchAttemptEvent[];
+  request_id: string; count: number; truncated: boolean; items: TIAResearchAttemptEvent[];
 };
 
 export type TIAD03ProjectLinkResponse = {

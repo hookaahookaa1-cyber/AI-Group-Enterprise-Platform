@@ -4593,3 +4593,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:6186341712:4af08bb71ed4d1daf1c38bef9572f610501b9621 -->
+
+## 2027-01-01T22:25:42.015Z — Push to refs/heads/fix/tia-retry-after-definitive-not-started-2027-01-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `4af08bb71ed4` test(TIA): prove exact retry disclosure gates provider invocation
+
+<!-- activity-event:push:4af08bb71ed4d1daf1c38bef9572f610501b9621 -->

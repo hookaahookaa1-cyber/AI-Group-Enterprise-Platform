@@ -2616,6 +2616,10 @@ class TIAApplication:
             provider_id=selected_provider_id, provider_version=selected_provider_version,
             service_id=runtime.service_id, prior_run_id=prior_run_id,
         )
+        if prior_run_id is not None and not intent_written:
+            raise TIAResearchIntegrationError(
+                "retry attempt STARTED intent could not be durably persisted; provider invocation is blocked"
+            )
         try:
             result = await execute_group_search_request_governed(
                 search_request,

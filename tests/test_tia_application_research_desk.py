@@ -367,6 +367,45 @@ class TIAApplicationResearchDeskTests(unittest.TestCase):
                 correlation_id="retry-alternate-subset",
             )
 
+    def test_retry_accounting_failure_records_unknown_and_never_finalizes(self):
+        from unittest.mock import patch
+        from ai_group_platform.provider_execution import ProviderAccountingFailed
+
+        app, current_request, _provider, _repository, _audit = self.build_app(
+            clock=lambda: datetime(2027, 1, 1, 12, 0, tzinfo=timezone.utc),
+        )
+        events = []
+        app._append_research_run_attempt_event = lambda **kwargs: (
+            events.append(kwargs["event_type"]) or True
+        )
+        runtime = SimpleNamespace(service_id="web_search")
+
+        async def accounting_failure(*args, **kwargs):
+            raise ProviderAccountingFailed("usage-reservation-ambiguous")
+
+        with patch("tia.application.execute_group_search_request_governed", accounting_failure):
+            with self.assertRaises(ProviderAccountingFailed):
+                asyncio.run(app._run_group_search_request_as(
+                    object(), request_id=current_request.request_id,
+                    business_id=current_request.scope.business_id,
+                    search_request=build_group_exploratory_search_request(
+                        app.plan_country_desk_search_as(
+                            object(), request_id=current_request.request_id,
+                            business_id=current_request.scope.business_id,
+                            correlation_id="retry-accounting-failure-plan",
+                        ).exploratory_plan
+                    ),
+                    idempotency_key="retry-accounting-failure-key",
+                    correlation_id="retry-accounting-failure",
+                    audit_resource_type="research_desk_subset_retry",
+                    task_id_override="retry-accounting-failure-task",
+                    provider_runtime=runtime,
+                    provider_id="exa.search", provider_version="lite",
+                    prior_run_id="TRUN-PRIOR",
+                ))
+        self.assertEqual(events, ["STARTED", "UNKNOWN"])
+        self.assertNotIn("FINALIZED", events)
+
     def test_retry_blocks_provider_invocation_when_started_intent_cannot_be_persisted(self):
         app, current_request, prior, query_ids = self._build_retry_case()
         _plan, _prior, subset, task_id = app._build_research_desk_retry_subset_as(

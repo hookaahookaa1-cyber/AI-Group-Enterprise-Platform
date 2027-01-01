@@ -1,7 +1,6 @@
 """TIA application tests for trusted Research Desk reads and server clock."""
 import asyncio
 import tia.application as tia_application_module
-from unittest.mock import patch
 import hashlib
 import json
 import os

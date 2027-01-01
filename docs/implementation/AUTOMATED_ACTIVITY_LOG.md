@@ -3564,3 +3564,14 @@
 - `e1ca4823e511` test(TIA): keep STARTED intent separate from reservation creation
 
 <!-- activity-event:push:e1ca4823e51117bc9e52e8f32c4a678ea3192f6d -->
+
+## 2027-01-01T22:14:14.841Z — PR #2296 synchronize: feat(TIA): bind attempt lifecycle to Group usage reservation
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: e1ca4823e51117bc9e52e8f32c4a678ea3192f6d
+- Base: main
+- Merged: false
+- Merge commit: 0eadd83ca7c84c04b27fd4f23ba411afff94defe
+
+<!-- activity-event:pull_request:synchronize:6186173595:e1ca4823e51117bc9e52e8f32c4a678ea3192f6d -->

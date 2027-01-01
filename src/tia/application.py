@@ -44,7 +44,7 @@ from group_operating_systems.research.search_disclosure import search_request_pa
 from group_operating_systems.research.search_provider import SearchRequest
 from group_operating_systems.research.search_provider_runtime import (
     GovernedResearchSearchRuntime, ResearchSearchInvocationError,
-    search_provider_attempt_identity,
+    SearchProviderTemporarilyUnavailable, search_provider_attempt_identity,
 )
 from ai_group_platform.provider_execution import ProviderInvocationNotStarted
 from tia.discovery.models import DiscoveryCandidateStatus
@@ -2670,9 +2670,9 @@ class TIAApplication:
                     usage_reservation_id=exc.reservation_id,
                 )
             raise
-        except ResearchSearchInvocationError as exc:
+        except (ResearchSearchInvocationError, SearchProviderTemporarilyUnavailable) as exc:
             if intent_written:
-                not_started = exc.reservation_id is None
+                not_started = getattr(exc, "reservation_id", None) is None
                 self._append_research_run_attempt_event(
                     run_id=run_id, request=request, search_request=search_request,
                     idempotency_key=key,

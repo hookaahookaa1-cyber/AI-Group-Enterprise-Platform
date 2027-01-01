@@ -542,6 +542,7 @@ class PostgreSQLTIAResearchRunCoverageRepository:
             "event_type": item.event_type, "provider_id": item.provider_id,
             "provider_version": item.provider_version, "service_id": item.service_id,
             "occurred_at": item.occurred_at, "reason_code": item.reason_code,
+            "prior_run_id": item.prior_run_id,
         }, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
         with self._connection.cursor() as cur:
             cur.execute("""

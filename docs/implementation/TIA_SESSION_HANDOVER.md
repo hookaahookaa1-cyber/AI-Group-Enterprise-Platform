@@ -1091,3 +1091,23 @@ These changes improve retry intent, lineage and durable outcome recovery. They d
 2. Add positive and negative conformance cases for wrong provider/version/service, wrong attempt ID, wrong query subset/payload digest, missing or mismatched receipt, settlement failure/ambiguity and response-validation failure after usage settlement.
 3. Prove any ambiguous post-invocation or accounting outcome remains `UNKNOWN`, blocks replay, and requires reconciliation; only definitive retryable query outcomes may be included in a subsequent exact-subset retry.
 4. Continue the broader TIA evidence-to-claim and supplier-confirmed comparable-offer path after this lifecycle boundary is stable.
+
+
+## 2027-01-01 continuation — PR #2292 merged: TIA FINALIZED requires settled provider usage
+
+- **PR #2292** merged to `main` as `eb9ddf0d824de3812c23522f538c05ed0ba05389`.
+- TIA now refuses to persist a provider attempt as `FINALIZED` in Research Run Coverage unless the returned governed execution includes:
+  - usage settlement status exactly `SETTLED`;
+  - a non-empty durable usage reservation ID;
+  - a typed `ProviderUsageReceipt`;
+  - receipt provider and service identities matching the exact provider attempt.
+- The check happens before the coverage record and FINALIZED attempt event are written. Invalid or unresolved accounting leaves immediate search results available but returns `coverage_persistence_status=UNAVAILABLE` and clears the durable run ID, preventing that outcome from becoming retry-eligible.
+- Negative tests cover RESERVED, RECONCILIATION_REQUIRED, missing receipt, missing reservation ID, wrong provider and wrong service. The positive rate-limit test now supplies a settled typed receipt and still preserves the definitive provider-rate-limit query as retryable.
+- Exact-head checks all SUCCESS: TIA PostgreSQL Persistence Conformance, Final Enterprise Batch Acceptance, TIA D03 Research Integration Contract Tests, TIA Operational Acceptance, W1 D05 AST Census, TIA DB2-L AST Census and Project Activity Ledger.
+- Group remains the authority for full exact SearchRequest/attempt/receipt verification and immutable usage settlement evidence; TIA stores the durable usage reservation link and its own payload-free run/query/provider coverage. This PR adds no duplicate provider receipt store.
+
+### Next integrated execution
+
+1. Verify the TIA usage reservation link and Group immutable settlement audit/outbox can be correlated unambiguously for every provider attempt, including primary/fallback and retry subsets. Assert the same payload digest, provider/version/service, reservation ID, provider request ID, receipt reference and cost basis across both records.
+2. Verify ambiguous post-invocation accounting outcomes write UNKNOWN attempt history, retain the Group reservation/audit reconciliation evidence, and block replay; distinguish this from pre-invocation release and definitive provider-rate-limit retryability.
+3. Continue only after these lifecycle and audit joins are covered; preserve discovery leads and partial results independently of whether coverage persistence succeeds.

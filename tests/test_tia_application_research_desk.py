@@ -19,7 +19,7 @@ from ai_group_platform.postgres_schema_migrations import PostgresSchemaMigration
 from group_operating_systems.research.search_provider import SearchLead, SearchProviderFailure, SearchResponse
 from group_operating_systems.research.search_provider_runtime import SearchProviderInvocation
 from tests.test_research_search_provider_runtime import (
-    FakeUsageGuard, FakeVerifier, FakeClassificationResolver, make_runtime,
+    FakeAdapter, FakeUsageGuard, FakeVerifier, FakeClassificationResolver, make_runtime,
 )
 
 from tia.application import (
@@ -842,6 +842,65 @@ class TIAApplicationResearchDeskTests(unittest.TestCase):
                 ))
         self.assertEqual(events, ["STARTED", "UNKNOWN"])
         self.assertNotIn("FINALIZED", events)
+
+    def test_real_group_runtime_accounting_ambiguity_links_reserved_usage_to_tia_unknown(self):
+        app, current_request, prior, _query_ids = self._build_retry_case()
+        adapter = FakeAdapter()
+        runtime, _adapter, _verifier, guard = make_runtime(adapter=adapter)
+
+        def fail_settlement(*args, **kwargs):
+            guard.settle_calls += 1
+            raise RuntimeError("simulated usage settlement acknowledgement ambiguity")
+
+        guard.settle = fail_settlement
+        app.country_desk_search_runtime = runtime
+        app.country_desk_search_provider_id = adapter.provider_id
+        app.country_desk_search_provider_version = adapter.provider_version
+        events = []
+        app._append_research_run_attempt_event = lambda **kwargs: (
+            events.append(kwargs.copy()) or True
+        )
+        plan = app.plan_country_desk_search_as(
+            object(), request_id=current_request.request_id,
+            business_id=current_request.scope.business_id,
+            correlation_id="group-tia-unknown-join",
+        )
+        full_request = build_group_exploratory_search_request(plan.exploratory_plan)
+        search_request = replace(full_request, queries=(full_request.queries[0],))
+        idempotency_key = "group-tia-unknown-join-key"
+        _attempt_id, expected_reservation_id = search_provider_attempt_identity(
+            business_id=current_request.scope.business_id,
+            provider_id=adapter.provider_id, provider_version=adapter.provider_version,
+            idempotency_key=idempotency_key,
+        )
+
+        from ai_group_platform.provider_execution import ProviderAccountingFailed
+        with self.assertRaises(ProviderAccountingFailed) as raised:
+            asyncio.run(app._run_group_search_request_as(
+                object(), request_id=current_request.request_id,
+                business_id=current_request.scope.business_id,
+                search_request=search_request, idempotency_key=idempotency_key,
+                correlation_id="group-tia-unknown-join",
+                audit_resource_type="research_desk_subset_retry",
+                prior_run_id=prior.run_id,
+            ))
+
+        self.assertEqual(adapter.calls, 1)
+        self.assertEqual(guard.reserve_calls, 1)
+        self.assertEqual(guard.settle_calls, 1)
+        self.assertEqual(raised.exception.reservation_id, expected_reservation_id)
+        self.assertEqual(
+            [event["event_type"] for event in events], ["STARTED", "UNKNOWN"],
+        )
+        # STARTED records the deterministic expected reservation identity, not proof
+        # that the Group usage reservation has already been committed.
+        self.assertEqual(events[0]["usage_reservation_id"], expected_reservation_id)
+        self.assertEqual(events[1]["usage_reservation_id"], expected_reservation_id)
+        self.assertEqual(events[1]["reason_code"], "provider_execution_raised")
+        reservation = guard.reservations[expected_reservation_id]
+        self.assertEqual(reservation.status.value, "RESERVED")
+        self.assertIsNone(reservation.actual_units)
+        self.assertIsNone(reservation.actual_cost)
 
     def test_pre_invocation_released_reservation_is_durable_not_started_not_unknown(self):
         app, current_request, prior, query_ids = self._build_retry_case()

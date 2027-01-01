@@ -16,6 +16,8 @@ from uuid import uuid4
 from typing import Callable
 
 from group_foundation.repository import AuditEvent
+from ai_group_platform.provider_execution import ProviderUsageReceipt
+from ai_group_platform.usage import UsageReservationStatus
 from group_foundation.errors import RecordNotFoundError
 from group_foundation.models import Scope
 from group_foundation.trusted_identity import TrustedRequestContext
@@ -2231,6 +2233,20 @@ class TIAApplication:
                     else self.country_desk_search_runtime
                 )
                 coverage = execution.coverage
+                receipt = execution.usage_receipt
+                service_id = runtime.service_id if runtime is not None else None
+                if execution.usage_status != UsageReservationStatus.SETTLED.value:
+                    raise ValueError("Research Run Coverage requires settled provider usage")
+                if not isinstance(execution.usage_reservation_id, str) or not execution.usage_reservation_id.strip():
+                    raise ValueError("Research Run Coverage requires a durable usage reservation ID")
+                if not isinstance(receipt, ProviderUsageReceipt):
+                    raise ValueError("Research Run Coverage requires a verified provider usage receipt")
+                if (
+                    receipt.provider_id != provider_id
+                    or service_id is None
+                    or receipt.service_id != service_id
+                ):
+                    raise ValueError("Provider usage receipt does not match the finalized provider attempt")
                 failure_query_ids = {failure.query_id for failure in execution.search_result.failures}
                 retryable_query_ids = {
                     failure.query_id for failure in execution.search_result.failures
@@ -2240,7 +2256,7 @@ class TIAApplication:
                 provider_attempts.append(TIAResearchProviderAttempt(
                     provider_id=provider_id,
                     provider_version=provider_version,
-                    service_id=runtime.service_id if runtime is not None else "unknown",
+                    service_id=service_id,
                     usage_reservation_id=execution.usage_reservation_id,
                     attempted_query_ids=coverage.attempted_query_ids,
                     completed_query_ids=coverage.successful_query_ids,

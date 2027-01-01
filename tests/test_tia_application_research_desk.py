@@ -1094,6 +1094,92 @@ class TIAApplicationResearchDeskTests(unittest.TestCase):
             connection.close()
             os.unlink(database_path)
 
+    def test_retry_after_durable_not_started_uses_new_attempt_identity(self):
+        app, current_request, prior, query_ids = self._build_retry_case()
+        app.country_desk_search_fallback_runtime = SimpleNamespace(service_id="web_search")
+        app.country_desk_search_fallback_provider_id = "exa.search"
+        app.country_desk_search_fallback_provider_version = "lite"
+
+        _plan, _prior, subset, first_task = app._build_research_desk_retry_subset_as(
+            object(), request_id=current_request.request_id,
+            business_id=current_request.scope.business_id, prior_run_id=prior.run_id,
+            query_ids=None, correlation_id="not-started-retry-first",
+        )
+        first_key = _tia_search_execution_idempotency_key(first_task)
+        first_run_id = "TRUN-" + idempotency_digest(
+            f"{current_request.scope.business_id}:{current_request.request_id}:{first_key}"
+        )
+        released = TIAResearchRunAttemptEvent(
+            event_id="TRAE-NOT-STARTED-RETRY-1", run_id=first_run_id,
+            scope=prior.scope, request_id=prior.request_id,
+            request_version=prior.request_version, plan_digest=subset.plan_digest,
+            payload_digest=search_request_payload_sha256(subset),
+            idempotency_key_sha256=idempotency_digest(first_key),
+            planned_query_ids=tuple(query.query_id for query in subset.queries),
+            event_type="NOT_STARTED", provider_id="exa.search",
+            provider_version="lite", service_id="web_search",
+            occurred_at="2027-01-02T00:00:00Z",
+            reason_code="provider_invocation_not_started",
+            prior_run_id=prior.run_id, usage_reservation_id="released-reservation-1",
+        )
+        app.research_run_coverage_repository.request_events = (released,)
+
+        _plan2, _prior2, subset2, second_task = app._build_research_desk_retry_subset_as(
+            object(), request_id=current_request.request_id,
+            business_id=current_request.scope.business_id, prior_run_id=prior.run_id,
+            query_ids=None, correlation_id="not-started-retry-second",
+        )
+        self.assertEqual(
+            tuple(query.query_id for query in subset.queries),
+            tuple(query.query_id for query in subset2.queries),
+        )
+        self.assertNotEqual(first_task, second_task)
+        second_key = _tia_search_execution_idempotency_key(second_task)
+        self.assertNotEqual(first_key, second_key)
+
+        _plan3, _prior3, _subset3, _second_task, replay_child = app._build_research_desk_retry_subset_as(
+            object(), request_id=current_request.request_id,
+            business_id=current_request.scope.business_id, prior_run_id=prior.run_id,
+            query_ids=None, correlation_id="not-started-retry-run",
+            allow_existing_child=True,
+        )
+        self.assertIsNone(replay_child)
+
+    def test_retry_after_unknown_child_attempt_remains_blocked(self):
+        app, current_request, prior, query_ids = self._build_retry_case()
+        app.country_desk_search_fallback_runtime = SimpleNamespace(service_id="web_search")
+        app.country_desk_search_fallback_provider_id = "exa.search"
+        app.country_desk_search_fallback_provider_version = "lite"
+        _plan, _prior, subset, task_id = app._build_research_desk_retry_subset_as(
+            object(), request_id=current_request.request_id,
+            business_id=current_request.scope.business_id, prior_run_id=prior.run_id,
+            query_ids=None, correlation_id="unknown-child-seed",
+        )
+        key = _tia_search_execution_idempotency_key(task_id)
+        run_id = "TRUN-" + idempotency_digest(
+            f"{current_request.scope.business_id}:{current_request.request_id}:{key}"
+        )
+        unresolved = TIAResearchRunAttemptEvent(
+            event_id="TRAE-UNKNOWN-RETRY-1", run_id=run_id, scope=prior.scope,
+            request_id=prior.request_id, request_version=prior.request_version,
+            plan_digest=subset.plan_digest,
+            payload_digest=search_request_payload_sha256(subset),
+            idempotency_key_sha256=idempotency_digest(key),
+            planned_query_ids=tuple(query.query_id for query in subset.queries),
+            event_type="UNKNOWN", provider_id="exa.search", provider_version="lite",
+            service_id="web_search", occurred_at="2027-01-02T00:00:00Z",
+            reason_code="provider_execution_raised", prior_run_id=prior.run_id,
+            usage_reservation_id="retained-reservation-1",
+        )
+        app.research_run_coverage_repository.request_events = (unresolved,)
+        with self.assertRaisesRegex(ValueError, "not definitively NOT_STARTED"):
+            app._build_research_desk_retry_subset_as(
+                object(), request_id=current_request.request_id,
+                business_id=current_request.scope.business_id, prior_run_id=prior.run_id,
+                query_ids=None, correlation_id="unknown-child-retry",
+                allow_existing_child=True,
+            )
+
     def test_retry_subset_accepts_only_selected_server_eligible_ids_and_task_id_is_stable(self):
         app, current_request, prior, query_ids = self._build_retry_case()
         _plan, _loaded, _subset, task_all = app._build_research_desk_retry_subset_as(

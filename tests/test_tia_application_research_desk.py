@@ -13,7 +13,11 @@ from tests.test_research_search_provider_runtime import (
     FakeUsageGuard, FakeVerifier, FakeClassificationResolver, make_runtime,
 )
 
-from tia.application import TIAApplication, TIAResearchDeskRunOutcome
+from tia.application import (
+    TIAApplication, TIAResearchDeskRunOutcome,
+    _tia_search_retry_disclosure_idempotency_key,
+    _tia_search_execution_idempotency_key,
+)
 from tia.discovery.reference_errors import TIAResearchReferenceResolutionError
 from tia.discovery.research_desk import TIAResearchDeskInputs, TIAResearchDeskService
 from tia.discovery.search_request import build_group_exploratory_search_request
@@ -167,6 +171,11 @@ class TIAApplicationResearchDeskTests(unittest.TestCase):
             return "prepared"
 
         app._prepare_research_desk_search_disclosure_for_provider_as = prepare
+        _plan, _prior, expected_subset, expected_task_id = app._build_research_desk_retry_subset_as(
+            object(), request_id=current_request.request_id,
+            business_id=current_request.scope.business_id, prior_run_id=prior.run_id,
+            query_ids=(query_ids[1],), correlation_id="retry-disclosure",
+        )
         result = app.prepare_research_desk_retry_disclosure_as(
             object(), request_id=current_request.request_id,
             business_id=current_request.scope.business_id, prior_run_id=prior.run_id,
@@ -178,6 +187,23 @@ class TIAApplicationResearchDeskTests(unittest.TestCase):
         self.assertEqual(captured["provider_id"], "exa.search")
         self.assertEqual(captured["provider_version"], "lite")
         self.assertEqual(captured["prior_run_id"], prior.run_id)
+        self.assertEqual(captured["task_id_override"], expected_task_id)
+        self.assertEqual(
+            captured["idempotency_key"],
+            _tia_search_retry_disclosure_idempotency_key(expected_task_id),
+        )
+        self.assertEqual(
+            tuple(item.query_id for item in captured["search_request_override"].queries),
+            tuple(item.query_id for item in expected_subset.queries),
+        )
+        self.assertEqual(
+            search_request_payload_sha256(captured["search_request_override"]),
+            search_request_payload_sha256(expected_subset),
+        )
+        self.assertIn(
+            f"tia-research-run://{prior.run_id}",
+            captured["additional_source_lineage_refs"],
+        )
 
     def test_retry_disclosure_fails_closed_without_fallback_provider(self):
         app, current_request, prior, query_ids = self._build_retry_case()
@@ -275,6 +301,12 @@ class TIAApplicationResearchDeskTests(unittest.TestCase):
         self.assertEqual(captured[0]["provider_id"], "exa.search")
         self.assertEqual(captured[0]["provider_version"], "lite")
         self.assertEqual(captured[0]["prior_run_id"], prior.run_id)
+        self.assertTrue(captured[0]["task_id_override"].startswith("tia-research-retry:"))
+        self.assertEqual(
+            captured[0]["idempotency_key"],
+            _tia_search_execution_idempotency_key(captured[0]["task_id_override"]),
+        )
+        self.assertEqual(captured[0]["task_id_override"], captured[1]["task_id_override"])
         self.assertEqual(len(persisted_attempt_requests), 2)
         self.assertEqual(
             tuple(query.query_id for query in persisted_attempt_requests[0].queries),

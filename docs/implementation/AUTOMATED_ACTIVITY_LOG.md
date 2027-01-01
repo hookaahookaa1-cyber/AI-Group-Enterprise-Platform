@@ -5261,3 +5261,14 @@
 - `28c20c6e312a` test(TIA): name durable STARTED lifecycle events correctly
 
 <!-- activity-event:push:28c20c6e312a86de203804d03240cf1d1116d6c7 -->
+
+## 2027-01-01T22:32:17.422Z — PR #2317 opened: fix(TIA): validate NOT_STARTED retry attempt history
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: b6567b0a16078fe8f9f83d9619c803ce96649ad7
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6186416810:b6567b0a16078fe8f9f83d9619c803ce96649ad7 -->

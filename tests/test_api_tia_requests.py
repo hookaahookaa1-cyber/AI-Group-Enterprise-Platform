@@ -2207,6 +2207,15 @@ class TIARequestApiTests(unittest.TestCase):
         self.assertEqual(item["eligible_retry_query_ids"], ["q2"])
         self.assertNotIn("q3", item["eligible_retry_query_ids"])
 
+    def test_research_desk_attempt_history_is_authenticated_and_fails_closed_without_repository(self):
+        response = self.client.get(
+            "/api/v1/tia/requests/REQ-NOT-IMPORTANT/research-desk/attempts",
+            params={"business_id": "BUS-TIA", "limit": 200},
+            headers=self.headers,
+        )
+        self.assertEqual(response.status_code, 503)
+        self.assertEqual(response.json()["detail"], "tia_research_integration_unavailable")
+
     def test_research_desk_run_history_is_authenticated_and_fails_closed_without_repository(self):
         response = self.client.get(
             "/api/v1/tia/requests/REQ-NOT-IMPORTANT/research-desk/runs",

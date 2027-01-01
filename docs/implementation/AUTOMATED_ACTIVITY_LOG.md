@@ -1630,3 +1630,14 @@
 - `6de703fc083f` test(D09): use frozen assessment time for capacity snapshot
 
 <!-- activity-event:push:6de703fc083f0d16842351286642ffd43b37bc00 -->
+
+## 2027-01-01T00:28:00.129Z — PR #2275 synchronize: feat(TIA): expose durable unresolved research attempts
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 6de703fc083f0d16842351286642ffd43b37bc00
+- Base: main
+- Merged: false
+- Merge commit: 2996967af5271d9c383f1c67261a64dd275baa0e
+
+<!-- activity-event:pull_request:synchronize:6172232077:6de703fc083f0d16842351286642ffd43b37bc00 -->

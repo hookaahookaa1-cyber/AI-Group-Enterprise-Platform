@@ -892,7 +892,9 @@ class TIAApplicationResearchDeskTests(unittest.TestCase):
         self.assertEqual(
             [event["event_type"] for event in events], ["STARTED", "UNKNOWN"],
         )
-        self.assertIsNone(events[0]["usage_reservation_id"])
+        # STARTED records the deterministic expected reservation identity, not proof
+        # that the Group usage reservation has already been committed.
+        self.assertEqual(events[0]["usage_reservation_id"], expected_reservation_id)
         self.assertEqual(events[1]["usage_reservation_id"], expected_reservation_id)
         self.assertEqual(events[1]["reason_code"], "provider_execution_raised")
         reservation = guard.reservations[expected_reservation_id]

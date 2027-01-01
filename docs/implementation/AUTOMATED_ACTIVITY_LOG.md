@@ -5253,3 +5253,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:6186416863:2a759593277be56c47bef2f14ce6b14d0d8fbde1 -->
+
+## 2027-01-01T22:32:17.522Z — Push to refs/heads/fix/tia-validate-not-started-attempt-history-2027-01-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `28c20c6e312a` test(TIA): name durable STARTED lifecycle events correctly
+
+<!-- activity-event:push:28c20c6e312a86de203804d03240cf1d1116d6c7 -->

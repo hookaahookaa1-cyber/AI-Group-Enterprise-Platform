@@ -662,6 +662,20 @@ class SQLiteProviderUsageGuard:
         ).fetchall()
         return tuple(dict(row) for row in rows)
 
+    def get_provider_usage_audit_outbox_event(
+        self, event_id: str, *, business_id: str,
+    ) -> dict[str, object] | None:
+        """Read one immutable usage-audit event by exact event and Business identity."""
+        if not isinstance(event_id, str) or not event_id.strip():
+            raise ValueError("event_id is required")
+        if not isinstance(business_id, str) or not business_id.strip():
+            raise ValueError("business_id is required")
+        row = self._connection.execute(
+            "SELECT * FROM provider_usage_audit_outbox WHERE event_id=? AND business_id=?",
+            (event_id, business_id),
+        ).fetchone()
+        return dict(row) if row is not None else None
+
     def provider_usage_audit_outbox_health(self) -> tuple[int, int, datetime | None]:
         """Return payload-free pending/delivered counts and oldest pending time."""
         row = self._connection.execute(

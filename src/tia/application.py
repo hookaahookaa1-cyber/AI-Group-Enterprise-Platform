@@ -1888,6 +1888,23 @@ class TIAApplication:
             attempt_events = list_attempt_events(
                 prior_run_id, business_id=business_id, limit=200,
             )
+            request_events = repository.list_attempt_events_for_request(
+                request_id, business_id=business_id, limit=200,
+            )
+        if len(request_events) == 200:
+            raise ValueError(
+                "TradeRequest attempt history reached the bounded read limit; retry lineage cannot be proven"
+            )
+        if any(
+            event.request_id != request_id or event.scope != prior.scope
+            or event.scope.business_id != business_id
+            for event in request_events
+        ):
+            raise TIAAuthorizationError("TradeRequest attempt history contains a different Business scope")
+        if any(event.prior_run_id == prior.run_id for event in request_events):
+            raise ValueError(
+                "Prior run already has a durable retry attempt; reconcile or continue from its persisted child run"
+            )
         if len(attempt_events) == 200:
             raise ValueError(
                 "Prior run attempt history reached the bounded read limit; retry eligibility cannot be proven"
@@ -2015,6 +2032,7 @@ class TIAApplication:
             provider_runtime=self.country_desk_search_fallback_runtime,
             provider_id=self.country_desk_search_fallback_provider_id,
             provider_version=self.country_desk_search_fallback_provider_version,
+            prior_run_id=prior.run_id,
         )
         return self._persist_research_run_coverage_as(
             context, outcome=TIAResearchDeskRunOutcome(
@@ -2054,7 +2072,7 @@ class TIAApplication:
         self, *, run_id: str, request: TradeRequest, search_request: SearchRequest,
         idempotency_key: str, event_type: str, provider_id: str,
         provider_version: str, service_id: str, reason_code: str | None = None,
-        transactional: bool = True,
+        prior_run_id: str | None = None, transactional: bool = True,
     ) -> bool:
         """Append a payload-free lifecycle event; never block immediate discovery."""
         repository = self.research_run_coverage_repository
@@ -2079,7 +2097,7 @@ class TIAApplication:
                 provider_version=provider_version,
                 service_id=service_id,
                 occurred_at=now.astimezone(timezone.utc).isoformat().replace("+00:00", "Z"),
-                reason_code=reason_code,
+                reason_code=reason_code, prior_run_id=prior_run_id,
             )
             if transactional:
                 with self.foundation.repository.transaction():
@@ -2210,6 +2228,7 @@ class TIAApplication:
                         idempotency_key=idempotency_key, event_type="FINALIZED",
                         provider_id=provider_id, provider_version=provider_version,
                         service_id=runtime.service_id, reason_code="provider_execution_finalized",
+                        prior_run_id=prior_run.run_id if prior_run is not None else None,
                         transactional=False,
                     ):
                         raise RuntimeError("Research Run Coverage attempt finalization could not be persisted")
@@ -2469,6 +2488,7 @@ class TIAApplication:
         provider_runtime: GovernedResearchSearchRuntime | None = None,
         provider_id: str | None = None,
         provider_version: str | None = None,
+        prior_run_id: str | None = None,
     ) -> CountryDeskSearchExecution:
         """Execute an exact Group SearchRequest through its deployment-selected governed provider."""
         runtime = provider_runtime or self.country_desk_search_runtime
@@ -2511,7 +2531,7 @@ class TIAApplication:
             run_id=run_id, request=request, search_request=search_request,
             idempotency_key=key, event_type="STARTED",
             provider_id=selected_provider_id, provider_version=selected_provider_version,
-            service_id=runtime.service_id,
+            service_id=runtime.service_id, prior_run_id=prior_run_id,
         )
         try:
             result = await execute_group_search_request_governed(
@@ -2532,6 +2552,7 @@ class TIAApplication:
                     idempotency_key=key, event_type="UNKNOWN",
                     provider_id=selected_provider_id, provider_version=selected_provider_version,
                     service_id=runtime.service_id, reason_code="provider_execution_raised",
+                    prior_run_id=prior_run_id,
                 )
             raise
         result = replace(result, run_id=run_id if intent_written else None)

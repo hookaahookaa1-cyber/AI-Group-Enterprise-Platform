@@ -825,6 +825,7 @@ def register_tia_request_routes(app, tia_application) -> None:
                 "count": len(records),
                 "items": [{
                     "run_id": item.run_id,
+                    "prior_run_id": item.prior_run_id,
                     "request_version": item.request_version,
                     "plan_digest": item.plan_digest,
                     "payload_digest": item.payload_digest,

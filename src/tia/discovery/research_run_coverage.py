@@ -67,6 +67,7 @@ class TIAResearchRunAttemptEvent:
     service_id: str
     occurred_at: str
     reason_code: str | None = None
+    prior_run_id: str | None = None
 
     def __post_init__(self) -> None:
         for name in (
@@ -90,6 +91,11 @@ class TIAResearchRunAttemptEvent:
             or len(self.reason_code) > 128
         ):
             raise ValueError("reason_code must be a bounded non-empty code")
+        if self.prior_run_id is not None and (
+            not isinstance(self.prior_run_id, str) or not self.prior_run_id.strip()
+            or self.prior_run_id == self.run_id
+        ):
+            raise ValueError("prior_run_id must be a non-empty parent run distinct from run_id")
         if not isinstance(self.scope, Scope):
             raise TypeError("scope must be a Foundation Scope")
         if isinstance(self.request_version, bool) or not isinstance(self.request_version, int) or self.request_version < 1:
@@ -164,6 +170,7 @@ def _attempt_event_from_payload(payload: dict[str, Any]) -> TIAResearchRunAttemp
         event_type=payload["event_type"], provider_id=payload["provider_id"],
         provider_version=payload["provider_version"], service_id=payload["service_id"],
         occurred_at=payload["occurred_at"], reason_code=payload.get("reason_code"),
+        prior_run_id=payload.get("prior_run_id"),
     )
 
 
@@ -334,6 +341,7 @@ class SQLiteTIAResearchRunCoverageRepository:
             "event_type": item.event_type, "provider_id": item.provider_id,
             "provider_version": item.provider_version, "service_id": item.service_id,
             "occurred_at": item.occurred_at, "reason_code": item.reason_code,
+            "prior_run_id": item.prior_run_id,
         }, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
         self._connection.execute("""
             INSERT INTO tia_research_run_attempt_events

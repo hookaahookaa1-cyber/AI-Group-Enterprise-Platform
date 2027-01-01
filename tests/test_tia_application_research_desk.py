@@ -144,6 +144,12 @@ class TIAApplicationResearchDeskTests(unittest.TestCase):
                 return self.attempt_events
 
             attempt_events = ()
+            def list_attempt_events_for_request(self, request_id, *, business_id, limit):
+                if request_id != prior.request_id or business_id != current_request.scope.business_id:
+                    raise RuntimeError("request attempt history not found")
+                return self.request_events
+
+            request_events = ()
 
         app.research_run_coverage_repository = CoverageRepository()
         return app, current_request, prior, query_ids
@@ -262,6 +268,7 @@ class TIAApplicationResearchDeskTests(unittest.TestCase):
         self.assertIs(captured[0]["provider_runtime"], app.country_desk_search_fallback_runtime)
         self.assertEqual(captured[0]["provider_id"], "exa.search")
         self.assertEqual(captured[0]["provider_version"], "lite")
+        self.assertEqual(captured[0]["prior_run_id"], prior.run_id)
 
     def test_retry_subset_is_derived_only_from_persisted_incomplete_retryable_ids(self):
         app, current_request, prior, query_ids = self._build_retry_case()
@@ -322,6 +329,29 @@ class TIAApplicationResearchDeskTests(unittest.TestCase):
                 correlation_id="retry-truncated",
             )
 
+    def test_orphan_retry_attempt_is_bound_to_parent_and_blocks_an_alternate_subset(self):
+        app, current_request, prior, query_ids = self._build_retry_case()
+        repository = app.research_run_coverage_repository
+        child_event = TIAResearchRunAttemptEvent(
+            event_id="TRAE-ORPHAN-CHILD", run_id="TRUN-ORPHAN-CHILD",
+            scope=prior.scope, request_id=prior.request_id,
+            request_version=prior.request_version, plan_digest=prior.plan_digest,
+            payload_digest="subset-payload-digest",
+            idempotency_key_sha256=idempotency_digest("orphan-retry-key"),
+            planned_query_ids=(query_ids[1],), event_type="UNKNOWN",
+            provider_id="exa.search", provider_version="lite",
+            service_id="web_search", occurred_at="2026-12-29T12:00:00Z",
+            prior_run_id=prior.run_id,
+        )
+        repository.request_events = (child_event,)
+        with self.assertRaisesRegex(ValueError, "durable retry attempt"):
+            app._build_research_desk_retry_subset_as(
+                object(), request_id=current_request.request_id,
+                business_id=current_request.scope.business_id,
+                prior_run_id=prior.run_id, query_ids=(query_ids[2],),
+                correlation_id="retry-alternate-subset",
+            )
+
     def test_retry_subset_accepts_only_selected_server_eligible_ids_and_task_id_is_stable(self):
         app, current_request, prior, query_ids = self._build_retry_case()
         _plan, _loaded, _subset, task_all = app._build_research_desk_retry_subset_as(
@@ -354,6 +384,9 @@ class TIAApplicationResearchDeskTests(unittest.TestCase):
                 return (prior, child)
 
             def list_attempt_events_for_business(self, run_id, *, business_id, limit):
+                return ()
+
+            def list_attempt_events_for_request(self, request_id, *, business_id, limit):
                 return ()
 
         app.research_run_coverage_repository = ChildCoverageRepository()

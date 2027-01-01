@@ -5511,3 +5511,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:6186463104:b3ca8ce585ddcf351e57624d3678971c67a913af -->
+
+## 2027-01-01T22:36:52.838Z — Push to refs/heads/docs/tia-not-started-append-ack-handover-2027-01-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `836dc1494823` docs(TIA): include NOT_STARTED lineage validation in handover
+
+<!-- activity-event:push:836dc149482349889994435cec3bc2c1af4e158d -->

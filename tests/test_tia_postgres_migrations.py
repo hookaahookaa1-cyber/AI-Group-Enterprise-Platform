@@ -50,7 +50,7 @@ class TIABusinessPostgresMigrationTests(unittest.TestCase):
         self.assertTrue(all(
             item.applied_versions == (
                 (1, 2, 3, 4, 5, 6) if component == "tia.business-security"
-                else (1, 2, 3) if component == "tia.research-run-coverage"
+                else (1, 2, 3, 4) if component == "tia.research-run-coverage"
                 else (1, 2, 3) if component == "tia.d03-receipt-bindings"
                 else (1, 2) if component == "tia.intake-payload-mappings"
                 else (1,)

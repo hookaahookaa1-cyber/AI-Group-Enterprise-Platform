@@ -1720,3 +1720,14 @@
 - `168d7dbf0495` test(TIA PostgreSQL): extend exact retrieval grant fixture validity
 
 <!-- activity-event:push:168d7dbf049558b2c38de85248b37dd5427faa63 -->
+
+## 2027-01-01T00:31:44.069Z — PR #2275 synchronize: feat(TIA): expose durable unresolved research attempts
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 168d7dbf049558b2c38de85248b37dd5427faa63
+- Base: main
+- Merged: false
+- Merge commit: 4d381c47aa91ff30b47712caff1c2124095a1a16
+
+<!-- activity-event:pull_request:synchronize:6172232077:168d7dbf049558b2c38de85248b37dd5427faa63 -->

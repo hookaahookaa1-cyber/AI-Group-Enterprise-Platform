@@ -1287,6 +1287,19 @@ class TIAApplicationResearchDeskTests(unittest.TestCase):
         first_run_id = "TRUN-" + idempotency_digest(
             f"{current_request.scope.business_id}:{current_request.request_id}:{first_key}"
         )
+        started = TIAResearchRunAttemptEvent(
+            event_id="TRAE-STARTED-RETRY-1", run_id=first_run_id,
+            scope=prior.scope, request_id=prior.request_id,
+            request_version=prior.request_version, plan_digest=subset.plan_digest,
+            payload_digest=search_request_payload_sha256(subset),
+            idempotency_key_sha256=idempotency_digest(first_key),
+            planned_query_ids=tuple(query.query_id for query in subset.queries),
+            event_type="STARTED", provider_id="exa.search",
+            provider_version="lite", service_id="web_search",
+            occurred_at="2027-01-02T00:00:00Z",
+            reason_code=None,
+            prior_run_id=prior.run_id, usage_reservation_id="released-reservation-1",
+        )
         released = TIAResearchRunAttemptEvent(
             event_id="TRAE-NOT-STARTED-RETRY-1", run_id=first_run_id,
             scope=prior.scope, request_id=prior.request_id,
@@ -1300,7 +1313,7 @@ class TIAApplicationResearchDeskTests(unittest.TestCase):
             reason_code="provider_invocation_not_started",
             prior_run_id=prior.run_id, usage_reservation_id="released-reservation-1",
         )
-        app.research_run_coverage_repository.request_events = (released,)
+        app.research_run_coverage_repository.request_events = (started, released)
 
         _plan2, _prior2, subset2, second_task = app._build_research_desk_retry_subset_as(
             object(), request_id=current_request.request_id,
@@ -1314,8 +1327,30 @@ class TIAApplicationResearchDeskTests(unittest.TestCase):
         self.assertNotEqual(first_task, second_task)
         second_key = _tia_search_execution_idempotency_key(second_task)
         self.assertNotEqual(first_key, second_key)
+        second_run_id = "TRUN-" + idempotency_digest(
+            f"{current_request.scope.business_id}:{current_request.request_id}:{second_key}"
+        )
+        started_second = replace(
+            started, event_id="TRAE-STARTED-RETRY-2", run_id=second_run_id,
+            idempotency_key_sha256=idempotency_digest(second_key),
+            usage_reservation_id="released-reservation-2",
+        )
+        released_second = replace(
+            released, event_id="TRAE-NOT-STARTED-RETRY-2", run_id=second_run_id,
+            idempotency_key_sha256=idempotency_digest(second_key),
+            usage_reservation_id="released-reservation-2",
+        )
+        app.research_run_coverage_repository.request_events = (
+            started, released, started_second, released_second,
+        )
+        _plan3, _prior3, _subset3, third_task = app._build_research_desk_retry_subset_as(
+            object(), request_id=current_request.request_id,
+            business_id=current_request.scope.business_id, prior_run_id=prior.run_id,
+            query_ids=None, correlation_id="not-started-retry-third",
+        )
+        self.assertNotEqual(second_task, third_task)
 
-        _plan3, _prior3, _subset3, _second_task, replay_child = app._build_research_desk_retry_subset_as(
+        _plan4, _prior4, _subset4, _third_task, replay_child = app._build_research_desk_retry_subset_as(
             object(), request_id=current_request.request_id,
             business_id=current_request.scope.business_id, prior_run_id=prior.run_id,
             query_ids=None, correlation_id="not-started-retry-run",
@@ -1337,6 +1372,19 @@ class TIAApplicationResearchDeskTests(unittest.TestCase):
         first_run_id = "TRUN-" + idempotency_digest(
             f"{current_request.scope.business_id}:{current_request.request_id}:{first_key}"
         )
+        started = TIAResearchRunAttemptEvent(
+            event_id="TRAE-STARTED-DISCLOSURE-1", run_id=first_run_id,
+            scope=prior.scope, request_id=prior.request_id,
+            request_version=prior.request_version, plan_digest=subset.plan_digest,
+            payload_digest=search_request_payload_sha256(subset),
+            idempotency_key_sha256=idempotency_digest(first_key),
+            planned_query_ids=tuple(query.query_id for query in subset.queries),
+            event_type="STARTED", provider_id="exa.search",
+            provider_version="lite", service_id="web_search",
+            occurred_at="2027-01-02T00:00:00Z",
+            reason_code=None,
+            prior_run_id=prior.run_id, usage_reservation_id="released-reservation-disclosure",
+        )
         released = TIAResearchRunAttemptEvent(
             event_id="TRAE-NOT-STARTED-DISCLOSURE-1", run_id=first_run_id,
             scope=prior.scope, request_id=prior.request_id,
@@ -1350,7 +1398,7 @@ class TIAApplicationResearchDeskTests(unittest.TestCase):
             reason_code="provider_invocation_not_started",
             prior_run_id=prior.run_id, usage_reservation_id="released-reservation-disclosure",
         )
-        app.research_run_coverage_repository.request_events = (released,)
+        app.research_run_coverage_repository.request_events = (started, released)
         captured = {}
 
         def prepare(context, **kwargs):

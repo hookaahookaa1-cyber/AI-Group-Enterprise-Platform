@@ -2002,30 +2002,11 @@ class TIAApplication:
         expected_subset_ids = tuple(query.query_id for query in subset.queries)
         not_started_attempt_runs: set[str] = set()
         if child_attempt_events:
-            if (
-                not self.country_desk_search_fallback_provider_id
-                or not self.country_desk_search_fallback_provider_version
-                or self.country_desk_search_fallback_runtime is None
-            ):
-                raise TIAResearchIntegrationError(
-                    "Fallback provider identity is required to reconcile prior retry attempts"
-                )
             durable_child_run_ids = {item.run_id for item in retry_children}
             latest_child_attempts: dict[tuple[str, str, str], TIAResearchRunAttemptEvent] = {}
             for event in child_attempt_events:
                 if event.run_id in durable_child_run_ids:
                     continue
-                if (
-                    event.plan_digest != subset.plan_digest
-                    or event.payload_digest != expected_subset_digest
-                    or event.planned_query_ids != expected_subset_ids
-                    or event.provider_id != self.country_desk_search_fallback_provider_id
-                    or event.provider_version != self.country_desk_search_fallback_provider_version
-                    or event.service_id != self.country_desk_search_fallback_runtime.service_id
-                ):
-                    raise ValueError(
-                        "Prior retry attempt history does not match the exact subset/provider identity"
-                    )
                 latest_child_attempts[(event.run_id, event.provider_id, event.service_id)] = event
             child_states: dict[str, set[str]] = {}
             for (child_run_id, _provider, _service), event in latest_child_attempts.items():
@@ -2035,6 +2016,26 @@ class TIAApplication:
                     "Retry child exists without durable coverage and is not definitively NOT_STARTED; "
                     "reconciliation is required"
                 )
+            if child_states and (
+                not self.country_desk_search_fallback_provider_id
+                or not self.country_desk_search_fallback_provider_version
+                or self.country_desk_search_fallback_runtime is None
+            ):
+                raise TIAResearchIntegrationError(
+                    "Fallback provider identity is required to retry a released NOT_STARTED attempt"
+                )
+            for event in latest_child_attempts.values():
+                if (
+                    event.plan_digest != subset.plan_digest
+                    or event.payload_digest != expected_subset_digest
+                    or event.planned_query_ids != expected_subset_ids
+                    or event.provider_id != self.country_desk_search_fallback_provider_id
+                    or event.provider_version != self.country_desk_search_fallback_provider_version
+                    or event.service_id != self.country_desk_search_fallback_runtime.service_id
+                ):
+                    raise ValueError(
+                        "Prior NOT_STARTED retry history does not match the exact subset/provider identity"
+                    )
             not_started_attempt_runs = set(child_states)
         attempt_number = len(not_started_attempt_runs) + 1
         task_id = _tia_search_retry_task_id(
@@ -2044,7 +2045,7 @@ class TIAApplication:
         if not allow_existing_child:
             if retry_children:
                 raise ValueError(
-                    "Prior run already has a durable retry child; use its exact persisted child run or reconcile it"
+                    "Prior run already has a retry child with durable coverage; use its exact persisted child run or reconcile it"
                 )
             return plan, prior, subset, task_id
         if len(retry_children) > 1:

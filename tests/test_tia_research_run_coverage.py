@@ -332,6 +332,72 @@ class ResearchRunCoverageMigrationOrderTests(unittest.TestCase):
         )
 
 class SQLiteResearchRunCoverageTests(ResearchRunCoverageConformanceMixin, unittest.TestCase):
+    def test_existing_attempt_table_migrates_without_losing_immutable_rows(self):
+        connection = sqlite3.connect(":memory:")
+        connection.execute("""
+            CREATE TABLE tia_research_run_attempt_events (
+                event_sequence INTEGER PRIMARY KEY AUTOINCREMENT,
+                event_id TEXT NOT NULL UNIQUE,
+                run_id TEXT NOT NULL,
+                group_id TEXT NOT NULL,
+                company_id TEXT,
+                business_id TEXT NOT NULL,
+                request_id TEXT NOT NULL,
+                request_version INTEGER NOT NULL,
+                event_type TEXT NOT NULL CHECK (event_type IN ('STARTED', 'FINALIZED', 'UNKNOWN')),
+                provider_id TEXT NOT NULL,
+                provider_version TEXT NOT NULL,
+                service_id TEXT NOT NULL,
+                record_json TEXT NOT NULL,
+                occurred_at TEXT NOT NULL
+            )
+        """)
+        connection.execute("""
+            INSERT INTO tia_research_run_attempt_events
+                (event_id, run_id, group_id, company_id, business_id, request_id,
+                 request_version, event_type, provider_id, provider_version,
+                 service_id, record_json, occurred_at)
+            VALUES ('TRAE-LEGACY', 'TRUN-LEGACY', 'GRP-1', 'CO-1', 'BUS-A',
+                    'REQ-1', 3, 'STARTED', 'youcom.web', 'v1',
+                    'web_search', '{}', '2026-12-31T00:00:00Z')
+        """)
+        connection.execute("""
+            CREATE TRIGGER trg_tia_research_run_attempt_events_no_update
+            BEFORE UPDATE ON tia_research_run_attempt_events
+            BEGIN SELECT RAISE(ABORT, 'append-only'); END
+        """)
+        connection.execute("""
+            CREATE TRIGGER trg_tia_research_run_attempt_events_no_delete
+            BEFORE DELETE ON tia_research_run_attempt_events
+            BEGIN SELECT RAISE(ABORT, 'append-only'); END
+        """)
+        connection.commit()
+        repository = SQLiteTIAResearchRunCoverageRepository(connection)
+        legacy = connection.execute(
+            "SELECT event_id, event_type FROM tia_research_run_attempt_events"
+        ).fetchall()
+        self.assertEqual(legacy, [("TRAE-LEGACY", "STARTED")])
+        connection.execute("""
+            INSERT INTO tia_research_run_attempt_events
+                (event_id, run_id, group_id, company_id, business_id, request_id,
+                 request_version, event_type, provider_id, provider_version,
+                 service_id, record_json, occurred_at)
+            VALUES ('TRAE-NOT-STARTED-MIGRATED', 'TRUN-LEGACY', 'GRP-1', 'CO-1',
+                    'BUS-A', 'REQ-1', 3, 'NOT_STARTED', 'youcom.web', 'v1',
+                    'web_search', '{}', '2027-01-01T00:00:00Z')
+        """)
+        with self.assertRaises(Exception):
+            connection.execute(
+                "UPDATE tia_research_run_attempt_events SET event_type='UNKNOWN' WHERE event_id='TRAE-LEGACY'"
+            )
+        self.assertEqual(
+            connection.execute(
+                "SELECT COUNT(*) FROM tia_research_run_attempt_events WHERE event_type='NOT_STARTED'"
+            ).fetchone()[0],
+            1,
+        )
+        connection.close()
+
     def setUp(self):
         self.connection = sqlite3.connect(":memory:")
         self.repository = SQLiteTIAResearchRunCoverageRepository(self.connection)

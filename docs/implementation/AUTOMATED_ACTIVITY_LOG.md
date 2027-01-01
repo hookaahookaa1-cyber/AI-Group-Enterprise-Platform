@@ -4536,3 +4536,14 @@
 - `9b610963008e` test(TIA): join Group unresolved usage to UNKNOWN attempt
 
 <!-- activity-event:push:9b610963008e9217c3d7ad648445a53739e1c2c9 -->
+
+## 2027-01-01T22:25:29.849Z — PR #2307 opened: test(TIA): verify fresh disclosure after NOT_STARTED retry
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: b7783df44bf74eea369fa6bee5676a327f514c44
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6186339691:b7783df44bf74eea369fa6bee5676a327f514c44 -->

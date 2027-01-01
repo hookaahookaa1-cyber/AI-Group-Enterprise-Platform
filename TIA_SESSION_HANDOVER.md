@@ -3472,3 +3472,28 @@ PR #2181 merged to `main` as `2c5377c275d6b66eb6191782aa48123ba8d31b42` from exa
 
 - The retry path now has durable parent lineage and blocks unresolved/orphan child attempts. Continue by validating the exact subset disclosure → governed invocation → usage settlement → attempt FINALIZED → child coverage transaction as one complete retry lifecycle, including idempotent replay after commit acknowledgement loss. Keep unresolved attempts blocked until independently evidenced reconciliation; do not invent a reconciliation status or infer provider completion from a UI action.
 
+## 2027-01-01 continuation — PR #2278 and #2279 merged: exact retry finalization and durable replay
+
+### PR #2278 — exact executed subset in FINALIZED event
+
+- PR #2278 merged to `main` as `b2241e4abb8e17094e7db5867d54911c07fa45d6` from exact tested head `5f1cda00cb416bc45d90c28152661fdf0785dab5`.
+- Retry coverage persistence now receives the exact `attempt_search_request` separately from the full original plan. The aggregate coverage record retains the full planned query set, while the child provider-attempt FINALIZED event records the exact subset actually executed.
+- Request ID/version and subset membership are validated before persistence. This keeps the planned coverage denominator intact while preserving exact provider-attempt lineage.
+
+### PR #2279 — idempotent replay from durable finalized child coverage
+
+- PR #2279 merged to `main` as `669396e9e07ae43ed025669de3bc1d0a2130ae05` from exact tested head `5c50c516cf9d5f3f97b98d0535144cac504c6e9e`.
+- A retry request can return an existing child run only when there is exactly one child coverage record and its Business/request scope, request version, full-plan digest, full-plan payload digest, deterministic retry idempotency digest and parent lineage match.
+- Replay additionally requires a complete bounded child attempt history whose events bind the exact subset digest/query IDs and the expected provider/version/service. The latest event for each provider/service must be FINALIZED, and the durable child provider-attempt coverage must prove the exact subset was attempted.
+- The replay outcome uses `REPLAYED_FROM_DURABLE_COVERAGE`, returns the persisted child run ID and deliberately does not reconstruct provider results or raw leads. Durable Research Run Coverage stores payload-free metadata, not provider response content.
+- Multiple child records, missing child coverage with an existing child attempt, truncated/missing history, mismatched scope/digests/provider identity, or unresolved latest lifecycle state remain blocked for reconciliation. Replay itself does not invoke a provider.
+- Exact-head checks all completed **SUCCESS**: append-event, operational acceptance, enterprise batch tests, contract tests, both census checks and PostgreSQL conformance.
+
+### Verified transaction boundary and next integrated execution
+
+- The child coverage insert and FINALIZED attempt-event append occur inside the same Foundation repository transaction. The event append is explicitly non-nested and any append failure raises, rolling back the transaction. STARTED is appended before provider invocation; provider exceptions append UNKNOWN where the intent append succeeded.
+- Governed runtime execution returns only after its usage settlement path has returned; TIA then composes the durable coverage and FINALIZED event. This establishes the code-level ordering, not a claim of live provider execution or production deployment.
+- Next, strengthen lifecycle acceptance around failure windows and cross-store composition: prove that a committed coverage + FINALIZED event is replayable after acknowledgement loss; a rolled-back coverage/finalization leaves no false terminal event; STARTED/UNKNOWN with no coverage remains blocked; and a settlement/receipt ambiguity cannot be promoted to FINALIZED.
+- Verify retry disclosure is bound to the exact subset and provider/service/version at the invocation boundary, not merely prepared. Confirm the governed runtime independently enforces the matching authorization before any provider I/O.
+- Keep provider activation, credentials, paid usage, external search, model transfer, supplier communication, migrations and production deployment behind their existing explicit gates. No such activity occurred in these merges.
+

@@ -2888,3 +2888,14 @@
 - `eb9ddf0d824d` fix(TIA): require settled provider usage for finalized coverage (#2292)
 
 <!-- activity-event:push:eb9ddf0d824de3812c23522f538c05ed0ba05389 -->
+
+## 2027-01-01T20:10:23.055Z — PR #2292 closed: fix(TIA): require settled provider usage for finalized coverage
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: ec36b099236e826740ae550721e1509d66c99ee0
+- Base: main
+- Merged: true
+- Merge commit: eb9ddf0d824de3812c23522f538c05ed0ba05389
+
+<!-- activity-event:pull_request:closed:6184726159:ec36b099236e826740ae550721e1509d66c99ee0 -->

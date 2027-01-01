@@ -2296,3 +2296,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:fix/tia-postgres-retry-parent-lineage-2027-01-01:4c48ad43360ce0d77951a87fd8d83772d08da12f -->
+
+## 2027-01-01T19:20:29.714Z — Push to refs/heads/fix/tia-postgres-retry-parent-lineage-2027-01-01: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `224867c8b194` fix(TIA): persist retry parent lineage in PostgreSQL attempt events
+
+<!-- activity-event:push:224867c8b194d18e47abd56e305d0d18c7f39468 -->

@@ -1324,3 +1324,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:feat/tia-research-attempt-history-read-2027-01-01:e8a885ce7f08da5719299259e8be4bc040d44034 -->
+
+## 2027-01-01T00:22:57.160Z — Push to refs/heads/feat/tia-research-attempt-history-read-2027-01-01: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `2b9ef2992050` feat(TIA): list durable attempt events by exact request scope
+
+<!-- activity-event:push:2b9ef2992050bfaef094844e80dd009fc4bdf152 -->

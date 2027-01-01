@@ -11,6 +11,7 @@ from datetime import datetime, timezone
 from dataclasses import replace
 from types import SimpleNamespace
 from ai_group_platform.usage import UsageQuotaExceeded
+from ai_group_platform.provider_execution import ProviderUsageReceipt
 from ai_group_platform.postgres_schema_migrations import PostgresSchemaMigrationRunner
 from group_operating_systems.research.search_provider import SearchLead, SearchProviderFailure, SearchResponse
 from group_operating_systems.research.search_provider_runtime import SearchProviderInvocation
@@ -248,7 +249,15 @@ class TIAApplicationResearchDeskTests(unittest.TestCase):
                 attempted_query_ids=(failed_id,), successful_query_ids=(),
                 incomplete_query_ids=(), not_started_query_ids=tuple(query_ids[2:]),
             ),
+            usage_receipt=ProviderUsageReceipt(
+                provider_id="youcom.web", service_id="web_search",
+                attempt_id="research-search-attempt:test",
+                provider_request_id="provider-request-1", units=1,
+                actual_cost=0.02, currency="USD",
+                provider_receipt_ref="provider-receipt-1",
+            ),
             usage_reservation_id="usage-retryable",
+            usage_status="SETTLED",
         )
 
         class CaptureRepository:
@@ -277,6 +286,81 @@ class TIAApplicationResearchDeskTests(unittest.TestCase):
         self.assertIn(failed_id, repository.item.retryable_query_ids)
         self.assertEqual([item.event_type for item in repository.events], ["FINALIZED"])
         self.assertEqual(repository.events[0].run_id, "TRUN-ATTEMPT-1")
+
+    def test_run_coverage_refuses_unsettled_or_mismatched_provider_usage(self):
+        app, current_request, _prior, query_ids = self._build_retry_case()
+        fixed = datetime(2026, 12, 29, 12, 0, tzinfo=timezone.utc)
+        plan = app.plan_country_desk_search_as(
+            object(), request_id=current_request.request_id,
+            business_id=current_request.scope.business_id, correlation_id="retry-settlement-plan",
+        )
+        app.country_desk_search_runtime = SimpleNamespace(service_id="web_search")
+        failed_id = query_ids[1]
+        valid_receipt = ProviderUsageReceipt(
+            provider_id="youcom.web", service_id="web_search",
+            attempt_id="research-search-attempt:test",
+            provider_request_id="provider-request-1", units=1,
+            actual_cost=0.02, currency="USD",
+            provider_receipt_ref="provider-receipt-1",
+        )
+
+        class CaptureRepository:
+            def __init__(self):
+                self.records = []
+                self.events = []
+
+            def add(self, item):
+                self.records.append(item)
+                return item
+
+            def append_attempt_event(self, item):
+                self.events.append(item)
+                return item
+
+        cases = (
+            ("unsettled", {"usage_status": "RESERVED", "usage_receipt": valid_receipt,
+                           "usage_reservation_id": "usage-1"}),
+            ("reconciliation_required", {"usage_status": "RECONCILIATION_REQUIRED",
+                                         "usage_receipt": valid_receipt, "usage_reservation_id": "usage-2"}),
+            ("missing_receipt", {"usage_status": "SETTLED", "usage_receipt": None,
+                                 "usage_reservation_id": "usage-3"}),
+            ("missing_reservation", {"usage_status": "SETTLED", "usage_receipt": valid_receipt,
+                                     "usage_reservation_id": None}),
+            ("wrong_provider", {"usage_status": "SETTLED",
+                                "usage_receipt": replace(valid_receipt, provider_id="other-provider"),
+                                "usage_reservation_id": "usage-4"}),
+            ("wrong_service", {"usage_status": "SETTLED",
+                               "usage_receipt": replace(valid_receipt, service_id="other-service"),
+                               "usage_reservation_id": "usage-5"}),
+        )
+        for label, fields in cases:
+            with self.subTest(label=label):
+                repository = CaptureRepository()
+                app.research_run_coverage_repository = repository
+                execution = SimpleNamespace(
+                    search_result=SimpleNamespace(
+                        provider_id="youcom.web", provider_version="v1",
+                        failures=(SimpleNamespace(
+                            query_id=failed_id, category="provider_rate_limited", retryable=True,
+                        ),),
+                    ),
+                    coverage=SimpleNamespace(
+                        attempted_query_ids=(failed_id,), successful_query_ids=(),
+                        incomplete_query_ids=(), not_started_query_ids=tuple(query_ids[2:]),
+                    ),
+                    **fields,
+                )
+                outcome = app._persist_research_run_coverage_as(
+                    object(), outcome=TIAResearchDeskRunOutcome(
+                        plan=plan, execution=execution, run_id="TRUN-INVALID-USAGE",
+                    ),
+                    business_id=current_request.scope.business_id,
+                    idempotency_key="invalid-usage-" + label,
+                )
+                self.assertEqual(outcome.coverage_persistence_status, "UNAVAILABLE")
+                self.assertIsNone(outcome.run_id)
+                self.assertEqual(repository.records, [])
+                self.assertEqual(repository.events, [])
 
     def test_retry_execution_key_is_stable_across_client_idempotency_keys(self):
         app, current_request, prior, query_ids = self._build_retry_case()

@@ -4067,3 +4067,11 @@
 - `cb1179288ca1` feat(Group): add exact PostgreSQL usage outbox readback
 
 <!-- activity-event:push:cb1179288ca156194cef6c3a434b6dd8fef712a9 -->
+
+## 2027-01-01T22:21:05.821Z — Push to refs/heads/docs/tia-not-started-unknown-settlement-handover-2027-01-02-r2: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `33e4f050a51c` docs(TIA): record NOT_STARTED and UNKNOWN lifecycle boundary
+
+<!-- activity-event:push:33e4f050a51c31eccdea5fa186ec3ce848475703 -->

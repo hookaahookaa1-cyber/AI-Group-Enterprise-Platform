@@ -902,6 +902,73 @@ class TIAApplicationResearchDeskTests(unittest.TestCase):
         self.assertIsNone(reservation.actual_units)
         self.assertIsNone(reservation.actual_cost)
 
+    def test_real_group_provider_and_receipt_failures_both_remain_unknown_in_tia(self):
+        from ai_group_platform.provider_execution import ProviderAccountingFailed, ProviderOperationFailed
+
+        class FailingAdapter(FakeAdapter):
+            def search_with_usage(self, request, *, attempt_id):
+                self.calls += 1
+                raise TimeoutError("simulated provider response loss after adapter entry")
+
+        class RejectingReceiptVerifier:
+            def verify(self, evidence, **identity):
+                raise ValueError("simulated provider receipt could not be verified")
+
+        for failure_kind in ("provider_operation", "receipt_verification"):
+            with self.subTest(failure_kind=failure_kind):
+                app, current_request, prior, _query_ids = self._build_retry_case()
+                adapter = FailingAdapter() if failure_kind == "provider_operation" else FakeAdapter()
+                runtime, _adapter, _verifier, guard = make_runtime(
+                    adapter=adapter,
+                    verifier=(RejectingReceiptVerifier() if failure_kind == "receipt_verification" else None),
+                )
+                app.country_desk_search_runtime = runtime
+                app.country_desk_search_provider_id = adapter.provider_id
+                app.country_desk_search_provider_version = adapter.provider_version
+                events = []
+                app._append_research_run_attempt_event = lambda **kwargs: (
+                    events.append(kwargs.copy()) or True
+                )
+                plan = app.plan_country_desk_search_as(
+                    object(), request_id=current_request.request_id,
+                    business_id=current_request.scope.business_id,
+                    correlation_id=f"unknown-{failure_kind}",
+                )
+                full_request = build_group_exploratory_search_request(plan.exploratory_plan)
+                search_request = replace(full_request, queries=(full_request.queries[0],))
+                idempotency_key = f"unknown-{failure_kind}-key"
+                _attempt_id, expected_reservation_id = search_provider_attempt_identity(
+                    business_id=current_request.scope.business_id,
+                    provider_id=adapter.provider_id, provider_version=adapter.provider_version,
+                    idempotency_key=idempotency_key,
+                )
+
+                expected_error = (
+                    ProviderOperationFailed if failure_kind == "provider_operation"
+                    else ProviderAccountingFailed
+                )
+                with self.assertRaises(expected_error) as raised:
+                    asyncio.run(app._run_group_search_request_as(
+                        object(), request_id=current_request.request_id,
+                        business_id=current_request.scope.business_id,
+                        search_request=search_request, idempotency_key=idempotency_key,
+                        correlation_id=f"unknown-{failure_kind}",
+                        audit_resource_type="research_desk_subset_retry",
+                        prior_run_id=prior.run_id,
+                    ))
+
+                self.assertEqual(adapter.calls, 1)
+                self.assertEqual(guard.reserve_calls, 1)
+                self.assertEqual(guard.settle_calls, 0)
+                self.assertEqual(raised.exception.reservation_id, expected_reservation_id)
+                self.assertEqual([event["event_type"] for event in events], ["STARTED", "UNKNOWN"])
+                self.assertEqual(events[-1]["usage_reservation_id"], expected_reservation_id)
+                self.assertEqual(events[-1]["reason_code"], "provider_execution_raised")
+                reservation = guard.reservations[expected_reservation_id]
+                self.assertEqual(reservation.status.value, "RESERVED")
+                self.assertIsNone(reservation.actual_units)
+                self.assertIsNone(reservation.actual_cost)
+
     def test_pre_invocation_released_reservation_is_durable_not_started_not_unknown(self):
         app, current_request, prior, query_ids = self._build_retry_case()
         events = []

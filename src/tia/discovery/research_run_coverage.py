@@ -85,8 +85,8 @@ class TIAResearchRunAttemptEvent:
             raise ValueError("planned_query_ids must be a tuple of non-empty query IDs")
         if len(self.planned_query_ids) != len(set(self.planned_query_ids)):
             raise ValueError("planned_query_ids must not contain duplicates")
-        if self.event_type not in {"STARTED", "FINALIZED", "UNKNOWN", "NOT_STARTED"}:
-            raise ValueError("event_type must be STARTED, FINALIZED, UNKNOWN or NOT_STARTED")
+        if self.event_type not in {"STARTED", "FINALIZED", "UNKNOWN"}:
+            raise ValueError("event_type must be STARTED, FINALIZED or UNKNOWN")
         if self.usage_reservation_id is not None and (
             not isinstance(self.usage_reservation_id, str) or not self.usage_reservation_id.strip()
         ):
@@ -389,6 +389,7 @@ class SQLiteTIAResearchRunCoverageRepository:
             "provider_version": item.provider_version, "service_id": item.service_id,
             "occurred_at": item.occurred_at, "reason_code": item.reason_code,
             "prior_run_id": item.prior_run_id,
+            "usage_reservation_id": item.usage_reservation_id,
         }, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
         self._connection.execute("""
             INSERT INTO tia_research_run_attempt_events
@@ -606,6 +607,7 @@ class PostgreSQLTIAResearchRunCoverageRepository:
             "provider_version": item.provider_version, "service_id": item.service_id,
             "occurred_at": item.occurred_at, "reason_code": item.reason_code,
             "prior_run_id": item.prior_run_id,
+            "usage_reservation_id": item.usage_reservation_id,
         }, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
         with self._connection.cursor() as cur:
             cur.execute("""

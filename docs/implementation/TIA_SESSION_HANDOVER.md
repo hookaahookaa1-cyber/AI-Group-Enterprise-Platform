@@ -1228,3 +1228,36 @@ These changes improve retry intent, lineage and durable outcome recovery. They d
 2. Prove the recovered receipt and TIA coverage use the same reservation ID, provider attempt/idempotency identity, request payload digest, provider/version/service, provider request ID, receipt reference, actual units/cost, currency and cost basis.
 3. Verify no second provider call and no second settlement occur across repeated client retries after either Group settlement-ack loss or TIA coverage-commit-ack loss.
 4. Preserve the distinction between a recoverable committed SETTLED state and an unresolved RESERVED/RECONCILIATION_REQUIRED state; never promote the latter to FINALIZED.
+
+
+## 2027-01-02 continuation — PR #2303 merged: exact retry disclosure execution
+
+- **PR #2303** merged to `main` as `1185e396f3d07b033b50903d565d7b1f5a1600b7` from exact tested head `272e0a4e17fbfc67182af25433b5f5d80bf27dc6`.
+- Application-level retry test proves the exact subset SearchRequest and deterministic task ID derived for disclosure are the ones passed to Group execution; the execution idempotency key derives from that task ID; the exact configured fallback runtime/provider/version and parent run ID are preserved; and the same subset is passed to TIA coverage persistence.
+- Group's `AuthorizedSearchRequestClassificationResolver` remains the enforcement point before usage reservation/provider adapter I/O. It binds the full request payload digest and query IDs, Business, actor, task, request/version, plan digest, provider/version/service and source lineage to current verified authorization.
+- Exact-head checks all SUCCESS: TIA D03 Research Integration Contract Tests, TIA PostgreSQL Persistence Conformance, Final Enterprise Batch Acceptance, TIA DB2-L AST Census and Project Activity Ledger.
+
+## 2027-01-02 continuation — PR #2310 merged: Group settlement ambiguity ↔ TIA UNKNOWN
+
+- **PR #2310** merged to `main` as `ee3fbf3d99218d08256bf07aa1263eb5bbb3708c` from exact tested head `30e24e7108c461cbc54a4df8e0166ac35f3e5417`.
+- Cross-layer test uses the real Group `GovernedResearchSearchRuntime` with a deterministic fake adapter and injects local settlement failure after provider response.
+- It proves one adapter call, one usage reservation, no successful settlement/metered actuals, Group reservation remains `RESERVED`, and TIA records `UNKNOWN` linked to the exact same reservation ID.
+- The TIA STARTED event carries the deterministic expected reservation identity. This is an intent binding only, not proof that the Group reservation has already committed. The terminal UNKNOWN event carries the retained reservation ID.
+- Exact-head checks all SUCCESS: TIA D03 Research Integration Contract Tests, TIA PostgreSQL Persistence Conformance, Final Enterprise Batch Acceptance, TIA DB2-L AST Census and Project Activity Ledger.
+
+## 2027-01-02 continuation — PR #2312 merged: provider response loss and receipt verification failure
+
+- **PR #2312** merged to `main` as `7746f34faeb765791056793f7ce66278527dc14c` from exact tested head `241fd569df683b658603666cfce657128a22edf3`.
+- Added two more real Group-runtime/TIA cross-layer acceptance paths:
+  - Provider adapter entered and then raised a simulated response-loss/timeout error (`ProviderOperationFailed`).
+  - Provider response returned but receipt verification failed (`ProviderAccountingFailed`).
+- Both paths prove the provider was called exactly once, the exact Group reservation remains `RESERVED` with no fabricated actual usage or settlement, and TIA appends `UNKNOWN` with the same reservation ID. No automatic replay occurs.
+- Exact-head checks all SUCCESS: TIA D03 Research Integration Contract Tests, TIA PostgreSQL Persistence Conformance, Final Enterprise Batch Acceptance, TIA DB2-L AST Census and Project Activity Ledger.
+- These are deterministic fake-provider tests of local lifecycle boundaries, not evidence that You.com or Exa provides remote status lookup, deduplication or definitive no-effect semantics.
+
+### Next execution boundary
+
+- Group's local RESERVED reservation and TIA UNKNOWN attempt are durable, identity-linked evidence. They do not independently establish the remote provider's actual outcome.
+- Do not release, settle, replay or classify a provider operation as no-effect solely from timeout, missing receipt, transport error, local status or caller acknowledgement loss.
+- Provider-specific authenticated status/receipt lookup and Owner-approved reconciliation evidence remain prerequisites for resolving remote outcome ambiguity. Until those exist, preserve UNKNOWN and block retry.
+- Continue verifying durable Group usage reservation/outbox and TIA attempt history across process restart, transaction rollback and lost acknowledgement; preserve useful discovery results independently of coverage finalization.

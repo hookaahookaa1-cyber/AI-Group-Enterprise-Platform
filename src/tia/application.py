@@ -2660,27 +2660,25 @@ class TIAApplication:
                 correlation_id=correlation_id,
                 idempotency_key=key,
             )
-        except ProviderInvocationNotStarted as exc:
+        except (ProviderInvocationNotStarted, ResearchSearchInvocationError, SearchProviderTemporarilyUnavailable) as exc:
+            reservation_id = getattr(exc, "reservation_id", None)
+            definitively_not_started = (
+                isinstance(exc, (ProviderInvocationNotStarted, SearchProviderTemporarilyUnavailable))
+                or (isinstance(exc, ResearchSearchInvocationError) and reservation_id is None)
+            )
             if intent_written:
                 self._append_research_run_attempt_event(
                     run_id=run_id, request=request, search_request=search_request,
-                    idempotency_key=key, event_type="NOT_STARTED",
-                    provider_id=selected_provider_id, provider_version=selected_provider_version,
-                    service_id=runtime.service_id, reason_code="provider_invocation_not_started",
-                    prior_run_id=prior_run_id,
-                    usage_reservation_id=exc.reservation_id,
-                )
-            raise
-        except (ResearchSearchInvocationError, SearchProviderTemporarilyUnavailable) as exc:
-            if intent_written:
-                self._append_research_run_attempt_event(
-                    run_id=run_id, request=request, search_request=search_request,
-                    idempotency_key=key, event_type="UNKNOWN",
+                    idempotency_key=key,
+                    event_type="NOT_STARTED" if definitively_not_started else "UNKNOWN",
                     provider_id=selected_provider_id, provider_version=selected_provider_version,
                     service_id=runtime.service_id,
-                    reason_code="provider_execution_rejected_or_unresolved",
+                    reason_code=(
+                        "provider_invocation_not_started"
+                        if definitively_not_started else "provider_result_rejected_after_invocation"
+                    ),
                     prior_run_id=prior_run_id,
-                    usage_reservation_id=getattr(exc, "reservation_id", None),
+                    usage_reservation_id=reservation_id or expected_reservation_id,
                 )
             raise
         except Exception as exc:

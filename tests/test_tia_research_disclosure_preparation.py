@@ -1,4 +1,5 @@
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
+import asyncio
 from types import SimpleNamespace
 
 import pytest
@@ -16,16 +17,20 @@ from group_operating_systems.research.foundation_search_disclosure import (
     FoundationSearchDisclosureAuthorizationAdapter,
 )
 from tests.test_research_search_provider_runtime import (
-    FakeAdapter, FakeClassificationResolver, make_runtime,
+    FakeAdapter, FakeClassificationResolver, FakeUsageGuard, make_runtime,
 )
 from tests.test_tia_research_desk_orchestrator import request as trade_request
 from tia.application import TIAApplication
 from tia.discovery.country_map import ExplicitCountryConstraint
 from tia.discovery.query_planner import LocalizedQueryTerms
 from tia.discovery.research_desk import TIAResearchDeskInputs, TIAResearchDeskService
+from tia.discovery.search_request import build_group_exploratory_search_request, build_group_search_request
+from tia.discovery.research_run_coverage import (
+    TIAResearchProviderAttempt, TIAResearchRunCoverage, idempotency_digest,
+)
 
 
-NOW = datetime.now(timezone.utc)
+NOW = datetime.now(timezone.utc) + timedelta(minutes=5)
 
 
 class InputsProvider:
@@ -52,6 +57,110 @@ class InputsProvider:
             catalogue_profiles=(),
             catalogue_sources=(),
         )
+
+
+
+def install_retry_prior_coverage(app, request):
+    plan = app.plan_country_desk_search_as(
+        object(), request_id=request.request_id, business_id=request.scope.business_id,
+        correlation_id="retry-disclosure-integration-plan",
+    )
+    full_request = (
+        build_group_search_request(plan.query_handoff.query_plan)
+        if plan.query_handoff is not None
+        else build_group_exploratory_search_request(plan.exploratory_plan)
+    )
+    query_ids = tuple(query.query_id for query in full_request.queries)
+    attempt = TIAResearchProviderAttempt(
+        provider_id="fixture-search", provider_version="1.0", service_id="search-api",
+        usage_reservation_id="prior-usage-reservation",
+        attempted_query_ids=query_ids, completed_query_ids=(),
+        incomplete_query_ids=query_ids, not_started_query_ids=(),
+        retryable_query_ids=query_ids,
+    )
+    prior = TIAResearchRunCoverage(
+        run_id="TRUN-RETRY-PRIOR", scope=request.scope,
+        request_id=request.request_id, request_version=request.version,
+        plan_digest=full_request.plan_digest,
+        payload_digest=search_request_payload_sha256(full_request),
+        idempotency_key_sha256=idempotency_digest("prior-research-run"),
+        planned_query_ids=query_ids, attempted_query_ids=query_ids,
+        completed_query_ids=(), incomplete_query_ids=query_ids,
+        not_started_query_ids=(), provider_attempts=(attempt,),
+        run_status="PARTIAL", created_at=NOW.isoformat(),
+        retryable_query_ids=query_ids,
+    )
+
+    class CoverageRepository:
+        def __init__(self):
+            self.runs = [prior]
+            self.events = []
+
+        def get_for_business(self, run_id, *, business_id):
+            matches = [
+                item for item in self.runs
+                if item.run_id == run_id and item.scope.business_id == business_id
+            ]
+            if len(matches) != 1:
+                raise ValueError("run not found")
+            return matches[0]
+
+        def list_for_business(self, request_id, *, business_id, limit):
+            return tuple(
+                item for item in self.runs
+                if item.request_id == request_id and item.scope.business_id == business_id
+            )[:limit]
+
+        def list_attempt_events_for_business(self, run_id, *, business_id, limit=100):
+            return tuple(
+                item for item in self.events
+                if item.run_id == run_id and item.scope.business_id == business_id
+            )[:limit]
+
+        def list_attempt_events_for_request(self, request_id, *, business_id, limit=200):
+            return tuple(
+                item for item in self.events
+                if item.request_id == request_id and item.scope.business_id == business_id
+            )[:limit]
+
+        def add(self, item):
+            self.runs.append(item)
+            return item
+
+        def append_attempt_event(self, item):
+            self.events.append(item)
+            return item
+
+    repository = CoverageRepository()
+    app.research_run_coverage_repository = repository
+    return plan, full_request, prior, query_ids, repository
+
+
+def install_fallback_runtime(app, adapter, *, provider_id="fallback-search", provider_version="1.0"):
+    class FallbackAdapter(FakeAdapter):
+        pass
+
+    FallbackAdapter.provider_id = provider_id
+    FallbackAdapter.provider_version = provider_version
+    resolver = AuthorizedSearchRequestClassificationResolver(
+        authorization_reader=adapter, authority_verifier=adapter, clock=lambda: NOW,
+    )
+
+    class FallbackUsageGuard(FakeUsageGuard):
+        def get_policy(self, policy_id, *, business_id):
+            return SimpleNamespace(
+                provider_id=provider_id, service_id="search-api", business_id=business_id,
+            )
+
+    runtime, provider, _verifier, guard = make_runtime(
+        adapter=FallbackAdapter(), guard=FallbackUsageGuard(),
+        classification_resolver=resolver,
+    )
+    app.country_desk_search_fallback_runtime = runtime
+    app.country_desk_search_fallback_provider_id = provider_id
+    app.country_desk_search_fallback_provider_version = provider_version
+    return provider, guard
+
 
 
 @pytest.fixture
@@ -261,6 +370,116 @@ def test_fallback_subset_disclosure_rejects_unknown_or_duplicate_query_ids(compo
     assert fallback_provider.calls == 0
     assert primary_guard.reserve_calls == 0
     assert fallback_guard.reserve_calls == 0
+
+
+
+
+def test_retry_disclosure_and_execution_share_exact_subset_task_provider_and_service(composed_tia_disclosure):
+    app, foundation, request, primary_provider, primary_guard, adapter, _repository = composed_tia_disclosure
+    _plan, _full_request, prior, query_ids, coverage_repository = install_retry_prior_coverage(app, request)
+    fallback_provider, fallback_guard = install_fallback_runtime(app, adapter)
+
+    disclosure = app.prepare_research_desk_retry_disclosure_as(
+        object(), request_id=request.request_id, business_id=request.scope.business_id,
+        prior_run_id=prior.run_id, query_ids=query_ids,
+        idempotency_key="retry-disclosure-client-key",
+        correlation_id="retry-disclosure-exact",
+    )
+    assert disclosure.approval_status == "submitted"
+    assert disclosure.prior_run_id == prior.run_id
+    assert tuple(query.query_id for query in disclosure.search_request.queries) == query_ids
+    assert disclosure.task_id.startswith("tia-research-retry:")
+    assert primary_provider.calls == 0
+    assert fallback_provider.calls == 0
+    assert primary_guard.reserve_calls == 0
+    assert fallback_guard.reserve_calls == 0
+
+    foundation.decide_approval_request(
+        disclosure.approval_request_id, approver_id="OWNER", approved=True,
+        reason="Owner approves this exact retry subset and fallback provider",
+    )
+    outcome = asyncio.run(app.run_research_desk_retry_as(
+        object(), request_id=request.request_id, business_id=request.scope.business_id,
+        prior_run_id=prior.run_id, query_ids=query_ids,
+        idempotency_key="retry-execution-client-key",
+        correlation_id="retry-execution-exact",
+    ))
+
+    assert outcome.coverage_persistence_status == "PERSISTED"
+    assert outcome.prior_run_id == prior.run_id
+    assert fallback_provider.calls == 1
+    assert fallback_guard.reserve_calls == 1
+    assert primary_provider.calls == 0
+    assert primary_guard.reserve_calls == 0
+    child_events = tuple(
+        event for event in coverage_repository.events if event.run_id == outcome.run_id
+    )
+    assert tuple(event.event_type for event in child_events) == ("STARTED", "FINALIZED")
+    assert all(event.prior_run_id == prior.run_id for event in child_events)
+    assert all(event.provider_id == "fallback-search" for event in child_events)
+    assert all(event.provider_version == "1.0" for event in child_events)
+    assert all(event.service_id == "search-api" for event in child_events)
+
+
+def test_retry_subset_change_after_owner_approval_is_denied_before_usage_or_provider(composed_tia_disclosure):
+    app, foundation, request, primary_provider, primary_guard, adapter, _repository = composed_tia_disclosure
+    _plan, _full_request, prior, query_ids, _coverage_repository = install_retry_prior_coverage(app, request)
+    fallback_provider, fallback_guard = install_fallback_runtime(app, adapter)
+    assert len(query_ids) >= 1
+
+    disclosure = app.prepare_research_desk_retry_disclosure_as(
+        object(), request_id=request.request_id, business_id=request.scope.business_id,
+        prior_run_id=prior.run_id, query_ids=query_ids,
+        idempotency_key="retry-disclosure-exact-key",
+        correlation_id="retry-disclosure-exact-subset",
+    )
+    foundation.decide_approval_request(
+        disclosure.approval_request_id, approver_id="OWNER", approved=True,
+        reason="Owner approves the exact full retry subset",
+    )
+
+    changed_subset = query_ids[:-1] if len(query_ids) > 1 else (query_ids[0] + "-changed",)
+    with pytest.raises(Exception):
+        asyncio.run(app.run_research_desk_retry_as(
+            object(), request_id=request.request_id, business_id=request.scope.business_id,
+            prior_run_id=prior.run_id, query_ids=changed_subset,
+            idempotency_key="retry-execution-changed-subset",
+            correlation_id="retry-execution-changed-subset",
+        ))
+    assert fallback_provider.calls == 0
+    assert fallback_guard.reserve_calls == 0
+    assert primary_provider.calls == 0
+    assert primary_guard.reserve_calls == 0
+
+
+def test_retry_provider_version_change_after_owner_approval_is_denied_before_usage_or_provider(composed_tia_disclosure):
+    app, foundation, request, primary_provider, primary_guard, adapter, _repository = composed_tia_disclosure
+    _plan, _full_request, prior, query_ids, _coverage_repository = install_retry_prior_coverage(app, request)
+    fallback_provider, fallback_guard = install_fallback_runtime(app, adapter)
+
+    disclosure = app.prepare_research_desk_retry_disclosure_as(
+        object(), request_id=request.request_id, business_id=request.scope.business_id,
+        prior_run_id=prior.run_id, query_ids=query_ids,
+        idempotency_key="retry-disclosure-provider-key",
+        correlation_id="retry-disclosure-provider-version",
+    )
+    foundation.decide_approval_request(
+        disclosure.approval_request_id, approver_id="OWNER", approved=True,
+        reason="Owner approves fallback provider version 1.0 only",
+    )
+    app.country_desk_search_fallback_provider_version = "2.0"
+
+    with pytest.raises(Exception):
+        asyncio.run(app.run_research_desk_retry_as(
+            object(), request_id=request.request_id, business_id=request.scope.business_id,
+            prior_run_id=prior.run_id, query_ids=query_ids,
+            idempotency_key="retry-execution-provider-version",
+            correlation_id="retry-execution-provider-version",
+        ))
+    assert fallback_provider.calls == 0
+    assert fallback_guard.reserve_calls == 0
+    assert primary_provider.calls == 0
+    assert primary_guard.reserve_calls == 0
 
 
 def test_rotating_idempotency_key_cannot_reopen_identical_disclosure_payload(composed_tia_disclosure):

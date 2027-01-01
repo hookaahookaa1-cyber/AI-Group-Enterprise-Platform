@@ -3874,3 +3874,14 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:docs/tia-not-started-settlement-reconciliation-handover-2027-01-02:a3f9200687ef54673098b117e14ca846aacd0b99 -->
+
+## 2027-01-01T22:19:17.702Z — PR #2298 opened: docs(TIA): record reservation lineage and NOT_STARTED lifecycle
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 2039da5d59d7718b977be52beb7e6d2a94e282e0
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6186268046:2039da5d59d7718b977be52beb7e6d2a94e282e0 -->

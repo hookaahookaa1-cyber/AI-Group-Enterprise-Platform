@@ -542,14 +542,14 @@ class TIAApplicationResearchDeskTests(unittest.TestCase):
         self.assertEqual(provider_calls, [])
 
     def test_lost_commit_acknowledgement_replays_durable_child_without_provider_call(self):
-        app, current_request, _provider, _repository, _audit = self._build_retry_case()
+        app, current_request, prior, query_ids = self._build_retry_case()
         app.country_desk_search_fallback_runtime = SimpleNamespace(service_id="web_search")
         app.country_desk_search_fallback_provider_id = "exa.search"
         app.country_desk_search_fallback_provider_version = "lite"
 
         _plan, prior, subset, task_id = app._build_research_desk_retry_subset_as(
             object(), request_id=current_request.request_id,
-            business_id=current_request.scope.business_id, prior_run_id="TRUN-PRIOR",
+            business_id=current_request.scope.business_id, prior_run_id=prior.run_id,
             query_ids=None, correlation_id="retry-lost-ack-seed",
         )
         stable_key = _tia_search_execution_idempotency_key(task_id)

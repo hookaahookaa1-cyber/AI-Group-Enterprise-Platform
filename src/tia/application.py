@@ -1880,6 +1880,35 @@ class TIAApplication:
             prior = repository.get_for_business(prior_run_id, business_id=business_id)
             request = self.trade_requests.get_for_business(request_id, business_id=business_id)
             recent_runs = repository.list_for_business(request_id, business_id=business_id, limit=200)
+            list_attempt_events = getattr(repository, "list_attempt_events_for_business", None)
+            if not callable(list_attempt_events):
+                raise TIAResearchIntegrationError(
+                    "Durable provider-attempt history is required before retry eligibility can be established"
+                )
+            attempt_events = list_attempt_events(
+                prior_run_id, business_id=business_id, limit=200,
+            )
+        if len(attempt_events) == 200:
+            raise ValueError(
+                "Prior run attempt history reached the bounded read limit; retry eligibility cannot be proven"
+            )
+        latest_attempts: dict[tuple[str, str], TIAResearchRunAttemptEvent] = {}
+        for event in attempt_events:
+            if (
+                event.run_id != prior.run_id or event.request_id != request_id
+                or event.scope != prior.scope or event.scope.business_id != business_id
+            ):
+                raise TIAAuthorizationError("Prior run attempt history contains a different request or Business scope")
+            latest_attempts[(event.provider_id, event.service_id)] = event
+        unresolved_attempts = tuple(
+            event for event in latest_attempts.values()
+            if event.event_type != "FINALIZED"
+        )
+        if unresolved_attempts:
+            raise ValueError(
+                "Prior run contains unresolved STARTED or UNKNOWN provider attempts; "
+                "retry is blocked until the provider outcome is reconciled"
+            )
         recent_run_ids = {item.run_id for item in recent_runs}
         if len(recent_runs) == 200 and prior.run_id not in recent_run_ids:
             raise ValueError("Prior run is outside the bounded retry lineage window; child state cannot be verified")

@@ -3118,3 +3118,11 @@
 - `1333625b5887` fix(TIA): distinguish planned from released usage reservations
 
 <!-- activity-event:push:1333625b5887e55a0b1bb7e245b9ca43ce1df2f2 -->
+
+## 2027-01-01T22:11:01.552Z — Push to refs/heads/feat/tia-attempt-reservation-lineage-and-not-started-2027-01-01: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b1be52e5fa36` test(TIA): distinguish released and ambiguous provider attempts
+
+<!-- activity-event:push:b1be52e5fa3690d84eacd5b0ae513be8edd8bc40 -->

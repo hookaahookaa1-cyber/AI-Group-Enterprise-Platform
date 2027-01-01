@@ -199,6 +199,23 @@ class ResearchRunCoverageConformanceMixin:
             (),
         )
 
+    def test_unknown_attempt_preserves_reserved_usage_and_parent_lineage(self):
+        event = attempt_event(
+            event_id="TRAE-UNKNOWN", event_type="UNKNOWN",
+            prior_run_id="TRUN-PARENT",
+            usage_reservation_id="research-search-reservation-unknown",
+        )
+        self.repository.append_attempt_event(event)
+        stored = self.repository.list_attempt_events_for_business(
+            "TRUN-1", business_id="BUS-A",
+        )
+        self.assertEqual(stored[-1].event_type, "UNKNOWN")
+        self.assertEqual(stored[-1].prior_run_id, "TRUN-PARENT")
+        self.assertEqual(
+            stored[-1].usage_reservation_id,
+            "research-search-reservation-unknown",
+        )
+
     def test_not_started_attempt_preserves_released_reservation_link(self):
         event = attempt_event(
             event_id="TRAE-NOT-STARTED", event_type="NOT_STARTED",

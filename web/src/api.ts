@@ -83,7 +83,7 @@ export type TIAResearchRunCoverageList = {
 };
 
 export type TIAResearchAttemptEvent = {
-  event_id: string; run_id: string; request_version: number;
+  event_id: string; run_id: string; prior_run_id: string | null; request_version: number;
   plan_digest: string; payload_digest: string; event_type: "STARTED" | "FINALIZED" | "UNKNOWN";
   provider_id: string; provider_version: string; service_id: string;
   planned_query_ids: string[]; occurred_at: string; reason_code: string | null;

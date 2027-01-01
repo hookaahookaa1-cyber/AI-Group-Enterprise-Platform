@@ -2685,7 +2685,7 @@ class TIAApplication:
                     service_id=runtime.service_id,
                     reason_code="provider_execution_rejected_or_unresolved",
                     prior_run_id=prior_run_id,
-                    usage_reservation_id=getattr(exc, "reservation_id", None) or expected_reservation_id,
+                    usage_reservation_id=getattr(exc, "reservation_id", None),
                 )
             raise
         except Exception as exc:

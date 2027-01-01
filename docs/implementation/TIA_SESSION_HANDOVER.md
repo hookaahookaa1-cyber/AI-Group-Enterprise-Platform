@@ -1073,3 +1073,21 @@ These changes improve retry intent, lineage and durable outcome recovery. They d
 1. Add the corresponding PostgreSQL application-level lost-commit-ack/restart/replay acceptance using the actual PostgreSQL coverage repository and transaction composition, while keeping it conditional on the existing PostgreSQL CI test environment.
 2. Verify the retry path's provider usage reservation, exact provider receipt verification and settlement are bound to the same subset task/request/provider identity, and that ambiguous post-invocation outcomes remain UNKNOWN and cannot be replayed.
 3. Refresh post-merge mainline checks and continue the evidence-to-claim and supplier-confirmed comparable-offer workflow. No provider activation, live external requests, billing, model transfer, supplier communication or production deployment is implied by these test merges.
+
+
+## 2027-01-01 continuation — PR #2290 merged: PostgreSQL application-level lost-ack replay
+
+- **PR #2290** merged to `main` as `4d42a49f19c98ac64c5151937fd87f7ab70c5a09`.
+- Added a disposable-schema PostgreSQL application-level counterpart to the SQLite restart/replay test.
+- The PostgreSQL test uses the real `PostgreSQLTIAResearchRunCoverageRepository` and migration runner; it persists parent coverage and FINALIZED history, commits child coverage + child FINALIZED event, injects the caller-boundary acknowledgement loss after commit, closes and reconnects to PostgreSQL, reconstructs the repository and application transaction port, and calls `run_research_desk_retry_as`.
+- The test was **actually executed and PASSED** in the PostgreSQL Persistence Conformance workflow (not skipped). It proves the exact durable child and `prior_run_id` survive reconnect and the public retry path returns `REPLAYED_FROM_DURABLE_COVERAGE` without a second provider call.
+- The PostgreSQL workflow now explicitly includes `tests/test_tia_application_research_desk.py` in its disposable PostgreSQL test command and path filters, so the application-level test continues to run on future relevant changes.
+- Exact-head checks all SUCCESS: PostgreSQL Persistence Conformance, Final Enterprise Batch Acceptance, TIA D03 Research Integration Contract Tests, TIA DB2-L AST Census and Project Activity Ledger.
+- The injected acknowledgement loss remains at the caller boundary after a successful DB commit; this is not a DB-driver network/socket fault injection. No production database, provider invocation, billing, transfer, supplier communication or deployment occurred.
+
+### Next integrated execution
+
+1. Audit the retry usage/receipt path end-to-end: exact subset SearchRequest digest, task ID, provider/version/service, attempt ID, provider request ID, usage receipt, reservation settlement and durable attempt event must all describe the same invocation.
+2. Add positive and negative conformance cases for wrong provider/version/service, wrong attempt ID, wrong query subset/payload digest, missing or mismatched receipt, settlement failure/ambiguity and response-validation failure after usage settlement.
+3. Prove any ambiguous post-invocation or accounting outcome remains `UNKNOWN`, blocks replay, and requires reconciliation; only definitive retryable query outcomes may be included in a subsequent exact-subset retry.
+4. Continue the broader TIA evidence-to-claim and supplier-confirmed comparable-offer path after this lifecycle boundary is stable.

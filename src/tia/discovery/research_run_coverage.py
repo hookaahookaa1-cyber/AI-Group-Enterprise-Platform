@@ -298,6 +298,10 @@ class SQLiteTIAResearchRunCoverageRepository:
             ON tia_research_run_attempt_events (business_id, run_id, event_sequence)
         """)
         self._connection.execute("""
+            CREATE INDEX IF NOT EXISTS ix_tia_research_run_attempt_events_request
+            ON tia_research_run_attempt_events (business_id, request_id, event_sequence)
+        """)
+        self._connection.execute("""
             CREATE TRIGGER IF NOT EXISTS trg_tia_research_run_attempt_events_no_update
             BEFORE UPDATE ON tia_research_run_attempt_events
             BEGIN
@@ -487,6 +491,18 @@ TIA_RESEARCH_RUN_COVERAGE_POSTGRES_MIGRATIONS = (
                WHERE tgname='trg_tia_research_run_attempt_events_no_mutation'
                  AND tgrelid=to_regclass(current_schema() || '.tia_research_run_attempt_events')
                  AND NOT tgisinternal""",
+        ),
+    ),
+    SchemaMigration(
+        version=3,
+        name="index_tia_research_run_attempt_events_by_request",
+        statements=(
+            """CREATE INDEX ix_tia_research_run_attempt_events_request
+                ON tia_research_run_attempt_events (business_id, request_id, event_sequence)""",
+        ),
+        verification_queries=(
+            """SELECT COUNT(*) = 1 FROM pg_indexes WHERE schemaname=current_schema()
+               AND indexname='ix_tia_research_run_attempt_events_request'""",
         ),
     ),
 )

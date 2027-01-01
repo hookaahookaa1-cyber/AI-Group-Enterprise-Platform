@@ -1293,6 +1293,16 @@ These changes improve retry intent, lineage and durable outcome recovery. They d
 - Continue verifying durable Group usage reservation/outbox and TIA attempt history across process restart, transaction rollback and lost acknowledgement; preserve useful discovery results independently of coverage finalization.
 
 
+
+## 2027-01-02 continuation — PR #2317 merged: complete NOT_STARTED lineage validation
+
+- **PR #2317** merged to `main` as `c700e3959b30fa45dcf3333483507b8fabad0b2d`.
+- TIA requires every no-coverage child attempt admitted for another retry to have the complete durable lifecycle sequence `STARTED → NOT_STARTED`. A lone NOT_STARTED, STARTED-only, UNKNOWN, FINALIZED-without-coverage, reordered or incomplete history is blocked for reconciliation.
+- Each released child attempt's run ID and idempotency-key digest are verified against the server-derived attempt ordinal, exact subset payload and parent run. Provider/version/service and exact planned query IDs are also checked.
+- Repeated NOT_STARTED attempts advance to distinct deterministic Group attempt and reservation identities. The original first-attempt identity is preserved for compatibility. Existing durable child coverage replay remains independent and does not invoke a provider.
+- Exact-head CI all SUCCESS: Final Enterprise Batch Acceptance, TIA PostgreSQL Persistence Conformance, TIA D03 Research Integration Contract Tests, TIA Operational Acceptance, W1 D05 AST Census, TIA DB2-L AST Census and Project Activity Ledger.
+
+
 ## 2027-01-02 continuation — PR #2322 merged: NOT_STARTED append acknowledgement recovery
 
 - **PR #2322** merged to `main` as `8b53aedd41650bf2293f55f62cd9fd7b7c09acf1`.

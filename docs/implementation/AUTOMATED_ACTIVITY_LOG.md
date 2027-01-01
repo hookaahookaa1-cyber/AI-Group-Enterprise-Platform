@@ -5329,3 +5329,14 @@
 - `35cc6332ab9c` test(TIA): cover Group settlement recovery through durable finalization (#2318)
 
 <!-- activity-event:push:35cc6332ab9cc41e94cf352e72e24fc0629c04ac -->
+
+## 2027-01-01T22:33:23.972Z — PR #2318 closed: test(TIA): cover Group settlement recovery through durable finalization
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 2a759593277be56c47bef2f14ce6b14d0d8fbde1
+- Base: main
+- Merged: true
+- Merge commit: 35cc6332ab9cc41e94cf352e72e24fc0629c04ac
+
+<!-- activity-event:pull_request:closed:6186416863:2a759593277be56c47bef2f14ce6b14d0d8fbde1 -->

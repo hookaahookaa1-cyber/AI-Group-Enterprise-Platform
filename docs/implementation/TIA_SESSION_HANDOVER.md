@@ -1132,3 +1132,25 @@ These changes improve retry intent, lineage and durable outcome recovery. They d
 2. For every ambiguous case, verify Group usage state/audit remains reconciliation-required or otherwise durably identifiable, TIA records UNKNOWN (or leaves the durable STARTED intent unresolved when finalization cannot be safely written), and retry is blocked before provider invocation.
 3. Keep pre-invocation release distinct: only a verified not-invoked/released outcome may be treated as not started; do not conflate it with post-invocation UNKNOWN.
 4. Preserve definitive provider-rate-limit subset retry as the only automatic retryable failure currently admitted, and keep exact subset disclosure authorization mandatory.
+
+
+## 2027-01-02 continuation — PR #2296 merged: deterministic provider reservation lineage and definitive NOT_STARTED
+
+- **PR #2296** merged to `main` as `a3f9200687ef54673098b117e14ca846aacd0b99`.
+- Group now exposes the shared deterministic provider attempt/reservation identity helper. TIA uses the same helper before it writes its STARTED intent, so its payload-free lifecycle event carries the exact expected Group usage reservation ID.
+- After Group execution, TIA verifies the returned usage reservation ID equals the one bound to STARTED before accepting the execution for durable Research Run Coverage.
+- Lifecycle outcomes are now explicitly distinguished:
+  - `NOT_STARTED`: emitted only for the Group's typed `ProviderInvocationNotStarted` outcome, which proves the provider adapter was not entered and the exact Business usage reservation was released. The event retains that reservation ID.
+  - `UNKNOWN`: generic exceptions, post-invocation accounting ambiguity, invalid provider result after settlement, or other outcomes whose invocation cannot be safely classified. When Group exposes the reservation ID, TIA retains it. UNKNOWN remains retry-blocking.
+  - `FINALIZED`: remains gated by the settled typed usage receipt and matching reservation/provider/service identity implemented in #2292.
+- Retry history allows a definitive `NOT_STARTED` attempt to be retried, but continues to block STARTED/UNKNOWN and any attempt whose terminal lifecycle event could not be durably written.
+- Persistence compatibility: PostgreSQL migration v4 extends the event-type constraint; SQLite initialization performs an in-place table rebuild when needed, preserving immutable event rows and append-only triggers. The optional reservation reference is carried in the existing payload-free record JSON; no raw query or provider payload is added.
+- Exact-head checks all SUCCESS on `7915718663b1727b8237376b660e195513a99d01`: Enterprise Batch Tests, TIA Discovery Provider Contracts, Async Provider Usage, Operational Acceptance, Adaptive Country Intelligence, Evidence Capture Integration, Trade Discovery Evidence Chain, PostgreSQL Conformance, Contract Tests, both Census checks and all Append Event checks.
+- No provider activation, credentials, external provider request, billing, model transfer, supplier communication or deployment occurred.
+
+### Next integrated execution
+
+1. Verify the exact Search Disclosure Authorization used by a retry binds the exact retry-subset SearchRequest, provider ID/version/service, Business, actor/task, expiry and provider-specific disclosure digest before any usage reservation or provider I/O.
+2. Add negative tests for a changed subset, changed provider/version/service, stale or mismatched approval, and parent-plan approval reused for a child retry. Each must deny before usage reservation and provider invocation.
+3. Verify the retry STARTED intent's deterministic reservation identity and the disclosure authorization's exact subset digest derive from the same execution request, not the full parent plan or a client-supplied query list.
+4. Preserve the existing distinction: definitive NOT_STARTED/released may be safely reconsidered; any post-invocation UNKNOWN or unresolved accounting state remains blocked pending reconciliation.

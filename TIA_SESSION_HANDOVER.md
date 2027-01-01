@@ -3416,3 +3416,29 @@ PR #2181 merged to `main` as `2c5377c275d6b66eb6191782aa48123ba8d31b42` from exa
 2. Wire the caller-scheduled mapping audit relay only after exact D02 append acknowledgement, same-event read-back, restart durability and UNKNOWN handling are established.
 3. Complete a read-only PostgreSQL migration/runtime preflight before any Owner-authorized production activation; do not apply migrations or activate the writer as part of this documentation update.
 4. Continue the independent D03 receipt-binding history, Research Run Coverage and supplier-confirmed comparable-offer work without making them depend on this writer's production activation.
+
+## 2027-01-01 continuation — PR #2274 and #2275 merged: durable Research Run attempts and visible unresolved history
+
+### PR #2274 — durable provider-attempt intent
+
+- PR #2274 merged to `main` as `e8a885ce7f08da5719299259e8be4bc040d44034` from exact tested head `d3dcd03f4aa0a424228b2ec76f15f45cedb2078a`.
+- Added append-only SQLite/PostgreSQL `tia_research_run_attempt_events` lifecycle records with `STARTED`, `FINALIZED`, and `UNKNOWN`, exact Business/request binding, stable run identity, planned query IDs and digests. The STARTED intent is recorded before provider invocation; exceptions produce UNKNOWN. Final coverage remains separately persisted.
+- Added PostgreSQL migration v2 for attempt events and business-security RLS migration v6 without rewriting prior migration history. No raw query text, provider request/response bodies, snippets or customer payloads are stored in the attempt log.
+- A process interruption after STARTED and before a terminal event leaves an unresolved durable attempt. Such an attempt is not eligible for automatic retry.
+
+### PR #2275 — authenticated attempt-history read and TIA Workspace projection
+
+- PR #2275 merged to `main` as `a0753b7dfc55639696be15aee839bf0ca4883f34` from exact tested head `168d7dbf049558b2c38de85248b37dd5427faa63`.
+- Added request-scoped repository reads in SQLite and PostgreSQL, filtered by exact `business_id` and `request_id`, with a dedicated composite index migration v3 on `(business_id, request_id, event_sequence)`.
+- Added authenticated `GET /api/v1/tia/requests/{request_id}/research-desk/attempts`, protected by the existing `tia.request.read` authorization and audit boundary. The endpoint returns payload-free lifecycle metadata only and discloses when the bounded 200-event view may be truncated.
+- TIA Workspace now shows the latest lifecycle state per run/provider/service. STARTED without a later terminal event is displayed as **UNRESOLVED — DO NOT AUTO-RETRY**; UNKNOWN is also explicitly non-replayable. A truncated history is disclosed rather than treating an incomplete view as proof that no older unresolved attempt exists.
+- Exact-head validation: build, PostgreSQL conformance, enterprise batch, operational acceptance, contract tests, dashboard E2E, adaptive-country intelligence, D03/TIA provider contracts, evidence-chain, EC07 mirror and group-task contract checks all completed **SUCCESS**.
+- The CI cycle also exposed pre-existing year-boundary test fixtures with expired synthetic grants/approvals and a non-frozen D09 capacity assessment clock. Test fixtures were corrected to remain deterministic; no runtime authorization, grant or production policy was relaxed.
+
+### Current boundary and next integrated execution
+
+- The attempt-history endpoint is read-only. It does not reconcile or resolve an ambiguous provider outcome, and it does not authorize retries.
+- Next: design and implement exact-subset retry using completed durable coverage plus persisted prior-run lineage, exact disclosure authorization for the changed subset, and idempotent attempt linkage. Any unresolved STARTED/UNKNOWN attempt remains blocked from automatic replay unless an independently verifiable provider receipt or Owner-authorized reconciliation path resolves it.
+- Do not invent a universal TTL or retention rule. Keep classification/retention and legal-hold decisions at their approved governance boundary.
+- No provider account or credentials were provisioned, no provider was activated, no external search/provider request or health probe was made, no free credit or paid usage was consumed, no target-site retrieval, model transfer, supplier communication, migration application, production deployment or cutover occurred.
+

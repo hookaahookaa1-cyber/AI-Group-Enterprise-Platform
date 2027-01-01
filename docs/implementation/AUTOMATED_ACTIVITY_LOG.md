@@ -2223,3 +2223,11 @@
 - Merge commit: 11bcc690c5a861108e9cecec12daf7f7eed8d272
 
 <!-- activity-event:pull_request:closed:6184079017:abe7beb66668470f73deaad9d8fd142f2151450b -->
+
+## 2027-01-01T19:16:26.090Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `11bcc690c5a8` fix(TIA): require durable STARTED intent before retry invocation (#2281)
+
+<!-- activity-event:push:11bcc690c5a861108e9cecec12daf7f7eed8d272 -->

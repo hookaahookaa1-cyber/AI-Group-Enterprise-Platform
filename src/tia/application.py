@@ -2013,7 +2013,7 @@ class TIAApplication:
                 child_states.setdefault(child_run_id, set()).add(event.event_type)
             if any(states != {"NOT_STARTED"} for states in child_states.values()):
                 raise ValueError(
-                    "Retry child exists without durable coverage and is not definitively NOT_STARTED; "
+                    "A durable retry attempt exists without coverage and is not definitively NOT_STARTED; "
                     "reconciliation is required"
                 )
             if child_states and (

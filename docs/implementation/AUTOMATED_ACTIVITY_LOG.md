@@ -3078,3 +3078,11 @@
 - `38fa6639b346` feat(Group): expose deterministic search attempt reservation identity
 
 <!-- activity-event:push:38fa6639b346ca8ad8922a8b3eaf419df61f5e83 -->
+
+## 2027-01-01T20:19:54.453Z — Push to refs/heads/feat/tia-attempt-reservation-lineage-and-not-started-2027-01-01: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `77ed3e7a5f3f` feat(TIA): link attempt lifecycle to Group usage reservation
+
+<!-- activity-event:push:77ed3e7a5f3f496819d81c8fabf957a77a6aae51 -->

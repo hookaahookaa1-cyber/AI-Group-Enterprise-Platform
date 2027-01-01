@@ -1906,3 +1906,11 @@
 - `5c864a7ea281` feat(TIA UI): type parent run lineage
 
 <!-- activity-event:push:5c864a7ea281ed4a464d2643958593e071a41782 -->
+
+## 2027-01-01T00:38:48.867Z — Push to refs/heads/fix/tia-retry-child-attempt-lineage-2027-01-01: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `4b1e706a2575` fix(TIA): verify exact scope across retry lineage events
+
+<!-- activity-event:push:4b1e706a25756c3a76c33cd15de0f28931db330d -->

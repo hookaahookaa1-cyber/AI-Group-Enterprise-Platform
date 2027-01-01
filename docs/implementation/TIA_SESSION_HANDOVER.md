@@ -1132,3 +1132,27 @@ These changes improve retry intent, lineage and durable outcome recovery. They d
 2. For every ambiguous case, verify Group usage state/audit remains reconciliation-required or otherwise durably identifiable, TIA records UNKNOWN (or leaves the durable STARTED intent unresolved when finalization cannot be safely written), and retry is blocked before provider invocation.
 3. Keep pre-invocation release distinct: only a verified not-invoked/released outcome may be treated as not started; do not conflate it with post-invocation UNKNOWN.
 4. Preserve definitive provider-rate-limit subset retry as the only automatic retryable failure currently admitted, and keep exact subset disclosure authorization mandatory.
+
+
+## 2027-01-02 continuation — PR #2296 merged: exact provider reservation lineage and NOT_STARTED lifecycle
+
+- **PR #2296** merged to `main` as `a3f9200687ef54673098b117e14ca846aacd0b99`.
+- Group now exposes a shared deterministic provider attempt/reservation identity function. TIA uses the same function before writing its durable STARTED event, and validates the returned Group reservation ID against that exact expected identity before accepting provider execution for coverage.
+- TIA lifecycle events now carry the payload-free `usage_reservation_id` link from STARTED through terminal state. This permits an unresolved or released attempt to be joined to Group's usage reservation/audit trail without duplicating raw receipt evidence in TIA.
+- Added `NOT_STARTED` as a distinct append-only lifecycle state for definitive pre-invocation outcomes, including `ProviderInvocationNotStarted` after the exact reservation is released. Post-invocation accounting ambiguity and any generic exception remain `UNKNOWN`; they preserve the reservation link and block retry pending reconciliation.
+- Existing Research Run Coverage migration component advanced to version 4. The additive PostgreSQL migration extends the event-type check constraint to include `NOT_STARTED`; the SQLite adapter migrates its check constraint while preserving existing immutable event rows. Existing event record JSON gains an optional reservation link.
+- Focused tests prove:
+  - STARTED carries the exact deterministic expected reservation ID.
+  - Definitive pre-invocation release produces STARTED → NOT_STARTED and preserves the released reservation ID.
+  - Post-invocation accounting ambiguity produces STARTED → UNKNOWN and retains the reservation ID.
+  - TIA rejects a returned reservation ID that does not match the expected attempt identity.
+  - Existing retry and durable replay tests remain valid.
+- Exact-head CI all SUCCESS: TIA PostgreSQL Persistence Conformance (878 passed), Final Enterprise Batch Acceptance, TIA D03 Research Integration Contract Tests, TIA Operational Acceptance, TIA Async Provider Usage, TIA Discovery and Website Provider Tests, TIA Trade Discovery Evidence Chain Acceptance, TIA Adaptive Country Intelligence, TIA D03 Evidence Capture, W1 D05 AST Census, TIA DB2-L AST Census and Project Activity Ledger.
+- No provider was activated; no credentials, external search request, paid billing, model transfer, supplier communication or production deployment occurred.
+
+### Next integrated execution
+
+1. Complete retry semantics for a durable `NOT_STARTED` child attempt. A released reservation must not be reused under the same deterministic Group attempt ID; a subsequent attempt needs a new server-derived attempt identity and fresh disclosure authorization bound to the exact same subset/provider/service/version.
+2. Prove request-scoped attempt history makes the distinction explicit: `STARTED` / `UNKNOWN` blocks; `NOT_STARTED` permits a new attempt only with a new attempt identity; `FINALIZED` permits idempotent replay from durable coverage only.
+3. Test lost acknowledgements at Group reservation release and TIA NOT_STARTED append boundaries. If the release or terminal append acknowledgement is ambiguous, retain unresolved state and block replay rather than assuming the release happened.
+4. Keep the exact-subset retry policy limited to definitive retryable provider-rate-limit failures; do not broaden it to arbitrary errors or unresolved attempts.

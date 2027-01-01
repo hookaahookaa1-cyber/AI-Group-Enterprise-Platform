@@ -4262,3 +4262,14 @@
 - `4ac85dca0551` test(Group): verify SQLite settlement outbox exact readback
 
 <!-- activity-event:push:4ac85dca05515ddf2f67dce146601e8c95030331 -->
+
+## 2027-01-01T22:22:40.610Z — PR #2304 opened: fix(Group): reconcile committed provider settlement after lost acknowledgement
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: b0e135e0a0b3e5676d9aa50272ea2ec7fc66528d
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6186307559:b0e135e0a0b3e5676d9aa50272ea2ec7fc66528d -->

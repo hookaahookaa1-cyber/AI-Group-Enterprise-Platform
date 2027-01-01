@@ -1874,3 +1874,11 @@
 - `e177535f4800` test(TIA): prevent alternate retry after orphan child attempt
 
 <!-- activity-event:push:e177535f4800df8da6a6b45f827a34c626258194 -->
+
+## 2027-01-01T00:38:06.505Z — Push to refs/heads/fix/tia-retry-child-attempt-lineage-2027-01-01: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `43293ab2158f` test(TIA): verify parent lineage survives attempt event storage
+
+<!-- activity-event:push:43293ab2158fb0eaa33201ca8683f174424020ea -->

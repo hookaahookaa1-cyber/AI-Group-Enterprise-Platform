@@ -2174,3 +2174,14 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:6184079017:abe7beb66668470f73deaad9d8fd142f2151450b -->
+
+## 2027-01-01T19:14:39.503Z — PR #2280 closed: docs(TIA): record exact retry replay lifecycle
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: dcf04e1849ba006ddc775fa3819d5d58ae72ed1d
+- Base: main
+- Merged: true
+- Merge commit: d4afbcc22a64829899436c653df0e7bcb404a02a
+
+<!-- activity-event:pull_request:closed:6184059682:dcf04e1849ba006ddc775fa3819d5d58ae72ed1d -->

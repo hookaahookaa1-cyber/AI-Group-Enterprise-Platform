@@ -2193,3 +2193,11 @@
 - `d4afbcc22a64` docs(TIA): record exact retry replay lifecycle (#2280)
 
 <!-- activity-event:push:d4afbcc22a64829899436c653df0e7bcb404a02a -->
+
+## 2027-01-01T19:14:44.030Z — Push to refs/heads/fix/tia-retry-require-durable-started-intent-2027-01-01: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `abe7beb66668` test(TIA): block retry when STARTED intent persistence fails
+
+<!-- activity-event:push:abe7beb66668470f73deaad9d8fd142f2151450b -->

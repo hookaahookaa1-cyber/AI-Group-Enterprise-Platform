@@ -1453,3 +1453,14 @@
 - `631beaae3afe` test(TIA): keep synthetic retrieval grants valid across year boundary
 
 <!-- activity-event:push:631beaae3afef7bda2358bf58a9ecfc0ce563ea1 -->
+
+## 2027-01-01T00:24:45.064Z — PR #2275 synchronize: feat(TIA): expose durable unresolved research attempts
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 631beaae3afef7bda2358bf58a9ecfc0ce563ea1
+- Base: main
+- Merged: false
+- Merge commit: ec3e888ae2ca4f031994a4f5f4662b6bb3f997be
+
+<!-- activity-event:pull_request:synchronize:6172232077:631beaae3afef7bda2358bf58a9ecfc0ce563ea1 -->

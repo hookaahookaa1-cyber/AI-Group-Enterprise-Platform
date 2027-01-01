@@ -1987,7 +1987,8 @@ class TIAApplication:
         if not allow_existing_child:
             if retry_children or child_events_exist:
                 raise ValueError(
-                    "Prior run already has a retry attempt; use its exact persisted child run or reconcile it"
+                    "Prior run already has a retry child; a durable retry attempt exists; "
+                    "use its exact persisted child run or reconcile it"
                 )
             return plan, prior, subset, task_id
         if len(retry_children) > 1:

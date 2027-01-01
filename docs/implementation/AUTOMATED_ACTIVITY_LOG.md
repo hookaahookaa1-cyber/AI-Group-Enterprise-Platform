@@ -3134,3 +3134,11 @@
 - `8bfc010da69d` test(TIA): cover durable NOT_STARTED reservation lineage
 
 <!-- activity-event:push:8bfc010da69dc998be661b769402159fd14a0241 -->
+
+## 2027-01-01T22:11:05.566Z — Push to refs/heads/feat/tia-attempt-reservation-lineage-and-not-started-2027-01-01: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `de0446cde7ff` fix(TIA): classify pre-invocation search rejection separately
+
+<!-- activity-event:push:de0446cde7fffeb3c9417cb62908b9b3ec97156d -->

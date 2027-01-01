@@ -1505,3 +1505,14 @@
 - `4d642967db6f` test(TIA): keep end-to-end retrieval grant valid across year boundary
 
 <!-- activity-event:push:4d642967db6fb394992c037d92c1a230efc54c66 -->
+
+## 2027-01-01T00:25:18.326Z — PR #2275 synchronize: feat(TIA): expose durable unresolved research attempts
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 4d642967db6fb394992c037d92c1a230efc54c66
+- Base: main
+- Merged: false
+- Merge commit: fc195af44eb7d36c3d08f2737a7ac3b41cbd237b
+
+<!-- activity-event:pull_request:synchronize:6172232077:4d642967db6fb394992c037d92c1a230efc54c66 -->

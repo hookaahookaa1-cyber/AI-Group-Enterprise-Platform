@@ -3267,3 +3267,14 @@
 - `8cd771dabcdd` fix(TIA): classify only released pre-invocation attempts as retry-safe
 
 <!-- activity-event:push:8cd771dabcdddcbf48795b466b9acf6d433e246b -->
+
+## 2027-01-01T22:12:03.370Z — PR #2296 synchronize: feat(TIA): bind attempt lifecycle to Group usage reservation
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 8cd771dabcdddcbf48795b466b9acf6d433e246b
+- Base: main
+- Merged: false
+- Merge commit: 89315d799e64e051ef8584884ed3ca50024738b7
+
+<!-- activity-event:pull_request:synchronize:6186173595:8cd771dabcdddcbf48795b466b9acf6d433e246b -->

@@ -1858,3 +1858,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:fix/tia-retry-child-attempt-lineage-2027-01-01:b5c7e23c104f993d713c65c31b07f5474aa2a092 -->
+
+## 2027-01-01T00:37:44.845Z — Push to refs/heads/fix/tia-retry-child-attempt-lineage-2027-01-01: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `144abe986dad` fix(TIA): bind retry attempt events to parent run and prevent orphan replay
+
+<!-- activity-event:push:144abe986dad6f79c19f89a1b10ce096ec86224c -->

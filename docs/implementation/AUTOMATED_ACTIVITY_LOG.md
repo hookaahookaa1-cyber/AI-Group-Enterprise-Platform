@@ -1750,3 +1750,14 @@
 - `a0753b7dfc55` feat(TIA): expose durable unresolved research attempts (#2275)
 
 <!-- activity-event:push:a0753b7dfc55639696be15aee839bf0ca4883f34 -->
+
+## 2027-01-01T00:33:43.038Z — PR #2275 closed: feat(TIA): expose durable unresolved research attempts
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 168d7dbf049558b2c38de85248b37dd5427faa63
+- Base: main
+- Merged: true
+- Merge commit: a0753b7dfc55639696be15aee839bf0ca4883f34
+
+<!-- activity-event:pull_request:closed:6172232077:168d7dbf049558b2c38de85248b37dd5427faa63 -->

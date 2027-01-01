@@ -2652,3 +2652,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:6184614929:c7d30a75a4ae56220b1241f5ad05ccc598e07c36 -->
+
+## 2027-01-01T19:59:14.478Z — Push to refs/heads/docs/tia-retry-ack-replay-handover-2027-01-01: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `c7d30a75a4ae` docs(TIA): record exact retry and lost-ack replay acceptance
+
+<!-- activity-event:push:c7d30a75a4ae56220b1241f5ad05ccc598e07c36 -->

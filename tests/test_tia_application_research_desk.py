@@ -2009,6 +2009,7 @@ class TIAApplicationResearchDeskPostgreSQLRetryReplayTests(unittest.TestCase):
                 "0004_add_provider_usage_cost_basis.sql",
             ):
                 connection.execute(Path("db/migrations/platform", migration).read_text())
+            connection.commit()
             PostgresSchemaMigrationRunner(connection).apply(
                 "tia.research-run-coverage", TIA_RESEARCH_RUN_COVERAGE_POSTGRES_MIGRATIONS,
             )
@@ -2085,7 +2086,8 @@ class TIAApplicationResearchDeskPostgreSQLRetryReplayTests(unittest.TestCase):
                 policy_id=policy_id, business_id=current_request.scope.business_id,
                 provider_id=provider.provider_id, service_id="search-api",
                 window_start=now - timedelta(hours=1), window_end=now + timedelta(hours=2),
-                unit_limit=20, spend_limit=Decimal("0"), currency="USD",
+                unit_limit=20, spend_limit=Decimal("1.00"), currency="USD",
+                paid_usage_approved=True, approval_reference="TEST-OWNER-APPROVED",
             ))
             PostgreSQLProviderAccountRateLimiter(connection).add_limit(ProviderAccountRateLimit(
                 account_ref=account_ref, provider_id=provider.provider_id,

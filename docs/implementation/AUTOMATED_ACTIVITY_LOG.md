@@ -2098,3 +2098,14 @@
 - `669396e9e07a` fix(TIA): replay finalized retry from durable coverage (#2279)
 
 <!-- activity-event:push:669396e9e07ae43ed025669de3bc1d0a2130ae05 -->
+
+## 2027-01-01T19:12:25.546Z — PR #2279 closed: fix(TIA): replay finalized retry from durable coverage
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 5c50c516cf9d5f3f97b98d0535144cac504c6e9e
+- Base: main
+- Merged: true
+- Merge commit: 669396e9e07ae43ed025669de3bc1d0a2130ae05
+
+<!-- activity-event:pull_request:closed:6181655746:5c50c516cf9d5f3f97b98d0535144cac504c6e9e -->

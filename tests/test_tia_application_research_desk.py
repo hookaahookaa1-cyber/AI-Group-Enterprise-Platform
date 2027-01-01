@@ -296,6 +296,58 @@ class TIAApplicationResearchDeskTests(unittest.TestCase):
             captured["additional_source_lineage_refs"],
         )
 
+    def test_retry_execution_uses_exact_disclosed_subset_task_and_fallback_identity(self):
+        app, current_request, prior, query_ids = self._build_retry_case()
+        fallback_runtime = object()
+        app.country_desk_search_fallback_runtime = fallback_runtime
+        app.country_desk_search_fallback_provider_id = "exa.search"
+        app.country_desk_search_fallback_provider_version = "lite"
+        _plan, _prior, expected_subset, expected_task_id = app._build_research_desk_retry_subset_as(
+            object(), request_id=current_request.request_id,
+            business_id=current_request.scope.business_id, prior_run_id=prior.run_id,
+            query_ids=(query_ids[1],), correlation_id="retry-execution-contract",
+        )
+        captured = {}
+        execution = SimpleNamespace(run_id="TRUN-RETRY-CHILD")
+
+        async def execute(context, **kwargs):
+            captured.update(kwargs)
+            return execution
+
+        def persist(context, **kwargs):
+            captured["persist"] = kwargs
+            return kwargs["outcome"]
+
+        app._run_group_search_request_as = execute
+        app._persist_research_run_coverage_as = persist
+        outcome = asyncio.run(app.run_research_desk_retry_as(
+            object(), request_id=current_request.request_id,
+            business_id=current_request.scope.business_id, prior_run_id=prior.run_id,
+            query_ids=(query_ids[1],), idempotency_key="client-retry-key",
+            correlation_id="retry-execution-contract",
+        ))
+
+        self.assertEqual(outcome.run_id, execution.run_id)
+        self.assertIs(captured["provider_runtime"], fallback_runtime)
+        self.assertEqual(captured["provider_id"], "exa.search")
+        self.assertEqual(captured["provider_version"], "lite")
+        self.assertEqual(captured["prior_run_id"], prior.run_id)
+        self.assertEqual(captured["task_id_override"], expected_task_id)
+        self.assertEqual(
+            captured["idempotency_key"],
+            _tia_search_execution_idempotency_key(expected_task_id),
+        )
+        self.assertEqual(
+            tuple(query.query_id for query in captured["search_request"].queries),
+            tuple(query.query_id for query in expected_subset.queries),
+        )
+        self.assertEqual(
+            search_request_payload_sha256(captured["search_request"]),
+            search_request_payload_sha256(expected_subset),
+        )
+        self.assertEqual(captured["persist"]["attempt_search_request"], expected_subset)
+        self.assertEqual(captured["persist"]["prior_run"], prior)
+
     def test_retry_disclosure_fails_closed_without_fallback_provider(self):
         app, current_request, prior, query_ids = self._build_retry_case()
         with self.assertRaisesRegex(Exception, "fallback search runtime"):

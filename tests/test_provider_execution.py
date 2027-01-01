@@ -202,6 +202,17 @@ class GovernedProviderExecutionTests(unittest.TestCase):
                 "payload_digest": "digest-release-ack", "currency": "USD",
             }
 
+        def reserved_event(reservation_id):
+            return {
+                "event_id": f"provider-usage-reserved:{reservation_id}",
+                "group_id": "GROUP-1", "company_id": "COMPANY-1", "business_id": "BUS-001",
+                "actor_id": "tia.agent.discovery", "task_id": "TASK-RELEASE-ACK",
+                "correlation_id": "corr-release-ack", "provider_id": "SEARCH-01",
+                "service_id": "company-search", "tool_id": "tia.provider.discovery:SEARCH-01@1.0",
+                "idempotency_key": "async-provider-job-1",
+                "payload_digest": "digest-release-ack", "currency": "USD",
+            }
+
         original_release = self.guard.release_before_invocation
 
         def commit_then_lose_ack(reservation_id, *, business_id, audit_event):
@@ -219,6 +230,7 @@ class GovernedProviderExecutionTests(unittest.TestCase):
         with self.assertRaises(ProviderAccountingFailed) as raised:
             asyncio.run(self.executor.execute_async(**self.async_values(
                 operation=operation, usage_event=fail_reserved_audit,
+                reservation_audit_event=reserved_event,
                 pre_invocation_release_audit_event=release_event,
             )))
         self.assertEqual(raised.exception.reservation_id, "RSV-ASYNC-001")

@@ -2334,3 +2334,14 @@
 - `9f0e08abe924` fix(TIA): persist retry parent lineage in PostgreSQL attempt events (#2283)
 
 <!-- activity-event:push:9f0e08abe9248cf923b85350f6b33200193e33dc -->
+
+## 2027-01-01T19:22:27.414Z — PR #2283 closed: fix(TIA): persist retry parent lineage in PostgreSQL attempt events
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 224867c8b194d18e47abd56e305d0d18c7f39468
+- Base: main
+- Merged: true
+- Merge commit: 9f0e08abe9248cf923b85350f6b33200193e33dc
+
+<!-- activity-event:pull_request:closed:6184151034:224867c8b194d18e47abd56e305d0d18c7f39468 -->

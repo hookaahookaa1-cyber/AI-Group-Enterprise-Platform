@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import {
   tiaApi, TIAResearchDeskDisclosureResponse, TIAResearchDeskPlanResponse,
-  TIAResearchDeskRunResponse, TIAResearchRunCoverageItem, TIAD03ProjectEvidenceResponse,
+  TIAResearchDeskRunResponse, TIAResearchRunCoverageItem, TIAResearchAttemptEvent, TIAD03ProjectEvidenceResponse,
 } from "./api";
 
 function ids(values: string[]) {
@@ -155,6 +155,8 @@ export default function TIAResearchRunHistory({
   requestId: string; businessId: string; requestVersion: number;
 }) {
   const [runs, setRuns] = useState<TIAResearchRunCoverageItem[]>([]);
+  const [attemptEvents, setAttemptEvents] = useState<TIAResearchAttemptEvent[]>([]);
+  const [attemptEventsTruncated, setAttemptEventsTruncated] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [actionError, setActionError] = useState("");
@@ -179,10 +181,17 @@ export default function TIAResearchRunHistory({
     setLoading(true);
     setError("");
     try {
-      const result = await tiaApi.researchRuns(requestId, businessId, 50);
+      const [result, attempts] = await Promise.all([
+        tiaApi.researchRuns(requestId, businessId, 50),
+        tiaApi.researchAttempts(requestId, businessId, 200),
+      ]);
       setRuns(result.items);
+      setAttemptEvents(attempts.items);
+      setAttemptEventsTruncated(attempts.truncated);
     } catch (reason) {
       setRuns([]);
+      setAttemptEvents([]);
+      setAttemptEventsTruncated(false);
       setError(reason instanceof Error ? reason.message : "Unable to load Research Desk run history.");
     } finally {
       setLoading(false);
@@ -532,6 +541,33 @@ export default function TIAResearchRunHistory({
         onLink={() => void linkD03Project()}
       />}
     </article>
+
+    <div className="section-heading">
+      <div><h2>Provider attempt lifecycle</h2><p>Durable invocation intent · {attemptEvents.length} event(s).</p></div>
+    </div>
+    {attemptEventsTruncated && <div className="coverage-boundary">Showing the latest 200 attempt events. Older events may exist; absence from this view does not prove that an older attempt is resolved.</div>}
+    {!attemptEvents.length && <div className="empty">No durable provider-attempt events are recorded for this request.</div>}
+    {(() => {
+      const latest = new Map<string, TIAResearchAttemptEvent>();
+      for (const event of attemptEvents) latest.set(`${event.run_id}:${event.provider_id}:${event.service_id}`, event);
+      return [...latest.values()].map(event => {
+        const unresolved = event.event_type === "STARTED";
+        const unknown = event.event_type === "UNKNOWN";
+        return <article className="tia-run-card" key={event.event_id}>
+          <div className="tia-run-card-head">
+            <div><strong>{event.run_id}</strong><small>{event.provider_id} {event.provider_version} · {new Date(event.occurred_at).toLocaleString()}</small></div>
+            <span className={unresolved || unknown ? "pill unknown" : "pill"}>{unresolved ? "UNRESOLVED — DO NOT AUTO-RETRY" : event.event_type}</span>
+          </div>
+          <div className="tia-run-detail">
+            <div><b>Service</b><span>{event.service_id}</span></div>
+            <div><b>Planned query IDs</b><span>{ids(event.planned_query_ids)}</span></div>
+            <div><b>Reason</b><span>{event.reason_code ?? "Not supplied"}</span></div>
+          </div>
+          {unresolved && <p className="coverage-boundary">A durable STARTED event has no later terminal event in the visible history. The provider outcome may be ambiguous; this attempt is not retry-eligible.</p>}
+          {unknown && <p className="coverage-boundary">The provider invocation outcome is unknown. Do not replay these query IDs automatically.</p>}
+        </article>;
+      });
+    })()}
 
     <div className="section-heading">
       <div><h2>Persisted run history</h2><p>Exact Business scope · {runs.length} recent run(s).</p></div>

@@ -184,6 +184,16 @@ class ResearchRunCoverageConformanceMixin:
             ),
             (),
         )
+        self.assertEqual(
+            tuple(item.event_type for item in self.repository.list_attempt_events_for_request(
+                "REQ-1", business_id="BUS-A",
+            )),
+            ("STARTED", "FINALIZED"),
+        )
+        self.assertEqual(
+            self.repository.list_attempt_events_for_request("REQ-1", business_id="BUS-OTHER"),
+            (),
+        )
 
     def test_unknown_attempt_event_is_distinct_from_finalized_failure(self):
         self.repository.append_attempt_event(

@@ -862,6 +862,44 @@ def register_tia_request_routes(app, tia_application) -> None:
         list_research_desk_runs, methods=["GET"], tags=["tia-research"],
     )
 
+    async def list_research_desk_attempts(
+        request_id: str, request: Request,
+        business_id: str = Query(min_length=1, max_length=128),
+        limit: int = Query(default=200, ge=1, le=200),
+        context=Depends(get_trusted_context),
+    ):
+        """Read payload-free provider-attempt lifecycle events for one exact request."""
+        try:
+            events = tia_application.list_research_run_attempt_events_as(
+                context, request_id=request_id, business_id=business_id, limit=limit,
+            )
+            return {
+                "request_id": request_id,
+                "count": len(events),
+                "truncated": len(events) == limit,
+                "items": [{
+                    "event_id": item.event_id,
+                    "run_id": item.run_id,
+                    "request_version": item.request_version,
+                    "plan_digest": item.plan_digest,
+                    "payload_digest": item.payload_digest,
+                    "event_type": item.event_type,
+                    "provider_id": item.provider_id,
+                    "provider_version": item.provider_version,
+                    "service_id": item.service_id,
+                    "planned_query_ids": list(item.planned_query_ids),
+                    "occurred_at": item.occurred_at,
+                    "reason_code": item.reason_code,
+                } for item in events],
+            }
+        except Exception as exc:
+            translate_error(exc)
+
+    app.add_api_route(
+        "/api/v1/tia/requests/{request_id}/research-desk/attempts",
+        list_research_desk_attempts, methods=["GET"], tags=["tia-research"],
+    )
+
     async def prepare_research_desk_retry_disclosure(
         request_id: str, payload: TIAResearchDeskRetryInput, request: Request,
         business_id: str = Query(min_length=1, max_length=128),

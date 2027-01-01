@@ -298,6 +298,10 @@ class SQLiteTIAResearchRunCoverageRepository:
             ON tia_research_run_attempt_events (business_id, run_id, event_sequence)
         """)
         self._connection.execute("""
+            CREATE INDEX IF NOT EXISTS ix_tia_research_run_attempt_events_request
+            ON tia_research_run_attempt_events (business_id, request_id, event_sequence)
+        """)
+        self._connection.execute("""
             CREATE TRIGGER IF NOT EXISTS trg_tia_research_run_attempt_events_no_update
             BEFORE UPDATE ON tia_research_run_attempt_events
             BEGIN
@@ -353,6 +357,17 @@ class SQLiteTIAResearchRunCoverageRepository:
             WHERE run_id=? AND business_id=? ORDER BY event_sequence LIMIT ?
         """, (run_id, business_id, limit)).fetchall()
         return tuple(_attempt_event_from_payload(json.loads(row[0])) for row in rows)
+
+    def list_attempt_events_for_request(
+        self, request_id: str, *, business_id: str, limit: int = 200,
+    ) -> tuple[TIAResearchRunAttemptEvent, ...]:
+        if not isinstance(limit, int) or isinstance(limit, bool) or not 1 <= limit <= 200:
+            raise ValueError("limit must be an integer between 1 and 200")
+        rows = self._connection.execute("""
+            SELECT record_json FROM tia_research_run_attempt_events
+            WHERE request_id=? AND business_id=? ORDER BY event_sequence DESC LIMIT ?
+        """, (request_id, business_id, limit)).fetchall()
+        return tuple(_attempt_event_from_payload(json.loads(row[0])) for row in reversed(rows))
 
     def add(self, item: TIAResearchRunCoverage) -> TIAResearchRunCoverage:
         if not isinstance(item, TIAResearchRunCoverage):
@@ -478,6 +493,18 @@ TIA_RESEARCH_RUN_COVERAGE_POSTGRES_MIGRATIONS = (
                  AND NOT tgisinternal""",
         ),
     ),
+    SchemaMigration(
+        version=3,
+        name="index_tia_research_run_attempt_events_by_request",
+        statements=(
+            """CREATE INDEX ix_tia_research_run_attempt_events_request
+                ON tia_research_run_attempt_events (business_id, request_id, event_sequence)""",
+        ),
+        verification_queries=(
+            """SELECT COUNT(*) = 1 FROM pg_indexes WHERE schemaname=current_schema()
+               AND indexname='ix_tia_research_run_attempt_events_request'""",
+        ),
+    ),
 )
 
 
@@ -533,6 +560,19 @@ class PostgreSQLTIAResearchRunCoverageRepository:
             """, (run_id, business_id, limit))
             rows = cur.fetchall()
         return tuple(_attempt_event_from_payload(json.loads(row[0])) for row in rows)
+
+    def list_attempt_events_for_request(
+        self, request_id: str, *, business_id: str, limit: int = 200,
+    ) -> tuple[TIAResearchRunAttemptEvent, ...]:
+        if not isinstance(limit, int) or isinstance(limit, bool) or not 1 <= limit <= 200:
+            raise ValueError("limit must be an integer between 1 and 200")
+        with self._connection.cursor() as cur:
+            cur.execute("""
+                SELECT record_json FROM tia_research_run_attempt_events
+                WHERE request_id=%s AND business_id=%s ORDER BY event_sequence DESC LIMIT %s
+            """, (request_id, business_id, limit))
+            rows = cur.fetchall()
+        return tuple(_attempt_event_from_payload(json.loads(row[0])) for row in reversed(rows))
 
     def add(self, item: TIAResearchRunCoverage) -> TIAResearchRunCoverage:
         if not isinstance(item, TIAResearchRunCoverage):

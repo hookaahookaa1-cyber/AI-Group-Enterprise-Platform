@@ -82,6 +82,16 @@ export type TIAResearchRunCoverageList = {
   request_id: string; count: number; items: TIAResearchRunCoverageItem[];
 };
 
+export type TIAResearchAttemptEvent = {
+  event_id: string; run_id: string; request_version: number;
+  plan_digest: string; payload_digest: string; event_type: "STARTED" | "FINALIZED" | "UNKNOWN";
+  provider_id: string; provider_version: string; service_id: string;
+  planned_query_ids: string[]; occurred_at: string; reason_code: string | null;
+};
+export type TIAResearchAttemptEventList = {
+  request_id: string; count: number; truncated: boolean; items: TIAResearchAttemptEvent[];
+};
+
 export type TIAD03ProjectLinkResponse = {
   link_id: string; request_id: string; request_version: number;
   project_id: string; project_version: number; created_by: string;
@@ -359,6 +369,16 @@ export const tiaApi = {
         403: "The current session cannot execute this retry in the selected Business scope.",
         409: "The request or retry inputs changed. Refresh before retrying.",
         503: "Governed Research Desk retry is unavailable in this environment." },
+    ),
+  researchAttempts: (requestId: string, businessId: string, limit = 200) =>
+    get<TIAResearchAttemptEventList>(
+      `/api/v1/tia/requests/${encodeURIComponent(requestId)}/research-desk/attempts?business_id=${encodeURIComponent(businessId)}&limit=${limit}`,
+      {
+        401: "Sign in with an authorized Foundation session to view research attempt history.",
+        403: "The current session cannot read this request or Business scope.",
+        404: "The Research Desk attempt-history API is not mounted in this environment.",
+        503: "Research Run attempt history is unavailable in this runtime.",
+      },
     ),
   researchRuns: (requestId: string, businessId: string, limit = 50) =>
     get<TIAResearchRunCoverageList>(

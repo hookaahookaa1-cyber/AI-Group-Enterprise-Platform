@@ -1,5 +1,6 @@
 """Full Company Factory -> D09 fit assessment integration over one SQLite Foundation DB."""
 import unittest
+from datetime import datetime
 
 import tests.test_strategy_company_factory_workforce_preparation as preparation_fixture
 
@@ -343,6 +344,7 @@ class CompanyFactoryD09FullEndToEndTests(unittest.TestCase):
             foundation_evidence_ref="evidence://EV-D09-AGENT-IDENTITY",
             actor_id="EMP-006",
             created_at=NOW,
+            now=datetime.fromisoformat(NOW),
         )
         self.assertEqual(result.status, FitStatus.CAPABILITY_FIT_ONLY, result.reason_codes)
         self.assertEqual(result.candidate_kind, CandidateKind.AI_AGENT)
@@ -410,6 +412,7 @@ class CompanyFactoryD09FullEndToEndTests(unittest.TestCase):
             foundation_evidence_ref="evidence://EV-D09-CANDIDATE-IDENTITY",
             actor_id="EMP-006",
             created_at=NOW,
+            now=datetime.fromisoformat(NOW),
         )
         self.assertEqual(result.status, FitStatus.CAPABILITY_FIT_ONLY, result.reason_codes)
         self.assertEqual(result.preparation_id, "CWFP-D09-E2E")

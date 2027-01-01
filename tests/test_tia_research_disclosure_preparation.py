@@ -407,7 +407,7 @@ def test_retry_disclosure_and_execution_share_exact_subset_task_provider_and_ser
 
     assert outcome.coverage_persistence_status == "PERSISTED"
     assert outcome.prior_run_id == prior.run_id
-    assert len(fallback_provider.calls) == 1
+    assert fallback_provider.calls == 1
     assert fallback_guard.reserve_calls == 1
     assert primary_provider.calls == 0
     assert primary_guard.reserve_calls == 0

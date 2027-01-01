@@ -354,6 +354,17 @@ class SQLiteTIAResearchRunCoverageRepository:
         """, (run_id, business_id, limit)).fetchall()
         return tuple(_attempt_event_from_payload(json.loads(row[0])) for row in rows)
 
+    def list_attempt_events_for_request(
+        self, request_id: str, *, business_id: str, limit: int = 200,
+    ) -> tuple[TIAResearchRunAttemptEvent, ...]:
+        if not isinstance(limit, int) or isinstance(limit, bool) or not 1 <= limit <= 200:
+            raise ValueError("limit must be an integer between 1 and 200")
+        rows = self._connection.execute("""
+            SELECT record_json FROM tia_research_run_attempt_events
+            WHERE request_id=? AND business_id=? ORDER BY event_sequence DESC LIMIT ?
+        """, (request_id, business_id, limit)).fetchall()
+        return tuple(_attempt_event_from_payload(json.loads(row[0])) for row in reversed(rows))
+
     def add(self, item: TIAResearchRunCoverage) -> TIAResearchRunCoverage:
         if not isinstance(item, TIAResearchRunCoverage):
             raise TypeError("item must be a TIAResearchRunCoverage")
@@ -533,6 +544,19 @@ class PostgreSQLTIAResearchRunCoverageRepository:
             """, (run_id, business_id, limit))
             rows = cur.fetchall()
         return tuple(_attempt_event_from_payload(json.loads(row[0])) for row in rows)
+
+    def list_attempt_events_for_request(
+        self, request_id: str, *, business_id: str, limit: int = 200,
+    ) -> tuple[TIAResearchRunAttemptEvent, ...]:
+        if not isinstance(limit, int) or isinstance(limit, bool) or not 1 <= limit <= 200:
+            raise ValueError("limit must be an integer between 1 and 200")
+        with self._connection.cursor() as cur:
+            cur.execute("""
+                SELECT record_json FROM tia_research_run_attempt_events
+                WHERE request_id=%s AND business_id=%s ORDER BY event_sequence DESC LIMIT %s
+            """, (request_id, business_id, limit))
+            rows = cur.fetchall()
+        return tuple(_attempt_event_from_payload(json.loads(row[0])) for row in reversed(rows))
 
     def add(self, item: TIAResearchRunCoverage) -> TIAResearchRunCoverage:
         if not isinstance(item, TIAResearchRunCoverage):

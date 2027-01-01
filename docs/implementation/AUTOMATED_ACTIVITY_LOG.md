@@ -2304,3 +2304,14 @@
 - `224867c8b194` fix(TIA): persist retry parent lineage in PostgreSQL attempt events
 
 <!-- activity-event:push:224867c8b194d18e47abd56e305d0d18c7f39468 -->
+
+## 2027-01-01T19:20:34.740Z — PR #2283 opened: fix(TIA): persist retry parent lineage in PostgreSQL attempt events
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 224867c8b194d18e47abd56e305d0d18c7f39468
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6184151034:224867c8b194d18e47abd56e305d0d18c7f39468 -->

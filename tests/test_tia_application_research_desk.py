@@ -755,6 +755,7 @@ class TIAApplicationResearchDeskTests(unittest.TestCase):
         self.assertEqual(events[-1]["reason_code"], "provider_invocation_not_started")
 
     def test_post_invocation_accounting_ambiguity_retains_reservation_and_records_unknown(self):
+        from ai_group_platform.provider_execution import ProviderAccountingFailed
         app, current_request, prior, query_ids = self._build_retry_case()
         events = []
         app._append_research_run_attempt_event = lambda **kwargs: (

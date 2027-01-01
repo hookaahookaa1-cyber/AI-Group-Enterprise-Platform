@@ -3338,3 +3338,14 @@
 - `6f04fdfe12aa` fix(TIA): do not invent reservations for pre-invocation rejection
 
 <!-- activity-event:push:6f04fdfe12aa50d90adef5c177a7a3b7239a3b6a -->
+
+## 2027-01-01T22:12:45.008Z — PR #2296 synchronize: fix(TIA): distinguish released pre-invocation attempts from unknown outcomes
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 6f04fdfe12aa50d90adef5c177a7a3b7239a3b6a
+- Base: main
+- Merged: false
+- Merge commit: d3446bc0e80791e6c5dba6d046164667d7be4310
+
+<!-- activity-event:pull_request:synchronize:6186173595:6f04fdfe12aa50d90adef5c177a7a3b7239a3b6a -->

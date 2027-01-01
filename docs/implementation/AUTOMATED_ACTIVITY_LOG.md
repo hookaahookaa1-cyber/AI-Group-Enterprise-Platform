@@ -2060,3 +2060,11 @@
 - `96af2f990a23` test(TIA): prove durable retry replay avoids provider invocation
 
 <!-- activity-event:push:96af2f990a23f0754a5ca5e978d66dfa08162ea1 -->
+
+## 2027-01-01T15:59:22.894Z — Push to refs/heads/fix/tia-retry-idempotent-durable-replay-2027-01-01: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `5c50c516cf9d` fix(TIA): preserve retry block diagnostics
+
+<!-- activity-event:push:5c50c516cf9d5f3f97b98d0535144cac504c6e9e -->

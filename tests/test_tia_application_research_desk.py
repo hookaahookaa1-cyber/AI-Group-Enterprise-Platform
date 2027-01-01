@@ -367,6 +367,75 @@ class TIAApplicationResearchDeskTests(unittest.TestCase):
                 correlation_id="retry-alternate-subset",
             )
 
+    def test_retry_replays_exact_finalized_child_from_durable_coverage_without_provider_call(self):
+        app, current_request, prior, query_ids = self._build_retry_case()
+        app.country_desk_search_fallback_runtime = SimpleNamespace(service_id="web_search")
+        app.country_desk_search_fallback_provider_id = "exa.search"
+        app.country_desk_search_fallback_provider_version = "lite"
+        _plan, _prior, subset, task_id = app._build_research_desk_retry_subset_as(
+            object(), request_id=current_request.request_id,
+            business_id=current_request.scope.business_id, prior_run_id=prior.run_id,
+            query_ids=None, correlation_id="retry-replay-seed",
+        )
+        from tia.application import _tia_search_execution_idempotency_key
+        stable_key = _tia_search_execution_idempotency_key(task_id)
+        subset_ids = tuple(query.query_id for query in subset.queries)
+        child_attempt = TIAResearchProviderAttempt(
+            provider_id="exa.search", provider_version="lite", service_id="web_search",
+            usage_reservation_id="usage-retry", attempted_query_ids=subset_ids,
+            completed_query_ids=subset_ids, incomplete_query_ids=(),
+            not_started_query_ids=(), retryable_query_ids=(),
+        )
+        child = replace(
+            prior, run_id="TRUN-RETRY-CHILD",
+            idempotency_key_sha256=idempotency_digest(stable_key),
+            provider_attempts=prior.provider_attempts + (child_attempt,),
+            prior_run_id=prior.run_id,
+        )
+        child_event = TIAResearchRunAttemptEvent(
+            event_id="TRAE-RETRY-CHILD-FINAL", run_id=child.run_id,
+            scope=prior.scope, request_id=prior.request_id,
+            request_version=prior.request_version, plan_digest=subset.plan_digest,
+            payload_digest=search_request_payload_sha256(subset),
+            idempotency_key_sha256=idempotency_digest(stable_key),
+            planned_query_ids=subset_ids, event_type="FINALIZED",
+            provider_id="exa.search", provider_version="lite",
+            service_id="web_search", occurred_at="2027-01-01T12:00:00Z",
+            prior_run_id=prior.run_id,
+        )
+
+        class ReplayRepository:
+            def get_for_business(self, run_id, *, business_id):
+                return prior
+
+            def list_for_business(self, request_id, *, business_id, limit):
+                return (prior, child)
+
+            def list_attempt_events_for_business(self, run_id, *, business_id, limit):
+                return (child_event,) if run_id == child.run_id else ()
+
+            def list_attempt_events_for_request(self, request_id, *, business_id, limit):
+                return (child_event,)
+
+        app.research_run_coverage_repository = ReplayRepository()
+        provider_calls = []
+        async def unexpected_provider_call(*args, **kwargs):
+            provider_calls.append(kwargs)
+            raise AssertionError("durable replay must not invoke a provider")
+        app._run_group_search_request_as = unexpected_provider_call
+
+        outcome = asyncio.run(app.run_research_desk_retry_as(
+            object(), request_id=current_request.request_id,
+            business_id=current_request.scope.business_id, prior_run_id=prior.run_id,
+            query_ids=None, idempotency_key="client-retry-replay",
+            correlation_id="retry-replay",
+        ))
+        self.assertEqual(outcome.run_id, child.run_id)
+        self.assertEqual(outcome.coverage_persistence_status, "REPLAYED_FROM_DURABLE_COVERAGE")
+        self.assertIsNone(outcome.execution)
+        self.assertEqual(outcome.prior_run_id, prior.run_id)
+        self.assertEqual(provider_calls, [])
+
     def test_retry_subset_accepts_only_selected_server_eligible_ids_and_task_id_is_stable(self):
         app, current_request, prior, query_ids = self._build_retry_case()
         _plan, _loaded, _subset, task_all = app._build_research_desk_retry_subset_as(

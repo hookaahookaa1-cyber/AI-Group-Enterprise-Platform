@@ -1,5 +1,7 @@
 """TIA application tests for trusted Research Desk reads and server clock."""
 import asyncio
+import hashlib
+import json
 import os
 import sqlite3
 import tempfile
@@ -26,7 +28,7 @@ from tia.application import (
 )
 from tia.discovery.reference_errors import TIAResearchReferenceResolutionError
 from tia.discovery.research_desk import TIAResearchDeskInputs, TIAResearchDeskService
-from tia.discovery.search_request import build_group_exploratory_search_request
+from tia.discovery.search_request import build_group_exploratory_search_request, build_group_search_request
 from tia.discovery.research_run_coverage import (
     TIAResearchProviderAttempt, TIAResearchRunAttemptEvent, TIAResearchRunCoverage,
     SQLiteTIAResearchRunCoverageRepository, PostgreSQLTIAResearchRunCoverageRepository,
@@ -34,6 +36,7 @@ from tia.discovery.research_run_coverage import (
 )
 from group_operating_systems.research.search_disclosure import search_request_payload_sha256
 from tia.discovery.query_planner import LocalizedQueryTerms
+from tia.postgres_runtime import _build_postgres_search_usage_audit
 from tests.test_tia_research_desk_orchestrator import request
 
 DSN = os.environ.get("AI_GROUP_POSTGRES_DSN")
@@ -361,6 +364,115 @@ class TIAApplicationResearchDeskTests(unittest.TestCase):
                 self.assertIsNone(outcome.run_id)
                 self.assertEqual(repository.records, [])
                 self.assertEqual(repository.events, [])
+
+    def test_tia_attempt_links_to_exact_group_provider_settlement_audit(self):
+        app, current_request, _prior, query_ids = self._build_retry_case()
+        plan = app.plan_country_desk_search_as(
+            object(), request_id=current_request.request_id,
+            business_id=current_request.scope.business_id, correlation_id="usage-link-plan",
+        )
+        search_request = (
+            build_group_search_request(plan.query_handoff.query_plan)
+            if plan.query_handoff is not None
+            else build_group_exploratory_search_request(plan.exploratory_plan)
+        )
+        provider_id, provider_version, service_id = "youcom.web", "v1", "web_search"
+        idempotency_key = "usage-link-idempotency"
+        attempt_digest = hashlib.sha256(
+            f"{current_request.scope.business_id}|{provider_id}|{provider_version}|{idempotency_key}".encode()
+        ).hexdigest()
+        reservation_id = f"research-search-reservation:{attempt_digest}"
+        attempt_id = f"research-search-attempt:{attempt_digest}"
+        receipt = ProviderUsageReceipt(
+            provider_id=provider_id, service_id=service_id, attempt_id=attempt_id,
+            provider_request_id="provider-request-usage-link", units=1,
+            actual_cost=0.02, currency="USD",
+            provider_receipt_ref="provider-receipt-usage-link",
+            cost_basis="PROVIDER_ESTIMATE",
+        )
+        failed_id = query_ids[1]
+        execution = SimpleNamespace(
+            search_result=SimpleNamespace(
+                provider_id=provider_id, provider_version=provider_version,
+                failures=(SimpleNamespace(
+                    query_id=failed_id, category="provider_rate_limited", retryable=True,
+                ),),
+            ),
+            coverage=SimpleNamespace(
+                attempted_query_ids=(failed_id,), successful_query_ids=(),
+                incomplete_query_ids=(), not_started_query_ids=tuple(query_ids[2:]),
+            ),
+            usage_receipt=receipt, usage_reservation_id=reservation_id,
+            usage_status="SETTLED",
+        )
+
+        class CaptureRepository:
+            def add(self, item):
+                self.item = item
+                return item
+
+            def append_attempt_event(self, item):
+                self.event = item
+                return item
+
+        repository = CaptureRepository()
+        app.country_desk_search_runtime = SimpleNamespace(service_id=service_id)
+        app.research_run_coverage_repository = repository
+        outcome = app._persist_research_run_coverage_as(
+            object(), outcome=TIAResearchDeskRunOutcome(
+                plan=plan, execution=execution, run_id="TRUN-USAGE-LINK",
+            ),
+            business_id=current_request.scope.business_id,
+            idempotency_key=idempotency_key,
+        )
+        self.assertEqual(outcome.coverage_persistence_status, "PERSISTED")
+        attempt = repository.item.provider_attempts[0]
+        tia_event = repository.event
+        raw_payload_digest = search_request_payload_sha256(search_request)
+        self.assertEqual(attempt.usage_reservation_id, reservation_id)
+        self.assertEqual(
+            (attempt.provider_id, attempt.provider_version, attempt.service_id),
+            (provider_id, provider_version, service_id),
+        )
+        self.assertEqual(tia_event.payload_digest, raw_payload_digest)
+        self.assertEqual(tia_event.plan_digest, search_request.plan_digest)
+        self.assertEqual(tia_event.planned_query_ids, tuple(query.query_id for query in search_request.queries))
+
+        invocation_identity = {
+            "request_id": search_request.request_id,
+            "request_version": search_request.request_version,
+            "plan_digest": search_request.plan_digest,
+            "request_payload_sha256": raw_payload_digest,
+            "provider_id": provider_id,
+            "provider_version": provider_version,
+            "service_id": service_id,
+        }
+        group_invocation_digest = hashlib.sha256(
+            json.dumps(invocation_identity, sort_keys=True, separators=(",", ":")).encode()
+        ).hexdigest()
+        foundation_repository = SimpleNamespace(get_business=lambda business_id: SimpleNamespace(
+            group_id=current_request.scope.group_id,
+            company_id=current_request.scope.company_id,
+        ))
+        audit = _build_postgres_search_usage_audit(foundation_repository)
+        group_event = audit.settlement_event(
+            reservation=SimpleNamespace(reservation_id=reservation_id, idempotency_key=attempt_id),
+            receipt=receipt, business_id=current_request.scope.business_id,
+            actor_id="actor-usage-link", task_id="task-usage-link",
+            correlation_id="corr-usage-link", provider_id=provider_id,
+            provider_version=provider_version, service_id=service_id,
+            request_id=search_request.request_id, plan_digest=search_request.plan_digest,
+            payload_digest=group_invocation_digest, idempotency_key=attempt_id,
+            currency=receipt.currency,
+        )
+        self.assertEqual(group_event["event_id"], f"provider-usage-settled:{attempt.usage_reservation_id}")
+        self.assertEqual(group_event["idempotency_key"], receipt.attempt_id)
+        self.assertEqual(group_event["payload_digest"], group_invocation_digest)
+        self.assertEqual(group_event["provider_request_id"], receipt.provider_request_id)
+        self.assertEqual(group_event["provider_receipt_ref"], receipt.provider_receipt_ref)
+        self.assertEqual(group_event["cost_basis"], receipt.cost_basis)
+        self.assertEqual(group_event["provider_id"], attempt.provider_id)
+        self.assertEqual(group_event["service_id"], attempt.service_id)
 
     def test_retry_execution_key_is_stable_across_client_idempotency_keys(self):
         app, current_request, prior, query_ids = self._build_retry_case()

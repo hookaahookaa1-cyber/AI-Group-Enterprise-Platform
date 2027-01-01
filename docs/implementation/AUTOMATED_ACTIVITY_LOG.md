@@ -3150,3 +3150,11 @@
 - `64cd39084d68` feat(TIA): migrate attempt ledger for definitive not-started state
 
 <!-- activity-event:push:64cd39084d68c57c2895f5a32fb1de9844636a22 -->
+
+## 2027-01-01T22:11:14.279Z — Push to refs/heads/feat/tia-attempt-reservation-lineage-and-not-started-2027-01-01: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `2f41ce1f8e33` test(TIA): distinguish unresolved and not-started retry outcomes
+
+<!-- activity-event:push:2f41ce1f8e33558c7be78439fdc07a2df6fad059 -->

@@ -1943,7 +1943,7 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
                     license_evidence_ref="evidence://license",
                     access_evidence_ref="evidence://access",
                     robots_evidence_ref="evidence://robots",
-                    verified_at=now, expires_at="2027-01-01T00:00:00Z",
+                    verified_at=now, expires_at="2027-01-02T00:00:00Z",
                 )
 
         class D03DocumentStorage:

@@ -184,6 +184,62 @@ class GovernedProviderExecutionTests(unittest.TestCase):
         self.assertEqual({row["outcome"] for row in self.guard.pending_provider_usage_audit_outbox()},
                          {"reservation_recorded", "released_before_invocation"})
 
+    def test_lost_release_commit_ack_is_accounting_ambiguous_not_not_started(self):
+        called = []
+
+        async def fail_reserved_audit(outcome, reservation, receipt=None):
+            if outcome == "usage_reserved":
+                raise RuntimeError("pre-invocation audit unavailable")
+
+        def release_event(reservation):
+            return {
+                "event_id": f"provider-usage-not-invoked:{reservation.reservation_id}",
+                "group_id": "GROUP-1", "company_id": "COMPANY-1", "business_id": "BUS-001",
+                "actor_id": "tia.agent.discovery", "task_id": "TASK-RELEASE-ACK",
+                "correlation_id": "corr-release-ack", "provider_id": "SEARCH-01",
+                "service_id": "company-search", "tool_id": "tia.provider.discovery:SEARCH-01@1.0",
+                "idempotency_key": reservation.idempotency_key,
+                "payload_digest": "digest-release-ack", "currency": "USD",
+            }
+
+        def reserved_event(reservation_id):
+            return {
+                "event_id": f"provider-usage-reserved:{reservation_id}",
+                "group_id": "GROUP-1", "company_id": "COMPANY-1", "business_id": "BUS-001",
+                "actor_id": "tia.agent.discovery", "task_id": "TASK-RELEASE-ACK",
+                "correlation_id": "corr-release-ack", "provider_id": "SEARCH-01",
+                "service_id": "company-search", "tool_id": "tia.provider.discovery:SEARCH-01@1.0",
+                "idempotency_key": "async-provider-job-1",
+                "payload_digest": "digest-release-ack", "currency": "USD",
+            }
+
+        original_release = self.guard.release_before_invocation
+
+        def commit_then_lose_ack(reservation_id, *, business_id, audit_event):
+            original_release(
+                reservation_id, business_id=business_id, audit_event=audit_event,
+            )
+            raise RuntimeError("release commit acknowledgement lost")
+
+        self.guard.release_before_invocation = commit_then_lose_ack
+
+        async def operation():
+            called.append(True)
+            return {"provider_request_id": "must-not-run"}
+
+        with self.assertRaises(ProviderAccountingFailed) as raised:
+            asyncio.run(self.executor.execute_async(**self.async_values(
+                operation=operation, usage_event=fail_reserved_audit,
+                reservation_audit_event=reserved_event,
+                pre_invocation_release_audit_event=release_event,
+            )))
+        self.assertEqual(raised.exception.reservation_id, "RSV-ASYNC-001")
+        self.assertEqual(called, [])
+        stored = self.guard.get_reservation("RSV-ASYNC-001", business_id="BUS-001")
+        # The underlying transaction committed, but the caller lost its acknowledgement.
+        # It must surface UNKNOWN/RECONCILIATION_REQUIRED rather than claim NOT_STARTED.
+        self.assertEqual(stored.status, UsageReservationStatus.RELEASED)
+
     def test_pre_invocation_audit_cancellation_releases_without_calling_provider(self):
         called = []
         async def cancel_audit(outcome, reservation, receipt=None):

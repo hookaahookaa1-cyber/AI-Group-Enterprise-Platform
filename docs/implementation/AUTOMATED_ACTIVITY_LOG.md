@@ -2231,3 +2231,11 @@
 - `11bcc690c5a8` fix(TIA): require durable STARTED intent before retry invocation (#2281)
 
 <!-- activity-event:push:11bcc690c5a861108e9cecec12daf7f7eed8d272 -->
+
+## 2027-01-01T19:17:05.203Z — Push to refs/heads/test/tia-retry-accounting-failure-remains-unknown-2027-01-01: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `117a9a36a344` test(TIA): keep retry accounting ambiguity unresolved
+
+<!-- activity-event:push:117a9a36a3443dc81dc2c9893afa6808ba869825 -->

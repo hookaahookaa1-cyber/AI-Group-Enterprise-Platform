@@ -53,7 +53,7 @@ def coverage(*, run_id="TRUN-1", business_id="BUS-A", idempotency_key="key-1",
 
 
 def attempt_event(*, event_id="TRAE-1", run_id="TRUN-1", business_id="BUS-A",
-                  event_type="STARTED", provider_id="youcom.web"):
+                  event_type="STARTED", provider_id="youcom.web", prior_run_id=None):
     return TIAResearchRunAttemptEvent(
         event_id=event_id, run_id=run_id,
         scope=Scope("GRP-1", "CO-1", business_id),
@@ -69,6 +69,7 @@ def attempt_event(*, event_id="TRAE-1", run_id="TRUN-1", business_id="BUS-A",
             else "provider_execution_raised" if event_type == "UNKNOWN"
             else "provider_execution_finalized"
         ),
+        prior_run_id=prior_run_id,
     )
 
 
@@ -161,7 +162,7 @@ class ResearchRunCoverageConformanceMixin:
     def test_attempt_lifecycle_events_are_append_only_and_business_scoped(self):
         started = attempt_event()
         finalized = attempt_event(
-            event_id="TRAE-2", event_type="FINALIZED",
+            event_id="TRAE-2", event_type="FINALIZED", prior_run_id="TRUN-PARENT",
         )
         self.repository.append_attempt_event(started)
         self.repository.append_attempt_event(finalized)
@@ -170,6 +171,7 @@ class ResearchRunCoverageConformanceMixin:
         )
         self.assertEqual(tuple(item.event_type for item in events), ("STARTED", "FINALIZED"))
         self.assertEqual(events[0].planned_query_ids, ("q1", "q2"))
+        self.assertEqual(events[1].prior_run_id, "TRUN-PARENT")
         with self.assertRaises(Exception):
             self.repository.connection.execute(
                 "UPDATE tia_research_run_attempt_events SET record_json='{}' WHERE event_id='TRAE-1'"

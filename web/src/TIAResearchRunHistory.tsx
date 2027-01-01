@@ -156,6 +156,7 @@ export default function TIAResearchRunHistory({
 }) {
   const [runs, setRuns] = useState<TIAResearchRunCoverageItem[]>([]);
   const [attemptEvents, setAttemptEvents] = useState<TIAResearchAttemptEvent[]>([]);
+  const [attemptEventsTruncated, setAttemptEventsTruncated] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [actionError, setActionError] = useState("");
@@ -186,9 +187,11 @@ export default function TIAResearchRunHistory({
       ]);
       setRuns(result.items);
       setAttemptEvents(attempts.items);
+      setAttemptEventsTruncated(attempts.truncated);
     } catch (reason) {
       setRuns([]);
       setAttemptEvents([]);
+      setAttemptEventsTruncated(false);
       setError(reason instanceof Error ? reason.message : "Unable to load Research Desk run history.");
     } finally {
       setLoading(false);
@@ -542,6 +545,7 @@ export default function TIAResearchRunHistory({
     <div className="section-heading">
       <div><h2>Provider attempt lifecycle</h2><p>Durable invocation intent · {attemptEvents.length} event(s).</p></div>
     </div>
+    {attemptEventsTruncated && <div className="coverage-boundary">Showing the latest 200 attempt events. Older events may exist; absence from this view does not prove that an older attempt is resolved.</div>}
     {!attemptEvents.length && <div className="empty">No durable provider-attempt events are recorded for this request.</div>}
     {(() => {
       const latest = new Map<string, TIAResearchAttemptEvent>();

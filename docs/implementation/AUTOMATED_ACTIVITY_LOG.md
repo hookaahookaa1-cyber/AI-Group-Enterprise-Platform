@@ -3158,3 +3158,14 @@
 - `2f41ce1f8e33` test(TIA): distinguish unresolved and not-started retry outcomes
 
 <!-- activity-event:push:2f41ce1f8e33558c7be78439fdc07a2df6fad059 -->
+
+## 2027-01-01T22:11:17.509Z — PR #2296 synchronize: feat(TIA): bind attempt lifecycle to Group usage reservation
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 2f41ce1f8e33558c7be78439fdc07a2df6fad059
+- Base: main
+- Merged: false
+- Merge commit: 24e10112d04b57b93a327d4ad5248927a21c3464
+
+<!-- activity-event:pull_request:synchronize:6186173595:2f41ce1f8e33558c7be78439fdc07a2df6fad059 -->

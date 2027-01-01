@@ -35,6 +35,7 @@ from tia.discovery.research_run_coverage import (
     TIA_RESEARCH_RUN_COVERAGE_POSTGRES_MIGRATIONS, idempotency_digest,
 )
 from group_operating_systems.research.search_disclosure import search_request_payload_sha256
+from group_operating_systems.research.search_provider_runtime import search_provider_attempt_identity
 from tia.discovery.query_planner import LocalizedQueryTerms
 from tia.postgres_runtime import _build_postgres_search_usage_audit
 from tests.test_tia_research_desk_orchestrator import request
@@ -175,6 +176,77 @@ class TIAApplicationResearchDeskTests(unittest.TestCase):
 
         app.research_run_coverage_repository = CoverageRepository()
         return app, current_request, prior, query_ids
+
+    def test_group_provider_attempt_identity_is_stable_and_provider_scoped(self):
+        attempt_id, reservation_id = search_provider_attempt_identity(
+            business_id="BUS-A", provider_id="youcom.web",
+            provider_version="v1", idempotency_key="same-attempt",
+        )
+        self.assertTrue(attempt_id.startswith("research-search-attempt:"))
+        self.assertTrue(reservation_id.startswith("research-search-reservation:"))
+        self.assertEqual(
+            (attempt_id, reservation_id),
+            search_provider_attempt_identity(
+                business_id="BUS-A", provider_id="youcom.web",
+                provider_version="v1", idempotency_key="same-attempt",
+            ),
+        )
+        self.assertNotEqual(
+            reservation_id,
+            search_provider_attempt_identity(
+                business_id="BUS-A", provider_id="exa.search",
+                provider_version="lite", idempotency_key="same-attempt",
+            )[1],
+        )
+
+    def test_retry_blocks_unresolved_started_and_unknown_but_allows_not_started(self):
+        for event_type in ("STARTED", "UNKNOWN"):
+            app, current_request, prior, query_ids = self._build_retry_case()
+            app.research_run_coverage_repository.attempt_events = (
+                TIAResearchRunAttemptEvent(
+                    event_id=f"TRAE-{event_type}", run_id=prior.run_id,
+                    scope=prior.scope, request_id=prior.request_id,
+                    request_version=prior.request_version, plan_digest=prior.plan_digest,
+                    payload_digest=prior.payload_digest,
+                    idempotency_key_sha256=prior.idempotency_key_sha256,
+                    planned_query_ids=prior.planned_query_ids, event_type=event_type,
+                    provider_id="youcom.web", provider_version="v1",
+                    service_id="web_search", occurred_at="2027-01-01T00:00:00Z",
+                    reason_code="test_unresolved",
+                    usage_reservation_id="research-search-reservation:test",
+                ),
+            )
+            with self.assertRaisesRegex(ValueError, "unresolved STARTED or UNKNOWN"):
+                app._build_research_desk_retry_subset_as(
+                    object(), request_id=current_request.request_id,
+                    business_id=current_request.scope.business_id,
+                    prior_run_id=prior.run_id, query_ids=(query_ids[1],),
+                    correlation_id=f"retry-{event_type.lower()}",
+                )
+
+        app, current_request, prior, query_ids = self._build_retry_case()
+        app.research_run_coverage_repository.attempt_events = (
+            TIAResearchRunAttemptEvent(
+                event_id="TRAE-NOT-STARTED", run_id=prior.run_id,
+                scope=prior.scope, request_id=prior.request_id,
+                request_version=prior.request_version, plan_digest=prior.plan_digest,
+                payload_digest=prior.payload_digest,
+                idempotency_key_sha256=prior.idempotency_key_sha256,
+                planned_query_ids=prior.planned_query_ids, event_type="NOT_STARTED",
+                provider_id="youcom.web", provider_version="v1",
+                service_id="web_search", occurred_at="2027-01-01T00:00:00Z",
+                reason_code="provider_invocation_not_started",
+                usage_reservation_id="released-reservation",
+            ),
+        )
+        plan, returned_prior, subset, _task_id = app._build_research_desk_retry_subset_as(
+            object(), request_id=current_request.request_id,
+            business_id=current_request.scope.business_id,
+            prior_run_id=prior.run_id, query_ids=(query_ids[1],),
+            correlation_id="retry-after-not-started",
+        )
+        self.assertEqual(returned_prior.run_id, prior.run_id)
+        self.assertEqual(tuple(query.query_id for query in subset.queries), (query_ids[1],))
 
     def test_retry_disclosure_is_bound_to_the_fallback_provider(self):
         app, current_request, prior, query_ids = self._build_retry_case()

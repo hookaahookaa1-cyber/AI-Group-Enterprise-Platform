@@ -2850,3 +2850,11 @@
 - `ec36b099236e` test(TIA): reject unverified or unsettled research coverage
 
 <!-- activity-event:push:ec36b099236e826740ae550721e1509d66c99ee0 -->
+
+## 2027-01-01T20:08:24.987Z — Push to refs/heads/fix/tia-research-coverage-requires-settled-usage-2027-01-01: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `c689cf0783d2` fix(TIA): require settled provider usage for finalized coverage
+
+<!-- activity-event:push:c689cf0783d2e0e623fa49edd5d57fb307e4d065 -->

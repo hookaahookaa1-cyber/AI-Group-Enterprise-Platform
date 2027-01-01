@@ -295,7 +295,12 @@ def _tia_search_disclosure_task_id(*, business_id: str, request_id: str, request
     return "tia-research-disclosure:" + hashlib.sha256(canonical).hexdigest()
 
 
-def _tia_search_retry_task_id(*, business_id: str, prior_run_id: str, search_request: SearchRequest) -> str:
+def _tia_search_retry_task_id(
+    *, business_id: str, prior_run_id: str, search_request: SearchRequest,
+    attempt_number: int = 1,
+) -> str:
+    if isinstance(attempt_number, bool) or not isinstance(attempt_number, int) or attempt_number < 1:
+        raise ValueError("retry attempt_number must be a positive integer")
     identity = {
         "profile": "tia-research-retry-task-v1",
         "business_id": business_id,
@@ -305,6 +310,10 @@ def _tia_search_retry_task_id(*, business_id: str, prior_run_id: str, search_req
         "plan_digest": search_request.plan_digest,
         "payload_sha256": search_request_payload_sha256(search_request),
     }
+    # Preserve the existing first-attempt identity. Only a retry following a
+    # durably released NOT_STARTED attempt gets a fresh deterministic identity.
+    if attempt_number > 1:
+        identity["attempt_number"] = attempt_number
     canonical = json.dumps(identity, sort_keys=True, separators=(",", ":")).encode("utf-8")
     return "tia-research-retry:" + hashlib.sha256(canonical).hexdigest()
 
@@ -1912,7 +1921,9 @@ class TIAApplication:
             for event in request_events
         ):
             raise TIAAuthorizationError("TradeRequest attempt history contains a different Business scope")
-        child_events_exist = any(event.prior_run_id == prior.run_id for event in request_events)
+        child_attempt_events = tuple(
+            event for event in request_events if event.prior_run_id == prior.run_id
+        )
         if len(attempt_events) == 200:
             raise ValueError(
                 "Prior run attempt history reached the bounded read limit; retry eligibility cannot be proven"
@@ -1987,23 +1998,55 @@ class TIAApplication:
         if set(selected_ids) & set(prior.completed_query_ids):
             raise ValueError("Previously completed query IDs can never be replayed")
         subset = _tia_exact_subset_search_request(full_request, selected_ids)
+        expected_subset_digest = search_request_payload_sha256(subset)
+        expected_subset_ids = tuple(query.query_id for query in subset.queries)
+        not_started_attempt_runs: set[str] = set()
+        if child_attempt_events:
+            if (
+                not self.country_desk_search_fallback_provider_id
+                or not self.country_desk_search_fallback_provider_version
+                or self.country_desk_search_fallback_runtime is None
+            ):
+                raise TIAResearchIntegrationError(
+                    "Fallback provider identity is required to reconcile prior retry attempts"
+                )
+            latest_child_attempts: dict[tuple[str, str, str], TIAResearchRunAttemptEvent] = {}
+            for event in child_attempt_events:
+                if (
+                    event.plan_digest != subset.plan_digest
+                    or event.payload_digest != expected_subset_digest
+                    or event.planned_query_ids != expected_subset_ids
+                    or event.provider_id != self.country_desk_search_fallback_provider_id
+                    or event.provider_version != self.country_desk_search_fallback_provider_version
+                    or event.service_id != self.country_desk_search_fallback_runtime.service_id
+                ):
+                    raise ValueError(
+                        "Prior retry attempt history does not match the exact subset/provider identity"
+                    )
+                latest_child_attempts[(event.run_id, event.provider_id, event.service_id)] = event
+            child_states: dict[str, set[str]] = {}
+            for (child_run_id, _provider, _service), event in latest_child_attempts.items():
+                child_states.setdefault(child_run_id, set()).add(event.event_type)
+            if any(states != {"NOT_STARTED"} for states in child_states.values()):
+                raise ValueError(
+                    "Retry child exists without durable coverage and is not definitively NOT_STARTED; "
+                    "reconciliation is required"
+                )
+            not_started_attempt_runs = set(child_states)
+        attempt_number = len(not_started_attempt_runs) + 1
         task_id = _tia_search_retry_task_id(
             business_id=business_id, prior_run_id=prior.run_id, search_request=subset,
+            attempt_number=attempt_number,
         )
         if not allow_existing_child:
-            if retry_children or child_events_exist:
+            if retry_children:
                 raise ValueError(
-                    "Prior run already has a retry child; a durable retry attempt exists; "
-                    "use its exact persisted child run or reconcile it"
+                    "Prior run already has a durable retry child; use its exact persisted child run or reconcile it"
                 )
             return plan, prior, subset, task_id
         if len(retry_children) > 1:
             raise ValueError("Prior run has multiple retry children; durable replay is ambiguous")
         if not retry_children:
-            if child_events_exist:
-                raise ValueError(
-                    "Retry attempt exists without durable child coverage; reconciliation is required"
-                )
             return plan, prior, subset, task_id, None
 
         child = retry_children[0]

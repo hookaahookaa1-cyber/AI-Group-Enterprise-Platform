@@ -2212,3 +2212,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:53186245271:1:success -->
+
+## 2027-01-01T19:16:12.493Z — PR #2281 closed: fix(TIA): require durable STARTED intent before retry invocation
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: abe7beb66668470f73deaad9d8fd142f2151450b
+- Base: main
+- Merged: true
+- Merge commit: 11bcc690c5a861108e9cecec12daf7f7eed8d272
+
+<!-- activity-event:pull_request:closed:6184079017:abe7beb66668470f73deaad9d8fd142f2151450b -->

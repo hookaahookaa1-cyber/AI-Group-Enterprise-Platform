@@ -6,10 +6,12 @@ import tempfile
 from dataclasses import replace
 import unittest
 from contextlib import contextmanager
+from uuid import uuid4
 from datetime import datetime, timezone
 from dataclasses import replace
 from types import SimpleNamespace
 from ai_group_platform.usage import UsageQuotaExceeded
+from ai_group_platform.postgres_schema_migrations import PostgresSchemaMigrationRunner
 from group_operating_systems.research.search_provider import SearchLead, SearchProviderFailure, SearchResponse
 from group_operating_systems.research.search_provider_runtime import SearchProviderInvocation
 from tests.test_research_search_provider_runtime import (
@@ -26,11 +28,19 @@ from tia.discovery.research_desk import TIAResearchDeskInputs, TIAResearchDeskSe
 from tia.discovery.search_request import build_group_exploratory_search_request
 from tia.discovery.research_run_coverage import (
     TIAResearchProviderAttempt, TIAResearchRunAttemptEvent, TIAResearchRunCoverage,
-    SQLiteTIAResearchRunCoverageRepository, idempotency_digest,
+    SQLiteTIAResearchRunCoverageRepository, PostgreSQLTIAResearchRunCoverageRepository,
+    TIA_RESEARCH_RUN_COVERAGE_POSTGRES_MIGRATIONS, idempotency_digest,
 )
 from group_operating_systems.research.search_disclosure import search_request_payload_sha256
 from tia.discovery.query_planner import LocalizedQueryTerms
 from tests.test_tia_research_desk_orchestrator import request
+
+DSN = os.environ.get("AI_GROUP_POSTGRES_DSN")
+try:
+    import psycopg
+except ImportError:  # pragma: no cover
+    psycopg = None
+
 
 
 class TransactionProbeRepository:
@@ -1037,6 +1047,147 @@ class TIAApplicationResearchDeskTests(unittest.TestCase):
         self.assertEqual(outcome.failover_summary.leads[0].provider_id, "exa")
         self.assertGreater(len(outcome.failover_summary.leads), 0)
         self.assertEqual(outcome.failover_summary.leads[0].lead.evidence_status, "lead_only")
+
+
+@unittest.skipUnless(DSN and psycopg, "requires psycopg and AI_GROUP_POSTGRES_DSN")
+class TIAApplicationResearchDeskPostgreSQLRetryReplayTests(unittest.TestCase):
+    def test_lost_commit_acknowledgement_replays_durable_child_after_postgres_reconnect(self):
+        fixture = TIAApplicationResearchDeskTests(
+            "test_application_returns_exploratory_plan_when_product_reference_is_unresolved",
+        )
+        app, current_request, prior, _query_ids = fixture._build_retry_case()
+        app.country_desk_search_fallback_runtime = SimpleNamespace(service_id="web_search")
+        app.country_desk_search_fallback_provider_id = "exa.search"
+        app.country_desk_search_fallback_provider_version = "lite"
+        _plan, prior, subset, task_id = app._build_research_desk_retry_subset_as(
+            object(), request_id=current_request.request_id,
+            business_id=current_request.scope.business_id, prior_run_id=prior.run_id,
+            query_ids=None, correlation_id="postgres-retry-lost-ack-seed",
+        )
+        stable_key = _tia_search_execution_idempotency_key(task_id)
+        subset_ids = tuple(query.query_id for query in subset.queries)
+        schema = "tia_app_retry_" + uuid4().hex
+
+        with psycopg.connect(DSN) as admin:
+            admin.execute(f'CREATE SCHEMA "{schema}"')
+
+        connection = None
+        try:
+            connection = psycopg.connect(DSN)
+            connection.execute(f'SET search_path TO "{schema}"')
+            connection.commit()
+            PostgresSchemaMigrationRunner(connection).apply(
+                "tia.research-run-coverage", TIA_RESEARCH_RUN_COVERAGE_POSTGRES_MIGRATIONS,
+            )
+            repository = PostgreSQLTIAResearchRunCoverageRepository(connection)
+            parent_attempt = prior.provider_attempts[0]
+            parent_event = TIAResearchRunAttemptEvent(
+                event_id="TRAE-PG-ACK-PARENT-FINAL",
+                run_id=prior.run_id, scope=prior.scope,
+                request_id=prior.request_id, request_version=prior.request_version,
+                plan_digest=prior.plan_digest, payload_digest=prior.payload_digest,
+                idempotency_key_sha256=prior.idempotency_key_sha256,
+                planned_query_ids=prior.planned_query_ids,
+                event_type="FINALIZED", provider_id=parent_attempt.provider_id,
+                provider_version=parent_attempt.provider_version,
+                service_id=parent_attempt.service_id,
+                occurred_at="2027-01-01T11:00:00Z",
+                reason_code="provider_execution_finalized",
+            )
+            repository.add(prior)
+            repository.append_attempt_event(parent_event)
+            connection.commit()
+
+            child_attempt = TIAResearchProviderAttempt(
+                provider_id="exa.search", provider_version="lite",
+                service_id="web_search", usage_reservation_id="usage-pg-retry-child",
+                attempted_query_ids=subset_ids, completed_query_ids=subset_ids,
+                incomplete_query_ids=(), not_started_query_ids=(),
+                retryable_query_ids=(),
+            )
+            child = replace(
+                prior,
+                run_id="TRUN-PG-RETRY-CHILD-ACK",
+                idempotency_key_sha256=idempotency_digest(stable_key),
+                attempted_query_ids=tuple(sorted(set(prior.attempted_query_ids) | set(subset_ids))),
+                completed_query_ids=tuple(sorted(set(prior.completed_query_ids) | set(subset_ids))),
+                incomplete_query_ids=tuple(sorted(set(prior.incomplete_query_ids) - set(subset_ids))),
+                provider_attempts=prior.provider_attempts + (child_attempt,),
+                retryable_query_ids=tuple(sorted(set(prior.retryable_query_ids) - set(subset_ids))),
+                prior_run_id=prior.run_id,
+                created_at="2027-01-01T12:00:00Z",
+            )
+            child_event = TIAResearchRunAttemptEvent(
+                event_id="TRAE-PG-ACK-CHILD-FINAL",
+                run_id=child.run_id, scope=child.scope,
+                request_id=child.request_id, request_version=child.request_version,
+                plan_digest=subset.plan_digest,
+                payload_digest=search_request_payload_sha256(subset),
+                idempotency_key_sha256=idempotency_digest(stable_key),
+                planned_query_ids=subset_ids,
+                event_type="FINALIZED", provider_id="exa.search",
+                provider_version="lite", service_id="web_search",
+                occurred_at="2027-01-01T12:00:00Z",
+                reason_code="provider_execution_finalized",
+                prior_run_id=prior.run_id,
+            )
+            with self.assertRaisesRegex(RuntimeError, "commit acknowledgement lost"):
+                connection.execute("BEGIN")
+                repository.add(child)
+                repository.append_attempt_event(child_event)
+                connection.commit()
+                raise RuntimeError("commit acknowledgement lost")
+
+            connection.close()
+            connection = psycopg.connect(DSN)
+            connection.execute(f'SET search_path TO "{schema}"')
+            connection.commit()
+            repository = PostgreSQLTIAResearchRunCoverageRepository(connection)
+
+            class PostgreSQLFoundationRepository:
+                @contextmanager
+                def transaction(self):
+                    connection.execute("BEGIN")
+                    try:
+                        yield
+                    except Exception:
+                        connection.rollback()
+                        raise
+                    else:
+                        connection.commit()
+
+            app.foundation = SimpleNamespace(repository=PostgreSQLFoundationRepository())
+            app.research_run_coverage_repository = repository
+            provider_calls = []
+
+            async def unexpected_provider_call(*args, **kwargs):
+                provider_calls.append(kwargs)
+                raise AssertionError("durable PostgreSQL replay must not invoke a provider")
+
+            app._run_group_search_request_as = unexpected_provider_call
+            outcome = asyncio.run(app.run_research_desk_retry_as(
+                object(), request_id=current_request.request_id,
+                business_id=current_request.scope.business_id,
+                prior_run_id=prior.run_id, query_ids=None,
+                idempotency_key="client-key-after-postgres-lost-ack",
+                correlation_id="postgres-retry-after-lost-ack",
+            ))
+
+            self.assertEqual(outcome.run_id, child.run_id)
+            self.assertEqual(outcome.coverage_persistence_status, "REPLAYED_FROM_DURABLE_COVERAGE")
+            self.assertIsNone(outcome.execution)
+            self.assertEqual(outcome.prior_run_id, prior.run_id)
+            self.assertEqual(provider_calls, [])
+            recovered_events = repository.list_attempt_events_for_business(
+                child.run_id, business_id=current_request.scope.business_id,
+            )
+            self.assertEqual(tuple(item.event_type for item in recovered_events), ("FINALIZED",))
+            self.assertEqual(recovered_events[0].prior_run_id, prior.run_id)
+        finally:
+            if connection is not None:
+                connection.close()
+            with psycopg.connect(DSN) as admin:
+                admin.execute(f'DROP SCHEMA IF EXISTS "{schema}" CASCADE')
 
 
 if __name__ == "__main__":

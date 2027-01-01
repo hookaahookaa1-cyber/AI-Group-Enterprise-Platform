@@ -3774,3 +3774,14 @@
 - `7915718663b1` test(TIA): expect research attempt migration version four
 
 <!-- activity-event:push:7915718663b1727b8237376b660e195513a99d01 -->
+
+## 2027-01-01T22:17:29.564Z — PR #2296 synchronize: feat(TIA): bind attempt lifecycle to Group usage reservation
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 7915718663b1727b8237376b660e195513a99d01
+- Base: main
+- Merged: false
+- Merge commit: 8df2a75e4cdedbe3f2dcbad765ae80f32de2223f
+
+<!-- activity-event:pull_request:synchronize:6186173595:7915718663b1727b8237376b660e195513a99d01 -->

@@ -53,7 +53,8 @@ def coverage(*, run_id="TRUN-1", business_id="BUS-A", idempotency_key="key-1",
 
 
 def attempt_event(*, event_id="TRAE-1", run_id="TRUN-1", business_id="BUS-A",
-                  event_type="STARTED", provider_id="youcom.web", prior_run_id=None):
+                  event_type="STARTED", provider_id="youcom.web", prior_run_id=None,
+                  usage_reservation_id=None):
     return TIAResearchRunAttemptEvent(
         event_id=event_id, run_id=run_id,
         scope=Scope("GRP-1", "CO-1", business_id),
@@ -70,6 +71,7 @@ def attempt_event(*, event_id="TRAE-1", run_id="TRUN-1", business_id="BUS-A",
             else "provider_execution_finalized"
         ),
         prior_run_id=prior_run_id,
+        usage_reservation_id=usage_reservation_id,
     )
 
 
@@ -196,6 +198,18 @@ class ResearchRunCoverageConformanceMixin:
             self.repository.list_attempt_events_for_request("REQ-1", business_id="BUS-OTHER"),
             (),
         )
+
+    def test_not_started_attempt_preserves_released_reservation_link(self):
+        event = attempt_event(
+            event_id="TRAE-NOT-STARTED", event_type="NOT_STARTED",
+            usage_reservation_id="released-reservation-1",
+        )
+        self.repository.append_attempt_event(event)
+        stored = self.repository.list_attempt_events_for_business(
+            "TRUN-1", business_id="BUS-A",
+        )
+        self.assertEqual(stored[-1].event_type, "NOT_STARTED")
+        self.assertEqual(stored[-1].usage_reservation_id, "released-reservation-1")
 
     def test_unknown_attempt_event_is_distinct_from_finalized_failure(self):
         self.repository.append_attempt_event(

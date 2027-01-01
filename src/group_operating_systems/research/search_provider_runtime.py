@@ -16,9 +16,11 @@ from typing import Callable, Mapping, Protocol
 
 from ai_group_platform.provider_execution import (
     GovernedProviderExecutor,
+    ProviderAccountingFailed,
     ProviderExecutionReceipt,
     ProviderUsageReceipt,
 )
+from ai_group_platform.usage import UsageReservationStatus
 from ai_group_platform.provider_circuit_breaker import (
     ProviderCircuitPolicy, ProviderCircuitStore,
 )
@@ -376,60 +378,114 @@ class GovernedResearchSearchRuntime:
             return receipt
 
         reserved_units, reserved_cost = profile.reservation_for(len(request.queries))
-        execution = await self._executor.execute_async(
-            policy_id=profile.policy_id,
-            business_id=business_id,
-            provider_id=provider_id,
-            service_id=profile.service_id,
-            idempotency_key=attempt_id,
-            units=reserved_units,
-            reserved_cost=reserved_cost,
-            currency=profile.currency,
-            occurred_at=invocation_time,
-            reservation_id=reservation_id,
-            operation=lambda: invoke(attempt_id),
-            usage_receipt=verify_receipt,
-            pre_invocation_guard=(
-                (lambda: asyncio.to_thread(
-                    self._invocation_guard,
-                    attempt_id=attempt_id, provider_id=provider_id,
-                    service_id=profile.service_id,
-                    occurred_at=datetime.now(timezone.utc),
-                ))
-                if self._invocation_guard is not None else None
-            ),
-            usage_event=lambda outcome, reservation, receipt=None: self._audit.usage_event(
-                outcome=outcome, reservation=reservation, receipt=receipt,
-                business_id=business_id, actor_id=actor_id, task_id=task_id,
-                correlation_id=correlation_id, provider_id=provider_id,
-                provider_version=provider_version, service_id=profile.service_id,
-                payload_digest=payload_digest, currency=profile.currency,
-            ),
-            reservation_audit_event=lambda rid: self._audit.reservation_event(
-                reservation_id=rid, business_id=business_id, actor_id=actor_id,
-                task_id=task_id, correlation_id=correlation_id,
-                provider_id=provider_id, provider_version=provider_version,
-                service_id=profile.service_id, request_id=request.request_id,
-                plan_digest=request.plan_digest, idempotency_key=attempt_id,
-                payload_digest=payload_digest, currency=profile.currency,
-            ),
-            settlement_audit_event=lambda reservation, receipt: self._audit.settlement_event(
-                reservation=reservation, receipt=receipt, business_id=business_id,
-                actor_id=actor_id, task_id=task_id, correlation_id=correlation_id,
-                provider_id=provider_id, provider_version=provider_version,
-                service_id=profile.service_id, request_id=request.request_id,
-                plan_digest=request.plan_digest, payload_digest=payload_digest,
-                idempotency_key=receipt.attempt_id, currency=receipt.currency,
-            ),
-            pre_invocation_release_audit_event=lambda reservation: self._audit.pre_invocation_release_event(
-                reservation=reservation, business_id=business_id, actor_id=actor_id,
-                task_id=task_id, correlation_id=correlation_id,
-                provider_id=provider_id, provider_version=provider_version,
-                service_id=profile.service_id, request_id=request.request_id,
-                plan_digest=request.plan_digest, payload_digest=payload_digest,
-                idempotency_key=reservation.idempotency_key, currency=profile.currency,
-            ),
-        )
+        try:
+            execution = await self._executor.execute_async(
+                policy_id=profile.policy_id,
+                business_id=business_id,
+                provider_id=provider_id,
+                service_id=profile.service_id,
+                idempotency_key=attempt_id,
+                units=reserved_units,
+                reserved_cost=reserved_cost,
+                currency=profile.currency,
+                occurred_at=invocation_time,
+                reservation_id=reservation_id,
+                operation=lambda: invoke(attempt_id),
+                usage_receipt=verify_receipt,
+                pre_invocation_guard=(
+                    (lambda: asyncio.to_thread(
+                        self._invocation_guard,
+                        attempt_id=attempt_id, provider_id=provider_id,
+                        service_id=profile.service_id,
+                        occurred_at=datetime.now(timezone.utc),
+                    ))
+                    if self._invocation_guard is not None else None
+                ),
+                usage_event=lambda outcome, reservation, receipt=None: self._audit.usage_event(
+                    outcome=outcome, reservation=reservation, receipt=receipt,
+                    business_id=business_id, actor_id=actor_id, task_id=task_id,
+                    correlation_id=correlation_id, provider_id=provider_id,
+                    provider_version=provider_version, service_id=profile.service_id,
+                    payload_digest=payload_digest, currency=profile.currency,
+                ),
+                reservation_audit_event=lambda rid: self._audit.reservation_event(
+                    reservation_id=rid, business_id=business_id, actor_id=actor_id,
+                    task_id=task_id, correlation_id=correlation_id,
+                    provider_id=provider_id, provider_version=provider_version,
+                    service_id=profile.service_id, request_id=request.request_id,
+                    plan_digest=request.plan_digest, idempotency_key=attempt_id,
+                    payload_digest=payload_digest, currency=profile.currency,
+                ),
+                settlement_audit_event=lambda reservation, receipt: self._audit.settlement_event(
+                    reservation=reservation, receipt=receipt, business_id=business_id,
+                    actor_id=actor_id, task_id=task_id, correlation_id=correlation_id,
+                    provider_id=provider_id, provider_version=provider_version,
+                    service_id=profile.service_id, request_id=request.request_id,
+                    plan_digest=request.plan_digest, payload_digest=payload_digest,
+                    idempotency_key=receipt.attempt_id, currency=receipt.currency,
+                ),
+                pre_invocation_release_audit_event=lambda reservation: self._audit.pre_invocation_release_event(
+                    reservation=reservation, business_id=business_id, actor_id=actor_id,
+                    task_id=task_id, correlation_id=correlation_id,
+                    provider_id=provider_id, provider_version=provider_version,
+                    service_id=profile.service_id, request_id=request.request_id,
+                    plan_digest=request.plan_digest, payload_digest=payload_digest,
+                    idempotency_key=reservation.idempotency_key, currency=profile.currency,
+                ),
+            )
+        except ProviderAccountingFailed as accounting_error:
+            receipt = accounting_error.receipt
+            initial_reservation = accounting_error.reservation
+            result = accounting_error.result
+            if receipt is None or initial_reservation is None or not isinstance(result, SearchProviderInvocation):
+                raise
+            guard = self._executor.usage_guard
+            read_reservation = getattr(guard, "get_reservation", None)
+            read_outbox_event = getattr(guard, "get_provider_usage_audit_outbox_event", None)
+            if not callable(read_reservation) or not callable(read_outbox_event):
+                raise
+            try:
+                settled_reservation = read_reservation(
+                    reservation_id=reservation_id, business_id=business_id,
+                )
+                if (
+                    settled_reservation.reservation_id != reservation_id
+                    or settled_reservation.business_id != business_id
+                    or settled_reservation.idempotency_key != attempt_id
+                    or settled_reservation.status != UsageReservationStatus.SETTLED
+                    or settled_reservation.actual_units != receipt.units
+                    or settled_reservation.actual_cost != receipt.actual_cost
+                    or settled_reservation.actual_cost_basis != receipt.cost_basis
+                    or settled_reservation.currency != receipt.currency
+                ):
+                    raise ValueError("durable usage reservation does not prove exact settlement")
+                expected_audit = self._audit.settlement_event(
+                    reservation=initial_reservation, receipt=receipt,
+                    business_id=business_id, actor_id=actor_id, task_id=task_id,
+                    correlation_id=correlation_id, provider_id=provider_id,
+                    provider_version=provider_version, service_id=profile.service_id,
+                    request_id=request.request_id, plan_digest=request.plan_digest,
+                    payload_digest=payload_digest, idempotency_key=receipt.attempt_id,
+                    currency=receipt.currency,
+                )
+                event_id = expected_audit.get("event_id") if isinstance(expected_audit, Mapping) else None
+                if not isinstance(event_id, str) or not event_id:
+                    raise ValueError("exact settlement audit event identity is unavailable")
+                stored_audit = read_outbox_event(event_id, business_id=business_id)
+                if stored_audit is None or stored_audit.get("reservation_id") != reservation_id:
+                    raise ValueError("durable settlement audit outbox event is unavailable")
+                for key, expected_value in expected_audit.items():
+                    actual_value = stored_audit.get(key)
+                    if actual_value != expected_value and str(actual_value) != str(expected_value):
+                        raise ValueError("durable settlement audit outbox event does not match receipt")
+            except Exception:
+                # Any read-back failure leaves the original accounting ambiguity
+                # intact. Never re-enter the provider operation to resolve it.
+                raise accounting_error
+            execution = ProviderExecutionReceipt(
+                result=result, reservation=initial_reservation,
+                settlement=settled_reservation, usage_receipt=receipt,
+            )
         # Validation is deliberately after accounting: malformed provider output
         # must not turn an already-consumed provider call into unmetered usage.
         try:

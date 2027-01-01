@@ -408,6 +408,30 @@ class PostgreSQLProviderUsageGuard:
         )
         return tuple(dict(zip(columns, row)) for row in rows)
 
+    def get_provider_usage_audit_outbox_event(
+        self, event_id: str, *, business_id: str,
+    ) -> dict[str, object] | None:
+        """Read one immutable usage-audit event by exact event and Business identity."""
+        if not isinstance(event_id, str) or not event_id.strip():
+            raise ValueError("event_id is required")
+        if not isinstance(business_id, str) or not business_id.strip():
+            raise ValueError("business_id is required")
+        columns = (
+            "event_id","reservation_id","group_id","company_id","business_id","actor_id","task_id",
+            "correlation_id","provider_id","service_id","tool_id","idempotency_key","payload_digest",
+            "provider_request_id","provider_receipt_ref","actual_units","actual_cost","cost_basis",
+            "currency","outcome","created_at","delivered_at",
+        )
+        with self._connection.transaction():
+            with self._connection.cursor() as cur:
+                cur.execute(
+                    "SELECT " + ",".join(columns) + " FROM provider_usage_audit_outbox "
+                    "WHERE event_id=%s AND business_id=%s",
+                    (event_id, business_id),
+                )
+                row = cur.fetchone()
+        return dict(zip(columns, row)) if row is not None else None
+
     def provider_usage_audit_outbox_health(self) -> tuple[int, int, datetime | None]:
         with self._connection.transaction():
             with self._connection.cursor() as cur:

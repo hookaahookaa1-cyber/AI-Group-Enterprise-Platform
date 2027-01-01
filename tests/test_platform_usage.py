@@ -70,6 +70,46 @@ class ProviderUsageGuardTests(unittest.TestCase):
             reservation_id=reservation_id,
         )
 
+    def test_exact_usage_settlement_outbox_readback_is_business_scoped(self):
+        reservation = self.guard.reserve(
+            policy_id=self.free_policy.policy_id, business_id=self.free_policy.business_id,
+            idempotency_key="idem-outbox-readback", units=1, reserved_cost=Decimal("0"),
+            currency="USD", occurred_at=self.now, reservation_id="RSV-OUTBOX-READBACK",
+            audit_event={
+                "event_id": "provider-usage-reserved:RSV-OUTBOX-READBACK",
+                "group_id": "GROUP-1", "company_id": "COMPANY-1", "business_id": "BUS-001",
+                "actor_id": "actor-1", "task_id": "task-1", "correlation_id": "corr-1",
+                "provider_id": "SEARCH-01", "service_id": "company-search",
+                "tool_id": "search-tool", "idempotency_key": "idem-outbox-readback",
+                "payload_digest": "digest-1", "currency": "USD",
+            },
+        )
+        settlement_event = {
+            "event_id": "provider-usage-settled:RSV-OUTBOX-READBACK",
+            "group_id": "GROUP-1", "company_id": "COMPANY-1", "business_id": "BUS-001",
+            "actor_id": "actor-1", "task_id": "task-1", "correlation_id": "corr-1",
+            "provider_id": "SEARCH-01", "service_id": "company-search",
+            "tool_id": "search-tool", "idempotency_key": reservation.idempotency_key,
+            "payload_digest": "digest-1", "provider_request_id": "provider-request-1",
+            "provider_receipt_ref": "receipt-1", "actual_units": "1",
+            "actual_cost": "0", "cost_basis": "ZERO_COST", "currency": "USD",
+            "outcome": "usage_settled",
+        }
+        self.guard.settle(
+            reservation.reservation_id, business_id="BUS-001", actual_units=1,
+            actual_cost=Decimal("0"), settled_at=self.now, cost_basis="ZERO_COST",
+            audit_event=settlement_event,
+        )
+        stored = self.guard.get_provider_usage_audit_outbox_event(
+            settlement_event["event_id"], business_id="BUS-001",
+        )
+        self.assertIsNotNone(stored)
+        self.assertEqual(stored["reservation_id"], reservation.reservation_id)
+        self.assertEqual(stored["provider_receipt_ref"], "receipt-1")
+        self.assertIsNone(self.guard.get_provider_usage_audit_outbox_event(
+            settlement_event["event_id"], business_id="BUS-OTHER",
+        ))
+
     def test_free_tier_reservation_and_settlement_update_snapshot(self):
         item = self.reserve(units=2, key="search:job:1", reservation_id="RSV-FREE-001")
         self.assertEqual(item.status, UsageReservationStatus.RESERVED)

@@ -34,6 +34,7 @@ class FakeUsageGuard:
         self.reserve_calls = 0
         self.settle_calls = 0
         self.release_calls = 0
+        self.outbox_events = {}
 
     def get_policy(self, policy_id, *, business_id):
         return SimpleNamespace(
@@ -67,7 +68,23 @@ class FakeUsageGuard:
             settled_at=settled_at, actual_cost_basis=cost_basis,
         )
         self.reservations[reservation_id] = settled
+        if audit_event is not None:
+            self.outbox_events[audit_event["event_id"]] = {
+                **dict(audit_event), "reservation_id": reservation_id,
+            }
         return settled
+
+    def get_reservation(self, reservation_id, *, business_id):
+        item = self.reservations.get(reservation_id)
+        if item is None or item.business_id != business_id:
+            raise KeyError(reservation_id)
+        return item
+
+    def get_provider_usage_audit_outbox_event(self, event_id, *, business_id):
+        item = self.outbox_events.get(event_id)
+        if item is None or item.get("business_id") != business_id:
+            return None
+        return dict(item)
 
     def release_before_invocation(self, reservation_id, *, business_id, audit_event):
         self.release_calls += 1
@@ -164,10 +181,27 @@ def make_runtime(*, adapter=None, verifier=None, guard=None, usage_profile=None,
         accepted_data_classifications=frozenset({"public"}),
         enabled=True, ready=True, health="healthy", conformance_passed=True,
     ),))
+    def settlement_event(**event):
+        reservation, receipt = event["reservation"], event["receipt"]
+        return {
+            "event_id": f"provider-usage-settled:{reservation.reservation_id}",
+            "group_id": "group-1", "company_id": "company-1",
+            "business_id": event["business_id"], "actor_id": event["actor_id"],
+            "task_id": event["task_id"], "correlation_id": event["correlation_id"],
+            "provider_id": event["provider_id"], "service_id": event["service_id"],
+            "tool_id": "tia.research.search", "idempotency_key": receipt.attempt_id,
+            "payload_digest": event["payload_digest"],
+            "provider_request_id": receipt.provider_request_id,
+            "provider_receipt_ref": receipt.provider_receipt_ref,
+            "actual_units": str(receipt.units), "actual_cost": str(receipt.actual_cost),
+            "cost_basis": receipt.cost_basis, "currency": receipt.currency,
+            "outcome": "usage_settled",
+        }
+
     audit = SearchInvocationAudit(
         usage_event=lambda **kwargs: None,
         reservation_event=lambda **kwargs: {"event": "reserved"},
-        settlement_event=lambda **kwargs: {"event": "settled"},
+        settlement_event=settlement_event,
         pre_invocation_release_event=lambda **kwargs: {"event": "released"},
     )
     runtime = GovernedResearchSearchRuntime(
@@ -195,6 +229,48 @@ def request():
             source_category="company_registry", max_results=5,
         ),),
     )
+
+
+def test_runtime_recovers_exact_committed_settlement_after_lost_commit_acknowledgement():
+    class CommitAcknowledgementLossGuard(FakeUsageGuard):
+        def settle(self, *args, **kwargs):
+            super().settle(*args, **kwargs)
+            raise RuntimeError("database commit acknowledgement lost after commit")
+
+    guard = CommitAcknowledgementLossGuard()
+    runtime, adapter, _, _ = make_runtime(guard=guard)
+    result = asyncio.run(runtime.execute(
+        request(), provider_id="fixture-search", provider_version="1.0",
+        business_id="business-1", actor_id="actor-1", task_id="task-ack",
+        correlation_id="corr-ack", idempotency_key="attempt-ack",
+    ))
+    assert adapter.calls == 1
+    assert guard.settle_calls == 1
+    assert result.settlement.status == UsageReservationStatus.SETTLED
+    assert result.usage_receipt is not None
+    assert guard.get_reservation(
+        result.settlement.reservation_id, business_id="business-1",
+    ).status == UsageReservationStatus.SETTLED
+
+
+def test_runtime_does_not_recover_commit_ack_when_settlement_outbox_identity_mismatches():
+    class MismatchedOutboxGuard(FakeUsageGuard):
+        def settle(self, *args, **kwargs):
+            settled = super().settle(*args, **kwargs)
+            event_id = next(iter(self.outbox_events))
+            self.outbox_events[event_id]["provider_receipt_ref"] = "different-receipt"
+            raise RuntimeError("database commit acknowledgement lost after commit")
+
+    guard = MismatchedOutboxGuard()
+    runtime, adapter, _, _ = make_runtime(guard=guard)
+    with pytest.raises(ProviderAccountingFailed):
+        asyncio.run(runtime.execute(
+            request(), provider_id="fixture-search", provider_version="1.0",
+            business_id="business-1", actor_id="actor-1", task_id="task-ack-mismatch",
+            correlation_id="corr-ack-mismatch", idempotency_key="attempt-ack-mismatch",
+        ))
+    assert adapter.calls == 1
+    assert guard.settle_calls == 1
 
 
 def test_runtime_reserves_query_scaled_units_and_cost_before_provider_invocation():

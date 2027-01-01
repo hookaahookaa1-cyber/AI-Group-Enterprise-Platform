@@ -4876,3 +4876,11 @@
 - Merge commit: ee3fbf3d99218d08256bf07aa1263eb5bbb3708c
 
 <!-- activity-event:pull_request:closed:6186342049:30e24e7108c461cbc54a4df8e0166ac35f3e5417 -->
+
+## 2027-01-01T22:28:33.935Z — Push to refs/heads/test/tia-group-provider-unknown-receipt-loss-2027-01-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `241fd569df68` test(TIA): cover provider and receipt UNKNOWN cross-ledger paths
+
+<!-- activity-event:push:241fd569df683b658603666cfce657128a22edf3 -->

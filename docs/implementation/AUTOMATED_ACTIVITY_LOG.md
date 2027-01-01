@@ -3632,3 +3632,14 @@
 - `218b23d3a80b` test(TIA): expect research attempt lifecycle migration v4
 
 <!-- activity-event:push:218b23d3a80bb4a3cd4bea0352393331c01d2f67 -->
+
+## 2027-01-01T22:15:48.758Z — PR #2296 synchronize: feat(TIA): bind attempt lifecycle to Group usage reservation
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 218b23d3a80bb4a3cd4bea0352393331c01d2f67
+- Base: main
+- Merged: false
+- Merge commit: 38916b3b02d3b14bd777bb6401ee04367046c9b9
+
+<!-- activity-event:pull_request:synchronize:6186173595:218b23d3a80bb4a3cd4bea0352393331c01d2f67 -->

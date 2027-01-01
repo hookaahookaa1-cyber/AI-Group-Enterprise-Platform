@@ -1600,3 +1600,14 @@
 - `d36b201e7a8b` test(Foundation): keep synthetic approval fixtures valid across year boundary
 
 <!-- activity-event:push:d36b201e7a8b80b2e0cf98f465079828d06c460a -->
+
+## 2027-01-01T00:26:32.455Z — PR #2275 synchronize: feat(TIA): expose durable unresolved research attempts
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: d3f8451539fe2dea0d6023df60199ebd3d2a2675
+- Base: main
+- Merged: false
+- Merge commit: 644fd55d4e30e6e8231bcc0aa67524e19cdcc1cb
+
+<!-- activity-event:pull_request:synchronize:6172232077:d3f8451539fe2dea0d6023df60199ebd3d2a2675 -->

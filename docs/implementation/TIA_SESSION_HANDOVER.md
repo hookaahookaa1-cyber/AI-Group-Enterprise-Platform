@@ -1178,3 +1178,30 @@ These changes improve retry intent, lineage and durable outcome recovery. They d
 3. Test post-invocation UNKNOWN with and without a Group usage receipt, settlement commit acknowledgement loss, and reconciliation recovery. Until reconciliation resolves the original reservation, no replay or alternate-subset invocation is allowed.
 4. Verify definitive NOT_STARTED remains retry-safe only as a pre-invocation release outcome, not as evidence that a provider query failed or is eligible for a generic retry.
 5. Keep discovery leads and partial results visible even when durable coverage cannot be safely finalized; no accounting uncertainty should silently erase useful discovery evidence.
+
+
+## 2027-01-02 continuation — PR #2296 merged: exact provider reservation lineage and NOT_STARTED lifecycle
+
+- **PR #2296** merged to `main` as `a3f9200687ef54673098b117e14ca846aacd0b99`.
+- Group exposes a shared deterministic provider attempt/reservation identity function. TIA uses it before writing its durable STARTED event and validates the returned Group reservation ID against that exact expected identity before accepting provider execution for coverage.
+- TIA lifecycle events carry the payload-free `usage_reservation_id` link from STARTED through terminal state, joining TIA attempt history to Group usage reservation/audit evidence without duplicating raw receipt evidence.
+- Added `NOT_STARTED` for definitive pre-invocation outcomes, including `ProviderInvocationNotStarted` after exact reservation release. Post-invocation accounting ambiguity and generic exceptions remain `UNKNOWN`, preserve the reservation link and block retry pending reconciliation.
+- Research Run Coverage migration component advanced to version 4. PostgreSQL uses an additive constraint migration; SQLite upgrades its event-type check while preserving immutable rows. Optional reservation link is carried in existing payload-free event JSON.
+- Exact-head CI all SUCCESS: TIA PostgreSQL Persistence Conformance (878 passed), Final Enterprise Batch Acceptance, TIA D03 Research Integration Contract Tests, TIA Operational Acceptance, TIA Async Provider Usage, TIA Discovery and Website Provider Tests, TIA Trade Discovery Evidence Chain Acceptance, TIA Adaptive Country Intelligence, TIA D03 Evidence Capture, W1 D05 AST Census, TIA DB2-L AST Census and Project Activity Ledger.
+
+## 2027-01-02 continuation — PR #2301 merged: safe retry after NOT_STARTED
+
+- **PR #2301** merged to `main` as `5d45b762dc626d439d70c370d28ded8413ba4b93`.
+- A retry child without durable coverage may be retried only when every prior child attempt has a durable terminal `NOT_STARTED` event. The prior event must match the exact subset digest, query IDs, fallback provider/version/service and Business-scoped parent run.
+- The next attempt number is derived from durable request-scoped history. It is incorporated into the server-generated retry task identity only after the first NOT_STARTED attempt, preserving the pre-existing first-attempt identity while generating a fresh Group attempt ID and usage reservation ID for each later attempt.
+- Every later attempt therefore gets a distinct disclosure task identity and must obtain fresh exact-subset disclosure authorization before provider I/O. Query eligibility remains limited to the persisted definitive provider-rate-limit subset; arbitrary errors do not become retryable.
+- STARTED, UNKNOWN, mismatched provider/subset identity, truncated history and FINALIZED without matching durable coverage remain reconciliation-blocked. Existing durable child coverage still replays without provider invocation, including where earlier child attempts were NOT_STARTED.
+- Exact-head CI all SUCCESS: Final Enterprise Batch Acceptance, TIA PostgreSQL Persistence Conformance, TIA D03 Research Integration Contract Tests, TIA Operational Acceptance, W1 D05 AST Census, TIA DB2-L AST Census and Project Activity Ledger.
+- No provider activation, external search request, credential setup, billing, model transfer, supplier communication or production deployment occurred.
+
+### Next integrated execution
+
+1. Test lost acknowledgement across Group's reservation-release transaction and TIA's NOT_STARTED append: if either outcome is ambiguous, preserve STARTED/UNKNOWN and block new attempt identity; never assume release succeeded.
+2. Prove fresh disclosure authorization is bound to the new attempt task ID, exact subset digest, provider/version/service and usage attempt identity. Reject reuse of the prior attempt's authorization before reservation/provider invocation.
+3. Test full sequence NOT_STARTED → fresh disclosure → new STARTED → SETTLED/FINALIZED and durable replay, plus repeated NOT_STARTED attempts with distinct reservation IDs.
+4. Preserve exact-subset retry limits and lead visibility independently of coverage persistence.

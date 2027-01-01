@@ -1866,3 +1866,11 @@
 - `144abe986dad` fix(TIA): bind retry attempt events to parent run and prevent orphan replay
 
 <!-- activity-event:push:144abe986dad6f79c19f89a1b10ce096ec86224c -->
+
+## 2027-01-01T00:37:49.107Z — Push to refs/heads/fix/tia-retry-child-attempt-lineage-2027-01-01: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `e177535f4800` test(TIA): prevent alternate retry after orphan child attempt
+
+<!-- activity-event:push:e177535f4800df8da6a6b45f827a34c626258194 -->

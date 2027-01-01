@@ -1372,3 +1372,11 @@
 - `e884b2661e2c` feat(TIA UI): add typed API for durable attempt history
 
 <!-- activity-event:push:e884b2661e2c0fc4c3837de5767f4f8cee0b4339 -->
+
+## 2027-01-01T00:23:30.255Z — Push to refs/heads/feat/tia-research-attempt-history-read-2027-01-01: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `15a9d1eb1eea` test(TIA): cover request-scoped durable attempt event reads
+
+<!-- activity-event:push:15a9d1eb1eea93a689e47c182a32ec77dcb321fd -->

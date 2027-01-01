@@ -223,6 +223,92 @@ class ResearchRunCoverageConformanceMixin:
             )
 
 
+    def test_committed_child_coverage_survives_lost_commit_acknowledgement(self):
+        # STARTED is durable before provider I/O. Coverage + FINALIZED share
+        # the finalization transaction; the simulated acknowledgement is lost
+        # only after the database has committed it.
+        self.connection.commit()
+        parent_started = attempt_event(
+            event_id="TRAE-ACK-PARENT-STARTED", run_id="TRUN-PARENT",
+            event_type="STARTED",
+        )
+        self.repository.append_attempt_event(parent_started)
+        self.connection.commit()
+
+        child = replace(
+            coverage(run_id="TRUN-ACK-CHILD", idempotency_key="ack-child"),
+            prior_run_id="TRUN-PARENT",
+        )
+        child_finalized = replace(
+            attempt_event(
+                event_id="TRAE-ACK-CHILD-FINAL", run_id=child.run_id,
+                event_type="FINALIZED", provider_id="exa.search",
+                prior_run_id="TRUN-PARENT",
+            ),
+            plan_digest=child.plan_digest,
+            payload_digest="subset-payload-digest",
+            idempotency_key_sha256=child.idempotency_key_sha256,
+            planned_query_ids=("q2",),
+        )
+
+        with self.assertRaisesRegex(RuntimeError, "commit acknowledgement lost"):
+            self.connection.execute("BEGIN")
+            self.repository.add(child)
+            self.repository.append_attempt_event(child_finalized)
+            self.connection.commit()
+            raise RuntimeError("commit acknowledgement lost")
+
+        # Reconstruct the adapter after the lost acknowledgement: durable
+        # read-back, not the caller's return value, is authoritative.
+        repository = type(self.repository)(self.connection)
+        recovered = repository.get_for_business(child.run_id, business_id="BUS-A")
+        self.assertEqual(recovered, child)
+        events = repository.list_attempt_events_for_business(
+            child.run_id, business_id="BUS-A",
+        )
+        self.assertEqual(tuple(item.event_type for item in events), ("FINALIZED",))
+        self.assertEqual(events[0].prior_run_id, "TRUN-PARENT")
+
+    def test_rolled_back_child_finalization_keeps_only_started_intent(self):
+        self.connection.commit()
+        started = attempt_event(
+            event_id="TRAE-ROLLBACK-CHILD-STARTED", run_id="TRUN-ROLLBACK-CHILD",
+            event_type="STARTED", provider_id="exa.search",
+            prior_run_id="TRUN-PARENT",
+        )
+        self.repository.append_attempt_event(started)
+        self.connection.commit()
+
+        child = replace(
+            coverage(run_id="TRUN-ROLLBACK-CHILD", idempotency_key="rollback-child"),
+            prior_run_id="TRUN-PARENT",
+        )
+        finalized = replace(
+            attempt_event(
+                event_id="TRAE-ROLLBACK-CHILD-FINAL", run_id=child.run_id,
+                event_type="FINALIZED", provider_id="exa.search",
+                prior_run_id="TRUN-PARENT",
+            ),
+            plan_digest=child.plan_digest,
+            payload_digest="subset-payload-digest",
+            idempotency_key_sha256=child.idempotency_key_sha256,
+            planned_query_ids=("q2",),
+        )
+        self.connection.execute("BEGIN")
+        self.repository.add(child)
+        self.repository.append_attempt_event(finalized)
+        self.connection.rollback()
+
+        repository = type(self.repository)(self.connection)
+        with self.assertRaises(TIAResearchRunCoverageNotFound):
+            repository.get_for_business(child.run_id, business_id="BUS-A")
+        events = repository.list_attempt_events_for_business(
+            child.run_id, business_id="BUS-A",
+        )
+        self.assertEqual(tuple(item.event_type for item in events), ("STARTED",))
+        self.assertEqual(events[0].prior_run_id, "TRUN-PARENT")
+
+
 class ResearchRunCoverageMigrationOrderTests(unittest.TestCase):
     def test_coverage_table_migration_precedes_business_rls_migration(self):
         components = [component for component, _ in TIA_BUSINESS_POSTGRES_MIGRATION_PLAN]

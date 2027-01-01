@@ -2010,8 +2010,11 @@ class TIAApplication:
                 raise TIAResearchIntegrationError(
                     "Fallback provider identity is required to reconcile prior retry attempts"
                 )
+            durable_child_run_ids = {item.run_id for item in retry_children}
             latest_child_attempts: dict[tuple[str, str, str], TIAResearchRunAttemptEvent] = {}
             for event in child_attempt_events:
+                if event.run_id in durable_child_run_ids:
+                    continue
                 if (
                     event.plan_digest != subset.plan_digest
                     or event.payload_digest != expected_subset_digest

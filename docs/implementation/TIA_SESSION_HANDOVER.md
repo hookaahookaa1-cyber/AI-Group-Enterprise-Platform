@@ -1178,3 +1178,22 @@ These changes improve retry intent, lineage and durable outcome recovery. They d
 3. Test post-invocation UNKNOWN with and without a Group usage receipt, settlement commit acknowledgement loss, and reconciliation recovery. Until reconciliation resolves the original reservation, no replay or alternate-subset invocation is allowed.
 4. Verify definitive NOT_STARTED remains retry-safe only as a pre-invocation release outcome, not as evidence that a provider query failed or is eligible for a generic retry.
 5. Keep discovery leads and partial results visible even when durable coverage cannot be safely finalized; no accounting uncertainty should silently erase useful discovery evidence.
+
+
+## 2027-01-02 continuation — PR #2303 merged: retry execution uses the exact disclosed subset
+
+- **PR #2303** merged to `main` as `1185e396f3d07b033b50903d565d7b1f5a1600b7` from exact tested head `272e0a4e17fbfc67182af25433b5f5d80bf27dc6`.
+- Added an application-level test through the real `run_research_desk_retry_as` path and the persisted retry-subset builder.
+- The test proves the execution handoff receives the exact same subset SearchRequest and deterministic task ID derived for disclosure preparation; the execution idempotency key is derived from that task ID; and the exact configured fallback runtime/provider/version and parent run ID are passed to Group.
+- The same exact subset and parent coverage are passed to TIA durable coverage persistence. No widening to the full original query plan occurs at execution or persistence.
+- Exact-head checks all SUCCESS: TIA D03 Research Integration Contract Tests, TIA PostgreSQL Persistence Conformance, Final Enterprise Batch Acceptance, TIA DB2-L AST Census and Project Activity Ledger.
+- The Group `AuthorizedSearchRequestClassificationResolver` remains the enforcement point before usage reservation/provider adapter I/O. It binds the exact request payload digest and query IDs, Business, actor, task, request/version, plan digest, provider/version/service and source lineage to current verified authorization.
+- No provider invocation, credentials, provider activation, paid billing, model transfer, supplier communication or deployment occurred.
+
+### Next integrated execution — ambiguous settlement and reconciliation recovery
+
+1. Trace Group's `ProviderAccountingFailed` and post-invocation `ProviderOperationFailed` from provider adapter return through durable usage reservation, usage audit/outbox, reconciliation relay and TIA UNKNOWN attempt event.
+2. Prove a missing/unverifiable receipt or settlement acknowledgement loss preserves the original reservation identity and reconciliation evidence, and that a retry remains blocked even if the caller loses the response or reconnects.
+3. Add a joined acceptance test across the Group usage store/audit and TIA attempt repository: same Business, provider/version/service, attempt ID, reservation ID, request/plan/payload identity; Group reservation remains unresolved until reconciliation; TIA remains UNKNOWN; no second adapter call.
+4. Prove successful reconciliation resolves the exact original reservation and does not retroactively fabricate a provider result or query coverage. A later retry must be a separately authorized exact subset, not a replay of an ambiguous invocation.
+5. Keep pre-invocation NOT_STARTED/released outcomes separate from post-invocation UNKNOWN; only exact definitive provider-rate-limit query failures remain eligible for the currently supported retry path.

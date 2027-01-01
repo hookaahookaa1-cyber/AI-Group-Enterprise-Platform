@@ -2163,3 +2163,14 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:fix/tia-retry-require-durable-started-intent-2027-01-01:669396e9e07ae43ed025669de3bc1d0a2130ae05 -->
+
+## 2027-01-01T19:14:32.074Z — PR #2281 opened: fix(TIA): require durable STARTED intent before retry invocation
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: abe7beb66668470f73deaad9d8fd142f2151450b
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6184079017:abe7beb66668470f73deaad9d8fd142f2151450b -->

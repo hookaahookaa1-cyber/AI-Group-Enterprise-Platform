@@ -17,7 +17,7 @@ from group_operating_systems.research.foundation_search_disclosure import (
     FoundationSearchDisclosureAuthorizationAdapter,
 )
 from tests.test_research_search_provider_runtime import (
-    FakeAdapter, FakeClassificationResolver, make_runtime,
+    FakeAdapter, FakeClassificationResolver, FakeUsageGuard, make_runtime,
 )
 from tests.test_tia_research_desk_orchestrator import request as trade_request
 from tia.application import TIAApplication
@@ -145,8 +145,16 @@ def install_fallback_runtime(app, adapter, *, provider_id="fallback-search", pro
     resolver = AuthorizedSearchRequestClassificationResolver(
         authorization_reader=adapter, authority_verifier=adapter, clock=lambda: NOW,
     )
+
+    class FallbackUsageGuard(FakeUsageGuard):
+        def get_policy(self, policy_id, *, business_id):
+            return SimpleNamespace(
+                provider_id=provider_id, service_id="search-api", business_id=business_id,
+            )
+
     runtime, provider, _verifier, guard = make_runtime(
-        adapter=FallbackAdapter(), classification_resolver=resolver,
+        adapter=FallbackAdapter(), guard=FallbackUsageGuard(),
+        classification_resolver=resolver,
     )
     app.country_desk_search_fallback_runtime = runtime
     app.country_desk_search_fallback_provider_id = provider_id

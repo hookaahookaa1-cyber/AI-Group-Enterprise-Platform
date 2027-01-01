@@ -1842,3 +1842,11 @@
 - `b5c7e23c104f` docs(TIA): record unresolved-attempt retry safety gate
 
 <!-- activity-event:push:b5c7e23c104f993d713c65c31b07f5474aa2a092 -->
+
+## 2027-01-01T00:37:33.350Z — Push to refs/heads/fix/tia-retry-child-attempt-lineage-2027-01-01: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `48d8f29f56f3` feat(TIA): persist parent run lineage on retry attempt events
+
+<!-- activity-event:push:48d8f29f56f396271730afcc510cdb91a229ddaa -->

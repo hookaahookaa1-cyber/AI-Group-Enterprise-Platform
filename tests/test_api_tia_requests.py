@@ -208,7 +208,7 @@ class _D03ResearchReadPort:
             access_policy_ref="access-v1", robots_policy_ref="robots-v1",
             approval_ref="approval-grant-1", approved_by="EMP-TIA-OWNER",
             approved_at="2026-12-01T00:00:00Z", effective_at="2026-12-01T00:00:00Z",
-            expires_at="2027-01-01T00:00:00Z",
+            expires_at="2027-01-02T00:00:00Z",
         )
 
     def list_approved_source_coverage(

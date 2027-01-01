@@ -614,6 +614,7 @@ class PostgreSQLTaskPayloadProvenancePlanStoreTests(unittest.TestCase):
             intake_payload_mappings=self.mapping_repository,
             intake_provenance_reader=D03Reader(self.now),
             intake_mapping_actor_kind_resolver=ActorKindResolver(),
+            clock=lambda: self.now,
         )
         mapping_outcome = mapping_application.create_intake_payload_mapping_set_as(
             context,

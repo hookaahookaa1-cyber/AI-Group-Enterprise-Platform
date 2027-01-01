@@ -156,6 +156,22 @@ TIA_BUSINESS_SECURITY_POSTGRES_MIGRATIONS = (
             )
         ),
     ),
+    SchemaMigration(
+        version=6,
+        name="enable_rls_for_tia_research_run_attempt_events",
+        statements=(
+            "ALTER TABLE tia_research_run_attempt_events ENABLE ROW LEVEL SECURITY",
+        ),
+        verification_queries=(
+            """
+            SELECT COALESCE((
+                SELECT relrowsecurity
+                  FROM pg_class
+                 WHERE oid = to_regclass(current_schema() || '.tia_research_run_attempt_events')
+            ), FALSE)
+            """,
+        ),
+    ),
 )
 
 # Component identifiers intentionally match the identifiers used by the

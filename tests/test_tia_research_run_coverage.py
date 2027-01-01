@@ -18,6 +18,7 @@ from group_foundation.models import Scope
 from tia.postgres_migrations import TIA_BUSINESS_POSTGRES_MIGRATION_PLAN
 from tia.discovery.research_run_coverage import (
     TIAResearchProviderAttempt,
+    TIAResearchRunAttemptEvent,
     TIAResearchRunCoverage,
     TIAResearchRunCoverageConflict,
     TIAResearchRunCoverageNotFound,
@@ -48,6 +49,26 @@ def coverage(*, run_id="TRUN-1", business_id="BUS-A", idempotency_key="key-1",
         not_started_query_ids=(), provider_attempts=(attempt,),
         run_status="PARTIAL", created_at="2026-12-29T00:00:00Z",
         retryable_query_ids=retryable,
+    )
+
+
+def attempt_event(*, event_id="TRAE-1", run_id="TRUN-1", business_id="BUS-A",
+                  event_type="STARTED", provider_id="youcom.web"):
+    return TIAResearchRunAttemptEvent(
+        event_id=event_id, run_id=run_id,
+        scope=Scope("GRP-1", "CO-1", business_id),
+        request_id="REQ-1", request_version=3,
+        plan_digest="plan-sha256", payload_digest="payload-sha256",
+        idempotency_key_sha256=idempotency_digest("key-1"),
+        planned_query_ids=("q1", "q2"),
+        event_type=event_type, provider_id=provider_id,
+        provider_version="v1", service_id="web_search",
+        occurred_at="2026-12-31T00:00:00Z",
+        reason_code=(
+            None if event_type == "STARTED"
+            else "provider_execution_raised" if event_type == "UNKNOWN"
+            else "provider_execution_finalized"
+        ),
     )
 
 
@@ -136,6 +157,44 @@ class ResearchRunCoverageConformanceMixin:
                 run_status=item.run_status, created_at=item.created_at,
                 retryable_query_ids=("q1",),
             )
+
+    def test_attempt_lifecycle_events_are_append_only_and_business_scoped(self):
+        started = attempt_event()
+        finalized = attempt_event(
+            event_id="TRAE-2", event_type="FINALIZED",
+        )
+        self.repository.append_attempt_event(started)
+        self.repository.append_attempt_event(finalized)
+        events = self.repository.list_attempt_events_for_business(
+            "TRUN-1", business_id="BUS-A",
+        )
+        self.assertEqual(tuple(item.event_type for item in events), ("STARTED", "FINALIZED"))
+        self.assertEqual(events[0].planned_query_ids, ("q1", "q2"))
+        with self.assertRaises(Exception):
+            self.repository.connection.execute(
+                "UPDATE tia_research_run_attempt_events SET record_json='{}' WHERE event_id='TRAE-1'"
+            )
+        with self.assertRaises(Exception):
+            self.repository.connection.execute(
+                "DELETE FROM tia_research_run_attempt_events WHERE event_id='TRAE-1'"
+            )
+        self.assertEqual(
+            self.repository.list_attempt_events_for_business(
+                "TRUN-1", business_id="BUS-OTHER",
+            ),
+            (),
+        )
+
+    def test_unknown_attempt_event_is_distinct_from_finalized_failure(self):
+        self.repository.append_attempt_event(
+            attempt_event(event_type="UNKNOWN", event_id="TRAE-UNKNOWN"),
+        )
+        events = self.repository.list_attempt_events_for_business(
+            "TRUN-1", business_id="BUS-A",
+        )
+        self.assertEqual(len(events), 1)
+        self.assertEqual(events[0].event_type, "UNKNOWN")
+        self.assertEqual(events[0].reason_code, "provider_execution_raised")
 
     def test_invalid_overlap_is_rejected_before_storage(self):
         item = coverage()

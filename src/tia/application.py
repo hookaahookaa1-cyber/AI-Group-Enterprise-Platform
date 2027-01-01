@@ -30,7 +30,8 @@ from tia.discovery.country_desk_execution import (
     execute_country_desk_search_governed, execute_group_search_request_governed,
 )
 from tia.discovery.research_run_coverage import (
-    TIAResearchProviderAttempt, TIAResearchRunCoverage, idempotency_digest,
+    TIAResearchProviderAttempt, TIAResearchRunAttemptEvent,
+    TIAResearchRunCoverage, idempotency_digest,
 )
 from group_operating_systems.research.search_provider_failover import GovernedSearchFailoverRouter
 from tia.discovery.research_desk import (
@@ -650,7 +651,10 @@ class TIAApplication:
         approved_sources = self.intake_provenance_reader.load_current_approved_sources(
             context, packet,
         )
-        now = datetime.now(timezone.utc)
+        now = self.clock()
+        if not isinstance(now, datetime) or now.tzinfo is None:
+            raise ValueError("TIA application clock must return a timezone-aware datetime")
+        now = now.astimezone(timezone.utc)
         source_policy_receipts = self.intake_provenance_reader.verify_source_policy_for_use(
             context,
             packet,
@@ -1986,6 +1990,7 @@ class TIAApplication:
         return self._persist_research_run_coverage_as(
             context, outcome=TIAResearchDeskRunOutcome(
                 plan=plan, execution=execution, prior_run_id=prior.run_id,
+                run_id=execution.run_id,
             ), business_id=business_id, idempotency_key=stable_execution_key,
             prior_run=prior,
         )
@@ -2016,6 +2021,46 @@ class TIAApplication:
             search_request_override=subset,
         )
 
+    def _append_research_run_attempt_event(
+        self, *, run_id: str, request: TradeRequest, search_request: SearchRequest,
+        idempotency_key: str, event_type: str, provider_id: str,
+        provider_version: str, service_id: str, reason_code: str | None = None,
+        transactional: bool = True,
+    ) -> bool:
+        """Append a payload-free lifecycle event; never block immediate discovery."""
+        repository = self.research_run_coverage_repository
+        if not callable(getattr(repository, "append_attempt_event", None)):
+            return False
+        try:
+            now = self.clock()
+            if not isinstance(now, datetime) or now.tzinfo is None:
+                return False
+            event = TIAResearchRunAttemptEvent(
+                event_id="TRAE-" + uuid4().hex,
+                run_id=run_id,
+                scope=request.scope,
+                request_id=request.request_id,
+                request_version=request.version,
+                plan_digest=search_request.plan_digest,
+                payload_digest=search_request_payload_sha256(search_request),
+                idempotency_key_sha256=idempotency_digest(idempotency_key),
+                planned_query_ids=tuple(query.query_id for query in search_request.queries),
+                event_type=event_type,
+                provider_id=provider_id,
+                provider_version=provider_version,
+                service_id=service_id,
+                occurred_at=now.astimezone(timezone.utc).isoformat().replace("+00:00", "Z"),
+                reason_code=reason_code,
+            )
+            if transactional:
+                with self.foundation.repository.transaction():
+                    repository.append_attempt_event(event)
+            else:
+                repository.append_attempt_event(event)
+            return True
+        except Exception:
+            return False
+
     def _persist_research_run_coverage_as(
         self, context: TrustedRequestContext, *, outcome: TIAResearchDeskRunOutcome,
         business_id: str, idempotency_key: str,
@@ -2027,6 +2072,8 @@ class TIAApplication:
             return replace(outcome, coverage_persistence_status=(
                 "NOT_CONFIGURED" if repository is None else "NO_SEARCH_FRONTIER"
             ))
+        if outcome.run_id is None:
+            return replace(outcome, coverage_persistence_status="ATTEMPT_INTENT_UNAVAILABLE")
         try:
             if outcome.plan.query_handoff is not None:
                 search_request = build_group_search_request(outcome.plan.query_handoff.query_plan)
@@ -2103,7 +2150,7 @@ class TIAApplication:
             if not isinstance(now, datetime) or now.tzinfo is None:
                 raise ValueError("TIA application clock must return a timezone-aware datetime")
             record = TIAResearchRunCoverage(
-                run_id="TRUN-" + uuid4().hex,
+                run_id=outcome.run_id,
                 scope=request.scope,
                 request_id=request.request_id,
                 request_version=request.version,
@@ -2123,6 +2170,20 @@ class TIAApplication:
             )
             with self.foundation.repository.transaction():
                 persisted = repository.add(record)
+                for provider_id, provider_version, execution in raw_attempts:
+                    runtime = (
+                        self.country_desk_search_fallback_runtime
+                        if provider_id == self.country_desk_search_fallback_provider_id
+                        else self.country_desk_search_runtime
+                    )
+                    if runtime is None or not self._append_research_run_attempt_event(
+                        run_id=persisted.run_id, request=request, search_request=search_request,
+                        idempotency_key=idempotency_key, event_type="FINALIZED",
+                        provider_id=provider_id, provider_version=provider_version,
+                        service_id=runtime.service_id, reason_code="provider_execution_finalized",
+                        transactional=False,
+                    ):
+                        raise RuntimeError("Research Run Coverage attempt finalization could not be persisted")
             return replace(
                 outcome, run_id=persisted.run_id,
                 coverage_persistence_status="PERSISTED",
@@ -2198,7 +2259,9 @@ class TIAApplication:
                 correlation_id=correlation_id,
             )
             return self._persist_research_run_coverage_as(
-                context, outcome=TIAResearchDeskRunOutcome(plan=plan, execution=execution),
+                context, outcome=TIAResearchDeskRunOutcome(
+                    plan=plan, execution=execution, run_id=execution.run_id,
+                ),
                 business_id=business_id, idempotency_key=stable_execution_key,
             )
         if plan.exploratory_plan is not None and plan.exploratory_plan.queries:
@@ -2265,12 +2328,35 @@ class TIAApplication:
             payload_sha256=search_request_payload_sha256(search_request),
         )
 
+        run_id = "TRUN-" + idempotency_digest(
+            f"{business_id}:{request.request_id}:{key}"
+        )
+        attempt_intent_available = True
+
         async def invoke(runtime, provider_id, provider_version, key_suffix):
-            return await runtime.execute(
-                search_request, provider_id=provider_id, provider_version=provider_version,
-                business_id=business_id, actor_id=actor, task_id=task_id,
-                correlation_id=correlation_id, idempotency_key=key_suffix,
+            nonlocal attempt_intent_available
+            intent_written = self._append_research_run_attempt_event(
+                run_id=run_id, request=request, search_request=search_request,
+                idempotency_key=key, event_type="STARTED",
+                provider_id=provider_id, provider_version=provider_version,
+                service_id=runtime.service_id,
             )
+            attempt_intent_available = attempt_intent_available and intent_written
+            try:
+                return await runtime.execute(
+                    search_request, provider_id=provider_id, provider_version=provider_version,
+                    business_id=business_id, actor_id=actor, task_id=task_id,
+                    correlation_id=correlation_id, idempotency_key=key_suffix,
+                )
+            except Exception:
+                if intent_written:
+                    self._append_research_run_attempt_event(
+                        run_id=run_id, request=request, search_request=search_request,
+                        idempotency_key=key, event_type="UNKNOWN",
+                        provider_id=provider_id, provider_version=provider_version,
+                        service_id=runtime.service_id, reason_code="provider_execution_raised",
+                    )
+                raise
 
         router = GovernedSearchFailoverRouter(
             primary_provider_id=self.country_desk_search_provider_id,
@@ -2300,6 +2386,9 @@ class TIAApplication:
                 usage_reservation_id=receipt.reservation.reservation_id,
                 usage_status=getattr(receipt.settlement.status, "value", str(receipt.settlement.status)),
             )
+            composed = replace(
+                composed, run_id=run_id if attempt_intent_available else None,
+            )
             provider_executions.append((provider_id, provider_version, composed))
         primary_execution = next(
             (item[2] for item in provider_executions if item[0] == self.country_desk_search_provider_id),
@@ -2310,6 +2399,7 @@ class TIAApplication:
         return TIAResearchDeskRunOutcome(
             plan=plan, execution=primary_execution,
             provider_executions=tuple(provider_executions),
+            run_id=run_id if attempt_intent_available else None,
             fallback_used=routed.fallback_used, fallback_reason=(
                 routed.attempts[-1].fallback_reason if routed.fallback_used and routed.attempts else None
             ),
@@ -2361,17 +2451,37 @@ class TIAApplication:
             business_id=business_id, request_id=request.request_id, request_version=request.version,
             plan_digest=search_request.plan_digest, payload_sha256=payload_digest,
         )
-        result = await execute_group_search_request_governed(
-            search_request,
-            runtime=runtime,
-            provider_id=selected_provider_id,
-            provider_version=selected_provider_version,
-            business_id=business_id,
-            actor_id=actor,
-            task_id=task_id,
-            correlation_id=correlation_id,
-            idempotency_key=key,
+        run_id = "TRUN-" + idempotency_digest(
+            f"{business_id}:{request.request_id}:{key}"
         )
+        intent_written = self._append_research_run_attempt_event(
+            run_id=run_id, request=request, search_request=search_request,
+            idempotency_key=key, event_type="STARTED",
+            provider_id=selected_provider_id, provider_version=selected_provider_version,
+            service_id=runtime.service_id,
+        )
+        try:
+            result = await execute_group_search_request_governed(
+                search_request,
+                runtime=runtime,
+                provider_id=selected_provider_id,
+                provider_version=selected_provider_version,
+                business_id=business_id,
+                actor_id=actor,
+                task_id=task_id,
+                correlation_id=correlation_id,
+                idempotency_key=key,
+            )
+        except Exception:
+            if intent_written:
+                self._append_research_run_attempt_event(
+                    run_id=run_id, request=request, search_request=search_request,
+                    idempotency_key=key, event_type="UNKNOWN",
+                    provider_id=selected_provider_id, provider_version=selected_provider_version,
+                    service_id=runtime.service_id, reason_code="provider_execution_raised",
+                )
+            raise
+        result = replace(result, run_id=run_id if intent_written else None)
         with self.foundation.repository.transaction():
             self._audit(
                 actor, "tia.discovery.run", audit_resource_type,

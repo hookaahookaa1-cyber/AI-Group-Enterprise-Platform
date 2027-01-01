@@ -39,7 +39,8 @@ class TIABusinessPostgresMigrationTests(unittest.TestCase):
         self.assertEqual(len(first), len(TIA_BUSINESS_POSTGRES_MIGRATION_PLAN))
         self.assertTrue(all(
             item.current_version == (
-                5 if component == "tia.business-security"
+                6 if component == "tia.business-security"
+                else 2 if component == "tia.research-run-coverage"
                 else 3 if component == "tia.d03-receipt-bindings"
                 else 2 if component == "tia.intake-payload-mappings"
                 else 1
@@ -48,7 +49,8 @@ class TIABusinessPostgresMigrationTests(unittest.TestCase):
         ))
         self.assertTrue(all(
             item.applied_versions == (
-                (1, 2, 3, 4, 5) if component == "tia.business-security"
+                (1, 2, 3, 4, 5, 6) if component == "tia.business-security"
+                else (1, 2) if component == "tia.research-run-coverage"
                 else (1, 2, 3) if component == "tia.d03-receipt-bindings"
                 else (1, 2) if component == "tia.intake-payload-mappings"
                 else (1,)
@@ -99,11 +101,12 @@ class TIABusinessPostgresMigrationTests(unittest.TestCase):
                         "tia_offer_fact_evidence_links",
                         "tia_analysis_input_evidence_links",
                         "tia_d03_receipt_bindings",
+                        "tia_research_run_attempt_events",
                         "ai_group_schema_migrations",
                     ],
                 ),
             )
-            self.assertEqual(cur.fetchone()[0], 23)
+            self.assertEqual(cur.fetchone()[0], 24)
             cur.execute(
                 """
                 SELECT to_regclass(%s), to_regclass(%s)

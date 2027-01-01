@@ -1,5 +1,8 @@
 """TIA application tests for trusted Research Desk reads and server clock."""
 import asyncio
+import os
+import sqlite3
+import tempfile
 from dataclasses import replace
 import unittest
 from contextlib import contextmanager
@@ -22,7 +25,8 @@ from tia.discovery.reference_errors import TIAResearchReferenceResolutionError
 from tia.discovery.research_desk import TIAResearchDeskInputs, TIAResearchDeskService
 from tia.discovery.search_request import build_group_exploratory_search_request
 from tia.discovery.research_run_coverage import (
-    TIAResearchProviderAttempt, TIAResearchRunAttemptEvent, TIAResearchRunCoverage, idempotency_digest,
+    TIAResearchProviderAttempt, TIAResearchRunAttemptEvent, TIAResearchRunCoverage,
+    SQLiteTIAResearchRunCoverageRepository, idempotency_digest,
 )
 from group_operating_systems.research.search_disclosure import search_request_payload_sha256
 from tia.discovery.query_planner import LocalizedQueryTerms
@@ -536,6 +540,133 @@ class TIAApplicationResearchDeskTests(unittest.TestCase):
         self.assertIsNone(outcome.execution)
         self.assertEqual(outcome.prior_run_id, prior.run_id)
         self.assertEqual(provider_calls, [])
+
+    def test_lost_commit_acknowledgement_replays_durable_child_without_provider_call(self):
+        app, current_request, prior, query_ids = self._build_retry_case()
+        app.country_desk_search_fallback_runtime = SimpleNamespace(service_id="web_search")
+        app.country_desk_search_fallback_provider_id = "exa.search"
+        app.country_desk_search_fallback_provider_version = "lite"
+
+        _plan, prior, subset, task_id = app._build_research_desk_retry_subset_as(
+            object(), request_id=current_request.request_id,
+            business_id=current_request.scope.business_id, prior_run_id=prior.run_id,
+            query_ids=None, correlation_id="retry-lost-ack-seed",
+        )
+        stable_key = _tia_search_execution_idempotency_key(task_id)
+        subset_ids = tuple(query.query_id for query in subset.queries)
+
+        fd, database_path = tempfile.mkstemp(prefix="tia-retry-ack-", suffix=".sqlite3")
+        os.close(fd)
+        connection = sqlite3.connect(database_path)
+        try:
+            repository = SQLiteTIAResearchRunCoverageRepository(connection)
+            parent_attempt = prior.provider_attempts[0]
+            parent_event = TIAResearchRunAttemptEvent(
+                event_id="TRAE-ACK-APP-PARENT-FINAL",
+                run_id=prior.run_id, scope=prior.scope,
+                request_id=prior.request_id, request_version=prior.request_version,
+                plan_digest=prior.plan_digest, payload_digest=prior.payload_digest,
+                idempotency_key_sha256=prior.idempotency_key_sha256,
+                planned_query_ids=prior.planned_query_ids,
+                event_type="FINALIZED", provider_id=parent_attempt.provider_id,
+                provider_version=parent_attempt.provider_version,
+                service_id=parent_attempt.service_id,
+                occurred_at="2027-01-01T11:00:00Z",
+                reason_code="provider_execution_finalized",
+            )
+            repository.add(prior)
+            repository.append_attempt_event(parent_event)
+            connection.commit()
+
+            child_attempt = TIAResearchProviderAttempt(
+                provider_id="exa.search", provider_version="lite",
+                service_id="web_search", usage_reservation_id="usage-retry-child",
+                attempted_query_ids=subset_ids, completed_query_ids=subset_ids,
+                incomplete_query_ids=(), not_started_query_ids=(),
+                retryable_query_ids=(),
+            )
+            child = replace(
+                prior,
+                run_id="TRUN-RETRY-CHILD-ACK",
+                idempotency_key_sha256=idempotency_digest(stable_key),
+                attempted_query_ids=tuple(sorted(set(prior.attempted_query_ids) | set(subset_ids))),
+                completed_query_ids=tuple(sorted(set(prior.completed_query_ids) | set(subset_ids))),
+                incomplete_query_ids=tuple(sorted(set(prior.incomplete_query_ids) - set(subset_ids))),
+                provider_attempts=prior.provider_attempts + (child_attempt,),
+                retryable_query_ids=tuple(sorted(set(prior.retryable_query_ids) - set(subset_ids))),
+                prior_run_id=prior.run_id,
+                created_at="2027-01-01T12:00:00Z",
+            )
+            child_event = TIAResearchRunAttemptEvent(
+                event_id="TRAE-ACK-APP-CHILD-FINAL",
+                run_id=child.run_id, scope=child.scope,
+                request_id=child.request_id, request_version=child.request_version,
+                plan_digest=subset.plan_digest,
+                payload_digest=search_request_payload_sha256(subset),
+                idempotency_key_sha256=idempotency_digest(stable_key),
+                planned_query_ids=subset_ids,
+                event_type="FINALIZED", provider_id="exa.search",
+                provider_version="lite", service_id="web_search",
+                occurred_at="2027-01-01T12:00:00Z",
+                reason_code="provider_execution_finalized",
+                prior_run_id=prior.run_id,
+            )
+
+            with self.assertRaisesRegex(RuntimeError, "commit acknowledgement lost"):
+                connection.execute("BEGIN")
+                repository.add(child)
+                repository.append_attempt_event(child_event)
+                connection.commit()
+                raise RuntimeError("commit acknowledgement lost")
+
+            # Simulate process restart: close the connection and rebuild both
+            # the repository adapter and the application transaction port.
+            connection.close()
+            connection = sqlite3.connect(database_path)
+            repository = SQLiteTIAResearchRunCoverageRepository(connection)
+
+            class SQLiteFoundationRepository:
+                @contextmanager
+                def transaction(self):
+                    connection.execute("BEGIN")
+                    try:
+                        yield
+                    except Exception:
+                        connection.rollback()
+                        raise
+                    else:
+                        connection.commit()
+
+            app.foundation = SimpleNamespace(repository=SQLiteFoundationRepository())
+            app.research_run_coverage_repository = repository
+            provider_calls = []
+
+            async def unexpected_provider_call(*args, **kwargs):
+                provider_calls.append(kwargs)
+                raise AssertionError("durable replay must not invoke a provider")
+
+            app._run_group_search_request_as = unexpected_provider_call
+            outcome = asyncio.run(app.run_research_desk_retry_as(
+                object(), request_id=current_request.request_id,
+                business_id=current_request.scope.business_id,
+                prior_run_id=prior.run_id, query_ids=None,
+                idempotency_key="client-key-after-lost-ack",
+                correlation_id="retry-after-lost-ack",
+            ))
+
+            self.assertEqual(outcome.run_id, child.run_id)
+            self.assertEqual(outcome.coverage_persistence_status, "REPLAYED_FROM_DURABLE_COVERAGE")
+            self.assertIsNone(outcome.execution)
+            self.assertEqual(outcome.prior_run_id, prior.run_id)
+            self.assertEqual(provider_calls, [])
+            recovered_events = repository.list_attempt_events_for_business(
+                child.run_id, business_id=current_request.scope.business_id,
+            )
+            self.assertEqual(tuple(item.event_type for item in recovered_events), ("FINALIZED",))
+            self.assertEqual(recovered_events[0].prior_run_id, prior.run_id)
+        finally:
+            connection.close()
+            os.unlink(database_path)
 
     def test_retry_subset_accepts_only_selected_server_eligible_ids_and_task_id_is_stable(self):
         app, current_request, prior, query_ids = self._build_retry_case()

@@ -673,7 +673,7 @@ class TIAApplicationResearchDeskTests(unittest.TestCase):
         app, current_request, prior, query_ids = self._build_retry_case()
         repository = app.research_run_coverage_repository
 
-        def attempt(event_id, event_type):
+        def attempt(event_id, event_type, *, reason_code=None, usage_reservation_id=None):
             return TIAResearchRunAttemptEvent(
                 event_id=event_id, run_id=prior.run_id, scope=prior.scope,
                 request_id=prior.request_id, request_version=prior.request_version,
@@ -682,6 +682,7 @@ class TIAApplicationResearchDeskTests(unittest.TestCase):
                 planned_query_ids=prior.planned_query_ids, event_type=event_type,
                 provider_id="youcom.web", provider_version="v1",
                 service_id="web_search", occurred_at="2026-12-29T12:00:00Z",
+                reason_code=reason_code, usage_reservation_id=usage_reservation_id,
             )
 
         for event_type in ("STARTED", "UNKNOWN"):
@@ -694,6 +695,19 @@ class TIAApplicationResearchDeskTests(unittest.TestCase):
                         prior_run_id=prior.run_id, query_ids=None,
                         correlation_id=f"retry-{event_type.lower()}",
                     )
+
+        repository.attempt_events = (attempt(
+            "TRAE-RELEASED", "UNKNOWN",
+            reason_code="provider_invocation_not_started",
+            usage_reservation_id="released-reservation",
+        ),)
+        _plan, _prior, released_subset, _task_id = app._build_research_desk_retry_subset_as(
+            object(), request_id=current_request.request_id,
+            business_id=current_request.scope.business_id,
+            prior_run_id=prior.run_id, query_ids=None,
+            correlation_id="retry-released",
+        )
+        self.assertEqual(set(item.query_id for item in released_subset.queries), set(query_ids[1:3]))
 
         repository.attempt_events = (attempt("TRAE-FINALIZED", "FINALIZED"),)
         _plan, _prior, subset, _task_id = app._build_research_desk_retry_subset_as(

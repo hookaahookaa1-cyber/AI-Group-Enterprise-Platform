@@ -2642,6 +2642,7 @@ class TIAApplication:
             idempotency_key=key, event_type="STARTED",
             provider_id=selected_provider_id, provider_version=selected_provider_version,
             service_id=runtime.service_id, prior_run_id=prior_run_id,
+            usage_reservation_id=expected_reservation_id,
         )
         if prior_run_id is not None and not intent_written:
             raise TIAResearchIntegrationError(

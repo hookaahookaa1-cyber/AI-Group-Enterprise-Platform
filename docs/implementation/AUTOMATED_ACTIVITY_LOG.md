@@ -3330,3 +3330,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:53207477319:1:cancelled -->
+
+## 2027-01-01T22:12:42.602Z — Push to refs/heads/feat/tia-attempt-reservation-lineage-and-not-started-2027-01-01: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `6f04fdfe12aa` fix(TIA): do not invent reservations for pre-invocation rejection
+
+<!-- activity-event:push:6f04fdfe12aa50d90adef5c177a7a3b7239a3b6a -->

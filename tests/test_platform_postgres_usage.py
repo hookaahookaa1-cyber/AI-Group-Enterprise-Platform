@@ -170,6 +170,27 @@ class PostgreSQLProviderUsageGuardTests(unittest.TestCase):
         self.assertEqual(stored.status, UsageReservationStatus.RECONCILIATION_REQUIRED)
         self.assertEqual(stored.actual_units, 2)
 
+    def test_exact_usage_settlement_outbox_readback_is_business_scoped(self):
+        reservation = self.reserve(
+            key="idem-OUTBOX-READBACK", reservation="RSV-OUTBOX-READBACK",
+            audit_event=self.audit("RSV-OUTBOX-READBACK"),
+        )
+        settlement_event = self.audit("RSV-OUTBOX-READBACK", event_kind="settled")
+        self.guard.settle(
+            reservation.reservation_id, business_id="BUS-A", actual_units=1,
+            actual_cost=Decimal("0"), settled_at=self.now, cost_basis="PROVIDER_REPORTED",
+            audit_event=settlement_event,
+        )
+        stored = self.guard.get_provider_usage_audit_outbox_event(
+            settlement_event["event_id"], business_id="BUS-A",
+        )
+        self.assertIsNotNone(stored)
+        self.assertEqual(stored["reservation_id"], reservation.reservation_id)
+        self.assertEqual(stored["provider_request_id"], "request-a")
+        self.assertIsNone(self.guard.get_provider_usage_audit_outbox_event(
+            settlement_event["event_id"], business_id="BUS-OTHER",
+        ))
+
     def test_atomic_reservation_and_settlement_outbox_ack(self):
         reservation = self.reserve(
             key="idem-RSV-AUDIT", reservation="RSV-AUDIT",

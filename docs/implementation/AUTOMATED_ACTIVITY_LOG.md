@@ -3605,3 +3605,14 @@
 - `b055b00f01d7` fix(TIA): persist expected reservation on STARTED intent
 
 <!-- activity-event:push:b055b00f01d753a040ca025d2e2268860b3415fa -->
+
+## 2027-01-01T22:15:15.428Z — PR #2296 synchronize: feat(TIA): bind attempt lifecycle to Group usage reservation
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: b055b00f01d753a040ca025d2e2268860b3415fa
+- Base: main
+- Merged: false
+- Merge commit: 2b877b48f4ee710e0fe1a6f58edfe2d02f5a6e16
+
+<!-- activity-event:pull_request:synchronize:6186173595:b055b00f01d753a040ca025d2e2268860b3415fa -->

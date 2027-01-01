@@ -2679,3 +2679,14 @@
 - `c6fc388498b1` docs(TIA): record exact retry and lost-ack replay acceptance (#2289)
 
 <!-- activity-event:push:c6fc388498b1941371ed2b768902f5592ed5e85a -->
+
+## 2027-01-01T20:00:18.790Z — PR #2289 closed: docs(TIA): record exact retry and lost-ack replay acceptance
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: c7d30a75a4ae56220b1241f5ad05ccc598e07c36
+- Base: main
+- Merged: true
+- Merge commit: c6fc388498b1941371ed2b768902f5592ed5e85a
+
+<!-- activity-event:pull_request:closed:6184614929:c7d30a75a4ae56220b1241f5ad05ccc598e07c36 -->

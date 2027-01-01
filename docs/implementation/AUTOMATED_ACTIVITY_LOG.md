@@ -4118,3 +4118,14 @@
 - `448ea764ad0b` test(TIA): capture retry task identity on replay-allowed path
 
 <!-- activity-event:push:448ea764ad0b136243c7cb69c68b4905c533bbf0 -->
+
+## 2027-01-01T22:21:17.322Z — PR #2301 synchronize: feat(TIA): retry safely after definitive NOT_STARTED attempts
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 448ea764ad0b136243c7cb69c68b4905c533bbf0
+- Base: main
+- Merged: false
+- Merge commit: 08c5687376566f8fa8e8826cdc1a0f693ce49e74
+
+<!-- activity-event:pull_request:synchronize:6186279741:448ea764ad0b136243c7cb69c68b4905c533bbf0 -->

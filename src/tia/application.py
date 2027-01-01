@@ -2039,7 +2039,7 @@ class TIAApplication:
                 plan=plan, execution=execution, prior_run_id=prior.run_id,
                 run_id=execution.run_id,
             ), business_id=business_id, idempotency_key=stable_execution_key,
-            prior_run=prior,
+            prior_run=prior, attempt_search_request=subset,
         )
 
     def prepare_research_desk_fallback_subset_disclosure_as(
@@ -2112,6 +2112,7 @@ class TIAApplication:
         self, context: TrustedRequestContext, *, outcome: TIAResearchDeskRunOutcome,
         business_id: str, idempotency_key: str,
         prior_run: TIAResearchRunCoverage | None = None,
+        attempt_search_request: SearchRequest | None = None,
     ) -> TIAResearchDeskRunOutcome:
         """Persist payload-free run metadata without making discovery depend on storage."""
         repository = self.research_run_coverage_repository
@@ -2134,6 +2135,15 @@ class TIAApplication:
                 )
             if request.version != search_request.request_version:
                 raise ValueError("Research Run Coverage request version changed after execution")
+            finalized_attempt_request = attempt_search_request or search_request
+            if (
+                finalized_attempt_request.request_id != search_request.request_id
+                or finalized_attempt_request.request_version != search_request.request_version
+                or not set(query.query_id for query in finalized_attempt_request.queries).issubset(
+                    {query.query_id for query in search_request.queries}
+                )
+            ):
+                raise ValueError("Finalized provider attempt must be an exact subset of the persisted plan")
             raw_attempts = outcome.provider_executions or ((
                 outcome.execution.search_result.provider_id,
                 outcome.execution.search_result.provider_version,
@@ -2224,7 +2234,7 @@ class TIAApplication:
                         else self.country_desk_search_runtime
                     )
                     if runtime is None or not self._append_research_run_attempt_event(
-                        run_id=persisted.run_id, request=request, search_request=search_request,
+                        run_id=persisted.run_id, request=request, search_request=finalized_attempt_request,
                         idempotency_key=idempotency_key, event_type="FINALIZED",
                         provider_id=provider_id, provider_version=provider_version,
                         service_id=runtime.service_id, reason_code="provider_execution_finalized",

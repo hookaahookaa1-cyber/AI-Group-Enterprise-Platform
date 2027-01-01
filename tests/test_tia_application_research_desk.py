@@ -252,7 +252,13 @@ class TIAApplicationResearchDeskTests(unittest.TestCase):
                 not_started_query_ids=tuple(query_ids[1:]),
             ), usage_reservation_id="usage-stub", run_id="TRUN-RETRY-STUB")
 
-        def fake_persist(context, *, outcome, business_id, idempotency_key, prior_run):
+        persisted_attempt_requests = []
+
+        def fake_persist(
+            context, *, outcome, business_id, idempotency_key, prior_run,
+            attempt_search_request=None,
+        ):
+            persisted_attempt_requests.append(attempt_search_request)
             return outcome
 
         app._run_group_search_request_as = fake_execute
@@ -269,6 +275,15 @@ class TIAApplicationResearchDeskTests(unittest.TestCase):
         self.assertEqual(captured[0]["provider_id"], "exa.search")
         self.assertEqual(captured[0]["provider_version"], "lite")
         self.assertEqual(captured[0]["prior_run_id"], prior.run_id)
+        self.assertEqual(len(persisted_attempt_requests), 2)
+        self.assertEqual(
+            tuple(query.query_id for query in persisted_attempt_requests[0].queries),
+            tuple(query.query_id for query in captured[0]["search_request"].queries),
+        )
+        self.assertEqual(
+            search_request_payload_sha256(persisted_attempt_requests[0]),
+            search_request_payload_sha256(captured[0]["search_request"]),
+        )
 
     def test_retry_subset_is_derived_only_from_persisted_incomplete_retryable_ids(self):
         app, current_request, prior, query_ids = self._build_retry_case()

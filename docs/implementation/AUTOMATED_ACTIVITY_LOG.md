@@ -3368,3 +3368,14 @@
 - `ee4fc79591f5` fix(TIA): serialize NOT_STARTED only in attempt events
 
 <!-- activity-event:push:ee4fc79591f576fc8b1fb79be4d4e695aeff21e2 -->
+
+## 2027-01-01T22:12:53.433Z — PR #2296 synchronize: fix(TIA): distinguish released pre-invocation attempts from unknown outcomes
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: ee4fc79591f576fc8b1fb79be4d4e695aeff21e2
+- Base: main
+- Merged: false
+- Merge commit: d7414fa1264c4a5e53f2355257f907c970dd64d4
+
+<!-- activity-event:pull_request:synchronize:6186173595:ee4fc79591f576fc8b1fb79be4d4e695aeff21e2 -->

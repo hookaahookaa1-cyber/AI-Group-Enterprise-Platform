@@ -1,4 +1,5 @@
 from datetime import datetime, timedelta, timezone
+from contextlib import contextmanager
 import asyncio
 from types import SimpleNamespace
 
@@ -28,6 +29,7 @@ from tia.discovery.search_request import build_group_exploratory_search_request,
 from tia.discovery.research_run_coverage import (
     TIAResearchProviderAttempt, TIAResearchRunCoverage, idempotency_digest,
 )
+from tia.postgres_runtime import _build_postgres_search_usage_audit
 
 
 NOW = datetime.now(timezone.utc) + timedelta(minutes=5)
@@ -95,6 +97,7 @@ def install_retry_prior_coverage(app, request):
         def __init__(self):
             self.runs = [prior]
             self.events = []
+            self.after_add = None
 
         def get_for_business(self, run_id, *, business_id):
             matches = [
@@ -125,6 +128,8 @@ def install_retry_prior_coverage(app, request):
 
         def add(self, item):
             self.runs.append(item)
+            if self.after_add is not None:
+                self.after_add()
             return item
 
         def append_attempt_event(self, item):
@@ -136,7 +141,10 @@ def install_retry_prior_coverage(app, request):
     return plan, full_request, prior, query_ids, repository
 
 
-def install_fallback_runtime(app, adapter, *, provider_id="fallback-search", provider_version="1.0"):
+def install_fallback_runtime(
+    app, adapter, *, provider_id="fallback-search", provider_version="1.0",
+    foundation=None, lose_settlement_ack=False,
+):
     class FallbackAdapter(FakeAdapter):
         pass
 
@@ -152,10 +160,18 @@ def install_fallback_runtime(app, adapter, *, provider_id="fallback-search", pro
                 provider_id=provider_id, service_id="search-api", business_id=business_id,
             )
 
+        def settle(self, *args, **kwargs):
+            settled = super().settle(*args, **kwargs)
+            if lose_settlement_ack:
+                raise RuntimeError("simulated settlement commit acknowledgement loss")
+            return settled
+
     runtime, provider, _verifier, guard = make_runtime(
         adapter=FallbackAdapter(), guard=FallbackUsageGuard(),
         classification_resolver=resolver,
     )
+    if foundation is not None:
+        runtime._audit = _build_postgres_search_usage_audit(foundation.repository)
     app.country_desk_search_fallback_runtime = runtime
     app.country_desk_search_fallback_provider_id = provider_id
     app.country_desk_search_fallback_provider_version = provider_version
@@ -419,6 +435,95 @@ def test_retry_disclosure_and_execution_share_exact_subset_task_provider_and_ser
     assert all(event.provider_id == "fallback-search" for event in child_events)
     assert all(event.provider_version == "1.0" for event in child_events)
     assert all(event.service_id == "search-api" for event in child_events)
+
+
+def test_retry_recovers_group_settlement_and_tia_finalization_ack_loss_without_replay(composed_tia_disclosure):
+    app, foundation, request, primary_provider, primary_guard, adapter, _repository = composed_tia_disclosure
+    _plan, _full_request, prior, query_ids, coverage_repository = install_retry_prior_coverage(app, request)
+    fallback_provider, fallback_guard = install_fallback_runtime(
+        app, adapter, foundation=foundation, lose_settlement_ack=True,
+    )
+    disclosure = app.prepare_research_desk_retry_disclosure_as(
+        object(), request_id=request.request_id, business_id=request.scope.business_id,
+        prior_run_id=prior.run_id, query_ids=query_ids,
+        idempotency_key="retry-ack-disclosure-key",
+        correlation_id="retry-ack-disclosure",
+    )
+    foundation.decide_approval_request(
+        disclosure.approval_request_id, approver_id="OWNER", approved=True,
+        reason="Owner approves the exact retry subset and fallback provider",
+    )
+
+    class CommitAcknowledgementLossRepository:
+        def __init__(self, inner):
+            self.inner = inner
+            self.lose_next_commit_ack = False
+
+        @contextmanager
+        def transaction(self):
+            with self.inner.transaction():
+                yield
+            if self.lose_next_commit_ack:
+                self.lose_next_commit_ack = False
+                raise RuntimeError("simulated TIA finalization commit acknowledgement loss")
+
+        def __getattr__(self, name):
+            return getattr(self.inner, name)
+
+    foundation_repository = CommitAcknowledgementLossRepository(foundation.repository)
+    foundation.repository = foundation_repository
+    coverage_repository.after_add = lambda: setattr(
+        foundation_repository, "lose_next_commit_ack", True,
+    )
+
+    first = asyncio.run(app.run_research_desk_retry_as(
+        object(), request_id=request.request_id, business_id=request.scope.business_id,
+        prior_run_id=prior.run_id, query_ids=query_ids,
+        idempotency_key="retry-ack-execution-key",
+        correlation_id="retry-ack-first-execution",
+    ))
+    assert first.coverage_persistence_status == "UNAVAILABLE"
+    assert first.run_id is None
+    assert fallback_provider.calls == 1
+    assert fallback_guard.reserve_calls == 1
+    assert fallback_guard.settle_calls == 1
+
+    child = next(item for item in coverage_repository.runs if item.prior_run_id == prior.run_id)
+    child_events = tuple(
+        event for event in coverage_repository.events if event.run_id == child.run_id
+    )
+    assert tuple(event.event_type for event in child_events) == ("STARTED", "FINALIZED")
+    assert child.provider_attempts[-1].usage_reservation_id == child_events[-1].usage_reservation_id
+    assert child.provider_attempts[-1].usage_reservation_id in fallback_guard.reservations
+    reservation_id = child.provider_attempts[-1].usage_reservation_id
+    assert fallback_guard.get_reservation(
+        reservation_id, business_id=request.scope.business_id,
+    ).status.value == "SETTLED"
+    settlement_event_id = f"provider-usage-settled:{reservation_id}"
+    settlement_event = fallback_guard.get_provider_usage_audit_outbox_event(
+        settlement_event_id, business_id=request.scope.business_id,
+    )
+    assert settlement_event is not None
+    assert settlement_event["provider_id"] == "fallback-search"
+    assert settlement_event["service_id"] == "search-api"
+    assert settlement_event["provider_request_id"]
+    assert settlement_event["provider_receipt_ref"]
+    assert settlement_event["cost_basis"]
+
+    replay = asyncio.run(app.run_research_desk_retry_as(
+        object(), request_id=request.request_id, business_id=request.scope.business_id,
+        prior_run_id=prior.run_id, query_ids=query_ids,
+        idempotency_key="retry-ack-execution-key",
+        correlation_id="retry-ack-replay",
+    ))
+    assert replay.run_id == child.run_id
+    assert replay.coverage_persistence_status == "REPLAYED_FROM_DURABLE_COVERAGE"
+    assert replay.execution is None
+    assert fallback_provider.calls == 1
+    assert fallback_guard.reserve_calls == 1
+    assert fallback_guard.settle_calls == 1
+    assert primary_provider.calls == 0
+    assert primary_guard.reserve_calls == 0
 
 
 def test_retry_subset_change_after_owner_approval_is_denied_before_usage_or_provider(composed_tia_disclosure):

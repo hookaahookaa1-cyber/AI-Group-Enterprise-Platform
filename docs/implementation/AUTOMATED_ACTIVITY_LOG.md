@@ -3961,3 +3961,11 @@
 - `5ac590f79b7e` feat(TIA): mint fresh retry identity after NOT_STARTED
 
 <!-- activity-event:push:5ac590f79b7ee5bffd9dafa14745633417ea3dbe -->
+
+## 2027-01-01T22:19:56.559Z — Push to refs/heads/feat/tia-safe-retry-after-not-started-2027-01-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `e4725facda97` fix(TIA): preserve replay of durable retry child coverage
+
+<!-- activity-event:push:e4725facda9744b2faf84c8857586a7aa11b539b -->

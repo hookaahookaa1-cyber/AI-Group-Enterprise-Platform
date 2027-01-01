@@ -849,6 +849,7 @@ class TIAApplicationResearchDeskTests(unittest.TestCase):
         runtime, _adapter, _verifier, guard = make_runtime(adapter=adapter)
 
         def fail_settlement(*args, **kwargs):
+            guard.settle_calls += 1
             raise RuntimeError("simulated usage settlement acknowledgement ambiguity")
 
         guard.settle = fail_settlement
@@ -864,7 +865,8 @@ class TIAApplicationResearchDeskTests(unittest.TestCase):
             business_id=current_request.scope.business_id,
             correlation_id="group-tia-unknown-join",
         )
-        search_request = build_group_exploratory_search_request(plan.exploratory_plan)
+        full_request = build_group_exploratory_search_request(plan.exploratory_plan)
+        search_request = replace(full_request, queries=(full_request.queries[0],))
         idempotency_key = "group-tia-unknown-join-key"
         _attempt_id, expected_reservation_id = search_provider_attempt_identity(
             business_id=current_request.scope.business_id,

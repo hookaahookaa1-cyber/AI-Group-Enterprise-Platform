@@ -1380,3 +1380,11 @@
 - `15a9d1eb1eea` test(TIA): cover request-scoped durable attempt event reads
 
 <!-- activity-event:push:15a9d1eb1eea93a689e47c182a32ec77dcb321fd -->
+
+## 2027-01-01T00:23:34.866Z — Push to refs/heads/feat/tia-research-attempt-history-read-2027-01-01: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `83f3cb3393dd` feat(TIA UI): show unresolved provider attempt lifecycle
+
+<!-- activity-event:push:83f3cb3393ddb3cec5a1f5ab85679d0c76c88265 -->

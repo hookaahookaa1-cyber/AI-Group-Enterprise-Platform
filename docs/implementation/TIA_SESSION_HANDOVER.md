@@ -1228,3 +1228,26 @@ These changes improve retry intent, lineage and durable outcome recovery. They d
 2. Prove the recovered receipt and TIA coverage use the same reservation ID, provider attempt/idempotency identity, request payload digest, provider/version/service, provider request ID, receipt reference, actual units/cost, currency and cost basis.
 3. Verify no second provider call and no second settlement occur across repeated client retries after either Group settlement-ack loss or TIA coverage-commit-ack loss.
 4. Preserve the distinction between a recoverable committed SETTLED state and an unresolved RESERVED/RECONCILIATION_REQUIRED state; never promote the latter to FINALIZED.
+
+
+## 2027-01-02 continuation — PR #2307 merged: fresh disclosure after NOT_STARTED
+
+- **PR #2307** merged to `main` as `1bdb0304c9302dd441dad6d521dc93b80d3fae5a`.
+- Added an application acceptance test proving that after a durable NOT_STARTED child attempt, TIA prepares a fresh disclosure with a new server-generated task ID and disclosure idempotency identity.
+- The exact same eligible subset, fallback provider/version/service and parent-run lineage are retained. The new disclosure cannot reuse the prior attempt's task-bound authorization.
+- Exact-head CI all SUCCESS: Final Enterprise Batch Acceptance, TIA PostgreSQL Persistence Conformance, TIA D03 Research Integration Contract Tests, TIA DB2-L AST Census and Project Activity Ledger.
+
+## 2027-01-02 continuation — PR #2311 merged: lost reservation-release acknowledgement stays ambiguous
+
+- **PR #2311** merged to `main` as `8cc50e414f2519395c99e6a5fe27106ffa1b5a5c`.
+- A Group async provider-execution fault-injection test now commits a pre-invocation reservation release, then simulates loss of the release acknowledgement.
+- The provider operation is never entered and the database reservation is RELEASED, but Group surfaces `ProviderAccountingFailed`, not `ProviderInvocationNotStarted`, because the caller cannot prove the release result. TIA therefore retains UNKNOWN/reconciliation semantics and must not mint another attempt identity.
+- Exact-head CI all SUCCESS: TIA Async Provider Usage, TIA Governed Provider Integration, TIA Agent Runtime, TIA DB2-L AST Census, Final Enterprise Batch Acceptance and Project Activity Ledger.
+- This is a deliberate conservative ambiguity boundary, not evidence that the release failed; durable state and caller knowledge are kept separate.
+
+### Next integrated execution
+
+1. Exercise TIA's complete retry lifecycle with the real Group governed executor and a durable usage repository: first attempt NOT_STARTED after confirmed release, fresh exact-subset disclosure, second attempt new reservation ID, then SETTLED/FINALIZED and replay from coverage.
+2. Exercise the parallel lost-ack case end-to-end: Group release commits but acknowledgement is lost; TIA must append UNKNOWN, preserve reservation link, and block a new attempt despite the underlying reservation being RELEASED.
+3. Exercise TIA NOT_STARTED event append acknowledgement loss: committed event is recoverable and permits a fresh attempt; rolled-back/missing event leaves STARTED and blocks retry.
+4. Verify exact authorization digests are invalidated by any changed query, subset, provider, version, service, actor, task or request version.

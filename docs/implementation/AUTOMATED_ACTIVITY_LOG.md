@@ -1551,3 +1551,14 @@
 - `625efb8b82b4` feat(TIA UI): disclose truncated attempt history
 
 <!-- activity-event:push:625efb8b82b4608cc1491d47a22441338a915291 -->
+
+## 2027-01-01T00:25:31.597Z — PR #2275 synchronize: feat(TIA): expose durable unresolved research attempts
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 625efb8b82b4608cc1491d47a22441338a915291
+- Base: main
+- Merged: false
+- Merge commit: 2d420ed7910e1290504c717032d7fc2af31a057b
+
+<!-- activity-event:pull_request:synchronize:6172232077:625efb8b82b4608cc1491d47a22441338a915291 -->

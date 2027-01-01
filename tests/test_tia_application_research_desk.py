@@ -653,7 +653,7 @@ class TIAApplicationResearchDeskTests(unittest.TestCase):
         started, released = event_repository.events
         self.assertEqual(started.event_type, "STARTED")
         self.assertEqual(started.usage_reservation_id, reservation_id)
-        self.assertEqual(released.event_type, "UNKNOWN")
+        self.assertEqual(released.event_type, "NOT_STARTED")
         self.assertEqual(released.reason_code, "provider_invocation_not_started")
         self.assertEqual(released.usage_reservation_id, reservation_id)
 
@@ -698,7 +698,7 @@ class TIAApplicationResearchDeskTests(unittest.TestCase):
                     )
 
         repository.attempt_events = (attempt(
-            "TRAE-RELEASED", "UNKNOWN",
+            "TRAE-RELEASED", "NOT_STARTED",
             reason_code="provider_invocation_not_started",
             usage_reservation_id="released-reservation",
         ),)

@@ -1952,3 +1952,14 @@
 - `b6854bd211c2` fix(TIA): persist parent lineage for orphan retry attempts (#2277)
 
 <!-- activity-event:push:b6854bd211c21c1747515cde0fda3695347199e8 -->
+
+## 2027-01-01T00:40:26.839Z — PR #2277 closed: fix(TIA): persist parent lineage for orphan retry attempts
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 28f2ae0ee265d6f6fbe869e843d712ea69874141
+- Base: main
+- Merged: true
+- Merge commit: b6854bd211c21c1747515cde0fda3695347199e8
+
+<!-- activity-event:pull_request:closed:6172386900:28f2ae0ee265d6f6fbe869e843d712ea69874141 -->

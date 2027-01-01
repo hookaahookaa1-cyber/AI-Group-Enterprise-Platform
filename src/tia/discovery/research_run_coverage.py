@@ -68,6 +68,7 @@ class TIAResearchRunAttemptEvent:
     occurred_at: str
     reason_code: str | None = None
     prior_run_id: str | None = None
+    usage_reservation_id: str | None = None
 
     def __post_init__(self) -> None:
         for name in (
@@ -84,8 +85,12 @@ class TIAResearchRunAttemptEvent:
             raise ValueError("planned_query_ids must be a tuple of non-empty query IDs")
         if len(self.planned_query_ids) != len(set(self.planned_query_ids)):
             raise ValueError("planned_query_ids must not contain duplicates")
-        if self.event_type not in {"STARTED", "FINALIZED", "UNKNOWN"}:
-            raise ValueError("event_type must be STARTED, FINALIZED or UNKNOWN")
+        if self.event_type not in {"STARTED", "FINALIZED", "UNKNOWN", "NOT_STARTED"}:
+            raise ValueError("event_type must be STARTED, FINALIZED, UNKNOWN or NOT_STARTED")
+        if self.usage_reservation_id is not None and (
+            not isinstance(self.usage_reservation_id, str) or not self.usage_reservation_id.strip()
+        ):
+            raise ValueError("usage_reservation_id must be non-empty text when supplied")
         if self.reason_code is not None and (
             not isinstance(self.reason_code, str) or not self.reason_code.strip()
             or len(self.reason_code) > 128
@@ -171,6 +176,7 @@ def _attempt_event_from_payload(payload: dict[str, Any]) -> TIAResearchRunAttemp
         provider_version=payload["provider_version"], service_id=payload["service_id"],
         occurred_at=payload["occurred_at"], reason_code=payload.get("reason_code"),
         prior_run_id=payload.get("prior_run_id"),
+        usage_reservation_id=payload.get("usage_reservation_id"),
     )
 
 
@@ -213,6 +219,7 @@ def _to_payload(item: TIAResearchRunCoverage) -> dict[str, Any]:
         "run_status": item.run_status,
         "created_at": item.created_at,
         "prior_run_id": item.prior_run_id,
+        "usage_reservation_id": item.usage_reservation_id,
     }
 
 

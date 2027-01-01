@@ -1772,10 +1772,6 @@ class TIAApplication:
                 raise ValueError("Subset disclosure query payload differs from the current plan")
         service_id = provider_runtime.service_id
         payload_digest = search_request_payload_sha256(search_request)
-        _attempt_id, expected_reservation_id = search_provider_attempt_identity(
-            business_id=business_id, provider_id=selected_provider_id,
-            provider_version=selected_provider_version, idempotency_key=key,
-        )
         task_id = task_id_override or _tia_search_disclosure_task_id(
             business_id=business_id, request_id=request.request_id, request_version=request.version,
             plan_digest=search_request.plan_digest, payload_sha256=payload_digest,
@@ -2630,6 +2626,10 @@ class TIAApplication:
         ):
             raise ValueError("Group SearchRequest does not bind the exact current TradeRequest version")
         payload_digest = search_request_payload_sha256(search_request)
+        _attempt_id, expected_reservation_id = search_provider_attempt_identity(
+            business_id=business_id, provider_id=selected_provider_id,
+            provider_version=selected_provider_version, idempotency_key=key,
+        )
         task_id = task_id_override or _tia_search_disclosure_task_id(
             business_id=business_id, request_id=request.request_id, request_version=request.version,
             plan_digest=search_request.plan_digest, payload_sha256=payload_digest,

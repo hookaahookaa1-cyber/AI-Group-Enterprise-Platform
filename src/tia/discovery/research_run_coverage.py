@@ -299,7 +299,7 @@ class SQLiteTIAResearchRunCoverageRepository:
                 business_id TEXT NOT NULL,
                 request_id TEXT NOT NULL,
                 request_version INTEGER NOT NULL,
-                event_type TEXT NOT NULL CHECK (event_type IN ('STARTED', 'FINALIZED', 'UNKNOWN')),
+                event_type TEXT NOT NULL CHECK (event_type IN ('STARTED', 'FINALIZED', 'UNKNOWN', 'NOT_STARTED')),
                 provider_id TEXT NOT NULL,
                 provider_version TEXT NOT NULL,
                 service_id TEXT NOT NULL,
@@ -307,6 +307,46 @@ class SQLiteTIAResearchRunCoverageRepository:
                 occurred_at TEXT NOT NULL
             )
         """)
+        # Add the definitive pre-invocation terminal state to existing SQLite stores.
+        # Rebuild only when the old CHECK constraint is present; preserve all immutable rows.
+        schema_row = self._connection.execute(
+            "SELECT sql FROM sqlite_master WHERE type='table' AND name='tia_research_run_attempt_events'"
+        ).fetchone()
+        if schema_row is not None and "'NOT_STARTED'" not in (schema_row[0] or ""):
+            self._connection.execute("DROP TRIGGER IF EXISTS trg_tia_research_run_attempt_events_no_update")
+            self._connection.execute("DROP TRIGGER IF EXISTS trg_tia_research_run_attempt_events_no_delete")
+            self._connection.execute(
+                "ALTER TABLE tia_research_run_attempt_events RENAME TO tia_research_run_attempt_events_legacy"
+            )
+            self._connection.execute("""
+                CREATE TABLE tia_research_run_attempt_events (
+                    event_sequence INTEGER PRIMARY KEY AUTOINCREMENT,
+                    event_id TEXT NOT NULL UNIQUE,
+                    run_id TEXT NOT NULL,
+                    group_id TEXT NOT NULL,
+                    company_id TEXT,
+                    business_id TEXT NOT NULL,
+                    request_id TEXT NOT NULL,
+                    request_version INTEGER NOT NULL,
+                    event_type TEXT NOT NULL CHECK (event_type IN ('STARTED', 'FINALIZED', 'UNKNOWN', 'NOT_STARTED')),
+                    provider_id TEXT NOT NULL,
+                    provider_version TEXT NOT NULL,
+                    service_id TEXT NOT NULL,
+                    record_json TEXT NOT NULL,
+                    occurred_at TEXT NOT NULL
+                )
+            """)
+            self._connection.execute("""
+                INSERT INTO tia_research_run_attempt_events
+                    (event_sequence, event_id, run_id, group_id, company_id, business_id,
+                     request_id, request_version, event_type, provider_id, provider_version,
+                     service_id, record_json, occurred_at)
+                SELECT event_sequence, event_id, run_id, group_id, company_id, business_id,
+                       request_id, request_version, event_type, provider_id, provider_version,
+                       service_id, record_json, occurred_at
+                  FROM tia_research_run_attempt_events_legacy
+            """)
+            self._connection.execute("DROP TABLE tia_research_run_attempt_events_legacy")
         self._connection.execute("""
             CREATE INDEX IF NOT EXISTS ix_tia_research_run_attempt_events_scope
             ON tia_research_run_attempt_events (business_id, run_id, event_sequence)
@@ -518,6 +558,22 @@ TIA_RESEARCH_RUN_COVERAGE_POSTGRES_MIGRATIONS = (
         verification_queries=(
             """SELECT COUNT(*) = 1 FROM pg_indexes WHERE schemaname=current_schema()
                AND indexname='ix_tia_research_run_attempt_events_request'""",
+        ),
+    ),
+    SchemaMigration(
+        version=4,
+        name="allow_definitive_not_started_research_attempt_events",
+        statements=(
+            "ALTER TABLE tia_research_run_attempt_events DROP CONSTRAINT tia_research_run_attempt_events_event_type_check",
+            """ALTER TABLE tia_research_run_attempt_events
+                ADD CONSTRAINT tia_research_run_attempt_events_event_type_check
+                CHECK (event_type IN ('STARTED', 'FINALIZED', 'UNKNOWN', 'NOT_STARTED'))""",
+        ),
+        verification_queries=(
+            """SELECT COUNT(*) = 1 FROM information_schema.check_constraints
+               WHERE constraint_schema=current_schema()
+                 AND constraint_name='tia_research_run_attempt_events_event_type_check'
+                 AND check_clause LIKE '%NOT_STARTED%'""",
         ),
     ),
 )

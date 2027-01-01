@@ -3624,3 +3624,11 @@
 - `cb12e39395c7` test(TIA): assert reservation lineage from STARTED intent
 
 <!-- activity-event:push:cb12e39395c723f5e6585e19f4e9ae8a4bc961d9 -->
+
+## 2027-01-01T22:15:46.646Z — Push to refs/heads/feat/tia-attempt-reservation-lineage-and-not-started-2027-01-01: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `218b23d3a80b` test(TIA): expect research attempt lifecycle migration v4
+
+<!-- activity-event:push:218b23d3a80bb4a3cd4bea0352393331c01d2f67 -->

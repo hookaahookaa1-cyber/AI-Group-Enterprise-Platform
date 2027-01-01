@@ -42,7 +42,11 @@ from tia.discovery.research_desk import (
 from tia.discovery.search_request import build_group_exploratory_search_request, build_group_search_request
 from group_operating_systems.research.search_disclosure import search_request_payload_sha256
 from group_operating_systems.research.search_provider import SearchRequest
-from group_operating_systems.research.search_provider_runtime import GovernedResearchSearchRuntime
+from group_operating_systems.research.search_provider_runtime import (
+    GovernedResearchSearchRuntime, ResearchSearchInvocationError,
+    SearchProviderTemporarilyUnavailable, search_provider_attempt_identity,
+)
+from ai_group_platform.provider_execution import ProviderInvocationNotStarted
 from tia.discovery.models import DiscoveryCandidateStatus
 from tia.discovery.ports import DiscoveryAdapter
 from tia.evidence.models import ClaimAssessment, EvidenceClassification, EvidenceItem
@@ -1923,7 +1927,7 @@ class TIAApplication:
             latest_attempts[(event.provider_id, event.service_id)] = event
         unresolved_attempts = tuple(
             event for event in latest_attempts.values()
-            if event.event_type != "FINALIZED"
+            if event.event_type in {"STARTED", "UNKNOWN"}
         )
         if unresolved_attempts:
             raise ValueError(
@@ -2147,7 +2151,8 @@ class TIAApplication:
         self, *, run_id: str, request: TradeRequest, search_request: SearchRequest,
         idempotency_key: str, event_type: str, provider_id: str,
         provider_version: str, service_id: str, reason_code: str | None = None,
-        prior_run_id: str | None = None, transactional: bool = True,
+        prior_run_id: str | None = None, usage_reservation_id: str | None = None,
+        transactional: bool = True,
     ) -> bool:
         """Append a payload-free lifecycle event; never block immediate discovery."""
         repository = self.research_run_coverage_repository
@@ -2173,6 +2178,7 @@ class TIAApplication:
                 service_id=service_id,
                 occurred_at=now.astimezone(timezone.utc).isoformat().replace("+00:00", "Z"),
                 reason_code=reason_code, prior_run_id=prior_run_id,
+                usage_reservation_id=usage_reservation_id,
             )
             if transactional:
                 with self.foundation.repository.transaction():
@@ -2328,6 +2334,7 @@ class TIAApplication:
                         provider_id=provider_id, provider_version=provider_version,
                         service_id=runtime.service_id, reason_code="provider_execution_finalized",
                         prior_run_id=prior_run.run_id if prior_run is not None else None,
+                        usage_reservation_id=execution.usage_reservation_id,
                         transactional=False,
                     ):
                         raise RuntimeError("Research Run Coverage attempt finalization could not be persisted")
@@ -2619,6 +2626,10 @@ class TIAApplication:
         ):
             raise ValueError("Group SearchRequest does not bind the exact current TradeRequest version")
         payload_digest = search_request_payload_sha256(search_request)
+        _attempt_id, expected_reservation_id = search_provider_attempt_identity(
+            business_id=business_id, provider_id=selected_provider_id,
+            provider_version=selected_provider_version, idempotency_key=key,
+        )
         task_id = task_id_override or _tia_search_disclosure_task_id(
             business_id=business_id, request_id=request.request_id, request_version=request.version,
             plan_digest=search_request.plan_digest, payload_sha256=payload_digest,
@@ -2631,6 +2642,7 @@ class TIAApplication:
             idempotency_key=key, event_type="STARTED",
             provider_id=selected_provider_id, provider_version=selected_provider_version,
             service_id=runtime.service_id, prior_run_id=prior_run_id,
+            usage_reservation_id=expected_reservation_id,
         )
         if prior_run_id is not None and not intent_written:
             raise TIAResearchIntegrationError(
@@ -2648,7 +2660,28 @@ class TIAApplication:
                 correlation_id=correlation_id,
                 idempotency_key=key,
             )
-        except Exception:
+        except (ProviderInvocationNotStarted, ResearchSearchInvocationError, SearchProviderTemporarilyUnavailable) as exc:
+            reservation_id = getattr(exc, "reservation_id", None)
+            definitively_not_started = (
+                isinstance(exc, (ProviderInvocationNotStarted, SearchProviderTemporarilyUnavailable))
+                or (isinstance(exc, ResearchSearchInvocationError) and reservation_id is None)
+            )
+            if intent_written:
+                self._append_research_run_attempt_event(
+                    run_id=run_id, request=request, search_request=search_request,
+                    idempotency_key=key,
+                    event_type="NOT_STARTED" if definitively_not_started else "UNKNOWN",
+                    provider_id=selected_provider_id, provider_version=selected_provider_version,
+                    service_id=runtime.service_id,
+                    reason_code=(
+                        "provider_invocation_not_started"
+                        if definitively_not_started else "provider_result_rejected_after_invocation"
+                    ),
+                    prior_run_id=prior_run_id,
+                    usage_reservation_id=reservation_id or expected_reservation_id,
+                )
+            raise
+        except Exception as exc:
             if intent_written:
                 self._append_research_run_attempt_event(
                     run_id=run_id, request=request, search_request=search_request,
@@ -2656,8 +2689,22 @@ class TIAApplication:
                     provider_id=selected_provider_id, provider_version=selected_provider_version,
                     service_id=runtime.service_id, reason_code="provider_execution_raised",
                     prior_run_id=prior_run_id,
+                    usage_reservation_id=getattr(exc, "reservation_id", None) or expected_reservation_id,
                 )
             raise
+        if result.usage_reservation_id != expected_reservation_id:
+            if intent_written:
+                self._append_research_run_attempt_event(
+                    run_id=run_id, request=request, search_request=search_request,
+                    idempotency_key=key, event_type="UNKNOWN",
+                    provider_id=selected_provider_id, provider_version=selected_provider_version,
+                    service_id=runtime.service_id, reason_code="provider_reservation_identity_mismatch",
+                    prior_run_id=prior_run_id,
+                    usage_reservation_id=expected_reservation_id,
+                )
+            raise TIAResearchIntegrationError(
+                "Group provider usage reservation identity does not match the TIA attempt intent"
+            )
         result = replace(result, run_id=run_id if intent_written else None)
         with self.foundation.repository.transaction():
             self._audit(

@@ -1,5 +1,6 @@
 """TIA application tests for trusted Research Desk reads and server clock."""
 import asyncio
+import tia.application as tia_application_module
 import hashlib
 import json
 import os
@@ -13,7 +14,7 @@ from datetime import datetime, timezone
 from dataclasses import replace
 from types import SimpleNamespace
 from ai_group_platform.usage import UsageQuotaExceeded
-from ai_group_platform.provider_execution import ProviderUsageReceipt
+from ai_group_platform.provider_execution import ProviderUsageReceipt, ProviderInvocationNotStarted
 from ai_group_platform.postgres_schema_migrations import PostgresSchemaMigrationRunner
 from group_operating_systems.research.search_provider import SearchLead, SearchProviderFailure, SearchResponse
 from group_operating_systems.research.search_provider_runtime import SearchProviderInvocation
@@ -35,6 +36,7 @@ from tia.discovery.research_run_coverage import (
     TIA_RESEARCH_RUN_COVERAGE_POSTGRES_MIGRATIONS, idempotency_digest,
 )
 from group_operating_systems.research.search_disclosure import search_request_payload_sha256
+from group_operating_systems.research.search_provider_runtime import search_provider_attempt_identity
 from tia.discovery.query_planner import LocalizedQueryTerms
 from tia.postgres_runtime import _build_postgres_search_usage_audit
 from tests.test_tia_research_desk_orchestrator import request
@@ -175,6 +177,77 @@ class TIAApplicationResearchDeskTests(unittest.TestCase):
 
         app.research_run_coverage_repository = CoverageRepository()
         return app, current_request, prior, query_ids
+
+    def test_group_provider_attempt_identity_is_stable_and_provider_scoped(self):
+        attempt_id, reservation_id = search_provider_attempt_identity(
+            business_id="BUS-A", provider_id="youcom.web",
+            provider_version="v1", idempotency_key="same-attempt",
+        )
+        self.assertTrue(attempt_id.startswith("research-search-attempt:"))
+        self.assertTrue(reservation_id.startswith("research-search-reservation:"))
+        self.assertEqual(
+            (attempt_id, reservation_id),
+            search_provider_attempt_identity(
+                business_id="BUS-A", provider_id="youcom.web",
+                provider_version="v1", idempotency_key="same-attempt",
+            ),
+        )
+        self.assertNotEqual(
+            reservation_id,
+            search_provider_attempt_identity(
+                business_id="BUS-A", provider_id="exa.search",
+                provider_version="lite", idempotency_key="same-attempt",
+            )[1],
+        )
+
+    def test_retry_blocks_unresolved_started_and_unknown_but_allows_not_started(self):
+        for event_type in ("STARTED", "UNKNOWN"):
+            app, current_request, prior, query_ids = self._build_retry_case()
+            app.research_run_coverage_repository.attempt_events = (
+                TIAResearchRunAttemptEvent(
+                    event_id=f"TRAE-{event_type}", run_id=prior.run_id,
+                    scope=prior.scope, request_id=prior.request_id,
+                    request_version=prior.request_version, plan_digest=prior.plan_digest,
+                    payload_digest=prior.payload_digest,
+                    idempotency_key_sha256=prior.idempotency_key_sha256,
+                    planned_query_ids=prior.planned_query_ids, event_type=event_type,
+                    provider_id="youcom.web", provider_version="v1",
+                    service_id="web_search", occurred_at="2027-01-01T00:00:00Z",
+                    reason_code="test_unresolved",
+                    usage_reservation_id="research-search-reservation:test",
+                ),
+            )
+            with self.assertRaisesRegex(ValueError, "unresolved STARTED or UNKNOWN"):
+                app._build_research_desk_retry_subset_as(
+                    object(), request_id=current_request.request_id,
+                    business_id=current_request.scope.business_id,
+                    prior_run_id=prior.run_id, query_ids=(query_ids[1],),
+                    correlation_id=f"retry-{event_type.lower()}",
+                )
+
+        app, current_request, prior, query_ids = self._build_retry_case()
+        app.research_run_coverage_repository.attempt_events = (
+            TIAResearchRunAttemptEvent(
+                event_id="TRAE-NOT-STARTED", run_id=prior.run_id,
+                scope=prior.scope, request_id=prior.request_id,
+                request_version=prior.request_version, plan_digest=prior.plan_digest,
+                payload_digest=prior.payload_digest,
+                idempotency_key_sha256=prior.idempotency_key_sha256,
+                planned_query_ids=prior.planned_query_ids, event_type="NOT_STARTED",
+                provider_id="youcom.web", provider_version="v1",
+                service_id="web_search", occurred_at="2027-01-01T00:00:00Z",
+                reason_code="provider_invocation_not_started",
+                usage_reservation_id="released-reservation",
+            ),
+        )
+        plan, returned_prior, subset, _task_id = app._build_research_desk_retry_subset_as(
+            object(), request_id=current_request.request_id,
+            business_id=current_request.scope.business_id,
+            prior_run_id=prior.run_id, query_ids=(query_ids[1],),
+            correlation_id="retry-after-not-started",
+        )
+        self.assertEqual(returned_prior.run_id, prior.run_id)
+        self.assertEqual(tuple(query.query_id for query in subset.queries), (query_ids[1],))
 
     def test_retry_disclosure_is_bound_to_the_fallback_provider(self):
         app, current_request, prior, query_ids = self._build_retry_case()
@@ -527,6 +600,62 @@ class TIAApplicationResearchDeskTests(unittest.TestCase):
             search_request_payload_sha256(captured[0]["search_request"]),
         )
 
+    def test_definitive_pre_invocation_release_is_recorded_and_retry_safe(self):
+        app, current_request, _provider, _repository, _audit = self.build_app(
+            clock=lambda: datetime(2026, 12, 29, 12, 0, tzinfo=timezone.utc),
+        )
+        plan = app.plan_country_desk_search_as(
+            object(), request_id=current_request.request_id,
+            business_id=current_request.scope.business_id, correlation_id="pre-invoke-plan",
+        )
+        search_request = build_group_exploratory_search_request(plan.exploratory_plan)
+        provider_id, provider_version, service_id = "youcom.web", "v1", "web_search"
+        idempotency_key = "pre-invocation-release"
+        _attempt_id, reservation_id = search_provider_attempt_identity(
+            business_id=current_request.scope.business_id,
+            provider_id=provider_id, provider_version=provider_version,
+            idempotency_key=idempotency_key,
+        )
+
+        class EventRepository:
+            def __init__(self):
+                self.events = []
+
+            def append_attempt_event(self, event):
+                self.events.append(event)
+                return event
+
+        event_repository = EventRepository()
+        app.research_run_coverage_repository = event_repository
+        app.country_desk_search_runtime = SimpleNamespace(service_id=service_id)
+        app.country_desk_search_provider_id = provider_id
+        app.country_desk_search_provider_version = provider_version
+
+        original = tia_application_module.execute_group_search_request_governed
+
+        async def not_invoked(*args, **kwargs):
+            raise ProviderInvocationNotStarted(reservation_id)
+
+        tia_application_module.execute_group_search_request_governed = not_invoked
+        try:
+            with self.assertRaises(ProviderInvocationNotStarted):
+                asyncio.run(app._run_group_search_request_as(
+                    object(), request_id=current_request.request_id,
+                    business_id=current_request.scope.business_id,
+                    search_request=search_request, idempotency_key=idempotency_key,
+                    correlation_id="pre-invoke-release", audit_resource_type="research_run",
+                ))
+        finally:
+            tia_application_module.execute_group_search_request_governed = original
+
+        self.assertEqual(len(event_repository.events), 2)
+        started, released = event_repository.events
+        self.assertEqual(started.event_type, "STARTED")
+        self.assertEqual(started.usage_reservation_id, reservation_id)
+        self.assertEqual(released.event_type, "NOT_STARTED")
+        self.assertEqual(released.reason_code, "provider_invocation_not_started")
+        self.assertEqual(released.usage_reservation_id, reservation_id)
+
     def test_retry_subset_is_derived_only_from_persisted_incomplete_retryable_ids(self):
         app, current_request, prior, query_ids = self._build_retry_case()
         plan, loaded, subset, task_id = app._build_research_desk_retry_subset_as(
@@ -544,7 +673,7 @@ class TIAApplicationResearchDeskTests(unittest.TestCase):
         app, current_request, prior, query_ids = self._build_retry_case()
         repository = app.research_run_coverage_repository
 
-        def attempt(event_id, event_type):
+        def attempt(event_id, event_type, *, reason_code=None, usage_reservation_id=None):
             return TIAResearchRunAttemptEvent(
                 event_id=event_id, run_id=prior.run_id, scope=prior.scope,
                 request_id=prior.request_id, request_version=prior.request_version,
@@ -553,6 +682,7 @@ class TIAApplicationResearchDeskTests(unittest.TestCase):
                 planned_query_ids=prior.planned_query_ids, event_type=event_type,
                 provider_id="youcom.web", provider_version="v1",
                 service_id="web_search", occurred_at="2026-12-29T12:00:00Z",
+                reason_code=reason_code, usage_reservation_id=usage_reservation_id,
             )
 
         for event_type in ("STARTED", "UNKNOWN"):
@@ -565,6 +695,19 @@ class TIAApplicationResearchDeskTests(unittest.TestCase):
                         prior_run_id=prior.run_id, query_ids=None,
                         correlation_id=f"retry-{event_type.lower()}",
                     )
+
+        repository.attempt_events = (attempt(
+            "TRAE-RELEASED", "NOT_STARTED",
+            reason_code="provider_invocation_not_started",
+            usage_reservation_id="released-reservation",
+        ),)
+        _plan, _prior, released_subset, _task_id = app._build_research_desk_retry_subset_as(
+            object(), request_id=current_request.request_id,
+            business_id=current_request.scope.business_id,
+            prior_run_id=prior.run_id, query_ids=None,
+            correlation_id="retry-released",
+        )
+        self.assertEqual(set(item.query_id for item in released_subset.queries), set(query_ids[1:3]))
 
         repository.attempt_events = (attempt("TRAE-FINALIZED", "FINALIZED"),)
         _plan, _prior, subset, _task_id = app._build_research_desk_retry_subset_as(
@@ -647,6 +790,83 @@ class TIAApplicationResearchDeskTests(unittest.TestCase):
                 ))
         self.assertEqual(events, ["STARTED", "UNKNOWN"])
         self.assertNotIn("FINALIZED", events)
+
+    def test_pre_invocation_released_reservation_is_durable_not_started_not_unknown(self):
+        app, current_request, prior, query_ids = self._build_retry_case()
+        events = []
+        app._append_research_run_attempt_event = lambda **kwargs: (
+            events.append(kwargs.copy()) or True
+        )
+        runtime = SimpleNamespace(service_id="web_search")
+
+        async def pre_invocation_release(*args, **kwargs):
+            raise ProviderInvocationNotStarted("released-reservation-123")
+
+        plan = app.plan_country_desk_search_as(
+            object(), request_id=current_request.request_id,
+            business_id=current_request.scope.business_id, correlation_id="not-started-plan",
+        )
+        search_request = build_group_exploratory_search_request(plan.exploratory_plan)
+        original = tia_application_module.execute_group_search_request_governed
+        tia_application_module.execute_group_search_request_governed = pre_invocation_release
+        try:
+            with self.assertRaises(ProviderInvocationNotStarted):
+                asyncio.run(app._run_group_search_request_as(
+                    object(), request_id=current_request.request_id,
+                    business_id=current_request.scope.business_id,
+                    search_request=search_request,
+                    idempotency_key="pre-invocation-release-key",
+                    correlation_id="pre-invocation-release",
+                    audit_resource_type="research_desk_subset_retry",
+                    task_id_override="pre-invocation-release-task",
+                    provider_runtime=runtime,
+                    provider_id="exa.search", provider_version="lite",
+                    prior_run_id=prior.run_id,
+                ))
+        finally:
+            tia_application_module.execute_group_search_request_governed = original
+        self.assertEqual([event["event_type"] for event in events], ["STARTED", "NOT_STARTED"])
+        self.assertEqual(events[-1]["usage_reservation_id"], "released-reservation-123")
+        self.assertEqual(events[-1]["reason_code"], "provider_invocation_not_started")
+
+    def test_post_invocation_accounting_ambiguity_retains_reservation_and_records_unknown(self):
+        from ai_group_platform.provider_execution import ProviderAccountingFailed
+        app, current_request, prior, query_ids = self._build_retry_case()
+        events = []
+        app._append_research_run_attempt_event = lambda **kwargs: (
+            events.append(kwargs.copy()) or True
+        )
+        runtime = SimpleNamespace(service_id="web_search")
+
+        async def accounting_failure(*args, **kwargs):
+            raise ProviderAccountingFailed("retained-reservation-456")
+
+        plan = app.plan_country_desk_search_as(
+            object(), request_id=current_request.request_id,
+            business_id=current_request.scope.business_id, correlation_id="unknown-reservation-plan",
+        )
+        search_request = build_group_exploratory_search_request(plan.exploratory_plan)
+        original = tia_application_module.execute_group_search_request_governed
+        tia_application_module.execute_group_search_request_governed = accounting_failure
+        try:
+            with self.assertRaises(ProviderAccountingFailed):
+                asyncio.run(app._run_group_search_request_as(
+                    object(), request_id=current_request.request_id,
+                    business_id=current_request.scope.business_id,
+                    search_request=search_request,
+                    idempotency_key="post-invocation-ambiguous-key",
+                    correlation_id="post-invocation-ambiguous",
+                    audit_resource_type="research_desk_subset_retry",
+                    task_id_override="post-invocation-ambiguous-task",
+                    provider_runtime=runtime,
+                    provider_id="exa.search", provider_version="lite",
+                    prior_run_id=prior.run_id,
+                ))
+        finally:
+            tia_application_module.execute_group_search_request_governed = original
+        self.assertEqual([event["event_type"] for event in events], ["STARTED", "UNKNOWN"])
+        self.assertEqual(events[-1]["usage_reservation_id"], "retained-reservation-456")
+        self.assertEqual(events[-1]["reason_code"], "provider_execution_raised")
 
     def test_retry_blocks_provider_invocation_when_started_intent_cannot_be_persisted(self):
         app, current_request, prior, query_ids = self._build_retry_case()

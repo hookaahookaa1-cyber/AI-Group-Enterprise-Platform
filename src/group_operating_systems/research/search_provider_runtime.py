@@ -36,6 +36,26 @@ from .search_disclosure import search_request_payload_sha256
 class ResearchSearchInvocationError(RuntimeError):
     """A search provider cannot be safely invoked or its result cannot be accepted."""
 
+    def __init__(self, message: str, *, reservation_id: str | None = None) -> None:
+        self.reservation_id = reservation_id
+        super().__init__(message)
+
+
+def search_provider_attempt_identity(
+    *, business_id: str, provider_id: str, provider_version: str, idempotency_key: str,
+) -> tuple[str, str]:
+    """Return the exact Group attempt and usage-reservation IDs for one provider call."""
+    for name, value in (
+        ("business_id", business_id), ("provider_id", provider_id),
+        ("provider_version", provider_version), ("idempotency_key", idempotency_key),
+    ):
+        if not isinstance(value, str) or not value.strip():
+            raise ValueError(f"{name} is required for provider attempt identity")
+    digest = hashlib.sha256(
+        f"{business_id}|{provider_id}|{provider_version}|{idempotency_key}".encode("utf-8")
+    ).hexdigest()
+    return f"research-search-attempt:{digest}", f"research-search-reservation:{digest}"
+
 
 @dataclass(frozen=True, slots=True)
 class SearchUsageProfile:
@@ -315,11 +335,10 @@ class GovernedResearchSearchRuntime:
                 invocation_identity, sort_keys=True, separators=(",", ":"),
             ).encode("utf-8")
         ).hexdigest()
-        attempt_digest = hashlib.sha256(
-            f"{business_id}|{provider_id}|{provider_version}|{idempotency_key}".encode("utf-8")
-        ).hexdigest()
-        attempt_id = f"research-search-attempt:{attempt_digest}"
-        reservation_id = f"research-search-reservation:{attempt_digest}"
+        attempt_id, reservation_id = search_provider_attempt_identity(
+            business_id=business_id, provider_id=provider_id,
+            provider_version=provider_version, idempotency_key=idempotency_key,
+        )
 
         async def invoke(attempt_id: str) -> SearchProviderInvocation:
             result = await asyncio.to_thread(
@@ -417,7 +436,8 @@ class GovernedResearchSearchRuntime:
             validate_search_response(request, execution.result.response)
         except (TypeError, ValueError) as exc:
             raise ResearchSearchInvocationError(
-                "provider response violated the exact planned query/coverage contract; usage was settled"
+                "provider response violated the exact planned query/coverage contract; usage was settled",
+                reservation_id=execution.reservation.reservation_id,
             ) from exc
         if self._circuit_store is not None:
             try:
@@ -441,6 +461,7 @@ class GovernedResearchSearchRuntime:
                 # Provider usage is already settled. Do not retry or reclassify the
                 # invocation; surface the state-write failure for reconciliation.
                 raise ResearchSearchInvocationError(
-                    "provider circuit state update failed after usage settlement"
+                    "provider circuit state update failed after usage settlement",
+                    reservation_id=execution.reservation.reservation_id,
                 ) from exc
         return execution

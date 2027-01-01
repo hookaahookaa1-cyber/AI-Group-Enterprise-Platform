@@ -1291,3 +1291,17 @@ These changes improve retry intent, lineage and durable outcome recovery. They d
 - Do not release, settle, replay or classify a provider operation as no-effect solely from timeout, missing receipt, transport error, local status or caller acknowledgement loss.
 - Provider-specific authenticated status/receipt lookup and Owner-approved reconciliation evidence remain prerequisites for resolving remote outcome ambiguity. Until those exist, preserve UNKNOWN and block retry.
 - Continue verifying durable Group usage reservation/outbox and TIA attempt history across process restart, transaction rollback and lost acknowledgement; preserve useful discovery results independently of coverage finalization.
+
+
+## 2027-01-02 continuation — PR #2322 merged: NOT_STARTED append acknowledgement recovery
+
+- **PR #2322** merged to `main` as `8b53aedd41650bf2293f55f62cd9fd7b7c09acf1`.
+- SQLite/PostgreSQL Research Run Coverage conformance now tests a NOT_STARTED append whose database commit succeeds but whose caller acknowledgement is lost. Reconstructed repository history recovers the complete STARTED → NOT_STARTED sequence and exact released reservation link.
+- The rollback counterpart proves that if the NOT_STARTED append transaction rolls back, durable history contains STARTED only. The retry planner therefore cannot treat the attempt as safely released and remains blocked.
+- Exact-head CI all SUCCESS: Final Enterprise Batch Acceptance, TIA DB2-L AST Census and Project Activity Ledger. The Enterprise Batch suite exercised the persistence conformance test file; no live provider execution occurred.
+
+### Next integrated execution
+
+1. Compose one full integration test using Group's real governed provider executor and TIA's durable attempt/coverage repositories. Verify confirmed pre-invocation release, fresh disclosure identity, new reservation identity, settled receipt, FINALIZED coverage and replay without a second provider call.
+2. Compose the ambiguous release acknowledgement fault with the TIA runtime and prove the reservation link remains visible while the attempt is UNKNOWN and retry stays blocked.
+3. Keep all tests deterministic and local: no external provider credentials, account activation, paid usage, target-site retrieval, model transfer, supplier communication or production deployment.

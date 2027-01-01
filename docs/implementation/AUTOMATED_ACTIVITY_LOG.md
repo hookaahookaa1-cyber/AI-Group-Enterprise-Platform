@@ -2592,3 +2592,14 @@
 - `2b17064672c4` test(TIA): correct retry fixture unpacking
 
 <!-- activity-event:push:2b17064672c462d94c3cd0a2665b2b3c7009446e -->
+
+## 2027-01-01T19:57:37.135Z — PR #2288 synchronize: test(TIA): replay durable retry after lost commit acknowledgement
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 2b17064672c462d94c3cd0a2665b2b3c7009446e
+- Base: main
+- Merged: false
+- Merge commit: 2a8a83f56ea5c20cca4466071394752dddf41ed3
+
+<!-- activity-event:pull_request:synchronize:6184585818:2b17064672c462d94c3cd0a2665b2b3c7009446e -->

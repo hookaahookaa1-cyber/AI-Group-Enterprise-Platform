@@ -1111,3 +1111,24 @@ These changes improve retry intent, lineage and durable outcome recovery. They d
 1. Verify the TIA usage reservation link and Group immutable settlement audit/outbox can be correlated unambiguously for every provider attempt, including primary/fallback and retry subsets. Assert the same payload digest, provider/version/service, reservation ID, provider request ID, receipt reference and cost basis across both records.
 2. Verify ambiguous post-invocation accounting outcomes write UNKNOWN attempt history, retain the Group reservation/audit reconciliation evidence, and block replay; distinguish this from pre-invocation release and definitive provider-rate-limit retryability.
 3. Continue only after these lifecycle and audit joins are covered; preserve discovery leads and partial results independently of whether coverage persistence succeeds.
+
+
+## 2027-01-01 continuation — PR #2294 merged: TIA ↔ Group provider settlement correlation
+
+- **PR #2294** merged to `main` as `f8aa01ee7a53bd5e7704b8c294ac1bf52715c045`.
+- Added a cross-ledger contract test joining TIA's durable provider attempt to Group's immutable provider-usage settlement audit projection.
+- The test proves:
+  - TIA's `usage_reservation_id` matches the reservation suffix in Group's `provider-usage-settled:{reservation_id}` event ID.
+  - The corresponding Group `idempotency_key` is the attempt ID derived from the same reservation identity.
+  - Provider and service identities match between TIA coverage and the Group settlement event.
+  - Group's composite invocation digest recomputes from TIA request ID/version, plan digest, raw request payload digest, provider ID/version and service ID.
+  - TIA retains the raw SearchRequest payload digest and exact query IDs, while Group's usage settlement audit retains provider request ID, receipt reference, actual cost, currency and cost basis.
+- Exact-head checks all SUCCESS: TIA PostgreSQL Persistence Conformance, Final Enterprise Batch Acceptance, TIA D03 Research Integration Contract Tests, TIA DB2-L AST Census and Project Activity Ledger.
+- This is a projection/correlation conformance test; Group remains authoritative for receipt verification and usage settlement. No duplicate receipt store, provider activation, live external request, billing, transfer, supplier communication or deployment was added.
+
+### Next integrated execution
+
+1. Characterize the complete ambiguous post-invocation path across Group usage and TIA attempt history: provider call entered, receipt missing/invalid, usage settlement overrun, settlement commit acknowledgement loss, and cancellation after reservation.
+2. For every ambiguous case, verify Group usage state/audit remains reconciliation-required or otherwise durably identifiable, TIA records UNKNOWN (or leaves the durable STARTED intent unresolved when finalization cannot be safely written), and retry is blocked before provider invocation.
+3. Keep pre-invocation release distinct: only a verified not-invoked/released outcome may be treated as not started; do not conflate it with post-invocation UNKNOWN.
+4. Preserve definitive provider-rate-limit subset retry as the only automatic retryable failure currently admitted, and keep exact subset disclosure authorization mandatory.

@@ -2147,3 +2147,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:53186053369:1:success -->
+
+## 2027-01-01T19:14:14.081Z — Push to refs/heads/fix/tia-retry-require-durable-started-intent-2027-01-01: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `df138f4567e8` fix(TIA): require durable retry intent before provider call
+
+<!-- activity-event:push:df138f4567e89865d57b34fb91a7a531e13928e2 -->

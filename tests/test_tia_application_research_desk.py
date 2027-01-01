@@ -1974,5 +1974,211 @@ class TIAApplicationResearchDeskPostgreSQLRetryReplayTests(unittest.TestCase):
                 admin.execute(f'DROP SCHEMA IF EXISTS "{schema}" CASCADE')
 
 
+    def test_postgres_group_settlement_and_tia_finalization_ack_loss_replay_without_provider_call(self):
+        from contextlib import contextmanager
+        from datetime import timedelta
+        from decimal import Decimal
+        from pathlib import Path
+        from ai_group_platform.usage import ProviderUsagePolicy
+        from ai_group_platform.provider_account_rate_limit import (
+            PostgreSQLProviderAccountRateLimiter, ProviderAccountRateLimit,
+        )
+        from group_operating_systems.research.search_provider_registry import (
+            ResearchSearchProviderRegistry, SearchProviderRegistration,
+        )
+        from group_operating_systems.research.search_provider_runtime import SearchUsageProfile
+        from tia.postgres_runtime import build_postgres_tia_research_search_runtime
+
+        fixture = TIAApplicationResearchDeskTests(
+            "test_application_returns_exploratory_plan_when_product_reference_is_unresolved",
+        )
+        app, current_request, prior, query_ids = fixture._build_retry_case()
+        schema = "tia_group_settlement_replay_" + uuid4().hex
+        with psycopg.connect(DSN) as admin:
+            admin.execute(f'CREATE SCHEMA "{schema}"')
+
+        connection = None
+        try:
+            connection = psycopg.connect(DSN)
+            connection.execute(f'SET search_path TO "{schema}"')
+            connection.commit()
+            for migration in (
+                "0001_create_provider_usage.sql",
+                "0002_create_provider_account_rate_limits.sql",
+                "0003_create_provider_search_circuit_states.sql",
+                "0004_add_provider_usage_cost_basis.sql",
+            ):
+                connection.execute(Path("db/migrations/platform", migration).read_text())
+            PostgresSchemaMigrationRunner(connection).apply(
+                "tia.research-run-coverage", TIA_RESEARCH_RUN_COVERAGE_POSTGRES_MIGRATIONS,
+            )
+            connection.commit()
+
+            class PostgreSQLFoundationRepository:
+                def __init__(self, conn):
+                    self.connection = conn
+                    self.lose_next_commit_ack = False
+
+                @contextmanager
+                def transaction(self):
+                    with self.connection.transaction():
+                        yield
+                    if self.lose_next_commit_ack:
+                        self.lose_next_commit_ack = False
+                        raise RuntimeError("TIA finalization commit acknowledgement lost")
+
+                def get_business(self, business_id):
+                    if business_id != current_request.scope.business_id:
+                        return None
+                    return SimpleNamespace(
+                        group_id=current_request.scope.group_id,
+                        company_id=current_request.scope.company_id,
+                    )
+
+                def append_audit(self, event):
+                    return None
+
+                def list_audit_events(self, *, resource_type=None, resource_id=None, correlation_id=None):
+                    return ()
+
+            foundation_repository = PostgreSQLFoundationRepository(connection)
+            app.foundation.repository = foundation_repository
+            repository = PostgreSQLTIAResearchRunCoverageRepository(connection)
+            app.research_run_coverage_repository = repository
+
+            parent_attempt = prior.provider_attempts[0]
+            parent_event = TIAResearchRunAttemptEvent(
+                event_id="TRAE-PG-GROUP-SETTLEMENT-PARENT",
+                run_id=prior.run_id, scope=prior.scope,
+                request_id=prior.request_id, request_version=prior.request_version,
+                plan_digest=prior.plan_digest, payload_digest=prior.payload_digest,
+                idempotency_key_sha256=prior.idempotency_key_sha256,
+                planned_query_ids=prior.planned_query_ids,
+                event_type="FINALIZED", provider_id=parent_attempt.provider_id,
+                provider_version=parent_attempt.provider_version,
+                service_id=parent_attempt.service_id,
+                occurred_at="2027-01-01T11:00:00Z",
+                reason_code="provider_execution_finalized",
+            )
+            repository.add(prior)
+            repository.append_attempt_event(parent_event)
+            connection.commit()
+
+            provider = FakeAdapter()
+            registry = ResearchSearchProviderRegistry((SearchProviderRegistration(
+                provider_id=provider.provider_id, provider_version=provider.provider_version,
+                adapter=provider, capabilities=frozenset({"web_search"}),
+                accepted_data_classifications=frozenset({"public"}),
+                enabled=True, ready=True, health="healthy", conformance_passed=True,
+            ),))
+            policy_id = "POLICY-TIA-PG-RETRY-" + uuid4().hex
+            account_ref = "ACCOUNT-TIA-PG-RETRY-" + uuid4().hex
+            now = datetime.now(timezone.utc)
+            usage_profile = SearchUsageProfile(
+                policy_id=policy_id, service_id="search-api", reserved_units=1,
+                reserved_cost=Decimal("0"), currency="USD",
+            )
+            from ai_group_platform.postgres_usage import PostgreSQLProviderUsageGuard
+            from ai_group_platform.usage import ProviderUsagePolicy
+            usage_guard = PostgreSQLProviderUsageGuard(connection)
+            usage_guard.add_policy(ProviderUsagePolicy(
+                policy_id=policy_id, business_id=current_request.scope.business_id,
+                provider_id=provider.provider_id, service_id="search-api",
+                window_start=now - timedelta(hours=1), window_end=now + timedelta(hours=2),
+                unit_limit=20, spend_limit=Decimal("0"), currency="USD",
+            ))
+            PostgreSQLProviderAccountRateLimiter(connection).add_limit(ProviderAccountRateLimit(
+                account_ref=account_ref, provider_id=provider.provider_id,
+                service_id="search-api", requests_per_minute=60, requests_per_day=1000,
+            ))
+            composed = build_postgres_tia_research_search_runtime(
+                connection, foundation_repository=foundation_repository,
+                registry=registry, provider_id=provider.provider_id,
+                provider_version=provider.provider_version, usage_profile=usage_profile,
+                receipt_verifier=FakeVerifier(),
+                classification_resolver=FakeClassificationResolver(),
+                provider_account_ref=account_ref,
+            )
+            app.country_desk_search_fallback_runtime = composed.runtime
+            app.country_desk_search_fallback_provider_id = provider.provider_id
+            app.country_desk_search_fallback_provider_version = provider.provider_version
+
+            original_settle = composed.usage_guard.settle
+            def settle_then_lose_acknowledgement(*args, **kwargs):
+                original_settle(*args, **kwargs)
+                raise RuntimeError("Group settlement commit acknowledgement lost")
+            composed.usage_guard.settle = settle_then_lose_acknowledgement
+
+            original_add = repository.add
+            def add_then_lose_tia_acknowledgement(item):
+                result = original_add(item)
+                if item.prior_run_id == prior.run_id:
+                    foundation_repository.lose_next_commit_ack = True
+                return result
+            repository.add = add_then_lose_tia_acknowledgement
+
+            first = asyncio.run(app.run_research_desk_retry_as(
+                object(), request_id=current_request.request_id,
+                business_id=current_request.scope.business_id, prior_run_id=prior.run_id,
+                query_ids=None, idempotency_key="pg-group-settlement-retry-key",
+                correlation_id="pg-group-settlement-first",
+            ))
+            self.assertEqual(first.coverage_persistence_status, "UNAVAILABLE")
+            self.assertIsNone(first.run_id)
+            self.assertEqual(provider.calls, 1)
+
+            child_runs = tuple(
+                item for item in repository.list_for_business(
+                    current_request.request_id, business_id=current_request.scope.business_id, limit=50,
+                ) if item.prior_run_id == prior.run_id
+            )
+            self.assertEqual(len(child_runs), 1)
+            child = child_runs[0]
+            child_events = repository.list_attempt_events_for_business(
+                child.run_id, business_id=current_request.scope.business_id,
+            )
+            self.assertEqual(tuple(item.event_type for item in child_events), ("STARTED", "FINALIZED"))
+            reservation_id = child.provider_attempts[-1].usage_reservation_id
+            self.assertTrue(reservation_id)
+            self.assertEqual(child_events[-1].usage_reservation_id, reservation_id)
+            settled = composed.usage_guard.get_reservation(
+                reservation_id, business_id=current_request.scope.business_id,
+            )
+            self.assertEqual(settled.status.value, "SETTLED")
+            settlement_event = composed.usage_guard.get_provider_usage_audit_outbox_event(
+                f"provider-usage-settled:{reservation_id}",
+                business_id=current_request.scope.business_id,
+            )
+            self.assertIsNotNone(settlement_event)
+            self.assertEqual(settlement_event["provider_id"], provider.provider_id)
+            self.assertEqual(settlement_event["service_id"], "search-api")
+            self.assertEqual(settlement_event["provider_request_id"], child.provider_attempts[-1].provider_request_id)
+            self.assertEqual(settlement_event["provider_receipt_ref"], child.provider_attempts[-1].provider_receipt_ref)
+            self.assertEqual(settlement_event["cost_basis"], child.provider_attempts[-1].cost_basis)
+
+            replay = asyncio.run(app.run_research_desk_retry_as(
+                object(), request_id=current_request.request_id,
+                business_id=current_request.scope.business_id, prior_run_id=prior.run_id,
+                query_ids=None, idempotency_key="pg-group-settlement-retry-key",
+                correlation_id="pg-group-settlement-replay",
+            ))
+            self.assertEqual(replay.run_id, child.run_id)
+            self.assertEqual(replay.coverage_persistence_status, "REPLAYED_FROM_DURABLE_COVERAGE")
+            self.assertIsNone(replay.execution)
+            self.assertEqual(provider.calls, 1)
+            self.assertEqual(
+                composed.usage_guard.get_reservation(
+                    reservation_id, business_id=current_request.scope.business_id,
+                ).status.value,
+                "SETTLED",
+            )
+        finally:
+            if connection is not None:
+                connection.close()
+            with psycopg.connect(DSN) as admin:
+                admin.execute(f'DROP SCHEMA IF EXISTS "{schema}" CASCADE')
+
+
+
 if __name__ == "__main__":
     unittest.main()

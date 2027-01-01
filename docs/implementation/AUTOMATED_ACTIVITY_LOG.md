@@ -1925,3 +1925,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:6172386900:28f2ae0ee265d6f6fbe869e843d712ea69874141 -->
+
+## 2027-01-01T00:39:02.181Z — Push to refs/heads/fix/tia-retry-child-attempt-lineage-2027-01-01: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `28f2ae0ee265` test(TIA): assert retry execution carries parent run identity
+
+<!-- activity-event:push:28f2ae0ee265d6f6fbe869e843d712ea69874141 -->

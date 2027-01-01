@@ -3142,3 +3142,11 @@
 - `de0446cde7ff` fix(TIA): classify pre-invocation search rejection separately
 
 <!-- activity-event:push:de0446cde7fffeb3c9417cb62908b9b3ec97156d -->
+
+## 2027-01-01T22:11:07.100Z — Push to refs/heads/feat/tia-attempt-reservation-lineage-and-not-started-2027-01-01: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `64cd39084d68` feat(TIA): migrate attempt ledger for definitive not-started state
+
+<!-- activity-event:push:64cd39084d68c57c2895f5a32fb1de9844636a22 -->

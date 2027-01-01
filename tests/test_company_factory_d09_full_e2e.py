@@ -412,6 +412,7 @@ class CompanyFactoryD09FullEndToEndTests(unittest.TestCase):
             foundation_evidence_ref="evidence://EV-D09-CANDIDATE-IDENTITY",
             actor_id="EMP-006",
             created_at=NOW,
+            now=datetime.fromisoformat(NOW),
         )
         self.assertEqual(result.status, FitStatus.CAPABILITY_FIT_ONLY, result.reason_codes)
         self.assertEqual(result.preparation_id, "CWFP-D09-E2E")

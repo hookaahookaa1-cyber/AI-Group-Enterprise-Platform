@@ -1132,3 +1132,26 @@ These changes improve retry intent, lineage and durable outcome recovery. They d
 2. For every ambiguous case, verify Group usage state/audit remains reconciliation-required or otherwise durably identifiable, TIA records UNKNOWN (or leaves the durable STARTED intent unresolved when finalization cannot be safely written), and retry is blocked before provider invocation.
 3. Keep pre-invocation release distinct: only a verified not-invoked/released outcome may be treated as not started; do not conflate it with post-invocation UNKNOWN.
 4. Preserve definitive provider-rate-limit subset retry as the only automatic retryable failure currently admitted, and keep exact subset disclosure authorization mandatory.
+
+
+## 2027-01-02 continuation — PR #2296 merged: definitive NOT_STARTED vs UNKNOWN
+
+- **PR #2296** merged to `main` as `a3f9200687ef54673098b117e14ca846aacd0b99`.
+- Group now exposes the deterministic provider attempt/reservation identity through a shared helper. TIA uses the same identity before writing the durable STARTED intent and stores the expected `usage_reservation_id` on that event.
+- TIA validates that a successful Group execution returns the exact expected reservation ID before it accepts the execution for durable coverage.
+- Added a distinct append-only `NOT_STARTED` lifecycle event for definitive pre-invocation outcomes:
+  - Explicit Group `ProviderInvocationNotStarted` after the reservation was released.
+  - Provider known unavailable before invocation.
+  - Group invocation/classification errors that carry no reservation and are therefore proven to have occurred before reservation/provider execution.
+- Post-invocation accounting ambiguity, rejected provider results after settlement, and generic exceptions remain `UNKNOWN`; the event carries the retained or expected reservation reference. `STARTED` and `UNKNOWN` remain replay-blocking. A failed terminal-event append leaves STARTED as the latest durable state and therefore remains blocked.
+- A definitive NOT_STARTED event is not itself authorization for arbitrary retry. Existing exact-subset retry eligibility, disclosure binding, and provider failure classification still apply.
+- PostgreSQL migration version 4 extends the event-type CHECK constraint to include NOT_STARTED. SQLite rebuilds only the legacy attempt-event table whose CHECK constraint lacks NOT_STARTED, copies all existing rows, and recreates the append-only triggers and indexes. The reservation reference is an optional payload-free record_json field; no new raw query/provider payload storage.
+- Exact-head acceptance checks all SUCCESS: PostgreSQL Persistence Conformance (including SQLite legacy-table migration preservation), D03 Research Integration Contract Tests, Async Provider Usage, Discovery/Website Provider Tests, Adaptive Country Intelligence, Trade Discovery Evidence Chain, D03 Evidence Capture Integration, Operational Acceptance, Final Enterprise Batch Acceptance, W1 D05 Census, DB2-L Census and Project Activity Ledger.
+- No provider activation, credentials, live external request, billing configuration, model transfer, supplier communication or production deployment occurred.
+
+### Next integrated execution
+
+1. Close the remaining acknowledgement/reconciliation gap across the Group usage reservation store, Group immutable settlement audit/outbox, and TIA attempt lifecycle. Verify that a lost acknowledgement after a committed settlement can be recovered by exact reservation/attempt identity without a second provider invocation.
+2. Add an explicit reconciliation read model or adapter only if the existing Group reservation/audit ports expose enough authoritative state; do not create a competing TIA settlement ledger or infer settlement from an event ID alone.
+3. Ensure the following outcomes remain distinct and tested: pre-invocation release (NOT_STARTED), provider invocation with ambiguous receipt/settlement (UNKNOWN), settlement committed but acknowledgement lost (reconcile exact durable settlement), and fully settled/verified result (FINALIZED).
+4. Recheck primary/fallback failover lineage when a primary is definitively NOT_STARTED versus when a primary has partial successes or an ambiguous post-invocation result. Preserve completed primary results and never replay the full query plan as fallback.

@@ -1927,7 +1927,13 @@ class TIAApplication:
             latest_attempts[(event.provider_id, event.service_id)] = event
         unresolved_attempts = tuple(
             event for event in latest_attempts.values()
-            if event.event_type in {"STARTED", "UNKNOWN"}
+            if event.event_type == "STARTED" or (
+                event.event_type == "UNKNOWN"
+                and not (
+                    event.reason_code == "provider_invocation_not_started"
+                    and bool(event.usage_reservation_id)
+                )
+            )
         )
         if unresolved_attempts:
             raise ValueError(
@@ -2663,7 +2669,7 @@ class TIAApplication:
             if intent_written:
                 self._append_research_run_attempt_event(
                     run_id=run_id, request=request, search_request=search_request,
-                    idempotency_key=key, event_type="NOT_STARTED",
+                    idempotency_key=key, event_type="UNKNOWN",
                     provider_id=selected_provider_id, provider_version=selected_provider_version,
                     service_id=runtime.service_id, reason_code="provider_invocation_not_started",
                     prior_run_id=prior_run_id,
@@ -2672,19 +2678,14 @@ class TIAApplication:
             raise
         except (ResearchSearchInvocationError, SearchProviderTemporarilyUnavailable) as exc:
             if intent_written:
-                not_started = getattr(exc, "reservation_id", None) is None
                 self._append_research_run_attempt_event(
                     run_id=run_id, request=request, search_request=search_request,
-                    idempotency_key=key,
-                    event_type="NOT_STARTED" if not_started else "UNKNOWN",
+                    idempotency_key=key, event_type="UNKNOWN",
                     provider_id=selected_provider_id, provider_version=selected_provider_version,
                     service_id=runtime.service_id,
-                    reason_code=(
-                        "provider_rejected_before_invocation"
-                        if not_started else "provider_result_rejected_after_invocation"
-                    ),
+                    reason_code="provider_execution_rejected_or_unresolved",
                     prior_run_id=prior_run_id,
-                    usage_reservation_id=exc.reservation_id,
+                    usage_reservation_id=getattr(exc, "reservation_id", None) or expected_reservation_id,
                 )
             raise
         except Exception as exc:

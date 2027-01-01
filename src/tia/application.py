@@ -1868,8 +1868,13 @@ class TIAApplication:
     def _build_research_desk_retry_subset_as(
         self, context: TrustedRequestContext, *, request_id: str, business_id: str,
         prior_run_id: str, query_ids: tuple[str, ...] | None, correlation_id: str,
-    ) -> tuple[TIAResearchDeskPlan, TIAResearchRunCoverage, SearchRequest, str]:
-        """Derive an exact retry subset only from persisted, Business-scoped coverage."""
+        allow_existing_child: bool = False,
+    ) -> tuple:
+        """Derive an exact retry subset only from persisted, Business-scoped coverage.
+
+        The execution path may request a verified child record for idempotent replay;
+        this never authorizes another provider invocation.
+        """
         self._authorize_business(context, "tia.discovery.run", business_id)
         repository = self.research_run_coverage_repository
         if repository is None:
@@ -1901,10 +1906,7 @@ class TIAApplication:
             for event in request_events
         ):
             raise TIAAuthorizationError("TradeRequest attempt history contains a different Business scope")
-        if any(event.prior_run_id == prior.run_id for event in request_events):
-            raise ValueError(
-                "Prior run already has a durable retry attempt; reconcile or continue from its persisted child run"
-            )
+        child_events_exist = any(event.prior_run_id == prior.run_id for event in request_events)
         if len(attempt_events) == 200:
             raise ValueError(
                 "Prior run attempt history reached the bounded read limit; retry eligibility cannot be proven"
@@ -1929,8 +1931,7 @@ class TIAApplication:
         recent_run_ids = {item.run_id for item in recent_runs}
         if len(recent_runs) == 200 and prior.run_id not in recent_run_ids:
             raise ValueError("Prior run is outside the bounded retry lineage window; child state cannot be verified")
-        if any(item.prior_run_id == prior.run_id for item in recent_runs):
-            raise ValueError("Prior run already has a retry child; use the latest child run")
+        retry_children = tuple(item for item in recent_runs if item.prior_run_id == prior.run_id)
         if prior.request_id != request_id or request.request_id != prior.request_id:
             raise ValueError("Prior run does not belong to this TradeRequest")
         if prior.scope != request.scope or prior.scope.business_id != business_id:
@@ -1983,7 +1984,71 @@ class TIAApplication:
         task_id = _tia_search_retry_task_id(
             business_id=business_id, prior_run_id=prior.run_id, search_request=subset,
         )
-        return plan, prior, subset, task_id
+        if not allow_existing_child:
+            if retry_children or child_events_exist:
+                raise ValueError(
+                    "Prior run already has a retry attempt; use its exact persisted child run or reconcile it"
+                )
+            return plan, prior, subset, task_id
+        if len(retry_children) > 1:
+            raise ValueError("Prior run has multiple retry children; durable replay is ambiguous")
+        if not retry_children:
+            if child_events_exist:
+                raise ValueError(
+                    "Retry attempt exists without durable child coverage; reconciliation is required"
+                )
+            return plan, prior, subset, task_id, None
+
+        child = retry_children[0]
+        stable_key = _tia_search_execution_idempotency_key(task_id)
+        expected_payload_digest = search_request_payload_sha256(subset)
+        expected_key_digest = idempotency_digest(stable_key)
+        if (
+            child.request_id != request_id or child.scope != prior.scope
+            or child.request_version != prior.request_version
+            or child.plan_digest != full_request.plan_digest
+            or child.payload_digest != search_request_payload_sha256(full_request)
+            or child.idempotency_key_sha256 != expected_key_digest
+            or child.prior_run_id != prior.run_id
+        ):
+            raise ValueError("Persisted retry child does not match the exact requested subset identity")
+        child_attempts_reader = getattr(repository, "list_attempt_events_for_business", None)
+        if not callable(child_attempts_reader):
+            raise TIAResearchIntegrationError("Durable child attempt history is required for replay")
+        child_events = child_attempts_reader(child.run_id, business_id=business_id, limit=200)
+        if len(child_events) == 200 or not child_events:
+            raise ValueError("Persisted retry child attempt history is incomplete; replay is blocked")
+        expected_provider = self.country_desk_search_fallback_provider_id
+        expected_version = self.country_desk_search_fallback_provider_version
+        expected_service = self.country_desk_search_fallback_runtime.service_id
+        latest_child_attempts: dict[tuple[str, str], TIAResearchRunAttemptEvent] = {}
+        for event in child_events:
+            if (
+                event.run_id != child.run_id or event.request_id != request_id
+                or event.scope != prior.scope or event.scope.business_id != business_id
+                or event.request_version != prior.request_version
+                or event.prior_run_id != prior.run_id
+                or event.plan_digest != subset.plan_digest
+                or event.payload_digest != expected_payload_digest
+                or event.idempotency_key_sha256 != expected_key_digest
+                or event.planned_query_ids != tuple(query.query_id for query in subset.queries)
+                or event.provider_id != expected_provider
+                or event.provider_version != expected_version
+                or event.service_id != expected_service
+            ):
+                raise ValueError("Persisted retry child attempt does not match the exact subset/provider identity")
+            latest_child_attempts[(event.provider_id, event.service_id)] = event
+        if any(event.event_type != "FINALIZED" for event in latest_child_attempts.values()):
+            raise ValueError("Persisted retry child has unresolved provider attempts; replay is blocked")
+        if not any(
+            attempt.provider_id == expected_provider
+            and attempt.provider_version == expected_version
+            and attempt.service_id == expected_service
+            and set(query.query_id for query in subset.queries) <= set(attempt.attempted_query_ids)
+            for attempt in child.provider_attempts
+        ):
+            raise ValueError("Persisted retry coverage does not prove the exact provider subset was attempted")
+        return plan, prior, subset, task_id, child
 
     def prepare_research_desk_retry_disclosure_as(
         self, context: TrustedRequestContext, *, request_id: str, business_id: str,
@@ -2018,11 +2083,18 @@ class TIAApplication:
         """Execute only the server-eligible subset using a distinct governed invocation."""
         if self.country_desk_search_fallback_runtime is None:
             raise TIAResearchIntegrationError("Governed fallback search runtime is not configured")
-        plan, prior, subset, task_id = self._build_research_desk_retry_subset_as(
+        plan, prior, subset, task_id, existing_child = self._build_research_desk_retry_subset_as(
             context, request_id=request_id, business_id=business_id,
             prior_run_id=prior_run_id, query_ids=query_ids, correlation_id=correlation_id,
+            allow_existing_child=True,
         )
         _validate_tia_request_idempotency_key(idempotency_key)
+        if existing_child is not None:
+            return TIAResearchDeskRunOutcome(
+                plan=plan, execution=None, run_id=existing_child.run_id,
+                coverage_persistence_status="REPLAYED_FROM_DURABLE_COVERAGE",
+                prior_run_id=prior.run_id,
+            )
         stable_execution_key = _tia_search_execution_idempotency_key(task_id)
         execution = await self._run_group_search_request_as(
             context, request_id=request_id, business_id=business_id,

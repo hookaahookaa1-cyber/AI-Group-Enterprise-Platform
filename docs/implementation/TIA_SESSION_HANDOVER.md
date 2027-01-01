@@ -1027,3 +1027,29 @@ PR #2181 merged to `main` as `2c5377c275d6b66eb6191782aa48123ba8d31b42` from exa
 2. Wire the caller-scheduled mapping audit relay only after exact D02 append acknowledgement, same-event read-back, restart durability and UNKNOWN handling are established.
 3. Complete a read-only PostgreSQL migration/runtime preflight before any Owner-authorized production activation; do not apply migrations or activate the writer as part of this documentation update.
 4. Continue the independent D03 receipt-binding history, Research Run Coverage and supplier-confirmed comparable-offer work without making them depend on this writer's production activation.
+
+
+## 2027-01-01 continuation — Research Run retry lifecycle hardening (#2281–#2284)
+
+The following changes are merged to `main` and were validated on their exact PR heads:
+
+- **PR #2281** — require a durably persisted retry `STARTED` intent before entering the governed provider runtime. If the retry intent cannot be written, the provider is not invoked. Ordinary exploratory discovery retains its existing best-effort behavior.
+  - Merge commit: `11bcc690c5a861108e9cecec12daf7f7eed8d272`.
+- **PR #2282** — characterize ambiguous usage-reservation accounting failure. The retry lifecycle records `STARTED` then `UNKNOWN`, never `FINALIZED`, when the reservation outcome is ambiguous.
+  - Merge commit: `4c48ad43360ce0d77951a87fd8d83772d08da12f`.
+- **PR #2283** — persist retry `prior_run_id` in the PostgreSQL attempt-event JSON record, matching SQLite, so parent lineage survives PostgreSQL serialization/read-back.
+  - Merge commit: `9f0e08abe9248cf923b85350f6b33200193e33dc`.
+- **PR #2284** — add shared SQLite/PostgreSQL conformance tests for a child coverage + `FINALIZED` transaction that commits but whose caller loses the commit acknowledgement, and the rollback counterpart where only the durable `STARTED` intent remains.
+  - Exact tested head: `c44008a746d4b587850411aa0d07424516f15b50`.
+  - Merge commit: `1f987bc536ffe1b46baef9ce93298516e6aa0851`.
+  - Exact-head Enterprise Batch Acceptance, TIA DB2-L AST Census and Project Activity Ledger all completed SUCCESS.
+  - The acknowledgement-loss test injects the exception after the database commit returns; it is a caller-boundary simulation, not a DB-driver socket/network fault injection. Repository reconstruction and durable read-back verify the committed child record and parent lineage. The rollback test verifies no child coverage or `FINALIZED` survives rollback.
+
+These changes improve retry intent, lineage and durable outcome recovery. They do not establish live provider execution, provider activation, credentials, external requests, usage/billing, model transfer, supplier communication or production deployment.
+
+### Next integrated execution
+
+1. Verify the complete exact-subset disclosure → Owner decision → governed retry path end-to-end at the application/API/runtime boundary. Existing TIA tests establish retry subset derivation and provider-bound disclosure preparation, but the next acceptance should prove that missing, pending, rejected, expired, wrong-provider, wrong-service, wrong-task, wrong-subset and changed-payload authorization each stop before provider invocation and before usage reservation.
+2. Prove the positive case using a persisted prior run: only server-derived retryable incomplete query IDs are disclosed and invoked; completed, not-started, UNKNOWN or ambiguous IDs are never replayed. Verify exact prior-run lineage, request/version, plan/payload digest, provider/version/service, idempotency and provider receipt/usage settlement.
+3. Add an application-level lost-commit-ack recovery test that joins the commit-ack fault with the public retry replay path, proving the retry returns durable child coverage without a second provider invocation after repository reconstruction.
+4. Refresh post-merge mainline checks and then continue the broader TIA evidence-to-claim, supplier-confirmed offer and commercial comparison work. Keep provider activation, external effects and production cutover behind their existing Owner gates.

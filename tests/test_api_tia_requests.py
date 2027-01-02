@@ -1305,7 +1305,7 @@ class TIARequestApiTests(unittest.TestCase):
         try:
             with self.assertRaisesRegex(
                 TIAResearchIntegrationError,
-                "exact candidate and TradeRequest scope",
+                "authoritative Foundation Business scope",
             ):
                 self.tia.decide_discovery_candidate_as(
                     self.foundation.resume_session("s" * 32),

@@ -187,10 +187,11 @@ class TIAOutreachOfferApplicationTests(unittest.TestCase):
                 self.app.add_evidence_as(self.context, evidence)
         finally:
             self.counterparty_repo.get = original_get
-        with self.assertRaises(Exception):
-            self.evidence_repo.get_evidence(
-                evidence.evidence_id, business_id=request.scope.business_id,
-            )
+        persisted = self.evidence_repo.list_for_subject(
+            party.counterparty_id, business_id=request.scope.business_id,
+            subject_type="counterparty",
+        )
+        self.assertNotIn(evidence.evidence_id, {item.evidence_id for item in persisted})
 
     def test_rfq_submission_creates_and_links_foundation_approval_request(self):
         request, party, _ = self.create_base_records()

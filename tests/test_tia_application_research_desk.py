@@ -1265,6 +1265,15 @@ class TIAApplicationResearchDeskTests(unittest.TestCase):
             repository = SQLiteTIAResearchRunCoverageRepository(connection)
 
             class SQLiteFoundationRepository:
+                def get_business(self, business_id):
+                    if business_id != current_request.scope.business_id:
+                        return None
+                    return SimpleNamespace(
+                        group_id=current_request.scope.group_id,
+                        company_id=current_request.scope.company_id,
+                        business_id=current_request.scope.business_id,
+                    )
+
                 @contextmanager
                 def transaction(self):
                     connection.execute("BEGIN")
@@ -1556,7 +1565,14 @@ class TIAApplicationResearchDeskTests(unittest.TestCase):
     def test_run_history_read_is_authorized_and_business_scoped(self):
         fixed = datetime(2026, 12, 29, 12, 0, tzinfo=timezone.utc)
         app, current_request, provider, repository, audit = self.build_app(clock=lambda: fixed)
-        repository.get_business = lambda business_id: object()
+        repository.get_business = lambda business_id: (
+            SimpleNamespace(
+                group_id=current_request.scope.group_id,
+                company_id=current_request.scope.company_id,
+                business_id=current_request.scope.business_id,
+            )
+            if business_id == current_request.scope.business_id else None
+        )
         record = TIAResearchRunCoverage(
             run_id="TRUN-HISTORY", scope=current_request.scope,
             request_id=current_request.request_id, request_version=current_request.version,
@@ -1587,7 +1603,14 @@ class TIAApplicationResearchDeskTests(unittest.TestCase):
     def test_attempt_history_read_is_authorized_and_business_scoped(self):
         fixed = datetime(2026, 12, 29, 12, 0, tzinfo=timezone.utc)
         app, current_request, provider, repository, audit = self.build_app(clock=lambda: fixed)
-        repository.get_business = lambda business_id: object()
+        repository.get_business = lambda business_id: (
+            SimpleNamespace(
+                group_id=current_request.scope.group_id,
+                company_id=current_request.scope.company_id,
+                business_id=current_request.scope.business_id,
+            )
+            if business_id == current_request.scope.business_id else None
+        )
         event = TIAResearchRunAttemptEvent(
             event_id="TRAE-HISTORY", run_id="TRUN-HISTORY", scope=current_request.scope,
             request_id=current_request.request_id, request_version=current_request.version,
@@ -1964,6 +1987,15 @@ class TIAApplicationResearchDeskPostgreSQLRetryReplayTests(unittest.TestCase):
             repository = PostgreSQLTIAResearchRunCoverageRepository(connection)
 
             class PostgreSQLFoundationRepository:
+                def get_business(self, business_id):
+                    if business_id != current_request.scope.business_id:
+                        return None
+                    return SimpleNamespace(
+                        group_id=current_request.scope.group_id,
+                        company_id=current_request.scope.company_id,
+                        business_id=current_request.scope.business_id,
+                    )
+
                 @contextmanager
                 def transaction(self):
                     connection.execute("BEGIN")

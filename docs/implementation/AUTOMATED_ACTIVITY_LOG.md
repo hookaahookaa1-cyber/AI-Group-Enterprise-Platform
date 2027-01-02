@@ -8564,3 +8564,14 @@
 - `b3576334562c` fix(TIA): canonicalize omitted request Company from Foundation Business
 
 <!-- activity-event:push:b3576334562c150ccb161140f0a189d32f723cce -->
+
+## 2027-01-02T03:37:16.403Z — PR #2355 synchronize: fix(TIA): enforce authoritative request scope on transition evidence and RFQ
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: b3576334562c150ccb161140f0a189d32f723cce
+- Base: main
+- Merged: false
+- Merge commit: e389d18f1b32ffab6932acc7e68c07eeddcfdfd6
+
+<!-- activity-event:pull_request:synchronize:6189581244:b3576334562c150ccb161140f0a189d32f723cce -->

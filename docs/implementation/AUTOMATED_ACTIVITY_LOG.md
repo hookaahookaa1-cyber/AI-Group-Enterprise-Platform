@@ -6035,3 +6035,14 @@
 - `817865dafa74` docs(governance): register DEC-GROUP-017
 
 <!-- activity-event:push:817865dafa7423a36f9f8d9ebc9f876c9667c144 -->
+
+## 2027-01-02T01:43:05.616Z — PR #2325 edited: docs(governance): establish finance-owned autonomous resource control
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 7f62ac640277a41d9c65fd00b435df2bfddecf55
+- Base: main
+- Merged: false
+- Merge commit: bc436bc1992cdb26d909212d0dce60b011f7fe88
+
+<!-- activity-event:pull_request:edited:6188412183:7f62ac640277a41d9c65fd00b435df2bfddecf55 -->

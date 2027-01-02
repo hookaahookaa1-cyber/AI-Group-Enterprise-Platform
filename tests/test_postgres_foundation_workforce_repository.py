@@ -2416,7 +2416,8 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
             evidence_id="EVID-TIA-PG-OTHER-BUSINESS",
             scope=Scope(scope.group_id, scope.company_id, "BUS-OTHER"),
         )
-        tia.evidence.add_evidence(other_business_evidence)
+        with self.repository.transaction():
+            tia.evidence.add_evidence(other_business_evidence)
         assert_connection_idle("after seeding cross-Business evidence")
         cross_business_offer_link = OfferFactEvidenceLink(
             link_id="OFL-TIA-PG-CROSS-BUSINESS",

@@ -433,7 +433,7 @@ class SQLiteTIAResearchRunCoverageRepository:
                 (run_id, group_id, company_id, business_id, request_id, request_version,
                  idempotency_key_sha256, payload_digest, record_json, created_at)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-            ON CONFLICT (business_id, request_id, idempotency_key_sha256) DO NOTHING
+            ON CONFLICT DO NOTHING
         """, (item.run_id, item.scope.group_id, item.scope.company_id, item.scope.business_id,
               item.request_id, item.request_version, item.idempotency_key_sha256,
               item.payload_digest, payload, item.created_at))

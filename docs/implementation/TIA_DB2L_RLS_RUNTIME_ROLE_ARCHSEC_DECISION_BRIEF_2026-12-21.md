@@ -212,3 +212,14 @@ These are not automatic instructions to add composite constraints. Some parent r
 - **PR #2346** merged to `main` as `648b2e8d3a1ffb9a67466711b233173926bfbb7f`.
 - A disposable PostgreSQL test seeds real TradeRequest and Intake Signal parents under one scope, then calls `PostgreSQLIntakePayloadMappingRepository.create_revision` with the same Business but a different Group and, separately, a different Company. The repository's `FOR UPDATE` parent reads reject both mismatches before any mapping-set, field or audit-outbox row is written.
 - This proves the repository's locked parent comparison checks exact Group/Company/Business plus parent versions in the real PostgreSQL path. It remains an application/repository validation; no composite FK or RLS policy was added.
+
+
+### 7.8 Cross-Business evidence-link negative acceptance — PRs #2348 and #2349
+
+- **PR #2348** merged to `main` as `afd9228c25681ba2392c2fadb7c687960bb3eb9d`.
+- A real PostgreSQL test seeds Evidence under a different Business while retaining the same Group and Company. TIA then attempts to link that Evidence to an Offer in the authorized Business. The Business-scoped Evidence read rejects the link before the append-only Offer/Evidence repository is called.
+- **PR #2349** merged to `main` as `8f5672fd55ea856334e55cc7cd2771d24a85d000`.
+- The same real PostgreSQL fixture is used to attempt an Analysis/Evidence link across Businesses. The TIA application rejects it through the Business-scoped Evidence read before the append-only Analysis/Evidence repository is called.
+- These tests establish a current application-level Business boundary for both evidence-link write paths. They do not establish Group/Company hierarchy enforcement at the database layer or a positive RLS policy. They also do not prove the repositories independently validate both parent records; the application performs the Business-scoped parent reads before append.
+
+The remaining exact-scope review should cover same-Business/different-Group and same-Business/different-Company D03 receipt/project-link paths, and should verify Research Run Coverage/attempt scope is derived from an authorized persisted TradeRequest. No positive RLS policy or runtime-role change is implied.

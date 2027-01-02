@@ -1419,9 +1419,12 @@ These changes improve retry intent, lineage and durable outcome recovery. They d
 
 - **PR #2346** merged to `main` as `648b2e8d3a1ffb9a67466711b233173926bfbb7f`. Real PostgreSQL acceptance now proves the immutable mapping repository locks and compares exact signal/TradeRequest Group/Company/Business scope and versions, rejecting same-Business/different-Group and same-Business/different-Company parents before mapping-set/field/outbox writes.
 
-### Next integrated execution — complete repository-operation coverage and write-path tests
+- **PR #2348** merged to `main` as `afd9228c25681ba2392c2fadb7c687960bb3eb9d`; **PR #2349** merged as `8f5672fd55ea856334e55cc7cd2771d24a85d000`. Real PostgreSQL acceptance now rejects cross-Business Offer/Evidence and Analysis/Evidence links before either append-only link repository is called.
+- The current application path resolves both Offer and Evidence using the authorized Business. This is an application-level guard; the link tables do not independently resolve both parents or provide positive RLS enforcement.
 
-1. Complete the method-by-method audit for all 24 relations, including every read/list/update/delete, join, retry/replay and background-worker path. Record intentional metadata-only pre-auth lookups separately from detail reads.
-2. Add real-PostgreSQL cross-Business Offer/Evidence and Analysis/Evidence link rejection tests, plus exact D03 receipt/project-link lineage mismatch tests. Prove failures occur before append-only link/binding writes.
-3. Verify Research Run Coverage and attempt-event scope values are always derived from an authorized persisted TradeRequest, and test mismatched Group/Company inputs are rejected before persistence. Do not add schema constraints or positive RLS policies.
+### Next integrated execution — finish exact-scope write-path coverage
+
+1. Add same-Business/different-Group and same-Business/different-Company D03 receipt/project-link negative tests. Prove the active project, immutable request link, TIA Evidence and D03 Evidence snapshots all agree on the exact Group/Company/Business scope before append.
+2. Verify Research Run Coverage and attempt-event scope values are derived from an authorized persisted TradeRequest. Test mismatched Group/Company values are rejected before persistence and that Business-filtered history cannot surface another Business's records.
+3. Finish the method-by-method audit for all 24 relations, including read/list/update/delete, join, retry/replay and background-worker paths. Record intentional metadata-only pre-auth lookups separately from detail reads.
 4. Keep the RLS policy and runtime-role decision open. Do not select Model A/Model B, create roles/grants, introduce tenant GUC context, add composite constraints or positive policies, or change runtime credentials without the required Owner decision. Retain rollback, reconnect, exact Owner approval, idempotency, bounded-history and partial-recovery guarantees. No live provider activation, credentials, paid external calls, model transfer, supplier communication or production deployment.

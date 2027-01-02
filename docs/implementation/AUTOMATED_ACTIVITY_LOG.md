@@ -8959,3 +8959,11 @@
 - `39e139c154ab` test(TIA): reject offer when counterparty scope differs by group or company
 
 <!-- activity-event:push:39e139c154ab9f907ed711b5ff4ebf7cbbc81375 -->
+
+## 2027-01-02T03:53:29.219Z — Push to refs/heads/fix/tia-offer-intake-exact-counterparty-scope-2027-01-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `5d19b0b49b58` test(TIA): construct mismatched counterparty scope fixture correctly
+
+<!-- activity-event:push:5d19b0b49b585db5dfadb6b3ad0bd84e30722837 -->

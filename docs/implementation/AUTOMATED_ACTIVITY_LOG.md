@@ -6716,3 +6716,11 @@
 - `bee512571393` test(TIA): close independent retry connection in integration fixture
 
 <!-- activity-event:push:bee512571393087c130e7afaf56ca1c860788258 -->
+
+## 2027-01-02T02:22:14.069Z — Push to refs/heads/fix/tia-retry-start-intent-concurrency-guard-2027-01-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `c574bff5d138` fix(TIA): preserve retry claim index after SQLite legacy rebuild
+
+<!-- activity-event:push:c574bff5d138573b084fdeb42e290595692d044c -->

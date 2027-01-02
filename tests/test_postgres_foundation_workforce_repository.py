@@ -2438,6 +2438,30 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
         with self.assertRaises(EvidenceNotFound):
             tia.record_offer_fact_evidence_link_as(context, cross_business_offer_link)
         assert_connection_idle("after rejected cross-Business Offer/Evidence link")
+
+        cross_business_analysis_link = AnalysisInputEvidenceLink(
+            link_id="AIL-TIA-PG-CROSS-BUSINESS",
+            scope=scope,
+            offer_id=offer.offer_id,
+            offer_version=offer.version,
+            input_key="freight_cost",
+            input_kind=AnalysisInputKind.FREIGHT,
+            input_value_snapshot="12.50",
+            evidence_id=other_business_evidence.evidence_id,
+            source_locator=other_business_evidence.source_url,
+            extraction_method="owner_reviewed_source_field_mapping",
+            linked_by="UNTRUSTED-CALLER",
+            linked_at=NOW,
+            unit="USD",
+            currency="USD",
+            base_currency="USD",
+            state=FieldMappingState.MAPPING_REVIEWED,
+            mapping_reviewed_by="UNTRUSTED-CALLER",
+            mapping_reviewed_at=NOW,
+        )
+        with self.assertRaises(EvidenceNotFound):
+            tia.record_analysis_input_evidence_link_as(context, cross_business_analysis_link)
+        assert_connection_idle("after rejected cross-Business Analysis/Evidence link")
         offer_fact_mappings = (
             (OfferFactKey.PRICE, None, "320"),
             (OfferFactKey.CURRENCY, None, "USD"),

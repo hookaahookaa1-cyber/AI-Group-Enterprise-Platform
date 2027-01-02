@@ -770,6 +770,33 @@ class TIAApplication:
                 created_at=now,
             )
 
+    def _canonicalize_new_trade_request_scope(
+        self, request: TradeRequest,
+    ) -> TradeRequest:
+        """Fill omitted Company scope only from the authoritative Foundation Business."""
+        business_reader = getattr(self.foundation.repository, "get_business", None)
+        if not callable(business_reader):
+            raise TIAResearchIntegrationError(
+                "Foundation Business read port is unavailable for TradeRequest scope resolution"
+            )
+        business = business_reader(request.scope.business_id)
+        if business is None:
+            raise TIAAuthorizationError("Business scope is not available")
+        if (
+            request.scope.group_id != business.group_id
+            or request.scope.business_id != business.business_id
+            or request.scope.company_id not in (None, business.company_id)
+        ):
+            raise TIAAuthorizationError(
+                "TradeRequest scope does not match the authoritative Foundation Business"
+            )
+        canonical_scope = Scope(
+            business.group_id, business.company_id, business.business_id,
+        )
+        return request if request.scope == canonical_scope else replace(
+            request, scope=canonical_scope,
+        )
+
     def create_trade_request_idempotently_as(
         self, context: TrustedRequestContext, request: TradeRequest, *,
         idempotency_key: str,
@@ -780,6 +807,7 @@ class TIAApplication:
         can safely read the committed request within the still-valid outer UoW.
         """
         self._require_shared_uow(self.trade_requests)
+        request = self._canonicalize_new_trade_request_scope(request)
         key = _validate_tia_request_idempotency_key(idempotency_key)
         fingerprint = _tia_request_create_fingerprint(request)
         repository = self.foundation.repository
@@ -845,6 +873,7 @@ class TIAApplication:
         self, context: TrustedRequestContext, request: TradeRequest,
     ) -> TradeRequest:
         self._require_shared_uow(self.trade_requests)
+        request = self._canonicalize_new_trade_request_scope(request)
         repository = self.foundation.repository
         if getattr(repository, "audit_append_staged_is_atomic", False) is True:
             # One concrete W1 protected-operation slice: the scoped authorization
@@ -912,7 +941,7 @@ class TIAApplication:
         self._require_shared_uow(self.trade_requests)
         actor = self._authorize_business(context, "tia.request.transition", business_id)
         with self.foundation.repository.transaction():
-            current = self.trade_requests.get_for_business(request_id, business_id=business_id)
+            current = self._get_trade_request_for_business_exact(request_id, business_id=business_id)
             if current.version != expected_version:
                 raise TradeRequestConcurrencyConflict(request_id)
             updated = TradeRequestLifecycle.transition(
@@ -1607,7 +1636,7 @@ class TIAApplication:
             if subject_type == "counterparty":
                 subject = self.counterparties.get(subject_id, business_id=scope.business_id)
             else:
-                subject = self.trade_requests.get_for_business(subject_id, business_id=scope.business_id)
+                subject = self._get_trade_request_for_business_exact(subject_id, business_id=scope.business_id)
             if subject.scope != scope:
                 raise TIAAuthorizationError("Claim subject does not match the exact Group/Company/Business scope")
             for evidence_id in evidence_ids:
@@ -1671,7 +1700,7 @@ class TIAApplication:
             if item.subject_type == "counterparty":
                 self.counterparties.get(item.subject_id, business_id=item.scope.business_id)
             elif item.subject_type == "trade_request":
-                self.trade_requests.get_for_business(item.subject_id, business_id=item.scope.business_id)
+                self._get_trade_request_for_business_exact(item.subject_id, business_id=item.scope.business_id)
             else:
                 raise ValueError("TIA evidence must reference a registered counterparty or trade request")
             self.evidence.add_evidence(item)
@@ -3113,7 +3142,7 @@ class TIAApplication:
         actor = self._authorize(context, "tia.rfq.create", rfq.scope)
         stored = replace(rfq, created_by=actor)
         with self.foundation.repository.transaction():
-            request = self.trade_requests.get_for_business(
+            request = self._get_trade_request_for_business_exact(
                 rfq.request_id, business_id=rfq.scope.business_id,
             )
             if request.scope != rfq.scope:

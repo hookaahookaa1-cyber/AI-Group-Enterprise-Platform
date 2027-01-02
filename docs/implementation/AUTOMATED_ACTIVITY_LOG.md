@@ -7072,3 +7072,14 @@
 - `8eda233256f4` test(TIA API): expose typed retry-claim conflict response
 
 <!-- activity-event:push:8eda233256f4829c4ceef2d6e8fe34184689cee3 -->
+
+## 2027-01-02T02:31:30.470Z — PR #2335 opened: feat(TIA API): expose already-claimed retry as typed conflict
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 8eda233256f4829c4ceef2d6e8fe34184689cee3
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6188966060:8eda233256f4829c4ceef2d6e8fe34184689cee3 -->

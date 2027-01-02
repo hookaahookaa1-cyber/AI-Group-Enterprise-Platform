@@ -233,3 +233,14 @@ The remaining exact-scope review should cover same-Business/different-Group and 
 - The contract test fixtures now implement the real Foundation repository `get_business` read contract; this is a test-double correction, not a production repository API addition.
 - These are application/read-service exact-scope checks. They do not add positive RLS policies, `FORCE ROW LEVEL SECURITY`, composite foreign keys, tenant GUC context, runtime roles or grants.
 - The current helper has deliberately not yet replaced every direct `trade_requests.get_for_business` call. Remaining direct lookups include Intake mapping/transition/replay, claim/evidence paths, RFQ creation, D03 receipt preparation/snapshot checks, source-stated analysis inputs and offer analysis. Continue the method-by-method audit before claiming complete coverage.
+
+
+### 7.10 D03 analysis, request transition, evidence and RFQ exact-scope enforcement — PRs #2354 and #2355
+
+- **PR #2354** merged to `main` as `00058948cc51cb23a1f07a02a26f459ccc0c229d`. D03 receipt preparation, immutable project-link/request snapshot rechecks, source-stated analysis provenance re-reads and the atomic commercial/operational assessment request read now use the authoritative Foundation Business full-scope validator.
+- **PR #2355** merged to `main` as `88f89139184bde1a9a52fe65597750fc978c7278`. TradeRequest lifecycle transitions, TradeRequest-backed claim assessments/evidence additions and RFQ creation now use the same authoritative full-scope check.
+- TradeRequest creation now canonicalizes an omitted Company ID from the authoritative Foundation Business before authorization, idempotency fingerprinting and persistence. A caller-supplied non-matching Group, Company or Business is rejected. This preserves progressive request intake without storing an incomplete tenant scope.
+- The remaining direct TradeRequest reads in `create_intake_payload_mapping_set_as` and `_reconcile_tia_request_create_replay` retain explicit exact-scope comparisons. The mapping path validates both unlocked and locked request/signal parents against the authorized Foundation scope and versions before immutable append; replay reconciliation compares the exact stored scope, actor and request fingerprint.
+- Current application-level TradeRequest read/write paths have therefore been reviewed for exact scope, but this is not proof of complete authorization coverage for every repository method, background worker, reporting join or database role. Continue the separate 24-relation method audit.
+- All exact-head checks for #2354 and #2355 passed, including contract tests, PostgreSQL conformance, enterprise batch, census, operational acceptance and append-event.
+- No RLS policies, `FORCE ROW LEVEL SECURITY`, composite FKs, tenant GUC, runtime roles/grants, credentials, provider activation or production deployment were added.

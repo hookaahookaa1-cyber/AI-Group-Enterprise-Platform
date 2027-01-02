@@ -3,7 +3,22 @@ from __future__ import annotations
 
 import os
 import unittest
+from datetime import datetime, timedelta, timezone
 from uuid import uuid4
+
+from group_foundation.models import Scope
+from tia.requests.models import BuyerMode, ProductRequirements, TradeRequest
+from tia.requests.postgres_repository import PostgreSQLTradeRequestRepository
+from tia.intake.models import IntakeOriginKind, IntakeSignalKind, TIAIntakeSignal
+from tia.intake.postgres_repository import PostgreSQLIntakeSignalRepository
+from tia.agents.model_routing import DataClassification
+from tia.agents.task_payload_intake_planner import (
+    IntakeTaskPayloadFieldMapping,
+    TIA_INTAKE_MAPPING_CLASSIFICATION_POLICY_ID,
+    TIA_INTAKE_MAPPING_CLASSIFICATION_POLICY_VERSION,
+)
+from tia.agents.postgres_intake_payload_mapping import PostgreSQLIntakePayloadMappingRepository
+from tia.research_integration.contracts import D03SourcePolicyVerificationReceipt
 
 DSN = os.environ.get("AI_GROUP_POSTGRES_DSN")
 
@@ -219,6 +234,104 @@ class TIABusinessPostgresMigrationTests(unittest.TestCase):
             ("tia_intake_payload_mapping_audit_outbox", "mapping_set_id", "tia_intake_payload_mapping_sets", "mapping_set_id"),
         }
         self.assertTrue(expected_scope_fks.issubset(foreign_keys))
+
+    def test_mapping_repository_rejects_locked_parent_group_company_mismatch_before_writes(self):
+        apply_tia_business_postgres_migrations(self.connection)
+        self.connection.commit()
+        parent_scope = Scope("GROUP-1", "COMPANY-1", "BUSINESS-1")
+        request = TradeRequest(
+            request_id="REQ-MAPPING-SCOPE-PARENT",
+            scope=parent_scope,
+            title="Mapping parent scope test",
+            buyer_mode=BuyerMode.BUYER_FIRST,
+            product=ProductRequirements("Premium apples"),
+            target_countries=("Egypt",),
+            created_by="EMPLOYEE-1",
+            created_at="2027-01-02T00:00:00+00:00",
+            updated_at="2027-01-02T00:00:00+00:00",
+        )
+        signal = TIAIntakeSignal(
+            signal_id="SIG-MAPPING-SCOPE-PARENT",
+            scope=parent_scope,
+            kind=IntakeSignalKind.CAPABILITY,
+            origin_kind=IntakeOriginKind.INTERNAL_RESEARCH,
+            origin_reference="internal://mapping-scope-test",
+            title="Mapping parent scope test",
+            statement="Synthetic signal for exact parent-scope acceptance.",
+            captured_by="EMPLOYEE-1",
+            captured_at="2027-01-02T00:00:00+00:00",
+        )
+        PostgreSQLTradeRequestRepository(self.connection).create(request)
+        PostgreSQLIntakeSignalRepository(self.connection).create(signal)
+        self.connection.commit()
+
+        now = datetime.now(timezone.utc)
+        mapping = IntakeTaskPayloadFieldMapping(
+            payload_path="/product",
+            hypothesis_id="HYP-SCOPE",
+            tia_evidence_ids=("TIA-EV-SCOPE",),
+            d03_evidence_ids=("D03-EV-SCOPE",),
+            classification=DataClassification.BUSINESS_CONFIDENTIAL,
+        )
+        repository = PostgreSQLIntakePayloadMappingRepository(self.connection)
+
+        for index, mismatched_scope in enumerate((
+            Scope("GROUP-OTHER", "COMPANY-1", "BUSINESS-1"),
+            Scope("GROUP-1", "COMPANY-OTHER", "BUSINESS-1"),
+        )):
+            receipt = D03SourcePolicyVerificationReceipt(
+                verification_ref=f"D03-POLICY-SCOPE-{index}",
+                verifier_id="test-source-policy-verifier",
+                source_id="D03-SOURCE-SCOPE",
+                source_version=1,
+                scope=mismatched_scope,
+                source_locator="https://registry.example/source/scope",
+                permitted_use="commercial_research",
+                retrieval_mode="manual",
+                purpose="tia.intake.payload_mapping.write",
+                terms_ref="terms-v1",
+                license_ref="license-v1",
+                access_policy_ref="access-v1",
+                robots_policy_ref="robots-v1",
+                terms_verification="verified",
+                license_verification="verified",
+                access_verification="verified",
+                robots_verification="verified",
+                terms_evidence_refs=("terms-evidence-1",),
+                license_evidence_refs=("license-evidence-1",),
+                access_evidence_refs=("access-evidence-1",),
+                robots_evidence_refs=("robots-evidence-1",),
+                verified_at=(now - timedelta(minutes=1)).isoformat(),
+                expires_at=(now + timedelta(hours=1)).isoformat(),
+            )
+            with self.assertRaisesRegex(
+                Exception, "mapping write parent scope or version changed before commit",
+            ):
+                with self.connection.transaction():
+                    repository.create_revision(
+                        signal_id=signal.signal_id,
+                        request_id=request.request_id,
+                        scope=mismatched_scope,
+                        parent_signal_version=signal.version,
+                        parent_request_version=request.version,
+                        payload_sha256="c" * 64,
+                        field_mappings=(mapping,),
+                        source_policy_receipts=(receipt,),
+                        classification_policy_id=TIA_INTAKE_MAPPING_CLASSIFICATION_POLICY_ID,
+                        classification_policy_version=TIA_INTAKE_MAPPING_CLASSIFICATION_POLICY_VERSION,
+                        created_by="EMPLOYEE-1",
+                        principal_id="PRINCIPAL-1",
+                        actor_kind="employee",
+                        idempotency_key_digest=("a" if index == 0 else "b") * 64,
+                        created_at=now,
+                    )
+            with self.connection.cursor() as cur:
+                cur.execute("SELECT COUNT(*) FROM tia_intake_payload_mapping_sets")
+                self.assertEqual(cur.fetchone()[0], 0)
+                cur.execute("SELECT COUNT(*) FROM tia_intake_payload_mapping_set_fields")
+                self.assertEqual(cur.fetchone()[0], 0)
+                cur.execute("SELECT COUNT(*) FROM tia_intake_payload_mapping_audit_outbox")
+                self.assertEqual(cur.fetchone()[0], 0)
 
     def test_rls_default_denies_non_owner_role_without_policy(self):
         """Characterize default-deny across every current TIA data relation.

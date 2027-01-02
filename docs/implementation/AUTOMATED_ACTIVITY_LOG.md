@@ -8832,3 +8832,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:fix/tia-residual-scope-checks-rfq-verification-risk-2027-01-02:67c850dec48c22b1b42e9128701bc01c9cc15128 -->
+
+## 2027-01-02T03:49:27.248Z — Push to refs/heads/fix/tia-residual-scope-checks-rfq-verification-risk-2027-01-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b21bbbb12f05` fix(TIA): validate exact scope on verification RFQ and risk workflows
+
+<!-- activity-event:push:b21bbbb12f05e7ffeeb00afe9484c7bd31bd0dd3 -->

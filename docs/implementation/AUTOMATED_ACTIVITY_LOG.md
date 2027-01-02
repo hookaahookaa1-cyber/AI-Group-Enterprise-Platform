@@ -7723,3 +7723,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:6189165673:1558be5a10c8e13779a0cb74337a333351f0ad3b -->
+
+## 2027-01-02T02:51:18.481Z — Push to refs/heads/docs/tia-parent-scope-mismatch-tests-2027-01-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `7da367b86d27` docs(TIA): record exact parent-scope mismatch acceptance
+
+<!-- activity-event:push:7da367b86d27f8ba1ab2fe413290c219b149b77e -->

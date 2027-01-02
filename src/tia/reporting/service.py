@@ -91,13 +91,24 @@ class TIAReportService:
             }
             if set(binding_by_id) != referenced_binding_ids:
                 raise ValueError("Report references a missing persisted D03 receipt binding")
-            if any(item.scope != scope for item in binding_by_id.values()):
-                raise ValueError("D03 receipt bindings must belong to the exact report Business scope")
+            if any(
+                item.scope != scope or item.tia_request_id != request_id
+                for item in binding_by_id.values()
+            ):
+                raise ValueError(
+                    "D03 receipt bindings must belong to the exact report Business scope and request"
+                )
         operational_assessments = (
             self.operational_assessments.list_for_request(request_id, business_id=business_id)
             if self.operational_assessments is not None else ()
         )
         rfqs = self.rfqs.list_for_request(request_id, business_id=business_id)
+        request_bound_inputs = (
+            tuple(candidates) + tuple(offers) + tuple(analyses)
+            + tuple(operational_assessments) + tuple(rfqs)
+        )
+        if any(item.request_id != request_id for item in request_bound_inputs):
+            raise ValueError("Report inputs must belong to the exact report request")
         if any(item.scope != scope for item in operational_assessments):
             raise ValueError("Operational assessments must belong to the exact request scope")
 

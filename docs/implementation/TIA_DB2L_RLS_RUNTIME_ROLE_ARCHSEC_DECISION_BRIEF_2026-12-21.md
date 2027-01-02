@@ -163,3 +163,16 @@ The new single-flight index on attempt events is a uniqueness/concurrency constr
 This revalidation changes only the evidence inventory. It does not select Model A or Model B, establish a trusted tenant context, choose the production role, create grants or policies, add `FORCE ROW LEVEL SECURITY`, or authorize a runtime/deployment change. The existing decision questions in §4 remain open.
 
 The next safe engineering step is a separately reviewed current-main crosswalk of relational scope columns, parent-FK scope inheritance and repository operations for all 24 relations. Positive same-Business access must remain unimplemented until the Owner/Architecture-Security trust model is selected. No production role, credential or policy change is authorized by this addendum.
+
+
+### 7.5 Current-main relational scope matrix — PR #2341
+
+- **PR #2341** merged to `main` as `57149b07889e3aaa4979fd97374dfb7b404cf492`.
+- The disposable PostgreSQL schema contract now asserts scope-column presence/nullability and the relevant foreign-key edges for all 24 RLS-enabled TIA data relations.
+- **22/24** relations carry a direct, non-null `business_id`. The two exceptions are `tia_intake_payload_mapping_set_fields` and `tia_intake_payload_mapping_audit_outbox`; both carry only `mapping_set_id`, with a foreign key to `tia_intake_payload_mapping_sets`. Their Business scope must be inherited through that parent relation if a future policy uses a relational join.
+- **20/24** relations carry a direct, non-null `group_id`.
+- **8/24** relations carry `company_id`: seven nullable and one required. The required Company relation is `tia_d03_research_project_links`; the nullable Company relations are `tia_trade_requests`, `tia_counterparties`, `tia_research_run_coverage`, `tia_research_run_attempt_events`, `tia_intake_signals`, `tia_d03_receipt_bindings` and `tia_intake_payload_mapping_sets`.
+- `tia_intake_signal_transitions` and `tia_intake_payload_field_mappings` carry direct `business_id` but no `group_id/company_id`; both have a `signal_id` foreign key to `tia_intake_signals`.
+- The remaining 20 relations carry direct `group_id`; the two mapping child/outbox relations above are the only RLS-enabled relations without direct Group or Business columns.
+
+This is a schema/FK contract, not a complete repository-operation authorization audit. It does not prove that every read, update, delete, join or background-worker query binds the correct Business. It also does not prove Group/Company/Business hierarchy consistency for all rows, especially where Company is nullable or absent. Repository-method and write-contract review remains required before a positive RLS policy matrix can be safely designed.

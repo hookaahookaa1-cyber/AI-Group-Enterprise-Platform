@@ -229,6 +229,18 @@ Finance outputs must distinguish discovered opportunity, preliminary match, vali
 
 Canonical capability specification: `docs/architecture/FUNDING_AND_CAPITAL_ACCESS_INTELLIGENCE.md` (DEC-GROUP-013). This DOS addition is a responsibility/traceability definition only; it does not claim a live funding database, application integration, accounting capability or production operation.
 
+## 9.4 Group-wide enterprise budget and resource control — DEC-GROUP-017
+
+D06 Finance & Administration is the functional owner of Group-wide financial policy, enterprise and departmental budget envelopes, Business/project allocations, cost attribution, financial usage monitoring, settlement reconciliation and profitability/value analysis. This extends the existing D06 mandate; it does not create a separate department.
+
+The reusable technical execution layer is a shared Group/Foundation capability implemented by D02 under D06 policy. It provides task-cost estimation, policy evaluation, concurrency-safe reservations, consumption metering, settlement, release, recovery and bounded resource optimization. Agents/orchestrators may execute routine work autonomously within valid approved envelopes; D06 is not a per-task approval queue.
+
+Finance policy must support Production First: use authorized free resources and existing allocations, do not suppress useful discovery solely because profitability is not yet known, and constrain only the affected additional spend/work when limits are reached. Reprioritize, stage, optimize or use an already-approved alternative before escalating. A valid higher-level envelope may cover work without a task-specific budget. No valid authority/ceiling means no additional spend, but unrelated safe work continues.
+
+D06 owns enterprise financial policy and consolidated economics. TIA retains trade-specific commercial semantics and deal analysis; it does not create a parallel enterprise budget engine. Internal reservations/settlements do not authorize payments, subscriptions or external commitments. Owner-reserved paid-service, billing, ceiling-increase, payment, financing and material commitment gates remain unchanged.
+
+This is a target responsibility and integration direction, not a claim of complete implementation. Reuse existing D06 finance-control/budget components and Group usage/quota/reservation/settlement/cost-basis mechanisms. See `docs/governance/DEC-GROUP-017_FINANCE_OWNED_AUTONOMOUS_ENTERPRISE_RESOURCE_CONTROL.md`.
+
 ## 10. Quality and evaluation
 
 Measures:
@@ -268,7 +280,7 @@ Minimum tests:
 | FIN-IMP-006 | Define tax country profiles, official source registry and effective-date model | P1 |
 | FIN-IMP-007 | Define FX source, landed-cost and unit economics calculation contracts | P1 |
 | FIN-IMP-008 | Define financial reporting, audit and SoD controls | P1 |
-| FIN-IMP-009 | Evaluate accounting/ERP and tax tools after requirements and jurisdiction are known | P2 |
+| FIN-IMP-009 | Evaluate accounting/ERP and tax tools after requirements and jurisdiction are known | P2 |\n| FIN-IMP-010 | Integrate D06 budget policy/envelopes with shared Group resource reservation, usage and settlement controls under DEC-GROUP-017 | P1 |
 
 ## 12. Completion gate
 

@@ -202,10 +202,13 @@ The following critical paths were traced against current-main repository and app
 These are not automatic instructions to add composite constraints. Some parent relations have nullable Company scope, and adding constraints may require an approved NULL semantics and migration/backfill decision. The safe next step is to finish the method-by-method repository audit, prove existing write-path validators with targeted tests, and prepare a policy/constraint proposal for the selected Owner trust model. Do not add `SET app.business_id`, positive RLS policies, composite constraints, role grants or runtime credentials as part of this evidence-only review.
 
 
-### 7.7 Intake parent-scope negative acceptance — PR #2344
+### 7.7 Intake parent-scope negative acceptance — PRs #2344 and #2346
 
 - **PR #2344** merged to `main` as `cdda9086b59e0f89c0fbda3bcbe3ac9a75ccf537`.
-- Authenticated Intake mapping creation is now explicitly tested against a TradeRequest with the same Business ID but a different Group, and against a TradeRequest with the same Business ID but a different Company. Both are rejected before the mapping repository is called.
+- Authenticated Intake mapping creation is explicitly tested against a TradeRequest with the same Business ID but a different Group, and against a TradeRequest with the same Business ID but a different Company. Both are rejected before the mapping repository is called.
 - A D03 evidence record with a different Company under the same Business is also rejected before persistence.
-- This proves the existing TIA application boundary compares the full `Scope(group_id, company_id, business_id)`, not merely `business_id`, for these mapping-write paths. It does not create a database composite FK or a positive RLS policy; those remain separate design decisions.
-- The current test uses application-level fakes for the parent repositories. The PostgreSQL mapping repository independently re-reads/locks signal and request parent rows and compares exact scope plus versions inside its caller-owned transaction. A dedicated real-PostgreSQL parent-mismatch test remains useful to prove this repository check end to end.
+- This proves the TIA application boundary compares the full `Scope(group_id, company_id, business_id)`, not merely `business_id`, for these mapping-write paths. It does not create a database composite FK or a positive RLS policy.
+
+- **PR #2346** merged to `main` as `648b2e8d3a1ffb9a67466711b233173926bfbb7f`.
+- A disposable PostgreSQL test seeds real TradeRequest and Intake Signal parents under one scope, then calls `PostgreSQLIntakePayloadMappingRepository.create_revision` with the same Business but a different Group and, separately, a different Company. The repository's `FOR UPDATE` parent reads reject both mismatches before any mapping-set, field or audit-outbox row is written.
+- This proves the repository's locked parent comparison checks exact Group/Company/Business plus parent versions in the real PostgreSQL path. It remains an application/repository validation; no composite FK or RLS policy was added.

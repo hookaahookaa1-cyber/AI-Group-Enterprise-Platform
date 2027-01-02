@@ -8740,3 +8740,11 @@
 - `89b470401fa7` fix(TIA): verify authoritative scope on protected entity reads
 
 <!-- activity-event:push:89b470401fa76ebfc34d5f8782e47da1fe01b0d1 -->
+
+## 2027-01-02T03:45:13.012Z — Push to refs/heads/fix/tia-business-entity-read-exact-scope-2027-01-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `425e3a084bdb` test(TIA): reject and hide entity rows outside authoritative scope
+
+<!-- activity-event:push:425e3a084bdb8bb6338cb399e0c57b7964cd8cd0 -->

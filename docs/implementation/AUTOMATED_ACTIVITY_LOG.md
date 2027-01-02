@@ -5799,3 +5799,11 @@
 - `7f03026da018` docs(governance): register DEC-GROUP-017
 
 <!-- activity-event:push:7f03026da018c102bcff11d8671b2dcfcef687d0 -->
+
+## 2027-01-02T01:36:02.868Z — Push to refs/heads/docs/dec-group-017-finance-owned-autonomous-resource-control-2027-01-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `5ead950f03fb` docs(governance): record owner direction for autonomous resource control
+
+<!-- activity-event:push:5ead950f03fbcdc5039d8411baa5b6a2be0cb755 -->

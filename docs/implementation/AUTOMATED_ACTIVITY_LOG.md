@@ -8840,3 +8840,11 @@
 - `b21bbbb12f05` fix(TIA): validate exact scope on verification RFQ and risk workflows
 
 <!-- activity-event:push:b21bbbb12f05e7ffeeb00afe9484c7bd31bd0dd3 -->
+
+## 2027-01-02T03:49:38.654Z — Push to refs/heads/fix/tia-residual-scope-checks-rfq-verification-risk-2027-01-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `2a251740243e` fix(TIA): bind RFQ detail read to exact request scope
+
+<!-- activity-event:push:2a251740243e89f31b64e32168d8f62d463af6e1 -->

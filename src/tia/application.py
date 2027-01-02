@@ -3481,7 +3481,7 @@ class TIAApplication:
                     scenario = scenario_by_offer.get(item.offer_id)
                     if scenario is None:
                         continue
-                    request = self.trade_requests.get_for_business(
+                    request = self._get_trade_request_for_business_exact(
                         scenario.offer.request_id,
                         business_id=item.scope.business_id,
                     )
@@ -3499,7 +3499,7 @@ class TIAApplication:
             scenario = scenario_by_offer.get(item.offer_id)
             if scenario is None or scenario.offer.scope != item.scope:
                 raise ValueError("D03 receipt preparation requires an exact analyzed Offer")
-            request = self.trade_requests.get_for_business(
+            request = self._get_trade_request_for_business_exact(
                 scenario.offer.request_id,
                 business_id=item.scope.business_id,
             )
@@ -3589,7 +3589,7 @@ class TIAApplication:
         for request_id, binding in binding_pairs:
             bindings_by_request.setdefault(request_id, []).append(binding)
         for snapshot in request_snapshots:
-            current = self.trade_requests.get_for_business(
+            current = self._get_trade_request_for_business_exact(
                 snapshot.request_id, business_id=snapshot.scope.business_id,
             )
             if current.version != snapshot.version or current.scope != snapshot.scope:
@@ -3722,7 +3722,7 @@ class TIAApplication:
                 if not provenance.d03_receipt_binding_refs:
                     continue
                 offer = offers_by_id[provenance.offer_id]
-                request = self.trade_requests.get_for_business(
+                request = self._get_trade_request_for_business_exact(
                     offer.request_id, business_id=record.scope.business_id,
                 )
                 if request.scope != provenance.scope:
@@ -3871,7 +3871,7 @@ class TIAApplication:
         by_key = {item.key: item for item in operational_inputs}
         existing_reference = by_key.get("landed_cost_analysis_ref")
         with self.foundation.repository.transaction():
-            request = self.trade_requests.get_for_business(
+            request = self._get_trade_request_for_business_exact(
                 request_id, business_id=scope.business_id,
             )
             if request.scope != scope:

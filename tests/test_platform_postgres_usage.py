@@ -274,5 +274,143 @@ class PostgreSQLProviderUsageGuardTests(unittest.TestCase):
         self.assertEqual(self.guard.snapshot("POLICY-FREE", business_id="BUS-A").units_committed, 1)
 
 
+    def test_settlement_rolls_back_when_post_update_readback_fails(self):
+        class FailAfterSettlementUpdateCursor:
+            def __init__(self, cursor, owner):
+                self._cursor = cursor
+                self._owner = owner
+
+            def execute(self, query, params=None):
+                normalized = " ".join(query.split()).upper()
+                if self._owner.updated and normalized.startswith("SELECT"):
+                    self._owner.updated = False
+                    raise RuntimeError("injected settlement readback failure")
+                result = self._cursor.execute(query, params)
+                if (
+                    "UPDATE PROVIDER_USAGE_RESERVATIONS" in normalized
+                    and "SET STATUS='SETTLED'" in normalized
+                ):
+                    self._owner.updated = True
+                return result
+
+            def __enter__(self):
+                self._cursor.__enter__()
+                return self
+
+            def __exit__(self, exc_type, exc, traceback):
+                return self._cursor.__exit__(exc_type, exc, traceback)
+
+            def __getattr__(self, name):
+                return getattr(self._cursor, name)
+
+        class FailAfterSettlementUpdateConnection:
+            def __init__(self, connection):
+                self._connection = connection
+                self.updated = False
+
+            def transaction(self):
+                return self._connection.transaction()
+
+            def cursor(self, *args, **kwargs):
+                return FailAfterSettlementUpdateCursor(
+                    self._connection.cursor(*args, **kwargs), self,
+                )
+
+            def __getattr__(self, name):
+                return getattr(self._connection, name)
+
+        reservation = self.reserve(
+            key="idem-settlement-rollback", reservation="RSV-SETTLEMENT-ROLLBACK", units=1,
+        )
+        original_connection = self.guard._connection
+        self.guard._connection = FailAfterSettlementUpdateConnection(original_connection)
+        try:
+            with self.assertRaisesRegex(RuntimeError, "injected settlement readback failure"):
+                self.guard.settle(
+                    reservation.reservation_id, business_id="BUS-A",
+                    actual_units=1, actual_cost=Decimal("0"),
+                    settled_at=self.now, cost_basis="ZERO_COST",
+                )
+        finally:
+            self.guard._connection = original_connection
+
+        persisted = self.guard.get_reservation(
+            reservation.reservation_id, business_id="BUS-A",
+        )
+        self.assertEqual(persisted.status, UsageReservationStatus.RESERVED)
+        settled = self.guard.settle(
+            reservation.reservation_id, business_id="BUS-A",
+            actual_units=1, actual_cost=Decimal("0"),
+            settled_at=self.now, cost_basis="ZERO_COST",
+        )
+        self.assertEqual(settled.status, UsageReservationStatus.SETTLED)
+
+    def test_concurrent_duplicate_execution_invokes_provider_once(self):
+        from ai_group_platform.provider_execution import GovernedProviderExecutor
+
+        started = threading.Event()
+        release = threading.Event()
+        calls_lock = threading.Lock()
+        provider_calls = 0
+        duplicate_calls = 0
+        idempotency_key = "tia-search-execution-concurrent-duplicate"
+        reservation_id = "RSV-CONCURRENT-DUPLICATE"
+
+        def operation():
+            nonlocal provider_calls
+            with calls_lock:
+                provider_calls += 1
+            started.set()
+            if not release.wait(timeout=10):
+                raise TimeoutError("provider test operation was not released")
+            return "provider-result"
+
+        def duplicate_operation():
+            nonlocal duplicate_calls
+            with calls_lock:
+                duplicate_calls += 1
+            return "duplicate-provider-result"
+
+        first_executor = GovernedProviderExecutor(self.guard)
+        first_args = dict(
+            policy_id=self.policy.policy_id, business_id=self.policy.business_id,
+            provider_id=self.policy.provider_id, service_id=self.policy.service_id,
+            idempotency_key=idempotency_key, units=1,
+            reserved_cost=Decimal("0"), currency="USD", occurred_at=self.now,
+            reservation_id=reservation_id,
+            usage_meter=lambda _result: (1, Decimal("0")),
+        )
+        with psycopg.connect(DSN) as second_connection:
+            second_guard = PostgreSQLProviderUsageGuard(second_connection)
+            second_executor = GovernedProviderExecutor(second_guard)
+            with ThreadPoolExecutor(max_workers=1) as pool:
+                first = pool.submit(
+                    first_executor.execute, **first_args, operation=operation,
+                )
+                self.assertTrue(started.wait(timeout=10))
+                try:
+                    with self.assertRaises(UsageReservationAlreadyExists):
+                        second_executor.execute(
+                            **first_args, operation=duplicate_operation,
+                        )
+                finally:
+                    release.set()
+                receipt = first.result(timeout=10)
+
+        self.assertEqual(provider_calls, 1)
+        self.assertEqual(duplicate_calls, 0)
+        self.assertEqual(receipt.reservation.reservation_id, reservation_id)
+        self.assertEqual(receipt.settlement.status, UsageReservationStatus.SETTLED)
+        persisted = self.guard.get_reservation(reservation_id, business_id="BUS-A")
+        self.assertEqual(persisted.status, UsageReservationStatus.SETTLED)
+        with self.connection.cursor() as cur:
+            cur.execute(
+                "SELECT COUNT(*) FROM provider_usage_reservations "
+                "WHERE business_id=%s AND idempotency_key=%s",
+                ("BUS-A", idempotency_key),
+            )
+            self.assertEqual(cur.fetchone()[0], 1)
+
+
 if __name__ == "__main__":
     unittest.main()

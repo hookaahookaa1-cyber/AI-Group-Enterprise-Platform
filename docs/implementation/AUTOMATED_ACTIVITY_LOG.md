@@ -11675,3 +11675,14 @@
 - `fc521c2bd825` test(TIA): assert same-key NOT_STARTED replay is blocked
 
 <!-- activity-event:push:fc521c2bd825e4502964402ca3e221f2d37bec25 -->
+
+## 2027-01-02T14:01:51.866Z — PR #2392 synchronize: fix(TIA): block duplicate search run replay
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: fc521c2bd825e4502964402ca3e221f2d37bec25
+- Base: main
+- Merged: false
+- Merge commit: 80a7a34c1b68904219f6d3dee75d5a8528629048
+
+<!-- activity-event:pull_request:synchronize:6195721529:fc521c2bd825e4502964402ca3e221f2d37bec25 -->

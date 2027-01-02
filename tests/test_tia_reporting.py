@@ -813,7 +813,7 @@ class TIAReportServiceTests(unittest.TestCase):
         wrong_scope = Scope("GRP-001", "CO-OTHER", "BUS-TIA")
 
         class WrongScopeAnalysisRepository:
-            def list_for_request(_self, request_id, *, business_id, limit):
+            def list_for_request(_self, request_id, *, business_id, limit=None):
                 return tuple(replace(item, scope=wrong_scope) for item in original)
 
         self.service.analyses = WrongScopeAnalysisRepository()

@@ -2985,6 +2985,7 @@ class TIAApplication:
             provider_id=self.country_desk_search_provider_id,
             provider_version=self.country_desk_search_provider_version,
             service_id=self.country_desk_search_runtime.service_id,
+            usage_reservation_id=expected_reservation_id,
         )
         try:
             result = await execute_country_desk_search_governed(

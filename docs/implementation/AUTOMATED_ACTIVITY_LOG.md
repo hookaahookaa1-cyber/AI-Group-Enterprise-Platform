@@ -8526,3 +8526,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:fix/tia-request-transition-evidence-rfq-exact-scope-2027-01-02:00058948cc51cb23a1f07a02a26f459ccc0c229d -->
+
+## 2027-01-02T03:35:17.636Z — Push to refs/heads/fix/tia-request-transition-evidence-rfq-exact-scope-2027-01-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f2a9ffa34453` fix(TIA): validate authoritative request scope on transition evidence and RFQ
+
+<!-- activity-event:push:f2a9ffa34453ec0bf54594890914cc219733f6b2 -->

@@ -712,6 +712,9 @@ class TIAApplicationResearchDeskTests(unittest.TestCase):
                 self.events.append(event)
                 return event
 
+            def list_attempt_events_for_business(self, run_id, *, business_id, limit):
+                return tuple(event for event in self.events if event.run_id == run_id)[:limit]
+
         event_repository = EventRepository()
         app.research_run_coverage_repository = event_repository
         app.country_desk_search_runtime = SimpleNamespace(service_id=service_id)

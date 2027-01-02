@@ -8694,3 +8694,14 @@
 - `7eae5c15a209` docs(TIA): record 24-relation repository inventory handover
 
 <!-- activity-event:push:7eae5c15a20914d0e74f5e08c0c1ccbd3d165757 -->
+
+## 2027-01-02T03:43:17.299Z — PR #2357 opened: docs(TIA): inventory scope predicates across 24 TIA relations
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 7eae5c15a20914d0e74f5e08c0c1ccbd3d165757
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6189651711:7eae5c15a20914d0e74f5e08c0c1ccbd3d165757 -->

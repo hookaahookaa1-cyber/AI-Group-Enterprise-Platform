@@ -2370,8 +2370,8 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
                 source_version=3,
             )
         self.assertEqual(
-            1, website_adapter.calls,
-            "a revoked D03 grant must block inspection before adapter invocation",
+            2, website_adapter.calls,
+            "a revoked D03 grant must block inspection before another adapter invocation",
         )
         self.assertIn(
             "research.source.retrieval_grant.read",

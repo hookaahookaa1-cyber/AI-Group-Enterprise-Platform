@@ -9257,3 +9257,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:6189842954:b50c8dc1de59e05516884dc14b84adb99c294924 -->
+
+## 2027-01-02T04:04:53.766Z — Push to refs/heads/fix/tia-accepted-discovery-counterparty-scope-2027-01-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a6a8b8420eb1` fix(TIA): validate promoted counterparty scope on accepted candidate replay
+
+<!-- activity-event:push:a6a8b8420eb156bddf1a2d8a6854a8c15b563293 -->

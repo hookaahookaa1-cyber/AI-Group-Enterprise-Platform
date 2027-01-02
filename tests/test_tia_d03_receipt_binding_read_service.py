@@ -269,6 +269,57 @@ def test_ambiguous_d03_source_url_fails_closed():
         )
 
 
+@pytest.mark.parametrize(
+    "mismatched_scope",
+    (
+        Scope("GRP-OTHER", "COMP-001", "BUS-001"),
+        Scope("GRP-001", "COMP-OTHER", "BUS-001"),
+    ),
+)
+def test_tia_evidence_with_same_business_but_wrong_group_or_company_fails_before_d03(mismatched_scope):
+    from dataclasses import replace
+
+    service = _service()
+    with pytest.raises(
+        TIAEvidenceD03ReceiptBindingReadError,
+        match="TIA evidence must match the exact request Business scope",
+    ):
+        service.prepare(
+            object(),
+            request=_request(),
+            tia_evidence=(replace(_tia_evidence(), scope=mismatched_scope),),
+            correlation_id="tia-analysis:wrong-tia-evidence-scope",
+        )
+
+
+@pytest.mark.parametrize(
+    "mismatched_scope",
+    (
+        Scope("GRP-OTHER", "COMP-001", "BUS-001"),
+        Scope("GRP-001", "COMP-OTHER", "BUS-001"),
+    ),
+)
+def test_d03_evidence_page_with_same_business_but_wrong_group_or_company_fails_closed(mismatched_scope):
+    class WrongScopeD03ReadPort(FakeD03ReadPort):
+        def list_project_evidence(
+            self, context, *, scope, purpose, correlation_id, project_id, cursor, page_size,
+        ):
+            return _page(
+                self.evidence, scope=mismatched_scope, fingerprint="wrong-scope-evidence",
+            )
+
+    readback = FakeReadBack()
+    service = _service(d03=WrongScopeD03ReadPort(), readback=readback)
+    with pytest.raises(TIAEvidenceD03ReceiptBindingReadError, match="scope"):
+        service.prepare(
+            object(),
+            request=_request(),
+            tia_evidence=(_tia_evidence(),),
+            correlation_id="tia-analysis:wrong-d03-evidence-scope",
+        )
+    assert readback.calls == []
+
+
 def test_stale_request_version_project_link_fails_closed():
     d03 = FakeD03ReadPort()
     service = _service(link=_link(request_version=3), d03=d03)

@@ -770,6 +770,33 @@ class TIAApplication:
                 created_at=now,
             )
 
+    def _canonicalize_new_trade_request_scope(
+        self, request: TradeRequest,
+    ) -> TradeRequest:
+        """Fill omitted Company scope only from the authoritative Foundation Business."""
+        business_reader = getattr(self.foundation.repository, "get_business", None)
+        if not callable(business_reader):
+            raise TIAResearchIntegrationError(
+                "Foundation Business read port is unavailable for TradeRequest scope resolution"
+            )
+        business = business_reader(request.scope.business_id)
+        if business is None:
+            raise TIAAuthorizationError("Business scope is not available")
+        if (
+            request.scope.group_id != business.group_id
+            or request.scope.business_id != business.business_id
+            or request.scope.company_id not in (None, business.company_id)
+        ):
+            raise TIAAuthorizationError(
+                "TradeRequest scope does not match the authoritative Foundation Business"
+            )
+        canonical_scope = Scope(
+            business.group_id, business.company_id, business.business_id,
+        )
+        return request if request.scope == canonical_scope else replace(
+            request, scope=canonical_scope,
+        )
+
     def create_trade_request_idempotently_as(
         self, context: TrustedRequestContext, request: TradeRequest, *,
         idempotency_key: str,
@@ -780,6 +807,7 @@ class TIAApplication:
         can safely read the committed request within the still-valid outer UoW.
         """
         self._require_shared_uow(self.trade_requests)
+        request = self._canonicalize_new_trade_request_scope(request)
         key = _validate_tia_request_idempotency_key(idempotency_key)
         fingerprint = _tia_request_create_fingerprint(request)
         repository = self.foundation.repository
@@ -845,6 +873,7 @@ class TIAApplication:
         self, context: TrustedRequestContext, request: TradeRequest,
     ) -> TradeRequest:
         self._require_shared_uow(self.trade_requests)
+        request = self._canonicalize_new_trade_request_scope(request)
         repository = self.foundation.repository
         if getattr(repository, "audit_append_staged_is_atomic", False) is True:
             # One concrete W1 protected-operation slice: the scoped authorization

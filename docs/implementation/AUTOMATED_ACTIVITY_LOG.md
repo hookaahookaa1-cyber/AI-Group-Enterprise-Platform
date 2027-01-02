@@ -9561,3 +9561,14 @@
 - `e3df3a6e2ed7` test(TIA): include reviewed mapping reference in D03 report fixture
 
 <!-- activity-event:push:e3df3a6e2ed76478a1ba4e37f4de718d4cf7d062 -->
+
+## 2027-01-02T05:03:12.207Z — PR #2368 synchronize: test(TIA): cover report aggregation exact-scope joins
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: e3df3a6e2ed76478a1ba4e37f4de718d4cf7d062
+- Base: main
+- Merged: false
+- Merge commit: 8f7e0d065fbfef1b2c52953841b84dfa38f6b4f8
+
+<!-- activity-event:pull_request:synchronize:6190364642:e3df3a6e2ed76478a1ba4e37f4de718d4cf7d062 -->

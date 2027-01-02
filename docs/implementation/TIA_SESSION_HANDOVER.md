@@ -1444,3 +1444,11 @@ These changes improve retry intent, lineage and durable outcome recovery. They d
 3. Add focused negative PostgreSQL tests where current parent relationships can cross Group/Company while retaining Business IDs; preserve valid same-scope and nullable-Company semantics.
 4. Produce a decision-ready RLS/runtime-role proposal only after the method audit. Keep Model A/Model B unselected until the explicit Owner decision. No tenant GUC, role/grant, positive policy, composite FK or runtime credential changes in this audit phase.
 5. Preserve production-first behavior: do not block progressive discovery, do not promote unverified evidence, and do not add external provider/communication side effects. Keep rollback, reconnect, exact idempotency, bounded-history and partial-recovery guarantees.
+
+
+## 2027-01-02 continuation — bounded 24-relation PostgreSQL repository inventory
+
+- **PR #2356** merged as `1fa24c55123c4e43be4c31352ac4ced03a33a50f`, recording #2354/#2355 and the next method-level audit.
+- Current-main source inspection now maps all 24 RLS-enabled TIA data relations to their PostgreSQL repository surfaces, observed Business/full-Scope selectors, write patterns and parent-validation boundaries in `TIA_DB2L_RLS_RUNTIME_ROLE_ARCHSEC_DECISION_BRIEF_2026-12-21.md` §7.11.
+- Key distinction: most repository methods filter by Business, while D03 project-link selectors bind Group/Company/Business; immutable Intake mapping revision creation locks both parents and checks exact scope/version; Intake mapping audit relay scans lifecycle state as an internal worker, not a tenant-facing API.
+- The inventory is not yet a complete call-site audit. Next inspect all application and worker callers for each relation and record actor, trusted scope source, parent lineage, UoW and audit. No RLS policies, FORCE RLS, composite constraints, runtime roles, grants or tenant GUC changes are authorized by this inventory.

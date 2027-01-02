@@ -244,3 +244,47 @@ The remaining exact-scope review should cover same-Business/different-Group and 
 - Current application-level TradeRequest read/write paths have therefore been reviewed for exact scope, but this is not proof of complete authorization coverage for every repository method, background worker, reporting join or database role. Continue the separate 24-relation method audit.
 - All exact-head checks for #2354 and #2355 passed, including contract tests, PostgreSQL conformance, enterprise batch, census, operational acceptance and append-event.
 - No RLS policies, `FORCE ROW LEVEL SECURITY`, composite FKs, tenant GUC, runtime roles/grants, credentials, provider activation or production deployment were added.
+
+
+### 7.11 Current-main repository scope inventory for the 24 RLS-enabled TIA relations
+
+This is a bounded source inspection of the current PostgreSQL repository adapters and their public methods. It records what each adapter filters or locks itself, and where application/worker validation remains part of the trust boundary. It is not a claim that every call site, background job or reporting join has completed security review.
+
+| # | Relation | Repository surface / observed read behavior | Write and parent-scope boundary |
+|---:|---|---|---|
+| 1 | `tia_trade_requests` | `get_for_business`, `get_for_business_for_update`, and `list_for_business` filter by Business; `get` is an unscoped repository primitive. | Create/save are caller-UoW operations. TIA now validates the complete stored Scope against Foundation on protected detail paths and canonicalizes omitted Company only from Foundation at creation. |
+| 2 | `tia_counterparties` | `get` and `list_for_business` filter by Business. | `create` inserts the supplied record; exact Foundation authorization and parent identity are application responsibilities. |
+| 3 | `tia_discovery_candidates` | `get_for_request`, `set_status`, and `list_for_request` filter by request and Business. | `add` inserts a candidate. TIA discovery composition is responsible for deriving its request scope and preserving evidence/identity status. |
+| 4 | `tia_research_run_coverage` | `get_for_business`, `list_for_business`, and idempotency lookup filter by Business/request. | `add` is append/idempotency oriented. TIA derives the persisted record Scope from an authorized TradeRequest and reconciles exact retry identities before finalization. |
+| 5 | `tia_source_evidence` | `get_evidence` and subject listing filter by Business (and subject identity). | `add_evidence` inserts the record. TIA checks exact subject, request/counterparty and evidence scope before trusted writes. |
+| 6 | `tia_claim_assessments` | Assessment reads/listing filter by Business, subject and claim. | `add_assessment` inserts; TIA checks the exact subject Scope and every evidence reference before append. |
+| 7 | `tia_supplier_offers` | `get_for_business` and `list_for_request` filter by Business; update reloads the current row by Business and uses version matching. | Create is an insert; TIA Offer intake validates request/counterparty and exact scope before it reaches the repository. |
+| 8 | `tia_rfq_drafts` | `get_for_business`, request listing and Business listing filter by Business. Save reloads the current RFQ by Business and updates with version matching. | Create is an insert; TIA now checks the persisted TradeRequest against Foundation and validates the counterparty before create. |
+| 9 | `tia_commercial_analyses` | `get_for_business` and `list_for_request` filter by Business/request. | `add` inserts; TIA checks analyzed Offer/request Scope, exact evidence links and D03 receipt lineage before committing. |
+| 10 | `tia_offer_risk_reviews` | `list_for_offer` filters by Offer and Business. | `add` inserts; the risk-review application validates Offer and evidence scope. |
+| 11 | `tia_reports` | `get_for_business` and `list_for_request` filter by Business/request. | `add` inserts; reporting service performs source/parent lineage validation. The repository is not a standalone authorization boundary. |
+| 12 | `tia_operational_assessments` | Latest/list reads filter by request and Business. | `add` inserts; TIA atomic commercial/operational flow now validates the authoritative request Scope before persisting the assessment. |
+| 13 | `tia_d03_research_project_links` | Request/project reads bind exact Group, Company and Business, plus request/project version. | Create is a caller-UoW operation; TIA validates the authorized persisted request and D03 active immutable project reference. |
+| 14 | `tia_verification_checks` | Listing filters by counterparty and Business. | `add` inserts; TIA verification service validates counterparty, evidence and criterion relationships. |
+| 15 | `tia_intake_signals` | Business-scoped get and locked get exist; `get_scope_for_signal` is a metadata/scope-resolution primitive. | Create inserts a scoped signal; TIA resolves the Foundation scope before protected Intake operations. |
+| 16 | `tia_intake_signal_transitions` | Transition history filters by signal and Business. | Transition append/update path checks signal ID, Business and expected version; it remains an application-mediated state transition. |
+| 17 | `tia_intake_payload_field_mappings` | Legacy field-mapping reads use Business/signal/request identity. | Legacy writes are separate from immutable mapping-set revisions; do not treat a Business predicate as proof of exact parent lineage. |
+| 18 | `tia_offer_fact_evidence_links` | List reads filter by Offer, Business and Offer version. | Append inserts the link; TIA validates the exact Offer and Evidence parent records before write. |
+| 19 | `tia_analysis_input_evidence_links` | List reads filter by Offer, Business and Offer version. | Append inserts the link; TIA validates the exact Analysis input, Offer and Evidence references before write. |
+| 20 | `tia_d03_receipt_bindings` | Reads filter by TIA Evidence and Business or list by Business. | Append inserts the immutable binding; TIA/D03 read service validates the full Scope, request snapshot, active project link/version and receipt lineage before write. |
+| 21 | `tia_intake_payload_mapping_sets` | Verified-set loading joins the mapping set to its audit outbox, Intake Signal and TradeRequest; the selected mapping set is Business-scoped. | Revision creation locks the parent Signal and TradeRequest and compares exact Group/Company/Business plus versions before inserting. |
+| 22 | `tia_intake_payload_mapping_set_fields` | Fields are loaded by mapping-set ID after the parent mapping set has been selected and verified. | Child rows inherit scope through the mapping-set parent; they have no direct tenant discriminator. |
+| 23 | `tia_intake_payload_mapping_audit_outbox` | Relay worker lists pending/unknown/quarantined records by lifecycle state, not by caller Business. This is a system-worker surface, not a user-facing tenant list. | The outbox carries a typed scope-bound event envelope; relay reconciliation/acknowledgement is an internal cross-Business worker operation and must remain separately authorized/audited. |
+| 24 | `tia_research_run_attempt_events` | Append-only history reads filter by run/request and Business; a trigger prevents mutation. | Append stores Group/Company/Business and request/run lineage. TIA validates the authorized persisted request before appending and before exposing history. |
+
+#### 7.11.1 Cross-cutting repository findings
+
+1. Most business adapters are caller-connection/caller-UoW components. A Business predicate on an adapter method is useful defense in depth, but does not independently prove the caller's authorization or the referenced parent's Group/Company.
+2. Several `add/create` methods intentionally accept already-validated domain records and perform inserts rather than re-authorizing the caller. The application service must validate the full scope and parent lineage before invoking them.
+3. The D03 project-link repository is stronger at read time: its selectors include Group, Company and Business. Other adapters predominantly filter by Business because the current relational schemas do not consistently carry the full scope tuple on every relation.
+4. Intake mapping revision creation is a stronger write path: it locks both parents and compares exact Group/Company/Business plus versions before append. Its child-field table inherits scope through the mapping-set ID.
+5. The Intake mapping audit relay's unscoped lifecycle-state scan is an intentional internal worker pattern, not evidence of an unscoped user API. It needs a separately reviewed worker identity, Foundation envelope validation and durable acknowledgement semantics.
+6. Research Run Coverage and Attempt Events store full scope metadata, but repository reads filter by Business. The application-level authoritative TradeRequest check is therefore essential for Group/Company integrity.
+7. None of these observations changes the current RLS fact: ENABLE ROW LEVEL SECURITY exists without positive policies or FORCE RLS. No runtime role or deployment role is inferred from repository tests.
+
+The next audit increment should inspect every application and worker call site for these repository methods, then validate the effective actor, full-scope source, parent joins, UoW and audit behavior. Do not add policies, composite constraints, role grants or tenant GUC context until the Owner trust-model decision is made.

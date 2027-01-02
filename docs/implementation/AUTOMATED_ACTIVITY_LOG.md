@@ -9814,3 +9814,14 @@
 - `4069cd7f48f0` test(TIA): reject Research Run coverage request identity drift
 
 <!-- activity-event:push:4069cd7f48f0a34b7e481d36034d0f0afff037a7 -->
+
+## 2027-01-02T05:11:06.696Z — PR #2370 synchronize: test(TIA): reject cross-scope Research Run history
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 4069cd7f48f0a34b7e481d36034d0f0afff037a7
+- Base: main
+- Merged: false
+- Merge commit: 3fa5eb82a68f30addaec2cfa69438a837bd117bd
+
+<!-- activity-event:pull_request:synchronize:6190444080:4069cd7f48f0a34b7e481d36034d0f0afff037a7 -->

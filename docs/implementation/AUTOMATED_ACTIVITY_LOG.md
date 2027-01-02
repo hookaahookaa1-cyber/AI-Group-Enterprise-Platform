@@ -9629,3 +9629,14 @@
 - `31d14425233a` docs(TIA): advance report and worker call-site audit handover
 
 <!-- activity-event:push:31d14425233a9f84f0c6be6a1d76d75bce14da84 -->
+
+## 2027-01-02T05:04:50.555Z — PR #2369 opened: docs(TIA): record report join coverage and worker caller audit
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 31d14425233a9f84f0c6be6a1d76d75bce14da84
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6190409993:31d14425233a9f84f0c6be6a1d76d75bce14da84 -->

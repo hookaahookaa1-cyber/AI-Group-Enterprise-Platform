@@ -2077,7 +2077,7 @@ class TIAApplicationResearchDeskPostgreSQLRetryReplayTests(unittest.TestCase):
             now = datetime.now(timezone.utc)
             usage_profile = SearchUsageProfile(
                 policy_id=policy_id, service_id="search-api", reserved_units=1,
-                reserved_cost=Decimal("0"), currency="USD",
+                reserved_cost=Decimal("0.02"), currency="USD",
             )
             from ai_group_platform.postgres_usage import PostgreSQLProviderUsageGuard
             from ai_group_platform.usage import ProviderUsagePolicy

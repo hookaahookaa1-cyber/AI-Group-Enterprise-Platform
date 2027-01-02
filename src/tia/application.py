@@ -898,9 +898,11 @@ class TIAApplication:
     ) -> tuple[TradeRequest, ...]:
         actor = self._authorize_business(context, "tia.request.read", business_id)
         with self.foundation.repository.transaction():
+            expected_scope = self._authoritative_business_scope(business_id)
             records = self.trade_requests.list_for_business(business_id, limit=limit)
+            scoped_records = tuple(item for item in records if item.scope == expected_scope)
             self._audit(actor, "tia.request.list", "trade_request_collection", business_id, business_id)
-        return records
+        return scoped_records
 
     def get_trade_request_as(
         self, context: TrustedRequestContext, *, request_id: str, business_id: str,
@@ -1403,35 +1405,38 @@ class TIAApplication:
             gaps=provenance.gaps,
         )
 
-    def _authorize_business(self, context: TrustedRequestContext, permission: str, business_id: str) -> str:
-        business = self.foundation.repository.get_business(business_id)
+    def _authoritative_business_scope(self, business_id: str) -> Scope:
+        business_reader = getattr(self.foundation.repository, "get_business", None)
+        if not callable(business_reader):
+            raise TIAResearchIntegrationError(
+                "Foundation Business read port is unavailable for exact scope validation"
+            )
+        business = business_reader(business_id)
         if business is None:
             raise TIAAuthorizationError("Business scope is not available")
+        return Scope(business.group_id, business.company_id, business.business_id)
+
+    def _assert_authoritative_business_scope(self, scope: Scope) -> Scope:
+        expected_scope = self._authoritative_business_scope(scope.business_id)
+        if scope != expected_scope:
+            raise TIAResearchIntegrationError(
+                "Record scope does not match the authoritative Foundation Business scope"
+            )
+        return expected_scope
+
+    def _authorize_business(self, context: TrustedRequestContext, permission: str, business_id: str) -> str:
         return self._authorize(
-            context, permission,
-            Scope(business.group_id, business.company_id, business.business_id),
+            context, permission, self._authoritative_business_scope(business_id),
         )
 
     def _get_trade_request_for_business_exact(
         self, request_id: str, *, business_id: str,
     ):
         """Read a request only when its complete persisted scope matches Foundation."""
-        business_reader = getattr(self.foundation.repository, "get_business", None)
-        if not callable(business_reader):
-            raise TIAResearchIntegrationError(
-                "Foundation Business read port is unavailable for exact request-scope validation"
-            )
-        business = business_reader(business_id)
-        if business is None:
-            raise TIAResearchIntegrationError(
-                "Authoritative Foundation Business record is unavailable for request-scope validation"
-            )
         request = self.trade_requests.get_for_business(
             request_id, business_id=business_id,
         )
-        expected_scope = Scope(
-            business.group_id, business.company_id, business.business_id,
-        )
+        expected_scope = self._authoritative_business_scope(business_id)
         if request.scope != expected_scope:
             raise TIAResearchIntegrationError(
                 "TradeRequest scope does not match the authoritative Foundation Business scope"
@@ -1453,6 +1458,7 @@ class TIAApplication:
         actor = self._authorize_business(context, "tia.counterparty.read", business_id)
         with self.foundation.repository.transaction():
             item = self.counterparties.get(counterparty_id, business_id=business_id)
+            self._assert_authoritative_business_scope(item.scope)
             self._audit(actor, "tia.counterparty.read", "counterparty", counterparty_id, business_id)
         return item
 
@@ -1465,6 +1471,7 @@ class TIAApplication:
             counterparty = self.counterparties.get(
                 counterparty_id, business_id=business_id,
             )
+            self._assert_authoritative_business_scope(counterparty.scope)
             records = self.evidence.list_for_subject(
                 counterparty_id, business_id=business_id,
                 subject_type="counterparty", limit=limit,
@@ -1487,6 +1494,7 @@ class TIAApplication:
             counterparty = self.counterparties.get(
                 counterparty_id, business_id=business_id,
             )
+            self._assert_authoritative_business_scope(counterparty.scope)
             assessments = self.evidence.list_assessments_for_subject(
                 business_id=business_id, subject_type="counterparty",
                 subject_id=counterparty_id, limit=limit,
@@ -3162,6 +3170,7 @@ class TIAApplication:
         actor = self._authorize_business(context, "tia.rfq.read", business_id)
         with self.foundation.repository.transaction():
             item = self.rfqs.get_for_business(rfq_id, business_id=business_id)
+            self._assert_authoritative_business_scope(item.scope)
             self._audit(actor, "tia.rfq.read", "rfq_draft", rfq_id, business_id)
         return item
 
@@ -3237,11 +3246,18 @@ class TIAApplication:
             raise RuntimeError("Offer repository is not configured")
         actor = self._authorize_business(context, "tia.offer.read", business_id)
         with self.foundation.repository.transaction():
+            request = self._get_trade_request_for_business_exact(
+                request_id, business_id=business_id,
+            )
             result = self.offers.list_for_request(
                 request_id, business_id=business_id, limit=limit,
             )
+            scoped_result = tuple(
+                item for item in result
+                if item.scope == request.scope and item.request_id == request_id
+            )
             self._audit(actor, "tia.offer.read", "trade_request", request_id, business_id)
-        return result
+        return scoped_result
 
 
     def record_offer_fact_evidence_link_as(
@@ -3304,7 +3320,11 @@ class TIAApplication:
         )
         with self.foundation.repository.transaction():
             offer = self.offers.get_for_business(offer_id, business_id=business_id)
-            if offer.request_id != request_id:
+            self._assert_authoritative_business_scope(offer.scope)
+            request = self._get_trade_request_for_business_exact(
+                request_id, business_id=business_id,
+            )
+            if offer.request_id != request.request_id or offer.scope != request.scope:
                 raise OfferNotFound(offer_id)
             fact_links = self.offer_fact_evidence_links.list_for_offer(
                 offer_id, business_id=business_id, offer_version=offer.version,
@@ -3331,6 +3351,7 @@ class TIAApplication:
         )
         with self.foundation.repository.transaction():
             offer = self.offers.get_for_business(offer_id, business_id=business_id)
+            self._assert_authoritative_business_scope(offer.scope)
             links = self.offer_fact_evidence_links.list_for_offer(
                 offer_id, business_id=business_id, offer_version=offer.version,
             )
@@ -3964,6 +3985,7 @@ class TIAApplication:
             record = repository.get_for_business(
                 analysis_id, business_id=business_id,
             )
+            self._assert_authoritative_business_scope(record.scope)
             self._audit(
                 actor, "tia.analysis.read", "commercial_analysis",
                 record.analysis_id, business_id,
@@ -4000,6 +4022,9 @@ class TIAApplication:
             raise RuntimeError("Operational assessment service is not configured")
         actor = self._authorize_business(context, "tia.analysis.run", business_id)
         with self.foundation.repository.transaction():
+            self._get_trade_request_for_business_exact(
+                request_id, business_id=business_id,
+            )
             result = self.operational_assessment.assess(
                 request_id=request_id, business_id=business_id,
                 inputs=inputs, assessed_at=assessed_at,
@@ -4020,6 +4045,9 @@ class TIAApplication:
             raise RuntimeError("TIA reporting service is not configured")
         actor = self._authorize_business(context, "tia.report.generate", business_id)
         with self.foundation.repository.transaction():
+            self._get_trade_request_for_business_exact(
+                request_id, business_id=business_id,
+            )
             report = self.reporting.generate(
                 request_id=request_id,
                 business_id=business_id,

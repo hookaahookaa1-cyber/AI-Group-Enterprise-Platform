@@ -6000,3 +6000,11 @@
 - `9a0f028de78b` docs(governance): add DEC-GROUP-017 resource control decision
 
 <!-- activity-event:push:9a0f028de78b5936090d491121ef74b0c51c6a9d -->
+
+## 2027-01-02T01:42:52.921Z — Push to refs/heads/docs/dec-group-017-finance-owned-autonomous-resource-control-refresh-2027-01-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `526c52fe24a1` docs(governance): record Owner direction for resource control
+
+<!-- activity-event:push:526c52fe24a128d92f2611139bba8b177cf9f4b0 -->

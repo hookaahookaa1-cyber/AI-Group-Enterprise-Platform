@@ -7853,3 +7853,14 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:6189194307:369a69becaa24e8abb045ff5b5860bd92b214072 -->
+
+## 2027-01-02T02:54:27.751Z — PR #2347 closed: docs(TIA): record real PostgreSQL parent-scope rejection
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 369a69becaa24e8abb045ff5b5860bd92b214072
+- Base: main
+- Merged: true
+- Merge commit: 951cfccb6bbc3646e503435a69543cf218ff0804
+
+<!-- activity-event:pull_request:closed:6189194307:369a69becaa24e8abb045ff5b5860bd92b214072 -->

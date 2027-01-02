@@ -9211,3 +9211,14 @@
 - `ccbfd96a41c0` fix(TIA): validate exact scope on Offer evidence mapping reads
 
 <!-- activity-event:push:ccbfd96a41c01210886b6ebf691b1dfe69be7a04 -->
+
+## 2027-01-02T04:02:47.652Z — PR #2364 closed: fix(TIA): validate exact scope on Offer evidence mapping reads
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 2d61095cac5e44b7c3da6e8460866a0e4cfe23c6
+- Base: main
+- Merged: true
+- Merge commit: ccbfd96a41c01210886b6ebf691b1dfe69be7a04
+
+<!-- activity-event:pull_request:closed:6189820038:2d61095cac5e44b7c3da6e8460866a0e4cfe23c6 -->

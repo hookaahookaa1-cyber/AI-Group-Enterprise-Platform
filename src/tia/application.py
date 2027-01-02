@@ -3142,8 +3142,9 @@ class TIAApplication:
             records = self.verification.verification_repository.list_for_counterparty(
                 counterparty_id, business_id=business_id, limit=limit,
             )
+            scoped_records = tuple(item for item in records if item.scope == counterparty.scope)
             self._audit(actor, "tia.verification.list", "verification_check_collection", counterparty_id, business_id)
-        return records
+        return scoped_records
 
     def create_rfq_as(
         self, context: TrustedRequestContext, rfq: RFQDraft,
@@ -3177,6 +3178,11 @@ class TIAApplication:
         with self.foundation.repository.transaction():
             item = self.rfqs.get_for_business(rfq_id, business_id=business_id)
             self._assert_authoritative_business_scope(item.scope)
+            request = self._get_trade_request_for_business_exact(
+                item.request_id, business_id=business_id,
+            )
+            if item.scope != request.scope:
+                raise TIAResearchIntegrationError("RFQ does not match the exact authoritative TradeRequest scope")
             self._audit(actor, "tia.rfq.read", "rfq_draft", rfq_id, business_id)
         return item
 
@@ -3998,6 +4004,11 @@ class TIAApplication:
                 analysis_id, business_id=business_id,
             )
             self._assert_authoritative_business_scope(record.scope)
+            request = self._get_trade_request_for_business_exact(
+                record.request_id, business_id=business_id,
+            )
+            if record.scope != request.scope:
+                raise TIAResearchIntegrationError("Commercial analysis does not match the exact authoritative TradeRequest scope")
             self._audit(
                 actor, "tia.analysis.read", "commercial_analysis",
                 record.analysis_id, business_id,
@@ -4018,6 +4029,11 @@ class TIAApplication:
                 offer_id, business_id=business_id,
             )
             self._assert_authoritative_business_scope(offer.scope)
+            request = self._get_trade_request_for_business_exact(
+                offer.request_id, business_id=business_id,
+            )
+            if offer.scope != request.scope:
+                raise TIAResearchIntegrationError("Risk-reviewed Offer does not match the exact authoritative TradeRequest scope")
             review = self.risk_reviews.record(
                 offer_id=offer_id,
                 business_id=business_id,

@@ -75,7 +75,10 @@ def _receipt(scope):
     )
 
 
-def _application(*, permission_allowed=True, signal_version=3, configure_reader=True, configure_actor_kind_resolver=True):
+def _application(
+    *, permission_allowed=True, signal_version=3, request_scope=None,
+    evidence_scope=None, configure_reader=True, configure_actor_kind_resolver=True,
+):
     scope = Scope("GROUP-1", "COMPANY-1", "BUSINESS-1")
     connection = _Connection()
     signal = SimpleNamespace(
@@ -90,14 +93,14 @@ def _application(*, permission_allowed=True, signal_version=3, configure_reader=
     )
     request = SimpleNamespace(
         request_id="REQUEST-1",
-        scope=scope,
+        scope=request_scope or scope,
         version=4,
         status=TradeRequestStatus.IN_DISCOVERY,
     )
     evidence = SimpleNamespace(
         evidence_id="D03-EV-1",
         status=D03EvidenceStatus.VERIFIED,
-        scope=scope,
+        scope=evidence_scope or scope,
     )
     packet = SimpleNamespace(
         signal_id="SIGNAL-1",
@@ -288,6 +291,61 @@ def test_mapping_writer_fails_closed_on_missing_permission_or_source_policy_read
             ),
             idempotency_key="intake-mapping-write-8",
         )
+
+
+@pytest.mark.parametrize(
+    "request_scope",
+    (
+        Scope("GROUP-2", "COMPANY-1", "BUSINESS-1"),
+        Scope("GROUP-1", "COMPANY-2", "BUSINESS-1"),
+    ),
+)
+def test_mapping_writer_rejects_parent_request_group_or_company_mismatch(request_scope):
+    app, repository, signal, request, _scope = _application(request_scope=request_scope)
+    with pytest.raises(TIAAuthorizationError, match="exact Foundation scope"):
+        app.create_intake_payload_mapping_set_as(
+            _context(),
+            signal_id=signal.signal_id,
+            request_id=request.request_id,
+            expected_signal_version=signal.version,
+            expected_request_version=request.version,
+            task_payload={"product": "premium apples"},
+            field_mappings=(
+                IntakePayloadFieldMappingProposal(
+                    payload_path="/product",
+                    hypothesis_id="HYP-1",
+                    tia_evidence_ids=("TIA-EV-1",),
+                    d03_evidence_ids=("D03-EV-1",),
+                ),
+            ),
+            idempotency_key="intake-mapping-parent-scope-mismatch",
+        )
+    assert not hasattr(repository, "kwargs")
+
+
+def test_mapping_writer_rejects_d03_evidence_from_another_company():
+    app, repository, signal, request, _scope = _application(
+        evidence_scope=Scope("GROUP-1", "COMPANY-OTHER", "BUSINESS-1"),
+    )
+    with pytest.raises(TIAAuthorizationError, match="scope"):
+        app.create_intake_payload_mapping_set_as(
+            _context(),
+            signal_id=signal.signal_id,
+            request_id=request.request_id,
+            expected_signal_version=signal.version,
+            expected_request_version=request.version,
+            task_payload={"product": "premium apples"},
+            field_mappings=(
+                IntakePayloadFieldMappingProposal(
+                    payload_path="/product",
+                    hypothesis_id="HYP-1",
+                    tia_evidence_ids=("TIA-EV-1",),
+                    d03_evidence_ids=("D03-EV-1",),
+                ),
+            ),
+            idempotency_key="intake-mapping-evidence-scope-mismatch",
+        )
+    assert not hasattr(repository, "kwargs")
 
 
 def test_mapping_writer_rejects_stale_signal_and_unlinked_d03_evidence():

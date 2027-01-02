@@ -5807,3 +5807,11 @@
 - `5ead950f03fb` docs(governance): record owner direction for autonomous resource control
 
 <!-- activity-event:push:5ead950f03fbcdc5039d8411baa5b6a2be0cb755 -->
+
+## 2027-01-02T01:36:05.731Z — Push to refs/heads/docs/dec-group-017-finance-owned-autonomous-resource-control-2027-01-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `fcdd956a279e` docs(finance): add enterprise resource control responsibility
+
+<!-- activity-event:push:fcdd956a279e75d541e7c280c7981627d0eb8de8 -->

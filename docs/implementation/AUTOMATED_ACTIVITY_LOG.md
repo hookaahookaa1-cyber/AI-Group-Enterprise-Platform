@@ -8967,3 +8967,14 @@
 - `5d19b0b49b58` test(TIA): construct mismatched counterparty scope fixture correctly
 
 <!-- activity-event:push:5d19b0b49b585db5dfadb6b3ad0bd84e30722837 -->
+
+## 2027-01-02T03:53:36.752Z — PR #2361 opened: fix(TIA): require exact counterparty scope during offer intake
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 5d19b0b49b585db5dfadb6b3ad0bd84e30722837
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6189749666:5d19b0b49b585db5dfadb6b3ad0bd84e30722837 -->

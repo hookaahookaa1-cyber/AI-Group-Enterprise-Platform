@@ -1973,8 +1973,6 @@ class TIAApplicationResearchDeskPostgreSQLRetryReplayTests(unittest.TestCase):
         finally:
             if connection is not None:
                 connection.close()
-            if "second_connection" in locals() and second_connection is not None:
-                second_connection.close()
             with psycopg.connect(DSN) as admin:
                 admin.execute(f'DROP SCHEMA IF EXISTS "{schema}" CASCADE')
 
@@ -2348,6 +2346,8 @@ class TIAApplicationResearchDeskPostgreSQLRetryReplayTests(unittest.TestCase):
         finally:
             if connection is not None:
                 connection.close()
+            if "second_connection" in locals() and second_connection is not None:
+                second_connection.close()
             with psycopg.connect(DSN) as admin:
                 admin.execute(f'DROP SCHEMA IF EXISTS "{schema}" CASCADE')
 

@@ -9974,3 +9974,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:fix/tia-report-join-exact-request-lineage-2027-01-02:f6adfdf14d3b15ee4cc980ad416e90847bbb8dcc -->
+
+## 2027-01-02T05:16:30.438Z — Push to refs/heads/fix/tia-report-join-exact-request-lineage-2027-01-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `375033a01619` fix(TIA): bind report joins to exact request lineage
+
+<!-- activity-event:push:375033a01619bc4a7fe3998b4a4b8eee7b766890 -->

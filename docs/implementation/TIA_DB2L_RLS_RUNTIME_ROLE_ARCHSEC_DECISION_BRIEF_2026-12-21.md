@@ -176,3 +176,27 @@ The next safe engineering step is a separately reviewed current-main crosswalk o
 - The remaining 20 relations carry direct `group_id`; the two mapping child/outbox relations above are the only RLS-enabled relations without direct Group or Business columns.
 
 This is a schema/FK contract, not a complete repository-operation authorization audit. It does not prove that every read, update, delete, join or background-worker query binds the correct Business. It also does not prove Group/Company/Business hierarchy consistency for all rows, especially where Company is nullable or absent. Repository-method and write-contract review remains required before a positive RLS policy matrix can be safely designed.
+
+
+### 7.6 Bounded repository-operation review — 2 January 2027
+
+The following critical paths were traced against current-main repository and application code. This is a bounded review, not a claim that all 24 relations and every method have been audited.
+
+| Path | Observed application/repository control | RLS design implication |
+|---|---|---|
+| Intake signal detail | `get_scope_for_signal` reads scope metadata by opaque signal ID only. `AuthenticatedIntakeTaskHost.enqueue` performs exact Foundation `check_scope_access_as` on that scope before calling Business-filtered `load_signal`. | Preserve the metadata-only pre-auth step; never return signal details before exact Foundation authorization. A future policy must scope detail reads, not block the minimal scope-resolution path needed to authorize. |
+| Intake mapping revision | `create_revision` locks the parent signal and TradeRequest, compares exact Group/Company/Business scope and versions, then writes the mapping set, child fields and outbox in one transaction. Verified reads compare mapping-set, signal and request scopes/versions and require DELIVERED audit state. | Mapping child/outbox tables have only `mapping_set_id`; future policy must inherit scope through the parent mapping set. Parent/child FK and Business consistency remain important. |
+| Intake transitions and legacy field mappings | Both have direct `business_id` and `signal_id` FK. Host loads the signal only after Foundation scope authorization; mapping-set path also verifies exact signal/request scope. | Current app path is scoped, but simple single-column FK does not enforce that child `business_id` equals parent signal `business_id`. A future policy/write invariant must check parent scope, not merely the child column. |
+| Offer/analysis evidence links | TIA application validates each link against the exact Offer and Evidence scope before repository `add`; list operations are Business-filtered. | Repository inserts themselves are append-only and do not independently resolve both parents. Future policy must not assume the row's `business_id` alone proves that the referenced Offer/Evidence belong to the same Business. |
+| TIA-to-D03 project links | Application validates the TradeRequest against the authoritative Foundation Business and the active immutable D03 project version before create. Repository reads bind exact Group/Company/Business scope. | The creation path is application-validated; do not infer that the table's scope columns alone prove current parent/project authorization. |
+| D03 receipt bindings | Preparation checks Offer, TradeRequest and Evidence exact scope, obtains the binding through the trusted D03 reader, and rechecks the immutable project-link/request snapshot before append. Owner history revalidates request, counterparty, evidence and link scope. | Append repository is not a standalone authorization boundary. Future policies and role design must preserve exact lineage checks. |
+| Research Run Coverage/attempt history | TIA authorizes the Business and derives exact Scope from the persisted TradeRequest; repositories filter history by Business. Attempt events have a single-flight uniqueness index. | The index is concurrency-only. Neither it nor Business predicates proves Group/Company hierarchy or database RLS. |
+
+#### 7.6.1 Remaining schema-level integrity questions
+
+1. `tia_intake_signal_transitions` and `tia_intake_payload_field_mappings` have direct Business scope plus a simple `signal_id` FK; the database does not currently declare a composite FK that enforces child Business equals parent signal Business.
+2. `tia_intake_payload_mapping_sets` has direct Group/Company/Business columns and parent references to signal/request; application code checks exact parent scope/version, but current schema FK declarations do not encode the complete scope tuple.
+3. Offer/analysis evidence link rows retain their own Business scope and reference IDs; application validators enforce exact Offer/Evidence scope before insert, but the repository/table does not have composite parent-scope FKs.
+4. D03 receipt binding and project-link rows similarly depend on application-level lineage/scope checks; no positive RLS policy currently adds a second database enforcement layer.
+
+These are not automatic instructions to add composite constraints. Some parent relations have nullable Company scope, and adding constraints may require an approved NULL semantics and migration/backfill decision. The safe next step is to finish the method-by-method repository audit, prove existing write-path validators with targeted tests, and prepare a policy/constraint proposal for the selected Owner trust model. Do not add `SET app.business_id`, positive RLS policies, composite constraints, role grants or runtime credentials as part of this evidence-only review.

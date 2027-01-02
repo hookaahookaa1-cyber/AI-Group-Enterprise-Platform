@@ -11827,3 +11827,11 @@
 - `3b72a040e36c` fix(TIA): block duplicate Research Run provider replay
 
 <!-- activity-event:push:3b72a040e36cbb453530dae9476d3c2bc44863a0 -->
+
+## 2027-01-02T15:03:09.951Z — Push to refs/heads/fix/tia-search-run-replay-guard-rebased-2027-01-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b5e71eb6adfa` test(TIA): prevent duplicate provider invocation on replay
+
+<!-- activity-event:push:b5e71eb6adfa6e65bada4e79a27cfc49d772ca16 -->

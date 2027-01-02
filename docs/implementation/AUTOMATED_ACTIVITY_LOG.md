@@ -8943,3 +8943,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:fix/tia-offer-intake-exact-counterparty-scope-2027-01-02:c39c8e236824b95ae8d166c0d38676907ca20358 -->
+
+## 2027-01-02T03:53:11.537Z — Push to refs/heads/fix/tia-offer-intake-exact-counterparty-scope-2027-01-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `3b7f06a121f1` fix(TIA): require exact counterparty scope during offer intake
+
+<!-- activity-event:push:3b7f06a121f1257c1ce06fdafc537fcac089cae8 -->

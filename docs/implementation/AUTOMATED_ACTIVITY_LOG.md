@@ -9406,3 +9406,14 @@
 - `73b4b6ae5109` docs(TIA): advance final relation and worker audit handover
 
 <!-- activity-event:push:73b4b6ae5109e9102d0c2a3f4847243de280651f -->
+
+## 2027-01-02T04:08:26.877Z — PR #2367 opened: docs(TIA): record accepted discovery replay scope validation
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 73b4b6ae5109e9102d0c2a3f4847243de280651f
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6189886016:73b4b6ae5109e9102d0c2a3f4847243de280651f -->

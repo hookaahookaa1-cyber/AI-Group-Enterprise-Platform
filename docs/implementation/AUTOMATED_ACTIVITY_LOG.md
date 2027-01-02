@@ -8878,3 +8878,14 @@
 - `c39c8e236824` fix(TIA): validate exact scope on verification RFQ and risk workflows
 
 <!-- activity-event:push:c39c8e236824b95ae8d166c0d38676907ca20358 -->
+
+## 2027-01-02T03:51:11.834Z — PR #2359 closed: fix(TIA): validate exact scope on verification RFQ and risk workflows
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 2a251740243e89f31b64e32168d8f62d463af6e1
+- Base: main
+- Merged: true
+- Merge commit: c39c8e236824b95ae8d166c0d38676907ca20358
+
+<!-- activity-event:pull_request:closed:6189715015:2a251740243e89f31b64e32168d8f62d463af6e1 -->

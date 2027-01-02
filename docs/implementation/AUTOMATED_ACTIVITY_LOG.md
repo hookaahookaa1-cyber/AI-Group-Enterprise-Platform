@@ -8181,3 +8181,11 @@
 - `864e06a728d6` test(TIA): reject request scope drift from Foundation Business
 
 <!-- activity-event:push:864e06a728d68e9a7597363c99c1c28de70a38e5 -->
+
+## 2027-01-02T03:24:51.197Z — Push to refs/heads/fix/tia-authoritative-business-scope-on-request-reads-2027-01-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `151cf3a0c82c` fix(TIA): enforce exact scope on research coverage request reads
+
+<!-- activity-event:push:151cf3a0c82c46f12288582bf84103b8e2303a84 -->

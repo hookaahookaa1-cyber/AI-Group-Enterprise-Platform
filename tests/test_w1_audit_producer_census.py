@@ -343,10 +343,14 @@ def test_service():
         # PostgreSQL TIA settlement/reconnect acceptance test. These are
         # reference-side candidates only; no source-side require_scope calls,
         # classes or authorization boundaries change.
+        # 219 -> 220: PR #2333 adds a second independent FoundationApplication
+        # fixture for concurrent TIA retry execution over a separate PostgreSQL
+        # connection. This is a reference-side candidate only; source-side
+        # authorization paths remain unchanged.
         # These are test/reference candidates only. No automatic baseline
         # increments are permitted; each future delta must be inspected.
         self.assertEqual(
-            report["require_scope_constructor_call_candidate_count"], 219,
+            report["require_scope_constructor_call_candidate_count"], 220,
             report["require_scope_constructor_call_candidates"],
         )
         self.assertEqual(report["require_scope_classes_with_source_constructor_candidates"], [

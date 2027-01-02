@@ -346,6 +346,13 @@ class SQLiteTIAResearchRunCoverageRepository:
                   FROM tia_research_run_attempt_events_legacy
             """)
             self._connection.execute("DROP TABLE tia_research_run_attempt_events_legacy")
+        # A deterministic retry run may claim STARTED only once. This is the
+        # database-level single-flight guard across independent TIAApplication instances.
+        self._connection.execute("""
+            CREATE UNIQUE INDEX IF NOT EXISTS ux_tia_research_run_attempt_started_once
+            ON tia_research_run_attempt_events (run_id, provider_id, service_id)
+            WHERE event_type = 'STARTED'
+        """)
         self._connection.execute("""
             CREATE INDEX IF NOT EXISTS ix_tia_research_run_attempt_events_scope
             ON tia_research_run_attempt_events (business_id, run_id, event_sequence)
@@ -574,6 +581,23 @@ TIA_RESEARCH_RUN_COVERAGE_POSTGRES_MIGRATIONS = (
                WHERE constraint_schema=current_schema()
                  AND constraint_name='tia_research_run_attempt_events_event_type_check'
                  AND check_clause LIKE '%NOT_STARTED%'""",
+        ),
+    ),
+    SchemaMigration(
+        version=5,
+        name="enforce_single_started_event_per_research_attempt",
+        statements=(
+            """CREATE UNIQUE INDEX ux_tia_research_run_attempt_started_once
+                ON tia_research_run_attempt_events (run_id, provider_id, service_id)
+                WHERE event_type = 'STARTED'""",
+        ),
+        verification_queries=(
+            """SELECT COUNT(*) = 1 FROM pg_indexes
+               WHERE schemaname=current_schema()
+                 AND indexname='ux_tia_research_run_attempt_started_once'
+                 AND indexdef LIKE '%UNIQUE%'
+                 AND indexdef LIKE '%event_type%'
+                 AND indexdef LIKE '%STARTED%'""",
         ),
     ),
 )

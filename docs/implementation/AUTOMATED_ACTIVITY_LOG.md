@@ -8320,3 +8320,11 @@
 - Merge commit: 9239f00a20e651179aa80e751081aae78630ce16
 
 <!-- activity-event:pull_request:synchronize:6189481662:b3e5894af763f636d6e2260eefce9e6875b7165a -->
+
+## 2027-01-02T03:29:27.465Z — Push to refs/heads/fix/tia-authoritative-business-scope-on-request-reads-2027-01-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `bc8258e47464` fix(TIA): fail closed when authoritative Foundation Business read is unavailable
+
+<!-- activity-event:push:bc8258e47464ed823433c840c80e8e328f201fc0 -->

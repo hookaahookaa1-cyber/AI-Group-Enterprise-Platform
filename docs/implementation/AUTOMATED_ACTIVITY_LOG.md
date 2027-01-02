@@ -8534,3 +8534,14 @@
 - `f2a9ffa34453` fix(TIA): validate authoritative request scope on transition evidence and RFQ
 
 <!-- activity-event:push:f2a9ffa34453ec0bf54594890914cc219733f6b2 -->
+
+## 2027-01-02T03:35:41.161Z — PR #2355 opened: fix(TIA): enforce authoritative request scope on transition evidence and RFQ
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: f2a9ffa34453ec0bf54594890914cc219733f6b2
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6189581244:f2a9ffa34453ec0bf54594890914cc219733f6b2 -->

@@ -7712,3 +7712,14 @@
 - `1558be5a10c8` docs(TIA): advance parent-scope acceptance follow-up
 
 <!-- activity-event:push:1558be5a10c8e13779a0cb74337a333351f0ad3b -->
+
+## 2027-01-02T02:51:12.476Z — PR #2345 opened: docs(TIA): record Intake parent-scope mismatch acceptance
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 1558be5a10c8e13779a0cb74337a333351f0ad3b
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6189165673:1558be5a10c8e13779a0cb74337a333351f0ad3b -->

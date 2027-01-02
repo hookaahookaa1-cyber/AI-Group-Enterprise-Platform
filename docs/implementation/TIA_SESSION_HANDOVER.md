@@ -1578,3 +1578,10 @@ These changes improve retry intent, lineage and durable outcome recovery. They d
 2. Establish actual deployment/API composition caller, exact database role and connection lifecycle from deployment artifacts, not repository helpers or CI. Production reachability remains UNKNOWN until this is proven.
 3. Resolve the Intake audit relay worker's identity, exact D05 disposition, W1 authority, Foundation append/read-back acknowledgement, retry/quarantine and operational scheduler before wiring it.
 4. Prepare the RLS/runtime-role trust-model decision packet only after the relation and worker matrix is complete. No positive RLS policy, FORCE RLS, composite FK, tenant GUC, role/grant or production deployment before explicit Owner decision.
+
+
+### Legacy Intake relation disposition — current-main source census
+
+- `tia_intake_payload_field_mappings` is still RLS-enabled but no current non-test reader/writer was found beyond migration/initialization references. The legacy `save_for_request` method hard-fails; `load_payload_field_mappings` is a compatibility projection over the verified mapping-set loader and has no non-test source caller found. The authenticated task host uses `load_verified_payload_mapping_set` after Foundation authorization.
+- `tia_intake_signals.create` and `save_transition`/`list_transitions` exist at repository level but no non-test source caller or TIA API create/transition facade was found. Do not treat these adapters as a live Intake Signal workflow.
+- No legacy table drop or new Intake lifecycle API is authorized by this audit; retain the schema inventory and keep the canonical immutable mapping-set path.

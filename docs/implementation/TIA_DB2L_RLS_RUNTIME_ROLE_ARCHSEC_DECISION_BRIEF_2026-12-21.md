@@ -142,17 +142,15 @@ The current `TIA_BUSINESS_SECURITY_POSTGRES_MIGRATIONS` enables RLS on **24 TIA 
 
 The current migration statements contain `ENABLE ROW LEVEL SECURITY` for these relations. They do **not** contain `CREATE POLICY` or `FORCE ROW LEVEL SECURITY`. Therefore, for a role subject to RLS and not owning/bypassing the tables, the current no-policy behavior is default deny. This is not evidence that the actual TIA HTTP/worker runtime uses such a role.
 
-### 7.2 Test coverage boundary
+### 7.2 Test coverage boundary — updated after PR #2339
 
-The current `test_rls_default_denies_non_owner_role_without_policy` behaviorally probes 19 relations using a temporary NOLOGIN non-owner role. It does not behaviorally probe these five RLS-enabled relations:
+- **PR #2339** merged to `main` as `dd1ff70bd7068b3c304b22df292632d0645f5a3a`.
+- `test_rls_default_denies_non_owner_role_without_policy` now behaviorally probes **all 24 current TIA data relations** using a temporary NOLOGIN non-owner role with ordinary table privileges.
+- The expanded probes include Research Run Coverage, Research Run Attempt Events, and all three immutable intake mapping revision/outbox relations. The fixtures satisfy required FK and immutable-record contracts so the denial is attributable to RLS rather than a missing parent or malformed row.
+- For each relation, the test verifies the non-owner sees zero owner-seeded rows, UPDATE/DELETE affect zero rows, and INSERT is rejected. The table owner retains visibility of exactly the owner-seeded row.
+- The test also verifies the 24 relations have RLS enabled and zero row policies. The internal `ai_group_schema_migrations` ledger is catalog-verified but is not part of the 24-table tenant-row behavioral probe.
 
-- `tia_research_run_coverage`
-- `tia_research_run_attempt_events`
-- `tia_intake_payload_mapping_sets`
-- `tia_intake_payload_mapping_set_fields`
-- `tia_intake_payload_mapping_audit_outbox`
-
-The ordered migration acceptance verifies RLS catalog state, but catalog state is not a substitute for positive/negative row-access tests under the intended runtime role. In particular, PR #2329's cross-Business tests use PostgreSQL test-owner connections and prove repository predicates, not RLS isolation.
+This is still a **default-deny characterization**, not positive tenant-policy acceptance and not evidence that the TIA HTTP/worker runtime uses the temporary non-owner role. PR #2329's cross-Business tests continue to prove repository predicates using PostgreSQL test-owner connections, not RLS isolation.
 
 ### 7.3 Research Run Coverage and attempt history
 
@@ -164,4 +162,4 @@ The new single-flight index on attempt events is a uniqueness/concurrency constr
 
 This revalidation changes only the evidence inventory. It does not select Model A or Model B, establish a trusted tenant context, choose the production role, create grants or policies, add `FORCE ROW LEVEL SECURITY`, or authorize a runtime/deployment change. The existing decision questions in §4 remain open.
 
-The next safe engineering step is a disposable-PostgreSQL test expansion for the five unprobed relations under a temporary non-owner role, followed by a separately reviewed current-main crosswalk of scope columns and repository operations. Positive same-Business access must remain unimplemented until the Owner/Architecture-Security trust model is selected. No production role, credential or policy change is authorized by this addendum.
+The next safe engineering step is a separately reviewed current-main crosswalk of relational scope columns, parent-FK scope inheritance and repository operations for all 24 relations. Positive same-Business access must remain unimplemented until the Owner/Architecture-Security trust model is selected. No production role, credential or policy change is authorized by this addendum.

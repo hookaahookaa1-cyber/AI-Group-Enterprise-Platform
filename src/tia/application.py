@@ -1387,9 +1387,16 @@ class TIAApplication:
         self, request_id: str, *, business_id: str,
     ):
         """Read a request only when its complete persisted scope matches Foundation."""
-        business = self.foundation.repository.get_business(business_id)
+        business_reader = getattr(self.foundation.repository, "get_business", None)
+        if not callable(business_reader):
+            raise TIAResearchIntegrationError(
+                "Foundation Business read port is unavailable for exact request-scope validation"
+            )
+        business = business_reader(business_id)
         if business is None:
-            raise TIAAuthorizationError("Business scope is not available")
+            raise TIAResearchIntegrationError(
+                "Authoritative Foundation Business record is unavailable for request-scope validation"
+            )
         request = self.trade_requests.get_for_business(
             request_id, business_id=business_id,
         )

@@ -8724,3 +8724,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:fix/tia-business-entity-read-exact-scope-2027-01-02:1fa24c55123c4e43be4c31352ac4ced03a33a50f -->
+
+## 2027-01-02T03:44:26.667Z — Push to refs/heads/fix/tia-business-entity-read-exact-scope-2027-01-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `38fc29f76fea` refactor(TIA): centralize authoritative Foundation Business scope checks
+
+<!-- activity-event:push:38fc29f76feae881cb2d8e16405cd4e5fb5a6262 -->

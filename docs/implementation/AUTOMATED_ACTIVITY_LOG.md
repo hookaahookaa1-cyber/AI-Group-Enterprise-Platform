@@ -6792,3 +6792,14 @@
 - `a3a26bc6649f` test(TIA): synchronize duplicate retry claims after eligibility reads
 
 <!-- activity-event:push:a3a26bc6649f541d0ef0c4a6fefdb2e04a73df9b -->
+
+## 2027-01-02T02:23:03.017Z — PR #2333 synchronize: fix(TIA): prevent concurrent duplicate retry invocation
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: a3a26bc6649f541d0ef0c4a6fefdb2e04a73df9b
+- Base: main
+- Merged: false
+- Merge commit: ce59acab9f1de4f2da9867107a120769e157bcfa
+
+<!-- activity-event:pull_request:synchronize:6188877165:a3a26bc6649f541d0ef0c4a6fefdb2e04a73df9b -->

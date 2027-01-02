@@ -26,7 +26,8 @@ from tests.test_research_search_provider_runtime import (
 )
 
 from tia.application import (
-    TIAApplication, TIAResearchDeskRunOutcome, TIAResearchIntegrationError,
+    TIAApplication, TIAResearchAttemptAlreadyClaimed, TIAResearchDeskRunOutcome,
+    TIAResearchIntegrationError,
     _tia_search_retry_disclosure_idempotency_key,
     _tia_search_execution_idempotency_key,
 )
@@ -2287,8 +2288,8 @@ class TIAApplicationResearchDeskPostgreSQLRetryReplayTests(unittest.TestCase):
                 release_provider.set()
                 first = first_future.result(timeout=30)
 
-            self.assertIsInstance(duplicate_error, TIAResearchIntegrationError)
-            self.assertIn("STARTED intent could not be durably persisted", str(duplicate_error))
+            self.assertIsInstance(duplicate_error, TIAResearchAttemptAlreadyClaimed)
+            self.assertTrue(duplicate_error.run_id.startswith("TRUN-"))
             self.assertEqual(first.coverage_persistence_status, "UNAVAILABLE")
             self.assertIsNone(first.run_id)
             self.assertEqual(provider.calls, 1)

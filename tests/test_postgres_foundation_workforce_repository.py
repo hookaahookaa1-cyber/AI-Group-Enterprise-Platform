@@ -112,6 +112,7 @@ from tia.analysis.operational import OperationalInput
 from tia.companies import CounterpartyProfile, CounterpartyRole
 from tia.discovery import CandidateSeed
 from tia.evidence import EvidenceItem, EvidencePolarity
+from tia.evidence.repository import EvidenceNotFound
 from tia.offers import Offer, OfferQualitySpec
 from tia.outreach import RFQDraft, RFQStatus
 from tia.requests import (
@@ -2409,6 +2410,33 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
         with self.assertRaises(ProvenanceReferenceError):
             tia.record_offer_fact_evidence_link_as(context, invalid_price_mapping)
         assert_connection_idle("after rejected mismatched Offer fact mapping")
+
+        other_business_evidence = replace(
+            legal_evidence,
+            evidence_id="EVID-TIA-PG-OTHER-BUSINESS",
+            scope=Scope(scope.group_id, scope.company_id, "BUS-OTHER"),
+        )
+        tia.evidence.add_evidence(other_business_evidence)
+        assert_connection_idle("after seeding cross-Business evidence")
+        cross_business_offer_link = OfferFactEvidenceLink(
+            link_id="OFL-TIA-PG-CROSS-BUSINESS",
+            scope=scope,
+            offer_id=offer.offer_id,
+            offer_version=offer.version,
+            fact_key=OfferFactKey.PRICE,
+            fact_value_snapshot=str(offer.price_per_tonne),
+            evidence_id=other_business_evidence.evidence_id,
+            source_locator=other_business_evidence.source_url,
+            extraction_method="owner_reviewed_source_field_mapping",
+            linked_by="UNTRUSTED-CALLER",
+            linked_at=NOW,
+            state=FieldMappingState.MAPPING_REVIEWED,
+            mapping_reviewed_by="UNTRUSTED-CALLER",
+            mapping_reviewed_at=NOW,
+        )
+        with self.assertRaises(EvidenceNotFound):
+            tia.record_offer_fact_evidence_link_as(context, cross_business_offer_link)
+        assert_connection_idle("after rejected cross-Business Offer/Evidence link")
         offer_fact_mappings = (
             (OfferFactKey.PRICE, None, "320"),
             (OfferFactKey.CURRENCY, None, "USD"),

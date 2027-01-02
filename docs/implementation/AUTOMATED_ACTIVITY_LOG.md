@@ -9493,3 +9493,14 @@
 - `71786d0e74f4` test(TIA): align report analysis fixture with repository read signature
 
 <!-- activity-event:push:71786d0e74f41e86f4ca1995e703b94a0f50b763 -->
+
+## 2027-01-02T05:01:09.120Z — PR #2368 synchronize: test(TIA): cover report aggregation exact-scope joins
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 71786d0e74f41e86f4ca1995e703b94a0f50b763
+- Base: main
+- Merged: false
+- Merge commit: 94c95b7145a9fe8fbb5a94d92419ce0ef08967fe
+
+<!-- activity-event:pull_request:synchronize:6190364642:71786d0e74f41e86f4ca1995e703b94a0f50b763 -->

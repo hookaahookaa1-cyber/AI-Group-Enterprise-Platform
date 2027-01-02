@@ -3048,6 +3048,7 @@ class TIAApplication:
             raise ValueError("Exact D03 retrieval grant and source identity are required")
         with self.foundation.repository.transaction():
             item = self.counterparties.get(counterparty_id, business_id=business_id)
+            self._assert_authoritative_business_scope(item.scope)
 
             def authorize_exact_d03_grant(counterparty, trusted_context):
                 if self.research_read_port is None:
@@ -3114,6 +3115,7 @@ class TIAApplication:
         actor = self._authorize_business(context, "tia.verification.record", business_id)
         with self.foundation.repository.transaction():
             item = self.counterparties.get(counterparty_id, business_id=business_id)
+            self._assert_authoritative_business_scope(item.scope)
             check = self.verification.record(
                 business_id=business_id,
                 group_id=item.scope.group_id,
@@ -3135,7 +3137,8 @@ class TIAApplication:
     ) -> tuple[VerificationCheck, ...]:
         actor = self._authorize_business(context, "tia.counterparty.read", business_id)
         with self.foundation.repository.transaction():
-            self.counterparties.get(counterparty_id, business_id=business_id)
+            counterparty = self.counterparties.get(counterparty_id, business_id=business_id)
+            self._assert_authoritative_business_scope(counterparty.scope)
             records = self.verification.verification_repository.list_for_counterparty(
                 counterparty_id, business_id=business_id, limit=limit,
             )
@@ -3155,9 +3158,12 @@ class TIAApplication:
             )
             if request.scope != rfq.scope:
                 raise ValueError("RFQ and trade request must have identical scope")
-            self.counterparties.get(
+            counterparty = self.counterparties.get(
                 rfq.counterparty_id, business_id=rfq.scope.business_id,
             )
+            self._assert_authoritative_business_scope(counterparty.scope)
+            if counterparty.scope != request.scope:
+                raise TIAAuthorizationError("RFQ counterparty must match the exact TradeRequest scope")
             self.rfqs.create(stored)
             self._audit(actor, "tia.rfq.create", "rfq_draft", stored.rfq_id, stored.scope.business_id)
         return stored
@@ -3188,6 +3194,12 @@ class TIAApplication:
         # an unchanged RFQ (or the reverse).
         with self.foundation.repository.transaction():
             item = self.rfqs.get_for_business(rfq_id, business_id=business_id)
+            self._assert_authoritative_business_scope(item.scope)
+            request = self._get_trade_request_for_business_exact(
+                item.request_id, business_id=business_id,
+            )
+            if request.scope != item.scope:
+                raise TIAResearchIntegrationError("RFQ does not match the exact authoritative TradeRequest scope")
             if item.status.value == "ready_for_approval" and item.approval_request_id:
                 return item
             approval_id = f"APR-RFQ-{item.rfq_id}"
@@ -4002,6 +4014,10 @@ class TIAApplication:
             raise RuntimeError("Offer risk review service is not configured")
         actor = self._authorize_business(context, "tia.risk.review", business_id)
         with self.foundation.repository.transaction():
+            offer = self.risk_reviews.offers.get_for_business(
+                offer_id, business_id=business_id,
+            )
+            self._assert_authoritative_business_scope(offer.scope)
             review = self.risk_reviews.record(
                 offer_id=offer_id,
                 business_id=business_id,

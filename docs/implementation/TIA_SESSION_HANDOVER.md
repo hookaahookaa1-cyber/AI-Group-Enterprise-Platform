@@ -1350,3 +1350,37 @@ These changes improve retry intent, lineage and durable outcome recovery. They d
 2. After Group settlement and TIA finalization commit-ack loss, close the connection, reconnect, reconstruct Foundation/Group/TIA repositories and retry through the public TIA path. Prove exact durable readback returns the same child without a second provider call, reservation or settlement.
 3. Add rollback counterparts proving no partial settlement/outbox or coverage/FINALIZED child can become replay-eligible; test concurrent duplicate retry requests, Business isolation and bounded history.
 4. Keep all acceptance local and deterministic. No live provider credentials, account activation, paid external usage, target-site retrieval, model transfer, supplier communication or production deployment.
+
+
+## 2027-01-02 continuation — PR #2328 merged: PostgreSQL Foundation Owner approval and reconnect replay
+
+- **PR #2328** merged to `main` as `2b11f12bb125ec123fa8927607ff681b9c6346d1`.
+- Replaced the test-local Foundation repository shim with the actual `PostgreSQLFoundationWorkforceRepository` and `FoundationApplication` Owner-only permission/authority/approval workflow.
+- The real `FoundationProviderUsageApprovalVerifier` reads the exact persisted approval request, Owner approval, Owner-reserved permission and active `OWNER_ONLY` authority rule over the same PostgreSQL connection as Group usage and TIA coverage.
+- The approval binds exact Business, provider and service. The test proves no independent reviewer is required, consistent with DEC-AUTH-005 and the Owner-only governance direction.
+- After Group settlement and TIA finalization commit acknowledgements are lost, the test closes the original connection, reconnects, reconstructs Foundation/Group/TIA repositories and runtime, and replays the same durable child without another provider call or settlement.
+- Exact-head checks all SUCCESS: PostgreSQL Persistence Conformance, Enterprise Batch Acceptance, D03 Research Integration Contract Tests, DB2-L Census and W1 D05 AST Audit Producer Census. No live provider/account, paid external call, model transfer, supplier communication or deployment.
+
+## 2027-01-02 continuation — PR #2329 merged: PostgreSQL TIA coverage atomicity, isolation and bounds
+
+- **PR #2329** merged to `main` as `74c23712a9b5eaead062cf8b7f1bf0539c952d5d`.
+- Added PostgreSQL proof that coverage row plus attempt event roll back together when the caller transaction fails.
+- Verified exact Business-scoped coverage and attempt-event reads, including cross-Business negative lookups.
+- Inserted more than 200 run and attempt-history records and proved both list APIs return the latest bounded 200 in deterministic order and reject larger caller limits.
+- Used two independent PostgreSQL connections to concurrently write the same exact idempotent run. Both callers resolve to one durable record. Reusing the same run ID with different metadata or the same idempotency key with changed payload is rejected as a typed `TIAResearchRunCoverageConflict`.
+- This exposed and fixed a PostgreSQL-specific edge: `ON CONFLICT` now handles both the run primary key and idempotency uniqueness constraints, then performs exact idempotency readback. A primary-key collision with no matching idempotency record becomes a typed conflict rather than leaking a raw unique violation or NotFound.
+- Exact-head checks all SUCCESS, including PostgreSQL Persistence Conformance, Enterprise Batch Acceptance and W1 census.
+
+## 2027-01-02 continuation — PR #2330 merged: Group settlement rollback and duplicate provider invocation guard
+
+- **PR #2330** merged to `main` as `7cc7deacfd64340cc9f4fd2622d3300c2cb5b112`.
+- Injected a failure after the PostgreSQL usage reservation row is updated to `SETTLED` but before transaction commit/readback. The transaction rolls back to `RESERVED`; a subsequent valid settlement succeeds.
+- Executed two Group provider executors over independent PostgreSQL connections with the same Business/provider/service/idempotency key. The second receives `UsageReservationAlreadyExists` before entering its operation. The provider operation runs once, and the reservation settles once.
+- Exact-head checks all SUCCESS: PostgreSQL Persistence Conformance, Enterprise Batch Acceptance, DB2-L AST Census and Project Activity Ledger.
+
+### Next integrated execution — TIA-level concurrent retry orchestration and runtime tenant isolation
+
+1. Exercise two independent `TIAApplication` instances/connections concurrently on the same exact retry subset and deterministic Group execution key. Prove only one provider invocation and one reservation/settlement; define the second caller's safe response (in-progress/unknown or durable replay) without weakening NOT_STARTED/UNKNOWN recovery rules.
+2. Verify Business isolation under the intended non-superuser runtime role and RLS/session scope, not only repository-level Business predicates exercised by PostgreSQL test-owner connections.
+3. Retain the existing rollback, reconnect, exact Owner approval, idempotency, bounded-history and partial-recovery guarantees. No live provider activation, credentials, paid external calls, model transfer, supplier communication or production deployment.
+

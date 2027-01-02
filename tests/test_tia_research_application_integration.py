@@ -7,6 +7,7 @@ from contextlib import nullcontext
 from types import SimpleNamespace
 
 from group_foundation.models import Business, Scope
+from group_foundation.repository import AuditEvent, AuditEventLookupStatus
 from group_operating_systems.research.retrieval_policy import (
     PolicyVerification, SourceRetrievalAuthorizationGrant,
 )
@@ -162,12 +163,32 @@ class FakeFoundation:
             connection=connection,
             transaction=(lambda: connection) if connection is not None else nullcontext,
             append_audit=self._append_audit,
+            list_audit_events=self._list_audit_events,
+            lookup_audit_event=self._lookup_audit_event,
         )
 
     def _append_audit(self, event):
         if self.fail_audit:
             raise RuntimeError("audit append failed")
+        if any(existing.event_id == event.event_id for existing in self.audit_events):
+            raise RuntimeError("duplicate audit event")
         self.audit_events.append(event)
+
+    def _list_audit_events(self, *, correlation_id=None, resource_type=None, resource_id=None):
+        return tuple(
+            event for event in self.audit_events
+            if (correlation_id is None or event.correlation_id == correlation_id)
+            and (resource_type is None or event.resource_type == resource_type)
+            and (resource_id is None or event.resource_id == resource_id)
+        )
+
+    def _lookup_audit_event(self, expected):
+        matches = [event for event in self.audit_events if event.event_id == expected.event_id]
+        if not matches:
+            return SimpleNamespace(status=AuditEventLookupStatus.NOT_FOUND_COMPLETE, event=None)
+        if len(matches) != 1 or matches[0] != expected:
+            return SimpleNamespace(status=AuditEventLookupStatus.FOUND_CONFLICT, event=matches[0])
+        return SimpleNamespace(status=AuditEventLookupStatus.FOUND_EXACT, event=matches[0])
 
     def _require_owner_context(self, context):
         if getattr(context.principal, "principal_id", None) != "OWNER":
@@ -867,6 +888,90 @@ class TIAResearchApplicationIntegrationTests(unittest.TestCase):
             )
         self.assertEqual(self.links.list_for_request(request_id="REQ-1", scope=self.scope), ())
         self.assertEqual(self.foundation.audit_events, [])
+
+    def test_d03_project_link_exact_replay_reuses_one_deterministic_audit_event(self):
+        first = self.tia.link_d03_project_as(
+            self.context, request_id="REQ-1", business_id="BUS-1",
+            project_id="PROJ-1", correlation_id="first-link",
+        )
+        second = self.tia.link_d03_project_as(
+            self.context, request_id="REQ-1", business_id="BUS-1",
+            project_id="PROJ-1", correlation_id="replayed-link",
+        )
+        self.assertTrue(first.created)
+        self.assertFalse(second.created)
+        self.assertEqual(first.project_link.link_id, second.project_link.link_id)
+        self.assertEqual(len(self.links.list_for_request(request_id="REQ-1", scope=self.scope)), 1)
+        self.assertEqual(len(self.foundation.audit_events), 1)
+        event = self.foundation.audit_events[0]
+        self.assertEqual(event.event_id, "tia-d03-project-link:" + __import__("hashlib").sha256(
+            first.project_link.link_id.encode("utf-8")
+        ).hexdigest())
+        self.assertEqual(event.actor_id, first.project_link.created_by)
+        self.assertEqual(event.occurred_at, first.project_link.created_at)
+
+    def test_d03_project_link_replay_repairs_missing_audit_without_duplicate_link(self):
+        link = ResearchProjectLink(
+            "LINK-HISTORIC", "REQ-1", 1, "PROJ-1", 2, self.scope,
+            "EMP-1", "2026-12-11T10:01:00Z",
+        )
+        self.links.create(link)
+        self.connection.commit()
+        outcome = self.tia.link_d03_project_as(
+            self.context, request_id="REQ-1", business_id="BUS-1",
+            project_id="PROJ-1", correlation_id="historic-link-repair",
+        )
+        self.assertFalse(outcome.created)
+        self.assertEqual(outcome.project_link, link)
+        self.assertEqual(len(self.links.list_for_request(request_id="REQ-1", scope=self.scope)), 1)
+        self.assertEqual(len(self.foundation.audit_events), 1)
+        self.assertEqual(self.foundation.audit_events[0].resource_id, link.link_id)
+
+    def test_d03_project_link_replay_accepts_one_exact_legacy_audit_event(self):
+        link = ResearchProjectLink(
+            "LINK-LEGACY", "REQ-1", 1, "PROJ-1", 2, self.scope,
+            "EMP-1", "2026-12-11T10:01:00Z",
+        )
+        self.links.create(link)
+        self.connection.commit()
+        self.foundation.audit_events.append(AuditEvent(
+            event_id="tia-audit:legacy-random-id",
+            actor_id=link.created_by,
+            action="tia.research.project.link",
+            resource_type="tia_d03_research_project_link",
+            resource_id=link.link_id,
+            scope_key="business:BUS-1",
+            outcome="completed",
+        ))
+        outcome = self.tia.link_d03_project_as(
+            self.context, request_id="REQ-1", business_id="BUS-1",
+            project_id="PROJ-1", correlation_id="legacy-link-replay",
+        )
+        self.assertFalse(outcome.created)
+        self.assertEqual(len(self.foundation.audit_events), 1)
+
+    def test_d03_project_link_replay_holds_conflicting_legacy_audit(self):
+        link = ResearchProjectLink(
+            "LINK-CONFLICT", "REQ-1", 1, "PROJ-1", 2, self.scope,
+            "EMP-1", "2026-12-11T10:01:00Z",
+        )
+        self.links.create(link)
+        self.connection.commit()
+        self.foundation.audit_events.append(AuditEvent(
+            event_id="tia-audit:legacy-conflict",
+            actor_id="EMP-OTHER",
+            action="tia.research.project.link",
+            resource_type="tia_d03_research_project_link",
+            resource_id=link.link_id,
+            scope_key="business:BUS-1",
+            outcome="completed",
+        ))
+        with self.assertRaises(TIAResearchIntegrationError):
+            self.tia.link_d03_project_as(
+                self.context, request_id="REQ-1", business_id="BUS-1",
+                project_id="PROJ-1", correlation_id="conflicting-legacy-link",
+            )
+        self.assertEqual(len(self.foundation.audit_events), 1)
 
     def test_d03_project_version_cannot_be_linked_to_another_request(self):
         other_request = TradeRequest(

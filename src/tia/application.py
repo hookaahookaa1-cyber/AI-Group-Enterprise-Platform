@@ -1397,7 +1397,7 @@ class TIAApplication:
             business.group_id, business.company_id, business.business_id,
         )
         if request.scope != expected_scope:
-            raise TIAAuthorizationError(
+            raise TIAResearchIntegrationError(
                 "TradeRequest scope does not match the authoritative Foundation Business scope"
             )
         return request

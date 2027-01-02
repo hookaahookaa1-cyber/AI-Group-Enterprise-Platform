@@ -10177,3 +10177,14 @@
 - `f26aea8d0335` fix(TIA): validate exact parent scope when adding evidence
 
 <!-- activity-event:push:f26aea8d03355f7f8c22a1229f965bef7fd5e597 -->
+
+## 2027-01-02T05:21:53.795Z — PR #2375 closed: fix(TIA): validate exact parent scope when adding evidence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 3fff307142125725fdef514715fb2922c98180fd
+- Base: main
+- Merged: true
+- Merge commit: f26aea8d03355f7f8c22a1229f965bef7fd5e597
+
+<!-- activity-event:pull_request:closed:6190559337:3fff307142125725fdef514715fb2922c98180fd -->

@@ -2302,9 +2302,11 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
         # two local evidence rows. If the final overall-inspection audit append
         # fails, both per-evidence audit rows and both TIA evidence rows must
         # roll back; the external fetch itself is not reversible.
-        before_website_evidence = composition.repositories["evidence"].list_for_subject(
-            counterparty.counterparty_id, business_id=scope.business_id,
-        )
+        with self.repository.transaction():
+            before_website_evidence = composition.repositories["evidence"].list_for_subject(
+                counterparty.counterparty_id, business_id=scope.business_id,
+            )
+        assert_connection_idle("after reading pre-inspection evidence snapshot")
         original_website_append = foundation.repository.append_audit
         appended_website_events = []
 

@@ -11276,3 +11276,14 @@
 - `a0004d8982a3` test(TIA): prove Offer intake rollback on audit failure (#2388)
 
 <!-- activity-event:push:a0004d8982a325f00ef4a87be211d529a1a25283 -->
+
+## 2027-01-02T13:30:57.885Z — PR #2388 closed: test(TIA): cover Offer intake rollback on audit failure
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: fc8213530dd81518e8a5d123706645f914c95db4
+- Base: main
+- Merged: true
+- Merge commit: a0004d8982a325f00ef4a87be211d529a1a25283
+
+<!-- activity-event:pull_request:closed:6191082678:fc8213530dd81518e8a5d123706645f914c95db4 -->

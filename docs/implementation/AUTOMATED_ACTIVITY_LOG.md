@@ -7655,3 +7655,14 @@
 - `173f478ff9b0` test(TIA): reject cross-Group Company and D03 evidence scope
 
 <!-- activity-event:push:173f478ff9b02b10f2152201d565cc86195bc362 -->
+
+## 2027-01-02T02:49:04.518Z — PR #2344 opened: test(TIA): reject cross-scope Intake mapping parents and evidence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 173f478ff9b02b10f2152201d565cc86195bc362
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6189141654:173f478ff9b02b10f2152201d565cc86195bc362 -->

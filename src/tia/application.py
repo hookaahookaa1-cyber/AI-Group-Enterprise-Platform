@@ -878,7 +878,7 @@ class TIAApplication:
     ) -> TradeRequest:
         actor = self._authorize_business(context, "tia.request.read", business_id)
         with self.foundation.repository.transaction():
-            request = self.trade_requests.get_for_business(request_id, business_id=business_id)
+            request = self._get_trade_request_for_business_exact(request_id, business_id=business_id)
             self._audit(actor, "tia.request.read", "trade_request", request_id, business_id)
         return request
 
@@ -1383,6 +1383,25 @@ class TIAApplication:
             Scope(business.group_id, business.company_id, business.business_id),
         )
 
+    def _get_trade_request_for_business_exact(
+        self, request_id: str, *, business_id: str,
+    ):
+        """Read a request only when its complete persisted scope matches Foundation."""
+        business = self.foundation.repository.get_business(business_id)
+        if business is None:
+            raise TIAAuthorizationError("Business scope is not available")
+        request = self.trade_requests.get_for_business(
+            request_id, business_id=business_id,
+        )
+        expected_scope = Scope(
+            business.group_id, business.company_id, business.business_id,
+        )
+        if request.scope != expected_scope:
+            raise TIAAuthorizationError(
+                "TradeRequest scope does not match the authoritative Foundation Business scope"
+            )
+        return request
+
     def create_counterparty_as(
         self, context: TrustedRequestContext, item: CounterpartyProfile,
     ) -> CounterpartyProfile:
@@ -1658,7 +1677,7 @@ class TIAApplication:
     ) -> DiscoveryRunResult:
         actor = self._authorize_business(context, "tia.discovery.run", business_id)
         with self.foundation.repository.transaction():
-            request = self.trade_requests.get_for_business(request_id, business_id=business_id)
+            request = self._get_trade_request_for_business_exact(request_id, business_id=business_id)
             result = self.discovery.run(request, adapter)
             self._audit(actor, "tia.discovery.run", "trade_request", request.request_id, business_id)
         return result
@@ -1771,7 +1790,7 @@ class TIAApplication:
             raise TIAResearchIntegrationError("Research Desk plan contains no outbound search frontier")
         actor = self._authorize_business(context, "tia.discovery.run", business_id)
         with self.foundation.repository.transaction():
-            request = self.trade_requests.get_for_business(request_id, business_id=business_id)
+            request = self._get_trade_request_for_business_exact(request_id, business_id=business_id)
             business = self.foundation.repository.get_business(business_id)
         if request.status != TradeRequestStatus.IN_DISCOVERY:
             raise ValueError("Search disclosure preparation requires a request in IN_DISCOVERY status")
@@ -1908,7 +1927,7 @@ class TIAApplication:
             raise ValueError("prior_run_id is required")
         with self.foundation.repository.transaction():
             prior = repository.get_for_business(prior_run_id, business_id=business_id)
-            request = self.trade_requests.get_for_business(request_id, business_id=business_id)
+            request = self._get_trade_request_for_business_exact(request_id, business_id=business_id)
             recent_runs = repository.list_for_business(request_id, business_id=business_id, limit=200)
             list_attempt_events = getattr(repository, "list_attempt_events_for_business", None)
             if not callable(list_attempt_events):
@@ -2444,7 +2463,7 @@ class TIAApplication:
         if not isinstance(limit, int) or isinstance(limit, bool) or not 1 <= limit <= 200:
             raise ValueError("limit must be an integer between 1 and 200")
         with self.foundation.repository.transaction():
-            request = self.trade_requests.get_for_business(request_id, business_id=business_id)
+            request = self._get_trade_request_for_business_exact(request_id, business_id=business_id)
             business = self.foundation.repository.get_business(business_id)
             if business is None or request.scope.business_id != business_id:
                 raise TIAAuthorizationError("Research Run Coverage Business scope is unavailable")
@@ -2468,7 +2487,7 @@ class TIAApplication:
         if not isinstance(limit, int) or isinstance(limit, bool) or not 1 <= limit <= 200:
             raise ValueError("limit must be an integer between 1 and 200")
         with self.foundation.repository.transaction():
-            request = self.trade_requests.get_for_business(request_id, business_id=business_id)
+            request = self._get_trade_request_for_business_exact(request_id, business_id=business_id)
             business = self.foundation.repository.get_business(business_id)
             if business is None or request.scope.business_id != business_id:
                 raise TIAAuthorizationError("Research Run Coverage Business scope is unavailable")
@@ -2580,7 +2599,7 @@ class TIAApplication:
             raise ValueError("correlation_id must contain 1–256 visible ASCII characters")
         actor = self._authorize_business(context, "tia.discovery.run", business_id)
         with self.foundation.repository.transaction():
-            request = self.trade_requests.get_for_business(request_id, business_id=business_id)
+            request = self._get_trade_request_for_business_exact(request_id, business_id=business_id)
         if request.status != TradeRequestStatus.IN_DISCOVERY:
             raise ValueError("Research Desk search requires a request in IN_DISCOVERY status")
         if search_request.request_id != request.request_id or search_request.request_version != request.version:

@@ -6692,3 +6692,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:fix/tia-retry-start-intent-concurrency-guard-2027-01-02:71dd66e6f7ab9cb2a32b300eee55c88ed6dcaf1a -->
+
+## 2027-01-02T02:21:37.057Z — Push to refs/heads/fix/tia-retry-start-intent-concurrency-guard-2027-01-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `253e65339753` fix(TIA): enforce one durable STARTED claim per retry attempt
+
+<!-- activity-event:push:253e65339753307ae21e7ea10d28fa92e702c8aa -->

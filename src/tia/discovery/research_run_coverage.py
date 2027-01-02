@@ -306,6 +306,13 @@ class SQLiteTIAResearchRunCoverageRepository:
                 occurred_at TEXT NOT NULL
             )
         """)
+        # A deterministic retry run may claim STARTED only once. This is the
+        # database-level single-flight guard across independent TIAApplication instances.
+        self._connection.execute("""
+            CREATE UNIQUE INDEX IF NOT EXISTS ux_tia_research_run_attempt_started_once
+            ON tia_research_run_attempt_events (run_id, provider_id, service_id)
+            WHERE event_type = 'STARTED'
+        """)
         # Add the definitive pre-invocation terminal state to existing SQLite stores.
         # Rebuild only when the old CHECK constraint is present; preserve all immutable rows.
         schema_row = self._connection.execute(
@@ -576,7 +583,23 @@ TIA_RESEARCH_RUN_COVERAGE_POSTGRES_MIGRATIONS = (
                  AND check_clause LIKE '%NOT_STARTED%'""",
         ),
     ),
-)
+),
+    SchemaMigration(
+        version=5,
+        name="enforce_single_started_event_per_research_attempt",
+        statements=(
+            """CREATE UNIQUE INDEX ux_tia_research_run_attempt_started_once
+                ON tia_research_run_attempt_events (run_id, provider_id, service_id)
+                WHERE event_type = 'STARTED'""",
+        ),
+        verification_queries=(
+            """SELECT COUNT(*) = 1 FROM pg_indexes
+               WHERE schemaname=current_schema()
+                 AND indexname='ux_tia_research_run_attempt_started_once'
+                 AND indexdef LIKE '%UNIQUE%'
+                 AND indexdef LIKE '%WHERE (event_type = ''STARTED''::text)%'""",
+        ),
+    )
 
 
 class PostgreSQLTIAResearchRunCoverageRepository:

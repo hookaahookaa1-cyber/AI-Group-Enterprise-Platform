@@ -14,7 +14,7 @@ from group_foundation.models import (
 )
 from group_foundation.repository import InMemoryRegistryRepository, ScopedPermissionGrant
 from group_foundation.trusted_identity import ExternalIdentityBinding, VerifiedIdentityClaims
-from tia.application import TIAApplication
+from tia.application import TIAApplication, TIAResearchIntegrationError
 from tia.analysis import (
     CommercialAnalysisService, CostComponent, LandedCostScenario,
     RiskDisposition, RiskFlag, RiskReviewService, RiskSeverity,
@@ -459,6 +459,46 @@ class TIAAnalysisRiskApplicationTests(unittest.TestCase):
         self.assertEqual(stored[0].tia_project_link_id, "TIA-D03-LINK-APP-001")
         self.assertEqual(stored[0].d03_project_version, 5)
         self.assertEqual(record.input_provenance[0].value_state, AnalysisInputValueState.SOURCE_STATED)
+
+    def test_counterparty_detail_read_rejects_same_business_wrong_group_scope(self):
+        wrong_scope = Scope("GRP-OTHER", "CO-001", "BUS-TIA")
+        party = CounterpartyProfile(
+            counterparty_id="CP-WRONG-GROUP",
+            scope=wrong_scope,
+            legal_name="Wrong-scope Counterparty",
+            country="Peru",
+            roles=(CounterpartyRole.SUPPLIER,),
+            source_refs=("https://supplier.example/profile",),
+        )
+        self.counterparties.create(party)
+        with self.assertRaisesRegex(
+            TIAResearchIntegrationError,
+            "authoritative Foundation Business scope",
+        ):
+            self.app.get_counterparty_as(
+                self.context,
+                counterparty_id=party.counterparty_id,
+                business_id="BUS-TIA",
+            )
+
+    def test_business_request_list_hides_rows_with_non_authoritative_group_scope(self):
+        wrong_scope_request = TradeRequest(
+            request_id="REQ-WRONG-GROUP",
+            scope=Scope("GRP-OTHER", "CO-001", "BUS-TIA"),
+            title="Wrong-scope request",
+            buyer_mode=BuyerMode.BUYER_FIRST,
+            product=ProductRequirements("Fresh apples"),
+            target_countries=("Poland",),
+            created_by="EMP-001",
+            created_at="2026-11-27T12:00:00Z",
+        )
+        self.requests.create(wrong_scope_request)
+        records = self.app.list_trade_requests_as(
+            self.context, business_id="BUS-TIA",
+        )
+        self.assertNotIn(wrong_scope_request.request_id, {
+            item.request_id for item in records
+        })
 
     def test_analysis_read_requires_distinct_permission_and_audits_exact_business_scope(self):
         _, _, _, offer = self.create_offer()

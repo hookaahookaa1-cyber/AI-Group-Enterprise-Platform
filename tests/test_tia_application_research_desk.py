@@ -27,7 +27,7 @@ from tests.test_research_search_provider_runtime import (
 
 from tia.application import (
     TIAApplication, TIAResearchAttemptAlreadyClaimed, TIAResearchDeskRunOutcome,
-    TIAResearchIntegrationError,
+    TIAResearchIntegrationError, TIAAuthorizationError,
     _tia_search_retry_disclosure_idempotency_key,
     _tia_search_execution_idempotency_key,
 )
@@ -1600,6 +1600,21 @@ class TIAApplicationResearchDeskTests(unittest.TestCase):
         self.assertEqual(audit[-1][1], "tia.request.read")
         self.assertEqual(audit[-1][2], "research_run_coverage")
 
+        wrong_scope_record = replace(
+            record, scope=replace(current_request.scope, group_id="GRP-OTHER"),
+        )
+
+        class WrongScopeCoverageRepository:
+            def list_for_business(self, request_id, *, business_id, limit):
+                return (wrong_scope_record,)
+
+        app.research_run_coverage_repository = WrongScopeCoverageRepository()
+        with self.assertRaisesRegex(TIAAuthorizationError, "different request scope"):
+            app.list_research_run_coverage_as(
+                object(), request_id=current_request.request_id,
+                business_id=current_request.scope.business_id, limit=10,
+            )
+
     def test_attempt_history_read_is_authorized_and_business_scoped(self):
         fixed = datetime(2026, 12, 29, 12, 0, tzinfo=timezone.utc)
         app, current_request, provider, repository, audit = self.build_app(clock=lambda: fixed)
@@ -1636,6 +1651,21 @@ class TIAApplicationResearchDeskTests(unittest.TestCase):
         self.assertEqual(coverage_repository.args, (current_request.request_id, current_request.scope.business_id, 25))
         self.assertEqual(audit[-1][1], "tia.request.read")
         self.assertEqual(audit[-1][2], "research_run_attempt_events")
+
+        wrong_scope_event = replace(
+            event, scope=replace(current_request.scope, company_id="CO-OTHER"),
+        )
+
+        class WrongScopeAttemptRepository:
+            def list_attempt_events_for_request(self, request_id, *, business_id, limit):
+                return (wrong_scope_event,)
+
+        app.research_run_coverage_repository = WrongScopeAttemptRepository()
+        with self.assertRaisesRegex(TIAAuthorizationError, "different request scope"):
+            app.list_research_run_attempt_events_as(
+                object(), request_id=current_request.request_id,
+                business_id=current_request.scope.business_id, limit=25,
+            )
 
     def test_application_passes_trusted_context_and_server_utc_time_to_d03_provider(self):
         fixed = datetime(2026, 12, 26, 20, 45, tzinfo=timezone.utc)

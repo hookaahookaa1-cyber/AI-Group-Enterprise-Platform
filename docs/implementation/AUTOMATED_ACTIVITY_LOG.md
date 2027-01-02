@@ -6700,3 +6700,11 @@
 - `253e65339753` fix(TIA): enforce one durable STARTED claim per retry attempt
 
 <!-- activity-event:push:253e65339753307ae21e7ea10d28fa92e702c8aa -->
+
+## 2027-01-02T02:21:49.941Z — Push to refs/heads/fix/tia-retry-start-intent-concurrency-guard-2027-01-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ffe23d0be796` test(TIA): prove concurrent retry has one durable STARTED claimant
+
+<!-- activity-event:push:ffe23d0be796065131d34fbfc236a067f1a692e8 -->

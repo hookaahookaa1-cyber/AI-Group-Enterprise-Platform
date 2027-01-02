@@ -8556,3 +8556,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:53242876422:1:failure -->
+
+## 2027-01-02T03:37:13.373Z — Push to refs/heads/fix/tia-request-transition-evidence-rfq-exact-scope-2027-01-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `b3576334562c` fix(TIA): canonicalize omitted request Company from Foundation Business
+
+<!-- activity-event:push:b3576334562c150ccb161140f0a189d32f723cce -->

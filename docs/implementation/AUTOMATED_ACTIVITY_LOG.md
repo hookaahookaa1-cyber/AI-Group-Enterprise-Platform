@@ -8268,3 +8268,11 @@
 - Merge commit: a7891e98e267cbca0ecf7824345b6278b64471a2
 
 <!-- activity-event:pull_request:synchronize:6189481662:eae1f064b21d628ddfe053df6170be37b3ecf84a -->
+
+## 2027-01-02T03:27:01.948Z — Push to refs/heads/fix/tia-authoritative-business-scope-on-request-reads-2027-01-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `e2d6f8564d02` test(TIA): supply authoritative Foundation scope in country desk fixture
+
+<!-- activity-event:push:e2d6f8564d0275d3073c9cc8472953ccc9f312c4 -->

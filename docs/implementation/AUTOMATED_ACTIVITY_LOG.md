@@ -8189,3 +8189,14 @@
 - `151cf3a0c82c` fix(TIA): enforce exact scope on research coverage request reads
 
 <!-- activity-event:push:151cf3a0c82c46f12288582bf84103b8e2303a84 -->
+
+## 2027-01-02T03:24:57.373Z — PR #2352 opened: fix(TIA): validate complete request scope against Foundation Business
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 151cf3a0c82c46f12288582bf84103b8e2303a84
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6189481662:151cf3a0c82c46f12288582bf84103b8e2303a84 -->

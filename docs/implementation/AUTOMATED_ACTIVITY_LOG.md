@@ -10104,3 +10104,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:fix/tia-evidence-add-exact-subject-scope-2027-01-02:4c0e1ae952b36d97746e0e5289527031d9a42046 -->
+
+## 2027-01-02T05:20:02.575Z — Push to refs/heads/fix/tia-evidence-add-exact-subject-scope-2027-01-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `1757581695cd` fix(TIA): require evidence subject to match exact parent scope
+
+<!-- activity-event:push:1757581695cd81e6b91cee0e28f0643d68020236 -->

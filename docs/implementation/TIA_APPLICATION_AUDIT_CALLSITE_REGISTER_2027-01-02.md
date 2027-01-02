@@ -113,7 +113,7 @@ These are bounded path tests, not proof that all 44 callsites have append reject
 
 ## Next implementation sequence
 
-1. Close the five POLICY_UNKNOWN exact actions with source-backed D05 classification decisions (or explicitly assign another exact event class where justified); do not change runtime action strings to fit a policy row.
+1. Preserve the five exact D05-W1-FND062-008 dispositions without widening them to neighboring actions; do not change runtime action strings to fit a policy row.
 2. Expand the D02 callsite register with exact source operation ordering, transaction owner/connection, authorization permission (distinct from audit action), actor, scope, resource ID, result-release behavior and test references for all 44 calls.
 3. Add focused fault-injection tests for the highest-risk read-after-access paths and dynamic `audit_resource_type` allowlist before changing the helper interface.
 4. Specify the Foundation-owned typed append/receipt/read-back contract and D01 UNKNOWN reconciliation separately; do not bulk-replace `append_audit`.

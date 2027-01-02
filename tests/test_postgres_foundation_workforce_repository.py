@@ -2633,7 +2633,7 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
                     scope=scope,
                     offer_id=offer.offer_id,
                     offer_version=offer.version,
-                    input_key="freight",
+                    input_key="audit_failure_test",
                     input_kind=AnalysisInputKind.FREIGHT,
                     input_value_snapshot="100",
                     evidence_id=freight_evidence.evidence_id,

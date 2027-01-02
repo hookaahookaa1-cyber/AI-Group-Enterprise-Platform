@@ -98,9 +98,18 @@ class InputsProvider:
 
 
 class TIAApplicationResearchDeskTests(unittest.TestCase):
-    def build_app(self, *, clock, current_request=None):
+    def build_app(self, *, clock, current_request=None, business_scope=None):
         repository = TransactionProbeRepository()
         current_request = current_request or request()
+        business_scope = business_scope or current_request.scope
+        repository.get_business = lambda business_id: (
+            SimpleNamespace(
+                group_id=business_scope.group_id,
+                company_id=business_scope.company_id,
+                business_id=business_scope.business_id,
+            )
+            if business_id == business_scope.business_id else None
+        )
         trade_requests = SimpleNamespace(
             get_for_business=lambda request_id, business_id: current_request,
         )
@@ -118,6 +127,28 @@ class TIAApplicationResearchDeskTests(unittest.TestCase):
         app._authorize_business = lambda context, permission, business_id: "EMP-OWNER"
         app._audit = lambda *args: audit.append(args)
         return app, current_request, provider, repository, audit
+
+    def test_research_desk_plan_rejects_request_scope_drift_against_foundation_business(self):
+        current = request()
+        wrong_scope = replace(
+            current,
+            scope=type(current.scope)(
+                "GRP-OTHER", current.scope.company_id, current.scope.business_id,
+            ),
+        )
+        app, _, provider, _, _ = self.build_app(
+            clock=lambda: datetime(2026, 12, 29, 12, 0, tzinfo=timezone.utc),
+            current_request=wrong_scope, business_scope=current.scope,
+        )
+        with self.assertRaisesRegex(
+            tia_application_module.TIAResearchIntegrationError,
+            "authoritative Foundation Business scope",
+        ):
+            app.plan_country_desk_search_as(
+                object(), request_id=wrong_scope.request_id,
+                business_id=current.scope.business_id, correlation_id="wrong-group-scope",
+            )
+        self.assertEqual(provider.calls, [])
 
     def _build_retry_case(self):
         fixed = datetime(2026, 12, 29, 12, 0, tzinfo=timezone.utc)
@@ -1234,6 +1265,15 @@ class TIAApplicationResearchDeskTests(unittest.TestCase):
             repository = SQLiteTIAResearchRunCoverageRepository(connection)
 
             class SQLiteFoundationRepository:
+                def get_business(self, business_id):
+                    if business_id != current_request.scope.business_id:
+                        return None
+                    return SimpleNamespace(
+                        group_id=current_request.scope.group_id,
+                        company_id=current_request.scope.company_id,
+                        business_id=current_request.scope.business_id,
+                    )
+
                 @contextmanager
                 def transaction(self):
                     connection.execute("BEGIN")
@@ -1525,7 +1565,14 @@ class TIAApplicationResearchDeskTests(unittest.TestCase):
     def test_run_history_read_is_authorized_and_business_scoped(self):
         fixed = datetime(2026, 12, 29, 12, 0, tzinfo=timezone.utc)
         app, current_request, provider, repository, audit = self.build_app(clock=lambda: fixed)
-        repository.get_business = lambda business_id: object()
+        repository.get_business = lambda business_id: (
+            SimpleNamespace(
+                group_id=current_request.scope.group_id,
+                company_id=current_request.scope.company_id,
+                business_id=current_request.scope.business_id,
+            )
+            if business_id == current_request.scope.business_id else None
+        )
         record = TIAResearchRunCoverage(
             run_id="TRUN-HISTORY", scope=current_request.scope,
             request_id=current_request.request_id, request_version=current_request.version,
@@ -1556,7 +1603,14 @@ class TIAApplicationResearchDeskTests(unittest.TestCase):
     def test_attempt_history_read_is_authorized_and_business_scoped(self):
         fixed = datetime(2026, 12, 29, 12, 0, tzinfo=timezone.utc)
         app, current_request, provider, repository, audit = self.build_app(clock=lambda: fixed)
-        repository.get_business = lambda business_id: object()
+        repository.get_business = lambda business_id: (
+            SimpleNamespace(
+                group_id=current_request.scope.group_id,
+                company_id=current_request.scope.company_id,
+                business_id=current_request.scope.business_id,
+            )
+            if business_id == current_request.scope.business_id else None
+        )
         event = TIAResearchRunAttemptEvent(
             event_id="TRAE-HISTORY", run_id="TRUN-HISTORY", scope=current_request.scope,
             request_id=current_request.request_id, request_version=current_request.version,
@@ -1933,6 +1987,15 @@ class TIAApplicationResearchDeskPostgreSQLRetryReplayTests(unittest.TestCase):
             repository = PostgreSQLTIAResearchRunCoverageRepository(connection)
 
             class PostgreSQLFoundationRepository:
+                def get_business(self, business_id):
+                    if business_id != current_request.scope.business_id:
+                        return None
+                    return SimpleNamespace(
+                        group_id=current_request.scope.group_id,
+                        company_id=current_request.scope.company_id,
+                        business_id=current_request.scope.business_id,
+                    )
+
                 @contextmanager
                 def transaction(self):
                     connection.execute("BEGIN")

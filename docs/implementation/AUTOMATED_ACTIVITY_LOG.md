@@ -9705,3 +9705,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:6190444080:7a5c510735d13ba34c2de66f2edc1a7b8899ef7f -->
+
+## 2027-01-02T05:09:05.630Z — Push to refs/heads/test/tia-research-run-history-exact-scope-2027-01-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `6b414cbe9f72` fix(TIA): validate run history scope before success audit
+
+<!-- activity-event:push:6b414cbe9f729c27cd0679bcbd7db36678d34658 -->

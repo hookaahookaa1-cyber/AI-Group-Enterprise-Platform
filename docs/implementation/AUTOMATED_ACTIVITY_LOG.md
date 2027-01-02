@@ -9371,3 +9371,14 @@
 - `39117ba4205e` fix(TIA): validate promoted counterparty scope on discovery replay
 
 <!-- activity-event:push:39117ba4205e20697f087013a9c9b9eb41ff5b41 -->
+
+## 2027-01-02T04:07:52.657Z — PR #2366 closed: fix(TIA): validate promoted counterparty scope on discovery replay
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 2c48ab6ad7a183a21d5c4f3417ec801be1cfdbdd
+- Base: main
+- Merged: true
+- Merge commit: 39117ba4205e20697f087013a9c9b9eb41ff5b41
+
+<!-- activity-event:pull_request:closed:6189860279:2c48ab6ad7a183a21d5c4f3417ec801be1cfdbdd -->

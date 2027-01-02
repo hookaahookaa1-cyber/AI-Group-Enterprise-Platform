@@ -9,8 +9,7 @@ Source inspected: `src/tia/application.py`, blob SHA `8ba6b7cf944eb76c8828bfbd02
 Static inventory:
 - 44 `self._audit(...)` call expressions.
 - 33 distinct exact action values emitted by those call expressions (the two operational-analysis alternatives count as two values).
-- The current exact D05 action set supported by the reviewed EC-08 decision register comprises 28 of those 33 values.
-- Five current helper action values have no exact D05 disposition located in the reviewed decision register. They remain POLICY_UNKNOWN; no wildcard or neighboring-action inference is used.
+- All 33 distinct action values in the current helper callsites now have exact D05 EC-08 dispositions: the original 28 values plus the five exact additions in D05-W1-FND062-008. This closes only the enumerated action/resource/producer combinations; it does not approve wildcard actions or new permissions.
 
 The older 25-callsite / 22-action count in the 10 December supplemental decision is a historical source snapshot. It is not a current-main inventory and is not silently treated as a complete description of today's callsites. The five actions approved by that decision remain exact and bounded.
 
@@ -81,9 +80,9 @@ The following 28 distinct action values are explicitly covered by the finite EC-
 
 `tia.tool.invoke` appears in EC-08-001 but is not emitted by `TIAApplication._audit`; it belongs to the distinct ToolBroker producer and is therefore excluded from the 33-value helper count.
 
-### Five helper actions with no exact D05 disposition located
+### Five exact actions added by D05-W1-FND062-008
 
-These exact values occur in current source but are not listed in the reviewed EC-08/FND062 decision rows:
+The following five current helper actions are now explicitly classified as EC-08 FOUNDATION_ONLY, each for its exact resource and producer only:
 
 1. `tia.research.search_disclosure.prepare` — `search_disclosure_approval`.
 2. `tia.offer.evidence.map` — `offer_fact_evidence_link`.
@@ -91,7 +90,7 @@ These exact values occur in current source but are not listed in the reviewed EC
 4. `tia.offer.evidence.coverage.read` — `supplier_offer`.
 5. `tia.analysis.input.evidence.map` — `analysis_input_evidence_link`.
 
-Disposition: **POLICY_UNKNOWN** pending exact producer/action/resource classification. Do not infer EC-05 merely because the resource names mention evidence, do not infer EC-08 merely because the call is inside TIAApplication, and do not treat a nearby action's decision as a wildcard. Existing runtime emission is not itself evidence of policy approval. No new policy decision is made by this inventory.
+This does not grant the distinct authorization permissions, create role mappings, authorize provider invocation/disclosure, or classify EC-05 Evidence Registry operations. The exact action/resource/producer limits and D02/D01/D04 conditions are in `docs/implementation/W1_D05_FND062_TIA_SEARCH_DISCLOSURE_AND_OFFER_EVIDENCE_ACTION_DISPOSITION_2027-01-02.md`.
 
 ## Important exact-action / resource observations
 
@@ -114,7 +113,7 @@ These are bounded path tests, not proof that all 44 callsites have append reject
 
 ## Next implementation sequence
 
-1. Close the five POLICY_UNKNOWN exact actions with source-backed D05 classification decisions (or explicitly assign another exact event class where justified); do not change runtime action strings to fit a policy row.
+1. Preserve the five exact D05-W1-FND062-008 dispositions without widening them to neighboring actions; do not change runtime action strings to fit a policy row.
 2. Expand the D02 callsite register with exact source operation ordering, transaction owner/connection, authorization permission (distinct from audit action), actor, scope, resource ID, result-release behavior and test references for all 44 calls.
 3. Add focused fault-injection tests for the highest-risk read-after-access paths and dynamic `audit_resource_type` allowlist before changing the helper interface.
 4. Specify the Foundation-owned typed append/receipt/read-back contract and D01 UNKNOWN reconciliation separately; do not bulk-replace `append_audit`.
@@ -123,7 +122,7 @@ These are bounded path tests, not proof that all 44 callsites have append reject
 ## Evidence basis
 
 - `src/tia/application.py` at blob SHA `8ba6b7cf944eb76c8828bfbd02680922b8b12286`.
-- `docs/governance/DECISION_REGISTER.md`, rows D05-W1-EC08-001 and D05-W1-FND062-001 through -007.
+- `docs/governance/DECISION_REGISTER.md`, rows D05-W1-EC08-001 and D05-W1-FND062-001 through -008.
 - `docs/implementation/W1_D05_EC08_TIA_COMMERCIAL_PROCESS_TOOL_ACTIVITY_DECISION.md`.
 - `docs/implementation/W1_D05_FND062_TIA_APPLICATION_HELPER_ACTION_DISPOSITION_2026-12-10.md`.
 - `docs/implementation/W1_D05_FND062_OPERATIONAL_ANALYSIS_ACTION_DISPOSITION_2026-12-13.md`.

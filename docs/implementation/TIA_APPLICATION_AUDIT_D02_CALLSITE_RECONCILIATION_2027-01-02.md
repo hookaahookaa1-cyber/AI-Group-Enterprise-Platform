@@ -55,7 +55,7 @@ Source baseline: `main` at `ca379549fd1638f99e2de292c90ea00d6be70ddd`; `src/tia/
 | `run_operational_assessment_as` (4094) | `tia.operational_analysis.run` or `reuse` | `tia.analysis.run` on authoritative Business scope. |
 | `generate_report_as` (4120) | `tia.report.generate` | `tia.report.generate` on authoritative Business scope. |
 
-The five D05 POLICY_UNKNOWN audit actions are not automatically five missing permissions. Their current authorization checks are visible above; D05 audit-event classification and permission catalogue/grant are separate governance questions.
+D05-W1-FND062-008 now classifies the five additional audit actions shown in the callsite register as exact EC-08 FOUNDATION_ONLY actions. Their authorization permissions remain the distinct existing checks shown above; this policy disposition does not create or grant those permissions.
 
 ## 3. Source operation ordering and transaction participation
 
@@ -98,7 +98,7 @@ The five D05 POLICY_UNKNOWN audit actions are not automatically five missing per
 7. External/provider operations precede the final application audit in discovery/search/website inspection flows. A later audit append failure cannot undo those remote operations and must not be described as “not executed”.
 8. The D03 project-link path and receipt-binding history path have stronger explicit exact-connection checks than several older TIA helper paths. The offer-evidence mapping and commercial analysis paths also contain explicit shared-UoW guards.
 9. The combined commercial/operational path appends two separate audit events inside one source transaction. The second append's failure behavior must be tested against the actual Foundation repository contract; a generic transaction context is not evidence of staged append atomicity.
-10. These findings do not change the existing D05 policy disposition. The five unclassified helper actions remain POLICY_UNKNOWN; no action or permission is granted by this D02 document.
+10. D05-W1-FND062-008 now supplies exact EC-08 FOUNDATION_ONLY policy dispositions for the five previously unclassified helper actions. This D02 reconciliation does not change those policy decisions or grant permissions. Technical producer conformance remains OPEN: typed append receipt, stable source identity, exact read-back, lost-ack/UNKNOWN recovery, restart durability and source/append transaction proof are not established by the current helper.
 
 ## 5. D02 fault-injection priorities
 

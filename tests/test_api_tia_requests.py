@@ -16,8 +16,8 @@ from group_operating_systems.research.retrieval_policy import (
     PolicyVerification, SourceRetrievalAuthorizationGrant,
 )
 from tia.application import (
-    TIAApplication, _tia_idempotent_request_id,
-    _validate_tia_request_idempotency_key,
+    TIAApplication, TIAResearchAttemptAlreadyClaimed,
+    _tia_idempotent_request_id, _validate_tia_request_idempotency_key,
 )
 from tia.discovery.research_run_coverage import (
     TIAResearchProviderAttempt, TIAResearchRunCoverage, idempotency_digest,
@@ -2175,6 +2175,24 @@ class TIARequestApiTests(unittest.TestCase):
             )
             self.assertEqual(unavailable.status_code, 503)
             self.assertEqual(unavailable.json()["detail"], "tia_research_integration_unavailable")
+
+    def test_research_desk_retry_duplicate_claim_returns_typed_conflict(self):
+        async def already_claimed(context, **kwargs):
+            raise TIAResearchAttemptAlreadyClaimed("TRUN-ALREADY-CLAIMED")
+
+        self.tia.run_research_desk_retry_as = already_claimed
+        response = self.client.post(
+            "/api/v1/tia/requests/REQ-RETRY/research-desk/retry",
+            params={"business_id": "BUS-TIA"},
+            headers={**self.headers, "Idempotency-Key": "retry-duplicate-claim"},
+            json={"prior_run_id": "TRUN-PRIOR"},
+        )
+        self.assertEqual(response.status_code, 409, response.text)
+        self.assertEqual(response.json()["detail"], {
+            "code": "tia_research_attempt_already_claimed",
+            "run_id": "TRUN-ALREADY-CLAIMED",
+            "next_action": "read_research_run_history_or_retry_for_durable_replay",
+        })
 
     def test_research_run_history_excludes_not_started_cells_from_retry_eligibility(self):
         scope = Scope("GRP-TIA", company_id="CO-TIA", business_id="BUS-TIA")

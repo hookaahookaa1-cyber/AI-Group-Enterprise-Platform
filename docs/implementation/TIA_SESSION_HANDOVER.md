@@ -1417,9 +1417,11 @@ These changes improve retry intent, lineage and durable outcome recovery. They d
 
 - **PR #2344** merged to `main` as `cdda9086b59e0f89c0fbda3bcbe3ac9a75ccf537`. Intake mapping application tests now reject same-Business/different-Group, same-Business/different-Company and cross-Company D03 evidence before the mapping repository is called. These prove full Scope equality at the application boundary, not a database composite FK or positive RLS policy.
 
+- **PR #2346** merged to `main` as `648b2e8d3a1ffb9a67466711b233173926bfbb7f`. Real PostgreSQL acceptance now proves the immutable mapping repository locks and compares exact signal/TradeRequest Group/Company/Business scope and versions, rejecting same-Business/different-Group and same-Business/different-Company parents before mapping-set/field/outbox writes.
+
 ### Next integrated execution — complete repository-operation coverage and write-path tests
 
-1. Add a real-PostgreSQL parent-mismatch acceptance for `PostgreSQLIntakePayloadMappingRepository.create_revision`: seed same-Business signal/request parents with mismatched Group or Company, and prove the repository's locked parent read rejects before mapping-set/field/outbox writes.
-2. Complete the method-by-method audit for all 24 relations, including every read/list/update/delete, join, retry/replay and background-worker path. Record intentional metadata-only pre-auth lookups separately from detail reads.
-3. Add targeted tests for remaining existing application-level scope validators: Offer/Evidence link scope, D03 receipt/project lineage, and Research Run Coverage/attempt Group/Company scope. Do not add schema constraints or positive RLS policies.
+1. Complete the method-by-method audit for all 24 relations, including every read/list/update/delete, join, retry/replay and background-worker path. Record intentional metadata-only pre-auth lookups separately from detail reads.
+2. Add real-PostgreSQL cross-Business Offer/Evidence and Analysis/Evidence link rejection tests, plus exact D03 receipt/project-link lineage mismatch tests. Prove failures occur before append-only link/binding writes.
+3. Verify Research Run Coverage and attempt-event scope values are always derived from an authorized persisted TradeRequest, and test mismatched Group/Company inputs are rejected before persistence. Do not add schema constraints or positive RLS policies.
 4. Keep the RLS policy and runtime-role decision open. Do not select Model A/Model B, create roles/grants, introduce tenant GUC context, add composite constraints or positive policies, or change runtime credentials without the required Owner decision. Retain rollback, reconnect, exact Owner approval, idempotency, bounded-history and partial-recovery guarantees. No live provider activation, credentials, paid external calls, model transfer, supplier communication or production deployment.

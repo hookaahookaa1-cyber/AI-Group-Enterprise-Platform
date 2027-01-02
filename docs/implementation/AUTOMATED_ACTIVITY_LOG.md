@@ -9990,3 +9990,14 @@
 - `dc7a66c94dc6` test(TIA): reject report joins with mismatched request lineage
 
 <!-- activity-event:push:dc7a66c94dc6abb7a3fc5ee072aaba562603be51 -->
+
+## 2027-01-02T05:17:07.212Z — PR #2373 opened: fix(TIA): bind report aggregation to exact request lineage
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: dc7a66c94dc6abb7a3fc5ee072aaba562603be51
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6190524431:dc7a66c94dc6abb7a3fc5ee072aaba562603be51 -->

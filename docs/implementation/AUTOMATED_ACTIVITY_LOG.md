@@ -9333,3 +9333,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:53245893260:1:failure -->
+
+## 2027-01-02T04:06:33.503Z — Push to refs/heads/fix/tia-accepted-discovery-counterparty-scope-2027-01-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `2c48ab6ad7a1` test(TIA): assert authoritative scope rejection on accepted replay
+
+<!-- activity-event:push:2c48ab6ad7a183a21d5c4f3417ec801be1cfdbdd -->

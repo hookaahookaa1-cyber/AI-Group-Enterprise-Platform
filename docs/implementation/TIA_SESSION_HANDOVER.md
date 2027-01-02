@@ -1552,3 +1552,16 @@ These changes improve retry intent, lineage and durable outcome recovery. They d
 2. Inspect legacy `tia_intake_payload_field_mappings` compatibility readers/writers and all direct SQL consumers; preserve the immutable mapping-set path as canonical and avoid creating a second source of truth.
 3. Finish proving whether any deployment/API factory invokes `build_postgres_tia_composition`, and identify exact API, worker and migration database roles only from deployment evidence. Do not infer from source composition helpers.
 4. Keep the RLS/runtime-role decision and Intake relay activation gated; no positive policy, FORCE RLS, composite FK, tenant GUC, role/grant or production deployment before Owner decision and required governance evidence.
+
+
+## 2027-01-02 continuation — PR #2373 merged: report exact request lineage
+
+- **PR #2373** merged as `4c0e1ae952b36d97746e0e5289527031d9a42046`: report aggregation now validates exact `request_id` on candidates, offers, analyses, operational assessments and RFQs; D03 receipt bindings must match the report's full Scope and request identity. Negative tests cover all six request-bound input families. Exact-head Enterprise Batch, PostgreSQL Conformance, Census, Operational Acceptance and Append Event checks succeeded.
+- Report aggregation now checks both full Group/Company/Business Scope (PR #2368) and request lineage (PR #2373). Counterparty/Verification/Risk/Evidence history remains Business-scoped and is included only through the exact counterparties/offers/evidence linked to the request; that history is not misrepresented as created by this request.
+
+### Next integrated execution — remaining D03, evidence and operational record mutation paths
+
+1. Audit D03 project-link create/read idempotency and exact request/project-version lineage; verify no cross-request project link can be surfaced through a report or task host.
+2. Audit EvidenceItem and ClaimAssessment append/read paths, including subject lineage, same-Business/different-Group/Company payload drift and audit ordering.
+3. Audit VerificationCheck, RiskReview, OperationalAssessment and Report append semantics and their exact parent IDs/version snapshots; preserve immutable history.
+4. Continue proving production composition/role reachability separately from source-level adapters. Keep RLS selection and Intake relay activation gated by Owner and W1/D05 decisions.

@@ -1938,8 +1938,6 @@ class TIAApplicationResearchDeskTests(unittest.TestCase):
         self.assertEqual(outcome.failover_summary.leads[0].lead.evidence_status, "lead_only")
 
 
-@unittest.skipUnless(DSN and psycopg, "requires psycopg and AI_GROUP_POSTGRES_DSN")
-
     def test_post_provider_tia_audit_failure_records_unknown_with_settled_reservation(self):
         now = datetime(2027, 1, 2, 12, 0, tzinfo=timezone.utc)
         app, current_request, _provider, _repository, audit_events = self.build_app(
@@ -2009,6 +2007,10 @@ class TIAApplicationResearchDeskTests(unittest.TestCase):
             attempts.events[-1].usage_reservation_id,
             attempts.events[0].usage_reservation_id,
         )
+
+@unittest.skipUnless(DSN and psycopg, "requires psycopg and AI_GROUP_POSTGRES_DSN")
+
+
 
 class TIAApplicationResearchDeskPostgreSQLRetryReplayTests(unittest.TestCase):
     def test_lost_commit_acknowledgement_replays_durable_child_after_postgres_reconnect(self):

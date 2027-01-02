@@ -2015,35 +2015,89 @@ class TIAApplicationResearchDeskPostgreSQLRetryReplayTests(unittest.TestCase):
             )
             connection.commit()
 
-            class PostgreSQLFoundationRepository:
-                def __init__(self, conn):
-                    self.connection = conn
-                    self.lose_next_commit_ack = False
+            from group_foundation.application import FoundationApplication
+            from group_foundation.models import (
+                Business, Company, Employee, Group, IdentityStatus, PrincipalIdentity,
+            )
+            from group_foundation.postgres_workforce_repository import PostgreSQLFoundationWorkforceRepository
+            from group_foundation.usage_approval import (
+                FoundationProviderUsageApprovalVerifier, provider_usage_approval_action,
+            )
 
-                @contextmanager
-                def transaction(self):
-                    with self.connection.transaction():
-                        yield
-                    if self.lose_next_commit_ack:
-                        self.lose_next_commit_ack = False
-                        raise RuntimeError("TIA finalization commit acknowledgement lost")
+            foundation_repository = PostgreSQLFoundationWorkforceRepository(connection)
+            foundation_repository.add_group(Group(current_request.scope.group_id, "TIA Test Group"))
+            foundation_repository.add_company(Company(
+                current_request.scope.company_id, current_request.scope.group_id,
+                "TIA Test Company", "active",
+            ))
+            foundation_repository.add_business(Business(
+                current_request.scope.business_id, current_request.scope.group_id,
+                current_request.scope.company_id, "TIA Test Business", "active",
+            ))
+            for employee_id, name in (
+                ("EMP-OWNER", "Owner"), ("EMP-REQUESTER", "Requester"),
+                ("EMP-PREPARER", "Preparer"),
+            ):
+                foundation_repository.add_employee(Employee(employee_id, name, "human"))
+            foundation_repository.add_identity(PrincipalIdentity(
+                "OWNER", "EMP-OWNER", "human", IdentityStatus.ACTIVE,
+            ))
+            connection.commit()
+            foundation_application = FoundationApplication(foundation_repository)
+            owner_id = foundation_application.access.owner_id
+            approval_ref = "APR-TIA-PG-OWNER-" + uuid4().hex
+            approval_action = provider_usage_approval_action("fixture-search", "search-api")
+            scope_key = f"business:{current_request.scope.business_id}"
+            foundation_application.access.create_permission_definition(
+                permission_id=approval_action,
+                description="Owner approval for exact provider/service usage",
+                owner_reserved=True, actor_id=owner_id,
+            )
+            foundation_application.access.transition_permission_definition(
+                approval_action, target="active", actor_id=owner_id,
+            )
+            rule = foundation_application.access.create_authority_rule(
+                rule_id="RULE-TIA-PG-OWNER-" + uuid4().hex,
+                action=approval_action, scope_key=scope_key,
+                approver_type="OWNER_ONLY", independent_review_required=False,
+                actor_id=owner_id,
+            )
+            foundation_application.access.transition_authority_rule(
+                rule.rule_id, target="active", actor_id=owner_id,
+            )
+            foundation_application.access.create_approval_request(
+                request_id=approval_ref, action=approval_action,
+                business_id=current_request.scope.business_id,
+                requester_id="EMP-REQUESTER", preparer_id="EMP-PREPARER",
+                evidence_refs=("D03-OWNER-APPROVAL-TEST",),
+            )
+            foundation_application.access.submit_approval_request(
+                approval_ref, actor_id="EMP-REQUESTER",
+            )
+            foundation_application.access.decide_approval_request(
+                approval_ref, approver_id=owner_id, approved=True,
+                reason="Owner approved this exact provider/service usage",
+            )
+            connection.commit()
+            approval_snapshot = foundation_repository.get_approval_verification_snapshot(
+                approval_ref, action=approval_action, scope_key=scope_key, owner_id=owner_id,
+            )
+            self.assertIsNone(approval_snapshot.request.reviewer_id)
+            self.assertIsNone(approval_snapshot.approval.reviewer_id)
+            self.assertFalse(approval_snapshot.authority_rules[0].independent_review_required)
+            app.foundation = foundation_application
 
-                def get_business(self, business_id):
-                    if business_id != current_request.scope.business_id:
-                        return None
-                    return SimpleNamespace(
-                        group_id=current_request.scope.group_id,
-                        company_id=current_request.scope.company_id,
-                    )
+            foundation_repository.lose_next_commit_ack = False
+            original_foundation_transaction = foundation_repository.transaction
+            @contextmanager
+            def foundation_transaction_with_lost_ack():
+                with original_foundation_transaction():
+                    yield
+                if foundation_repository.lose_next_commit_ack:
+                    foundation_repository.lose_next_commit_ack = False
+                    raise RuntimeError("TIA finalization commit acknowledgement lost")
+            foundation_repository.transaction = foundation_transaction_with_lost_ack
 
-                def append_audit(self, event):
-                    return None
-
-                def list_audit_events(self, *, resource_type=None, resource_id=None, correlation_id=None):
-                    return ()
-
-            foundation_repository = PostgreSQLFoundationRepository(connection)
-            app.foundation.repository = foundation_repository
             repository = PostgreSQLTIAResearchRunCoverageRepository(connection)
             app.research_run_coverage_repository = repository
 
@@ -2094,15 +2148,30 @@ class TIAApplicationResearchDeskPostgreSQLRetryReplayTests(unittest.TestCase):
                 reserved_cost=Decimal("0.02"), currency="USD",
             )
             from ai_group_platform.postgres_usage import PostgreSQLProviderUsageGuard
-            from ai_group_platform.usage import ProviderUsagePolicy
             usage_guard = PostgreSQLProviderUsageGuard(connection)
             usage_guard.add_policy(ProviderUsagePolicy(
                 policy_id=policy_id, business_id=current_request.scope.business_id,
                 provider_id=provider.provider_id, service_id="search-api",
                 window_start=now - timedelta(hours=1), window_end=now + timedelta(hours=2),
                 unit_limit=20, spend_limit=Decimal("1.00"), currency="USD",
-                paid_usage_approved=True, approval_reference="TEST-OWNER-APPROVED",
+                paid_usage_approved=True, approval_reference=approval_ref,
             ))
+            approval_verifier = FoundationProviderUsageApprovalVerifier(
+                foundation_repository, owner_id=owner_id,
+            )
+            approved_policy = usage_guard.get_policy(
+                policy_id, business_id=current_request.scope.business_id,
+            )
+            self.assertTrue(approval_verifier(approved_policy))
+            self.assertFalse(approval_verifier(replace(
+                approved_policy, approval_reference="APR-UNKNOWN",
+            )))
+            self.assertFalse(approval_verifier(replace(
+                approved_policy, provider_id="different-provider",
+            )))
+            self.assertFalse(approval_verifier(replace(
+                approved_policy, business_id="different-business",
+            )))
             PostgreSQLProviderAccountRateLimiter(connection).add_limit(ProviderAccountRateLimit(
                 account_ref=account_ref, provider_id=provider.provider_id,
                 service_id="search-api", requests_per_minute=60, requests_per_day=1000,
@@ -2113,10 +2182,7 @@ class TIAApplicationResearchDeskPostgreSQLRetryReplayTests(unittest.TestCase):
                 provider_version=provider.provider_version, usage_profile=usage_profile,
                 receipt_verifier=FakeVerifier(),
                 classification_resolver=FakeClassificationResolver(),
-                paid_usage_approval_verifier=lambda policy: (
-                    policy.paid_usage_approved
-                    and policy.approval_reference == "TEST-OWNER-APPROVED"
-                ),
+                paid_usage_approval_verifier=approval_verifier,
                 provider_account_ref=account_ref,
             )
             app.country_desk_search_fallback_runtime = composed.runtime
@@ -2146,6 +2212,36 @@ class TIAApplicationResearchDeskPostgreSQLRetryReplayTests(unittest.TestCase):
             self.assertEqual(first.coverage_persistence_status, "UNAVAILABLE")
             self.assertIsNone(first.run_id)
             self.assertEqual(provider.calls, 1)
+
+            # Lose the original connection after both commits succeeded but their
+            # caller acknowledgements were lost. Rebuild every repository and the
+            # governed runtime from a fresh connection before replay.
+            connection.close()
+            connection = psycopg.connect(DSN)
+            connection.execute(f'SET search_path TO "{schema}"')
+            connection.commit()
+            foundation_repository = PostgreSQLFoundationWorkforceRepository(connection)
+            foundation_application = FoundationApplication(foundation_repository)
+            approval_verifier = FoundationProviderUsageApprovalVerifier(
+                foundation_repository, owner_id=foundation_application.access.owner_id,
+            )
+            repository = PostgreSQLTIAResearchRunCoverageRepository(connection)
+            composed = build_postgres_tia_research_search_runtime(
+                connection, foundation_repository=foundation_repository,
+                registry=registry, provider_id=provider.provider_id,
+                provider_version=provider.provider_version, usage_profile=usage_profile,
+                receipt_verifier=FakeVerifier(),
+                classification_resolver=FakeClassificationResolver(),
+                paid_usage_approval_verifier=approval_verifier,
+                provider_account_ref=account_ref,
+            )
+            app.foundation = foundation_application
+            app.research_run_coverage_repository = repository
+            app.country_desk_search_fallback_runtime = composed.runtime
+            reconnected_policy = composed.usage_guard.get_policy(
+                policy_id, business_id=current_request.scope.business_id,
+            )
+            self.assertTrue(approval_verifier(reconnected_policy))
 
             child_runs = tuple(
                 item for item in repository.list_for_business(

@@ -24,12 +24,13 @@ def provider_usage_approval_action(provider_id: str, service_id: str) -> str:
 
 
 class FoundationProviderUsageApprovalVerifier:
-    """Verify each paid reservation against a completed, independent Owner approval.
+    """Verify each paid reservation against a current, exact Owner approval.
 
     The approval reference is the Foundation approval-request ID. The verifier
-    reads the repository's current approval-request record on every reservation,
-    so an absent, pending, rejected, withdrawn, mismatched, or unreviewed request
-    cannot authorize paid usage.
+    reads the current request, approval, Owner-reserved permission and active
+    OWNER_ONLY authority rule on every reservation. Under DEC-AUTH-005,
+    independent_review_required is legacy non-authoritative metadata; a separate
+    reviewer is not required for an Owner-only decision.
     """
 
     def __init__(self, repository: RegistryRepository, *, owner_id: str) -> None:

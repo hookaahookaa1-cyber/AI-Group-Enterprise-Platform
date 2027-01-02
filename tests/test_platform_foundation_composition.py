@@ -21,7 +21,7 @@ class PlatformFoundationCompositionTests(unittest.TestCase):
                 foundation.create_group("G-1", "Group")
                 foundation.create_company("C-1", "G-1", "Company")
                 foundation.create_business("B-1", "G-1", "C-1", "Business")
-                for employee_id in ("E-REQUESTER", "E-PREPARER", "E-REVIEWER"):
+                for employee_id in ("E-REQUESTER", "E-PREPARER"):
                     foundation.create_employee(employee_id, employee_id)
 
                 action = provider_usage_approval_action("AI-01", "classification")
@@ -32,7 +32,7 @@ class PlatformFoundationCompositionTests(unittest.TestCase):
                 foundation.transition_permission_definition(action, target="active", actor_id="OWNER")
                 foundation.create_authority_rule(
                     rule_id="AR-PAID-1", action=action, scope_key="business:B-1",
-                    approver_type="OWNER_ONLY", independent_review_required=True,
+                    approver_type="OWNER_ONLY", independent_review_required=False,
                     actor_id="OWNER",
                 )
                 foundation.transition_authority_rule("AR-PAID-1", target="active", actor_id="OWNER")
@@ -60,18 +60,14 @@ class PlatformFoundationCompositionTests(unittest.TestCase):
                 with self.assertRaises(PaidUsageNotApproved):
                     runtime.usage_guard.reserve(
                         policy_id=policy.policy_id, business_id="B-1",
-                        idempotency_key="paid-before-review", units=1,
+                        idempotency_key="paid-before-owner-approval", units=1,
                         reserved_cost=Decimal("0.10"), currency="USD",
                         occurred_at=now, reservation_id="RSV-BEFORE-REVIEW",
                     )
 
-                foundation.review_approval_request(
-                    "APR-PAID-1", reviewer_id="E-REVIEWER", approved=True,
-                    reason="Independent review complete",
-                )
                 foundation.decide_approval_request(
                     "APR-PAID-1", approver_id="OWNER", approved=True,
-                    reason="Owner approved after independent review",
+                    reason="Owner approved under the active Owner-only authority rule",
                 )
                 reservation = runtime.usage_guard.reserve(
                     policy_id=policy.policy_id, business_id="B-1",

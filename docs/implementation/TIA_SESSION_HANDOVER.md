@@ -1452,3 +1452,19 @@ These changes improve retry intent, lineage and durable outcome recovery. They d
 - Current-main source inspection now maps all 24 RLS-enabled TIA data relations to their PostgreSQL repository surfaces, observed Business/full-Scope selectors, write patterns and parent-validation boundaries in `TIA_DB2L_RLS_RUNTIME_ROLE_ARCHSEC_DECISION_BRIEF_2026-12-21.md` §7.11.
 - Key distinction: most repository methods filter by Business, while D03 project-link selectors bind Group/Company/Business; immutable Intake mapping revision creation locks both parents and checks exact scope/version; Intake mapping audit relay scans lifecycle state as an internal worker, not a tenant-facing API.
 - The inventory is not yet a complete call-site audit. Next inspect all application and worker callers for each relation and record actor, trusted scope source, parent lineage, UoW and audit. No RLS policies, FORCE RLS, composite constraints, runtime roles, grants or tenant GUC changes are authorized by this inventory.
+
+
+## 2027-01-02 continuation — PRs #2358 and #2359 merged: protected entity-read scope hardening
+
+- **PR #2358** merged as `67c850dec48c22b1b42e9128701bc01c9cc15128`: centralized Foundation Business scope resolution; protected counterparty/RFQ/analysis reads; request and offer collections now retain only records matching the authoritative full Scope; operational assessment and report generation validate the exact persisted TradeRequest.
+- **PR #2359** merged as `c39c8e236824b95ae8d166c0d38676907ca20358`: website inspection, verification, RFQ create/read/approval and risk-review paths validate exact counterparty/Offer/request scope.
+- Exact-head CI passed for both. No positive RLS policy, FORCE RLS, composite FK, tenant GUC, role/grant, credential or production deployment changed.
+- The 24-relation repository inventory is now complemented by application-facade checks, but the full internal service/reporting/join/background-worker caller audit remains open. Remaining direct TradeRequest repository reads in the facade are Intake mapping and idempotent replay; both have explicit exact-scope/version/fingerprint checks.
+
+### Next integrated execution — internal service and worker call-site audit
+
+1. Trace OfferIntakeService, RiskReviewService, CounterpartyVerificationService, TIAReportService, OperationalAssessmentService, discovery, D03 and Intake mapping callers. Record whether they can be invoked outside the authenticated TIA facade and which exact-scope/parent checks they perform themselves.
+2. Trace report and analysis joins across offers, evidence links, D03 bindings, operational assessments and history. Prove cross-Business and same-Business/different-Group/Company rows are not combined.
+3. Trace background workers (especially Intake mapping audit relay) for system identity, payload scope validation, replay/idempotency, outbox acknowledgement and cross-Business execution authority.
+4. Add focused negative tests at any direct service/worker boundary that lacks the same guarantees as the TIA facade. Keep metadata-only pre-auth lookups explicitly classified.
+5. Only after this audit prepare the RLS/runtime-role proposal for Owner decision. Do not add positive policies, FORCE RLS, composite constraints, tenant GUC, roles or grants in this phase.

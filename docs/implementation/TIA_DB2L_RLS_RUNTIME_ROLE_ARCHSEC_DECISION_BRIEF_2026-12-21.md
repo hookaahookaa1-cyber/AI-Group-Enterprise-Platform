@@ -288,3 +288,13 @@ This is a bounded source inspection of the current PostgreSQL repository adapter
 7. None of these observations changes the current RLS fact: ENABLE ROW LEVEL SECURITY exists without positive policies or FORCE RLS. No runtime role or deployment role is inferred from repository tests.
 
 The next audit increment should inspect every application and worker call site for these repository methods, then validate the effective actor, full-scope source, parent joins, UoW and audit behavior. Do not add policies, composite constraints, role grants or tenant GUC context until the Owner trust-model decision is made.
+
+
+### 7.12 Protected entity reads and verification/RFQ/risk call-site hardening — PRs #2358 and #2359
+
+- **PR #2358** merged as `67c850dec48c22b1b42e9128701bc01c9cc15128`. The TIA application now centralizes authoritative Foundation Business scope resolution and exact Scope assertions for protected entity reads. Business request lists and request offer lists suppress rows whose full Group/Company/Business scope does not match Foundation/the exact persisted request. Counterparty, RFQ and commercial-analysis detail reads reject same-Business rows with a different Group or Company. Operational assessment and report generation first resolve the exact persisted TradeRequest.
+- **PR #2359** merged as `c39c8e236824b95ae8d166c0d38676907ca20358`. Website inspection and verification require the counterparty's full Scope to match Foundation; verification history is filtered to that exact counterparty scope. RFQ creation validates the counterparty, detail read and approval submission validate the exact parent TradeRequest, and risk review validates both Offer and parent request scope.
+- These changes close application-facade gaps found during the 24-relation call-site audit. They do not establish that every internal service can be safely invoked without its TIA facade, nor do they replace repository-level Business predicates.
+- Remaining direct TradeRequest repository lookups in the TIA facade are limited to the Intake mapping path (which compares exact Foundation/Signal/Request scope and locked versions before immutable append) and idempotent create replay (which compares exact stored scope, actor and request fingerprint). Continue reviewing internal service, reporting, join and worker call sites separately.
+- All exact-head checks passed for both PRs, including PostgreSQL conformance, contract tests, enterprise batch, operational acceptance, census and append-event.
+- No positive RLS policy, `FORCE ROW LEVEL SECURITY`, composite FK, tenant GUC, runtime role/grant, credential or production deployment was introduced.

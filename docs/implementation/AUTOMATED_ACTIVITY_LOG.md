@@ -8423,3 +8423,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:6189546082:3566f1e6c5677cec2e544f0d94b4d5ecefda5fe6 -->
+
+## 2027-01-02T03:31:57.862Z — Push to refs/heads/docs/tia-exact-scope-acceptance-handover-2027-01-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `3566f1e6c567` docs(TIA): pin verified D03 receipt scope merge reference
+
+<!-- activity-event:push:3566f1e6c5677cec2e544f0d94b4d5ecefda5fe6 -->

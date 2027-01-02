@@ -11618,3 +11618,11 @@
 - `302a9a765d71` fix(TIA): block replay of existing search attempt identity
 
 <!-- activity-event:push:302a9a765d7135e0414b91259e945810d38e7a35 -->
+
+## 2027-01-02T14:00:21.871Z — Push to refs/heads/fix/tia-search-run-replay-guard-2027-01-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `324265f54544` test(TIA): prevent exact-key replay after unknown attempt
+
+<!-- activity-event:push:324265f545441d54e672b362c790f873e8d136ae -->

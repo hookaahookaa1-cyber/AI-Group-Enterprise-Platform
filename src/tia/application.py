@@ -1233,7 +1233,7 @@ class TIAApplication:
 
         if audit_to_verify is not None:
             lookup = self.foundation.repository.lookup_audit_event(audit_to_verify)
-            if getattr(lookup, "status", None).value != "FOUND_EXACT":
+            if getattr(getattr(lookup, "status", None), "value", None) != "FOUND_EXACT":
                 raise TIAResearchIntegrationError(
                     "D03 project link committed without an exact Foundation audit acknowledgement"
                 )

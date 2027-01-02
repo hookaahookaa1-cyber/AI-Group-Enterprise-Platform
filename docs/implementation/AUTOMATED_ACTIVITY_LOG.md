@@ -6635,3 +6635,14 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:docs/tia-rls-scope-decision-clarification-2027-01-02:dfeed5abc438b3e7a546b995d312201323c2719d -->
+
+## 2027-01-02T02:18:27.005Z — PR #2332 opened: docs(TIA): clarify Business predicates versus database RLS
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 8be76f246dde3654d957b2637ee3de0aa3e837ef
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6188837277:8be76f246dde3654d957b2637ee3de0aa3e837ef -->

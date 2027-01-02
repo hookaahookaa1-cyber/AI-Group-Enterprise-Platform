@@ -5864,3 +5864,11 @@
 - `d3170c7d60bf` test(TIA): inject explicit owner approval verifier for paid usage fixture
 
 <!-- activity-event:push:d3170c7d60bf17d7185ea6ccc22fbb0b4ad67ab5 -->
+
+## 2027-01-02T01:37:39.079Z — Push to refs/heads/docs/dec-group-017-finance-owned-autonomous-resource-control-2027-01-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `7f62ac640277` docs(finance): format resource control backlog entry
+
+<!-- activity-event:push:7f62ac640277a41d9c65fd00b435df2bfddecf55 -->

@@ -9043,3 +9043,11 @@
 - `47b7984881ec` fix(TIA): reject cross-scope verification and risk records in reports
 
 <!-- activity-event:push:47b7984881ec82260a68a0746a77143b39163d46 -->
+
+## 2027-01-02T03:55:51.879Z — Push to refs/heads/fix/tia-report-exact-verification-risk-scope-2027-01-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `9a1efa90d235` test(TIA): reject report aggregation of wrong-scope verification and risk records
+
+<!-- activity-event:push:9a1efa90d2355f71b6eb68c82519f695a5f1754a -->

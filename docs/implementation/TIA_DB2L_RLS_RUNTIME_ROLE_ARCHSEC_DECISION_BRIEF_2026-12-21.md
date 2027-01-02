@@ -127,3 +127,41 @@ Before implementation, record explicit answers for:
 - No `CREATE POLICY`, `FORCE ROW LEVEL SECURITY`, role, grant, GUC, connection-pool or runtime change is approved.
 - The default-deny CI test is **TESTED**; application role selection and tenant isolation are **NOT ACCEPTED**.
 - Full PostgreSQL Agent Runtime remains **NON_ACTIVATABLE**. Issue #1358, W1/Foundation, EC-08 typed audit, DB2-L reachability and production release gates remain open.
+
+
+## 7. Current-main revalidation — 2 January 2027
+
+The 21 December 2026 table inventory above is historical and must not be treated as a complete current-main inventory. Revalidation against current `main` found the following:
+
+### 7.1 RLS-enabled relations
+
+The current `TIA_BUSINESS_SECURITY_POSTGRES_MIGRATIONS` enables RLS on **24 TIA data relations**, plus the internal `ai_group_schema_migrations` ledger. The 24 TIA relations are:
+
+- Core/business records (17): `tia_trade_requests`, `tia_counterparties`, `tia_discovery_candidates`, `tia_research_run_coverage`, `tia_source_evidence`, `tia_claim_assessments`, `tia_supplier_offers`, `tia_rfq_drafts`, `tia_commercial_analyses`, `tia_offer_risk_reviews`, `tia_reports`, `tia_operational_assessments`, `tia_d03_research_project_links`, `tia_verification_checks`, `tia_intake_signals`, `tia_intake_signal_transitions`, `tia_intake_payload_field_mappings`.
+- Evidence/revision relations (7): `tia_offer_fact_evidence_links`, `tia_analysis_input_evidence_links`, `tia_d03_receipt_bindings`, `tia_intake_payload_mapping_sets`, `tia_intake_payload_mapping_set_fields`, `tia_intake_payload_mapping_audit_outbox`, `tia_research_run_attempt_events`.
+
+The current migration statements contain `ENABLE ROW LEVEL SECURITY` for these relations. They do **not** contain `CREATE POLICY` or `FORCE ROW LEVEL SECURITY`. Therefore, for a role subject to RLS and not owning/bypassing the tables, the current no-policy behavior is default deny. This is not evidence that the actual TIA HTTP/worker runtime uses such a role.
+
+### 7.2 Test coverage boundary
+
+The current `test_rls_default_denies_non_owner_role_without_policy` behaviorally probes 19 relations using a temporary NOLOGIN non-owner role. It does not behaviorally probe these five RLS-enabled relations:
+
+- `tia_research_run_coverage`
+- `tia_research_run_attempt_events`
+- `tia_intake_payload_mapping_sets`
+- `tia_intake_payload_mapping_set_fields`
+- `tia_intake_payload_mapping_audit_outbox`
+
+The ordered migration acceptance verifies RLS catalog state, but catalog state is not a substitute for positive/negative row-access tests under the intended runtime role. In particular, PR #2329's cross-Business tests use PostgreSQL test-owner connections and prove repository predicates, not RLS isolation.
+
+### 7.3 Research Run Coverage and attempt history
+
+Both `tia_research_run_coverage` and `tia_research_run_attempt_events` have relational `group_id`, nullable `company_id` and non-null `business_id` columns. Both are RLS-enabled under the current migration plan, and neither has a row policy. The coverage repository's exact Business predicates and the attempt-history repository's exact Business predicates remain application/repository controls when exercised by an owner/bypass role.
+
+The new single-flight index on attempt events is a uniqueness/concurrency constraint; it is not a tenant-isolation policy and must not be described as one.
+
+### 7.4 Current decision state unchanged
+
+This revalidation changes only the evidence inventory. It does not select Model A or Model B, establish a trusted tenant context, choose the production role, create grants or policies, add `FORCE ROW LEVEL SECURITY`, or authorize a runtime/deployment change. The existing decision questions in §4 remain open.
+
+The next safe engineering step is a disposable-PostgreSQL test expansion for the five unprobed relations under a temporary non-owner role, followed by a separately reviewed current-main crosswalk of scope columns and repository operations. Positive same-Business access must remain unimplemented until the Owner/Architecture-Security trust model is selected. No production role, credential or policy change is authorized by this addendum.

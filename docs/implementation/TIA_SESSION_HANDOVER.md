@@ -1394,9 +1394,23 @@ These changes improve retry intent, lineage and durable outcome recovery. They d
 - Only a matching persisted STARTED event produces `TIAResearchAttemptAlreadyClaimed`. If readback is unavailable or the identity does not match, TIA retains the generic integration failure and blocks provider invocation.
 - The authenticated retry API maps the proven duplicate to HTTP 409 with stable code `tia_research_attempt_already_claimed`, the exact run ID and next action to read run history or retry for durable replay. It does not claim the winning attempt is still running. API, TIA contract, PostgreSQL, operational, census and enterprise acceptance checks all passed.
 
-### Next integrated execution — tenant isolation and safe client recovery
+## 2027-01-02 continuation — PR #2337 merged: TIA Workspace retry conflict recovery
 
-1. Review the TIA Workspace/client handling of `tia_research_attempt_already_claimed`: surface the exact run ID, refresh the authenticated run history and allow replay without starting another provider invocation. Keep the server as the authority; the client must not interpret 409 as proof of completion.
-2. Continue the separate tenant-isolation review: PR #2329 proves repository-level Business predicates using PostgreSQL test-owner connections, not database-enforced RLS. The TIA Research Run Coverage table currently has no RLS policy. Before adding RLS, resolve trusted scope binding and role model through the applicable Owner governance decision; do not treat an arbitrary `SET app.business_id` custom GUC as an authorization boundary or assume the D03 RLS design applies without an explicit crosswalk.
-3. Retain rollback, reconnect, exact Owner approval, idempotency, bounded-history and partial-recovery guarantees. No live provider activation, credentials, paid external calls, model transfer, supplier communication or production deployment.
+- **PR #2337** merged to `main` as `7dde0d7a97964d31426079cedc711d3dbf088a95`.
+- The API client parses only the exact typed 409 code and retains the server-issued run ID in `TIAResearchAttemptAlreadyClaimedError`.
+- TIA Research Run History displays a non-completion notice and refreshes authenticated run/attempt history. It does not mark the retry successful, discard the durable retry identity or submit another provider invocation. Owner Dashboard Web Build, Playwright E2E and Final Enterprise Batch checks all passed.
+
+## 2027-01-02 continuation — current-main TIA RLS evidence crosswalk
+
+- The current `TIA_BUSINESS_SECURITY_POSTGRES_MIGRATIONS` enables RLS on 24 TIA data relations plus `ai_group_schema_migrations`. The 24 comprise 17 core/business tables and seven evidence/revision/attempt-history tables.
+- Neither `CREATE POLICY` nor `FORCE ROW LEVEL SECURITY` is present in the current TIA migration source. These tables therefore remain default-deny for non-owner roles subject to RLS. This does not prove which role any deployed or proposed HTTP/worker runtime uses.
+- The current non-owner default-deny behavioral test covers 19 relations. It does not yet behaviorally probe `tia_research_run_coverage`, `tia_research_run_attempt_events`, `tia_intake_payload_mapping_sets`, `tia_intake_payload_mapping_set_fields` or `tia_intake_payload_mapping_audit_outbox`. Ordered migration checks verify catalog flags only for those five.
+- PR #2329 still proves repository-level Business predicates through PostgreSQL test-owner connections, not RLS enforcement. The single-flight index on attempt events is a concurrency constraint, not a tenant policy.
+- The updated current-main inventory and test-coverage details are recorded in `TIA_DB2L_RLS_RUNTIME_ROLE_ARCHSEC_DECISION_BRIEF_2026-12-21.md` §7. The existing Model A/Model B runtime-role decision remains unselected; no trusted scope context, production role, positive policy, grant, `FORCE RLS`, or production deployment is authorized by this evidence update.
+
+### Next integrated execution — close default-deny evidence gaps without selecting a production trust model
+
+1. Add disposable-PostgreSQL non-owner default-deny behavioral probes for the five RLS-enabled relations not yet covered. Use valid synthetic parent records where FK/append-only rules require them; do not add positive access policies.
+2. Reconcile exact relational scope columns and repository operations for all 24 TIA tables, including the newer evidence/revision tables, against the Owner/Architecture-Security decision brief. Preserve the distinction between Business predicates and database RLS.
+3. Do not select Model A/Model B, create roles/grants, introduce tenant GUC context, add positive policies or change runtime credentials without the required Owner decision. Retain rollback, reconnect, exact Owner approval, idempotency, bounded-history and partial-recovery guarantees. No live provider activation, credentials, paid external calls, model transfer, supplier communication or production deployment.
 

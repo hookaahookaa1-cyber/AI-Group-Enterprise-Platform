@@ -10039,3 +10039,14 @@
 - `4c0e1ae952b3` fix(TIA): bind report aggregation to exact request lineage
 
 <!-- activity-event:push:4c0e1ae952b36d97746e0e5289527031d9a42046 -->
+
+## 2027-01-02T05:18:31.083Z — PR #2373 closed: fix(TIA): bind report aggregation to exact request lineage
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: dc7a66c94dc6abb7a3fc5ee072aaba562603be51
+- Base: main
+- Merged: true
+- Merge commit: 4c0e1ae952b36d97746e0e5289527031d9a42046
+
+<!-- activity-event:pull_request:closed:6190524431:dc7a66c94dc6abb7a3fc5ee072aaba562603be51 -->

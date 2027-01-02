@@ -280,7 +280,8 @@ Minimum tests:
 | FIN-IMP-006 | Define tax country profiles, official source registry and effective-date model | P1 |
 | FIN-IMP-007 | Define FX source, landed-cost and unit economics calculation contracts | P1 |
 | FIN-IMP-008 | Define financial reporting, audit and SoD controls | P1 |
-| FIN-IMP-009 | Evaluate accounting/ERP and tax tools after requirements and jurisdiction are known | P2 |\n| FIN-IMP-010 | Integrate D06 budget policy/envelopes with shared Group resource reservation, usage and settlement controls under DEC-GROUP-017 | P1 |
+| FIN-IMP-009 | Evaluate accounting/ERP and tax tools after requirements and jurisdiction are known | P2 |
+| FIN-IMP-010 | Integrate D06 budget policy/envelopes with shared Group resource reservation, usage and settlement controls under DEC-GROUP-017 | P1 |
 
 ## 12. Completion gate
 

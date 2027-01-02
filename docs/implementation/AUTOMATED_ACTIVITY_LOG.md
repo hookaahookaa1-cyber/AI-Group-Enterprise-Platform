@@ -8173,3 +8173,11 @@
 - `c40a66ed28a6` fix(TIA): validate full request scope against Foundation Business
 
 <!-- activity-event:push:c40a66ed28a6035490119b3fb666a53f80231309 -->
+
+## 2027-01-02T03:24:45.527Z — Push to refs/heads/fix/tia-authoritative-business-scope-on-request-reads-2027-01-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `864e06a728d6` test(TIA): reject request scope drift from Foundation Business
+
+<!-- activity-event:push:864e06a728d68e9a7597363c99c1c28de70a38e5 -->

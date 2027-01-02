@@ -1387,9 +1387,16 @@ These changes improve retry intent, lineage and durable outcome recovery. They d
 - The duplicate caller currently receives `TIAResearchIntegrationError` stating that STARTED intent could not be durably persisted; it is safe but not yet a dedicated public in-progress response. Exact-head checks all SUCCESS, including PostgreSQL Persistence Conformance (889 tests), D03 Research Integration Contract Tests, Trade Discovery Evidence Chain, Adaptive Country Intelligence, Discovery/Website Provider Tests, DB2-L Census, W1 D05 Census and Final Enterprise Batch Acceptance.
 - The W1 constructor-census baseline was updated from 219 to 220 solely to account for the additional test-only FoundationApplication fixture; no source-side authorization boundary changed.
 
-### Next integrated execution — API duplicate response and tenant isolation
+## 2027-01-02 continuation — PR #2335 merged: typed retry-claim API conflict
 
-1. Trace the authenticated Research Desk run/retry API exception mapping for the new single-flight loser. Replace the generic integration error with a typed conflict/in-progress outcome only if it can be derived from durable evidence, and expose a safe retry/replay response without implying the winning invocation has completed. Preserve the current provider and settlement idempotency guards.
+- **PR #2335** merged to `main` as `0466b2a61f1161f1bef07f0892280a9a38dbdddc`.
+- When the durable STARTED append does not report success, TIA now reads back the exact attempt history and compares run ID, Business scope, request/version, plan/payload digests, query IDs, provider/version/service and prior-run lineage.
+- Only a matching persisted STARTED event produces `TIAResearchAttemptAlreadyClaimed`. If readback is unavailable or the identity does not match, TIA retains the generic integration failure and blocks provider invocation.
+- The authenticated retry API maps the proven duplicate to HTTP 409 with stable code `tia_research_attempt_already_claimed`, the exact run ID and next action to read run history or retry for durable replay. It does not claim the winning attempt is still running. API, TIA contract, PostgreSQL, operational, census and enterprise acceptance checks all passed.
+
+### Next integrated execution — tenant isolation and safe client recovery
+
+1. Review the TIA Workspace/client handling of `tia_research_attempt_already_claimed`: surface the exact run ID, refresh the authenticated run history and allow replay without starting another provider invocation. Keep the server as the authority; the client must not interpret 409 as proof of completion.
 2. Continue the separate tenant-isolation review: PR #2329 proves repository-level Business predicates using PostgreSQL test-owner connections, not database-enforced RLS. The TIA Research Run Coverage table currently has no RLS policy. Before adding RLS, resolve trusted scope binding and role model through the applicable Owner governance decision; do not treat an arbitrary `SET app.business_id` custom GUC as an authorization boundary or assume the D03 RLS design applies without an explicit crosswalk.
 3. Retain rollback, reconnect, exact Owner approval, idempotency, bounded-history and partial-recovery guarantees. No live provider activation, credentials, paid external calls, model transfer, supplier communication or production deployment.
 

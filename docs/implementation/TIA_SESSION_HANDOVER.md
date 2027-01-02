@@ -1509,3 +1509,17 @@ These changes improve retry intent, lineage and durable outcome recovery. They d
 2. Decide whether the Intake mapping audit relay is required for MVP/production and, if so, resolve its exact D05 event disposition, W1 audit-port contract, worker identity and authorization, immutable source-record readback, durable Foundation acknowledgement, scheduling, retry/quarantine and monitoring. Do not wire it prematurely.
 3. Add PostgreSQL negative join tests for any remaining untested same-Business/different-Group/Company relationship; retain valid progressive discovery and exact request Company canonicalization.
 4. Present the RLS/runtime-role options only after the method/worker matrix is complete. Wait for Owner's explicit trust-model decision before policies, FORCE RLS, composite constraints, roles, grants or tenant GUC changes.
+
+
+## 2027-01-02 continuation — PR #2368 merged: ten report input scope joins covered
+
+- **PR #2368** merged as `2fc218565b01eedfc27dadab59ce5fe4ba1f3185`. Added same-Business/different-Group or Company negative report tests for candidates, counterparties, offers, RFQs, analyses, evidence, operational assessments and D03 receipt bindings. Existing tests cover VerificationCheck and RiskReview. All ten current report input families now have explicit negative scope coverage; exact-head Enterprise Batch, Operational Acceptance, Census and both Append Event checks succeeded.
+- Bounded source caller census: the PostgreSQL TIA composition constructs the domain services; protected calls for Offer Intake, verification, risk review, operational assessment and report generation route through `TIAApplication` in inspected source. No non-test production factory invocation of `build_postgres_tia_composition` was established, so production API reachability remains UNKNOWN.
+- The Intake mapping audit relay remains uncomposed and has no production worker factory/scheduler or worker identity. `TIAAgentTaskWorker` is a distinct worker and does not deliver the Intake mapping audit outbox.
+
+### Next integrated execution — complete repository operation and worker matrix
+
+1. Finish per-relation create/update/delete/transition/replay/list and join call-site coverage, including legacy Intake mappings, research run coverage/attempt events and immutable mapping-set child rows.
+2. Verify all PostgreSQL repositories and their parent-link operations have negative same-Business/different-Group/Company tests where schema shape permits; explicitly document relations whose scope is inherited from a parent.
+3. Keep the Intake audit relay uncomposed until D05 event disposition, W1 worker identity/authorization, source projection read-back, Foundation append acknowledgement, scheduler/retry/quarantine and monitoring are all proven.
+4. Once the operation matrix is complete, prepare Model A/Model B RLS/runtime-role options for Owner decision. Do not apply policies, FORCE RLS, composite constraints, tenant GUC, roles or grants before that decision.

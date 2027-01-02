@@ -7064,3 +7064,11 @@
 - `e0abf8152280` test(TIA): assert typed duplicate retry claim outcome
 
 <!-- activity-event:push:e0abf815228065af531ecf80474ec763b60ac5c5 -->
+
+## 2027-01-02T02:31:26.386Z — Push to refs/heads/fix/tia-retry-duplicate-api-conflict-2027-01-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `8eda233256f4` test(TIA API): expose typed retry-claim conflict response
+
+<!-- activity-event:push:8eda233256f4829c4ceef2d6e8fe34184689cee3 -->

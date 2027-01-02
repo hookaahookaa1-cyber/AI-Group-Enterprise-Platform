@@ -263,6 +263,16 @@ export type TIATradeRequestInput = {
   destination_ports: string[];
 };
 
+export class TIAResearchAttemptAlreadyClaimedError extends Error {
+  readonly runId: string;
+
+  constructor(runId: string) {
+    super(`Retry attempt ${runId} has already been claimed. Refresh run history; this response does not indicate completion.`);
+    this.name = "TIAResearchAttemptAlreadyClaimedError";
+    this.runId = runId;
+  }
+}
+
 function csrfToken(): string {
   const prefix = "__Host-ai_group_csrf=";
   const cookie = document.cookie.split(";").map(item => item.trim()).find(item => item.startsWith(prefix));
@@ -305,11 +315,25 @@ async function postWithIdempotency<T>(
     body: JSON.stringify(body),
   });
   if (!response.ok) {
+    if (response.status === 409) {
+      let payload: unknown = null;
+      try { payload = await response.json(); } catch { /* retain the status-based fallback */ }
+      const detail = payload && typeof payload === "object"
+        ? (payload as { detail?: unknown }).detail : null;
+      if (detail && typeof detail === "object") {
+        const value = detail as { code?: unknown; run_id?: unknown };
+        if (value.code === "tia_research_attempt_already_claimed"
+          && typeof value.run_id === "string" && value.run_id.trim()) {
+          throw new TIAResearchAttemptAlreadyClaimedError(value.run_id);
+        }
+      }
+      if (statusMessages[409]) throw new Error(statusMessages[409]);
+      throw new Error("The request changed or the idempotency key conflicts. Refresh before retrying.");
+    }
     if (statusMessages[response.status]) throw new Error(statusMessages[response.status]);
     if (response.status === 401) throw new Error("Sign in with an authorized Foundation account to continue.");
     if (response.status === 403) throw new Error("Foundation denied this action or its CSRF check failed.");
     if (response.status === 404) throw new Error("The TIA API is not mounted in this environment.");
-    if (response.status === 409) throw new Error("The request changed or the idempotency key conflicts. Refresh before retrying.");
     throw new Error(`Request failed (${response.status}). Please review the supplied fields.`);
   }
   return response.json() as Promise<T>;

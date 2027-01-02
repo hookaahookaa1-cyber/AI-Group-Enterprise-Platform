@@ -1,5 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { tiaApi, tiaCommercialApi, TIATradeRequestInput, TIAClaimAssessmentInput } from "./api";
+import {
+  tiaApi, tiaCommercialApi, TIATradeRequestInput, TIAClaimAssessmentInput,
+  TIAResearchAttemptAlreadyClaimedError,
+} from "./api";
 
 const requestPayload: TIATradeRequestInput = {
   scope: { group_id: "GRP-TEST", company_id: "CO-TEST", business_id: "BUS-TEST" },
@@ -143,6 +146,30 @@ describe("TIA workspace API security", () => {
     const [runUrl, runOptions] = fetchMock.mock.calls[1] as [string, RequestInit];
     expect(runUrl).toBe("/api/v1/tia/requests/REQ-1/research-desk/retry?business_id=BUS-1");
     expect(new Headers(runOptions.headers).get("Idempotency-Key")).toBe("retry-execution-key");
+  });
+
+  it("preserves typed duplicate retry-claim identity from the API conflict", async () => {
+    vi.stubGlobal("document", { cookie: "__Host-ai_group_csrf=csrf-test-token" });
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: false,
+      status: 409,
+      json: async () => ({
+        detail: {
+          code: "tia_research_attempt_already_claimed",
+          run_id: "TRUN-CLAIMED",
+          next_action: "read_research_run_history_or_retry_for_durable_replay",
+        },
+      }),
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(tiaApi.runResearchRetry(
+      "REQ-1", "BUS-1", "TRUN-PRIOR", ["q2"], "retry-execution-key",
+    )).rejects.toMatchObject({
+      name: "TIAResearchAttemptAlreadyClaimedError",
+      runId: "TRUN-CLAIMED",
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
   it("reads payload-free Research Desk run history in the exact Business scope", async () => {

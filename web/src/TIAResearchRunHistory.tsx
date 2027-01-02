@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 import {
-  tiaApi, TIAResearchDeskDisclosureResponse, TIAResearchDeskPlanResponse,
-  TIAResearchDeskRunResponse, TIAResearchRunCoverageItem, TIAResearchAttemptEvent, TIAD03ProjectEvidenceResponse,
+  tiaApi, TIAResearchAttemptAlreadyClaimedError, TIAResearchDeskDisclosureResponse,
+  TIAResearchDeskPlanResponse, TIAResearchDeskRunResponse, TIAResearchRunCoverageItem,
+  TIAResearchAttemptEvent, TIAD03ProjectEvidenceResponse,
 } from "./api";
 
 function ids(values: string[]) {
@@ -365,7 +366,15 @@ export default function TIAResearchRunHistory({
         : "Retry returned results, but coverage persistence was unavailable; no further retry can be derived from this run.");
       await refresh();
     } catch (reason) {
-      setActionError(reason instanceof Error ? reason.message : "The exact subset retry was not completed.");
+      if (reason instanceof TIAResearchAttemptAlreadyClaimedError) {
+        setRetryResult(null);
+        setActionNotice(
+          `Retry attempt ${reason.runId} was already claimed. Run history is being refreshed; this does not indicate that the attempt has completed.`,
+        );
+        await refresh();
+      } else {
+        setActionError(reason instanceof Error ? reason.message : "The exact subset retry was not completed.");
+      }
     } finally { setActionLoading(false); }
   }
 

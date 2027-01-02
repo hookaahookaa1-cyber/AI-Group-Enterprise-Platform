@@ -8241,3 +8241,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:53241787962:1:failure -->
+
+## 2027-01-02T03:26:20.533Z — Push to refs/heads/fix/tia-authoritative-business-scope-on-request-reads-2027-01-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `d4031c0a6417` fix(TIA): classify persisted request scope drift as integration failure
+
+<!-- activity-event:push:d4031c0a6417699b73aba5a52027dc72acd860d6 -->

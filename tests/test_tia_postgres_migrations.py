@@ -40,7 +40,7 @@ class TIABusinessPostgresMigrationTests(unittest.TestCase):
         self.assertTrue(all(
             item.current_version == (
                 6 if component == "tia.business-security"
-                else 4 if component == "tia.research-run-coverage"
+                else 5 if component == "tia.research-run-coverage"
                 else 3 if component == "tia.d03-receipt-bindings"
                 else 2 if component == "tia.intake-payload-mappings"
                 else 1

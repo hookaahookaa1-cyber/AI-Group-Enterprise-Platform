@@ -260,6 +260,54 @@ def test_tia_prepares_exact_provider_bound_foundation_approval_without_invoking_
     assert "query_text" in payload
     assert "jabłka" in payload
     assert "idempotency_key_sha256" in payload
+    event = next(
+        item for item in foundation.repository.audit_events
+        if item.action == "tia.research.search_disclosure.prepare"
+    )
+    assert event.resource_type == "search_disclosure_approval"
+    assert event.resource_id == outcome.approval_request_id
+    assert event.actor_id == "EMP-REQUESTER"
+    assert event.scope_key == f"business:{request.scope.business_id}"
+    assert event.outcome == "completed"
+
+
+def test_disclosure_audit_failure_occurs_after_approval_commit_and_exact_replay_reuses_case(composed_tia_disclosure):
+    app, foundation, request, provider, guard, adapter, repository = composed_tia_disclosure
+    original_append = foundation.repository.append_audit
+
+    def reject_preparation_audit(event):
+        if event.action == "tia.research.search_disclosure.prepare":
+            raise RuntimeError("injected search disclosure preparation audit rejection")
+        return original_append(event)
+
+    foundation.repository.append_audit = reject_preparation_audit
+    try:
+        with pytest.raises(RuntimeError, match="injected search disclosure preparation audit rejection"):
+            app.prepare_research_desk_search_disclosure_as(
+                object(), request_id=request.request_id, business_id=request.scope.business_id,
+                idempotency_key="disclosure-audit-failure-1", correlation_id="corr-disclosure-audit-failure-1",
+            )
+    finally:
+        foundation.repository.append_audit = original_append
+
+    # The approval workflow has already created/submitted its exact case before
+    # the separate TIA action-audit transaction. A retry must reuse that case.
+    replay = app.prepare_research_desk_search_disclosure_as(
+        object(), request_id=request.request_id, business_id=request.scope.business_id,
+        idempotency_key="disclosure-audit-failure-1", correlation_id="corr-disclosure-audit-replay-1",
+    )
+    assert replay.idempotent_replay is True
+    assert replay.approval_status == "submitted"
+    assert repository.get_approval_request(replay.approval_request_id).status.value == "submitted"
+    assert len(repository.evidence_records) == 1
+    assert provider.calls == 0
+    assert guard.reserve_calls == 0
+    events = [
+        item for item in foundation.repository.audit_events
+        if item.action == "tia.research.search_disclosure.prepare"
+    ]
+    assert len(events) == 1
+    assert events[0].resource_id == replay.approval_request_id
 
 
 def test_pending_foundation_review_blocks_provider_invocation_and_usage_reservation(composed_tia_disclosure):

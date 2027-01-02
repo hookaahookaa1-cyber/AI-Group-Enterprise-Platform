@@ -1067,7 +1067,7 @@ class TIAApplicationResearchDeskTests(unittest.TestCase):
                 raise AssertionError("provider must not be invoked without durable STARTED")
 
         app._append_research_run_attempt_event = lambda **kwargs: False
-        with self.assertRaisesRegex(Exception, "STARTED intent could not be durably persisted"):
+        with self.assertRaisesRegex(Exception, "retry STARTED claim could not be reconciled"):
             asyncio.run(app._run_group_search_request_as(
                 object(), request_id=current_request.request_id,
                 business_id=current_request.scope.business_id,

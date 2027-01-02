@@ -7048,3 +7048,11 @@
 - `5cda0508f32a` feat(TIA): distinguish an already-claimed retry attempt
 
 <!-- activity-event:push:5cda0508f32a08eaec52ff1506e7ae74ad99109a -->
+
+## 2027-01-02T02:31:15.354Z — Push to refs/heads/fix/tia-retry-duplicate-api-conflict-2027-01-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `47f69d95a065` feat(TIA API): return typed conflict for already-claimed retry
+
+<!-- activity-event:push:47f69d95a0651a51b5cde508671e43324f86983b -->

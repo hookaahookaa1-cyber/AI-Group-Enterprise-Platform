@@ -8978,3 +8978,14 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:6189749666:5d19b0b49b585db5dfadb6b3ad0bd84e30722837 -->
+
+## 2027-01-02T03:53:48.939Z — PR #2360 closed: docs(TIA): record protected entity read scope hardening
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: bf79cbb5bbd48ed2030e7b5e68f70baf63763c7b
+- Base: main
+- Merged: true
+- Merge commit: 784e7fa17ce54cb4913abb413989f0f2dd3f2525
+
+<!-- activity-event:pull_request:closed:6189736738:bf79cbb5bbd48ed2030e7b5e68f70baf63763c7b -->

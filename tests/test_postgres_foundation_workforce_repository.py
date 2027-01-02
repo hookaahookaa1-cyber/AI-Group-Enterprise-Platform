@@ -2298,6 +2298,59 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
         )
         assert_connection_idle("after website evidence capture")
 
+        # A second inspection reaches the external fetch/parser and persists
+        # two local evidence rows. If the final overall-inspection audit append
+        # fails, both per-evidence audit rows and both TIA evidence rows must
+        # roll back; the external fetch itself is not reversible.
+        before_website_evidence = composition.repositories["evidence"].list_for_subject(
+            counterparty.counterparty_id, business_id=scope.business_id,
+        )
+        original_website_append = foundation.repository.append_audit
+        appended_website_events = []
+
+        def reject_overall_website_audit(event):
+            if event.action == "tia.evidence.add.website_inspection":
+                original_website_append(event)
+                appended_website_events.append(event)
+                return
+            if event.action == "tia.website.inspect":
+                raise RuntimeError("injected overall website inspection audit failure")
+            return original_website_append(event)
+
+        foundation.repository.append_audit = reject_overall_website_audit
+        try:
+            with self.assertRaisesRegex(
+                RuntimeError, "injected overall website inspection audit failure",
+            ):
+                tia.inspect_counterparty_website_as(
+                    context, counterparty_id=counterparty.counterparty_id,
+                    business_id="BUS-001", adapter=website_adapter,
+                    grant_id="GRANT-POSTGRES-TEST", source_id="SRC-POSTGRES-TEST",
+                    source_version=3,
+                )
+        finally:
+            foundation.repository.append_audit = original_website_append
+
+        self.assertEqual(2, website_adapter.calls)
+        self.assertEqual(2, len(appended_website_events))
+        with self.repository.transaction():
+            after_website_evidence = composition.repositories["evidence"].list_for_subject(
+                counterparty.counterparty_id, business_id=scope.business_id,
+            )
+            after_website_audit_events = self.repository.list_audit_events()
+        self.assertEqual(
+            {item.evidence_id for item in before_website_evidence},
+            {item.evidence_id for item in after_website_evidence},
+        )
+        persisted_website_audit_ids = {
+            item.event_id for item in after_website_audit_events
+        }
+        self.assertTrue(all(
+            event.event_id not in persisted_website_audit_ids
+            for event in appended_website_events
+        ))
+        assert_connection_idle("after verifying website multi-event audit rollback")
+
         revoked_grant = d03_service.revoke_source_retrieval_grant(
             context, "GRANT-POSTGRES-TEST", scope=scope,
             correlation_id="tia-postgres-journey-grant-revoke",

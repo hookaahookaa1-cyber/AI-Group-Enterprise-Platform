@@ -1315,3 +1315,38 @@ These changes improve retry intent, lineage and durable outcome recovery. They d
 1. Compose one full integration test using Group's real governed provider executor and TIA's durable attempt/coverage repositories. Verify confirmed pre-invocation release, fresh disclosure identity, new reservation identity, settled receipt, FINALIZED coverage and replay without a second provider call.
 2. Compose the ambiguous release acknowledgement fault with the TIA runtime and prove the reservation link remains visible while the attempt is UNKNOWN and retry stays blocked.
 3. Keep all tests deterministic and local: no external provider credentials, account activation, paid usage, target-site retrieval, model transfer, supplier communication or production deployment.
+
+
+## 2027-01-02 continuation — PR #2309 merged: end-to-end exact retry disclosure composition
+
+- **PR #2309** merged to `main` as `2d24b59fdaa6ee1443635322ffe3a7419b0f32c9`.
+- Added a composed integration test using the real TIA retry-disclosure preparation, Foundation Owner approval workflow, `FoundationSearchDisclosureAuthorizationAdapter`, Group `AuthorizedSearchRequestClassificationResolver` and governed provider runtime.
+- The positive path proves the exact retry subset and deterministic attempt task ID prepared by TIA are the same identities presented to Group at execution. Owner approval binds the exact Business, actor, task, request/version, subset plan/payload digest, fallback provider/version/service and query IDs; only then does Group reserve usage and enter the provider adapter.
+- Negative cases change the retry subset or provider version after approval. Both are rejected before Business usage reservation and before provider adapter invocation.
+- Exact-head checks all SUCCESS: Enterprise Batch Tests, TIA D03 Research Integration Contract Tests, Census and Append Event checks. Test-only change; no provider activation, credentials, external calls, billing, model transfer, supplier communication or deployment.
+
+## 2027-01-02 continuation — PR #2318 merged: Group settlement recovery through TIA finalization and replay
+
+- **PR #2318** merged to `main` as `35cc6332ab9cc41e94cf352e72e24fc0629c04ac`.
+- Added an end-to-end composed test across TIA retry disclosure, real Foundation Owner approval, Group governed runtime, Group usage settlement audit and TIA durable Research Run Coverage.
+- Group settlement fault injection commits the exact SETTLED reservation and immutable settlement outbox, then simulates loss of the caller's commit acknowledgement. Group recovers by reading back the exact Business-scoped reservation and matching outbox event; provider invocation and settlement each occur once.
+- TIA then writes child coverage and FINALIZED attempt event. A second fault injection loses the caller acknowledgement after the TIA transaction has committed both records. The next retry reads back the exact durable child and returns `REPLAYED_FROM_DURABLE_COVERAGE` without a second provider invocation, usage reservation or settlement.
+- The test correlates the Group settlement reservation/outbox and TIA attempt/coverage using the same reservation ID, provider/service, provider request ID, receipt reference and cost basis.
+- Exact-head checks all SUCCESS: Enterprise Batch Tests, TIA D03 Research Integration Contract Tests, Census and Append Event checks. Test-only fault injection; no provider activation, credentials, external calls, billing, model transfer, supplier communication or deployment.
+
+## 2027-01-02 continuation — PR #2324 merged: PostgreSQL settlement and TIA finalization acknowledgement recovery
+
+- **PR #2324** merged to `main` as `11d25d6cae83434cc47b5ceec98bc5ce0762c2b1`.
+- Added PostgreSQL conformance for a composed TIA retry using the PostgreSQL provider usage guard/outbox, provider-account rate limiter/circuit controls and PostgreSQL Research Run Coverage repository over one caller-owned connection.
+- The test commits the exact Group SETTLED reservation and immutable settlement outbox, then injects loss of the settlement caller acknowledgement. It confirms the durable reservation/outbox by exact readback. It then commits TIA child coverage and FINALIZED attempt history, injects loss of the TIA finalization acknowledgement, and proves the public retry path replays the exact durable child without a second provider invocation or settlement.
+- Reservation, provider, service, provider request ID, receipt reference and cost-basis lineage are correlated across the Group usage outbox and TIA child coverage. The provider is invoked exactly once.
+- Exact-head checks all SUCCESS: TIA Operational Acceptance, TIA Governed Provider Integration, TIA D03 Research Integration Contract Tests, TIA DB2-L AST Census, TIA PostgreSQL Persistence Conformance, Final Enterprise Batch Acceptance and Project Activity Ledger.
+- **Important boundary:** this is PostgreSQL Group-usage/TIA-coverage conformance on one shared connection. The test uses a test-local Foundation repository wrapper and an injected synthetic approval predicate; it does not yet prove composition with the actual PostgreSQL Foundation repository or production Owner-approval verifier. It also does not close/reconnect the database connection between lost acknowledgement and replay. Do not overstate those remaining legs as complete.
+- Test-only fault injection; no runtime, schema, provider activation, credentials, external calls, billing, model transfer, supplier communication or deployment changes.
+
+### Next integrated execution — real Foundation composition and reconnect recovery
+
+1. Replace the test-local Foundation repository wrapper with the actual PostgreSQL Foundation repository and the exact Owner-approval verifier for non-zero usage cost, preserving the same caller-owned connection and trusted Business scope.
+2. After Group settlement and TIA finalization commit-ack loss, close the connection, reconnect, reconstruct Foundation/Group/TIA repositories and retry through the public TIA path. Prove exact durable readback returns the same child without a second provider call, reservation or settlement.
+3. Add rollback counterparts proving no partial settlement/outbox or coverage/FINALIZED child can become replay-eligible; test concurrent duplicate retry requests, Business isolation and bounded history.
+4. Keep all acceptance local and deterministic. No live provider credentials, account activation, paid external usage, target-site retrieval, model transfer, supplier communication or production deployment.

@@ -439,15 +439,10 @@ class SQLiteTIAResearchRunCoverageRepository:
               item.payload_digest, payload, item.created_at))
         if cursor.rowcount == 1:
             return item
-        try:
-            existing = self.get_by_idempotency(
-                request_id=item.request_id, business_id=item.scope.business_id,
-                idempotency_key_sha256=item.idempotency_key_sha256,
-            )
-        except TIAResearchRunCoverageNotFound:
-            raise TIAResearchRunCoverageConflict(
-                "Research run ID is already bound to different metadata",
-            ) from None
+        existing = self.get_by_idempotency(
+            request_id=item.request_id, business_id=item.scope.business_id,
+            idempotency_key_sha256=item.idempotency_key_sha256,
+        )
         if not _same_idempotent_run(existing, item):
             raise TIAResearchRunCoverageConflict("Research run idempotency key is bound to different metadata")
         return existing
@@ -670,10 +665,15 @@ class PostgreSQLTIAResearchRunCoverageRepository:
             inserted = cur.fetchone()
         if inserted is not None:
             return item
-        existing = self.get_by_idempotency(
-            request_id=item.request_id, business_id=item.scope.business_id,
-            idempotency_key_sha256=item.idempotency_key_sha256,
-        )
+        try:
+            existing = self.get_by_idempotency(
+                request_id=item.request_id, business_id=item.scope.business_id,
+                idempotency_key_sha256=item.idempotency_key_sha256,
+            )
+        except TIAResearchRunCoverageNotFound:
+            raise TIAResearchRunCoverageConflict(
+                "Research run ID is already bound to different metadata",
+            ) from None
         if not _same_idempotent_run(existing, item):
             raise TIAResearchRunCoverageConflict("Research run idempotency key is bound to different metadata")
         return existing

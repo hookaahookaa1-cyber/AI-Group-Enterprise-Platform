@@ -2297,5 +2297,190 @@ class TIAApplicationResearchDeskPostgreSQLRetryReplayTests(unittest.TestCase):
 
 
 
+    def test_postgres_run_coverage_atomicity_business_isolation_concurrency_and_bounds(self):
+        from concurrent.futures import ThreadPoolExecutor
+        from datetime import timedelta
+        from threading import Barrier
+        from tia.discovery.research_run_coverage import (
+            TIAResearchRunCoverageConflict, TIAResearchRunCoverageNotFound,
+            idempotency_digest,
+        )
+
+        fixture = TIAApplicationResearchDeskTests(
+            "test_application_returns_exploratory_plan_when_product_reference_is_unresolved",
+        )
+        _app, current_request, prior, _query_ids = fixture._build_retry_case()
+        schema = "tia_coverage_contract_" + uuid4().hex
+        with psycopg.connect(DSN) as admin:
+            admin.execute(f'CREATE SCHEMA "{schema}"')
+
+        connection = None
+        try:
+            connection = psycopg.connect(DSN)
+            connection.execute(f'SET search_path TO "{schema}"')
+            connection.commit()
+            PostgresSchemaMigrationRunner(connection).apply(
+                "tia.research-run-coverage", TIA_RESEARCH_RUN_COVERAGE_POSTGRES_MIGRATIONS,
+            )
+            connection.commit()
+            repository = PostgreSQLTIAResearchRunCoverageRepository(connection)
+            business_id = current_request.scope.business_id
+            provider_attempt = prior.provider_attempts[0]
+
+            rollback_run = replace(
+                prior, run_id="TRUN-PG-ROLLBACK", request_id="REQ-PG-ROLLBACK",
+                idempotency_key_sha256=idempotency_digest("pg-rollback"),
+                created_at="2027-01-01T00:00:00Z",
+            )
+            rollback_event = TIAResearchRunAttemptEvent(
+                event_id="TRAE-PG-ROLLBACK", run_id=rollback_run.run_id,
+                scope=rollback_run.scope, request_id=rollback_run.request_id,
+                request_version=rollback_run.request_version,
+                plan_digest=rollback_run.plan_digest, payload_digest=rollback_run.payload_digest,
+                idempotency_key_sha256=rollback_run.idempotency_key_sha256,
+                planned_query_ids=rollback_run.planned_query_ids,
+                event_type="STARTED", provider_id=provider_attempt.provider_id,
+                provider_version=provider_attempt.provider_version,
+                service_id=provider_attempt.service_id,
+                occurred_at="2027-01-01T00:00:00Z",
+            )
+            with self.assertRaisesRegex(RuntimeError, "forced coverage transaction rollback"):
+                with connection.transaction():
+                    repository.add(rollback_run)
+                    repository.append_attempt_event(rollback_event)
+                    raise RuntimeError("forced coverage transaction rollback")
+            with self.assertRaises(TIAResearchRunCoverageNotFound):
+                repository.get_for_business(rollback_run.run_id, business_id=business_id)
+            self.assertEqual(repository.list_attempt_events_for_request(
+                rollback_run.request_id, business_id=business_id,
+            ), ())
+
+            other_scope = replace(
+                prior.scope, group_id="GROUP-OTHER", company_id="COMPANY-OTHER",
+                business_id="BUSINESS-OTHER",
+            )
+            other_business_run = replace(
+                prior, run_id="TRUN-PG-OTHER-BUSINESS", scope=other_scope,
+                idempotency_key_sha256=idempotency_digest("pg-other-business"),
+                created_at="2027-01-01T00:00:00Z",
+            )
+            other_business_event = TIAResearchRunAttemptEvent(
+                event_id="TRAE-PG-OTHER-BUSINESS", run_id=other_business_run.run_id,
+                scope=other_scope, request_id=prior.request_id,
+                request_version=prior.request_version, plan_digest=prior.plan_digest,
+                payload_digest=prior.payload_digest,
+                idempotency_key_sha256=other_business_run.idempotency_key_sha256,
+                planned_query_ids=prior.planned_query_ids,
+                event_type="FINALIZED", provider_id=provider_attempt.provider_id,
+                provider_version=provider_attempt.provider_version,
+                service_id=provider_attempt.service_id,
+                occurred_at="2027-01-01T00:00:00Z",
+            )
+            repository.add(prior)
+            repository.add(other_business_run)
+            repository.append_attempt_event(other_business_event)
+
+            base_time = datetime(2027, 1, 1, tzinfo=timezone.utc)
+            for index in range(205):
+                history_run = replace(
+                    prior, run_id=f"TRUN-PG-HISTORY-{index:03d}",
+                    idempotency_key_sha256=idempotency_digest(f"pg-history-{index}"),
+                    created_at=(base_time + timedelta(seconds=index)).isoformat().replace("+00:00", "Z"),
+                )
+                repository.add(history_run)
+                repository.append_attempt_event(TIAResearchRunAttemptEvent(
+                    event_id=f"TRAE-PG-HISTORY-{index:03d}",
+                    run_id=history_run.run_id, scope=prior.scope,
+                    request_id=prior.request_id, request_version=prior.request_version,
+                    plan_digest=prior.plan_digest, payload_digest=prior.payload_digest,
+                    idempotency_key_sha256=history_run.idempotency_key_sha256,
+                    planned_query_ids=prior.planned_query_ids,
+                    event_type="FINALIZED", provider_id=provider_attempt.provider_id,
+                    provider_version=provider_attempt.provider_version,
+                    service_id=provider_attempt.service_id,
+                    occurred_at=history_run.created_at,
+                ))
+            connection.commit()
+
+            with self.assertRaises(TIAResearchRunCoverageNotFound):
+                repository.get_for_business(other_business_run.run_id, business_id=business_id)
+            self.assertEqual(
+                tuple(item.run_id for item in repository.list_for_business(
+                    prior.request_id, business_id=business_id, limit=10,
+                )),
+                tuple(item.run_id for item in repository.list_for_business(
+                    prior.request_id, business_id=business_id, limit=10,
+                )),
+            )
+            other_business_runs = repository.list_for_business(
+                prior.request_id, business_id=other_scope.business_id, limit=10,
+            )
+            self.assertEqual(tuple(item.run_id for item in other_business_runs), (other_business_run.run_id,))
+            self.assertEqual(
+                tuple(item.event_id for item in repository.list_attempt_events_for_request(
+                    prior.request_id, business_id=other_scope.business_id, limit=10,
+                )),
+                ("TRAE-PG-OTHER-BUSINESS",),
+            )
+
+            bounded_runs = repository.list_for_business(
+                prior.request_id, business_id=business_id, limit=200,
+            )
+            self.assertEqual(len(bounded_runs), 200)
+            self.assertEqual(bounded_runs[0].run_id, "TRUN-PG-HISTORY-204")
+            self.assertEqual(bounded_runs[-1].run_id, "TRUN-PG-HISTORY-005")
+            with self.assertRaises(ValueError):
+                repository.list_for_business(prior.request_id, business_id=business_id, limit=201)
+
+            bounded_events = repository.list_attempt_events_for_request(
+                prior.request_id, business_id=business_id, limit=200,
+            )
+            self.assertEqual(len(bounded_events), 200)
+            self.assertEqual(bounded_events[0].event_id, "TRAE-PG-HISTORY-005")
+            self.assertEqual(bounded_events[-1].event_id, "TRAE-PG-HISTORY-204")
+            self.assertTrue(all(event.scope.business_id == business_id for event in bounded_events))
+            with self.assertRaises(ValueError):
+                repository.list_attempt_events_for_request(
+                    prior.request_id, business_id=business_id, limit=201,
+                )
+
+            concurrent_item = replace(
+                prior, run_id="TRUN-PG-CONCURRENT", request_id="REQ-PG-CONCURRENT",
+                idempotency_key_sha256=idempotency_digest("pg-concurrent-duplicate"),
+                created_at="2027-01-02T00:00:00Z",
+            )
+            barrier = Barrier(2)
+
+            def insert_same_idempotency_record():
+                with psycopg.connect(DSN) as concurrent_connection:
+                    concurrent_connection.execute(f'SET search_path TO "{schema}"')
+                    concurrent_connection.commit()
+                    concurrent_repository = PostgreSQLTIAResearchRunCoverageRepository(
+                        concurrent_connection,
+                    )
+                    barrier.wait(timeout=10)
+                    persisted = concurrent_repository.add(concurrent_item)
+                    concurrent_connection.commit()
+                    return persisted.run_id
+
+            with ThreadPoolExecutor(max_workers=2) as pool:
+                results = tuple(pool.map(lambda _index: insert_same_idempotency_record(), range(2)))
+            self.assertEqual(results, (concurrent_item.run_id, concurrent_item.run_id))
+            self.assertEqual(len(repository.list_for_business(
+                concurrent_item.request_id, business_id=business_id, limit=10,
+            )), 1)
+            changed_duplicate = replace(
+                concurrent_item, payload_digest=hashlib.sha256(b"changed-payload").hexdigest(),
+            )
+            with self.assertRaises(TIAResearchRunCoverageConflict):
+                repository.add(changed_duplicate)
+            connection.rollback()
+        finally:
+            if connection is not None:
+                connection.close()
+            with psycopg.connect(DSN) as admin:
+                admin.execute(f'DROP SCHEMA IF EXISTS "{schema}" CASCADE')
+
+
 if __name__ == "__main__":
     unittest.main()

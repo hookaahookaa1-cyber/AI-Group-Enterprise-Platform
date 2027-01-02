@@ -3,6 +3,7 @@ from tia.website_intelligence.postgres_retrieval_limiter import InMemoryRetrieva
 
 from contextlib import contextmanager
 import sqlite3
+from dataclasses import replace
 from decimal import Decimal
 import unittest
 from types import SimpleNamespace
@@ -16,7 +17,7 @@ from group_operating_systems.research.retrieval_policy import (
     PolicyVerification, SourceRetrievalAuthorizationGrant,
 )
 from tia.application import (
-    TIAApplication, TIAResearchAttemptAlreadyClaimed,
+    TIAApplication, TIAResearchAttemptAlreadyClaimed, TIAResearchIntegrationError,
     _tia_idempotent_request_id, _validate_tia_request_idempotency_key,
 )
 from tia.discovery.research_run_coverage import (
@@ -1297,6 +1298,24 @@ class TIARequestApiTests(unittest.TestCase):
         self.assertEqual(counterparty.source_refs, (candidate.source_url,))
         self.assertEqual(counterparty.website_url, candidate.website_url)
         self.assertEqual(counterparty.roles, candidate.roles)
+        original_get = self.counterparties.get
+        self.counterparties.get = lambda counterparty_id, *, business_id: replace(
+            counterparty, scope=Scope("GRP-OTHER", "CO-TIA", "BUS-TIA"),
+        )
+        try:
+            with self.assertRaisesRegex(
+                TIAResearchIntegrationError,
+                "exact candidate and TradeRequest scope",
+            ):
+                self.tia.decide_discovery_candidate_as(
+                    self.foundation.resume_session("s" * 32),
+                    request_id=request_id,
+                    candidate_id=candidate.candidate_id,
+                    business_id="BUS-TIA",
+                    decision="accept",
+                )
+        finally:
+            self.counterparties.get = original_get
         self.assertIn(("tia.counterparty.create", False), self.foundation.authorization_checks)
         self.assertTrue(all(not in_transaction for _, in_transaction in self.foundation.authorization_checks))
         inspection_context = self.foundation.resume_session("s" * 32)

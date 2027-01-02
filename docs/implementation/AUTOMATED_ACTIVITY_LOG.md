@@ -7731,3 +7731,14 @@
 - `7da367b86d27` docs(TIA): record exact parent-scope mismatch acceptance
 
 <!-- activity-event:push:7da367b86d27f8ba1ab2fe413290c219b149b77e -->
+
+## 2027-01-02T02:51:24.558Z — PR #2345 closed: docs(TIA): record Intake parent-scope mismatch acceptance
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 1558be5a10c8e13779a0cb74337a333351f0ad3b
+- Base: main
+- Merged: true
+- Merge commit: 7f795adb241042b99e132af5d25526febce82f39
+
+<!-- activity-event:pull_request:closed:6189165673:1558be5a10c8e13779a0cb74337a333351f0ad3b -->

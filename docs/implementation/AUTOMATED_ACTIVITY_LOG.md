@@ -8748,3 +8748,14 @@
 - `425e3a084bdb` test(TIA): reject and hide entity rows outside authoritative scope
 
 <!-- activity-event:push:425e3a084bdb8bb6338cb399e0c57b7964cd8cd0 -->
+
+## 2027-01-02T03:45:23.311Z — PR #2358 opened: fix(TIA): verify authoritative scope on protected entity reads
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 425e3a084bdb8bb6338cb399e0c57b7964cd8cd0
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6189674968:425e3a084bdb8bb6338cb399e0c57b7964cd8cd0 -->

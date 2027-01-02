@@ -101,6 +101,14 @@ class TIAApplicationResearchDeskTests(unittest.TestCase):
     def build_app(self, *, clock, current_request=None):
         repository = TransactionProbeRepository()
         current_request = current_request or request()
+        repository.get_business = lambda business_id: (
+            SimpleNamespace(
+                group_id=current_request.scope.group_id,
+                company_id=current_request.scope.company_id,
+                business_id=current_request.scope.business_id,
+            )
+            if business_id == current_request.scope.business_id else None
+        )
         trade_requests = SimpleNamespace(
             get_for_business=lambda request_id, business_id: current_request,
         )
@@ -118,6 +126,28 @@ class TIAApplicationResearchDeskTests(unittest.TestCase):
         app._authorize_business = lambda context, permission, business_id: "EMP-OWNER"
         app._audit = lambda *args: audit.append(args)
         return app, current_request, provider, repository, audit
+
+    def test_research_desk_plan_rejects_request_scope_drift_against_foundation_business(self):
+        current = request()
+        wrong_scope = replace(
+            current,
+            scope=type(current.scope)(
+                "GRP-OTHER", current.scope.company_id, current.scope.business_id,
+            ),
+        )
+        app, _, provider, _, _ = self.build_app(
+            clock=lambda: datetime(2026, 12, 29, 12, 0, tzinfo=timezone.utc),
+            current_request=wrong_scope,
+        )
+        with self.assertRaisesRegex(
+            tia_application_module.TIAAuthorizationError,
+            "authoritative Foundation Business scope",
+        ):
+            app.plan_country_desk_search_as(
+                object(), request_id=wrong_scope.request_id,
+                business_id=current.scope.business_id, correlation_id="wrong-group-scope",
+            )
+        self.assertEqual(provider.calls, [])
 
     def _build_retry_case(self):
         fixed = datetime(2026, 12, 29, 12, 0, tzinfo=timezone.utc)

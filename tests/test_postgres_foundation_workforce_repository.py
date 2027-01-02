@@ -2454,6 +2454,7 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
             linked_at=NOW,
             unit="USD",
             currency="USD",
+            base_currency="USD",
             state=FieldMappingState.MAPPING_REVIEWED,
             mapping_reviewed_by="UNTRUSTED-CALLER",
             mapping_reviewed_at=NOW,

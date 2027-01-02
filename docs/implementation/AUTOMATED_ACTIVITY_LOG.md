@@ -5992,3 +5992,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:docs/dec-group-017-finance-owned-autonomous-resource-control-refresh-2027-01-02:11d25d6cae83434cc47b5ceec98bc5ce0762c2b1 -->
+
+## 2027-01-02T01:42:47.246Z — Push to refs/heads/docs/dec-group-017-finance-owned-autonomous-resource-control-refresh-2027-01-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `9a0f028de78b` docs(governance): add DEC-GROUP-017 resource control decision
+
+<!-- activity-event:push:9a0f028de78b5936090d491121ef74b0c51c6a9d -->

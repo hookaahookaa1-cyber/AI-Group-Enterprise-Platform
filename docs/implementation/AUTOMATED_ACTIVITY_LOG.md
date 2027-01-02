@@ -11835,3 +11835,14 @@
 - `b5e71eb6adfa` test(TIA): prevent duplicate provider invocation on replay
 
 <!-- activity-event:push:b5e71eb6adfa6e65bada4e79a27cfc49d772ca16 -->
+
+## 2027-01-02T15:03:23.006Z — PR #2394 opened: fix(TIA): block duplicate Research Run provider replay
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: b5e71eb6adfa6e65bada4e79a27cfc49d772ca16
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6196467004:b5e71eb6adfa6e65bada4e79a27cfc49d772ca16 -->

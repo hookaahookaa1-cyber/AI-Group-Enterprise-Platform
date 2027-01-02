@@ -1496,3 +1496,16 @@ These changes improve retry intent, lineage and durable outcome recovery. They d
 2. Verify every API and internal caller reaches the authenticated TIA facade or independently validates the exact parent Scope; record any intentionally trusted internal-only ports.
 3. Keep Intake audit relay uncomposed until D05 disposition, W1 audit-port boundary, worker identity/authorization, source mapping-set readback and operational scheduling/monitoring are resolved. Do not add an automatic scheduler or claim delivery.
 4. Finish the relation-by-relation join/read/write/replay/delete/background-worker matrix. Only then prepare RLS/runtime-role options for Owner decision; no policies, roles, grants, GUC or composite constraints are applied in this phase.
+
+
+## 2027-01-02 continuation — PR #2366 merged: accepted discovery replay scope
+
+- **PR #2366** merged as `39117ba4205e20697f087013a9c9b9eb41ff5b41`: accepted DiscoveryCandidate replay now validates the existing promoted Counterparty's full Scope against Foundation and the exact candidate/TradeRequest Scope before returning it. The final exact-head CI passed; the earlier run only exposed an overly narrow test error-message assertion, which was corrected.
+- The inspected TIA facade read/write paths and relevant Offer/Report services now have materially stronger full-scope enforcement. Remaining trust boundary is internal service/worker alternate entrypoints, report joins beyond current tests, and the Intake mapping audit relay.
+
+### Next integrated execution — worker boundary and final relation matrix
+
+1. Finish the full 24-relation call-site matrix, with every read/list/create/update/delete/join/replay/background path mapped to actor, scope source, parent validation, UoW and audit behavior.
+2. Decide whether the Intake mapping audit relay is required for MVP/production and, if so, resolve its exact D05 event disposition, W1 audit-port contract, worker identity and authorization, immutable source-record readback, durable Foundation acknowledgement, scheduling, retry/quarantine and monitoring. Do not wire it prematurely.
+3. Add PostgreSQL negative join tests for any remaining untested same-Business/different-Group/Company relationship; retain valid progressive discovery and exact request Company canonicalization.
+4. Present the RLS/runtime-role options only after the method/worker matrix is complete. Wait for Owner's explicit trust-model decision before policies, FORCE RLS, composite constraints, roles, grants or tenant GUC changes.

@@ -323,3 +323,10 @@ The next audit increment should inspect every application and worker call site f
 - PRs #2361 and #2362 also merged: Offer Intake verifies exact Counterparty Scope; report aggregation verifies VerificationCheck and RiskReview Scope. Their service-level boundaries are recorded in §7.13.
 - This closes the inspected Offer mapping read gap. It does not prove that every alternate internal caller, direct repository consumer, background worker or reporting join has been exhaustively tested. The 24-relation call-site audit remains open.
 - The Intake audit relay remains uncomposed in the PostgreSQL TIA runtime and has no production scheduler/worker identity. No change to RLS policies, FORCE RLS, constraints, roles, grants, tenant GUC, provider activation or deployment.
+
+
+### 7.15 Accepted DiscoveryCandidate replay scope check — PR #2366
+
+- **PR #2366** merged as `39117ba4205e20697f087013a9c9b9eb41ff5b41`. When an already-accepted DiscoveryCandidate is replayed, TIA now reloads the promoted Counterparty and validates its complete Group/Company/Business Scope against both authoritative Foundation and the exact candidate/TradeRequest Scope before returning it.
+- The first test run failed only because the negative test expected the later candidate-specific error rather than the earlier authoritative Foundation scope error; the assertion was corrected, and all exact-head checks passed on the final head.
+- This closes the accepted-promotion replay read path. The 24-relation internal call-site and worker audit remains open; the Intake audit relay remains uncomposed and gated by D05/W1 worker authorization.

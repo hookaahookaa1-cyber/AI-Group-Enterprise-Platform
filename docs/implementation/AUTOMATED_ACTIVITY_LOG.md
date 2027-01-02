@@ -9284,3 +9284,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:fix/tia-accepted-discovery-counterparty-scope-2027-01-02:ccbfd96a41c01210886b6ebf691b1dfe69be7a04 -->
+
+## 2027-01-02T04:05:33.173Z — Push to refs/heads/fix/tia-accepted-discovery-counterparty-scope-2027-01-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `5f74b54326bf` test(TIA): reject accepted discovery replay with mismatched counterparty scope
+
+<!-- activity-event:push:5f74b54326bf02a173f5246a697b94faad833cd7 -->

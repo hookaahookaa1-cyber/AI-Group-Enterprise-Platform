@@ -1565,3 +1565,16 @@ These changes improve retry intent, lineage and durable outcome recovery. They d
 2. Audit EvidenceItem and ClaimAssessment append/read paths, including subject lineage, same-Business/different-Group/Company payload drift and audit ordering.
 3. Audit VerificationCheck, RiskReview, OperationalAssessment and Report append semantics and their exact parent IDs/version snapshots; preserve immutable history.
 4. Continue proving production composition/role reachability separately from source-level adapters. Keep RLS selection and Intake relay activation gated by Owner and W1/D05 decisions.
+
+
+## 2027-01-02 continuation — PR #2375 merged: Evidence parent-scope validation
+
+- **PR #2375** merged as `f26aea8d03355f7f8c22a1229f965bef7fd5e597`: EvidenceItem writes now compare the full Evidence Scope with the exact persisted Counterparty or TradeRequest parent before insert. Negative same-Business/different-Group test proves no row is persisted. Exact-head Enterprise Batch, PostgreSQL Conformance, Census, Contract Tests, Operational Acceptance and Append Event checks succeeded.
+- `assess_claim_as_owner` already verifies exact Owner context, subject Scope, evidence Scope, subject identity and claim key. D03 project-link creation is Owner-only, exact-request-version-bound, idempotent, and revalidates the D03 active project and Foundation request before immutable append. Verification/Risk/Operational/Report persistence is append/read oriented; report now checks full scope and request lineage.
+
+### Next integrated execution — complete production composition and worker trust boundary
+
+1. Finish source-level audit of direct repository consumers and legacy evidence/mapping adapters; ensure no alternate writer bypasses the authenticated TIA facade.
+2. Establish actual deployment/API composition caller, exact database role and connection lifecycle from deployment artifacts, not repository helpers or CI. Production reachability remains UNKNOWN until this is proven.
+3. Resolve the Intake audit relay worker's identity, exact D05 disposition, W1 authority, Foundation append/read-back acknowledgement, retry/quarantine and operational scheduler before wiring it.
+4. Prepare the RLS/runtime-role trust-model decision packet only after the relation and worker matrix is complete. No positive RLS policy, FORCE RLS, composite FK, tenant GUC, role/grant or production deployment before explicit Owner decision.

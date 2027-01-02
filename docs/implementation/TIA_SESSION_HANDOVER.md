@@ -1536,3 +1536,19 @@ These changes improve retry intent, lineage and durable outcome recovery. They d
 2. Prove exact parent-scope inheritance for mapping-set fields/outbox and all other child relations, including negative same-Business/different-Group/Company tests wherever the schema permits.
 3. Keep the Intake mapping audit relay uncomposed until D05, W1 worker identity/authorization, Foundation acknowledgement/read-back, retry/quarantine and operations are resolved.
 4. Then prepare RLS/runtime-role Model A/Model B options for Owner decision; no positive policies, FORCE RLS, composite constraints, tenant GUC, roles or grants are applied before that decision.
+
+
+## 2027-01-02 continuation — relation write/transition census
+
+- Current-main source census found the exposed TradeRequest create/list/read/transition paths and DiscoveryCandidate ingestion/status transition routed through the TIA facade; Offer receive is routed through OfferIntake after exact request/evidence/Counterparty checks; RFQ create/read/approval submission is routed through the facade. No outbound RFQ dispatch is implied.
+- `PostgreSQLIntakeSignalRepository.create` and `save_transition` have no non-test source caller in the inspected repository, and no TIAApplication Intake Signal create/transition facade was found. The authenticated task host's scope-only pre-auth read followed by Foundation authorization and verified mapping read is the active source path.
+- The Intake mapping-set writer locks exact signal/request parents, compares full Scope and versions, then appends immutable set/fields/outbox in one caller-owned transaction. The verified reader rechecks both parent scopes/versions and delivered Foundation audit identity before loading child fields through the parent ID.
+- Offer repository `save` supports versioned status updates but has no non-test source caller found; do not mistake this adapter method for an exposed Offer editing workflow. Attempt Event history has immutable update/delete triggers. No business-facing delete API was found in the bounded 24-relation source search.
+- Intake audit outbox remains a cross-Business internal relay surface with no established production worker factory/scheduler/identity. No RLS/role/schema/deployment changes were made.
+
+### Next integrated execution — remaining relation edges and production composition proof
+
+1. Continue with D03 project-link lifecycle, evidence/claim-assessment append paths, verification/risk/report/operational record creation and Offer/Analysis evidence-link mutations; verify each caller's exact parent lineage and transaction owner.
+2. Inspect legacy `tia_intake_payload_field_mappings` compatibility readers/writers and all direct SQL consumers; preserve the immutable mapping-set path as canonical and avoid creating a second source of truth.
+3. Finish proving whether any deployment/API factory invokes `build_postgres_tia_composition`, and identify exact API, worker and migration database roles only from deployment evidence. Do not infer from source composition helpers.
+4. Keep the RLS/runtime-role decision and Intake relay activation gated; no positive policy, FORCE RLS, composite FK, tenant GUC, role/grant or production deployment before Owner decision and required governance evidence.

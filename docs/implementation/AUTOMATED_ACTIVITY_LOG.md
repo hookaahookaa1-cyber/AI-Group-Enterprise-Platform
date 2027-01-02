@@ -9523,3 +9523,11 @@
 - `7a9d018d6860` test(TIA): cover operational and D03 receipt report scope joins
 
 <!-- activity-event:push:7a9d018d68606ede893981479e6f18350e9e955e -->
+
+## 2027-01-02T05:02:15.769Z — Push to refs/heads/test/tia-report-all-join-scope-boundaries-2027-01-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ad10ba9459ae` test(TIA): use typed operational module fixture
+
+<!-- activity-event:push:ad10ba9459ae333a9056d3e5175442d7f7b6b81f -->

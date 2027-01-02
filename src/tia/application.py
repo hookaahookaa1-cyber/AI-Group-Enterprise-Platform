@@ -3178,6 +3178,11 @@ class TIAApplication:
         with self.foundation.repository.transaction():
             item = self.rfqs.get_for_business(rfq_id, business_id=business_id)
             self._assert_authoritative_business_scope(item.scope)
+            request = self._get_trade_request_for_business_exact(
+                item.request_id, business_id=business_id,
+            )
+            if item.scope != request.scope:
+                raise TIAResearchIntegrationError("RFQ does not match the exact authoritative TradeRequest scope")
             self._audit(actor, "tia.rfq.read", "rfq_draft", rfq_id, business_id)
         return item
 

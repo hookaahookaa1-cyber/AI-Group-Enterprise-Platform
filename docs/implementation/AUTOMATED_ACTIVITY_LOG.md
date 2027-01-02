@@ -8767,3 +8767,14 @@
 - `651558ef7b09` docs(TIA): inventory scope predicates across 24 TIA relations
 
 <!-- activity-event:push:651558ef7b09c5a55debf4ec1069753216a9bdbb -->
+
+## 2027-01-02T03:45:35.040Z — PR #2357 closed: docs(TIA): inventory scope predicates across 24 TIA relations
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 7eae5c15a20914d0e74f5e08c0c1ccbd3d165757
+- Base: main
+- Merged: true
+- Merge commit: 651558ef7b09c5a55debf4ec1069753216a9bdbb
+
+<!-- activity-event:pull_request:closed:6189651711:7eae5c15a20914d0e74f5e08c0c1ccbd3d165757 -->

@@ -2481,6 +2481,13 @@ class TIAApplicationResearchDeskPostgreSQLRetryReplayTests(unittest.TestCase):
             with self.assertRaises(TIAResearchRunCoverageConflict):
                 repository.add(changed_duplicate)
             connection.rollback()
+            same_run_id_different_key = replace(
+                concurrent_item,
+                idempotency_key_sha256=idempotency_digest("different-idempotency-key"),
+            )
+            with self.assertRaises(TIAResearchRunCoverageConflict):
+                repository.add(same_run_id_different_key)
+            connection.rollback()
         finally:
             if connection is not None:
                 connection.close()

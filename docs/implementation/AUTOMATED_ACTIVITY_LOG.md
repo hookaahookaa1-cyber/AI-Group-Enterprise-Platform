@@ -6008,3 +6008,11 @@
 - `526c52fe24a1` docs(governance): record Owner direction for resource control
 
 <!-- activity-event:push:526c52fe24a128d92f2611139bba8b177cf9f4b0 -->
+
+## 2027-01-02T01:42:54.203Z — Push to refs/heads/docs/dec-group-017-finance-owned-autonomous-resource-control-refresh-2027-01-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f49251e06ecc` docs(finance): define D06 enterprise resource control ownership
+
+<!-- activity-event:push:f49251e06ecc30f6213720714bac06d06b7d2125 -->

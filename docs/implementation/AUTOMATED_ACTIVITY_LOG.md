@@ -8797,3 +8797,14 @@
 - `67c850dec48c` fix(TIA): verify authoritative scope on protected entity reads
 
 <!-- activity-event:push:67c850dec48c22b1b42e9128701bc01c9cc15128 -->
+
+## 2027-01-02T03:47:15.736Z — PR #2358 closed: fix(TIA): verify authoritative scope on protected entity reads
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 425e3a084bdb8bb6338cb399e0c57b7964cd8cd0
+- Base: main
+- Merged: true
+- Merge commit: 67c850dec48c22b1b42e9128701bc01c9cc15128
+
+<!-- activity-event:pull_request:closed:6189674968:425e3a084bdb8bb6338cb399e0c57b7964cd8cd0 -->

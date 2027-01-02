@@ -9035,3 +9035,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:fix/tia-report-exact-verification-risk-scope-2027-01-02:f47d869318a9d58bd628b4e5098044b1a0d5962c -->
+
+## 2027-01-02T03:55:36.166Z — Push to refs/heads/fix/tia-report-exact-verification-risk-scope-2027-01-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `47b7984881ec` fix(TIA): reject cross-scope verification and risk records in reports
+
+<!-- activity-event:push:47b7984881ec82260a68a0746a77143b39163d46 -->

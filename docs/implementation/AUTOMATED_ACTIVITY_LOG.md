@@ -8808,3 +8808,11 @@
 - Merge commit: 67c850dec48c22b1b42e9128701bc01c9cc15128
 
 <!-- activity-event:pull_request:closed:6189674968:425e3a084bdb8bb6338cb399e0c57b7964cd8cd0 -->
+
+## 2027-01-02T03:47:33.155Z — Push to refs/heads/fix/tia-business-entity-read-exact-scope-2027-01-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `9ca1346c52b2` fix(TIA): validate Foundation scope on verification RFQ and risk workflows
+
+<!-- activity-event:push:9ca1346c52b2286256f44ff3a054bc01ce1182c6 -->

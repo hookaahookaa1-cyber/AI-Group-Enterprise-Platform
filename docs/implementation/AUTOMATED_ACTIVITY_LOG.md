@@ -9836,3 +9836,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:53252458199:1:success -->
+
+## 2027-01-02T05:12:11.722Z — PR #2370 closed: test(TIA): reject cross-scope Research Run history
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 4069cd7f48f0a34b7e481d36034d0f0afff037a7
+- Base: main
+- Merged: true
+- Merge commit: e64e6346d3b6bde42a2ce3dc128a523ed7610dd0
+
+<!-- activity-event:pull_request:closed:6190444080:4069cd7f48f0a34b7e481d36034d0f0afff037a7 -->

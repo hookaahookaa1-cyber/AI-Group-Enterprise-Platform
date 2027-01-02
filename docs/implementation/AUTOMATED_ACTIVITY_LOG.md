@@ -9765,3 +9765,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:53252278481:1:cancelled -->
+
+## 2027-01-02T05:10:37.538Z — Push to refs/heads/test/tia-research-run-history-exact-scope-2027-01-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `af826f8aa0ed` fix(TIA): bind run coverage readback to exact request identity
+
+<!-- activity-event:push:af826f8aa0ed27492ab4ee83af5e782166c8732a -->

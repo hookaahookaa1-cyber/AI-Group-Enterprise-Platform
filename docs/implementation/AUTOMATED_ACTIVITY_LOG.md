@@ -9686,3 +9686,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:test/tia-research-run-history-exact-scope-2027-01-02:0b769128c7c60beafbd0f2e10b6051fddece0c87 -->
+
+## 2027-01-02T05:08:29.950Z — Push to refs/heads/test/tia-research-run-history-exact-scope-2027-01-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `7a5c510735d1` test(TIA): reject cross-scope Research Run coverage and attempt history
+
+<!-- activity-event:push:7a5c510735d13ba34c2de66f2edc1a7b8899ef7f -->

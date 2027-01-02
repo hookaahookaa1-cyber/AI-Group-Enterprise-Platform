@@ -730,6 +730,44 @@ class TIAReportServiceTests(unittest.TestCase):
         with self.assertRaises(TIAReportNotFound):
             self.reports.get_for_business(report.report_id, business_id="BUS-OTHER")
 
+    def test_report_rejects_same_business_verification_with_wrong_group_scope(self):
+        original = self.verifications.list_for_counterparty(
+            self.counterparty.counterparty_id, business_id="BUS-TIA",
+        )
+        wrong_scope = Scope("GRP-OTHER", "CO-001", "BUS-TIA")
+
+        class WrongScopeVerificationRepository:
+            def list_for_counterparty(_self, counterparty_id, *, business_id):
+                return tuple(replace(item, scope=wrong_scope) for item in original)
+
+        self.service.verifications = WrongScopeVerificationRepository()
+        with self.assertRaisesRegex(ValueError, "Verification and risk-review records"):
+            self.service.generate(
+                request_id=self.request.request_id,
+                business_id="BUS-TIA",
+                generated_by="EMP-001",
+                generated_at="2026-11-27T14:40:00Z",
+            )
+
+    def test_report_rejects_same_business_risk_review_with_wrong_company_scope(self):
+        original = self.risk_records.list_for_offer(
+            self.offer.offer_id, business_id="BUS-TIA",
+        )
+        wrong_scope = Scope("GRP-001", "CO-OTHER", "BUS-TIA")
+
+        class WrongScopeRiskRepository:
+            def list_for_offer(_self, offer_id, *, business_id):
+                return tuple(replace(item, scope=wrong_scope) for item in original)
+
+        self.service.risk_reviews = WrongScopeRiskRepository()
+        with self.assertRaisesRegex(ValueError, "Verification and risk-review records"):
+            self.service.generate(
+                request_id=self.request.request_id,
+                business_id="BUS-TIA",
+                generated_by="EMP-001",
+                generated_at="2026-11-27T14:40:00Z",
+            )
+
     def test_report_service_does_not_mix_other_business_data(self):
         with self.assertRaises(TradeRequestNotFound):
             self.service.generate(

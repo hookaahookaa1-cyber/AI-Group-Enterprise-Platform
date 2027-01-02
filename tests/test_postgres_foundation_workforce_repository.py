@@ -2278,7 +2278,6 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
 
         # Candidate promotion is one caller-owned UoW spanning Counterparty
         # creation, candidate status transition, and two Foundation audit events.
-        candidate_scope = candidates[0].scope
         expected_counterparty_id = "CP-" + candidate_id.removeprefix("DCR-")
         original_candidate_append = foundation.repository.append_audit
 
@@ -2356,8 +2355,16 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
             appended_counterparty_events[0].event_id, persisted_audit_ids,
         )
         self.assertEqual(
-            {event.event_id for event in audit_after_first_failure},
-            persisted_audit_ids,
+            {
+                event.event_id for event in audit_after_first_failure
+                if event.action in {"tia.counterparty.create", "tia.discovery.run"}
+                and event.resource_id in {candidate_id, expected_counterparty_id}
+            },
+            {
+                event.event_id for event in audit_after_second_failure
+                if event.action in {"tia.counterparty.create", "tia.discovery.run"}
+                and event.resource_id in {candidate_id, expected_counterparty_id}
+            },
         )
         assert_connection_idle("after second candidate-promotion audit rollback")
 

@@ -7907,3 +7907,14 @@
 - `b352549cdec3` test(TIA): commit cross-Business evidence fixture atomically
 
 <!-- activity-event:push:b352549cdec3f508a15258303a07e1776560a026 -->
+
+## 2027-01-02T02:55:38.960Z — PR #2348 opened: test(TIA): reject cross-Business Offer evidence links
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: b352549cdec3f508a15258303a07e1776560a026
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6189207373:b352549cdec3f508a15258303a07e1776560a026 -->

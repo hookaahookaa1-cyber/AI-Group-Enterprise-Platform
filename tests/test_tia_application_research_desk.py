@@ -1617,6 +1617,19 @@ class TIAApplicationResearchDeskTests(unittest.TestCase):
             )
         self.assertEqual(len(audit), audit_count)
 
+        wrong_request_record = replace(record, request_id="REQ-OTHER")
+        class WrongRequestCoverageRepository:
+            def list_for_business(self, request_id, *, business_id, limit):
+                return (wrong_request_record,)
+
+        app.research_run_coverage_repository = WrongRequestCoverageRepository()
+        with self.assertRaisesRegex(TIAAuthorizationError, "different request scope"):
+            app.list_research_run_coverage_as(
+                object(), request_id=current_request.request_id,
+                business_id=current_request.scope.business_id, limit=10,
+            )
+        self.assertEqual(len(audit), audit_count)
+
     def test_attempt_history_read_is_authorized_and_business_scoped(self):
         fixed = datetime(2026, 12, 29, 12, 0, tzinfo=timezone.utc)
         app, current_request, provider, repository, audit = self.build_app(clock=lambda: fixed)

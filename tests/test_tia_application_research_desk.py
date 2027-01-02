@@ -2065,7 +2065,18 @@ class TIAApplicationResearchDeskPostgreSQLRetryReplayTests(unittest.TestCase):
             repository.append_attempt_event(parent_event)
             connection.commit()
 
-            provider = FakeAdapter()
+            class RetrySubsetAdapter(FakeAdapter):
+                def search_with_usage(self, request, *, attempt_id):
+                    invocation = super().search_with_usage(request, attempt_id=attempt_id)
+                    response = replace(
+                        invocation.response,
+                        attempted_query_ids=tuple(query.query_id for query in request.queries),
+                    )
+                    return SearchProviderInvocation(
+                        response=response, usage_evidence=invocation.usage_evidence,
+                    )
+
+            provider = RetrySubsetAdapter()
             registry = ResearchSearchProviderRegistry((SearchProviderRegistration(
                 provider_id=provider.provider_id, provider_version=provider.provider_version,
                 adapter=provider, capabilities=frozenset({"web_search"}),

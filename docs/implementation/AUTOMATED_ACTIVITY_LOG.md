@@ -10120,3 +10120,11 @@
 - `e77e4a07dea3` test(TIA): reject evidence linked to a same-Business wrong-scope Counterparty
 
 <!-- activity-event:push:e77e4a07dea3a2eb932692862f6498d26bd6b17a -->
+
+## 2027-01-02T05:20:40.555Z — Push to refs/heads/fix/tia-evidence-add-exact-subject-scope-2027-01-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `3fff30714212` test(TIA): assert rejected evidence was not persisted
+
+<!-- activity-event:push:3fff307142125725fdef514715fb2922c98180fd -->

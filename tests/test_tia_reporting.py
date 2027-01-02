@@ -970,6 +970,136 @@ class TIAReportServiceTests(unittest.TestCase):
                 generated_at="2026-11-27T14:40:00Z",
             )
 
+    def test_report_rejects_candidate_with_wrong_request_identity(self):
+        original = self.discovery.list_for_request(
+            self.request.request_id, business_id="BUS-TIA",
+        )
+
+        class WrongRequestDiscoveryRepository:
+            def list_for_request(_self, request_id, *, business_id):
+                return tuple(replace(item, request_id="REQ-OTHER") for item in original)
+
+        self.service.discovery = WrongRequestDiscoveryRepository()
+        with self.assertRaisesRegex(ValueError, "exact report request"):
+            self.service.generate(
+                request_id=self.request.request_id, business_id="BUS-TIA",
+                generated_by="EMP-001", generated_at="2026-11-27T14:40:00Z",
+            )
+
+    def test_report_rejects_offer_with_wrong_request_identity(self):
+        original = self.offers.list_for_request(
+            self.request.request_id, business_id="BUS-TIA",
+        )
+
+        class WrongRequestOfferRepository:
+            def list_for_request(_self, request_id, *, business_id):
+                return tuple(replace(item, request_id="REQ-OTHER") for item in original)
+
+        self.service.offers = WrongRequestOfferRepository()
+        with self.assertRaisesRegex(ValueError, "exact report request"):
+            self.service.generate(
+                request_id=self.request.request_id, business_id="BUS-TIA",
+                generated_by="EMP-001", generated_at="2026-11-27T14:40:00Z",
+            )
+
+    def test_report_rejects_analysis_with_wrong_request_identity(self):
+        original = self.analyses.list_for_request(
+            self.request.request_id, business_id="BUS-TIA",
+        )
+
+        class WrongRequestAnalysisRepository:
+            def list_for_request(_self, request_id, *, business_id):
+                return tuple(replace(item, request_id="REQ-OTHER") for item in original)
+
+        self.service.analyses = WrongRequestAnalysisRepository()
+        with self.assertRaisesRegex(ValueError, "exact report request"):
+            self.service.generate(
+                request_id=self.request.request_id, business_id="BUS-TIA",
+                generated_by="EMP-001", generated_at="2026-11-27T14:40:00Z",
+            )
+
+    def test_report_rejects_rfq_with_wrong_request_identity(self):
+        original = self.rfqs.list_for_request(
+            self.request.request_id, business_id="BUS-TIA",
+        )
+
+        class WrongRequestRFQRepository:
+            def list_for_request(_self, request_id, *, business_id):
+                return tuple(replace(item, request_id="REQ-OTHER") for item in original)
+
+        self.service.rfqs = WrongRequestRFQRepository()
+        with self.assertRaisesRegex(ValueError, "exact report request"):
+            self.service.generate(
+                request_id=self.request.request_id, business_id="BUS-TIA",
+                generated_by="EMP-001", generated_at="2026-11-27T14:40:00Z",
+            )
+
+    def test_report_rejects_operational_assessment_with_wrong_request_identity(self):
+        from types import SimpleNamespace
+
+        class WrongRequestOperationalRepository:
+            def list_for_request(_self, request_id, *, business_id):
+                return (SimpleNamespace(
+                    request_id="REQ-OTHER", scope=self.scope,
+                ),)
+
+        self.service.operational_assessments = WrongRequestOperationalRepository()
+        with self.assertRaisesRegex(ValueError, "exact report request"):
+            self.service.generate(
+                request_id=self.request.request_id, business_id="BUS-TIA",
+                generated_by="EMP-001", generated_at="2026-11-27T14:40:00Z",
+            )
+
+    def test_report_rejects_d03_binding_with_wrong_request_identity(self):
+        from types import SimpleNamespace
+        from tia.provenance.models import (
+            AnalysisInputKind, AnalysisInputProvenance, AnalysisInputValueState,
+        )
+
+        original = self.analyses.list_for_request(
+            self.request.request_id, business_id="BUS-TIA", limit=500,
+        )[0]
+        provenance = AnalysisInputProvenance(
+            provenance_id="AIP-REPORT-D03-REQUEST-001",
+            scope=self.scope,
+            analysis_id=original.analysis_id,
+            offer_id=self.offer.offer_id,
+            input_key="freight",
+            input_kind=AnalysisInputKind.FREIGHT,
+            value_state=AnalysisInputValueState.SOURCE_STATED,
+            value_text="100",
+            recorded_by="EMP-001",
+            recorded_at="2026-11-27T14:30:00Z",
+            unit="per_tonne",
+            currency="USD",
+            base_currency="USD",
+            source_reference=self.source.source_url,
+            source_evidence_ids=(self.source.evidence_id,),
+            source_observed_at="2026-11-27T14:10:00Z",
+            collected_at="2026-11-27T14:11:00Z",
+            source_mapping_refs=("MAP-REPORT-D03-REQUEST-001",),
+            d03_receipt_binding_refs=("BIND-REPORT-D03-REQUEST-001",),
+        )
+
+        class AnalysisWithD03ReferenceRepository:
+            def list_for_request(_self, request_id, *, business_id, limit=None):
+                return (replace(original, input_provenance=(provenance,)),)
+
+        class WrongRequestD03BindingRepository:
+            def list_for_business(_self, *, business_id, limit):
+                return (SimpleNamespace(
+                    binding_id="BIND-REPORT-D03-REQUEST-001",
+                    scope=self.scope, tia_request_id="REQ-OTHER",
+                ),)
+
+        self.service.analyses = AnalysisWithD03ReferenceRepository()
+        self.service.d03_receipt_bindings = WrongRequestD03BindingRepository()
+        with self.assertRaisesRegex(ValueError, "exact report Business scope and request"):
+            self.service.generate(
+                request_id=self.request.request_id, business_id="BUS-TIA",
+                generated_by="EMP-001", generated_at="2026-11-27T14:40:00Z",
+            )
+
     def test_report_service_does_not_mix_other_business_data(self):
         with self.assertRaises(TradeRequestNotFound):
             self.service.generate(

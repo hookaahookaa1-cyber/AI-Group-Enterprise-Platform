@@ -9157,3 +9157,11 @@
 - `a59553c305f1` docs(TIA): record internal service scope checks and relay boundary
 
 <!-- activity-event:push:a59553c305f14a7c3dca6121b33d1f2a8718f2b3 -->
+
+## 2027-01-02T04:00:50.456Z — Git ref create: branch fix/tia-offer-evidence-mapping-read-exact-scope-2027-01-02
+
+- Actor: hookaahookaa1-cyber
+- Event: create
+- Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
+
+<!-- activity-event:create:branch:fix/tia-offer-evidence-mapping-read-exact-scope-2027-01-02:a59553c305f14a7c3dca6121b33d1f2a8718f2b3 -->

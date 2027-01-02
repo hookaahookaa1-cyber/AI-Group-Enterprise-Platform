@@ -7316,3 +7316,14 @@
 - `49fa98cb44b7` docs(TIA): refresh RLS runtime-role evidence crosswalk
 
 <!-- activity-event:push:49fa98cb44b79e38093c8b931a64b4c45aa5ba18 -->
+
+## 2027-01-02T02:38:17.499Z — PR #2338 closed: docs(TIA): refresh RLS runtime-role evidence crosswalk
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 66e4d4ea7232a0eb3126fc9186658be7bb83a0ae
+- Base: main
+- Merged: true
+- Merge commit: 49fa98cb44b79e38093c8b931a64b4c45aa5ba18
+
+<!-- activity-event:pull_request:closed:6189024753:66e4d4ea7232a0eb3126fc9186658be7bb83a0ae -->

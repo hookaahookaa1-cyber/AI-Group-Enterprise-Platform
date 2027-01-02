@@ -7842,3 +7842,14 @@
 - `369a69becaa2` docs(TIA): advance handover after real PostgreSQL parent scope proof
 
 <!-- activity-event:push:369a69becaa24e8abb045ff5b5860bd92b214072 -->
+
+## 2027-01-02T02:54:15.806Z — PR #2347 opened: docs(TIA): record real PostgreSQL parent-scope rejection
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 369a69becaa24e8abb045ff5b5860bd92b214072
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6189194307:369a69becaa24e8abb045ff5b5860bd92b214072 -->

@@ -9982,3 +9982,11 @@
 - `375033a01619` fix(TIA): bind report joins to exact request lineage
 
 <!-- activity-event:push:375033a01619bc4a7fe3998b4a4b8eee7b766890 -->
+
+## 2027-01-02T05:16:57.133Z — Push to refs/heads/fix/tia-report-join-exact-request-lineage-2027-01-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `dc7a66c94dc6` test(TIA): reject report joins with mismatched request lineage
+
+<!-- activity-event:push:dc7a66c94dc6abb7a3fc5ee072aaba562603be51 -->

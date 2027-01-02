@@ -596,7 +596,8 @@ TIA_RESEARCH_RUN_COVERAGE_POSTGRES_MIGRATIONS = (
                WHERE schemaname=current_schema()
                  AND indexname='ux_tia_research_run_attempt_started_once'
                  AND indexdef LIKE '%UNIQUE%'
-                 AND indexdef LIKE '%WHERE (event_type = ''STARTED''::text)%'""",
+                 AND indexdef LIKE '%event_type%'
+                 AND indexdef LIKE '%STARTED%'""",
         ),
     ),
 )

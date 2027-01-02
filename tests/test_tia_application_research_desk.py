@@ -2007,6 +2007,17 @@ class TIAApplicationResearchDeskTests(unittest.TestCase):
             attempts.events[-1].usage_reservation_id,
             attempts.events[0].usage_reservation_id,
         )
+        with self.assertRaises(TIAResearchAttemptAlreadyClaimed):
+            asyncio.run(app._run_group_search_request_as(
+                object(), request_id=current_request.request_id,
+                business_id=current_request.scope.business_id,
+                search_request=search_request,
+                idempotency_key="post-provider-audit-failure",
+                correlation_id="post-provider-audit-failure-replay",
+                audit_resource_type="country_desk_search",
+            ))
+        self.assertEqual(adapter.calls, 1)
+        self.assertEqual(guard.settle_calls, 1)
 
 
     def test_country_desk_post_provider_audit_failure_records_unknown(self):
@@ -2070,6 +2081,16 @@ class TIAApplicationResearchDeskTests(unittest.TestCase):
             attempts.events[-1].usage_reservation_id,
             attempts.events[0].usage_reservation_id,
         )
+        with self.assertRaises(TIAResearchAttemptAlreadyClaimed):
+            asyncio.run(app.run_country_desk_search_as(
+                object(), request_id=current_request.request_id,
+                business_id=current_request.scope.business_id,
+                handoff=country_desk_handoff,
+                idempotency_key="country-desk-post-audit-failure",
+                correlation_id="country-desk-post-audit-failure-replay",
+            ))
+        self.assertEqual(adapter.calls, 1)
+        self.assertEqual(guard.settle_calls, 1)
 
 @unittest.skipUnless(DSN and psycopg, "requires psycopg and AI_GROUP_POSTGRES_DSN")
 

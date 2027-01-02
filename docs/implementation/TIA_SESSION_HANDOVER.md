@@ -1354,7 +1354,7 @@ These changes improve retry intent, lineage and durable outcome recovery. They d
 
 ## 2027-01-02 continuation — PR #2328 merged: PostgreSQL Foundation Owner approval and reconnect replay
 
-- **PR #2328** merged to `main` as `<MERGE_SHA_2328>`.
+- **PR #2328** merged to `main` as `2b11f12bb125ec123fa8927607ff681b9c6346d1`.
 - Replaced the test-local Foundation repository shim with the actual `PostgreSQLFoundationWorkforceRepository` and `FoundationApplication` Owner-only permission/authority/approval workflow.
 - The real `FoundationProviderUsageApprovalVerifier` reads the exact persisted approval request, Owner approval, Owner-reserved permission and active `OWNER_ONLY` authority rule over the same PostgreSQL connection as Group usage and TIA coverage.
 - The approval binds exact Business, provider and service. The test proves no independent reviewer is required, consistent with DEC-AUTH-005 and the Owner-only governance direction.

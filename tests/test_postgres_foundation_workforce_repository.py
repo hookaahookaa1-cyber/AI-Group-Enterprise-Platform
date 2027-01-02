@@ -2565,6 +2565,126 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
             for item in verified_offer_mappings
         ))
         assert_connection_idle("after exact offer evidence coverage validation")
+
+        # The five exact EC-08 actions are distinct from the permissions used
+        # to authorize their source operations. Verify their persisted event
+        # shape against the current PostgreSQL Foundation store.
+        expected_tia_actions = {
+            ("tia.offer.evidence.map", "offer_fact_evidence_link"),
+            ("tia.offer.evidence.coverage.read", "supplier_offer"),
+            ("tia.analysis.input.evidence.map", "analysis_input_evidence_link"),
+            ("tia.offer.evidence_mappings.read", "supplier_offer"),
+        }
+        with self.repository.transaction():
+            persisted_tia_events = self.repository.list_audit_events()
+        assert_connection_idle("after reading exact TIA action audit events")
+        for action, resource_type in expected_tia_actions:
+            self.assertTrue(any(
+                event.action == action
+                and event.resource_type == resource_type
+                and event.actor_id == EMPLOYEE
+                and event.scope_key == f"business:{scope.business_id}"
+                and event.outcome == "completed"
+                for event in persisted_tia_events
+            ), f"missing exact TIA audit event {action}/{resource_type}")
+
+        original_append = foundation.repository.append_audit
+
+        def reject_offer_mapping_append(event):
+            if event.action == "tia.offer.evidence.map" and event.resource_id == "OFL-TIA-PG-AUDIT-FAIL":
+                raise RuntimeError("injected Offer mapping audit rejection")
+            return original_append(event)
+
+        foundation.repository.append_audit = reject_offer_mapping_append
+        try:
+            with self.assertRaisesRegex(RuntimeError, "injected Offer mapping audit rejection"):
+                tia.record_offer_fact_evidence_link_as(context, OfferFactEvidenceLink(
+                    link_id="OFL-TIA-PG-AUDIT-FAIL",
+                    scope=scope,
+                    offer_id=offer.offer_id,
+                    offer_version=offer.version,
+                    fact_key=OfferFactKey.PRICE,
+                    fact_value_snapshot=str(offer.price_per_tonne),
+                    evidence_id=legal_evidence.evidence_id,
+                    source_locator=legal_evidence.source_url,
+                    extraction_method="owner_reviewed_source_field_mapping",
+                    linked_by="UNTRUSTED-CALLER",
+                    linked_at=NOW,
+                ))
+        finally:
+            foundation.repository.append_audit = original_append
+        with self.repository.transaction():
+            rolled_back_offer_links = composition.repositories["offer_fact_evidence_links"].list_for_offer(
+                offer.offer_id, business_id=scope.business_id, offer_version=offer.version,
+            )
+        self.assertNotIn("OFL-TIA-PG-AUDIT-FAIL", {item.link_id for item in rolled_back_offer_links})
+        assert_connection_idle("after Offer mapping audit rejection rollback")
+
+        def reject_input_mapping_append(event):
+            if event.action == "tia.analysis.input.evidence.map" and event.resource_id == "AIEL-TIA-PG-AUDIT-FAIL":
+                raise RuntimeError("injected analysis-input mapping audit rejection")
+            return original_append(event)
+
+        foundation.repository.append_audit = reject_input_mapping_append
+        try:
+            with self.assertRaisesRegex(RuntimeError, "injected analysis-input mapping audit rejection"):
+                tia.record_analysis_input_evidence_link_as(context, AnalysisInputEvidenceLink(
+                    link_id="AIEL-TIA-PG-AUDIT-FAIL",
+                    scope=scope,
+                    offer_id=offer.offer_id,
+                    offer_version=offer.version,
+                    input_key="audit_failure_test",
+                    input_kind=AnalysisInputKind.FREIGHT,
+                    input_value_snapshot="100",
+                    evidence_id=freight_evidence.evidence_id,
+                    source_locator=freight_evidence.source_url,
+                    extraction_method="owner_reviewed_carrier_quote_mapping",
+                    linked_by="UNTRUSTED-CALLER",
+                    linked_at=NOW,
+                    unit="per_tonne",
+                    currency="USD",
+                    base_currency="USD",
+                ))
+        finally:
+            foundation.repository.append_audit = original_append
+        with self.repository.transaction():
+            rolled_back_input_links = composition.repositories["analysis_input_evidence_links"].list_for_offer(
+                offer.offer_id, business_id=scope.business_id, offer_version=offer.version,
+            )
+        self.assertNotIn("AIEL-TIA-PG-AUDIT-FAIL", {item.link_id for item in rolled_back_input_links})
+        assert_connection_idle("after analysis-input mapping audit rejection rollback")
+
+        def reject_mapping_read_append(event):
+            if event.action == "tia.offer.evidence_mappings.read":
+                raise RuntimeError("injected offer mapping read audit rejection")
+            return original_append(event)
+
+        foundation.repository.append_audit = reject_mapping_read_append
+        try:
+            with self.assertRaisesRegex(RuntimeError, "injected offer mapping read audit rejection"):
+                tia.list_offer_evidence_mappings_as(
+                    context, request_id=offer.request_id,
+                    business_id=scope.business_id, offer_id=offer.offer_id,
+                )
+        finally:
+            foundation.repository.append_audit = original_append
+        assert_connection_idle("after offer mapping read audit rejection")
+
+        def reject_coverage_read_append(event):
+            if event.action == "tia.offer.evidence.coverage.read":
+                raise RuntimeError("injected offer coverage read audit rejection")
+            return original_append(event)
+
+        foundation.repository.append_audit = reject_coverage_read_append
+        try:
+            with self.assertRaisesRegex(RuntimeError, "injected offer coverage read audit rejection"):
+                tia.validate_offer_evidence_coverage_as(
+                    context, offer_id=offer.offer_id, business_id=scope.business_id,
+                )
+        finally:
+            foundation.repository.append_audit = original_append
+        assert_connection_idle("after offer coverage read audit rejection")
+
         analysis_kwargs = dict(
             scenarios=(LandedCostScenario(
                 offer=offer,

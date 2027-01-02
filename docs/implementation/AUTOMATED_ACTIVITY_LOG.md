@@ -7864,3 +7864,11 @@
 - Merge commit: 951cfccb6bbc3646e503435a69543cf218ff0804
 
 <!-- activity-event:pull_request:closed:6189194307:369a69becaa24e8abb045ff5b5860bd92b214072 -->
+
+## 2027-01-02T02:54:40.496Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `951cfccb6bbc` docs(TIA): record real PostgreSQL parent-scope rejection
+
+<!-- activity-event:push:951cfccb6bbc3646e503435a69543cf218ff0804 -->

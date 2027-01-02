@@ -10112,3 +10112,11 @@
 - `1757581695cd` fix(TIA): require evidence subject to match exact parent scope
 
 <!-- activity-event:push:1757581695cd81e6b91cee0e28f0643d68020236 -->
+
+## 2027-01-02T05:20:15.853Z — Push to refs/heads/fix/tia-evidence-add-exact-subject-scope-2027-01-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `e77e4a07dea3` test(TIA): reject evidence linked to a same-Business wrong-scope Counterparty
+
+<!-- activity-event:push:e77e4a07dea3a2eb932692862f6498d26bd6b17a -->

@@ -2042,6 +2042,7 @@ class TIAApplicationResearchDeskPostgreSQLRetryReplayTests(unittest.TestCase):
             foundation_repository.add_identity(PrincipalIdentity(
                 "OWNER", "EMP-OWNER", "human", IdentityStatus.ACTIVE,
             ))
+            connection.commit()
             foundation_application = FoundationApplication(foundation_repository)
             owner_id = foundation_application.access.owner_id
             approval_ref = "APR-TIA-PG-OWNER-" + uuid4().hex

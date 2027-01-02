@@ -745,6 +745,13 @@ class TIAApplicationResearchDeskTests(unittest.TestCase):
         self.assertEqual(released.event_type, "NOT_STARTED")
         self.assertEqual(released.reason_code, "provider_invocation_not_started")
         self.assertEqual(released.usage_reservation_id, reservation_id)
+        with self.assertRaises(TIAResearchAttemptAlreadyClaimed):
+            asyncio.run(app._run_group_search_request_as(
+                object(), request_id=current_request.request_id,
+                business_id=current_request.scope.business_id,
+                search_request=search_request, idempotency_key=idempotency_key,
+                correlation_id="pre-invoke-release-replay", audit_resource_type="research_run",
+            ))
 
     def test_retry_subset_is_derived_only_from_persisted_incomplete_retryable_ids(self):
         app, current_request, prior, query_ids = self._build_retry_case()

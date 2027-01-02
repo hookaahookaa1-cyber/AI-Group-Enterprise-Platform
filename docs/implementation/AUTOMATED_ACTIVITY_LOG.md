@@ -10451,3 +10451,14 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:docs/tia-audit-callsite-register-2027-01-02:5263165cd007097b13e17daa93c4309a12685b6b -->
+
+## 2027-01-02T05:42:18.904Z — PR #2379 opened: docs(TIA): register current audit helper callsites
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 8a74f58a7057f575cef53c4b7f33a7c743dd8dc4
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6190752146:8a74f58a7057f575cef53c4b7f33a7c743dd8dc4 -->

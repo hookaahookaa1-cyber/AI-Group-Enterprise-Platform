@@ -8328,3 +8328,14 @@
 - `bc8258e47464` fix(TIA): fail closed when authoritative Foundation Business read is unavailable
 
 <!-- activity-event:push:bc8258e47464ed823433c840c80e8e328f201fc0 -->
+
+## 2027-01-02T03:29:30.060Z — PR #2352 synchronize: fix(TIA): validate complete request scope against Foundation Business
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: bc8258e47464ed823433c840c80e8e328f201fc0
+- Base: main
+- Merged: false
+- Merge commit: d48d1d8084136869e8f0ae1b52c184a152e86b95
+
+<!-- activity-event:pull_request:synchronize:6189481662:bc8258e47464ed823433c840c80e8e328f201fc0 -->

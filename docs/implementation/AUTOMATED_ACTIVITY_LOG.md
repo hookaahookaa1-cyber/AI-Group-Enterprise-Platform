@@ -10128,3 +10128,14 @@
 - `3fff30714212` test(TIA): assert rejected evidence was not persisted
 
 <!-- activity-event:push:3fff307142125725fdef514715fb2922c98180fd -->
+
+## 2027-01-02T05:20:46.785Z — PR #2374 closed: docs(TIA): record report exact request lineage
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: c15f5fae89fbd2570d6a5cf4fa1b81b1c8c9fcf7
+- Base: main
+- Merged: true
+- Merge commit: 69474bcc451c1a44b4a433d56631b859527497f1
+
+<!-- activity-event:pull_request:closed:6190545444:c15f5fae89fbd2570d6a5cf4fa1b81b1c8c9fcf7 -->

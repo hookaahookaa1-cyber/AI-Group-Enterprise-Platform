@@ -583,7 +583,6 @@ TIA_RESEARCH_RUN_COVERAGE_POSTGRES_MIGRATIONS = (
                  AND check_clause LIKE '%NOT_STARTED%'""",
         ),
     ),
-),
     SchemaMigration(
         version=5,
         name="enforce_single_started_event_per_research_attempt",
@@ -599,7 +598,8 @@ TIA_RESEARCH_RUN_COVERAGE_POSTGRES_MIGRATIONS = (
                  AND indexdef LIKE '%UNIQUE%'
                  AND indexdef LIKE '%WHERE (event_type = ''STARTED''::text)%'""",
         ),
-    )
+    ),
+)
 
 
 class PostgreSQLTIAResearchRunCoverageRepository:

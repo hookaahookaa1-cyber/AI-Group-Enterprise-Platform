@@ -7994,3 +7994,14 @@
 - `094263fb6d89` test(TIA): provide base currency for freight mapping fixture
 
 <!-- activity-event:push:094263fb6d89b74d59d73a0121c4f3df16641660 -->
+
+## 2027-01-02T02:59:48.569Z — PR #2349 synchronize: test(TIA): reject cross-Business Analysis evidence links
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 094263fb6d89b74d59d73a0121c4f3df16641660
+- Base: main
+- Merged: false
+- Merge commit: 8d08e7fc4207cae95593fd1c0e0d6be12be5af55
+
+<!-- activity-event:pull_request:synchronize:6189228699:094263fb6d89b74d59d73a0121c4f3df16641660 -->

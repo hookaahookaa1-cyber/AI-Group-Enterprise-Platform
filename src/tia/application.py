@@ -2972,22 +2972,99 @@ class TIAApplication:
             business_id=business_id, request_id=request.request_id, request_version=request.version,
             plan_digest=search_request.plan_digest, payload_sha256=payload_digest,
         )
-        result = await execute_country_desk_search_governed(
-            handoff,
-            runtime=self.country_desk_search_runtime,
+        _attempt_id, expected_reservation_id = search_provider_attempt_identity(
+            business_id=business_id, provider_id=self.country_desk_search_provider_id,
+            provider_version=self.country_desk_search_provider_version, idempotency_key=key,
+        )
+        run_id = "TRUN-" + idempotency_digest(
+            f"{business_id}:{request.request_id}:{key}"
+        )
+        intent_written = self._append_research_run_attempt_event(
+            run_id=run_id, request=request, search_request=search_request,
+            idempotency_key=key, event_type="STARTED",
             provider_id=self.country_desk_search_provider_id,
             provider_version=self.country_desk_search_provider_version,
-            business_id=business_id,
-            actor_id=actor,
-            task_id=task_id,
-            correlation_id=correlation_id,
-            idempotency_key=key,
+            service_id=self.country_desk_search_runtime.service_id,
+            usage_reservation_id=expected_reservation_id,
         )
-        with self.foundation.repository.transaction():
-            self._audit(
-                actor, "tia.discovery.run", "country_desk_search",
-                request_id, business_id,
+        try:
+            result = await execute_country_desk_search_governed(
+                handoff,
+                runtime=self.country_desk_search_runtime,
+                provider_id=self.country_desk_search_provider_id,
+                provider_version=self.country_desk_search_provider_version,
+                business_id=business_id,
+                actor_id=actor,
+                task_id=task_id,
+                correlation_id=correlation_id,
+                idempotency_key=key,
             )
+        except (ProviderInvocationNotStarted, ResearchSearchInvocationError, SearchProviderTemporarilyUnavailable) as exc:
+            reservation_id = getattr(exc, "reservation_id", None)
+            definitively_not_started = (
+                isinstance(exc, (ProviderInvocationNotStarted, SearchProviderTemporarilyUnavailable))
+                or (isinstance(exc, ResearchSearchInvocationError) and reservation_id is None)
+            )
+            if intent_written:
+                self._append_research_run_attempt_event(
+                    run_id=run_id, request=request, search_request=search_request,
+                    idempotency_key=key,
+                    event_type="NOT_STARTED" if definitively_not_started else "UNKNOWN",
+                    provider_id=self.country_desk_search_provider_id,
+                    provider_version=self.country_desk_search_provider_version,
+                    service_id=self.country_desk_search_runtime.service_id,
+                    reason_code=(
+                        "provider_invocation_not_started"
+                        if definitively_not_started else "provider_result_rejected_after_invocation"
+                    ),
+                    usage_reservation_id=reservation_id or expected_reservation_id,
+                )
+            raise
+        except Exception:
+            if intent_written:
+                self._append_research_run_attempt_event(
+                    run_id=run_id, request=request, search_request=search_request,
+                    idempotency_key=key, event_type="UNKNOWN",
+                    provider_id=self.country_desk_search_provider_id,
+                    provider_version=self.country_desk_search_provider_version,
+                    service_id=self.country_desk_search_runtime.service_id,
+                    reason_code="provider_execution_raised",
+                    usage_reservation_id=expected_reservation_id,
+                )
+            raise
+        if result.usage_reservation_id != expected_reservation_id:
+            if intent_written:
+                self._append_research_run_attempt_event(
+                    run_id=run_id, request=request, search_request=search_request,
+                    idempotency_key=key, event_type="UNKNOWN",
+                    provider_id=self.country_desk_search_provider_id,
+                    provider_version=self.country_desk_search_provider_version,
+                    service_id=self.country_desk_search_runtime.service_id,
+                    reason_code="provider_reservation_identity_mismatch",
+                    usage_reservation_id=expected_reservation_id,
+                )
+            raise TIAResearchIntegrationError(
+                "Country Desk provider usage reservation identity does not match the TIA attempt intent"
+            )
+        result = replace(result, run_id=run_id if intent_written else None)
+        try:
+            with self.foundation.repository.transaction():
+                self._audit(
+                    actor, "tia.discovery.run", "country_desk_search",
+                    request_id, business_id,
+                )
+        except Exception:
+            if intent_written:
+                self._append_research_run_attempt_event(
+                    run_id=run_id, request=request, search_request=search_request,
+                    idempotency_key=key, event_type="UNKNOWN",
+                    provider_id=self.country_desk_search_provider_id,
+                    provider_version=self.country_desk_search_provider_version,
+                    service_id=self.country_desk_search_runtime.service_id,
+                    reason_code="tia_application_audit_append_failed_after_provider_result",
+                    usage_reservation_id=result.usage_reservation_id,
+                )
+            raise
         return result
 
     def decide_discovery_candidate_as(

@@ -2575,7 +2575,9 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
             ("tia.analysis.input.evidence.map", "analysis_input_evidence_link"),
             ("tia.offer.evidence_mappings.read", "supplier_offer"),
         }
-        persisted_tia_events = self.repository.list_audit_events()
+        with self.repository.transaction():
+            persisted_tia_events = self.repository.list_audit_events()
+        assert_connection_idle("after reading exact TIA action audit events")
         for action, resource_type in expected_tia_actions:
             self.assertTrue(any(
                 event.action == action

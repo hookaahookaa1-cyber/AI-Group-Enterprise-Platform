@@ -72,7 +72,7 @@ class FoundationUsageOverrunWorkflowTests(unittest.TestCase):
             actual_units=12, actual_cost="1.25",
             approved_max_units=15, approved_max_cost="2.00",
             currency="USD", created_at="2026-01-01T00:00:00Z",
-            expires_at="2027-01-02T00:00:00Z",
+            expires_at="2099-12-31T23:59:59Z",
             state=UsageOverrunApprovalState.PENDING,
         )
 

@@ -141,7 +141,7 @@ class TIAApplicationResearchDeskTests(unittest.TestCase):
             current_request=wrong_scope, business_scope=current.scope,
         )
         with self.assertRaisesRegex(
-            tia_application_module.TIAAuthorizationError,
+            tia_application_module.TIAResearchIntegrationError,
             "authoritative Foundation Business scope",
         ):
             app.plan_country_desk_search_as(

@@ -1,7 +1,7 @@
 """TIA application tests for trusted Research Desk reads and server clock."""
 import asyncio
 from concurrent.futures import ThreadPoolExecutor
-from threading import Event
+from threading import Barrier, Event
 from copy import copy
 import tia.application as tia_application_module
 import hashlib
@@ -2222,6 +2222,32 @@ class TIAApplicationResearchDeskPostgreSQLRetryReplayTests(unittest.TestCase):
             second_app.foundation = second_foundation_application
             second_app.research_run_coverage_repository = second_coverage_repository
             second_app.country_desk_search_fallback_runtime = second_composed.runtime
+
+            # Force both application instances to finish their eligibility reads
+            # before either tries to append STARTED; then let the first claim win.
+            claim_barrier = Barrier(2)
+            first_claim_committed = Event()
+            first_append_attempt = app._append_research_run_attempt_event
+            second_append_attempt = second_app._append_research_run_attempt_event
+
+            def first_synchronized_append(*args, **kwargs):
+                if kwargs.get("event_type") == "STARTED" and kwargs.get("prior_run_id") == prior.run_id:
+                    claim_barrier.wait(timeout=10)
+                    try:
+                        return first_append_attempt(*args, **kwargs)
+                    finally:
+                        first_claim_committed.set()
+                return first_append_attempt(*args, **kwargs)
+
+            def second_synchronized_append(*args, **kwargs):
+                if kwargs.get("event_type") == "STARTED" and kwargs.get("prior_run_id") == prior.run_id:
+                    claim_barrier.wait(timeout=10)
+                    if not first_claim_committed.wait(timeout=10):
+                        raise TimeoutError("first retry did not finish its durable STARTED claim")
+                return second_append_attempt(*args, **kwargs)
+
+            app._append_research_run_attempt_event = first_synchronized_append
+            second_app._append_research_run_attempt_event = second_synchronized_append
 
             original_settle = composed.usage_guard.settle
             def settle_then_lose_acknowledgement(*args, **kwargs):

@@ -8951,3 +8951,11 @@
 - `3b7f06a121f1` fix(TIA): require exact counterparty scope during offer intake
 
 <!-- activity-event:push:3b7f06a121f1257c1ce06fdafc537fcac089cae8 -->
+
+## 2027-01-02T03:53:19.797Z — Push to refs/heads/fix/tia-offer-intake-exact-counterparty-scope-2027-01-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `39e139c154ab` test(TIA): reject offer when counterparty scope differs by group or company
+
+<!-- activity-event:push:39e139c154ab9f907ed711b5ff4ebf7cbbc81375 -->

@@ -2349,6 +2349,56 @@ class TIAApplication:
         except Exception:
             return False
 
+    def _assert_research_run_attempt_not_replayed(
+        self, *, run_id: str, request: TradeRequest, search_request: SearchRequest,
+        idempotency_key: str,
+        provider_bindings: tuple[tuple[str, str, str], ...],
+        business_id: str,
+    ) -> None:
+        """Block exact-key replay when any durable provider attempt already exists."""
+        repository = self.research_run_coverage_repository
+        if not callable(getattr(repository, "append_attempt_event", None)):
+            return
+        reader = getattr(repository, "list_attempt_events_for_business", None)
+        if not callable(reader):
+            raise TIAResearchIntegrationError(
+                "Durable Research Run attempt history cannot be read; provider replay is blocked"
+            )
+        try:
+            events = reader(run_id, business_id=business_id, limit=200)
+        except Exception as exc:
+            raise TIAResearchIntegrationError(
+                "Durable Research Run attempt history could not be reconciled; provider replay is blocked"
+            ) from exc
+        if len(events) >= 200:
+            raise TIAResearchIntegrationError(
+                "Research Run attempt history reached its bounded read limit; provider replay is blocked"
+            )
+        expected_query_ids = tuple(query.query_id for query in search_request.queries)
+        expected_key_digest = idempotency_digest(idempotency_key)
+        expected_payload_digest = search_request_payload_sha256(search_request)
+        for event in events:
+            if (
+                event.run_id != run_id
+                or event.scope != request.scope
+                or event.request_id != request.request_id
+                or event.request_version != request.version
+                or event.plan_digest != search_request.plan_digest
+                or event.payload_digest != expected_payload_digest
+                or event.idempotency_key_sha256 != expected_key_digest
+                or event.planned_query_ids != expected_query_ids
+                or (event.provider_id, event.provider_version, event.service_id) not in provider_bindings
+            ):
+                raise TIAResearchIntegrationError(
+                    "Existing Research Run attempt history does not match the exact replay identity"
+                )
+        if events:
+            # STARTED, UNKNOWN and FINALIZED all mean the original governed
+            # invocation may already have happened. NOT_STARTED is also kept
+            # under the same run identity; a new attempt requires a new,
+            # server-derived execution identity rather than blind reuse.
+            raise TIAResearchAttemptAlreadyClaimed(run_id)
+
     def _persist_research_run_coverage_as(
         self, context: TrustedRequestContext, *, outcome: TIAResearchDeskRunOutcome,
         business_id: str, idempotency_key: str,
@@ -2674,6 +2724,18 @@ class TIAApplication:
         run_id = "TRUN-" + idempotency_digest(
             f"{business_id}:{request.request_id}:{key}"
         )
+        self._assert_research_run_attempt_not_replayed(
+            run_id=run_id, request=request, search_request=search_request,
+            idempotency_key=key,
+            provider_bindings=(
+                (self.country_desk_search_provider_id, self.country_desk_search_provider_version,
+                 self.country_desk_search_runtime.service_id),
+                (self.country_desk_search_fallback_provider_id,
+                 self.country_desk_search_fallback_provider_version,
+                 self.country_desk_search_fallback_runtime.service_id),
+            ),
+            business_id=business_id,
+        )
         attempt_intent_available = True
 
         async def invoke(runtime, provider_id, provider_version, key_suffix):
@@ -2801,6 +2863,12 @@ class TIAApplication:
         )
         run_id = "TRUN-" + idempotency_digest(
             f"{business_id}:{request.request_id}:{key}"
+        )
+        self._assert_research_run_attempt_not_replayed(
+            run_id=run_id, request=request, search_request=search_request,
+            idempotency_key=key,
+            provider_bindings=((selected_provider_id, selected_provider_version, runtime.service_id),),
+            business_id=business_id,
         )
         intent_written = self._append_research_run_attempt_event(
             run_id=run_id, request=request, search_request=search_request,
@@ -2978,6 +3046,14 @@ class TIAApplication:
         )
         run_id = "TRUN-" + idempotency_digest(
             f"{business_id}:{request.request_id}:{key}"
+        )
+        self._assert_research_run_attempt_not_replayed(
+            run_id=run_id, request=request, search_request=search_request,
+            idempotency_key=key,
+            provider_bindings=((self.country_desk_search_provider_id,
+                                self.country_desk_search_provider_version,
+                                self.country_desk_search_runtime.service_id),),
+            business_id=business_id,
         )
         intent_written = self._append_research_run_attempt_event(
             run_id=run_id, request=request, search_request=search_request,

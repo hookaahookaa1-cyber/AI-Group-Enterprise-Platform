@@ -9713,3 +9713,14 @@
 - `6b414cbe9f72` fix(TIA): validate run history scope before success audit
 
 <!-- activity-event:push:6b414cbe9f729c27cd0679bcbd7db36678d34658 -->
+
+## 2027-01-02T05:09:06.495Z — PR #2370 synchronize: test(TIA): reject cross-scope Research Run history
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 6b414cbe9f729c27cd0679bcbd7db36678d34658
+- Base: main
+- Merged: false
+- Merge commit: 0e779cf0f24f1a3a9089b5d74de0ff20974caf2d
+
+<!-- activity-event:pull_request:synchronize:6190444080:6b414cbe9f729c27cd0679bcbd7db36678d34658 -->

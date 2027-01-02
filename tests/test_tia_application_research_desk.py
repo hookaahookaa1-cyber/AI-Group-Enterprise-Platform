@@ -2071,6 +2071,9 @@ class TIAApplicationResearchDeskPostgreSQLRetryReplayTests(unittest.TestCase):
                     response = replace(
                         invocation.response,
                         attempted_query_ids=tuple(query.query_id for query in request.queries),
+                        incomplete_query_ids=tuple(
+                            query.query_id for query in request.queries[1:]
+                        ),
                     )
                     return SearchProviderInvocation(
                         response=response, usage_evidence=invocation.usage_evidence,

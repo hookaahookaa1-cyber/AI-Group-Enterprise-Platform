@@ -7750,3 +7750,11 @@
 - `7f795adb2410` docs(TIA): record Intake parent-scope mismatch acceptance
 
 <!-- activity-event:push:7f795adb241042b99e132af5d25526febce82f39 -->
+
+## 2027-01-02T02:52:00.739Z — Push to refs/heads/test/tia-postgres-mapping-parent-scope-lock-2027-01-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `d3c4c57d445f` test(TIA): prove PostgreSQL mapping parent scope lock rejects mismatch
+
+<!-- activity-event:push:d3c4c57d445fce8d1abeaf1a13610b7c10bbd06c -->

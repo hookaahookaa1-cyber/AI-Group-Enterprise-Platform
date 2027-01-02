@@ -2017,8 +2017,7 @@ class TIAApplicationResearchDeskPostgreSQLRetryReplayTests(unittest.TestCase):
 
             from group_foundation.application import FoundationApplication
             from group_foundation.models import (
-                ApprovalAuthorityRule, AuthorityRuleStatus, Business, Company, Employee,
-                Group, IdentityStatus, PermissionStatus, PrincipalIdentity,
+                Business, Company, Employee, Group, IdentityStatus, PrincipalIdentity,
             )
             from group_foundation.postgres_workforce_repository import PostgreSQLFoundationWorkforceRepository
             from group_foundation.usage_approval import (
@@ -2056,17 +2055,11 @@ class TIAApplicationResearchDeskPostgreSQLRetryReplayTests(unittest.TestCase):
             foundation_application.access.transition_permission_definition(
                 approval_action, target="active", actor_id=owner_id,
             )
-            foundation_application.access.create_authority_rule(
+            rule = foundation_application.access.create_authority_rule(
                 rule_id="RULE-TIA-PG-OWNER-" + uuid4().hex,
                 action=approval_action, scope_key=scope_key,
                 approver_type="OWNER_ONLY", independent_review_required=False,
                 actor_id=owner_id,
-            )
-            rule = next(
-                item for item in foundation_repository.list_authority_rules(
-                    action=approval_action, scope_key=scope_key,
-                )
-                if item.status == AuthorityRuleStatus.DRAFT
             )
             foundation_application.access.transition_authority_rule(
                 rule.rule_id, target="active", actor_id=owner_id,
@@ -2148,7 +2141,6 @@ class TIAApplicationResearchDeskPostgreSQLRetryReplayTests(unittest.TestCase):
                 reserved_cost=Decimal("0.02"), currency="USD",
             )
             from ai_group_platform.postgres_usage import PostgreSQLProviderUsageGuard
-            from ai_group_platform.usage import ProviderUsagePolicy
             usage_guard = PostgreSQLProviderUsageGuard(connection)
             usage_guard.add_policy(ProviderUsagePolicy(
                 policy_id=policy_id, business_id=current_request.scope.business_id,

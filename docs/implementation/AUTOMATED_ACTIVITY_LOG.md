@@ -8732,3 +8732,11 @@
 - `38fc29f76fea` refactor(TIA): centralize authoritative Foundation Business scope checks
 
 <!-- activity-event:push:38fc29f76feae881cb2d8e16405cd4e5fb5a6262 -->
+
+## 2027-01-02T03:44:44.610Z — Push to refs/heads/fix/tia-business-entity-read-exact-scope-2027-01-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `89b470401fa7` fix(TIA): verify authoritative scope on protected entity reads
+
+<!-- activity-event:push:89b470401fa76ebfc34d5f8782e47da1fe01b0d1 -->

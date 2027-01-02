@@ -2901,11 +2901,27 @@ class TIAApplication:
                 "Group provider usage reservation identity does not match the TIA attempt intent"
             )
         result = replace(result, run_id=run_id if intent_written else None)
-        with self.foundation.repository.transaction():
-            self._audit(
-                actor, "tia.discovery.run", audit_resource_type,
-                request_id, business_id,
-            )
+        try:
+            with self.foundation.repository.transaction():
+                self._audit(
+                    actor, "tia.discovery.run", audit_resource_type,
+                    request_id, business_id,
+                )
+        except Exception:
+            # The Group runtime has already returned a verified execution. A
+            # later TIA audit failure must remain unresolved, never be
+            # interpreted as a provider invocation that did not start.
+            if intent_written:
+                self._append_research_run_attempt_event(
+                    run_id=run_id, request=request, search_request=search_request,
+                    idempotency_key=key, event_type="UNKNOWN",
+                    provider_id=selected_provider_id, provider_version=selected_provider_version,
+                    service_id=runtime.service_id,
+                    reason_code="tia_application_audit_append_failed_after_provider_result",
+                    prior_run_id=prior_run_id,
+                    usage_reservation_id=result.usage_reservation_id,
+                )
+            raise
         return result
 
     async def run_country_desk_search_as(

@@ -9743,3 +9743,14 @@
 - `dd27a7fe90ae` test(TIA): assert cross-scope history reads do not emit success audit
 
 <!-- activity-event:push:dd27a7fe90ae3dd4567d638b4bc7adc8404df781 -->
+
+## 2027-01-02T05:09:17.913Z — PR #2370 synchronize: test(TIA): reject cross-scope Research Run history
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: dd27a7fe90ae3dd4567d638b4bc7adc8404df781
+- Base: main
+- Merged: false
+- Merge commit: de9a2ac04a266960059175badf4a0d5748d2edb3
+
+<!-- activity-event:pull_request:synchronize:6190444080:dd27a7fe90ae3dd4567d638b4bc7adc8404df781 -->

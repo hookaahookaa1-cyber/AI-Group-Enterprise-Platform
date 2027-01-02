@@ -8276,3 +8276,14 @@
 - `e2d6f8564d02` test(TIA): supply authoritative Foundation scope in country desk fixture
 
 <!-- activity-event:push:e2d6f8564d0275d3073c9cc8472953ccc9f312c4 -->
+
+## 2027-01-02T03:27:04.427Z — PR #2352 synchronize: fix(TIA): validate complete request scope against Foundation Business
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: e2d6f8564d0275d3073c9cc8472953ccc9f312c4
+- Base: main
+- Merged: false
+- Merge commit: 9cba123ff14902a791a7b2971875e51c4ce91c19
+
+<!-- activity-event:pull_request:synchronize:6189481662:e2d6f8564d0275d3073c9cc8472953ccc9f312c4 -->

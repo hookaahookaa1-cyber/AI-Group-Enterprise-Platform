@@ -132,6 +132,8 @@ class TIABusinessPostgresMigrationTests(unittest.TestCase):
             "tia_trade_requests",
             "tia_counterparties",
             "tia_discovery_candidates",
+            "tia_research_run_coverage",
+            "tia_research_run_attempt_events",
             "tia_source_evidence",
             "tia_claim_assessments",
             "tia_supplier_offers",
@@ -143,8 +145,11 @@ class TIABusinessPostgresMigrationTests(unittest.TestCase):
             "tia_d03_research_project_links",
             "tia_verification_checks",
             "tia_intake_signals",
+            "tia_intake_payload_mapping_sets",
             "tia_intake_signal_transitions",
             "tia_intake_payload_field_mappings",
+            "tia_intake_payload_mapping_set_fields",
+            "tia_intake_payload_mapping_audit_outbox",
             "tia_offer_fact_evidence_links",
             "tia_analysis_input_evidence_links",
             "tia_d03_receipt_bindings",
@@ -176,10 +181,35 @@ class TIABusinessPostgresMigrationTests(unittest.TestCase):
                     value = "COMP-RLS-PROBE"
                 elif column == "business_id":
                     value = "BUS-RLS-PROBE"
-                elif column in {"record_json", "tia_evidence_ids_json", "d03_evidence_ids_json"}:
-                    value = "{}" if column == "record_json" else "[]"
+                elif column in {"signal_id"} and table == "tia_intake_payload_mapping_sets":
+                    value = "RLS-tia_intake_signals-signal_id-OWNER"
+                elif column == "request_id" and table == "tia_intake_payload_mapping_sets":
+                    value = "RLS-tia_trade_requests-request_id-OWNER"
+                elif column == "mapping_set_id" and table in {
+                    "tia_intake_payload_mapping_set_fields",
+                    "tia_intake_payload_mapping_audit_outbox",
+                }:
+                    value = "RLS-tia_intake_payload_mapping_sets-mapping_set_id-OWNER"
+                elif column in {"record_json", "event_json", "source_policy_receipts_json"}:
+                    value = "{}"
+                elif column in {"tia_evidence_ids_json", "d03_evidence_ids_json"}:
+                    value = "[]"
                 elif column == "classification":
-                    value = "public"
+                    value = "business_confidential"
+                elif column == "event_type":
+                    value = "STARTED"
+                elif column == "delivery_state":
+                    value = "PENDING"
+                elif column in {
+                    "payload_sha256", "payload_digest", "mapping_set_digest",
+                    "source_policy_receipts_digest", "idempotency_key_digest",
+                    "idempotency_key_sha256", "event_digest",
+                }:
+                    value = ("a" if suffix == "OWNER" else "b") * 64
+                elif column in {"created_at", "occurred_at"}:
+                    value = "2027-01-02T00:00:00Z"
+                elif column == "mapping_set_version":
+                    value = 1 if suffix == "OWNER" else 2
                 elif column == "prior_version":
                     value = 1
                 elif column == "next_version":
@@ -202,6 +232,18 @@ class TIABusinessPostgresMigrationTests(unittest.TestCase):
                 values[columns.index("signal_id")] = (
                     "RLS-tia_intake_signals-signal_id-OWNER"
                 )
+            if table in {
+                "tia_intake_payload_mapping_set_fields",
+                "tia_intake_payload_mapping_audit_outbox",
+            }:
+                # Reuse the owner-seeded mapping-set parent. RLS WITH CHECK is
+                # evaluated before uniqueness constraints, so the non-owner
+                # probe must be denied by policy rather than by a duplicate FK key.
+                values[columns.index("mapping_set_id")] = (
+                    "RLS-tia_intake_payload_mapping_sets-mapping_set_id-OWNER"
+                )
+            if table == "tia_intake_payload_mapping_set_fields":
+                values[columns.index("payload_path")] = f"/rls-probe/{suffix.lower()}"
 
             statement = sql.SQL("INSERT INTO {} ({}) VALUES ({})").format(
                 sql.Identifier(table),
@@ -267,9 +309,18 @@ class TIABusinessPostgresMigrationTests(unittest.TestCase):
                         0,
                         f"non-owner role must not see the owner-seeded row in {table} without a policy",
                     )
+                    update_column = (
+                        "mapping_set_id" if table in {
+                            "tia_intake_payload_mapping_set_fields",
+                            "tia_intake_payload_mapping_audit_outbox",
+                        } else "business_id"
+                    )
                     self.assertEqual(
                         probe.execute(
-                            sql.SQL("UPDATE {} SET business_id = business_id").format(sql.Identifier(table))
+                            sql.SQL("UPDATE {} SET {} = {}").format(
+                                sql.Identifier(table), sql.Identifier(update_column),
+                                sql.Identifier(update_column),
+                            )
                         ).rowcount,
                         0,
                     )

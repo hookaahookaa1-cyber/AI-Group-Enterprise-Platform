@@ -6046,3 +6046,14 @@
 - Merge commit: bc436bc1992cdb26d909212d0dce60b011f7fe88
 
 <!-- activity-event:pull_request:edited:6188412183:7f62ac640277a41d9c65fd00b435df2bfddecf55 -->
+
+## 2027-01-02T01:43:24.304Z — PR #2325 closed: docs(governance): establish finance-owned autonomous resource control
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 7f62ac640277a41d9c65fd00b435df2bfddecf55
+- Base: main
+- Merged: false
+- Merge commit: bc436bc1992cdb26d909212d0dce60b011f7fe88
+
+<!-- activity-event:pull_request:closed:6188412183:7f62ac640277a41d9c65fd00b435df2bfddecf55 -->

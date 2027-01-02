@@ -21,7 +21,7 @@ from tia.outreach import RFQDraft, SQLiteRFQRepository
 from tia.reporting import TIAReportService, SQLiteTIAReportRepository
 from tia.requests.sqlite_repository import TradeRequestNotFound
 from tia.requests import (
-    BuyerMode, ProductRequirements, SQLiteTradeRequestRepository, TradeRequest,
+    BuyerMode, OperationalModule, ProductRequirements, SQLiteTradeRequestRepository, TradeRequest,
 )
 from tia.verification import CounterpartyVerificationService, SQLiteVerificationRepository, VerificationOutcome
 
@@ -761,6 +761,208 @@ class TIAReportServiceTests(unittest.TestCase):
 
         self.service.risk_reviews = WrongScopeRiskRepository()
         with self.assertRaisesRegex(ValueError, "Verification and risk-review records"):
+            self.service.generate(
+                request_id=self.request.request_id,
+                business_id="BUS-TIA",
+                generated_by="EMP-001",
+                generated_at="2026-11-27T14:40:00Z",
+            )
+
+    def test_report_rejects_same_business_candidate_with_wrong_company_scope(self):
+        original = self.discovery.list_for_request(
+            self.request.request_id, business_id="BUS-TIA",
+        )
+        wrong_scope = Scope("GRP-001", "CO-OTHER", "BUS-TIA")
+
+        class WrongScopeDiscoveryRepository:
+            def list_for_request(_self, request_id, *, business_id):
+                return tuple(replace(item, scope=wrong_scope) for item in original)
+
+        self.service.discovery = WrongScopeDiscoveryRepository()
+        with self.assertRaisesRegex(ValueError, "Report inputs must belong to the exact request scope"):
+            self.service.generate(
+                request_id=self.request.request_id,
+                business_id="BUS-TIA",
+                generated_by="EMP-001",
+                generated_at="2026-11-27T14:40:00Z",
+            )
+
+    def test_report_rejects_same_business_offer_with_wrong_group_scope(self):
+        original = self.offers.list_for_request(
+            self.request.request_id, business_id="BUS-TIA",
+        )
+        wrong_scope = Scope("GRP-OTHER", "CO-001", "BUS-TIA")
+
+        class WrongScopeOfferRepository:
+            def list_for_request(_self, request_id, *, business_id):
+                return tuple(replace(item, scope=wrong_scope) for item in original)
+
+        self.service.offers = WrongScopeOfferRepository()
+        with self.assertRaisesRegex(ValueError, "Report inputs must belong to the exact request scope"):
+            self.service.generate(
+                request_id=self.request.request_id,
+                business_id="BUS-TIA",
+                generated_by="EMP-001",
+                generated_at="2026-11-27T14:40:00Z",
+            )
+
+    def test_report_rejects_same_business_analysis_with_wrong_company_scope(self):
+        original = self.analyses.list_for_request(
+            self.request.request_id, business_id="BUS-TIA", limit=500,
+        )
+        wrong_scope = Scope("GRP-001", "CO-OTHER", "BUS-TIA")
+
+        class WrongScopeAnalysisRepository:
+            def list_for_request(_self, request_id, *, business_id, limit=None):
+                return tuple(replace(item, scope=wrong_scope) for item in original)
+
+        self.service.analyses = WrongScopeAnalysisRepository()
+        with self.assertRaisesRegex(ValueError, "Report inputs must belong to the exact request scope"):
+            self.service.generate(
+                request_id=self.request.request_id,
+                business_id="BUS-TIA",
+                generated_by="EMP-001",
+                generated_at="2026-11-27T14:40:00Z",
+            )
+
+    def test_report_rejects_same_business_rfq_with_wrong_group_scope(self):
+        original = self.rfqs.list_for_request(
+            self.request.request_id, business_id="BUS-TIA",
+        )
+        wrong_scope = Scope("GRP-OTHER", "CO-001", "BUS-TIA")
+
+        class WrongScopeRFQRepository:
+            def list_for_request(_self, request_id, *, business_id):
+                return tuple(replace(item, scope=wrong_scope) for item in original)
+
+        self.service.rfqs = WrongScopeRFQRepository()
+        with self.assertRaisesRegex(ValueError, "Report inputs must belong to the exact request scope"):
+            self.service.generate(
+                request_id=self.request.request_id,
+                business_id="BUS-TIA",
+                generated_by="EMP-001",
+                generated_at="2026-11-27T14:40:00Z",
+            )
+
+    def test_report_rejects_same_business_counterparty_with_wrong_company_scope(self):
+        original = self.counterparties.list_for_business("BUS-TIA")
+        wrong_scope = Scope("GRP-001", "CO-OTHER", "BUS-TIA")
+
+        class WrongScopeCounterpartyRepository:
+            def list_for_business(_self, business_id):
+                return tuple(replace(item, scope=wrong_scope) for item in original)
+
+        self.service.counterparties = WrongScopeCounterpartyRepository()
+        with self.assertRaisesRegex(ValueError, "Report inputs must belong to the exact request scope"):
+            self.service.generate(
+                request_id=self.request.request_id,
+                business_id="BUS-TIA",
+                generated_by="EMP-001",
+                generated_at="2026-11-27T14:40:00Z",
+            )
+
+    def test_report_rejects_same_business_evidence_with_wrong_group_scope(self):
+        original = self.evidence.get_evidence(
+            "EV-REPORT-001", business_id="BUS-TIA",
+        )
+        wrong_scope = Scope("GRP-OTHER", "CO-001", "BUS-TIA")
+
+        class WrongScopeEvidenceRepository:
+            def get_evidence(_self, evidence_id, *, business_id):
+                return replace(original, scope=wrong_scope)
+
+        self.service.evidence = WrongScopeEvidenceRepository()
+        with self.assertRaisesRegex(ValueError, "Report evidence must belong to the exact request scope"):
+            self.service.generate(
+                request_id=self.request.request_id,
+                business_id="BUS-TIA",
+                generated_by="EMP-001",
+                generated_at="2026-11-27T14:40:00Z",
+            )
+
+    def test_report_rejects_same_business_operational_assessment_with_wrong_company_scope(self):
+        from tia.analysis.operational import OperationalAnalysisEngine
+        from tia.analysis.operational_records import OperationalAssessmentRecord
+
+        assessed_at = "2026-11-27T14:39:00Z"
+        assessment = OperationalAnalysisEngine.assess(
+            self.request, (), assessed_at=assessed_at,
+        )
+        original = OperationalAssessmentRecord(
+            assessment_id="OPS-REPORT-SCOPE-001",
+            request_id=self.request.request_id,
+            scope=self.scope,
+            version=1,
+            assessed_at=assessed_at,
+            inputs=(),
+            results=assessment.results,
+            module_fingerprints=tuple(
+                (module.value, "fp-" + module.value)
+                for module in OperationalModule
+            ),
+            input_fingerprint="fp-report-scope",
+        )
+        wrong_scope = Scope("GRP-001", "CO-OTHER", "BUS-TIA")
+
+        class WrongScopeOperationalRepository:
+            def list_for_request(_self, request_id, *, business_id):
+                return (replace(original, scope=wrong_scope),)
+
+        self.service.operational_assessments = WrongScopeOperationalRepository()
+        with self.assertRaisesRegex(ValueError, "Operational assessments must belong to the exact request scope"):
+            self.service.generate(
+                request_id=self.request.request_id,
+                business_id="BUS-TIA",
+                generated_by="EMP-001",
+                generated_at="2026-11-27T14:40:00Z",
+            )
+
+    def test_report_rejects_same_business_d03_receipt_binding_with_wrong_group_scope(self):
+        from types import SimpleNamespace
+        from tia.provenance.models import (
+            AnalysisInputKind, AnalysisInputProvenance, AnalysisInputValueState,
+        )
+
+        original = self.analyses.list_for_request(
+            self.request.request_id, business_id="BUS-TIA", limit=500,
+        )[0]
+        provenance = AnalysisInputProvenance(
+            provenance_id="AIP-REPORT-D03-001",
+            scope=self.scope,
+            analysis_id=original.analysis_id,
+            offer_id=self.offer.offer_id,
+            input_key="freight",
+            input_kind=AnalysisInputKind.FREIGHT,
+            value_state=AnalysisInputValueState.SOURCE_STATED,
+            value_text="100",
+            recorded_by="EMP-001",
+            recorded_at="2026-11-27T14:30:00Z",
+            unit="per_tonne",
+            currency="USD",
+            base_currency="USD",
+            source_reference=self.source.source_url,
+            source_evidence_ids=(self.source.evidence_id,),
+            source_observed_at="2026-11-27T14:10:00Z",
+            collected_at="2026-11-27T14:11:00Z",
+            source_mapping_refs=("MAP-REPORT-D03-001",),
+            d03_receipt_binding_refs=("BIND-REPORT-D03-001",),
+        )
+
+        class AnalysisWithD03ReferenceRepository:
+            def list_for_request(_self, request_id, *, business_id, limit=None):
+                return (replace(original, input_provenance=(provenance,)),)
+
+        wrong_scope = Scope("GRP-OTHER", "CO-001", "BUS-TIA")
+
+        class WrongScopeD03BindingRepository:
+            def list_for_business(_self, *, business_id, limit):
+                return (SimpleNamespace(
+                    binding_id="BIND-REPORT-D03-001", scope=wrong_scope,
+                ),)
+
+        self.service.analyses = AnalysisWithD03ReferenceRepository()
+        self.service.d03_receipt_bindings = WrongScopeD03BindingRepository()
+        with self.assertRaisesRegex(ValueError, "D03 receipt bindings must belong to the exact report Business scope"):
             self.service.generate(
                 request_id=self.request.request_id,
                 business_id="BUS-TIA",

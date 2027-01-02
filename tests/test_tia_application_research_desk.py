@@ -2078,6 +2078,12 @@ class TIAApplicationResearchDeskPostgreSQLRetryReplayTests(unittest.TestCase):
                 reason="Owner approved this exact provider/service usage",
             )
             connection.commit()
+            approval_snapshot = foundation_repository.get_approval_verification_snapshot(
+                approval_ref, action=approval_action, scope_key=scope_key, owner_id=owner_id,
+            )
+            self.assertIsNone(approval_snapshot.request.reviewer_id)
+            self.assertIsNone(approval_snapshot.approval.reviewer_id)
+            self.assertFalse(approval_snapshot.authority_rules[0].independent_review_required)
             app.foundation = foundation_application
 
             foundation_repository.lose_next_commit_ack = False
@@ -2161,6 +2167,9 @@ class TIAApplicationResearchDeskPostgreSQLRetryReplayTests(unittest.TestCase):
             )))
             self.assertFalse(approval_verifier(replace(
                 approved_policy, provider_id="different-provider",
+            )))
+            self.assertFalse(approval_verifier(replace(
+                approved_policy, business_id="different-business",
             )))
             PostgreSQLProviderAccountRateLimiter(connection).add_limit(ProviderAccountRateLimit(
                 account_ref=account_ref, provider_id=provider.provider_id,

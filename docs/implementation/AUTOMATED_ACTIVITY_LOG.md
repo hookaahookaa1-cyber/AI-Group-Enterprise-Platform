@@ -8222,3 +8222,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:53241750752:1:cancelled -->
+
+## 2027-01-02T03:25:33.589Z — Push to refs/heads/fix/tia-authoritative-business-scope-on-request-reads-2027-01-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ca09c128f4b7` test(TIA): compare request against independent authoritative scope fixture
+
+<!-- activity-event:push:ca09c128f4b76098caa3869b34113fef80c24b23 -->

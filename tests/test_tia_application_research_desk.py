@@ -2099,6 +2099,10 @@ class TIAApplicationResearchDeskPostgreSQLRetryReplayTests(unittest.TestCase):
                 provider_version=provider.provider_version, usage_profile=usage_profile,
                 receipt_verifier=FakeVerifier(),
                 classification_resolver=FakeClassificationResolver(),
+                paid_usage_approval_verifier=lambda policy: (
+                    policy.paid_usage_approved
+                    and policy.approval_reference == "TEST-OWNER-APPROVED"
+                ),
                 provider_account_ref=account_ref,
             )
             app.country_desk_search_fallback_runtime = composed.runtime

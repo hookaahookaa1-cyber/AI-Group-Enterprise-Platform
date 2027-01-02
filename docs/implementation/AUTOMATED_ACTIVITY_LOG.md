@@ -9173,3 +9173,14 @@
 - `a5ea4e7b5681` fix(TIA): reject offer evidence mappings outside exact Offer scope
 
 <!-- activity-event:push:a5ea4e7b568172c8672126543fc522031df3e2a0 -->
+
+## 2027-01-02T04:01:21.706Z — PR #2364 opened: fix(TIA): validate exact scope on Offer evidence mapping reads
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 2d61095cac5e44b7c3da6e8460866a0e4cfe23c6
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6189820038:2d61095cac5e44b7c3da6e8460866a0e4cfe23c6 -->

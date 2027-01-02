@@ -9292,3 +9292,14 @@
 - `5f74b54326bf` test(TIA): reject accepted discovery replay with mismatched counterparty scope
 
 <!-- activity-event:push:5f74b54326bf02a173f5246a697b94faad833cd7 -->
+
+## 2027-01-02T04:05:40.047Z — PR #2366 opened: fix(TIA): validate promoted counterparty scope on discovery replay
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 5f74b54326bf02a173f5246a697b94faad833cd7
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6189860279:5f74b54326bf02a173f5246a697b94faad833cd7 -->

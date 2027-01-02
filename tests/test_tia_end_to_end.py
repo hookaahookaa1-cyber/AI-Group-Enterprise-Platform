@@ -158,7 +158,7 @@ class TIAEndToEndCommercialFlowTests(unittest.TestCase):
             policy_verification_ref="policy-verification://synthetic",
             approval_ref="approval-grant-e2e", approved_by="EMP-001",
             approved_at="2026-11-01T00:00:00Z", effective_at="2026-11-01T00:00:00Z",
-            expires_at="2027-01-02T00:00:00Z",
+            expires_at="2099-12-31T23:59:59Z",
         )
         def read_approved_source(_context, **kwargs):
             return SimpleNamespace(

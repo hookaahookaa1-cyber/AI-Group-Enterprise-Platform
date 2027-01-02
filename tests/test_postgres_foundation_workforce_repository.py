@@ -1943,7 +1943,7 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
                     license_evidence_ref="evidence://license",
                     access_evidence_ref="evidence://access",
                     robots_evidence_ref="evidence://robots",
-                    verified_at=now, expires_at="2027-01-02T00:00:00Z",
+                    verified_at=now, expires_at="2099-12-31T23:59:59Z",
                 )
 
         class D03DocumentStorage:
@@ -2138,7 +2138,7 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
             terms_ref="terms-v1", license_ref="license-v1",
             access_policy_ref="access-v1", robots_policy_ref="robots-v1",
             approval_ref="APR-GRANT-POSTGRES-TEST", approved_by=EMPLOYEE,
-            approved_at=NOW, effective_at=NOW, expires_at="2027-01-02T00:00:00Z",
+            approved_at=NOW, effective_at=NOW, expires_at="2099-12-31T23:59:59Z",
         )
         d03_service.create_source_retrieval_grant(
             context, grant, correlation_id="tia-postgres-journey-grant-create",

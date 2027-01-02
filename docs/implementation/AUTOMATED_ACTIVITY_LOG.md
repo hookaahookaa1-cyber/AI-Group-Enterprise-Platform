@@ -9081,3 +9081,14 @@
 - `b1e71b0eae07` fix(TIA): reject cross-scope verification and risk records in reports
 
 <!-- activity-event:push:b1e71b0eae075811e915f75c3dc7db3aaa7e0575 -->
+
+## 2027-01-02T03:57:26.568Z — PR #2362 closed: fix(TIA): reject cross-scope verification and risk records in reports
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 9a1efa90d2355f71b6eb68c82519f695a5f1754a
+- Base: main
+- Merged: true
+- Merge commit: b1e71b0eae075811e915f75c3dc7db3aaa7e0575
+
+<!-- activity-event:pull_request:closed:6189771448:9a1efa90d2355f71b6eb68c82519f695a5f1754a -->

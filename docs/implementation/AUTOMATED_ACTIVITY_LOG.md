@@ -9016,3 +9016,14 @@
 - `f47d869318a9` fix(TIA): require exact counterparty scope during offer intake
 
 <!-- activity-event:push:f47d869318a9d58bd628b4e5098044b1a0d5962c -->
+
+## 2027-01-02T03:55:15.806Z — PR #2361 closed: fix(TIA): require exact counterparty scope during offer intake
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 5d19b0b49b585db5dfadb6b3ad0bd84e30722837
+- Base: main
+- Merged: true
+- Merge commit: f47d869318a9d58bd628b4e5098044b1a0d5962c
+
+<!-- activity-event:pull_request:closed:6189749666:5d19b0b49b585db5dfadb6b3ad0bd84e30722837 -->

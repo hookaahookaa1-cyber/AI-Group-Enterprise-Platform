@@ -7,6 +7,7 @@ from types import SimpleNamespace
 
 from group_operating_systems.research.search_provider_runtime import SearchProviderInvocation
 from group_operating_systems.research.search_provider import SearchLead, SearchResponse
+from group_foundation.models import Scope
 from tests.test_research_search_provider_runtime import FakeAdapter, make_runtime
 from tests.test_tia_country_desk_search_execution import handoff
 from tests.test_tia_research_desk_orchestrator import request as research_request, localized_terms
@@ -73,7 +74,17 @@ class TIAApplicationCountryDeskSearchTests(unittest.TestCase):
         repository = TransactionProbeRepository()
         request = trade_request or SimpleNamespace(
             request_id="REQ-EXEC-1", version=4,
+            scope=Scope("GRP-1", "COMP-1", "business-1"),
             status=TradeRequestStatus.IN_DISCOVERY,
+        )
+        request_scope = getattr(request, "scope", Scope("GRP-1", "COMP-1", "business-1"))
+        repository.get_business = lambda business_id: (
+            SimpleNamespace(
+                group_id=request_scope.group_id,
+                company_id=request_scope.company_id,
+                business_id=request_scope.business_id,
+            )
+            if business_id == request_scope.business_id else None
         )
         trade_requests = SimpleNamespace(
             get_for_business=lambda request_id, business_id: request,

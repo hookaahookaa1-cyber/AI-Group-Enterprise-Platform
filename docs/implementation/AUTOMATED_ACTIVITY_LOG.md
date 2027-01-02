@@ -9531,3 +9531,14 @@
 - `ad10ba9459ae` test(TIA): use typed operational module fixture
 
 <!-- activity-event:push:ad10ba9459ae333a9056d3e5175442d7f7b6b81f -->
+
+## 2027-01-02T05:02:16.782Z — PR #2368 synchronize: test(TIA): cover report aggregation exact-scope joins
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 7a9d018d68606ede893981479e6f18350e9e955e
+- Base: main
+- Merged: false
+- Merge commit: 9695a7d57d787efb8f6f1f60fc7ae6ba4d95f0fa
+
+<!-- activity-event:pull_request:synchronize:6190364642:7a9d018d68606ede893981479e6f18350e9e955e -->

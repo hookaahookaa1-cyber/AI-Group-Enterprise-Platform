@@ -82,6 +82,7 @@ class TIABusinessPostgresMigrationTests(unittest.TestCase):
                         "tia_trade_requests",
                         "tia_counterparties",
                         "tia_discovery_candidates",
+                        "tia_research_run_coverage",
                         "tia_source_evidence",
                         "tia_claim_assessments",
                         "tia_supplier_offers",
@@ -106,7 +107,7 @@ class TIABusinessPostgresMigrationTests(unittest.TestCase):
                     ],
                 ),
             )
-            self.assertEqual(cur.fetchone()[0], 24)
+            self.assertEqual(cur.fetchone()[0], 25)
             cur.execute(
                 """
                 SELECT to_regclass(%s), to_regclass(%s)
@@ -119,12 +120,111 @@ class TIABusinessPostgresMigrationTests(unittest.TestCase):
             self.assertEqual(cur.fetchone(), (None, None))
 
 
-    def test_rls_default_denies_non_owner_role_without_policy(self):
-        """Characterize default-deny on the business tables with safe insert probes.
+    def test_rls_relations_have_explicit_direct_or_parent_scope_columns(self):
+        apply_tia_business_postgres_migrations(self.connection)
+        self.connection.commit()
 
-        The new immutable mapping-revision tables are covered by the ordered-plan
-        RLS catalog assertion above; their FK/append-only guards require a
-        dedicated valid-parent fixture before adding them to this probe loop.
+        direct_business_scope = {
+            "tia_trade_requests", "tia_counterparties", "tia_discovery_candidates",
+            "tia_research_run_coverage", "tia_research_run_attempt_events",
+            "tia_source_evidence", "tia_claim_assessments", "tia_supplier_offers",
+            "tia_rfq_drafts", "tia_commercial_analyses", "tia_offer_risk_reviews",
+            "tia_reports", "tia_operational_assessments",
+            "tia_d03_research_project_links", "tia_verification_checks",
+            "tia_intake_signals", "tia_intake_signal_transitions",
+            "tia_intake_payload_field_mappings", "tia_offer_fact_evidence_links",
+            "tia_analysis_input_evidence_links", "tia_d03_receipt_bindings",
+            "tia_intake_payload_mapping_sets",
+        }
+        parent_scoped_children = {
+            "tia_intake_payload_mapping_set_fields",
+            "tia_intake_payload_mapping_audit_outbox",
+        }
+        group_scope = {
+            "tia_trade_requests", "tia_counterparties", "tia_discovery_candidates",
+            "tia_research_run_coverage", "tia_research_run_attempt_events",
+            "tia_source_evidence", "tia_claim_assessments", "tia_supplier_offers",
+            "tia_rfq_drafts", "tia_commercial_analyses", "tia_offer_risk_reviews",
+            "tia_reports", "tia_operational_assessments",
+            "tia_d03_research_project_links", "tia_verification_checks",
+            "tia_intake_signals", "tia_intake_payload_mapping_sets",
+            "tia_offer_fact_evidence_links", "tia_analysis_input_evidence_links",
+            "tia_d03_receipt_bindings",
+        }
+        company_scope_nullable = {
+            "tia_trade_requests", "tia_counterparties", "tia_research_run_coverage",
+            "tia_research_run_attempt_events", "tia_intake_signals",
+            "tia_intake_payload_mapping_sets", "tia_d03_receipt_bindings",
+        }
+        company_scope_required = {"tia_d03_research_project_links"}
+        all_relations = direct_business_scope | parent_scoped_children
+
+        with self.connection.cursor() as cur:
+            cur.execute(
+                """
+                SELECT table_name, column_name, is_nullable
+                  FROM information_schema.columns
+                 WHERE table_schema = %s AND table_name = ANY(%s)
+                """,
+                (self.schema, sorted(all_relations)),
+            )
+            columns = {}
+            for table, column, nullable in cur.fetchall():
+                columns.setdefault(table, {})[column] = nullable
+
+            self.assertEqual(set(columns), all_relations)
+            for table in direct_business_scope:
+                self.assertEqual(columns[table].get("business_id"), "NO", table)
+            for table in parent_scoped_children:
+                self.assertNotIn("business_id", columns[table], table)
+                self.assertEqual(columns[table].get("mapping_set_id"), "NO", table)
+            for table in group_scope:
+                self.assertEqual(columns[table].get("group_id"), "NO", table)
+            self.assertEqual(
+                {table for table, values in columns.items() if "group_id" in values},
+                group_scope,
+            )
+            self.assertEqual(
+                {table for table, values in columns.items() if "company_id" in values},
+                company_scope_nullable | company_scope_required,
+            )
+            for table in company_scope_nullable:
+                self.assertEqual(columns[table].get("company_id"), "YES", table)
+            for table in company_scope_required:
+                self.assertEqual(columns[table].get("company_id"), "NO", table)
+
+            cur.execute(
+                """
+                SELECT tc.table_name, kcu.column_name,
+                       ccu.table_name, ccu.column_name
+                  FROM information_schema.table_constraints AS tc
+                  JOIN information_schema.key_column_usage AS kcu
+                    ON tc.constraint_name = kcu.constraint_name
+                   AND tc.table_schema = kcu.table_schema
+                   AND tc.table_name = kcu.table_name
+                  JOIN information_schema.constraint_column_usage AS ccu
+                    ON ccu.constraint_name = tc.constraint_name
+                   AND ccu.constraint_schema = tc.constraint_schema
+                 WHERE tc.constraint_type = 'FOREIGN KEY'
+                   AND tc.table_schema = %s
+                """,
+                (self.schema,),
+            )
+            foreign_keys = set(cur.fetchall())
+
+        expected_scope_fks = {
+            ("tia_intake_signal_transitions", "signal_id", "tia_intake_signals", "signal_id"),
+            ("tia_intake_payload_field_mappings", "signal_id", "tia_intake_signals", "signal_id"),
+            ("tia_intake_payload_mapping_set_fields", "mapping_set_id", "tia_intake_payload_mapping_sets", "mapping_set_id"),
+            ("tia_intake_payload_mapping_audit_outbox", "mapping_set_id", "tia_intake_payload_mapping_sets", "mapping_set_id"),
+        }
+        self.assertTrue(expected_scope_fks.issubset(foreign_keys))
+
+    def test_rls_default_denies_non_owner_role_without_policy(self):
+        """Characterize default-deny across every current TIA data relation.
+
+        FK-backed immutable mapping children use a valid owner-seeded parent so
+        that non-owner INSERT denial is attributable to RLS, not a missing FK.
         """
         from psycopg import sql
 

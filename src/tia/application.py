@@ -1446,6 +1446,7 @@ class TIAApplication:
     def create_counterparty_as(
         self, context: TrustedRequestContext, item: CounterpartyProfile,
     ) -> CounterpartyProfile:
+        self._require_shared_uow(self.counterparties)
         actor = self._authorize(context, "tia.counterparty.create", item.scope)
         with self.foundation.repository.transaction():
             self.counterparties.create(item)
@@ -1636,7 +1637,7 @@ class TIAApplication:
             raise ValueError("Unique exact evidence IDs are required")
         if not isinstance(rationale, str) or len(rationale) > 5000:
             raise ValueError("Assessment rationale must not exceed 5000 characters")
-        self._require_shared_uow(self.evidence)
+        self._require_shared_uow(self.trade_requests, self.counterparties, self.evidence)
         assessment_id = "ASM-" + hashlib.sha256(
             f"{actor}|{scope.business_id}|{idempotency_key}".encode("utf-8")
         ).hexdigest()[:32].upper()
@@ -1703,6 +1704,7 @@ class TIAApplication:
     def add_evidence_as(
         self, context: TrustedRequestContext, item: EvidenceItem,
     ) -> EvidenceItem:
+        self._require_shared_uow(self.counterparties, self.evidence)
         actor = self._authorize(context, "tia.evidence.add", item.scope)
         with self.foundation.repository.transaction():
             if item.subject_type == "counterparty":
@@ -1731,6 +1733,7 @@ class TIAApplication:
         self, context: TrustedRequestContext, *,
         request_id: str, business_id: str, adapter: DiscoveryAdapter,
     ) -> DiscoveryRunResult:
+        self._require_shared_uow(self.trade_requests, self.discovery.repository)
         actor = self._authorize_business(context, "tia.discovery.run", business_id)
         with self.foundation.repository.transaction():
             request = self._get_trade_request_for_business_exact(request_id, business_id=business_id)
@@ -2983,6 +2986,7 @@ class TIAApplication:
             raise ValueError("decision must be accept or reject")
         if self.discovery is None:
             raise RuntimeError("Discovery repository is not configured")
+        self._require_shared_uow(self.trade_requests, self.discovery.repository, self.counterparties)
         actor = self._authorize_business(context, "tia.discovery.run", business_id)
         with self.foundation.repository.transaction():
             candidate = self.discovery.repository.get_for_request(
@@ -3061,6 +3065,9 @@ class TIAApplication:
         grant_id: str, source_id: str, source_version: int,
         adapter: WebsiteInspectionAdapter | None = None,
     ) -> tuple[EvidenceItem, ...]:
+        self._require_shared_uow(
+            self.counterparties, self.website_inspection.evidence_repository,
+        )
         actor = self._authorize_business(context, "tia.website.inspect", business_id)
         if (
             not isinstance(grant_id, str) or not grant_id.strip()
@@ -3135,6 +3142,11 @@ class TIAApplication:
         outcome: VerificationOutcome, evidence_ids: tuple[str, ...],
         rationale: str, reviewed_at: str,
     ) -> VerificationCheck:
+        self._require_shared_uow(
+            self.counterparties,
+            self.verification.evidence_repository,
+            self.verification.verification_repository,
+        )
         actor = self._authorize_business(context, "tia.verification.record", business_id)
         with self.foundation.repository.transaction():
             item = self.counterparties.get(counterparty_id, business_id=business_id)
@@ -3174,6 +3186,7 @@ class TIAApplication:
     ) -> RFQDraft:
         if self.rfqs is None:
             raise RuntimeError("RFQ repository is not configured")
+        self._require_shared_uow(self.trade_requests, self.counterparties, self.rfqs)
         actor = self._authorize(context, "tia.rfq.create", rfq.scope)
         stored = replace(rfq, created_by=actor)
         with self.foundation.repository.transaction():
@@ -3215,6 +3228,7 @@ class TIAApplication:
     ) -> RFQDraft:
         if self.rfqs is None:
             raise RuntimeError("RFQ repository is not configured")
+        self._require_shared_uow(self.trade_requests, self.rfqs)
         actor = self._authorize_business(context, "tia.rfq.submit", business_id)
         # RFQ state, Foundation approval request creation/submission, and the
         # TIA action audit share one caller-owned connection and one UoW. The
@@ -3272,6 +3286,10 @@ class TIAApplication:
     ) -> Offer:
         if self.offer_intake is None:
             raise RuntimeError("Offer intake service is not configured")
+        self._require_shared_uow(
+            self.offer_intake.requests, self.offer_intake.counterparties,
+            self.offer_intake.evidence, self.offer_intake.offers,
+        )
         actor = self._authorize(context, "tia.offer.receive", offer.scope)
         received = replace(offer, created_by=actor)
         with self.foundation.repository.transaction():
@@ -4053,6 +4071,9 @@ class TIAApplication:
     ) -> RiskReview:
         if self.risk_reviews is None:
             raise RuntimeError("Offer risk review service is not configured")
+        self._require_shared_uow(
+            self.risk_reviews.offers, self.risk_reviews.evidence, self.risk_reviews.reviews,
+        )
         actor = self._authorize_business(context, "tia.risk.review", business_id)
         with self.foundation.repository.transaction():
             offer = self.risk_reviews.offers.get_for_business(
@@ -4082,6 +4103,12 @@ class TIAApplication:
     ) -> OperationalAssessmentRun:
         if self.operational_assessment is None:
             raise RuntimeError("Operational assessment service is not configured")
+        operational_repositories = [
+            self.operational_assessment.requests, self.operational_assessment.assessments,
+        ]
+        if self.operational_assessment.commercial_analyses is not None:
+            operational_repositories.append(self.operational_assessment.commercial_analyses)
+        self._require_shared_uow(*operational_repositories)
         actor = self._authorize_business(context, "tia.analysis.run", business_id)
         with self.foundation.repository.transaction():
             self._get_trade_request_for_business_exact(
@@ -4105,6 +4132,17 @@ class TIAApplication:
     ) -> TIAReport:
         if self.reporting is None:
             raise RuntimeError("TIA reporting service is not configured")
+        report_repositories = [
+            self.reporting.requests, self.reporting.discovery, self.reporting.counterparties,
+            self.reporting.evidence, self.reporting.verifications, self.reporting.offers,
+            self.reporting.analyses, self.reporting.risk_reviews, self.reporting.rfqs,
+            self.reporting.reports,
+        ]
+        if self.reporting.operational_assessments is not None:
+            report_repositories.append(self.reporting.operational_assessments)
+        if self.reporting.d03_receipt_bindings is not None:
+            report_repositories.append(self.reporting.d03_receipt_bindings)
+        self._require_shared_uow(*report_repositories)
         actor = self._authorize_business(context, "tia.report.generate", business_id)
         with self.foundation.repository.transaction():
             self._get_trade_request_for_business_exact(

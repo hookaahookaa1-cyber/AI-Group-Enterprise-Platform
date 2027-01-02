@@ -9116,3 +9116,14 @@
 - `466471f2f3f9` docs(TIA): advance service worker and report join audit
 
 <!-- activity-event:push:466471f2f3f944aa892f82a93616494728df1dd8 -->
+
+## 2027-01-02T03:58:48.995Z — PR #2363 opened: docs(TIA): record internal service scope checks and relay boundary
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 466471f2f3f944aa892f82a93616494728df1dd8
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6189794648:466471f2f3f944aa892f82a93616494728df1dd8 -->

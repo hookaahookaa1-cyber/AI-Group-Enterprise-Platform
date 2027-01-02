@@ -8051,3 +8051,14 @@
 - `438eb2d16f09` docs(TIA): record cross-Business evidence-link negative acceptance
 
 <!-- activity-event:push:438eb2d16f096b294475926073415aa0b5e18b71 -->
+
+## 2027-01-02T03:02:40.904Z — PR #2350 opened: docs(TIA): record cross-Business evidence-link rejection
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 06bffcbcef6890ed9594ed43a48d467621969224
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6189272402:06bffcbcef6890ed9594ed43a48d467621969224 -->

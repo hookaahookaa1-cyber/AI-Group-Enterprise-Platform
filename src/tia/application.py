@@ -2536,8 +2536,13 @@ class TIAApplication:
             if business is None or request.scope.business_id != business_id:
                 raise TIAAuthorizationError("Research Run Coverage Business scope is unavailable")
             items = repository.list_for_business(request_id, business_id=business_id, limit=limit)
-            if any(item.scope != request.scope for item in items):
-                raise TIAAuthorizationError("Research Run Coverage contains a different request scope")
+            if any(
+                item.scope != request.scope or item.request_id != request_id
+                for item in items
+            ):
+                raise TIAAuthorizationError(
+                    "Research Run Coverage contains a different request scope or request identity"
+                )
             self._audit(actor, "tia.request.read", "research_run_coverage", request_id, business_id)
         return items
 

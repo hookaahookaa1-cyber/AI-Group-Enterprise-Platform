@@ -9773,3 +9773,14 @@
 - `af826f8aa0ed` fix(TIA): bind run coverage readback to exact request identity
 
 <!-- activity-event:push:af826f8aa0ed27492ab4ee83af5e782166c8732a -->
+
+## 2027-01-02T05:10:39.292Z — PR #2370 synchronize: test(TIA): reject cross-scope Research Run history
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: af826f8aa0ed27492ab4ee83af5e782166c8732a
+- Base: main
+- Merged: false
+- Merge commit: cc416f074ec611944fc9ce22cc9a93d660a16007
+
+<!-- activity-event:pull_request:synchronize:6190444080:af826f8aa0ed27492ab4ee83af5e782166c8732a -->

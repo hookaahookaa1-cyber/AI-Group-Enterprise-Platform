@@ -3350,6 +3350,13 @@ class TIAApplication:
             input_links = self.analysis_input_evidence_links.list_for_offer(
                 offer_id, business_id=business_id, offer_version=offer.version,
             )
+            if any(
+                item.scope != offer.scope
+                for item in fact_links + input_links
+            ):
+                raise TIAResearchIntegrationError(
+                    "Offer evidence mappings must match the exact authoritative Offer scope"
+                )
             self._audit(
                 actor, "tia.offer.evidence_mappings.read",
                 "supplier_offer", offer_id, business_id,

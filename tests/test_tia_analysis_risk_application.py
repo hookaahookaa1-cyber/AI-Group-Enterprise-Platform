@@ -157,7 +157,7 @@ class TIAAnalysisRiskApplicationTests(unittest.TestCase):
         ))
         permissions = (
             "tia.request.create", "tia.counterparty.create", "tia.evidence.add",
-            "tia.offer.receive", "tia.analysis.run", "tia.analysis.read", "tia.risk.review",
+            "tia.offer.receive", "tia.offer.read", "tia.analysis.run", "tia.analysis.read", "tia.risk.review",
         )
         for permission in permissions:
             foundation_repo.add_permission_definition(PermissionDefinition(
@@ -499,6 +499,34 @@ class TIAAnalysisRiskApplicationTests(unittest.TestCase):
         self.assertNotIn(wrong_scope_request.request_id, {
             item.request_id for item in records
         })
+
+    def test_offer_evidence_mapping_read_rejects_same_business_wrong_group_link(self):
+        _, _, source, offer = self.create_offer()
+        wrong_scope_link = AnalysisInputEvidenceLink(
+            link_id="TIA-INPUT-LINK-WRONG-SCOPE",
+            scope=Scope("GRP-OTHER", "CO-001", "BUS-TIA"),
+            offer_id=offer.offer_id,
+            offer_version=offer.version,
+            input_key="freight",
+            input_kind=AnalysisInputKind.FREIGHT,
+            input_value_snapshot="100 USD",
+            evidence_id=source.evidence_id,
+            source_locator=source.source_url,
+            extraction_method="manual-review",
+            linked_by="EMP-001",
+            linked_at="2026-11-27T12:31:00Z",
+        )
+        self.analysis_input_evidence_links.add(wrong_scope_link)
+        with self.assertRaisesRegex(
+            TIAResearchIntegrationError,
+            "exact authoritative Offer scope",
+        ):
+            self.app.list_offer_evidence_mappings_as(
+                self.context,
+                request_id=offer.request_id,
+                business_id=offer.scope.business_id,
+                offer_id=offer.offer_id,
+            )
 
     def test_analysis_read_requires_distinct_permission_and_audits_exact_business_scope(self):
         _, _, _, offer = self.create_offer()

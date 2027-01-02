@@ -2276,7 +2276,91 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
         assert_connection_idle("after discovery candidate listing")
         candidate_id = candidates[0].candidate_id
 
-        candidate_id = candidates[0].candidate_id
+        # Candidate promotion is one caller-owned UoW spanning Counterparty
+        # creation, candidate status transition, and two Foundation audit events.
+        candidate_scope = candidates[0].scope
+        expected_counterparty_id = "CP-" + candidate_id.removeprefix("DCR-")
+        original_candidate_append = foundation.repository.append_audit
+
+        def assert_candidate_promotion_rolled_back():
+            with self.repository.transaction():
+                unchanged = tia.discovery.repository.get_for_request(
+                    candidate_id, request_id=request.request_id, business_id="BUS-001",
+                )
+                counterparties_after_failure = composition.repositories["counterparties"].list_for_business(
+                    "BUS-001",
+                )
+                audit_after_failure = self.repository.list_audit_events()
+            self.assertEqual("discovered", unchanged.status.value)
+            self.assertFalse(any(
+                item.counterparty_id == expected_counterparty_id
+                for item in counterparties_after_failure
+            ))
+            return audit_after_failure
+
+        def reject_counterparty_create_audit(event):
+            if (
+                event.action == "tia.counterparty.create"
+                and event.resource_id == expected_counterparty_id
+            ):
+                raise RuntimeError("injected candidate counterparty audit failure")
+            return original_candidate_append(event)
+
+        foundation.repository.append_audit = reject_counterparty_create_audit
+        try:
+            with self.assertRaisesRegex(
+                RuntimeError, "injected candidate counterparty audit failure",
+            ):
+                tia.decide_discovery_candidate_as(
+                    context, request_id=request.request_id, candidate_id=candidate_id,
+                    business_id="BUS-001", decision="accept",
+                )
+        finally:
+            foundation.repository.append_audit = original_candidate_append
+        audit_after_first_failure = assert_candidate_promotion_rolled_back()
+        assert_connection_idle("after first candidate-promotion audit rollback")
+
+        appended_counterparty_events = []
+
+        def reject_candidate_decision_audit(event):
+            if (
+                event.action == "tia.counterparty.create"
+                and event.resource_id == expected_counterparty_id
+            ):
+                original_candidate_append(event)
+                appended_counterparty_events.append(event)
+                return
+            if (
+                event.action == "tia.discovery.run"
+                and event.resource_type == "discovery_candidate"
+                and event.resource_id == candidate_id
+            ):
+                raise RuntimeError("injected candidate decision audit failure")
+            return original_candidate_append(event)
+
+        foundation.repository.append_audit = reject_candidate_decision_audit
+        try:
+            with self.assertRaisesRegex(
+                RuntimeError, "injected candidate decision audit failure",
+            ):
+                tia.decide_discovery_candidate_as(
+                    context, request_id=request.request_id, candidate_id=candidate_id,
+                    business_id="BUS-001", decision="accept",
+                )
+        finally:
+            foundation.repository.append_audit = original_candidate_append
+        self.assertEqual(1, len(appended_counterparty_events))
+        audit_after_second_failure = assert_candidate_promotion_rolled_back()
+        persisted_audit_ids = {event.event_id for event in audit_after_second_failure}
+        self.assertNotIn(
+            appended_counterparty_events[0].event_id, persisted_audit_ids,
+        )
+        self.assertEqual(
+            {event.event_id for event in audit_after_first_failure},
+            persisted_audit_ids,
+        )
+        assert_connection_idle("after second candidate-promotion audit rollback")
+
         accepted_candidate, counterparty = tia.decide_discovery_candidate_as(
             context, request_id=request.request_id, candidate_id=candidate_id,
             business_id="BUS-001", decision="accept",

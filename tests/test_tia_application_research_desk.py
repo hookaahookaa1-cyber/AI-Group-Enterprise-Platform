@@ -2008,6 +2008,72 @@ class TIAApplicationResearchDeskTests(unittest.TestCase):
             attempts.events[0].usage_reservation_id,
         )
 
+
+    def test_country_desk_post_provider_audit_failure_records_unknown(self):
+        now = datetime(2027, 1, 2, 12, 30, tzinfo=timezone.utc)
+        app, current_request, _provider, _repository, audit_events = self.build_app(
+            clock=lambda: now,
+        )
+        plan = app.plan_country_desk_search_as(
+            object(), request_id=current_request.request_id,
+            business_id=current_request.scope.business_id,
+            correlation_id="country-desk-post-audit-plan",
+        )
+        self.assertIsNotNone(plan.query_handoff)
+
+        adapter = FakeAdapter()
+        guard = FakeUsageGuard()
+        runtime, _, _, _ = make_runtime(
+            adapter=adapter, verifier=FakeVerifier(), guard=guard,
+            classification_resolver=FakeClassificationResolver("public"),
+        )
+        app.country_desk_search_runtime = runtime
+        app.country_desk_search_provider_id = adapter.provider_id
+        app.country_desk_search_provider_version = adapter.provider_version
+
+        class AttemptRepository:
+            def __init__(self):
+                self.events = []
+
+            def append_attempt_event(self, event):
+                self.events.append(event)
+
+            def list_attempt_events_for_business(self, run_id, *, business_id, limit):
+                return tuple(event for event in self.events if event.run_id == run_id)
+
+        attempts = AttemptRepository()
+        app.research_run_coverage_repository = attempts
+
+        def fail_only_final_application_audit(*args):
+            if len(args) > 1 and args[1] == "tia.discovery.run":
+                raise RuntimeError("injected Country Desk TIA audit failure")
+            audit_events.append(args)
+
+        app._audit = fail_only_final_application_audit
+        with self.assertRaisesRegex(RuntimeError, "injected Country Desk TIA audit failure"):
+            asyncio.run(app.run_country_desk_search_as(
+                object(), request_id=current_request.request_id,
+                business_id=current_request.scope.business_id,
+                handoff=plan.query_handoff,
+                idempotency_key="country-desk-post-audit-failure",
+                correlation_id="country-desk-post-audit-failure",
+            ))
+
+        self.assertEqual(adapter.calls, 1)
+        self.assertEqual(guard.settle_calls, 1)
+        self.assertEqual(
+            tuple(event.event_type for event in attempts.events),
+            ("STARTED", "UNKNOWN"),
+        )
+        self.assertEqual(
+            attempts.events[-1].reason_code,
+            "tia_application_audit_append_failed_after_provider_result",
+        )
+        self.assertEqual(
+            attempts.events[-1].usage_reservation_id,
+            attempts.events[0].usage_reservation_id,
+        )
+
 @unittest.skipUnless(DSN and psycopg, "requires psycopg and AI_GROUP_POSTGRES_DSN")
 
 

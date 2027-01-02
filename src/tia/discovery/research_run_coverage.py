@@ -657,7 +657,7 @@ class PostgreSQLTIAResearchRunCoverageRepository:
                     (run_id, group_id, company_id, business_id, request_id, request_version,
                      idempotency_key_sha256, payload_digest, record_json, created_at)
                 VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
-                ON CONFLICT (business_id, request_id, idempotency_key_sha256) DO NOTHING
+                ON CONFLICT DO NOTHING
                 RETURNING run_id
             """, (item.run_id, item.scope.group_id, item.scope.company_id, item.scope.business_id,
                   item.request_id, item.request_version, item.idempotency_key_sha256,
@@ -665,10 +665,15 @@ class PostgreSQLTIAResearchRunCoverageRepository:
             inserted = cur.fetchone()
         if inserted is not None:
             return item
-        existing = self.get_by_idempotency(
-            request_id=item.request_id, business_id=item.scope.business_id,
-            idempotency_key_sha256=item.idempotency_key_sha256,
-        )
+        try:
+            existing = self.get_by_idempotency(
+                request_id=item.request_id, business_id=item.scope.business_id,
+                idempotency_key_sha256=item.idempotency_key_sha256,
+            )
+        except TIAResearchRunCoverageNotFound:
+            raise TIAResearchRunCoverageConflict(
+                "Research run ID is already bound to different metadata",
+            ) from None
         if not _same_idempotent_run(existing, item):
             raise TIAResearchRunCoverageConflict("Research run idempotency key is bound to different metadata")
         return existing

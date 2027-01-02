@@ -132,6 +132,11 @@ class TIAReportService:
             )
         )
 
+        if any(item.scope != scope for item in verifications + risk_reviews):
+            raise ValueError(
+                "Verification and risk-review records must belong to the exact report request scope"
+            )
+
         evidence_ids = set()
         for offer in offers:
             evidence_ids.update(offer.source_evidence_ids)

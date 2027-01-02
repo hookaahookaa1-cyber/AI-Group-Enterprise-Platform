@@ -6912,3 +6912,14 @@
 - `a8f949da8284` test(TIA): include retry single-flight migration in applied versions
 
 <!-- activity-event:push:a8f949da828424e12992ebfb8a364f03106f59a9 -->
+
+## 2027-01-02T02:27:27.281Z — PR #2333 synchronize: fix(TIA): prevent concurrent duplicate retry invocation
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: a8f949da828424e12992ebfb8a364f03106f59a9
+- Base: main
+- Merged: false
+- Merge commit: 250724c421a8d9a22d9eb5693beb5a1f6ed2d5e2
+
+<!-- activity-event:pull_request:synchronize:6188877165:a8f949da828424e12992ebfb8a364f03106f59a9 -->

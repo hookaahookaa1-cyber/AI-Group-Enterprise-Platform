@@ -8848,3 +8848,14 @@
 - `2a251740243e` fix(TIA): bind RFQ detail read to exact request scope
 
 <!-- activity-event:push:2a251740243e89f31b64e32168d8f62d463af6e1 -->
+
+## 2027-01-02T03:49:48.426Z — PR #2359 opened: fix(TIA): validate exact scope on verification RFQ and risk workflows
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 2a251740243e89f31b64e32168d8f62d463af6e1
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6189715015:2a251740243e89f31b64e32168d8f62d463af6e1 -->

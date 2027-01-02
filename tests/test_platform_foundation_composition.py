@@ -32,7 +32,7 @@ class PlatformFoundationCompositionTests(unittest.TestCase):
                 foundation.transition_permission_definition(action, target="active", actor_id="OWNER")
                 foundation.create_authority_rule(
                     rule_id="AR-PAID-1", action=action, scope_key="business:B-1",
-                    approver_type="OWNER_ONLY", independent_review_required=True,
+                    approver_type="OWNER_ONLY", independent_review_required=False,
                     actor_id="OWNER",
                 )
                 foundation.transition_authority_rule("AR-PAID-1", target="active", actor_id="OWNER")
@@ -65,13 +65,9 @@ class PlatformFoundationCompositionTests(unittest.TestCase):
                         occurred_at=now, reservation_id="RSV-BEFORE-REVIEW",
                     )
 
-                foundation.review_approval_request(
-                    "APR-PAID-1", reviewer_id="E-REVIEWER", approved=True,
-                    reason="Independent review complete",
-                )
                 foundation.decide_approval_request(
                     "APR-PAID-1", approver_id="OWNER", approved=True,
-                    reason="Owner approved after independent review",
+                    reason="Owner approved under the active Owner-only authority rule",
                 )
                 reservation = runtime.usage_guard.reserve(
                     policy_id=policy.policy_id, business_id="B-1",

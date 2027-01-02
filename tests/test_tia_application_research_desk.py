@@ -26,7 +26,8 @@ from tests.test_research_search_provider_runtime import (
 )
 
 from tia.application import (
-    TIAApplication, TIAResearchDeskRunOutcome, TIAResearchIntegrationError,
+    TIAApplication, TIAResearchAttemptAlreadyClaimed, TIAResearchDeskRunOutcome,
+    TIAResearchIntegrationError,
     _tia_search_retry_disclosure_idempotency_key,
     _tia_search_execution_idempotency_key,
 )
@@ -1066,7 +1067,7 @@ class TIAApplicationResearchDeskTests(unittest.TestCase):
                 raise AssertionError("provider must not be invoked without durable STARTED")
 
         app._append_research_run_attempt_event = lambda **kwargs: False
-        with self.assertRaisesRegex(Exception, "STARTED intent could not be durably persisted"):
+        with self.assertRaisesRegex(Exception, "retry STARTED claim could not be reconciled"):
             asyncio.run(app._run_group_search_request_as(
                 object(), request_id=current_request.request_id,
                 business_id=current_request.scope.business_id,
@@ -2287,8 +2288,8 @@ class TIAApplicationResearchDeskPostgreSQLRetryReplayTests(unittest.TestCase):
                 release_provider.set()
                 first = first_future.result(timeout=30)
 
-            self.assertIsInstance(duplicate_error, TIAResearchIntegrationError)
-            self.assertIn("STARTED intent could not be durably persisted", str(duplicate_error))
+            self.assertIsInstance(duplicate_error, TIAResearchAttemptAlreadyClaimed)
+            self.assertTrue(duplicate_error.run_id.startswith("TRUN-"))
             self.assertEqual(first.coverage_persistence_status, "UNAVAILABLE")
             self.assertIsNone(first.run_id)
             self.assertEqual(provider.calls, 1)

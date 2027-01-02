@@ -14,7 +14,10 @@ from tia.analysis.operational import (
     OperationalInput, OperationalInputOrigin, OperationalInputVerificationState,
 )
 from tia.analysis.operational_repository import OperationalAssessmentAlreadyExists
-from tia.application import TIARequestIdempotencyConflict, TIAResearchIntegrationError
+from tia.application import (
+    TIARequestIdempotencyConflict, TIAResearchAttemptAlreadyClaimed,
+    TIAResearchIntegrationError,
+)
 from group_operating_systems.research.search_disclosure import search_request_payload_sha256
 from tia.requests.models import (
     BuyerMode, OperationalModule, ProductRequirements, RequestCompleteness,
@@ -532,6 +535,15 @@ def register_tia_request_routes(app, tia_application) -> None:
     def translate_error(exc: Exception) -> None:
         if isinstance(exc, (AccessDeniedError, PermissionError)):
             raise HTTPException(status_code=403, detail="tia_access_denied") from exc
+        if isinstance(exc, TIAResearchAttemptAlreadyClaimed):
+            raise HTTPException(
+                status_code=409,
+                detail={
+                    "code": "tia_research_attempt_already_claimed",
+                    "run_id": exc.run_id,
+                    "next_action": "read_research_run_history_or_retry_for_durable_replay",
+                },
+            ) from exc
         if isinstance(exc, TIAResearchIntegrationError):
             raise HTTPException(status_code=503, detail="tia_research_integration_unavailable") from exc
         if isinstance(exc, DiscoveryCandidateNotFound):

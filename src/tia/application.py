@@ -393,6 +393,16 @@ class TIAResearchIntegrationError(RuntimeError):
     """A TIA-to-D03 read or immutable-link contract could not be satisfied."""
 
 
+class TIAResearchAttemptAlreadyClaimed(TIAResearchIntegrationError):
+    """A concurrent request already durably claimed this exact retry attempt."""
+
+    def __init__(self, run_id: str) -> None:
+        if not isinstance(run_id, str) or not run_id.strip():
+            raise ValueError("run_id is required")
+        self.run_id = run_id
+        super().__init__("The exact TIA research retry attempt has already been claimed")
+
+
 class TIAApplication:
     """Coordinates TIA modules through Foundation authentication and audit."""
 
@@ -2720,6 +2730,36 @@ class TIAApplication:
             usage_reservation_id=expected_reservation_id,
         )
         if prior_run_id is not None and not intent_written:
+            repository = self.research_run_coverage_repository
+            read_attempts = getattr(repository, "list_attempt_events_for_business", None)
+            if not callable(read_attempts):
+                raise TIAResearchIntegrationError(
+                    "retry STARTED claim could not be persisted or reconciled; provider invocation is blocked"
+                )
+            try:
+                existing_events = read_attempts(run_id, business_id=business_id, limit=200)
+            except Exception as exc:
+                raise TIAResearchIntegrationError(
+                    "retry STARTED claim could not be reconciled; provider invocation is blocked"
+                ) from exc
+            exact_claim_exists = any(
+                event.event_type == "STARTED"
+                and event.run_id == run_id
+                and event.scope == request.scope
+                and event.request_id == request_id
+                and event.request_version == request.version
+                and event.plan_digest == search_request.plan_digest
+                and event.payload_digest == payload_digest
+                and event.idempotency_key_sha256 == idempotency_digest(key)
+                and event.planned_query_ids == tuple(query.query_id for query in search_request.queries)
+                and event.provider_id == selected_provider_id
+                and event.provider_version == selected_provider_version
+                and event.service_id == runtime.service_id
+                and event.prior_run_id == prior_run_id
+                for event in existing_events
+            )
+            if exact_claim_exists:
+                raise TIAResearchAttemptAlreadyClaimed(run_id)
             raise TIAResearchIntegrationError(
                 "retry attempt STARTED intent could not be durably persisted; provider invocation is blocked"
             )

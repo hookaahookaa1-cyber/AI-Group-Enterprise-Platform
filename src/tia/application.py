@@ -2980,9 +2980,15 @@ class TIAApplication:
             if candidate.status == DiscoveryCandidateStatus.ACCEPTED:
                 if decision == "reject":
                     raise ValueError("An accepted discovery candidate cannot be rejected")
-                return candidate, self.counterparties.get(
+                counterparty = self.counterparties.get(
                     counterparty_id, business_id=business_id,
                 )
+                self._assert_authoritative_business_scope(counterparty.scope)
+                if counterparty.scope != candidate.scope:
+                    raise TIAResearchIntegrationError(
+                        "Accepted discovery Counterparty must match the exact candidate and TradeRequest scope"
+                    )
+                return candidate, counterparty
             if candidate.status == DiscoveryCandidateStatus.REJECTED:
                 if decision == "accept":
                     raise ValueError("A rejected discovery candidate cannot be accepted")

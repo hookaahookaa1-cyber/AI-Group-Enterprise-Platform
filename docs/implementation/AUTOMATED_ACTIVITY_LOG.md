@@ -9613,3 +9613,11 @@
 - `2fc218565b01` test(TIA): cover report aggregation exact-scope joins
 
 <!-- activity-event:push:2fc218565b01eedfc27dadab59ce5fe4ba1f3185 -->
+
+## 2027-01-02T05:04:41.680Z — Push to refs/heads/docs/tia-report-join-acceptance-and-worker-caller-audit-2027-01-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `8a2cd876b6b2` docs(TIA): record report join coverage and bounded caller census
+
+<!-- activity-event:push:8a2cd876b6b2822a2dbed4ea7a5f3b51f1ee2e1a -->

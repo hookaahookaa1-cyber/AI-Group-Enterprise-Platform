@@ -1403,35 +1403,38 @@ class TIAApplication:
             gaps=provenance.gaps,
         )
 
-    def _authorize_business(self, context: TrustedRequestContext, permission: str, business_id: str) -> str:
-        business = self.foundation.repository.get_business(business_id)
+    def _authoritative_business_scope(self, business_id: str) -> Scope:
+        business_reader = getattr(self.foundation.repository, "get_business", None)
+        if not callable(business_reader):
+            raise TIAResearchIntegrationError(
+                "Foundation Business read port is unavailable for exact scope validation"
+            )
+        business = business_reader(business_id)
         if business is None:
             raise TIAAuthorizationError("Business scope is not available")
+        return Scope(business.group_id, business.company_id, business.business_id)
+
+    def _assert_authoritative_business_scope(self, scope: Scope) -> Scope:
+        expected_scope = self._authoritative_business_scope(scope.business_id)
+        if scope != expected_scope:
+            raise TIAResearchIntegrationError(
+                "Record scope does not match the authoritative Foundation Business scope"
+            )
+        return expected_scope
+
+    def _authorize_business(self, context: TrustedRequestContext, permission: str, business_id: str) -> str:
         return self._authorize(
-            context, permission,
-            Scope(business.group_id, business.company_id, business.business_id),
+            context, permission, self._authoritative_business_scope(business_id),
         )
 
     def _get_trade_request_for_business_exact(
         self, request_id: str, *, business_id: str,
     ):
         """Read a request only when its complete persisted scope matches Foundation."""
-        business_reader = getattr(self.foundation.repository, "get_business", None)
-        if not callable(business_reader):
-            raise TIAResearchIntegrationError(
-                "Foundation Business read port is unavailable for exact request-scope validation"
-            )
-        business = business_reader(business_id)
-        if business is None:
-            raise TIAResearchIntegrationError(
-                "Authoritative Foundation Business record is unavailable for request-scope validation"
-            )
         request = self.trade_requests.get_for_business(
             request_id, business_id=business_id,
         )
-        expected_scope = Scope(
-            business.group_id, business.company_id, business.business_id,
-        )
+        expected_scope = self._authoritative_business_scope(business_id)
         if request.scope != expected_scope:
             raise TIAResearchIntegrationError(
                 "TradeRequest scope does not match the authoritative Foundation Business scope"

@@ -227,7 +227,7 @@ The remaining exact-scope review should cover same-Business/different-Group and 
 
 ### 7.9 D03 receipt scope and authoritative TradeRequest read acceptance — PRs #2351 and #2352
 
-- **PR #2351** merged to `main` as `[merge SHA to be verified]`. D03 receipt-binding read-service tests reject TIA Evidence and D03 evidence pages that retain the same Business ID but differ in Group or Company. The D03 byte-read verification port is not invoked for a wrong-scope page.
+- **PR #2351** merged to `main` as ``f177ba36c8b706d0b503fec62867b2c620948836``. D03 receipt-binding read-service tests reject TIA Evidence and D03 evidence pages that retain the same Business ID but differ in Group or Company. The D03 byte-read verification port is not invoked for a wrong-scope page.
 - **PR #2352** merged to `main` as `5d3987d0b365c893b3e9742d3aea6dd9e250ee05`. A shared TIA application helper reads the authoritative Foundation Business record and compares its Group/Company/Business tuple with the persisted TradeRequest before protected request reads and the covered Research Desk planning, discovery, D03 project-link, retry, coverage persistence and history paths proceed.
 - The helper fails closed with a typed integration error when the Foundation Business read port or authoritative Business record is unavailable. Research Run Coverage and attempt-history operations therefore cannot rely only on the caller-supplied Business ID or a Business-filtered history query.
 - The contract test fixtures now implement the real Foundation repository `get_business` read contract; this is a test-double correction, not a production repository API addition.

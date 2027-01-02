@@ -8816,3 +8816,11 @@
 - `9ca1346c52b2` fix(TIA): validate Foundation scope on verification RFQ and risk workflows
 
 <!-- activity-event:push:9ca1346c52b2286256f44ff3a054bc01ce1182c6 -->
+
+## 2027-01-02T03:47:47.572Z — Push to refs/heads/fix/tia-business-entity-read-exact-scope-2027-01-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `db3cdd80fa9b` fix(TIA): bind RFQ analysis and risk reads to exact request scope
+
+<!-- activity-event:push:db3cdd80fa9b44d423bcf14aef64174c656bb5d9 -->

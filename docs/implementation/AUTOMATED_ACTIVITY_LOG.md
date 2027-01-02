@@ -6708,3 +6708,11 @@
 - `ffe23d0be796` test(TIA): prove concurrent retry has one durable STARTED claimant
 
 <!-- activity-event:push:ffe23d0be796065131d34fbfc236a067f1a692e8 -->
+
+## 2027-01-02T02:22:10.349Z — Push to refs/heads/fix/tia-retry-start-intent-concurrency-guard-2027-01-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `bee512571393` test(TIA): close independent retry connection in integration fixture
+
+<!-- activity-event:push:bee512571393087c130e7afaf56ca1c860788258 -->

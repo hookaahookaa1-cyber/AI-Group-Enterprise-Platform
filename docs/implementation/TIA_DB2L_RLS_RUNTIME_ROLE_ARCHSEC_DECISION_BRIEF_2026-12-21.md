@@ -298,3 +298,19 @@ The next audit increment should inspect every application and worker call site f
 - Remaining direct TradeRequest repository lookups in the TIA facade are limited to the Intake mapping path (which compares exact Foundation/Signal/Request scope and locked versions before immutable append) and idempotent create replay (which compares exact stored scope, actor and request fingerprint). Continue reviewing internal service, reporting, join and worker call sites separately.
 - All exact-head checks passed for both PRs, including PostgreSQL conformance, contract tests, enterprise batch, operational acceptance, census and append-event.
 - No positive RLS policy, `FORCE ROW LEVEL SECURITY`, composite FK, tenant GUC, runtime role/grant, credential or production deployment was introduced.
+
+
+### 7.13 Internal service and worker boundary review — PRs #2361 and #2362
+
+- **PR #2361** merged as `f47d869318a9d58bd628b4e5098044b1a0d5962c`. `OfferIntakeService.receive` now compares the returned Counterparty profile's full Group/Company/Business Scope with the incoming Offer before persistence. Previously it read the Counterparty by Business but did not compare the returned profile Scope.
+- **PR #2362** merged as `b1e71b0eae075811e915f75c3dc7db3aaa7e0575`. `TIAReportService.generate` now rejects VerificationCheck and RiskReview records whose full Scope differs from the report's TradeRequest Scope. Previously the report explicitly checked request, candidates, counterparties, offers, analyses, RFQs, operational assessments, evidence and D03 bindings, but did not perform the same check on the verification/risk-review collections.
+- Current service-level observations:
+  - Offer Intake validates exact request/Offer scope and source-evidence ownership; it now also validates exact Counterparty scope.
+  - Risk Review validates Offer/evidence scope and criterion ownership. Foundation authorization and parent request Scope are enforced by the TIA application facade before service invocation.
+  - Counterparty Verification validates Group/Business, counterparty identity, claim key, evidence consistency and polarity; the facade supplies the exact Foundation-validated Counterparty Scope.
+  - Reporting anchors aggregation to the request Scope and checks candidates, counterparties, offers, analyses, RFQs, operational assessments, D03 receipt bindings, verification records, risk reviews and evidence.
+  - Operational Assessment validates request and linked-analysis Scope; TIA facade resolves the exact persisted request against Foundation first.
+  - Discovery ingestion validates the task Scope against the request Group/Company/Business (Company when present); new TradeRequests now receive Company from Foundation at creation.
+  - D03 receipt-binding read service compares exact Scope across TIA evidence, active project, project evidence, source policy and receipt snapshots.
+- Intake mapping audit relay remains a distinct internal worker boundary. It performs state-based outbox scans, verifies source projection digest/schema/scope shape, requires exact approved D05 disposition, and uses typed Foundation append plus exact primary read-back. It is **not wired into `tia.postgres_runtime.py`**, has no deployed scheduler/worker composition in the inspected runtime, and no production activation is established. Its caller-scheduled contract and separate Foundation connection are not proof of an authorized production worker identity.
+- The service review is bounded to the inspected classes and their current TIA facade callers. Continue checking alternate direct invocation, reporting joins and worker entrypoints. No RLS policy, FORCE RLS, composite constraint, runtime role/grant or deployment decision follows from this review.

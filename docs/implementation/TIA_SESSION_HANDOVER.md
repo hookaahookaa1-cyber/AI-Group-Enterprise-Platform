@@ -1468,3 +1468,17 @@ These changes improve retry intent, lineage and durable outcome recovery. They d
 3. Trace background workers (especially Intake mapping audit relay) for system identity, payload scope validation, replay/idempotency, outbox acknowledgement and cross-Business execution authority.
 4. Add focused negative tests at any direct service/worker boundary that lacks the same guarantees as the TIA facade. Keep metadata-only pre-auth lookups explicitly classified.
 5. Only after this audit prepare the RLS/runtime-role proposal for Owner decision. Do not add positive policies, FORCE RLS, composite constraints, tenant GUC, roles or grants in this phase.
+
+
+## 2027-01-02 continuation — PRs #2361 and #2362 merged: internal service scope checks
+
+- **PR #2361** merged as `f47d869318a9d58bd628b4e5098044b1a0d5962c`: OfferIntakeService now validates that the returned Counterparty profile matches the Offer's full Group/Company/Business scope.
+- **PR #2362** merged as `b1e71b0eae075811e915f75c3dc7db3aaa7e0575`: TIAReportService now validates VerificationCheck and RiskReview Scope before report aggregation, closing two same-Business/different-Group/Company join gaps.
+- The inspected service set now has explicit exact-scope parent checks at the TIA facade and relevant domain-service boundaries. Intake audit relay remains an internal caller-scheduled component only; no relay wiring or scheduler exists in `tia.postgres_runtime.py`, and no production worker identity/activation is established.
+
+### Next integrated execution — finalize service/worker and report join coverage
+
+1. Add report-level tests for cross-scope candidate, counterparty, Offer, RFQ, analysis, operational, evidence, D03 binding, verification and risk-review joins using same Business with mismatched Group/Company where the schema permits.
+2. Inspect alternate callers of OfferIntake, verification, risk, reporting, operational and discovery services; prove none bypasses the authenticated TIA facade in production composition.
+3. Keep Intake audit relay disabled/uncomposed until the D05 event disposition, W1 audit-port boundary, worker identity/authorization, source-record read-back and operational scheduling/monitoring contracts are resolved. Do not invent a scheduler or mark the outbox delivered without exact Foundation acknowledgement.
+4. Finish the 24-relation read/write/delete/join/replay/worker call-site matrix. Then present the RLS/runtime-role options to Owner without selecting a model or applying policies, roles, grants, GUCs or composite constraints ahead of that decision.

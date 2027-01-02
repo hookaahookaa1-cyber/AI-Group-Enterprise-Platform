@@ -2011,15 +2011,12 @@ class TIAApplicationResearchDeskTests(unittest.TestCase):
 
     def test_country_desk_post_provider_audit_failure_records_unknown(self):
         now = datetime(2027, 1, 2, 12, 30, tzinfo=timezone.utc)
+        from tests.test_tia_country_desk_search_execution import handoff as build_country_desk_handoff
+        current_request = replace(request(), request_id="REQ-EXEC-1")
         app, current_request, _provider, _repository, audit_events = self.build_app(
-            clock=lambda: now,
+            clock=lambda: now, current_request=current_request,
         )
-        plan = app.plan_country_desk_search_as(
-            object(), request_id=current_request.request_id,
-            business_id=current_request.scope.business_id,
-            correlation_id="country-desk-post-audit-plan",
-        )
-        self.assertIsNotNone(plan.query_handoff)
+        country_desk_handoff = build_country_desk_handoff()
 
         adapter = FakeAdapter()
         guard = FakeUsageGuard()
@@ -2054,7 +2051,7 @@ class TIAApplicationResearchDeskTests(unittest.TestCase):
             asyncio.run(app.run_country_desk_search_as(
                 object(), request_id=current_request.request_id,
                 business_id=current_request.scope.business_id,
-                handoff=plan.query_handoff,
+                handoff=country_desk_handoff,
                 idempotency_key="country-desk-post-audit-failure",
                 correlation_id="country-desk-post-audit-failure",
             ))

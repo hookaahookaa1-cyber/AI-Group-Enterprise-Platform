@@ -11102,3 +11102,14 @@
 - `76399883fcf4` test(TIA): prove RFQ approval and state rollback on audit failure
 
 <!-- activity-event:push:76399883fcf489f984bdc2d46d947478ca360560 -->
+
+## 2027-01-02T06:09:22.625Z — PR #2386 opened: test(TIA): cover RFQ approval rollback on audit failure
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 76399883fcf489f984bdc2d46d947478ca360560
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6191010535:76399883fcf489f984bdc2d46d947478ca360560 -->

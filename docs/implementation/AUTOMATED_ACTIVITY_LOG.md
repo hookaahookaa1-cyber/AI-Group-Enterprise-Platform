@@ -8062,3 +8062,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:6189272402:06bffcbcef6890ed9594ed43a48d467621969224 -->
+
+## 2027-01-02T03:02:48.420Z — Push to refs/heads/docs/tia-evidence-link-scope-negative-acceptance-2027-01-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `06bffcbcef68` docs(TIA): advance exact-scope write-path acceptance
+
+<!-- activity-event:push:06bffcbcef6890ed9594ed43a48d467621969224 -->

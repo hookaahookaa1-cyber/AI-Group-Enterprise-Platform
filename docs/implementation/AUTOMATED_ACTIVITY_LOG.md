@@ -7124,3 +7124,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:53236296506:1:success -->
+
+## 2027-01-02T02:33:37.273Z — PR #2335 closed: feat(TIA API): expose already-claimed retry as typed conflict
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: cc8faf9dee42646f30c133e96d8488b8407e0036
+- Base: main
+- Merged: true
+- Merge commit: 0466b2a61f1161f1bef07f0892280a9a38dbdddc
+
+<!-- activity-event:pull_request:closed:6188966060:cc8faf9dee42646f30c133e96d8488b8407e0036 -->

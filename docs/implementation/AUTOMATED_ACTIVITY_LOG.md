@@ -6724,3 +6724,11 @@
 - `c574bff5d138` fix(TIA): preserve retry claim index after SQLite legacy rebuild
 
 <!-- activity-event:push:c574bff5d138573b084fdeb42e290595692d044c -->
+
+## 2027-01-02T02:22:24.925Z — Push to refs/heads/fix/tia-retry-start-intent-concurrency-guard-2027-01-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `ce86e3ebb84b` fix(TIA): correct research coverage migration tuple
+
+<!-- activity-event:push:ce86e3ebb84b427bec48e0a87c1ea5c9871cc496 -->

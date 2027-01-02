@@ -900,15 +900,15 @@ class TIAResearchApplicationIntegrationTests(unittest.TestCase):
         )
         self.assertTrue(first.created)
         self.assertFalse(second.created)
-        self.assertEqual(first.link.link_id, second.link.link_id)
+        self.assertEqual(first.project_link.link_id, second.project_link.link_id)
         self.assertEqual(len(self.links.list_for_request(request_id="REQ-1", scope=self.scope)), 1)
         self.assertEqual(len(self.foundation.audit_events), 1)
         event = self.foundation.audit_events[0]
         self.assertEqual(event.event_id, "tia-d03-project-link:" + __import__("hashlib").sha256(
-            first.link.link_id.encode("utf-8")
+            first.project_link.link_id.encode("utf-8")
         ).hexdigest())
-        self.assertEqual(event.actor_id, first.link.created_by)
-        self.assertEqual(event.occurred_at, first.link.created_at)
+        self.assertEqual(event.actor_id, first.project_link.created_by)
+        self.assertEqual(event.occurred_at, first.project_link.created_at)
 
     def test_d03_project_link_replay_repairs_missing_audit_without_duplicate_link(self):
         link = ResearchProjectLink(
@@ -922,7 +922,7 @@ class TIAResearchApplicationIntegrationTests(unittest.TestCase):
             project_id="PROJ-1", correlation_id="historic-link-repair",
         )
         self.assertFalse(outcome.created)
-        self.assertEqual(outcome.link, link)
+        self.assertEqual(outcome.project_link, link)
         self.assertEqual(len(self.links.list_for_request(request_id="REQ-1", scope=self.scope)), 1)
         self.assertEqual(len(self.foundation.audit_events), 1)
         self.assertEqual(self.foundation.audit_events[0].resource_id, link.link_id)

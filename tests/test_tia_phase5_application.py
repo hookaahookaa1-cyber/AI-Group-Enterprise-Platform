@@ -1,6 +1,7 @@
 """Foundation-integrated RFQ approval request and supplier offer intake tests."""
 
 import sqlite3
+from dataclasses import replace
 import time
 import unittest
 from decimal import Decimal
@@ -15,7 +16,7 @@ from group_foundation.models import (
 )
 from group_foundation.repository import InMemoryRegistryRepository, ScopedPermissionGrant
 from group_foundation.trusted_identity import ExternalIdentityBinding, VerifiedIdentityClaims
-from tia.application import TIAApplication
+from tia.application import TIAApplication, TIAAuthorizationError
 from tia.companies import CounterpartyProfile, CounterpartyRole, SQLiteCounterpartyRepository
 from tia.discovery import DiscoveryIngestionService, SQLiteDiscoveryRepository
 from tia.evidence import EvidenceItem, EvidencePolarity, SQLiteTIAEvidenceRepository
@@ -159,6 +160,37 @@ class TIAOutreachOfferApplicationTests(unittest.TestCase):
         )
         self.app.add_evidence_as(self.context, evidence)
         return request, party, evidence
+
+    def test_add_evidence_rejects_counterparty_with_same_business_but_wrong_group(self):
+        request, party, _ = self.create_base_records()
+        original_get = self.counterparty_repo.get
+        self.counterparty_repo.get = lambda counterparty_id, *, business_id: replace(
+            party, scope=Scope("GRP-OTHER", "CO-001", "BUS-TIA"),
+        )
+        evidence = EvidenceItem(
+            evidence_id="EV-P5-WRONG-SUBJECT-SCOPE",
+            scope=request.scope,
+            subject_type="counterparty",
+            subject_id=party.counterparty_id,
+            claim_key="export_activity",
+            source_url="https://supplier.example/capacity",
+            source_name="Supplier capacity page",
+            collected_at="2026-11-27T10:15:00Z",
+            observation="Supplier page lists capacity.",
+            polarity=EvidencePolarity.SUPPORTS,
+        )
+        try:
+            with self.assertRaisesRegex(
+                TIAAuthorizationError,
+                "exact Group/Company/Business scope",
+            ):
+                self.app.add_evidence_as(self.context, evidence)
+        finally:
+            self.counterparty_repo.get = original_get
+        with self.assertRaises(Exception):
+            self.evidence_repo.get_evidence(
+                evidence.evidence_id, business_id=request.scope.business_id,
+            )
 
     def test_rfq_submission_creates_and_links_foundation_approval_request(self):
         request, party, _ = self.create_base_records()

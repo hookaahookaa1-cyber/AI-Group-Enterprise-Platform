@@ -10139,3 +10139,14 @@
 - Merge commit: 69474bcc451c1a44b4a433d56631b859527497f1
 
 <!-- activity-event:pull_request:closed:6190545444:c15f5fae89fbd2570d6a5cf4fa1b81b1c8c9fcf7 -->
+
+## 2027-01-02T05:20:51.778Z — PR #2375 opened: fix(TIA): validate exact parent scope when adding evidence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 3fff307142125725fdef514715fb2922c98180fd
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6190559337:3fff307142125725fdef514715fb2922c98180fd -->

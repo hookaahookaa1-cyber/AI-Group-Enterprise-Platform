@@ -9051,3 +9051,14 @@
 - `9a1efa90d235` test(TIA): reject report aggregation of wrong-scope verification and risk records
 
 <!-- activity-event:push:9a1efa90d2355f71b6eb68c82519f695a5f1754a -->
+
+## 2027-01-02T03:55:59.328Z — PR #2362 opened: fix(TIA): reject cross-scope verification and risk records in reports
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 9a1efa90d2355f71b6eb68c82519f695a5f1754a
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6189771448:9a1efa90d2355f71b6eb68c82519f695a5f1754a -->

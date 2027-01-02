@@ -7685,3 +7685,14 @@
 - `cdda9086b59e` test(TIA): reject cross-scope Intake mapping parents and evidence
 
 <!-- activity-event:push:cdda9086b59e0f89c0fbda3bcbe3ac9a75ccf537 -->
+
+## 2027-01-02T02:50:11.205Z — PR #2344 closed: test(TIA): reject cross-scope Intake mapping parents and evidence
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 173f478ff9b02b10f2152201d565cc86195bc362
+- Base: main
+- Merged: true
+- Merge commit: cdda9086b59e0f89c0fbda3bcbe3ac9a75ccf537
+
+<!-- activity-event:pull_request:closed:6189141654:173f478ff9b02b10f2152201d565cc86195bc362 -->

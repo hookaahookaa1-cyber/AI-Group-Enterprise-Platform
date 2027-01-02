@@ -7135,3 +7135,11 @@
 - Merge commit: 0466b2a61f1161f1bef07f0892280a9a38dbdddc
 
 <!-- activity-event:pull_request:closed:6188966060:cc8faf9dee42646f30c133e96d8488b8407e0036 -->
+
+## 2027-01-02T02:33:37.296Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `0466b2a61f11` feat(TIA API): expose already-claimed retry as typed conflict
+
+<!-- activity-event:push:0466b2a61f1161f1bef07f0892280a9a38dbdddc -->

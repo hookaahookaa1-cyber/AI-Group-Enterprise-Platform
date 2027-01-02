@@ -9341,3 +9341,14 @@
 - `2c48ab6ad7a1` test(TIA): assert authoritative scope rejection on accepted replay
 
 <!-- activity-event:push:2c48ab6ad7a183a21d5c4f3417ec801be1cfdbdd -->
+
+## 2027-01-02T04:06:35.980Z — PR #2366 synchronize: fix(TIA): validate promoted counterparty scope on discovery replay
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 2c48ab6ad7a183a21d5c4f3417ec801be1cfdbdd
+- Base: main
+- Merged: false
+- Merge commit: cb3742ab02fd9fd178e3e473d20d6e3793208843
+
+<!-- activity-event:pull_request:synchronize:6189860279:2c48ab6ad7a183a21d5c4f3417ec801be1cfdbdd -->

@@ -1609,11 +1609,13 @@ class TIAApplicationResearchDeskTests(unittest.TestCase):
                 return (wrong_scope_record,)
 
         app.research_run_coverage_repository = WrongScopeCoverageRepository()
+        audit_count = len(audit)
         with self.assertRaisesRegex(TIAAuthorizationError, "different request scope"):
             app.list_research_run_coverage_as(
                 object(), request_id=current_request.request_id,
                 business_id=current_request.scope.business_id, limit=10,
             )
+        self.assertEqual(len(audit), audit_count)
 
     def test_attempt_history_read_is_authorized_and_business_scoped(self):
         fixed = datetime(2026, 12, 29, 12, 0, tzinfo=timezone.utc)
@@ -1661,11 +1663,13 @@ class TIAApplicationResearchDeskTests(unittest.TestCase):
                 return (wrong_scope_event,)
 
         app.research_run_coverage_repository = WrongScopeAttemptRepository()
+        audit_count = len(audit)
         with self.assertRaisesRegex(TIAAuthorizationError, "different request scope"):
             app.list_research_run_attempt_events_as(
                 object(), request_id=current_request.request_id,
                 business_id=current_request.scope.business_id, limit=25,
             )
+        self.assertEqual(len(audit), audit_count)
 
     def test_application_passes_trusted_context_and_server_utc_time_to_d03_provider(self):
         fixed = datetime(2026, 12, 26, 20, 45, tzinfo=timezone.utc)

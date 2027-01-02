@@ -565,6 +565,58 @@ class TIAApplication:
             outcome="completed",
         ))
 
+    def _ensure_d03_project_link_audit_in_current_transaction(self, link):
+        """Append or reconcile the exact D05 project-link event inside the link UoW."""
+        repository = self.foundation.repository
+        event_id = "tia-d03-project-link:" + hashlib.sha256(
+            link.link_id.encode("utf-8")
+        ).hexdigest()
+        expected = AuditEvent(
+            event_id=event_id,
+            actor_id=link.created_by,
+            action="tia.research.project.link",
+            resource_type="tia_d03_research_project_link",
+            resource_id=link.link_id,
+            scope_key=f"business:{link.scope.business_id}",
+            outcome="completed",
+            occurred_at=link.created_at,
+            correlation_id=event_id,
+        )
+        reader = getattr(repository, "list_audit_events", None)
+        if not callable(reader):
+            raise TIAResearchIntegrationError(
+                "Foundation audit history cannot be reconciled for the immutable D03 project link"
+            )
+        prior = tuple(
+            event for event in reader(
+                resource_type="tia_d03_research_project_link",
+                resource_id=link.link_id,
+            )
+            if event.action == "tia.research.project.link"
+        )
+        if len(prior) > 1:
+            raise TIAResearchIntegrationError(
+                "D03 project link has duplicate Foundation audit events; reconciliation is held"
+            )
+        if prior:
+            event = prior[0]
+            # Accept the exact legacy D05 event shape from before deterministic IDs
+            # were introduced; do not manufacture a second creation event.
+            if (
+                event.actor_id != expected.actor_id
+                or event.resource_type != expected.resource_type
+                or event.resource_id != expected.resource_id
+                or event.scope_key != expected.scope_key
+                or event.action != expected.action
+                or event.outcome != expected.outcome
+            ):
+                raise TIAResearchIntegrationError(
+                    "Existing D03 project-link audit event conflicts with the immutable link"
+                )
+            return None
+        repository.append_audit(expected)
+        return expected
+
     def _persist_trade_request(
         self, actor_id: str, request: TradeRequest,
     ) -> TradeRequest:
@@ -1085,27 +1137,33 @@ class TIAApplication:
             )
             if existing is not None:
                 if existing.project_id == project_id:
-                    return TIAProjectLinkCreationOutcome(existing, False)
-                raise ResearchProjectLinkConflict(
-                    "This TIA request version is already immutably linked to another D03 project version"
-                )
+                    # Reconcile the audit for historical links as well as new links.
+                    stored = existing
+                else:
+                    raise ResearchProjectLinkConflict(
+                        "This TIA request version is already immutably linked to another D03 project version"
+                    )
+            else:
+                stored = None
 
-        project_page = self.research_read_port.read_active_project(
-            context, scope=request.scope, purpose="TIA project link",
-            correlation_id=correlation_id, project_id=project_id,
-        )
-        if (
-            not isinstance(project_page, ResearchReadPage)
-            or project_page.scope != request.scope
-            or project_page.outcome != ResearchReadOutcome.COMPLETE
-            or len(project_page.items) != 1
-            or project_page.items[0].project_id != project_id
-            or project_page.items[0].status != "active"
-        ):
-            raise TIAResearchIntegrationError(
-                "Only an exact-scope ACTIVE D03 project can be linked to TIA"
+        project_version = None
+        if stored is None:
+            project_page = self.research_read_port.read_active_project(
+                context, scope=request.scope, purpose="TIA project link",
+                correlation_id=correlation_id, project_id=project_id,
             )
-        project_version = project_page.items[0].project_version
+            if (
+                not isinstance(project_page, ResearchReadPage)
+                or project_page.scope != request.scope
+                or project_page.outcome != ResearchReadOutcome.COMPLETE
+                or len(project_page.items) != 1
+                or project_page.items[0].project_id != project_id
+                or project_page.items[0].status != "active"
+            ):
+                raise TIAResearchIntegrationError(
+                    "Only an exact-scope ACTIVE D03 project can be linked to TIA"
+                )
+            project_version = project_page.items[0].project_version
 
         with self.foundation.repository.transaction():
             current_business = self.foundation.repository.get_business(business_id)
@@ -1129,43 +1187,57 @@ class TIAApplication:
                 request_id=request_id, request_version=current_request.version,
                 scope=current_scope,
             )
+            created = False
             if existing is not None:
-                if existing.project_id == project_id and existing.project_version == project_version:
-                    return TIAProjectLinkCreationOutcome(existing, False)
-                raise ResearchProjectLinkConflict(
-                    "This TIA request version is already immutably linked to another D03 project version"
-                )
-
-            candidate = ResearchProjectLink(
-                link_id=f"tia-d03-link:{uuid4().hex}",
-                request_id=request_id,
-                request_version=current_request.version,
-                project_id=project_id,
-                project_version=project_version,
-                scope=current_scope,
-                created_by=actor,
-                created_at=self.clock().isoformat(),
-            )
-            try:
-                stored, created = self.research_project_links.create(candidate)
-            except ResearchProjectLinkConflict:
-                # A concurrent exact retry may have committed the same binding.
-                # Re-read and return only that exact immutable link; never overwrite.
-                raced = self.research_project_links.get_for_request(
-                    request_id=request_id, request_version=current_request.version,
-                    scope=current_scope,
-                )
-                if raced is not None and (
-                    raced.project_id == project_id and raced.project_version == project_version
+                if existing.project_id != project_id or (
+                    project_version is not None and existing.project_version != project_version
                 ):
-                    return TIAProjectLinkCreationOutcome(raced, False)
-                raise
-            if created:
-                self._audit(
-                    actor, "tia.research.project.link",
-                    "tia_d03_research_project_link", stored.link_id, business_id,
+                    raise ResearchProjectLinkConflict(
+                        "This TIA request version is already immutably linked to another D03 project version"
+                    )
+                stored = existing
+            elif stored is not None:
+                # The immutable link was read before the D03 call; it must still be
+                # the exact same row inside the write transaction.
+                raise TIAResearchIntegrationError(
+                    "Existing D03 project link changed during audit reconciliation"
                 )
-            return TIAProjectLinkCreationOutcome(stored, created)
+            else:
+                candidate = ResearchProjectLink(
+                    link_id=f"tia-d03-link:{uuid4().hex}",
+                    request_id=request_id,
+                    request_version=current_request.version,
+                    project_id=project_id,
+                    project_version=project_version,
+                    scope=current_scope,
+                    created_by=actor,
+                    created_at=self.clock().isoformat(),
+                )
+                try:
+                    stored, created = self.research_project_links.create(candidate)
+                except ResearchProjectLinkConflict:
+                    # A concurrent exact retry may have committed the same binding.
+                    # Re-read and reconcile only that exact immutable link.
+                    raced = self.research_project_links.get_for_request(
+                        request_id=request_id, request_version=current_request.version,
+                        scope=current_scope,
+                    )
+                    if raced is not None and (
+                        raced.project_id == project_id and raced.project_version == project_version
+                    ):
+                        stored = raced
+                        created = False
+                    else:
+                        raise
+            audit_to_verify = self._ensure_d03_project_link_audit_in_current_transaction(stored)
+
+        if audit_to_verify is not None:
+            lookup = self.foundation.repository.lookup_audit_event(audit_to_verify)
+            if getattr(lookup, "status", None).value != "FOUND_EXACT":
+                raise TIAResearchIntegrationError(
+                    "D03 project link committed without an exact Foundation audit acknowledgement"
+                )
+        return TIAProjectLinkCreationOutcome(stored, created)
 
     def _validate_research_request_business_scope(self, request, *, business_id):
         business = self.foundation.repository.get_business(business_id)

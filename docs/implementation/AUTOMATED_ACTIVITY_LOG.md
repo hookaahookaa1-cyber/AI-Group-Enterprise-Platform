@@ -7213,3 +7213,14 @@
 - `7509949189b9` test(TIA UI): preserve typed duplicate retry claim details
 
 <!-- activity-event:push:7509949189b94f7379c96fd60fa3182df55fbfc1 -->
+
+## 2027-01-02T02:35:29.805Z — PR #2336 closed: docs(TIA): record typed retry conflict and client recovery
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 894c32e2a7ef2beee38faf0fc564ca7624317532
+- Base: main
+- Merged: true
+- Merge commit: ecfbc0c8971c6fa25194a969091523b7d7cadd73
+
+<!-- activity-event:pull_request:closed:6188989860:894c32e2a7ef2beee38faf0fc564ca7624317532 -->

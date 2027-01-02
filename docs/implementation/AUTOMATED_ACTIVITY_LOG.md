@@ -6366,3 +6366,11 @@
 - `9033c30fb8ae` fix(TIA): resolve all PostgreSQL coverage uniqueness conflicts idempotently
 
 <!-- activity-event:push:9033c30fb8ae442f29d1c66d78c21f149ae28faa -->
+
+## 2027-01-02T02:02:35.092Z — Push to refs/heads/test/tia-postgres-coverage-atomicity-isolation-bounds-concurrency-2027-01-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `14eb8710506d` test(TIA): reject conflicting run-id reuse after idempotent insert
+
+<!-- activity-event:push:14eb8710506d083e3ecbc7366faf31998b58184e -->

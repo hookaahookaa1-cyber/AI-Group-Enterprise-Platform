@@ -37,9 +37,13 @@ class OfferIntakeService:
             raise OfferValidationError("Offer request does not exist in the exact Business scope") from exc
         if request.scope != offer.scope:
             raise OfferValidationError("Offer and trade request must have identical Group/Company/Business scope")
-        self.counterparties.get(
+        counterparty = self.counterparties.get(
             offer.counterparty_id, business_id=offer.scope.business_id,
         )
+        if counterparty.scope != offer.scope:
+            raise OfferValidationError(
+                "Offer counterparty must match the exact Group/Company/Business scope"
+            )
         for evidence_id in offer.source_evidence_ids:
             try:
                 source = self.evidence.get_evidence(

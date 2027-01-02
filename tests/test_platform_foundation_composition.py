@@ -21,7 +21,7 @@ class PlatformFoundationCompositionTests(unittest.TestCase):
                 foundation.create_group("G-1", "Group")
                 foundation.create_company("C-1", "G-1", "Company")
                 foundation.create_business("B-1", "G-1", "C-1", "Business")
-                for employee_id in ("E-REQUESTER", "E-PREPARER", "E-REVIEWER"):
+                for employee_id in ("E-REQUESTER", "E-PREPARER"):
                     foundation.create_employee(employee_id, employee_id)
 
                 action = provider_usage_approval_action("AI-01", "classification")
@@ -60,7 +60,7 @@ class PlatformFoundationCompositionTests(unittest.TestCase):
                 with self.assertRaises(PaidUsageNotApproved):
                     runtime.usage_guard.reserve(
                         policy_id=policy.policy_id, business_id="B-1",
-                        idempotency_key="paid-before-review", units=1,
+                        idempotency_key="paid-before-owner-approval", units=1,
                         reserved_cost=Decimal("0.10"), currency="USD",
                         occurred_at=now, reservation_id="RSV-BEFORE-REVIEW",
                     )

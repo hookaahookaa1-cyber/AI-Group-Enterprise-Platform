@@ -1429,10 +1429,18 @@ These changes improve retry intent, lineage and durable outcome recovery. They d
 - This is application-level exact-scope validation, not database RLS or composite-FK enforcement. It does not select Model A/Model B or authorize roles, grants, GUC context, runtime credentials or deployment.
 - Direct TradeRequest lookups remain in Intake mapping/transition/replay, claim/evidence, RFQ, D03 receipt preparation/snapshot, source-stated analysis and offer-analysis methods. These are the next audit targets; do not claim all request paths are covered.
 
-### Next integrated execution — complete remaining exact-scope paths
+## 2027-01-02 continuation — PRs #2354 and #2355 merged: broadened authoritative request-scope checks
 
-1. Trace each remaining direct TradeRequest lookup and classify whether it is a metadata-only pre-auth lookup, an authorized detail read, a locked write parent read, or a background/replay path. Apply the authoritative full-scope helper where appropriate without breaking idempotent create/replay and transaction semantics.
-2. Add same-Business/different-Group and same-Business/different-Company tests for D03 receipt preparation and immutable project-link snapshots, including exact active project version and request version before append.
-3. Prove Research Run Coverage and attempt-event scope values are derived from an authorized persisted TradeRequest across normal execution, retry, reconnect/replay and history reads; test wrong-scope records are rejected before persistence and never appear in Business-filtered history.
-4. Finish the method-by-method audit for all 24 relations, including read/list/update/delete, joins, retry/replay and background-worker paths. Record intentional metadata-only pre-auth lookups separately from detail reads.
-5. Keep RLS policy and runtime-role decisions open. Do not select Model A/Model B, create roles/grants, introduce tenant GUC context, add composite constraints or positive policies, or change runtime credentials without the required Owner decision. Retain rollback, reconnect, exact Owner approval, idempotency, bounded-history and partial-recovery guarantees. No live provider activation, credentials, paid external calls, model transfer, supplier communication or production deployment.
+- **PR #2354** merged as `00058948cc51cb23a1f07a02a26f459ccc0c229d`: D03 receipt preparation, project-link snapshot rechecks, source-stated analysis provenance and atomic commercial/operational assessment now validate the persisted request's full scope against Foundation.
+- **PR #2355** merged as `88f89139184bde1a9a52fe65597750fc978c7278`: lifecycle transitions, TradeRequest-backed claim/evidence writes and RFQ creation use the same validator.
+- Progressive TradeRequest creation now fills an omitted Company only from the authoritative Foundation Business before authorization, fingerprinting and persistence; conflicting caller-supplied scope is rejected. This avoids blocking valid initial discovery while ensuring persisted requests carry complete Group/Company/Business scope.
+- The remaining direct TradeRequest reads in Intake mapping and idempotent create replay were inspected: Intake compares exact scope on initial and locked parent reads plus versions before append; replay compares exact scope, actor and fingerprint. These remain explicit validations rather than helper calls.
+- Exact-head CI passed for both PRs. No RLS, roles, grants, composite FKs, tenant GUC, provider activation, credentials or production deployment changed.
+
+### Next integrated execution — finish repository authorization coverage
+
+1. Complete the method-by-method audit of all 24 RLS-enabled TIA relations across read/list/update/delete, joins, retry/replay, reporting and background-worker access. Distinguish parent-authorized detail reads from metadata-only pre-auth lookups.
+2. For each repository operation, record the effective caller, trusted context source, full scope derivation, parent lineage checks, transaction/UoW boundary, audit event, and whether the repository itself enforces Business predicates or relies on application validation.
+3. Add focused negative PostgreSQL tests where current parent relationships can cross Group/Company while retaining Business IDs; preserve valid same-scope and nullable-Company semantics.
+4. Produce a decision-ready RLS/runtime-role proposal only after the method audit. Keep Model A/Model B unselected until the explicit Owner decision. No tenant GUC, role/grant, positive policy, composite FK or runtime credential changes in this audit phase.
+5. Preserve production-first behavior: do not block progressive discovery, do not promote unverified evidence, and do not add external provider/communication side effects. Keep rollback, reconnect, exact idempotency, bounded-history and partial-recovery guarantees.

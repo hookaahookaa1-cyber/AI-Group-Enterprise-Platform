@@ -8024,3 +8024,14 @@
 - `8f5672fd55ea` test(TIA): reject cross-Business Analysis evidence links
 
 <!-- activity-event:push:8f5672fd55ea856334e55cc7cd2771d24a85d000 -->
+
+## 2027-01-02T03:01:36.173Z — PR #2349 closed: test(TIA): reject cross-Business Analysis evidence links
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 094263fb6d89b74d59d73a0121c4f3df16641660
+- Base: main
+- Merged: true
+- Merge commit: 8f5672fd55ea856334e55cc7cd2771d24a85d000
+
+<!-- activity-event:pull_request:closed:6189228699:094263fb6d89b74d59d73a0121c4f3df16641660 -->

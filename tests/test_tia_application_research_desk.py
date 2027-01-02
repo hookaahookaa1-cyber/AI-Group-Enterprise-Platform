@@ -2404,13 +2404,19 @@ class TIAApplicationResearchDeskPostgreSQLRetryReplayTests(unittest.TestCase):
 
             with self.assertRaises(TIAResearchRunCoverageNotFound):
                 repository.get_for_business(other_business_run.run_id, business_id=business_id)
+            base_business_runs = repository.list_for_business(
+                prior.request_id, business_id=business_id, limit=10,
+            )
+            self.assertEqual(len(base_business_runs), 10)
+            self.assertTrue(all(item.scope.business_id == business_id for item in base_business_runs))
+            self.assertNotIn(other_business_run.run_id, {item.run_id for item in base_business_runs})
+            with self.assertRaises(TIAResearchRunCoverageNotFound):
+                repository.get_for_business(prior.run_id, business_id=other_scope.business_id)
             self.assertEqual(
-                tuple(item.run_id for item in repository.list_for_business(
-                    prior.request_id, business_id=business_id, limit=10,
-                )),
-                tuple(item.run_id for item in repository.list_for_business(
-                    prior.request_id, business_id=business_id, limit=10,
-                )),
+                repository.list_attempt_events_for_business(
+                    other_business_run.run_id, business_id=business_id,
+                ),
+                (),
             )
             other_business_runs = repository.list_for_business(
                 prior.request_id, business_id=other_scope.business_id, limit=10,

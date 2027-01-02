@@ -1523,3 +1523,16 @@ These changes improve retry intent, lineage and durable outcome recovery. They d
 2. Verify all PostgreSQL repositories and their parent-link operations have negative same-Business/different-Group/Company tests where schema shape permits; explicitly document relations whose scope is inherited from a parent.
 3. Keep the Intake audit relay uncomposed until D05 event disposition, W1 worker identity/authorization, source projection read-back, Foundation append acknowledgement, scheduler/retry/quarantine and monitoring are all proven.
 4. Once the operation matrix is complete, prepare Model A/Model B RLS/runtime-role options for Owner decision. Do not apply policies, FORCE RLS, composite constraints, tenant GUC, roles or grants before that decision.
+
+
+## 2027-01-02 continuation — PR #2370 merged: Research Run history exact-scope and audit ordering
+
+- **PR #2370** merged as `e64e6346d3b6bde42a2ce3dc128a523ed7610dd0`: Research Run Coverage history validates full Scope and exact request identity; Attempt Event history validates full Scope and request identity. Both checks now occur before the successful read audit is appended, inside the same read transaction.
+- Negative tests cover same-Business/different-Group Coverage, same-Business/different-Company Attempt Events and mismatched request identity in Coverage payload. Exact-head Enterprise Batch, PostgreSQL Conformance, Census, Contract Tests, Operational Acceptance and Append Event checks all succeeded.
+
+### Next integrated execution — finish remaining 24-relation operations and RLS trust-model evidence
+
+1. Complete relation-by-relation write/transition/replay and legacy Intake mapping review; separate immutable append-only rows from versioned mutable state and the worker-owned outbox lifecycle.
+2. Prove exact parent-scope inheritance for mapping-set fields/outbox and all other child relations, including negative same-Business/different-Group/Company tests wherever the schema permits.
+3. Keep the Intake mapping audit relay uncomposed until D05, W1 worker identity/authorization, Foundation acknowledgement/read-back, retry/quarantine and operations are resolved.
+4. Then prepare RLS/runtime-role Model A/Model B options for Owner decision; no positive policies, FORCE RLS, composite constraints, tenant GUC, roles or grants are applied before that decision.

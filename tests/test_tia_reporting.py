@@ -944,6 +944,7 @@ class TIAReportServiceTests(unittest.TestCase):
             source_evidence_ids=(self.source.evidence_id,),
             source_observed_at="2026-11-27T14:10:00Z",
             collected_at="2026-11-27T14:11:00Z",
+            source_mapping_refs=("MAP-REPORT-D03-001",),
             d03_receipt_binding_refs=("BIND-REPORT-D03-001",),
         )
 

@@ -7517,3 +7517,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:docs/tia-rls-scope-matrix-acceptance-2027-01-02:57149b07889e3aaa4979fd97374dfb7b404cf492 -->
+
+## 2027-01-02T02:44:30.344Z — Push to refs/heads/docs/tia-rls-scope-matrix-acceptance-2027-01-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a48c8f764a42` docs(TIA): record direct and inherited RLS scope matrix
+
+<!-- activity-event:push:a48c8f764a426d1a4308bda10aa20e82fea333c4 -->

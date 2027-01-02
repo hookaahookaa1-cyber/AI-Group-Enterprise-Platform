@@ -2514,9 +2514,9 @@ class TIAApplication:
             events = repository.list_attempt_events_for_request(
                 request_id, business_id=business_id, limit=limit,
             )
+            if any(event.scope != request.scope or event.request_id != request_id for event in events):
+                raise TIAAuthorizationError("Research Run attempt history contains a different request scope")
             self._audit(actor, "tia.request.read", "research_run_attempt_events", request_id, business_id)
-        if any(event.scope != request.scope or event.request_id != request_id for event in events):
-            raise TIAAuthorizationError("Research Run attempt history contains a different request scope")
         return events
 
     def list_research_run_coverage_as(
@@ -2536,9 +2536,14 @@ class TIAApplication:
             if business is None or request.scope.business_id != business_id:
                 raise TIAAuthorizationError("Research Run Coverage Business scope is unavailable")
             items = repository.list_for_business(request_id, business_id=business_id, limit=limit)
+            if any(
+                item.scope != request.scope or item.request_id != request_id
+                for item in items
+            ):
+                raise TIAAuthorizationError(
+                    "Research Run Coverage contains a different request scope or request identity"
+                )
             self._audit(actor, "tia.request.read", "research_run_coverage", request_id, business_id)
-        if any(item.scope != request.scope for item in items):
-            raise TIAAuthorizationError("Research Run Coverage contains a different request scope")
         return items
 
     async def run_research_desk_as(

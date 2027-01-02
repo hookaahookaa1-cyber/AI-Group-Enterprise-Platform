@@ -6825,3 +6825,11 @@
 - Merge commit: 04cf459475a872dfd184a233a00262564ac67de7
 
 <!-- activity-event:pull_request:synchronize:6188877165:d2d6b1b4eb5472979ca2e28e75f53b90cfc3490d -->
+
+## 2027-01-02T02:23:22.471Z — Push to refs/heads/fix/tia-retry-start-intent-concurrency-guard-2027-01-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `d2d6b1b4eb54` test(TIA): launch both retry contenders before claim barrier
+
+<!-- activity-event:push:d2d6b1b4eb5472979ca2e28e75f53b90cfc3490d -->

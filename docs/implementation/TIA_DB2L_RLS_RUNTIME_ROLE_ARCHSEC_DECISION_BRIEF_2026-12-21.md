@@ -314,3 +314,12 @@ The next audit increment should inspect every application and worker call site f
   - D03 receipt-binding read service compares exact Scope across TIA evidence, active project, project evidence, source policy and receipt snapshots.
 - Intake mapping audit relay remains a distinct internal worker boundary. It performs state-based outbox scans, verifies source projection digest/schema/scope shape, requires exact approved D05 disposition, and uses typed Foundation append plus exact primary read-back. It is **not wired into `tia.postgres_runtime.py`**, has no deployed scheduler/worker composition in the inspected runtime, and no production activation is established. Its caller-scheduled contract and separate Foundation connection are not proof of an authorized production worker identity.
 - The service review is bounded to the inspected classes and their current TIA facade callers. Continue checking alternate direct invocation, reporting joins and worker entrypoints. No RLS policy, FORCE RLS, composite constraint, runtime role/grant or deployment decision follows from this review.
+
+
+### 7.14 Offer evidence mapping history and report aggregation follow-through — PR #2364
+
+- **PR #2364** merged as `ccbfd96a41c01210886b6ebf691b1dfe69be7a04`. `list_offer_evidence_mappings_as` now validates every returned OfferFactEvidenceLink and AnalysisInputEvidenceLink against the exact authoritative Offer Scope before exposing mapping history. The repository filters by Business/Offer/version; the application now additionally checks Group and Company.
+- Negative PostgreSQL/application tests now cover same-Business/different-Group or Company records at TradeRequest, Counterparty, D03 receipt, report Verification/Risk and Offer evidence mapping boundaries.
+- PRs #2361 and #2362 also merged: Offer Intake verifies exact Counterparty Scope; report aggregation verifies VerificationCheck and RiskReview Scope. Their service-level boundaries are recorded in §7.13.
+- This closes the inspected Offer mapping read gap. It does not prove that every alternate internal caller, direct repository consumer, background worker or reporting join has been exhaustively tested. The 24-relation call-site audit remains open.
+- The Intake audit relay remains uncomposed in the PostgreSQL TIA runtime and has no production scheduler/worker identity. No change to RLS policies, FORCE RLS, constraints, roles, grants, tenant GUC, provider activation or deployment.

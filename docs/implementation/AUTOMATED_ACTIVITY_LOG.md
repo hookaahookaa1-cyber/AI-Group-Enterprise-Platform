@@ -9246,3 +9246,14 @@
 - `b50c8dc1de59` docs(TIA): advance remaining report and worker call-site audit
 
 <!-- activity-event:push:b50c8dc1de59e05516884dc14b84adb99c294924 -->
+
+## 2027-01-02T04:04:03.766Z — PR #2365 opened: docs(TIA): record exact-scope Offer mapping read acceptance
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: b50c8dc1de59e05516884dc14b84adb99c294924
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6189842954:b50c8dc1de59e05516884dc14b84adb99c294924 -->

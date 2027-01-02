@@ -2797,6 +2797,57 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
         self.assertEqual((), rolled_back_analyses)
         assert_connection_idle("after verifying binding and analysis rollback")
 
+        # Exercise the second append in the two-event source transaction:
+        # the commercial-analysis audit append succeeds inside the UoW, then
+        # the operational-assessment audit append fails. Both audit events
+        # and every source write must roll back together.
+        appended_analysis_events = []
+
+        def reject_second_combined_audit(event):
+            if event.action == "tia.analysis.run":
+                original_append_audit(event)
+                appended_analysis_events.append(event)
+                return
+            if event.action in {
+                "tia.operational_analysis.run",
+                "tia.operational_analysis.reuse",
+            }:
+                raise RuntimeError("injected second Foundation audit append failure")
+            return original_append_audit(event)
+
+        foundation.repository.append_audit = reject_second_combined_audit
+        try:
+            with self.assertRaisesRegex(
+                RuntimeError, "injected second Foundation audit append failure",
+            ):
+                tia.analyze_offers_and_assess_as(context, **analysis_kwargs)
+        finally:
+            foundation.repository.append_audit = original_append_audit
+
+        self.assertEqual(1, len(appended_analysis_events))
+        with self.repository.transaction():
+            audit_after_second_append_failure = self.repository.list_audit_events()
+            bindings_after_second_append_failure = composition.repositories[
+                "d03_receipt_bindings"
+            ].list_for_tia_evidence(
+                freight_evidence.evidence_id, business_id=scope.business_id,
+            )
+            analyses_after_second_append_failure = composition.repositories[
+                "commercial_analyses"
+            ].list_for_request(request.request_id, business_id=scope.business_id)
+            assessments_after_second_append_failure = composition.repositories[
+                "operational_assessments"
+            ].list_for_request(request.request_id, business_id=scope.business_id)
+        self.assertNotIn(
+            appended_analysis_events[0].event_id,
+            {event.event_id for event in audit_after_second_append_failure},
+            "the first audit append must roll back when the second append fails",
+        )
+        self.assertEqual((), bindings_after_second_append_failure)
+        self.assertEqual((), analyses_after_second_append_failure)
+        self.assertEqual((), assessments_after_second_append_failure)
+        assert_connection_idle("after verifying second audit append rollback")
+
         combined = tia.analyze_offers_and_assess_as(context, **analysis_kwargs)
         analysis = combined.analysis
         self.assertTrue(analysis.results)

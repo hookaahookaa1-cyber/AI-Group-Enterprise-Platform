@@ -6027,3 +6027,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:6188478687:f49251e06ecc30f6213720714bac06d06b7d2125 -->
+
+## 2027-01-02T01:43:02.548Z — Push to refs/heads/docs/dec-group-017-finance-owned-autonomous-resource-control-refresh-2027-01-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `817865dafa74` docs(governance): register DEC-GROUP-017
+
+<!-- activity-event:push:817865dafa7423a36f9f8d9ebc9f876c9667c144 -->

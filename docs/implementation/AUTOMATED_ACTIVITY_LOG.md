@@ -9008,3 +9008,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:53244687354:1:success -->
+
+## 2027-01-02T03:55:02.122Z — Push to refs/heads/main: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `f47d869318a9` fix(TIA): require exact counterparty scope during offer intake
+
+<!-- activity-event:push:f47d869318a9d58bd628b4e5098044b1a0d5962c -->

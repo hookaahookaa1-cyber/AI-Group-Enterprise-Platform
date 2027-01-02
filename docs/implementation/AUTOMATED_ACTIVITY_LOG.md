@@ -9463,3 +9463,14 @@
 - `47675297171c` test(TIA): cover report candidate offer analysis RFQ counterparty and evidence scope joins
 
 <!-- activity-event:push:47675297171c96c05f50e05db511e48a621d9ff8 -->
+
+## 2027-01-02T04:59:51.800Z — PR #2368 opened: test(TIA): cover report aggregation exact-scope joins
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: 47675297171c96c05f50e05db511e48a621d9ff8
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6190364642:47675297171c96c05f50e05db511e48a621d9ff8 -->

@@ -5984,3 +5984,11 @@
 - `11d25d6cae83` test(TIA): prove PostgreSQL settlement and finalization replay
 
 <!-- activity-event:push:11d25d6cae83434cc47b5ceec98bc5ce0762c2b1 -->
+
+## 2027-01-02T01:42:29.448Z — Git ref create: branch docs/dec-group-017-finance-owned-autonomous-resource-control-refresh-2027-01-02
+
+- Actor: hookaahookaa1-cyber
+- Event: create
+- Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
+
+<!-- activity-event:create:branch:docs/dec-group-017-finance-owned-autonomous-resource-control-refresh-2027-01-02:11d25d6cae83434cc47b5ceec98bc5ce0762c2b1 -->

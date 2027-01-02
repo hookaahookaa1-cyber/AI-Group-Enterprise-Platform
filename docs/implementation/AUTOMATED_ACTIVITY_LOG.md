@@ -9184,3 +9184,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:6189820038:2d61095cac5e44b7c3da6e8460866a0e4cfe23c6 -->
+
+## 2027-01-02T04:01:28.193Z — Push to refs/heads/fix/tia-offer-evidence-mapping-read-exact-scope-2027-01-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `2d61095cac5e` test(TIA): reject offer evidence mapping reads with scope drift
+
+<!-- activity-event:push:2d61095cac5e44b7c3da6e8460866a0e4cfe23c6 -->

@@ -6445,3 +6445,11 @@
 - Merge commit: 5fbf78402bbbc326ff7777cd84131468468b0d07
 
 <!-- activity-event:pull_request:synchronize:6188658862:c9f1ae80f2e393d3c6fd7510d20c33ba8943f928 -->
+
+## 2027-01-02T02:06:23.687Z — Push to refs/heads/test/tia-postgres-coverage-atomicity-isolation-bounds-concurrency-2027-01-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `be232c2657d8` fix(TIA): map PostgreSQL run-id conflicts to typed domain errors
+
+<!-- activity-event:push:be232c2657d80811ac1a76abe6872df9f233a790 -->

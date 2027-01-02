@@ -98,16 +98,17 @@ class InputsProvider:
 
 
 class TIAApplicationResearchDeskTests(unittest.TestCase):
-    def build_app(self, *, clock, current_request=None):
+    def build_app(self, *, clock, current_request=None, business_scope=None):
         repository = TransactionProbeRepository()
         current_request = current_request or request()
+        business_scope = business_scope or current_request.scope
         repository.get_business = lambda business_id: (
             SimpleNamespace(
-                group_id=current_request.scope.group_id,
-                company_id=current_request.scope.company_id,
-                business_id=current_request.scope.business_id,
+                group_id=business_scope.group_id,
+                company_id=business_scope.company_id,
+                business_id=business_scope.business_id,
             )
-            if business_id == current_request.scope.business_id else None
+            if business_id == business_scope.business_id else None
         )
         trade_requests = SimpleNamespace(
             get_for_business=lambda request_id, business_id: current_request,
@@ -137,7 +138,7 @@ class TIAApplicationResearchDeskTests(unittest.TestCase):
         )
         app, _, provider, _, _ = self.build_app(
             clock=lambda: datetime(2026, 12, 29, 12, 0, tzinfo=timezone.utc),
-            current_request=wrong_scope,
+            current_request=wrong_scope, business_scope=current.scope,
         )
         with self.assertRaisesRegex(
             tia_application_module.TIAAuthorizationError,

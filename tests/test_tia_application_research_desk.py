@@ -2281,8 +2281,8 @@ class TIAApplicationResearchDeskPostgreSQLRetryReplayTests(unittest.TestCase):
 
             with ThreadPoolExecutor(max_workers=2) as pool:
                 first_future = pool.submit(run_first_retry)
-                self.assertTrue(provider_started.wait(timeout=10))
                 duplicate_future = pool.submit(run_duplicate_retry)
+                self.assertTrue(provider_started.wait(timeout=10))
                 duplicate_error = duplicate_future.exception(timeout=10)
                 release_provider.set()
                 first = first_future.result(timeout=30)

@@ -1706,9 +1706,21 @@ class TIAApplication:
         actor = self._authorize(context, "tia.evidence.add", item.scope)
         with self.foundation.repository.transaction():
             if item.subject_type == "counterparty":
-                self.counterparties.get(item.subject_id, business_id=item.scope.business_id)
+                subject = self.counterparties.get(
+                    item.subject_id, business_id=item.scope.business_id,
+                )
+                if subject.scope != item.scope:
+                    raise TIAAuthorizationError(
+                        "Evidence subject must match the exact Group/Company/Business scope"
+                    )
             elif item.subject_type == "trade_request":
-                self._get_trade_request_for_business_exact(item.subject_id, business_id=item.scope.business_id)
+                subject = self._get_trade_request_for_business_exact(
+                    item.subject_id, business_id=item.scope.business_id,
+                )
+                if subject.scope != item.scope:
+                    raise TIAAuthorizationError(
+                        "Evidence subject must match the exact Group/Company/Business scope"
+                    )
             else:
                 raise ValueError("TIA evidence must reference a registered counterparty or trade request")
             self.evidence.add_evidence(item)

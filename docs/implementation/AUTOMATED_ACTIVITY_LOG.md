@@ -11162,3 +11162,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:6191043667:9da40cc430cfaafa6826f63f6e6ece0054064777 -->
+
+## 2027-01-02T06:13:12.604Z — Push to refs/heads/test/tia-discovery-candidate-audit-rollback-2027-01-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `9da40cc430cf` test(TIA): prove candidate promotion rollback across both audit events
+
+<!-- activity-event:push:9da40cc430cfaafa6826f63f6e6ece0054064777 -->

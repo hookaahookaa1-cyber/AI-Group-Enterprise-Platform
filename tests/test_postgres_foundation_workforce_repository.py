@@ -2576,6 +2576,62 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
         ))
         assert_connection_idle("after verifying RFQ approval/audit rollback")
 
+        # Offer intake is a local TIA write: if its Foundation audit append
+        # fails, the supplier-offer row must not be committed. This does not
+        # imply an external supplier communication or offer confirmation.
+        failed_offer_id = "OFF-TIA-PG-AUDIT-FAIL"
+        original_offer_audit_append = foundation.repository.append_audit
+
+        def reject_offer_receive_audit(event):
+            if (
+                event.action == "tia.offer.receive"
+                and event.resource_id == failed_offer_id
+            ):
+                raise RuntimeError("injected offer receive audit failure")
+            return original_offer_audit_append(event)
+
+        foundation.repository.append_audit = reject_offer_receive_audit
+        try:
+            with self.assertRaisesRegex(
+                RuntimeError, "injected offer receive audit failure",
+            ):
+                tia.receive_offer_as(context, Offer(
+                    offer_id=failed_offer_id,
+                    request_id=request.request_id,
+                    counterparty_id=counterparty.counterparty_id,
+                    scope=scope,
+                    source_reference="supplier-quote-audit-failure",
+                    quoted_at=NOW,
+                    price_per_tonne=Decimal("320"),
+                    currency="USD",
+                    quantity_min_tonnes=Decimal("500"),
+                    quantity_max_tonnes=Decimal("1000"),
+                    incoterm_code="CIF",
+                    delivery_port="Jebel Ali",
+                    quality_specs=(OfferQualitySpec("protein", "12.5", "%"),),
+                    source_evidence_ids=(legal_evidence.evidence_id,),
+                    created_by="UNTRUSTED-CALLER",
+                    created_at=NOW,
+                    valid_until="2027-01-31",
+                    payment_terms="Letter of credit at sight",
+                ))
+        finally:
+            foundation.repository.append_audit = original_offer_audit_append
+
+        with self.repository.transaction():
+            offers_after_failed_intake = composition.repositories["offers"].list_for_request(
+                request.request_id, business_id=scope.business_id,
+            )
+            failed_offer_audit_events = self.repository.list_audit_events()
+        self.assertFalse(any(
+            item.offer_id == failed_offer_id for item in offers_after_failed_intake
+        ))
+        self.assertFalse(any(
+            event.action == "tia.offer.receive" and event.resource_id == failed_offer_id
+            for event in failed_offer_audit_events
+        ))
+        assert_connection_idle("after verifying Offer intake/audit rollback")
+
         offer = tia.receive_offer_as(context, Offer(
             offer_id="OFF-TIA-PG-001",
             request_id=request.request_id,

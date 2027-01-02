@@ -9165,3 +9165,11 @@
 - Repository: hookaahookaa1-cyber/AI-Group-Enterprise-Platform
 
 <!-- activity-event:create:branch:fix/tia-offer-evidence-mapping-read-exact-scope-2027-01-02:a59553c305f14a7c3dca6121b33d1f2a8718f2b3 -->
+
+## 2027-01-02T04:00:57.961Z — Push to refs/heads/fix/tia-offer-evidence-mapping-read-exact-scope-2027-01-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `a5ea4e7b5681` fix(TIA): reject offer evidence mappings outside exact Offer scope
+
+<!-- activity-event:push:a5ea4e7b568172c8672126543fc522031df3e2a0 -->

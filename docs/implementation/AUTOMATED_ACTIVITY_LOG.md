@@ -9806,3 +9806,11 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:53252440795:1:cancelled -->
+
+## 2027-01-02T05:10:57.240Z — Push to refs/heads/test/tia-research-run-history-exact-scope-2027-01-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `4069cd7f48f0` test(TIA): reject Research Run coverage request identity drift
+
+<!-- activity-event:push:4069cd7f48f0a34b7e481d36034d0f0afff037a7 -->

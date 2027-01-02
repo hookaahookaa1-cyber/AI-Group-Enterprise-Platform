@@ -21,7 +21,7 @@ from tia.outreach import RFQDraft, SQLiteRFQRepository
 from tia.reporting import TIAReportService, SQLiteTIAReportRepository
 from tia.requests.sqlite_repository import TradeRequestNotFound
 from tia.requests import (
-    BuyerMode, ProductRequirements, SQLiteTradeRequestRepository, TradeRequest,
+    BuyerMode, OperationalModule, ProductRequirements, SQLiteTradeRequestRepository, TradeRequest,
 )
 from tia.verification import CounterpartyVerificationService, SQLiteVerificationRepository, VerificationOutcome
 
@@ -898,9 +898,7 @@ class TIAReportServiceTests(unittest.TestCase):
             results=assessment.results,
             module_fingerprints=tuple(
                 (module.value, "fp-" + module.value)
-                for module in __import__(
-                    "tia.requests", fromlist=["OperationalModule"],
-                ).OperationalModule
+                for module in OperationalModule
             ),
             input_fingerprint="fp-report-scope",
         )

@@ -6646,3 +6646,11 @@
 - Merge commit: not merged
 
 <!-- activity-event:pull_request:opened:6188837277:8be76f246dde3654d957b2637ee3de0aa3e837ef -->
+
+## 2027-01-02T02:18:35.887Z — Push to refs/heads/docs/tia-rls-scope-decision-clarification-2027-01-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `8be76f246dde` docs(TIA): clarify repository Business scope versus database RLS
+
+<!-- activity-event:push:8be76f246dde3654d957b2637ee3de0aa3e837ef -->

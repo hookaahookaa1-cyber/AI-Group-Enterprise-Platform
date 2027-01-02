@@ -912,7 +912,7 @@ class TIAApplication:
         self._require_shared_uow(self.trade_requests)
         actor = self._authorize_business(context, "tia.request.transition", business_id)
         with self.foundation.repository.transaction():
-            current = self.trade_requests.get_for_business(request_id, business_id=business_id)
+            current = self._get_trade_request_for_business_exact(request_id, business_id=business_id)
             if current.version != expected_version:
                 raise TradeRequestConcurrencyConflict(request_id)
             updated = TradeRequestLifecycle.transition(
@@ -1607,7 +1607,7 @@ class TIAApplication:
             if subject_type == "counterparty":
                 subject = self.counterparties.get(subject_id, business_id=scope.business_id)
             else:
-                subject = self.trade_requests.get_for_business(subject_id, business_id=scope.business_id)
+                subject = self._get_trade_request_for_business_exact(subject_id, business_id=scope.business_id)
             if subject.scope != scope:
                 raise TIAAuthorizationError("Claim subject does not match the exact Group/Company/Business scope")
             for evidence_id in evidence_ids:
@@ -1671,7 +1671,7 @@ class TIAApplication:
             if item.subject_type == "counterparty":
                 self.counterparties.get(item.subject_id, business_id=item.scope.business_id)
             elif item.subject_type == "trade_request":
-                self.trade_requests.get_for_business(item.subject_id, business_id=item.scope.business_id)
+                self._get_trade_request_for_business_exact(item.subject_id, business_id=item.scope.business_id)
             else:
                 raise ValueError("TIA evidence must reference a registered counterparty or trade request")
             self.evidence.add_evidence(item)
@@ -3113,7 +3113,7 @@ class TIAApplication:
         actor = self._authorize(context, "tia.rfq.create", rfq.scope)
         stored = replace(rfq, created_by=actor)
         with self.foundation.repository.transaction():
-            request = self.trade_requests.get_for_business(
+            request = self._get_trade_request_for_business_exact(
                 rfq.request_id, business_id=rfq.scope.business_id,
             )
             if request.scope != rfq.scope:

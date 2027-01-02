@@ -8913,3 +8913,14 @@
 - `bf79cbb5bbd4` docs(TIA): advance internal service and worker audit handover
 
 <!-- activity-event:push:bf79cbb5bbd48ed2030e7b5e68f70baf63763c7b -->
+
+## 2027-01-02T03:52:12.375Z — PR #2360 opened: docs(TIA): record protected entity read scope hardening
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: bf79cbb5bbd48ed2030e7b5e68f70baf63763c7b
+- Base: main
+- Merged: false
+- Merge commit: not merged
+
+<!-- activity-event:pull_request:opened:6189736738:bf79cbb5bbd48ed2030e7b5e68f70baf63763c7b -->

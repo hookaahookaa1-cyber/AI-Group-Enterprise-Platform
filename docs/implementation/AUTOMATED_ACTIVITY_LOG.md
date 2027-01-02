@@ -9594,3 +9594,14 @@
 - Event: pull_request
 
 <!-- activity-event:workflow_run:53251677952:1:success -->
+
+## 2027-01-02T05:04:19.218Z — PR #2368 closed: test(TIA): cover report aggregation exact-scope joins
+
+- Actor: hookaahookaa1-cyber
+- Event: pull_request
+- Head: e3df3a6e2ed76478a1ba4e37f4de718d4cf7d062
+- Base: main
+- Merged: true
+- Merge commit: 2fc218565b01eedfc27dadab59ce5fe4ba1f3185
+
+<!-- activity-event:pull_request:closed:6190364642:e3df3a6e2ed76478a1ba4e37f4de718d4cf7d062 -->

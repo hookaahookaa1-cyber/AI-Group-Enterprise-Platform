@@ -1,5 +1,8 @@
 """TIA application tests for trusted Research Desk reads and server clock."""
 import asyncio
+from concurrent.futures import ThreadPoolExecutor
+from threading import Event
+from copy import copy
 import tia.application as tia_application_module
 import hashlib
 import json
@@ -23,7 +26,7 @@ from tests.test_research_search_provider_runtime import (
 )
 
 from tia.application import (
-    TIAApplication, TIAResearchDeskRunOutcome,
+    TIAApplication, TIAResearchDeskRunOutcome, TIAResearchIntegrationError,
     _tia_search_retry_disclosure_idempotency_key,
     _tia_search_execution_idempotency_key,
 )
@@ -1970,6 +1973,8 @@ class TIAApplicationResearchDeskPostgreSQLRetryReplayTests(unittest.TestCase):
         finally:
             if connection is not None:
                 connection.close()
+            if "second_connection" in locals() and second_connection is not None:
+                second_connection.close()
             with psycopg.connect(DSN) as admin:
                 admin.execute(f'DROP SCHEMA IF EXISTS "{schema}" CASCADE')
 
@@ -2119,8 +2124,14 @@ class TIAApplicationResearchDeskPostgreSQLRetryReplayTests(unittest.TestCase):
             repository.append_attempt_event(parent_event)
             connection.commit()
 
+            provider_started = Event()
+            release_provider = Event()
+
             class RetrySubsetAdapter(FakeAdapter):
                 def search_with_usage(self, request, *, attempt_id):
+                    provider_started.set()
+                    if not release_provider.wait(timeout=15):
+                        raise TimeoutError("concurrent retry provider fixture was not released")
                     invocation = super().search_with_usage(request, attempt_id=attempt_id)
                     response = replace(
                         invocation.response,
@@ -2189,6 +2200,31 @@ class TIAApplicationResearchDeskPostgreSQLRetryReplayTests(unittest.TestCase):
             app.country_desk_search_fallback_provider_id = provider.provider_id
             app.country_desk_search_fallback_provider_version = provider.provider_version
 
+            # A second independent TIAApplication and PostgreSQL connection race
+            # the exact same deterministic retry attempt while the first provider
+            # invocation is held in flight.
+            second_connection = psycopg.connect(DSN)
+            second_connection.execute(f'SET search_path TO "{schema}"')
+            second_connection.commit()
+            second_foundation_repository = PostgreSQLFoundationWorkforceRepository(second_connection)
+            second_foundation_application = FoundationApplication(second_foundation_repository)
+            second_coverage_repository = PostgreSQLTIAResearchRunCoverageRepository(second_connection)
+            second_composed = build_postgres_tia_research_search_runtime(
+                second_connection, foundation_repository=second_foundation_repository,
+                registry=registry, provider_id=provider.provider_id,
+                provider_version=provider.provider_version, usage_profile=usage_profile,
+                receipt_verifier=FakeVerifier(),
+                classification_resolver=FakeClassificationResolver(),
+                paid_usage_approval_verifier=FoundationProviderUsageApprovalVerifier(
+                    second_foundation_repository, owner_id=second_foundation_application.access.owner_id,
+                ),
+                provider_account_ref=account_ref,
+            )
+            second_app = copy(app)
+            second_app.foundation = second_foundation_application
+            second_app.research_run_coverage_repository = second_coverage_repository
+            second_app.country_desk_search_fallback_runtime = second_composed.runtime
+
             original_settle = composed.usage_guard.settle
             def settle_then_lose_acknowledgement(*args, **kwargs):
                 original_settle(*args, **kwargs)
@@ -2203,12 +2239,32 @@ class TIAApplicationResearchDeskPostgreSQLRetryReplayTests(unittest.TestCase):
                 return result
             repository.add = add_then_lose_tia_acknowledgement
 
-            first = asyncio.run(app.run_research_desk_retry_as(
-                object(), request_id=current_request.request_id,
-                business_id=current_request.scope.business_id, prior_run_id=prior.run_id,
-                query_ids=None, idempotency_key="pg-group-settlement-retry-key",
-                correlation_id="pg-group-settlement-first",
-            ))
+            def run_first_retry():
+                return asyncio.run(app.run_research_desk_retry_as(
+                    object(), request_id=current_request.request_id,
+                    business_id=current_request.scope.business_id, prior_run_id=prior.run_id,
+                    query_ids=None, idempotency_key="pg-group-settlement-retry-key",
+                    correlation_id="pg-group-settlement-first",
+                ))
+
+            def run_duplicate_retry():
+                return asyncio.run(second_app.run_research_desk_retry_as(
+                    object(), request_id=current_request.request_id,
+                    business_id=current_request.scope.business_id, prior_run_id=prior.run_id,
+                    query_ids=None, idempotency_key="pg-group-settlement-retry-key",
+                    correlation_id="pg-group-settlement-concurrent-duplicate",
+                ))
+
+            with ThreadPoolExecutor(max_workers=2) as pool:
+                first_future = pool.submit(run_first_retry)
+                self.assertTrue(provider_started.wait(timeout=10))
+                duplicate_future = pool.submit(run_duplicate_retry)
+                duplicate_error = duplicate_future.exception(timeout=10)
+                release_provider.set()
+                first = first_future.result(timeout=30)
+
+            self.assertIsInstance(duplicate_error, TIAResearchIntegrationError)
+            self.assertIn("STARTED intent could not be durably persisted", str(duplicate_error))
             self.assertEqual(first.coverage_persistence_status, "UNAVAILABLE")
             self.assertIsNone(first.run_id)
             self.assertEqual(provider.calls, 1)

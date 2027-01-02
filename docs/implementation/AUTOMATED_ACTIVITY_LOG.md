@@ -8249,3 +8249,11 @@
 - `d4031c0a6417` fix(TIA): classify persisted request scope drift as integration failure
 
 <!-- activity-event:push:d4031c0a6417699b73aba5a52027dc72acd860d6 -->
+
+## 2027-01-02T03:26:21.986Z — Push to refs/heads/fix/tia-authoritative-business-scope-on-request-reads-2027-01-02: 1 commit(s)
+
+- Actor: hookaahookaa1-cyber
+- Event: push
+- `eae1f064b21d` test(TIA): assert typed request scope integration failure
+
+<!-- activity-event:push:eae1f064b21d628ddfe053df6170be37b3ecf84a -->

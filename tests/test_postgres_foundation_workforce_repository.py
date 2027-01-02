@@ -2425,6 +2425,66 @@ class PostgreSQLFoundationWorkforceRepositoryTests(unittest.TestCase):
         self.assertEqual(ApprovalRequestStatus.SUBMITTED, approval.status)
         assert_connection_idle("after approval request read-back")
 
+        # A separate RFQ exercises the same outer UoW with audit failure after
+        # Foundation approval creation/submission and RFQ state transition.
+        rfq_audit_failure = tia.create_rfq_as(context, RFQDraft(
+            rfq_id="RFQ-TIA-PG-AUDIT-FAIL",
+            request_id=request.request_id,
+            counterparty_id=counterparty.counterparty_id,
+            scope=scope,
+            subject="Request for quotation: milling wheat — rollback test",
+            body="Synthetic internal approval rollback test.",
+            requested_quantity_tonnes=Decimal("750"),
+            requested_delivery_terms="CIF Incoterms 2020",
+            destination_port="Jebel Ali",
+            requested_documents=("COA",),
+            open_questions=("Confirm shipment window",),
+            created_by="UNTRUSTED-CALLER",
+            created_at=NOW,
+            reply_by="2026-12-20T12:00:00+00:00",
+            status=RFQStatus.DRAFT,
+        ))
+        assert_connection_idle("after rollback-test RFQ creation")
+        original_rfq_audit_append = foundation.repository.append_audit
+
+        def reject_rfq_submission_audit(event):
+            if (
+                event.action == "tia.rfq.submit_for_approval"
+                and event.resource_id == rfq_audit_failure.rfq_id
+            ):
+                raise RuntimeError("injected RFQ submission audit failure")
+            return original_rfq_audit_append(event)
+
+        foundation.repository.append_audit = reject_rfq_submission_audit
+        try:
+            with self.assertRaisesRegex(
+                RuntimeError, "injected RFQ submission audit failure",
+            ):
+                tia.submit_rfq_for_approval_as(
+                    context, rfq_id=rfq_audit_failure.rfq_id,
+                    business_id="BUS-001", occurred_at=NOW,
+                )
+        finally:
+            foundation.repository.append_audit = original_rfq_audit_append
+
+        with self.repository.transaction():
+            rolled_back_rfq = composition.repositories["rfqs"].get_for_business(
+                rfq_audit_failure.rfq_id, business_id=scope.business_id,
+            )
+            rolled_back_approval = self.repository.get_approval_request(
+                f"APR-RFQ-{rfq_audit_failure.rfq_id}",
+            )
+            rfq_audit_events = self.repository.list_audit_events()
+        self.assertEqual(RFQStatus.DRAFT, rolled_back_rfq.status)
+        self.assertIsNone(rolled_back_rfq.approval_request_id)
+        self.assertIsNone(rolled_back_approval)
+        self.assertFalse(any(
+            event.action == "tia.rfq.submit_for_approval"
+            and event.resource_id == rfq_audit_failure.rfq_id
+            for event in rfq_audit_events
+        ))
+        assert_connection_idle("after verifying RFQ approval/audit rollback")
+
         offer = tia.receive_offer_as(context, Offer(
             offer_id="OFF-TIA-PG-001",
             request_id=request.request_id,

@@ -123,6 +123,17 @@ class OfferIntakeTests(unittest.TestCase):
         with self.assertRaises(OfferValidationError):
             self.service.receive(offer(scope=Scope("GRP-OTHER", "CO-OTHER", "BUS-OTHER")))
 
+    def test_counterparty_must_match_exact_group_company_business_scope(self):
+        original_get = self.counterparties.get
+        self.counterparties.get = lambda counterparty_id, *, business_id: counterparty(
+            scope=Scope("GRP-OTHER", "CO-OTHER", business_id),
+        )
+        try:
+            with self.assertRaisesRegex(OfferValidationError, "exact Group/Company/Business"):
+                self.service.receive(offer())
+        finally:
+            self.counterparties.get = original_get
+
     def test_offer_evidence_must_belong_to_the_counterparty(self):
         with self.assertRaises(OfferValidationError):
             self.service.receive(offer(source_evidence_ids=("EV-OTHER",)))
